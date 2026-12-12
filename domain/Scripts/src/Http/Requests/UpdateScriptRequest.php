@@ -50,6 +50,14 @@ final class UpdateScriptRequest extends RecordRequest
     }
 
     /**
+     * Whether the request only keeps the text as it is typed.
+     */
+    public function isOnlyWorkingCopy(): bool
+    {
+        return array_keys($this->validated()) === ['workingCopy'];
+    }
+
+    /**
      * The script the address names; not found when it does not exist.
      */
     public function record(): Script

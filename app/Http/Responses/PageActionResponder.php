@@ -25,6 +25,14 @@ final readonly class PageActionResponder
     ) {}
 
     /**
+     * Goes back to the page without a notice.
+     */
+    public function back(): RedirectResponse
+    {
+        return $this->redirect->back();
+    }
+
+    /**
      * Goes back to the page and shows the notice.
      */
     public function backWithNotice(string $notice): RedirectResponse

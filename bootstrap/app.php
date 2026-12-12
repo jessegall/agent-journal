@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\RecordActorSign;
@@ -11,6 +10,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -29,9 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The app listens on 127.0.0.1 only, so whatever forwards to it is the server's own HTTPS proxy.
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [ActAsSignedInUser::class, InertiaMiddleware::class, RecordActorSign::class]);
-        $middleware->trimStrings(except: [HookController::isHookCall(...)]);
-        $middleware->convertEmptyStringsToNull(except: [HookController::isHookCall(...)]);
+        // Only a form's fields are trimmed: a program's call keeps its text as it was sent.
+        $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
+        $middleware->web(
+            append: [ActAsSignedInUser::class, InertiaMiddleware::class, RecordActorSign::class],
+            prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.

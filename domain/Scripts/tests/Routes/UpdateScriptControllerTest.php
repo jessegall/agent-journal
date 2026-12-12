@@ -28,6 +28,27 @@ final class UpdateScriptControllerTest extends EngineTestCase
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $source]);
     }
 
+    public function test_the_typed_text_is_kept_to_its_last_line_without_a_notice(): void
+    {
+        $script = $this->script();
+        $typed = "ON PromptSubmitted\n  YIELD \"Read.\"\nEND\n\n";
+
+        $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['workingCopy' => $typed])
+            ->assertRedirect("/scripts/{$script->id}")
+            ->assertInertiaFlashMissing('notice');
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'working_copy' => $typed]);
+    }
+
+    public function test_a_text_that_was_emptied_is_kept_empty(): void
+    {
+        $script = $this->script();
+
+        $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['workingCopy' => '']);
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'working_copy' => '']);
+    }
+
     public function test_a_script_that_does_not_read_is_refused(): void
     {
         $script = $this->script();

@@ -68,6 +68,8 @@ lists and how; the base pages the query in the database, and makes items of only
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
   first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
+- `isListHidden()`: whether an open record takes the whole page, for content that needs the width, such as an editor. The
+  list is then gone, and the record's reader shows the way back, from the prop `back` the layout gives it.
 - `itemComponent()`: null for the default item, or the path of the page's own item component from its owner's
   `resources/js` folder, without `.vue`. A domain never writes `domain/<Domain>/...`: the journal prefixes the page's
   own domain, and core names its components from `resources/js`.
@@ -171,7 +173,7 @@ defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" />
+    <ListPageLayout :layout="layout" :page-props="{ ...$attrs }" />
 </template>
 ```
 

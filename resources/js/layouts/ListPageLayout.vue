@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useProp } from "@inertiajs/vue3";
-import { computed, ref, useSlots, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
@@ -37,16 +37,13 @@ const props = defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
-    isReaderShown?: boolean;
     readerWidth?: "settings" | "unrestricted";
     /** The page's own props, handed to the component the page names for its slot. */
     pageProps?: Record<string, unknown>;
 }>();
 const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
-defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
-
-const slots = useSlots();
+defineSlots<{ row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
 // The creation form the chosen action opens; none while no dialog is open.
 const openForm = ref<string | null>(null);
@@ -95,10 +92,13 @@ const slotComponent = computed(() => {
 
     return named === undefined ? null : pageComponent(named);
 });
-// Slots are not reactive, so whether the page fills the reader is asked on each render.
-function hasReader(): boolean {
-    return slotComponent.value !== null || start.value !== undefined || slots.reader !== undefined;
-}
+// The way back to the list, which its record shows itself while the list is hidden.
+const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
+// Whether a record or another page of its own fills the place beside the list.
+const isReaderShown = computed(() => slotComponent.value !== null);
+// A page whose record needs the width, such as an editor, hides the list while a record is open.
+const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
+const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
 /**
  * The empty state's one call to action: the primary action alone, as a single button without its options, led by a
  * plus when the action brings no icon of its own.
@@ -139,12 +139,13 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
     <template v-else>
         <ListReaderLayout
             :narrow-shows="isReaderShown ? 'reader' : 'list'"
-            :back="{ href: filters.listHref, label: frame.title }"
+            :back="back"
             :reader-width="readerWidth"
+            :list-hidden="isListHidden"
             v-bind="$attrs"
             data-list-page
         >
-            <template #top>
+            <template v-if="!isListHidden" #top>
                 <PageHeader :title="frame.title" :count="results.total">
                     <template #actions>
                         <template v-if="listSearch">
@@ -198,19 +199,17 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                     <ContextMenu />
                 </template>
             </template>
-            <template v-if="hasReader()" #reader>
-                <slot name="reader">
-                    <template v-if="slotComponent">
-                        <component :is="slotComponent" v-bind="pageProps" />
-                    </template>
-                    <template v-else-if="start">
-                        <ReaderStart v-bind="start">
-                            <template v-if="primary">
-                                <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
-                            </template>
-                        </ReaderStart>
-                    </template>
-                </slot>
+            <template v-if="hasReader" #reader>
+                <template v-if="slotComponent">
+                    <component :is="slotComponent" v-bind="pageProps" :back="isListHidden ? back : undefined" />
+                </template>
+                <template v-else-if="start">
+                    <ReaderStart v-bind="start">
+                        <template v-if="primary">
+                            <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
+                        </template>
+                    </ReaderStart>
+                </template>
             </template>
         </ListReaderLayout>
     </template>

@@ -59,7 +59,7 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     private function lineOf(ScriptTestRun $run): string
     {
         $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? 'Someone';
-        $copy = $run->source === $run->root->workingCopy() ? 'the working copy as it is now' : 'an older working copy';
+        $copy = $run->source === $run->root->workingCopy() ? 'the script as it is now' : 'an earlier version of the script';
 
         return "Run by {$name} on {$copy}";
     }

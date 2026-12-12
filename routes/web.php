@@ -41,7 +41,9 @@ use App\Http\Pages\Setups\FirstAccount\PasswordSetupPage;
 use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
 use App\Http\Responses\NotFoundResponder;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\Route;
 
 Route::page('/login', LoginPage::class)->middleware(['guest', SendToSetupWithoutUser::class])->name('login');
@@ -73,18 +75,15 @@ Route::post('/setups/{setup}', RecordSetupProgressController::class)->middleware
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
 Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
-Route::post('/hooks/{provider}', HookController::class)
-    ->withoutMiddleware([PreventRequestForgery::class])
-    ->middleware(ActAsDriverRun::class)
-    ->name('hooks');
-Route::post('/shell-lines', ShellLineController::class)
-    ->withoutMiddleware([PreventRequestForgery::class])
-    ->name('shell-lines');
-Route::post('/shell-segments/{segment}', ShellSegmentController::class)
-    ->withoutMiddleware([PreventRequestForgery::class])
-    ->name('shell-segments');
-Route::post('/file-changes', FileChangesController::class)
-    ->withoutMiddleware([PreventRequestForgery::class])
-    ->name('file-changes');
+
+// A program calls these, with no form and no session; its text is read exactly as it was sent.
+Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, ConvertEmptyStringsToNull::class])
+    ->group(function (): void {
+        Route::post('/hooks/{provider}', HookController::class)->middleware(ActAsDriverRun::class)->name('hooks');
+        Route::post('/shell-lines', ShellLineController::class)->name('shell-lines');
+        Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');
+        Route::post('/file-changes', FileChangesController::class)->name('file-changes');
+    });
+
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

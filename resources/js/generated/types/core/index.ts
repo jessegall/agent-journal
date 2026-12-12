@@ -489,6 +489,7 @@ readonly start?: PageNoticeData,
 readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
 readonly forms: CreationFormData[],
+readonly isListHidden: boolean,
 };
 export type ListPageItemData = {
 readonly key: string,

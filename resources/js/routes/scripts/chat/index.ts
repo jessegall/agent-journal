@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:31
+* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 export const store = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:31
+* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 store.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ store.url = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:31
+* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 store.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

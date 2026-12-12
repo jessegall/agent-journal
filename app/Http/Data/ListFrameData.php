@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Http\Data\Builders\ListFrameDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,9 +15,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What a list page shows around its items: its title, its actions and views, a note, the notice of an empty list or of
  * a list not started, and the components it names for its items and for the record beside the list.
  */
+#[Buildable]
 #[TypeScript]
 final class ListFrameData extends JournalData
 {
+    use ListFrameDataBuilder;
+
     /**
      * @param  list<PageLinkData>  $views
      * @param  list<CreationFormData>  $forms
@@ -32,5 +37,6 @@ final class ListFrameData extends JournalData
         public readonly PageComponentData|Optional $slotComponent,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
+        public readonly bool $isListHidden = false,
     ) {}
 }

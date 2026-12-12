@@ -162,14 +162,36 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-reader-start]").exists()).toBe(false);
     });
 
-    it("draws the reader beside an empty list once a reader is shown, such as a creation form opened from it", () => {
+    it("draws the named component beside an empty list, with the page's own props", async () => {
+        const slotComponent = { owner: null, path: "components/reader/ReaderStart" };
+        const pageProps = { title: "Review", text: "A record", icon: "agents" };
         const view = mount(ListPage, {
-            props: { ...listPageLayout({ ...notices, isBlank: true }), isReaderShown: true },
-            slots: { reader: "<div data-test-reader>Add an account</div>" },
+            props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
+        await vi.dynamicImportSettled();
+        await flushPromises();
 
         expect(view.find("[data-list-page-blank]").exists()).toBe(false);
-        expect(view.find("[data-test-reader]").exists()).toBe(true);
+        expect(view.get("[data-reader-start]").text()).toContain("Review");
+        expect(view.find("[data-list-page-empty]").exists()).toBe(true);
+    });
+
+    it("gives a record that needs the width the whole page, with the list hidden", async () => {
+        const slotComponent = { owner: null, path: "components/reader/Reader" };
+        const layout = listPageLayout({
+            ...notices,
+            title: "Agents",
+            items: [...rows],
+            slotComponent,
+            isListHidden: true,
+        });
+        const view = mount(ListPage, { props: { ...layout, pageProps: { title: "First agent" } } });
+        await vi.dynamicImportSettled();
+        await flushPromises();
+
+        expect(view.find("[data-list-page-items]").exists()).toBe(false);
+        expect(view.get("[data-reader]").text()).toContain("First agent");
+        expect(view.get("[data-reader-back]").attributes("href")).toBe("/rows");
     });
 
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
@@ -237,7 +259,21 @@ describe("ListPageLayout", () => {
         const form: CreationFormData = {
             dialog: "notes.create",
             title: "New note",
-            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "", options: [], chosen: [], hint: "", columns: [], entries: [], addLabel: "" }],
+            fields: [
+                {
+                    name: "title",
+                    label: "Title",
+                    type: "text",
+                    placeholder: "What needs doing",
+                    value: "",
+                    options: [],
+                    chosen: [],
+                    hint: "",
+                    columns: [],
+                    entries: [],
+                    addLabel: "",
+                },
+            ],
             submit: "Create note",
             cancel: "Cancel",
             url: "/notes",

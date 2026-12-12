@@ -71,10 +71,12 @@ it("edits the working copy, shows the check and its flow, and saves the next rev
     const view = await editor();
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("PromptSubmitted");
-    expect(view.get("[data-script-status]").text()).toContain("Revision 4 saved");
+    expect(view.get("[data-script-status]").text()).toBe("Saved");
     expect(view.find("[data-script-no-problems]").exists()).toBe(true);
     expect(view.find('[data-script-flow-step="2"]').exists()).toBe(true);
 
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: `${source}\n` } });
+    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
     await view.get("[data-script-save]").trigger("click");
 
     expect(posts.at(-1)).toContain("/scripts/s1/revisions");
@@ -84,8 +86,8 @@ it("edits the working copy, shows the check and its flow, and saves the next rev
 it("lists the check's problems and keeps the next revision from being saved", async () => {
     const view = await editor([{ line: 1, message: "Unknown trigger Nowhere." }]);
 
-    expect(view.get("[data-script-problems]").text()).toContain("Line 1: Unknown trigger Nowhere.");
-    expect(view.get("[data-script-problem-count]").text()).toBe("1 problem");
+    expect(view.get("[data-script-problems]").text()).toContain("Unknown trigger Nowhere.");
+    expect(view.get("[data-script-status]").text()).toBe("1 problem");
 
     await view.get("[data-script-save]").trigger("click");
 
@@ -99,7 +101,7 @@ it("shows a run's cases in the Test tab, goes to a line and runs it again", asyn
         test: {
             runId: "r3",
             title: "Test run 3",
-            line: "Run by Ada on the working copy as it is now",
+            line: "Run by Ada on the script as it is now",
             passedLabel: "1 passed",
             failedLabel: "1 failed",
             runs: [{ value: "r3", label: "Run 3" }],
@@ -174,5 +176,38 @@ it("takes over what an agent changed, and offers it when something was typed sin
 
     await view.get("[data-script-take-over]").trigger("click");
     expect(content()).toContain("SessionStarted");
+    view.unmount();
+});
+
+it("takes over what someone else wrote, says which line changed, and puts the old text back", async () => {
+    const view = await editor();
+    const written = source.replace("Read the diff.", "Read every line.");
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: written } });
+
+    expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read every line.");
+    expect(view.get("[data-script-taken]").text()).toContain("Line 2");
+    await view.get("[data-script-undo]").trigger("click");
+    expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read the diff.");
+    expect(view.find("[data-script-taken]").exists()).toBe(false);
+    expect(posts.at(-1)).toContain("/scripts/s1");
+    view.unmount();
+});
+
+it("keeps the flow of before a problem in view", async () => {
+    const view = await editor();
+    await view.setProps({ compilation: { problems: [{ line: 1, message: "Unknown trigger Nowhere." }], flows: [] } });
+
+    expect(view.find('[data-script-flow-step="2"]').exists()).toBe(true);
+    expect(view.get(".cm-script-problem-message").text()).toBe("Unknown trigger Nowhere.");
+    view.unmount();
+});
+
+it("offers an example while the script is empty", async () => {
+    const view = await editor();
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: "" } });
+    await view.get("[data-script-example]").trigger("click");
+
+    expect(view.get("[data-script-editor] .cm-content").text()).toContain("StopRequested");
+    expect(view.find("[data-script-empty]").exists()).toBe(false);
     view.unmount();
 });

@@ -7,7 +7,9 @@ namespace Tests\Fixtures\RefactorTools\DataBuilder\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use Carbon\CarbonImmutable;
 use PhpOption\Option;
+use Spatie\LaravelData\Optional;
 use Tests\Fixtures\RefactorTools\DataBuilder\ShelfData;
 
 /**
@@ -24,6 +26,7 @@ final class ShelfDataBuilding extends ValueBuilding
         'books',
         'label',
         'tags',
+        'openedAt',
     ];
 
     /**
@@ -65,6 +68,14 @@ final class ShelfDataBuilding extends ValueBuilding
     public function tags(array $tags): self
     {
         return $this->with('tags', $tags);
+    }
+
+    /**
+     * The builder with the opened at set.
+     */
+    public function openedAt(CarbonImmutable | Optional $openedAt): self
+    {
+        return $this->with('openedAt', $openedAt);
     }
 
     /**

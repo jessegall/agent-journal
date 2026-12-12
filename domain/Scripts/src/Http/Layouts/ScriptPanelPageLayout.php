@@ -74,6 +74,14 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
     abstract public static function panelComponent(): PageComponentData;
 
     /**
+     * The editor takes the whole page.
+     */
+    final protected function isListHidden(): bool
+    {
+        return true;
+    }
+
+    /**
      * The script's own reader, which edits its source.
      *
      * @return Option<PageComponentData>

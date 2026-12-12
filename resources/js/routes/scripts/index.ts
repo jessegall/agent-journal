@@ -234,7 +234,7 @@ test.head = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
 * @route '/scripts/{script}'
 */
 export const update = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -249,7 +249,7 @@ update.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
 * @route '/scripts/{script}'
 */
 update.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -276,7 +276,7 @@ update.url = (args: { script: string | number } | [script: string | number ] | s
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
 * @route '/scripts/{script}'
 */
 update.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

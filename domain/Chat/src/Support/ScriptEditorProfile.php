@@ -26,7 +26,8 @@ final readonly class ScriptEditorProfile
         that comes back. Then test it with script_test_runs_create on made-up cases: one for each thing it must do, and
         one where it must do nothing. Say in a few words what you changed and what the test showed.
 
-        The script that runs does not change. The user saves the working copy as a revision.
+        The script that runs does not change. The user saves it. To the user, call your text the
+        script, never the working copy or a revision.
         BRIEF;
 
     /**

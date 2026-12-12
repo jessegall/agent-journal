@@ -166,7 +166,11 @@ final class DataBuilderWriter extends CodeGenerator
 
         if ($type instanceof UnionType || $type instanceof IntersectionType) {
             $glue = $type instanceof UnionType ? ' | ' : ' & ';
-            $members = array_map(static fn (Node $member): string => self::typeCode($member, $imports), $type->types);
+            $members = [];
+
+            foreach ($type->types as $member) {
+                $members[] = self::typeCode($member, $imports);
+            }
 
             return implode($glue, $members);
         }

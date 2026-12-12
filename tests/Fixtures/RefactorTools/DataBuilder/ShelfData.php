@@ -6,8 +6,10 @@ namespace Tests\Fixtures\RefactorTools\DataBuilder;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use Carbon\CarbonImmutable;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 
 /**
  * A shelf's values, built through its builder.
@@ -26,6 +28,7 @@ final class ShelfData extends JournalData
         public readonly array $books,
         public readonly Option $label,
         public readonly array $tags,
+        public readonly CarbonImmutable|Optional $openedAt,
         public readonly int|null $floor = null,
     ) {}
 }

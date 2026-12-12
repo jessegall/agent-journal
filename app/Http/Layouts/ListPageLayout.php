@@ -183,6 +183,15 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * Whether the page's record takes the whole page, with a way back to the list in its place; a page whose content needs
+     * the width, such as an editor, says so.
+     */
+    protected function isListHidden(): bool
+    {
+        return false;
+    }
+
+    /**
      * The enum of the list's filters; none for a list without filters.
      *
      * @return Option<class-string<ListFilter&BackedEnum>>
@@ -396,17 +405,18 @@ abstract class ListPageLayout extends PageObject
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
 
-        return ListFrameData::from([
-            'title' => $this->title(),
-            'actions' => $this->actions(),
-            'views' => $this->views(),
-            'note' => $this->note()->getOrElse(null),
-            'empty' => $this->emptyNotice(),
-            'start' => $start,
-            'itemComponent' => $itemComponent,
-            'slotComponent' => $slotComponent,
-            'forms' => $this->creationForms(),
-        ]);
+        return ListFrameData::builder()
+            ->title($this->title())
+            ->actions($this->actions())
+            ->views($this->views())
+            ->note($this->note()->getOrElse(null))
+            ->empty($this->emptyNotice())
+            ->start($start)
+            ->itemComponent($itemComponent)
+            ->slotComponent($slotComponent)
+            ->forms($this->creationForms())
+            ->isListHidden($this->isListHidden())
+            ->build();
     }
 
     /**

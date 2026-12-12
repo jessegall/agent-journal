@@ -24,20 +24,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class HookController
 {
-    private const string HOOK_PATHS = 'hooks/*';
-
     public function __construct(
         private ProviderHooksRegistry $providers,
         private CommandBus $commands,
     ) {}
-
-    /**
-     * Whether a request is a hook call, whose payload the app reads exactly as sent, never trimmed.
-     */
-    public static function isHookCall(Request $request): bool
-    {
-        return $request->is(self::HOOK_PATHS);
-    }
 
     /**
      * Answers a hook call of a driver run, refusing a call without a valid token.

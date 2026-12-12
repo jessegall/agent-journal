@@ -51,15 +51,15 @@ function enclosingTrigger(source: string): RegExpMatchArray | undefined {
 }
 
 /**
- * The colours of a script, from the theme's own tones, so they read well in the light and the dark theme.
+ * The colours of a script: those of the chosen scheme, or else the theme's own tones.
  */
 export const scriptColors = HighlightStyle.define([
-    { tag: tags.keyword, color: "var(--tone-work)", fontWeight: "600" },
-    { tag: tags.string, color: "var(--tone-good)" },
-    { tag: [tags.number, tags.atom], color: "var(--tone-warn)" },
-    { tag: tags.propertyName, color: "var(--tone-commit)" },
+    { tag: tags.keyword, color: "var(--script-keyword, var(--tone-work))" },
+    { tag: tags.string, color: "var(--script-string, var(--tone-good))" },
+    { tag: [tags.number, tags.atom], color: "var(--script-number, var(--tone-warn))" },
+    { tag: tags.propertyName, color: "var(--script-member, var(--tone-commit))" },
     { tag: tags.operator, color: "var(--text-2)" },
-    { tag: tags.comment, color: "var(--text-4)", fontStyle: "italic" },
+    { tag: tags.comment, color: "var(--script-comment, var(--text-4))", fontStyle: "italic" },
 ]);
 
 /**

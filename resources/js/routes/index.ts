@@ -167,7 +167,7 @@ setup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:45
+* @see Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 export const hooks = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -182,7 +182,7 @@ hooks.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:45
+* @see Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 hooks.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -209,7 +209,7 @@ hooks.url = (args: { provider: string | number } | [provider: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:45
+* @see Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 hooks.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -20,7 +20,7 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
 {
     private const string NO_ACCOUNT = 'Add an account first, so an agent has something to run on.';
 
-    private const string PURPOSE = 'Say what this script must do. An agent writes it in the working copy and tests it. Nothing runs until you save it.';
+    private const string PURPOSE = 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.';
 
     public function __construct(private ScriptRequest $request) {}
 

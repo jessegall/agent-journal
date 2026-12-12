@@ -22,7 +22,7 @@ final readonly class CreateScriptRevisionController
      */
     private const string WORKING_COPY_FIELD = 'workingCopy';
 
-    private const string SAVED = 'Revision saved.';
+    private const string SAVED = 'Script saved.';
 
     public function __construct(
         private CommandBus $commands,

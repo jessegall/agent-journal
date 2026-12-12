@@ -3,9 +3,9 @@ import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 
 /**
- * The list-and-reader frame of the domain pages: a top slot, then a list beside a reader that scrolls alone. In a
- * small container they stack, or only the one the page names shows, with a Back to the list; the reader's column is
- * 760 px, 720 px for settings, or full. A page with no reader has its list across the whole width.
+ * The frame of the domain pages: a top slot, then a list beside a reader that scrolls alone. In a small container they
+ * stack, or only the one the page names shows, with a Back to the list. Without a reader, or with the list hidden, the
+ * other takes the whole width.
  */
 withDefaults(
     defineProps<{
@@ -13,12 +13,14 @@ withDefaults(
         narrowShows?: "both" | "list" | "reader";
         back?: { href: string; label: string };
         readerWidth?: "standard" | "settings" | "unrestricted";
+        listHidden?: boolean;
     }>(),
     {
         listWidth: 460,
         narrowShows: "both",
         back: undefined,
         readerWidth: "unrestricted",
+        listHidden: false,
     },
 );
 </script>
@@ -28,6 +30,7 @@ withDefaults(
         <slot name="top" />
         <div class="flex min-h-40 flex-1 flex-col @2xl:flex-row">
             <section
+                v-if="!listHidden"
                 scroll-region
                 class="shrink-0 overflow-y-auto border-border @2xl:block @2xl:max-h-none @2xl:border-b-0"
                 :class="{
@@ -44,11 +47,11 @@ withDefaults(
             <template v-if="$slots.reader">
                 <section
                     scroll-region
-                    class="relative min-w-0 flex-1 overflow-y-auto @2xl:block"
-                    :class="{ hidden: narrowShows === 'list' }"
+                    class="relative flex min-w-0 flex-1 flex-col overflow-y-auto"
+                    :class="{ '@max-2xl:hidden': narrowShows === 'list' }"
                 >
-                    <template v-if="back && narrowShows === 'reader'">
-                        <div class="px-3 pt-3 @2xl:hidden">
+                    <template v-if="back && narrowShows === 'reader' && !listHidden">
+                        <div class="flex-none px-3 pt-3 @2xl:hidden">
                             <Button :href="back.href" size="small" preserve-scroll>
                                 <Icon name="arrow" :size="12" class="rotate-180" />
                                 <span>{{ back.label }}</span>
@@ -56,7 +59,7 @@ withDefaults(
                         </div>
                     </template>
                     <div
-                        class="mx-auto h-full w-full"
+                        class="mx-auto min-h-0 w-full flex-1"
                         :class="{
                             'max-w-190': readerWidth === 'standard',
                             'max-w-180': readerWidth === 'settings',

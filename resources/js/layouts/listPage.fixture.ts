@@ -53,6 +53,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             itemComponent: given.itemComponent,
             slotComponent: given.slotComponent,
             forms: given.forms ?? [],
+            isListHidden: given.isListHidden ?? false,
         },
         filters: {
             listHref: given.listHref ?? "/rows",

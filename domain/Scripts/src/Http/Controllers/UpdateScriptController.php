@@ -27,7 +27,8 @@ final readonly class UpdateScriptController
     ) {}
 
     /**
-     * Saves the script as the request asks and goes back to the page, saying it is saved.
+     * Saves the script as the request asks and goes back to the page, saying it is saved unless only the typed
+     * text was kept.
      */
     public function __invoke(UpdateScriptRequest $request): RedirectResponse
     {
@@ -35,6 +36,10 @@ final readonly class UpdateScriptController
             $updated = $this->commands->dispatch(new UpdateScriptCommand($request->recordId(), $request->update()));
         } catch (ScriptRefused $refused) {
             return $this->responder->backWithError(self::SOURCE_FIELD, $refused->getMessage());
+        }
+
+        if ($request->isOnlyWorkingCopy()) {
+            return $this->responder->back();
         }
 
         return $this->responder->backWithNotice($updated->actionNotice());
