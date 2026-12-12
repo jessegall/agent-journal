@@ -63,6 +63,7 @@ use Tools\Refactoring\PHP\Tools\ToolTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\UnusedCommandPropertyRemover;
+use Tools\Refactoring\PHP\Tools\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\YieldBlankLineWriter;
 
 /**
@@ -90,6 +91,7 @@ final class RefactorToolRegistry
         'inline-store-calls' => StoreCallInliner::class,
         'store-interfaces' => StoreInterfaceWriter::class,
         'yield-blank-lines' => YieldBlankLineWriter::class,
+        'section-dividers' => SectionDividerWriter::class,
         'remove-unused-parameters' => UnusedParameterRemover::class,
         'local-argument-renames' => LocalArgumentRenamer::class,
         'domain-commands' => DomainCommandRegistrar::class,
