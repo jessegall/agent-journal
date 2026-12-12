@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Parsers;
 
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
+use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Enums\UnsupportedConstructType;
 use App\Engine\Shell\Parsing\Grammar\Nodes\Node;

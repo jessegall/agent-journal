@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\TokenReaders;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\ArgumentValueReader;
@@ -18,7 +19,6 @@ use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\ProcessSubstitutionRead
 use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\SingleQuoteReader;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 
 /**
  * Reads one argument, value after value, up to a blank, a newline or an operator.

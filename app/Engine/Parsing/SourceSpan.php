@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell\Parsing\Dtos;
+namespace App\Engine\Parsing;
 
 /**
- * A range of a shell line, from the offset it starts at up to the offset it ends before.
+ * A range of a source text, from the offset it starts at up to the offset it ends before.
  */
 final readonly class SourceSpan
 {
@@ -15,7 +15,7 @@ final readonly class SourceSpan
     ) {}
 
     /**
-     * The text of the line this span covers.
+     * The text this span covers.
      */
     public function slice(string $source): string
     {

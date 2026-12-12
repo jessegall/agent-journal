@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 
 /**
  * The parenthesis that closes a substitution: the first ) that no ( inside the substitution opened.

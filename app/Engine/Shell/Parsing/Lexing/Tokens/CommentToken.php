@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
+use App\Engine\Parsing\SourceSpan;
+use App\Engine\Parsing\Token;
 
 /**
  * A comment, from its # to the end of the line.

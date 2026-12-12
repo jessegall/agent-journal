@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
@@ -15,7 +16,6 @@ use App\Engine\Shell\Parsing\Lexing\TokenReaders\OperatorReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\RedirectReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\TokenReader;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 
 /**
  * Reads a shell line into its tokens. It holds the token readers; the lexing cursor it hands each line to travels

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\ShellParsing;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
@@ -19,7 +20,6 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\CommentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 

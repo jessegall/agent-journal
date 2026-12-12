@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Parsing\SourceSpan;
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dtos\Argument;
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
 
 /**
  * An argument of a shell line.

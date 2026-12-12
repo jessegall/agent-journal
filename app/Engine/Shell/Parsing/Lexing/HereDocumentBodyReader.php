@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Dtos\Argument;
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
 use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\DoubleQuoteReader;
 use App\Engine\Shell\Parsing\Lexing\Dtos\WaitingHereDocument;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;

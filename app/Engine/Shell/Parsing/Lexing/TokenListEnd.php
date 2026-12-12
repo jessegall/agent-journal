@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
+use App\Engine\Parsing\Token;
 
 /**
  * Where a list of tokens the lexer reads ends.

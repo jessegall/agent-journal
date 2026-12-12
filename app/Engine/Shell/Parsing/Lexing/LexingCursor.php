@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing;
 
+use App\Engine\Parsing\SourceCursor;
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Dtos\HereDocument;
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
@@ -18,14 +19,13 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use PhpOption\None;
 
 /**
  * The line being lexed: its text, the cursor and the here documents waiting for their body. One is made for each
  * range that is lexed and is never shared.
  */
-final class LexingCursor
+final class LexingCursor extends SourceCursor
 {
     private const string BLANKS = " \t";
 
@@ -39,19 +39,14 @@ final class LexingCursor
      */
     private array $waitingBodies = [];
 
-    private int $position;
-
-    private readonly int $end;
-
     public function __construct(
         private readonly ShellLexer $lexer,
-        public readonly string $source,
+        string $source,
         public readonly ShellDialect $dialect,
         int $start = 0,
         int|null $end = null,
     ) {
-        $this->position = $start;
-        $this->end = $end ?? strlen($source);
+        parent::__construct($source, $start, $end);
     }
 
     /**
@@ -90,7 +85,7 @@ final class LexingCursor
      */
     public function readSubstitution(ArgumentValueType $type): ArgumentValue
     {
-        $start = $this->position;
+        $start = $this->position();
         $this->advance(2);
         $tokens = $this->readUntilClosingParenthesis($start);
 
@@ -98,93 +93,6 @@ final class LexingCursor
     }
 
     // ----------[ Characters ]----------
-
-    /**
-     * The offset of the cursor in the line.
-     */
-    public function position(): int
-    {
-        return $this->position;
-    }
-
-    /**
-     * Whether the cursor is at the end of the range.
-     */
-    public function isAtEnd(): bool
-    {
-        return $this->position >= $this->end;
-    }
-
-    /**
-     * The character at the cursor, or the one so many after it; empty past the end.
-     */
-    public function peek(int $ahead = 0): string
-    {
-        $offset = $this->position + $ahead;
-
-        if ($this->isPastEnd($offset)) {
-            return '';
-        }
-
-        return $this->source[$offset];
-    }
-
-    /**
-     * Whether the text at the cursor starts with these characters.
-     */
-    public function startsWith(string $text): bool
-    {
-        $length = strlen($text);
-        $fitsInRange = $this->position + $length <= $this->end;
-
-        return $fitsInRange && substr_compare($this->source, $text, $this->position, $length) === 0;
-    }
-
-    /**
-     * The text from the cursor to the end of the range.
-     */
-    public function rest(): string
-    {
-        return substr($this->source, $this->position, $this->end - $this->position);
-    }
-
-    /**
-     * The offset of the end of the line the cursor is on: its newline, or the end of the range.
-     */
-    public function lineEnd(): int
-    {
-        $newline = strpos($this->source, "\n", $this->position);
-
-        if ($this->isOutsideRange($newline)) {
-            return $this->end;
-        }
-
-        return $newline;
-    }
-
-    /**
-     * Moves the cursor on by so many characters.
-     */
-    public function advance(int $count = 1): void
-    {
-        $this->position = min($this->position + $count, $this->end);
-    }
-
-    /**
-     * Moves the cursor to an offset of the line.
-     */
-    public function moveTo(int $position): void
-    {
-        $this->position = min($position, $this->end);
-    }
-
-    /**
-     * The span from an offset up to the cursor.
-     */
-    public function spanFrom(int $start): SourceSpan
-    {
-        return new SourceSpan($start, $this->position);
-    }
 
     /**
      * The value read from an offset up to the cursor, its text the line's text there.
@@ -240,16 +148,6 @@ final class LexingCursor
             $isEscape = $hasEscapes && $this->peek() === '\\';
             $count = $isEscape ? 2 : 1;
             $this->advanceOrRefuse($count, $start, $reason);
-        }
-    }
-
-    /**
-     * Moves the cursor past every character that is not one of these.
-     */
-    public function skipUntilAny(string $stops): void
-    {
-        while (! $this->isAtEnd() && ! str_contains($stops, $this->peek())) {
-            $this->advance();
         }
     }
 
@@ -516,30 +414,10 @@ final class LexingCursor
     }
 
     /**
-     * Whether the offset lies at or past the end of the range.
-     */
-    private function isPastEnd(int $offset): bool
-    {
-        return $offset >= $this->end;
-    }
-
-    /**
      * Whether the cursor is at a space or a tab.
      */
     private function isAtBlank(): bool
     {
         return ! $this->isAtEnd() && str_contains(self::BLANKS, $this->peek());
-    }
-
-    /**
-     * Whether no newline was found inside the range.
-     *
-     * @phpstan-assert-if-false !=false $newline
-     *
-     * @return bool
-     */
-    private function isOutsideRange(int|false $newline): bool
-    {
-        return $newline === false || $newline > $this->end;
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar;
 
+use App\Engine\Parsing\Token;
+use App\Engine\Parsing\TokenCursor;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Dtos\Redirect;
@@ -20,7 +22,6 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArithmeticCommandToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -28,8 +29,10 @@ use PhpOption\Some;
 /**
  * The one object a parse travels with: the tokens, the cursor and the nesting depth, the grammar rules reached through
  * the parser, and the questions the rules ask about what comes next. Comments and here document bodies are left out.
+ *
+ * @extends TokenCursor<Token>
  */
-final class ParseCursor
+final class ParseCursor extends TokenCursor
 {
     /**
      * The keywords after which a command starts.
@@ -53,19 +56,17 @@ final class ParseCursor
         'esac',
     ];
 
-    private int $index = 0;
-
-    private int $lastEnd = 0;
-
     /**
      * @param  list<Token>  $tokens
      */
     private function __construct(
         private readonly ShellParser $parser,
-        private readonly array $tokens,
-        private readonly int $end,
+        array $tokens,
+        int $end,
         private int $depth,
-    ) {}
+    ) {
+        parent::__construct($tokens, $end);
+    }
 
     /**
      * The cursor at the start of a whole lexed line.
@@ -73,9 +74,8 @@ final class ParseCursor
     public static function of(LexedSource $lexed, ShellParser $parser): self
     {
         $length = strlen($lexed->source);
-        $tokens = self::syntaxOf($lexed->tokens);
 
-        return new self($parser, $tokens, $length, 0);
+        return new self($parser, $lexed->tokens, $length, 0);
     }
 
     // ----------[ Grammar ]----------
@@ -283,31 +283,13 @@ final class ParseCursor
     // ----------[ Tokens ]----------
 
     /**
-     * Whether every token is read.
-     */
-    public function isAtEnd(): bool
-    {
-        return $this->index >= count($this->tokens);
-    }
-
-    /**
-     * The next token, or none at the end.
-     *
-     * @return Option<Token>
-     */
-    public function peek(): Option
-    {
-        return Option::fromValue($this->tokens[$this->index] ?? null);
-    }
-
-    /**
      * Whether the next token is one of these operators.
      */
     public function isAt(Operator ...$operators): bool
     {
-        $token = $this->tokens[$this->index] ?? null;
-
-        return $token instanceof OperatorToken && in_array($token->operator, $operators, true);
+        return $this->isNext(
+            static fn (Token $token): bool => $token instanceof OperatorToken && in_array($token->operator, $operators, true),
+        );
     }
 
     /**
@@ -315,9 +297,7 @@ final class ParseCursor
      */
     public function isAtKeyword(string ...$keywords): bool
     {
-        $token = $this->tokens[$this->index] ?? null;
-
-        return $token instanceof ArgumentToken && in_array($this->keywordOf($token), $keywords, true);
+        return $this->isNext(fn (Token $token): bool => in_array($this->keywordOf($token), $keywords, true));
     }
 
     /**
@@ -325,7 +305,7 @@ final class ParseCursor
      */
     public function isAtArgument(): bool
     {
-        return ($this->tokens[$this->index] ?? null) instanceof ArgumentToken;
+        return $this->isNext(static fn (Token $token): bool => $token instanceof ArgumentToken);
     }
 
     /**
@@ -333,7 +313,7 @@ final class ParseCursor
      */
     public function isAtRedirect(): bool
     {
-        return ($this->tokens[$this->index] ?? null) instanceof RedirectToken;
+        return $this->isNext(static fn (Token $token): bool => $token instanceof RedirectToken);
     }
 
     /**
@@ -401,26 +381,6 @@ final class ParseCursor
     }
 
     /**
-     * Reads the next token, refusing the line at the end.
-     */
-    public function next(): Token
-    {
-        $token = $this->tokens[$this->index] ?? $this->refuse('The line ends where more is needed.');
-        $this->index++;
-        $this->lastEnd = $token->span()->end;
-
-        return $token;
-    }
-
-    /**
-     * The offset the last token read ends at.
-     */
-    public function lastEnd(): int
-    {
-        return $this->lastEnd;
-    }
-
-    /**
      * Reads the newlines at the cursor.
      */
     public function skipLineBreaks(): void
@@ -448,14 +408,6 @@ final class ParseCursor
     }
 
     /**
-     * The offset of the next token, or of the end.
-     */
-    public function position(): int
-    {
-        return $this->peek()->map(self::startOf(...))->getOrElse($this->end);
-    }
-
-    /**
      * Refuses the line as invalid at the next token.
      */
     public function refuse(string $reason): never
@@ -480,9 +432,8 @@ final class ParseCursor
     {
         $depth = $this->depth + 1;
         $this->assertWithinDepth($depth);
-        $tokens = self::syntaxOf($substitution->tokens);
 
-        return new self($this->parser, $tokens, $substitution->span->end, $depth)->wholeCommandList();
+        return new self($this->parser, $substitution->tokens, $substitution->span->end, $depth)->wholeCommandList();
     }
 
     /**
@@ -549,37 +500,10 @@ final class ParseCursor
     }
 
     /**
-     * The tokens the parser reads.
-     *
-     * @param  list<Token>  $tokens
-     * @return list<Token>
-     */
-    private static function syntaxOf(array $tokens): array
-    {
-        return array_values(array_filter($tokens, self::isSyntax(...)));
-    }
-
-    /**
-     * Whether the parser reads the token.
-     */
-    private static function isSyntax(Token $token): bool
-    {
-        return $token->isSyntax();
-    }
-
-    /**
      * The join an operator stands for.
      */
     private static function joinOf(OperatorToken $operator): Join
     {
         return $operator->operator->join();
-    }
-
-    /**
-     * The offset a token starts at.
-     */
-    private static function startOf(Token $token): int
-    {
-        return $token->span()->start;
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
+use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\UnsupportedConstructType;
 

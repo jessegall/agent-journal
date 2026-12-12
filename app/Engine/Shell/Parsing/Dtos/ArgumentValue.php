@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dtos;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Parsing\SourceSpan;
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

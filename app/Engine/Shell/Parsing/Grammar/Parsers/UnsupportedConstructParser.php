@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Parsers;
 
-use App\Engine\Shell\Parsing\Dtos\SourceSpan;
+use App\Engine\Parsing\SourceSpan;
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Enums\UnsupportedConstructType;
 use App\Engine\Shell\Parsing\Grammar\Nodes\Node;
 use App\Engine\Shell\Parsing\Grammar\Nodes\UnsupportedConstructNode;
 use App\Engine\Shell\Parsing\Grammar\ParseCursor;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 
 /**
  * Reads past a construct the journal does not split, such as a loop, a conditional, a case or a function, so the line

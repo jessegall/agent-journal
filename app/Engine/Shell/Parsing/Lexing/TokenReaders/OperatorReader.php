@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\TokenReaders;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

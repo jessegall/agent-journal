@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\TokenReaders;
 
+use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArithmeticCommandToken;
-use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 
 /**
  * Reads an arithmetic command, from its (( to its matching )).
