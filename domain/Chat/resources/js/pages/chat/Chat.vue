@@ -67,6 +67,18 @@ function writeMessage(): void {
     replyingTo.value = null;
 }
 
+// Stopping asks nothing: what the agent did stays, and the next message goes on from there.
+function stopTurn(): void {
+    const bar = props.agentBar;
+
+    if (!bar?.stop) return;
+
+    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
+    router
+        .optimistic(() => ({ agentBar: stopping }))
+        .post(bar.stop.url, {}, { preserveScroll: true, preserveState: true });
+}
+
 function react(entry: ChatEntryData, reaction: string): void {
     const address = reactToMessage({ inbox: props.layout.currentKey, message: entry.id });
     router.post(address.url, { reaction }, { preserveScroll: true, preserveState: true });
@@ -176,7 +188,8 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch([() => props.layout.currentKey, newestMessageId], markRead, { immediate: true });
+onMounted(markRead);
+watch([() => props.layout.currentKey, newestMessageId], markRead);
 </script>
 
 <template>
@@ -243,6 +256,9 @@ watch([() => props.layout.currentKey, newestMessageId], markRead, { immediate: t
             </div>
             <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
             <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+                <template v-if="form.errors.body">
+                    <FieldError data-chat-send-refused>{{ form.errors.body }}</FieldError>
+                </template>
                 <ChatComposer
                     ref="composer"
                     v-model="form.body"
@@ -251,12 +267,11 @@ watch([() => props.layout.currentKey, newestMessageId], markRead, { immediate: t
                     :send-label="layout.sendLabel"
                     :is-sending="form.processing"
                     :reply-to="replyingTo"
+                    :stop="agentBar?.stop ?? null"
                     @send="writeMessage"
                     @cancel-reply="replyingTo = null"
+                    @stop="stopTurn"
                 />
-                <template v-if="form.errors.body">
-                    <FieldError data-chat-send-refused>{{ form.errors.body }}</FieldError>
-                </template>
                 <template v-if="agentBar">
                     <ChatAgentBar
                         :bar="agentBar"

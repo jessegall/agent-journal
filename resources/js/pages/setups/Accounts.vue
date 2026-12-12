@@ -54,7 +54,7 @@ function providerNameOf(index: number): string {
 <template>
     <template v-if="signingLayout !== undefined && runningLogin !== undefined">
         <SetupStepPageLayout :header="header" :layout="signingLayout">
-            <template #mark><Spinner large class="text-brand" /></template>
+            <template #mark><Spinner size="lg" class="text-brand" /></template>
             <div class="flex flex-col items-center gap-3" data-account-signing>
                 <template v-if="runningLogin.challengeUrl !== null">
                     <Button variant="bordered" :href="runningLogin.challengeUrl" data-open-sign-in>{{

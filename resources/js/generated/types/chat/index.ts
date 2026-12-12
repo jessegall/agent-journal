@@ -33,6 +33,8 @@ readonly thinkingLabel: string,
 readonly stop: ChatStopData | null,
 readonly waitingLabel: string,
 readonly waitingFor: string | null,
+readonly stoppingLabel: string,
+readonly isOffline: boolean,
 };
 export type ChatAgentData = {
 readonly actorId: string,
@@ -197,10 +199,7 @@ layout?: ChatLayoutData,
 export type ChatStopData = {
 readonly url: string,
 readonly label: string,
-readonly title: string,
-readonly text: string,
-readonly confirmLabel: string,
-readonly cancelLabel: string,
+readonly isRequested: boolean,
 };
 export type ChatSubagentsPage = {
 items: ChatActivityData[],

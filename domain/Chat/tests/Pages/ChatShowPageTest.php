@@ -9,6 +9,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
 use App\Engine\Shell\Data\UpdateShellSegmentData;
@@ -77,7 +78,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
         $working = $this->get("/chats/{$chat->id}");
         $this->dispatch(new EndDriverRunCommand($runId));
-        $stopUrl = ChatStopData::ofRun($runId)->url;
+        $stopUrl = ChatStopData::ofRun($runId, false)->url;
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.isWorking', true)
@@ -88,6 +89,17 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.isWorking', false)
             ->where('agentBar.stop', null)
             ->where('layout.tabs.0.isWorking', false));
+    }
+
+    public function test_the_bar_says_that_a_stop_was_requested(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', false));
+        $this->dispatch(new StopDriverRunCommand($runId));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', true));
     }
 
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void

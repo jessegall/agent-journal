@@ -27,6 +27,7 @@ final class StopDriverRunTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->assertRaised(DriverRunStopRequested::class);
+        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_stop_requested);
     }
 
     public function test_a_run_that_ended_is_refused(): void

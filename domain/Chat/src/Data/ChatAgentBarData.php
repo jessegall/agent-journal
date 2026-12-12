@@ -37,5 +37,7 @@ final class ChatAgentBarData extends JournalData
         public readonly string $waitingLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $waitingFor,
+        public readonly string $stoppingLabel,
+        public readonly bool $isOffline,
     ) {}
 }

@@ -4,6 +4,7 @@ import { computed, type VNode } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Tooltip from "@components/display/Tooltip.vue";
+import Spinner from "@components/feedback/Spinner.vue";
 
 /**
  * Renders its default slot as it is, with no tooltip around it and nothing to describe it; its one button is the
@@ -15,21 +16,22 @@ const PlainSlot = (
 ) => slots.default?.({ describedBy: undefined })[0];
 
 /**
- * An icon-only action: its required label is the aria-label and the tooltip's text; a close icon says it all and shows
- * no tooltip unless `tooltip` asks for one, and `tooltip` off hides any other's. md, sm and xs sizes, `dense` for the topbar's smaller icon, a badge slot, and
- * haspopup for a menu or dialog trigger. Given an href it is a link to that journal page.
+ * An icon-only action, or a link when it has an href. Its label is read aloud and shows as its tooltip, which a close
+ * icon leaves out unless `tooltip` asks for it. `strong` marks the action that is ready; `busy` shows a spinner.
  */
 const props = withDefaults(
     defineProps<{
         icon: IconName;
         label: string;
-        size?: "md" | "sm" | "xs";
+        size?: "lg" | "md" | "sm" | "xs";
         dense?: boolean;
         pressed?: boolean;
         disabled?: boolean;
         haspopup?: "menu" | "dialog";
         expanded?: boolean;
         tooltip?: boolean;
+        busy?: boolean;
+        strong?: boolean;
         href?: string;
     }>(),
     {
@@ -40,13 +42,24 @@ const props = withDefaults(
         haspopup: undefined,
         expanded: undefined,
         tooltip: undefined,
+        busy: false,
+        strong: false,
     },
 );
 
 defineOptions({ inheritAttrs: false });
 
-const hasTooltip = computed(() => props.tooltip ?? props.icon !== "close");
-const iconSize = computed(() => (props.size === "xs" || props.dense ? "sm" : "md"));
+const hasTooltip = computed(() => !props.busy && (props.tooltip ?? props.icon !== "close"));
+const iconSize = computed(() => {
+    if (props.size === "lg") return 24;
+
+    return props.size === "xs" || props.dense ? "sm" : "md";
+});
+const look = computed(() => {
+    if (props.pressed) return "bg-sel text-text";
+
+    return props.strong ? "text-text hover:bg-hover" : "text-text-3 hover:bg-hover hover:text-text";
+});
 </script>
 
 <template>
@@ -62,14 +75,26 @@ const iconSize = computed(() => (props.size === "xs" || props.dense ? "sm" : "md
                 :aria-pressed="pressed"
                 :aria-haspopup="haspopup"
                 :aria-expanded="expanded"
+                :aria-busy="busy ? true : undefined"
                 :disabled="disabled"
                 class="relative inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40"
                 :class="[
-                    { md: 'size-6.5', sm: 'size-5', xs: 'size-4.5' }[size],
-                    pressed ? 'bg-sel text-text' : 'text-text-3 hover:bg-hover hover:text-text',
+                    {
+                        lg: `size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-['']`,
+                        md: 'size-6.5',
+                        sm: 'size-5',
+                        xs: 'size-4.5',
+                    }[size],
+                    look,
+                    busy && 'pointer-events-none',
                 ]"
             >
-                <Icon :name="icon" :size="iconSize" />
+                <template v-if="busy">
+                    <Spinner size="md" />
+                </template>
+                <template v-else>
+                    <Icon :name="icon" :size="iconSize" />
+                </template>
                 <slot name="badge" />
             </component>
         </template>

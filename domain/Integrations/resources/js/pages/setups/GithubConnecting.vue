@@ -23,7 +23,7 @@ watch(
 
 <template>
     <SetupStepPageLayout :header="header" :layout="layout">
-        <template v-if="importStatus !== 'failed'" #mark><Spinner large class="text-brand" /></template>
+        <template v-if="importStatus !== 'failed'" #mark><Spinner size="lg" class="text-brand" /></template>
         <template v-if="importStatus === 'failed'">
             <div class="flex flex-col items-center gap-3" data-github-failed>
                 <NoteBox tone="danger" role="alert">{{ failedText }}</NoteBox>

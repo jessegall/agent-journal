@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import ChatComposer from "./ChatComposer.vue";
 
 const props = { modelValue: "", placeholder: "Write a message", sendLabel: "Send", isSending: false };
@@ -24,4 +24,86 @@ it("takes the keyboard again when asked to", async () => {
     composer.vm.focus();
 
     expect(document.activeElement).toBe(document.body.querySelector("textarea"));
+});
+
+const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
+
+function actionOf(view: ReturnType<typeof mount>): string | undefined {
+    return view.get("[data-chat-action]").attributes("data-chat-action");
+}
+
+it("shows the one thing the button does in each state", async () => {
+    const view = mount(ChatComposer, { props });
+    expect(actionOf(view)).toBe("rest");
+
+    await view.setProps({ stop });
+    expect(actionOf(view)).toBe("stop");
+    expect(view.get("[data-chat-action]").attributes("aria-label")).toBe("Stop");
+
+    await view.setProps({ modelValue: "Hello" });
+    expect(actionOf(view)).toBe("send");
+    expect(view.get("[data-chat-action]").attributes("aria-label")).toBe("Send");
+
+    await view.setProps({ isSending: true });
+    expect(actionOf(view)).toBe("sending");
+
+    await view.setProps({ isSending: false, modelValue: "", stop: { ...stop, isRequested: true } });
+    expect(actionOf(view)).toBe("stopping");
+    expect(view.get("[data-chat-action]").attributes("aria-busy")).toBe("true");
+});
+
+it("sends with Enter and with the button, and never stops with Enter", async () => {
+    const view = mount(ChatComposer, { props: { ...props, stop } });
+    await view.get("textarea").trigger("keydown", { key: "Enter" });
+    expect(view.emitted("send")).toBeUndefined();
+    expect(view.emitted("stop")).toBeUndefined();
+
+    await view.setProps({ modelValue: "Hello" });
+    await view.get("textarea").trigger("keydown", { key: "Enter" });
+    await view.get("[data-chat-action]").trigger("click");
+    expect(view.emitted("send")).toHaveLength(2);
+});
+
+it("takes no click on Stop in its first half second", async () => {
+    vi.useFakeTimers();
+    const view = mount(ChatComposer, { props: { ...props, stop } });
+
+    await view.get("[data-chat-action]").trigger("click");
+    expect(view.emitted("stop")).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(500);
+    await view.get("[data-chat-action]").trigger("click");
+    expect(view.emitted("stop")).toHaveLength(1);
+    vi.useRealTimers();
+});
+
+it("cancels the reply with Escape first, then stops on the second press, with a message half written", async () => {
+    vi.useFakeTimers();
+    const replyTo = { id: "m1", authorName: "Ada", text: "Done" };
+    const view = mount(ChatComposer, { props: { ...props, modelValue: "Wait", stop, replyTo } });
+    const field = view.get("textarea");
+
+    await field.trigger("keydown", { key: "Escape" });
+    expect(view.emitted("cancelReply")).toHaveLength(1);
+
+    await view.setProps({ replyTo: null });
+    await field.trigger("keydown", { key: "Escape" });
+    expect(view.find("[data-chat-stop-hint]").exists()).toBe(true);
+    expect(view.emitted("stop")).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(view.find("[data-chat-stop-hint]").exists()).toBe(false);
+
+    await field.trigger("keydown", { key: "Escape" });
+    await field.trigger("keydown", { key: "Escape" });
+    expect(view.emitted("stop")).toHaveLength(1);
+    expect(view.emitted("update:modelValue")).toBeUndefined();
+    vi.useRealTimers();
+});
+
+it("asks for a message when only files were chosen", () => {
+    const view = mount(ChatComposer, { props: { ...props, files: [new File(["a"], "a.txt")] } });
+
+    expect(view.get("textarea").attributes("placeholder")).not.toBe(props.placeholder);
+    expect(actionOf(view)).toBe("rest");
 });

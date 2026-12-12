@@ -178,7 +178,7 @@ watch(isConnected, (connected) => {
                             </template>
                             <template v-else-if="login === undefined || login.status === 'starting'">
                                 <CenteredState role="status">
-                                    <Spinner large class="text-brand" />
+                                    <Spinner size="lg" class="text-brand" />
                                     <OutcomeText>{{ dialog.startingText }}</OutcomeText>
                                 </CenteredState>
                             </template>

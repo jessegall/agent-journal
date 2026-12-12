@@ -32,6 +32,8 @@ const shapes = {
         '<path d="M2.75 5h3.5M9.75 5h3.5M2.75 11h1.5M7.75 11h5.5"/><circle cx="8" cy="5" r="1.75"/><circle cx="6" cy="11" r="1.75"/>',
     bell: '<path d="M4.5 11V7.5a3.5 3.5 0 0 1 7 0V11l1 1.5h-9z"/><path d="M6.8 13.5a1.3 1.3 0 0 0 2.4 0"/>',
     close: '<path d="M4 4l8 8M12 4l-8 8"/>',
+    enter: '<path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"/>',
+    "stop-filled": '<rect x="4" y="4" width="8" height="8" rx="2" fill="currentColor" stroke="none"/>',
     plus: '<path d="M8 3.5v9M3.5 8h9"/>',
     arrow: '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>',
     back: '<path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/>',

@@ -19,4 +19,13 @@ describe("IconButton", () => {
         expect(close.get("button").attributes("aria-label")).toBe("Close Build");
         expect(closeAsked.get("button").attributes("aria-describedby")).toBeDefined();
     });
+
+    it("shows a spinner in the place of its icon while it is busy, and says so", () => {
+        const busy = mount(IconButton, { props: { icon: "enter", label: "Send", size: "lg", busy: true } });
+
+        expect(busy.get("button").attributes("aria-busy")).toBe("true");
+        expect(busy.get("button").attributes("aria-describedby")).toBeUndefined();
+        expect(busy.find("svg").exists()).toBe(false);
+        expect(busy.find(".spinner").exists()).toBe(true);
+    });
 });

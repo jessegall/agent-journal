@@ -42,11 +42,13 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     private const string TERMINAL_LABEL = 'Terminal';
 
-    private const string WORKING_LABEL = 'working';
+    private const string WORKING_LABEL = 'Working';
 
-    private const string THINKING_LABEL = 'thinking';
+    private const string THINKING_LABEL = 'Thinking';
 
-    private const string WAITING_LABEL = 'waiting';
+    private const string WAITING_LABEL = 'Waiting';
+
+    private const string STOPPING_LABEL = 'Stopping';
 
     private const string MODEL_LABEL = 'Model';
 
@@ -72,11 +74,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...));
-        $isWorking = $stop->isDefined();
-        $restingLabel = $this->restingLabelOf($foundAgent);
+        $isOffline = $foundAgent->filterNot($this->isOnline(...))->isDefined();
+        $restingLabel = $isOffline ? self::OFFLINE : self::IDLE;
 
         return new ChatAgentBarData(
-            $isWorking,
+            $stop->isDefined(),
             $restingLabel,
             $agent,
             self::MENU_LABEL,
@@ -88,6 +90,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             $stop,
             self::WAITING_LABEL,
             $waitingFor,
+            self::STOPPING_LABEL,
+            $isOffline,
         );
     }
 
@@ -122,26 +126,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     private function stopButtonOf(string $inboxId): Option
     {
         $subject = InboxSubject::of($inboxId);
-        $run = $this->runs->workingRunOf($subject);
 
-        return $run->map(static fn (DriverRun $working): ChatStopData => ChatStopData::ofRun($working->id));
-    }
-
-    /**
-     * What an agent without a running turn is: idle, or offline when it gave no sign for a while.
-     *
-     * @param  Option<Agent>  $agent
-     * @return string
-     */
-    private function restingLabelOf(Option $agent): string
-    {
-        $isOffline = $agent->filterNot($this->isOnline(...))->isDefined();
-
-        if ($isOffline) {
-            return self::OFFLINE;
-        }
-
-        return self::IDLE;
+        return $this->runs->workingRunOf($subject)->map(
+            static fn (DriverRun $run): ChatStopData => ChatStopData::ofRun($run->id, $run->is_stop_requested),
+        );
     }
 
     /**

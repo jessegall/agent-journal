@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ChatStopButton from "../button/ChatStopButton.vue";
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
@@ -7,8 +6,9 @@ import ChatAgentMenu from "./ChatAgentMenu.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
- * The bar under a chat's composer: on the left that the agent works, with each tool and command it runs rolling up into place, that
- * it thinks after a quiet while, what it waits for, or that it is idle or offline; on the right the agent and its menu.
+ * The line under a chat's composer, in one quiet colour: on the left what the agent does in a word, and after it, always at
+ * the same place, the command it runs, each rolling up into place, or what it waits for; on the right the agent and its
+ * menu. Nothing in it but the menu takes a click.
  */
 const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData[] }>(), {
     activity: () => [],
@@ -16,8 +16,17 @@ const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatA
 const emit = defineEmits<{ activity: []; terminal: [] }>();
 
 const queue = useActivityQueue();
-const turnLabel = computed(() => (queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel));
-const command = computed(() => (queue.isThinking.value ? null : queue.shown.value));
+const isStopping = computed(() => props.bar.isWorking && props.bar.stop?.isRequested === true);
+const waitingFor = computed(() => (props.bar.isWorking ? null : props.bar.waitingFor));
+const isOffline = computed(() => !props.bar.isWorking && waitingFor.value === null && props.bar.isOffline);
+const state = computed(() => {
+    if (isStopping.value) return props.bar.stoppingLabel;
+    if (props.bar.isWorking) return queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel;
+
+    return waitingFor.value === null ? props.bar.restingLabel : props.bar.waitingLabel;
+});
+const isCommandShown = computed(() => props.bar.isWorking && !isStopping.value && !queue.isThinking.value);
+const command = computed(() => (isCommandShown.value ? queue.shown.value : null));
 const queuedKeys = new Set<string>();
 
 /** Queues the activities of this chat's agent it has not queued before: a list is delivered again with each new one. */
@@ -46,45 +55,36 @@ watch(
 </script>
 
 <template>
-    <div class="flex min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
-        <span class="flex min-w-0 items-center gap-2">
-            <span class="relative flex min-w-0 items-center overflow-hidden font-mono" data-running-command>
-                <template v-if="bar.isWorking">
-                    <span class="flex min-w-0 items-center gap-2">
-                        <StateBadge :label="turnLabel" tone="busy" data-chat-turn />
-                        <Transition name="roll" mode="out-in">
-                            <span
-                                v-if="command !== null"
-                                :key="command.key"
-                                class="min-w-0 truncate text-[10.5px] text-text-3"
-                                data-chat-activity-line
-                            >
-                                <span class="font-semibold text-text-2" data-chat-activity-program>{{
-                                    command.program
-                                }}</span>
-                                <span class="ml-1.5 text-text-4" data-chat-activity-arguments>{{
-                                    command.arguments
-                                }}</span>
-                            </span>
-                        </Transition>
-                    </span>
-                </template>
-                <template v-else-if="bar.waitingFor !== null">
-                    <span class="flex min-w-0 items-center" data-chat-waiting>
-                        <StateBadge :label="bar.waitingLabel" tone="busy" />
-                        <span class="ml-1.5 truncate text-[10.5px] text-text-3" data-chat-waiting-for>{{
-                            bar.waitingFor
-                        }}</span>
-                    </span>
-                </template>
-                <template v-else>
-                    <StateBadge :label="bar.restingLabel" tone="quiet" />
-                </template>
-            </span>
-            <template v-if="bar.stop !== null">
-                <ChatStopButton :stop="bar.stop" />
-            </template>
-        </span>
+    <div class="flex h-6 min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
+        <div class="flex min-w-0 flex-1 items-baseline gap-2.5 overflow-hidden" data-running-command>
+            <StateBadge
+                role="status"
+                class="w-16 flex-none"
+                :label="state"
+                :tone="isOffline ? 'waiting' : 'quiet'"
+                :pulses="bar.isWorking"
+                data-chat-state
+            />
+            <Transition name="roll" mode="out-in">
+                <span
+                    v-if="command !== null"
+                    :key="command.key"
+                    class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
+                    data-chat-activity-line
+                >
+                    <span data-chat-activity-program>{{ command.program }}</span>
+                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-arguments>{{
+                        command.arguments
+                    }}</span>
+                </span>
+                <span
+                    v-else-if="waitingFor !== null"
+                    class="min-w-0 truncate text-small text-text-4"
+                    data-chat-waiting-for
+                    >{{ waitingFor }}</span
+                >
+            </Transition>
+        </div>
         <template v-if="bar.agent">
             <ChatAgentMenu :agent="bar.agent" :bar="bar" @activity="emit('activity')" @terminal="emit('terminal')" />
         </template>

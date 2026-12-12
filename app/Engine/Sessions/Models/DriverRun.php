@@ -52,6 +52,7 @@ use PhpOption\Option;
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
+ * @property-read bool $is_stop_requested
  *
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -75,6 +76,7 @@ final class DriverRun extends RootModel
 
     protected $attributes = [
         'is_ended' => false,
+        'is_stop_requested' => false,
     ];
 
     /**
@@ -88,6 +90,7 @@ final class DriverRun extends RootModel
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
+            'is_stop_requested' => 'boolean',
             'working_folder' => OptionCast::class,
         ];
     }
@@ -182,6 +185,8 @@ final class DriverRun extends RootModel
     public function requestStop(): void
     {
         $this->assertOpen();
+        $this->is_stop_requested = true;
+        $this->save();
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
     }
 

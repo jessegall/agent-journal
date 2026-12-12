@@ -3,9 +3,9 @@ import type { StateTone } from "@/generated/types/core";
 
 /**
  * A short state beside a record, such as Working: a dot and the word in its tone; a state waiting to start has a hollow
- * dot, and a busy dot pulses, but not under reduced motion.
+ * dot, and a busy dot, or any that `pulses`, goes up and down, but not under reduced motion.
  */
-defineProps<{ label: string; tone: StateTone }>();
+defineProps<{ label: string; tone: StateTone; pulses?: boolean }>();
 
 const tones: Record<StateTone, string> = {
     good: "text-tone-good",
@@ -25,7 +25,7 @@ const tones: Record<StateTone, string> = {
         <template v-else>
             <span
                 class="size-1.5 rounded-full bg-current"
-                :class="{ 'animate-pulse motion-reduce:animate-none': tone === 'busy' }"
+                :class="{ 'animate-pulse motion-reduce:animate-none': tone === 'busy' || pulses }"
                 aria-hidden="true"
             />
         </template>

@@ -3,11 +3,9 @@ import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { expect, it, vi } from "vitest";
 
-const post = vi.fn();
-
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { post },
+    router: { post: vi.fn() },
 }));
 
 const { default: ChatAgentBar } = await import("./ChatAgentBar.vue");
@@ -32,24 +30,19 @@ const bar = {
     openAgentLabel: "Open the agent",
     activityLabel: "Recent activity",
     terminalLabel: "Terminal",
-    workingLabel: "working",
-    thinkingLabel: "thinking",
-    stop: {
-        url: "/actions/StopDriverRunCommand/r1",
-        label: "Stop",
-        title: "Stop the agent?",
-        text: "The agent stops at its next step.",
-        confirmLabel: "Stop",
-        cancelLabel: "Keep working",
-    },
-    waitingLabel: "waiting",
+    workingLabel: "Working",
+    thinkingLabel: "Thinking",
+    stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
+    waitingLabel: "Waiting",
+    stoppingLabel: "Stopping",
+    isOffline: false,
     waitingFor: null,
 };
 
 it("shows what the agent is doing and opens its menu with its page and recent activity", async () => {
     const view = mount(ChatAgentBar, { props: { bar }, attachTo: document.body });
 
-    expect(view.get("[data-running-command]").text()).toBe("working");
+    expect(view.get("[data-running-command]").text()).toBe("Working");
 
     await view.get("[data-agent-menu-trigger]").trigger("click");
     expect(document.querySelector("[data-agent-open]")?.getAttribute("href")).toBe("/agents/a1");
@@ -65,19 +58,22 @@ it("shows what the agent is doing and opens its menu with its page and recent ac
     view.unmount();
 });
 
-it("stops the working agent once the question is confirmed", async () => {
-    const view = mount(ChatAgentBar, { props: { bar }, attachTo: document.body });
+it("says in one quiet colour that the turn stops, with no command and nothing to click", () => {
+    const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test" };
+    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
+    const view = mount(ChatAgentBar, { props: { bar: stopping, activity: [started] } });
 
-    await view.get("[data-chat-stop]").trigger("click");
-    expect(post).not.toHaveBeenCalled();
+    expect(view.get("[data-running-command]").text()).toBe("Stopping");
+    expect(view.get("[data-running-command]").findAll("button")).toHaveLength(0);
+    view.unmount();
+});
 
-    (document.querySelector("[data-chat-stop-confirm]") as HTMLButtonElement).click();
+it("hollows the dot of an agent that is offline", () => {
+    const away = { ...bar, isWorking: false, stop: null, restingLabel: "Offline", isOffline: true };
+    const view = mount(ChatAgentBar, { props: { bar: away } });
 
-    expect(post).toHaveBeenCalledWith(
-        "/actions/StopDriverRunCommand/r1",
-        {},
-        { preserveScroll: true, preserveState: true },
-    );
+    expect(view.get("[data-chat-state]").text()).toBe("Offline");
+    expect(view.get("[data-chat-state] span").classes()).toContain("bg-transparent");
     view.unmount();
 });
 
@@ -91,13 +87,13 @@ it("rolls each command the agent starts into place, program and arguments apart,
     expect(view.get("[data-chat-activity-program]").text()).toBe("npm");
     expect(view.get("[data-chat-activity-arguments]").text()).toBe("test --watch");
 
-    expect(view.get("[data-chat-turn]").text()).toBe("working");
+    expect(view.get("[data-chat-state]").text()).toBe("Working");
 
     await vi.advanceTimersByTimeAsync(5600);
-    expect(view.get("[data-running-command]").text()).toBe("thinking");
+    expect(view.get("[data-running-command]").text()).toBe("Thinking");
 
     await view.setProps({ activity: [started, { ...started, key: "seg_2", actorId: "01JOTHERAAAAAAAAAAAAAAAAAA" }] });
-    expect(view.get("[data-running-command]").text()).toBe("thinking");
+    expect(view.get("[data-running-command]").text()).toBe("Thinking");
     view.unmount();
     vi.useRealTimers();
 });
@@ -106,7 +102,7 @@ it("shows that the agent waits and, smaller, what it waits for", () => {
     const waitingBar = { ...bar, isWorking: false, stop: null, waitingFor: "the test suite" };
     const view = mount(ChatAgentBar, { props: { bar: waitingBar } });
 
-    expect(view.get("[data-chat-waiting]").text()).toContain("waiting");
+    expect(view.get("[data-chat-state]").text()).toBe("Waiting");
     expect(view.get("[data-chat-waiting-for]").text()).toBe("the test suite");
     view.unmount();
 });
@@ -121,7 +117,7 @@ it("shows what a turn already runs when the page opens, and thinking when a turn
     expect(opened.get("[data-chat-activity-program]").text()).toBe("Read");
 
     await vi.advanceTimersByTimeAsync(5000);
-    expect(quiet.get("[data-running-command]").text()).toBe("thinking");
+    expect(quiet.get("[data-running-command]").text()).toBe("Thinking");
     opened.unmount();
     quiet.unmount();
     vi.useRealTimers();

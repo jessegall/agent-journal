@@ -71,6 +71,22 @@ final class ShowAgentActivityTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_segment_without_a_program_shows_its_text_alone(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'STAGE=test'])];
+        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
+        Event::fake([ChatAgentActivityShown::class]);
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
+
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->program === 'STAGE=test'
+            && $shown->recent[0]->arguments->isEmpty());
+    }
+
     public function test_a_segment_no_longer_kept_reaches_nobody(): void
     {
         $this->actor();
