@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
 * @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
@@ -32,5 +32,27 @@ UpdateProjectLinkController.post = (options?: RouteQueryOptions): RouteDefinitio
     url: UpdateProjectLinkController.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @route '/projects/link'
+*/
+const UpdateProjectLinkControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateProjectLinkController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @route '/projects/link'
+*/
+UpdateProjectLinkControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateProjectLinkController.url(options),
+    method: 'post',
+})
+
+UpdateProjectLinkController.form = UpdateProjectLinkControllerForm
 
 export default UpdateProjectLinkController

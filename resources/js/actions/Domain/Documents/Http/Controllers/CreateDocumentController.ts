@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
 * @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
@@ -32,5 +32,27 @@ CreateDocumentController.post = (options?: RouteQueryOptions): RouteDefinition<'
     url: CreateDocumentController.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @route '/documents'
+*/
+const CreateDocumentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateDocumentController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @route '/documents'
+*/
+CreateDocumentControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateDocumentController.url(options),
+    method: 'post',
+})
+
+CreateDocumentController.form = CreateDocumentControllerForm
 
 export default CreateDocumentController

@@ -4,6 +4,7 @@ import ReadChatController from './ReadChatController'
 import CloseChatTabController from './CloseChatTabController'
 import ToggleChatReactionController from './ToggleChatReactionController'
 import DownloadChatUploadController from './DownloadChatUploadController'
+import ShareChatUploadController from './ShareChatUploadController'
 import AnswerChatQuestionController from './AnswerChatQuestionController'
 
 const Controllers = {
@@ -13,6 +14,7 @@ const Controllers = {
     CloseChatTabController: Object.assign(CloseChatTabController, CloseChatTabController),
     ToggleChatReactionController: Object.assign(ToggleChatReactionController, ToggleChatReactionController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
+    ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),
     AnswerChatQuestionController: Object.assign(AnswerChatQuestionController, AnswerChatQuestionController),
 }
 

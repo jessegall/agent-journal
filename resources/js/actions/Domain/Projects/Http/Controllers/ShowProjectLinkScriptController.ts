@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
 * @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
@@ -60,5 +60,42 @@ ShowProjectLinkScriptController.head = (args: { code: string | number } | [code:
     url: ShowProjectLinkScriptController.url(args, options),
     method: 'head',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+const ShowProjectLinkScriptControllerForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ShowProjectLinkScriptController.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+ShowProjectLinkScriptControllerForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ShowProjectLinkScriptController.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+ShowProjectLinkScriptControllerForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ShowProjectLinkScriptController.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+ShowProjectLinkScriptController.form = ShowProjectLinkScriptControllerForm
 
 export default ShowProjectLinkScriptController

@@ -7,6 +7,7 @@ use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\ReadChatController;
+use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Chat\Http\Controllers\ToggleChatReactionController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Chat\Http\Pages\ChatNewPage;
@@ -28,6 +29,7 @@ Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionCon
     ->name('chats.messages.reactions');
 
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
+Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::class)->name('chats.uploads.share');
 
 Route::post('/chats/{inbox}/questions/{question}/answer', AnswerChatQuestionController::class)
     ->name('chats.questions.answer');

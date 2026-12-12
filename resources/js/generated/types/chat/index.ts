@@ -218,6 +218,17 @@ readonly files: undefined[],
 export type CreateChatQuestionAnswerData = {
 readonly answer: string,
 };
+export type FileListItemData = {
+readonly shareHref: string | null,
+readonly shareLabel: string,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+};
 export type FilesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

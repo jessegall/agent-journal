@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
 * @see Http/Controllers/Setup/UpdateSetupRunController.php:32
@@ -50,6 +50,28 @@ update.post = (args: { setup: string | number } | [setup: string | number ] | st
     url: update.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
+* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
+* @route '/setups/{setup}'
+*/
+const updateForm = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
+* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
+* @route '/setups/{setup}'
+*/
+updateForm.post = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+update.form = updateForm
 
 const setups = {
     update: Object.assign(update, update),

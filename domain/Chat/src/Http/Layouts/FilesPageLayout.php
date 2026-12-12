@@ -10,10 +10,12 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Chat\Data\FileListItemData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -66,7 +68,14 @@ abstract class FilesPageLayout extends ListPageLayout
         $location = $record->isShared() ? 'Shared' : 'Given in a chat';
         $size = Number::fileSize($record->size);
 
-        return ListPageItemData::of($record->id, $record->name, Icon::File, $href)->withLine("{$location} · {$size}");
+        return FileListItemData::from([
+            'key' => $record->id,
+            'label' => $record->name,
+            'line' => "{$location} · {$size}",
+            'href' => $href,
+            'shareHref' => $this->shareHrefOf($record),
+            'shareLabel' => 'Move to shared',
+        ]);
     }
 
     /**
@@ -77,8 +86,25 @@ abstract class FilesPageLayout extends ListPageLayout
         return new PageNoticeData(Icon::File, 'No files yet', 'A file you give in a chat shows here.');
     }
 
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/FileItem');
+    }
+
     final protected function listHref(): string
     {
         return route('files.index');
+    }
+
+    /**
+     * Where a file not shared yet is moved to the shared folder; none once it is shared.
+     */
+    private function shareHrefOf(Upload $upload): string|null
+    {
+        if ($upload->isShared()) {
+            return null;
+        }
+
+        return route('chats.uploads.share', [$upload->inbox_id, $upload->id]);
     }
 }

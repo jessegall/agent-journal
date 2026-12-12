@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -345,6 +346,16 @@ final readonly class InboxesStore implements ResourceStore
             $messageId,
             $data,
         );
+
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * Moves an upload of the actor's inbox to the shared folder.
+     */
+    public function shareUpload(Actor $actor, string $inboxId, string $uploadId): UploadResource
+    {
+        $command = new UpdateUploadCommand($actor->getKey(), $inboxId, $uploadId);
 
         return $this->commands->dispatch($command);
     }
