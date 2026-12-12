@@ -1,6 +1,6 @@
 # What a test is and how it asserts
 
-- A domain built by the Domain blueprint tests its commands, pages and MCP tools, and nothing else: one test file each
+- A domain built on the engine tests its commands, pages and MCP tools, and nothing else: one test file each
   under `domain/<Name>/tests/Commands`, `tests/Pages` and `tests/Mcp`, naming its subject with the engine's
   `#[Tests(<Class>::class)]` and seeding through the engine's test helper. The rules below hold for the old code that
   is not rebuilt yet.

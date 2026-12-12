@@ -29,5 +29,5 @@ Check these questions in order and stop at the first yes.
 
 ## Where it is written
 
-A generalisation made for a feature is a decision: write it into doc 320 with its reason, and into the Domain
-blueprint (doc 281) and its guideline when it changes how domains are built.
+A generalisation made for a feature is a decision: write down its reason, and update the guideline it changes when it
+changes how domains are built.

@@ -59,6 +59,7 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
+use Tools\Refactoring\PHP\Tools\Edits\JournalReferenceRemover;
 use Tools\Refactoring\PHP\Tools\Edits\MethodRemover;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
@@ -188,6 +189,7 @@ final class RefactorToolRegistry
         'remove-doc-tag' => RemoveDocumentTag::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => EnumCaseReplacer::class,
+        'journal-references' => JournalReferenceRemover::class,
 
         'remove-dead-classes' => DeadClassRemover::class,
     ];

@@ -25,10 +25,9 @@ final readonly class JournalReferenceValidator extends CodeValidator
 
     private const array NOT_JUDGED = [
         'tests/Fixtures/JournalReferences/',
+        // The tool that removes journal references holds samples of them in its tests.
+        'tools/refactoring/PHP/Tools/Edits/JournalReferenceRemover.php',
         'tests/Architecture/FrozenModelWrites/',
-        // The rebuild guidelines point agents at the journal documents of the rebuild on purpose.
-        '.ai/guidelines/rebuild-list.md',
-        '.ai/guidelines/domain-development.md',
         '/testdata/',
     ];
 
@@ -36,7 +35,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'journal-references:1';
+        return 'journal-references:2';
     }
 
     /**
@@ -75,7 +74,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
 
     public function message(): string
     {
-        return 'Say the reason in plain words instead of pointing at a journal record by number.';
+        return 'Say the reason in plain words instead of pointing at a journal record by number: the journal is not shipped with the project. Remove those in brackets of a Markdown file with php tools/refactor journal-references --apply.';
     }
 
     private static function isJudged(string $path): bool
