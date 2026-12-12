@@ -21,7 +21,10 @@ final class UpdateRuleToolTest extends EngineTestCase
     {
         $rule = $this->rule();
 
-        JournalServer::tool(UpdateRuleTool::class, ['rule' => $rule->id, 'text' => self::SAMPLE_WRITE_SHORT_SENTENCES])->assertHasNoErrors();
+        JournalServer::tool(UpdateRuleTool::class, [
+            'rule' => $rule->id,
+            'text' => self::SAMPLE_WRITE_SHORT_SENTENCES,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('rules', ['id' => $rule->id, 'text' => self::SAMPLE_WRITE_SHORT_SENTENCES]);
     }

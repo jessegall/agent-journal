@@ -103,7 +103,11 @@ final readonly class SegmentShape
             return '<text>';
         }
 
-        return $this->isPlainWord($text) ? $text : '<value>';
+        if ($this->isPlainWord($text)) {
+            return $text;
+        }
+
+        return '<value>';
     }
 
     /**

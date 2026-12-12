@@ -84,7 +84,9 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
 
     protected function casts(): array
     {
-        return ['status' => MemoryStatus::class];
+        return [
+            'status' => MemoryStatus::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

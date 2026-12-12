@@ -42,9 +42,6 @@ final class UpdateSetupRunRequest extends FormRequest
      */
     public function change(): UpdateSetupRunData
     {
-        return UpdateSetupRunData::from([
-            'change' => $this->validated('change'),
-            'stage' => 1,
-        ]);
+        return UpdateSetupRunData::from(['change' => $this->validated('change'), 'stage' => 1]);
     }
 }

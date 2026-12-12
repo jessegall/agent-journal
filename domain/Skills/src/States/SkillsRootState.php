@@ -51,7 +51,9 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
 
-        return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
+        return [
+            new ToolUseCountdown($this, $limit, self::REFUSAL),
+        ];
     }
 
     /**

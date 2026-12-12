@@ -17,11 +17,24 @@ use App\Engine\Shell\Parsing\Dtos\Argument;
  */
 final readonly class FindCallClassifier implements CallClassifier
 {
-    private const array COMMAND_STARTS = ['-exec', '-execdir', '-ok', '-okdir'];
+    private const array COMMAND_STARTS = [
+        '-exec',
+        '-execdir',
+        '-ok',
+        '-okdir',
+    ];
 
-    private const array COMMAND_ENDS = [';', '+'];
+    private const array COMMAND_ENDS = [
+        ';',
+        '+',
+    ];
 
-    private const array WRITING_OPTIONS = ['-fprint', '-fprint0', '-fprintf', '-fls'];
+    private const array WRITING_OPTIONS = [
+        '-fprint',
+        '-fprint0',
+        '-fprintf',
+        '-fls',
+    ];
 
     public function classifies(ProgramCall $call): bool
     {
@@ -69,10 +82,18 @@ final readonly class FindCallClassifier implements CallClassifier
     private function actionsOf(string $text): array
     {
         if ($text === '-delete') {
-            return [Action::Delete];
+            return [
+                Action::Delete,
+            ];
         }
 
-        return in_array($text, self::WRITING_OPTIONS, true) ? [Action::Write] : [];
+        if (in_array($text, self::WRITING_OPTIONS, true)) {
+            return [
+                Action::Write,
+            ];
+        }
+
+        return [];
     }
 
     /**

@@ -70,7 +70,9 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
 
     protected function casts(): array
     {
-        return ['status' => RuleStatus::class];
+        return [
+            'status' => RuleStatus::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

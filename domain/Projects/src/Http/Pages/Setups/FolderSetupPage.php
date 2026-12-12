@@ -169,11 +169,16 @@ final class FolderSetupPage extends SetupStepPageLayout
         $command = new SetupOptionData(self::COMMAND, Icon::Terminal, 'Run one command', "Run one command in your project's folder.");
 
         if (! $this->bridge->isOn()) {
-            return [$command];
+            return [
+                $command,
+            ];
         }
 
         $picker = new SetupOptionData(self::PICKER, Icon::Project, 'Choose a folder', "Pick your project's folder on this machine.");
 
-        return [$picker, $command];
+        return [
+            $picker,
+            $command,
+        ];
     }
 }

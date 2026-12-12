@@ -21,13 +21,18 @@ final class CreateSkillRequest extends FormRequest
     {
         return [
             'name' => [
-                'required', 'string', 'max:120',
+                'required',
+                'string',
+                'max:120',
             ],
             'description' => [
-                'required', 'string', 'max:400',
+                'required',
+                'string',
+                'max:400',
             ],
             'body' => [
-                'required', 'string',
+                'required',
+                'string',
             ],
         ];
     }

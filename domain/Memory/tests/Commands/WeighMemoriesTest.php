@@ -25,11 +25,21 @@ final class WeighMemoriesTest extends EngineTestCase
         $second = $this->memory($actor, 5);
         $this->recordEvents();
 
-        $this->dispatch(new WeighMemoriesCommand($actor->getKey(), [$first->id, $second->id], new WeighMemoriesData([$first->id => 9, $second->id => 0])));
+        $this->dispatch(new WeighMemoriesCommand($actor->getKey(), [
+            $first->id,
+            $second->id,
+        ], new WeighMemoriesData([
+            $first->id => 9,
+            $second->id => 0,
+        ])));
 
         $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 9]);
         $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
-        $this->assertRaised(MemoriesWeighed::class, fn (MemoriesWeighed $event) => $event->memoryIds === [$first->id, $second->id]);
+
+        $this->assertRaised(MemoriesWeighed::class, fn (MemoriesWeighed $event) => $event->memoryIds === [
+            $first->id,
+            $second->id,
+        ]);
     }
 
     public function test_a_weight_above_nine_is_refused(): void

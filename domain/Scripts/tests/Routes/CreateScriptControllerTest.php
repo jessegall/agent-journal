@@ -17,7 +17,10 @@ final class CreateScriptControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('scripts.index'))->post(route('scripts.store'), ['name' => 'Review', 'source' => self::SOURCE])->assertRedirect(route('scripts.index'));
+        $this->from(route('scripts.index'))->post(route('scripts.store'), [
+            'name' => 'Review',
+            'source' => self::SOURCE,
+        ])->assertRedirect(route('scripts.index'));
 
         $this->assertDatabaseHas('scripts', ['name' => 'Review']);
     }

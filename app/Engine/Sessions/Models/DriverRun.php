@@ -81,6 +81,7 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * Creates the driver run on the driver with the hash of its token.
      *
@@ -222,6 +223,7 @@ final class DriverRun extends RootModel
     public function toolCallsOfType(ToolType $type, int $limit): array
     {
         $allRequests = $this->toolRequests($limit);
+
         $requests = array_filter(
             $allRequests,
             static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type,

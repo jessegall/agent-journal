@@ -23,6 +23,10 @@ final class CodexLogin extends Dto
     {
         $token = $this->tokens['id_token'] ?? null;
 
-        return is_string($token) ? $token : '';
+        if (is_string($token)) {
+            return $token;
+        }
+
+        return '';
     }
 }

@@ -124,6 +124,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $request = $this->runs->newestToolRequestOf(ChatSubject::PREFIX, $inboxId)->filter(
             static fn (): bool => $isWorking,
         );
+
         $isOffline = $agent->filterNot($this->isOnline(...))->isDefined();
         $resting = $isOffline ? self::OFFLINE : self::IDLE;
 
@@ -166,6 +167,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
         $provider = $this->providers->ofAgentDriver($agent->driver);
+
         $settings = $provider->map(
             static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
         )->getOrElse([]);

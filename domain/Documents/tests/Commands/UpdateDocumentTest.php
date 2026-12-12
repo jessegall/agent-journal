@@ -41,7 +41,12 @@ final class UpdateDocumentTest extends EngineTestCase
         $this->dispatch(new UpdateDocumentCommand($authenticatedActorId, $document->id, $settledData));
 
         $this->assertDatabaseCount('document_revisions', 2);
-        $this->assertDatabaseHas('document_revisions', ['document_id' => $document->id, 'number' => 2, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
+
+        $this->assertDatabaseHas('document_revisions', [
+            'document_id' => $document->id,
+            'number' => 2,
+            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+        ]);
     }
 
     private function document(): DocumentResource

@@ -161,8 +161,14 @@ final class SetupsIndexPage extends ListPageLayout
         return match ($run->status) {
             SetupRunStatus::NotStarted => [$start],
             SetupRunStatus::Completed => [$restart],
-            SetupRunStatus::Skipped => [$start, $restart],
-            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [$continue, $restart],
+            SetupRunStatus::Skipped => [
+                $start,
+                $restart,
+            ],
+            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [
+                $continue,
+                $restart,
+            ],
         };
     }
 

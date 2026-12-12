@@ -36,8 +36,23 @@ final class CreateTerminalSessionTest extends EngineTestCase
 
         $created = $this->domain(AgentsStore::class)->forActor($this->domain(ActorsStore::class)->findOrFail($run->actorId))->get();
         $this->assertSame("project:{$project->id}", $run->subject);
-        $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$created->name, $created->driver, $created->model]);
+
+        $this->assertSame([
+            'Grace',
+            TerminalDriver::class,
+            Model::Luna,
+        ], [
+            $created->name,
+            $created->driver,
+            $created->model,
+        ]);
+
         $this->assertSame(self::LOCAL_ACCOUNT, $created->account_id);
-        $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT, 'actor_id' => $owner->getKey(), 'provider' => 'codex']);
+
+        $this->assertDatabaseHas('accounts', [
+            'id' => self::LOCAL_ACCOUNT,
+            'actor_id' => $owner->getKey(),
+            'provider' => 'codex',
+        ]);
     }
 }

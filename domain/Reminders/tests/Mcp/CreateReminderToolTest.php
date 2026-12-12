@@ -18,7 +18,10 @@ final class CreateReminderToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateReminderTool::class, ['title' => self::SAMPLE_VALIDATE_THE_RELEASE, 'due_at' => '2026-12-11T09:00:00+00:00'])->assertHasNoErrors();
+        JournalServer::tool(CreateReminderTool::class, [
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+            'due_at' => '2026-12-11T09:00:00+00:00',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('reminders', ['title' => self::SAMPLE_VALIDATE_THE_RELEASE]);
     }

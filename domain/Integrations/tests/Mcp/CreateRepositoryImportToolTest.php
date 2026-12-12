@@ -29,7 +29,11 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
             'repository' => self::READABLE_REPOSITORY,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('repository_imports', ['account_id' => $account->id, 'repository' => self::READABLE_REPOSITORY]);
+        $this->assertDatabaseHas('repository_imports', [
+            'account_id' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
+
         Bus::assertDispatched(CloneRepository::class);
     }
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
 use App\Http\Octane\RequestTimeLimit;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\OperationReleased;
@@ -137,7 +138,7 @@ return [
 
     'warm' => [
         ...Octane::defaultServicesToWarm(),
-        App\Engine\Shell\Classifying\Data\ClassificationRuleSetData::class,
+        ClassificationRuleSetData::class,
     ],
 
     'flush' => [

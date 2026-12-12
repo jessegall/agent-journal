@@ -21,7 +21,10 @@ final class UpdateScriptToolTest extends EngineTestCase
     {
         $script = $this->script();
 
-        JournalServer::tool(UpdateScriptTool::class, ['script' => $script->id, 'name' => self::SAMPLE_CAREFUL_REVIEW])->assertHasNoErrors();
+        JournalServer::tool(UpdateScriptTool::class, [
+            'script' => $script->id,
+            'name' => self::SAMPLE_CAREFUL_REVIEW,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => self::SAMPLE_CAREFUL_REVIEW]);
     }

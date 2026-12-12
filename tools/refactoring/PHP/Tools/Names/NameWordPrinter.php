@@ -9,8 +9,8 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\ProjectNameReader;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Prints every distinct word the project's names use, most used first, as "count<TAB>word<TAB>example names", to find

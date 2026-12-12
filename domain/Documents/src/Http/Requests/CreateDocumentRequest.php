@@ -21,13 +21,18 @@ final class CreateDocumentRequest extends FormRequest
     {
         return [
             'title' => [
-                'required', 'string', 'max:200',
+                'required',
+                'string',
+                'max:200',
             ],
             'abstract' => [
-                'required', 'string', 'max:400',
+                'required',
+                'string',
+                'max:400',
             ],
             'body' => [
-                'required', 'string',
+                'required',
+                'string',
             ],
         ];
     }

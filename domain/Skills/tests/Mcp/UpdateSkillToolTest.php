@@ -23,7 +23,10 @@ final class UpdateSkillToolTest extends EngineTestCase
     {
         $skill = $this->skill();
 
-        JournalServer::tool(UpdateSkillTool::class, ['skill' => $skill->id, 'body' => self::REVISED_BODY])->assertHasNoErrors();
+        JournalServer::tool(UpdateSkillTool::class, [
+            'skill' => $skill->id,
+            'body' => self::REVISED_BODY,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('skills', ['id' => $skill->id, 'body' => self::REVISED_BODY]);
     }

@@ -39,7 +39,12 @@ final class ReplyToNewMessageTest extends EngineTestCase
             'body' => 'apple',
             'replies_to_message_id' => $question->id,
         ]);
-        $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => StreamJsonDriver::key()]);
+
+        $this->assertDatabaseHas('agent_sessions', [
+            'actor_id' => $agentActor->getKey(),
+            'driver' => StreamJsonDriver::key(),
+        ]);
+
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
@@ -59,6 +64,10 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $reply = new CreateMessageData('Reply with exactly the word: apple');
         $inboxes->createReply($user, $inbox->id, $replied->id, $reply);
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agentActor->getKey(), 'body' => 'apple']);
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $agentActor->getKey(),
+            'body' => 'apple',
+        ]);
     }
 }

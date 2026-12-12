@@ -21,7 +21,10 @@ final class AddInboxMemberToolTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor());
         $member = $this->newActor();
 
-        JournalServer::tool(AddInboxMemberTool::class, ['inbox' => $inbox->id, 'member' => $member->getKey()])->assertHasNoErrors();
+        JournalServer::tool(AddInboxMemberTool::class, [
+            'inbox' => $inbox->id,
+            'member' => $member->getKey(),
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
     }

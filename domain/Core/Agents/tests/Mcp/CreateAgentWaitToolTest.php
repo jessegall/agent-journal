@@ -30,7 +30,10 @@ final class CreateAgentWaitToolTest extends EngineTestCase
         $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
         $this->recordEvents();
 
-        JournalServer::tool(CreateAgentWaitTool::class, ['command' => self::COMMAND, 'title' => 'tests'])->assertHasNoErrors();
+        JournalServer::tool(CreateAgentWaitTool::class, [
+            'command' => self::COMMAND,
+            'title' => 'tests',
+        ])->assertHasNoErrors();
 
         $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->actorId === $actorId);
     }

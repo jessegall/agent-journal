@@ -72,7 +72,11 @@ final class UnusedParameterRemover extends RefactorTool
 
                     foreach (array_reverse($method->params, true) as $index => $parameter) {
                         if (! self::isRead($method, $parameter)) {
-                            $removed[$className][$method->name->toString()][] = [$index, self::nameOf($parameter)];
+                            $removed[$className][$method->name->toString()][] = [
+                                $index,
+                                self::nameOf($parameter),
+                            ];
+
                             array_splice($method->params, $index, 1);
                             $file->markChanged();
                         }
@@ -144,13 +148,20 @@ final class UnusedParameterRemover extends RefactorTool
             return self::classOf($call->var, $call);
         }
 
-        $isLocal = $call->class instanceof Name && in_array(strtolower($call->class->toString()), ['self', 'static'], true);
+        $isLocal = $call->class instanceof Name && in_array(strtolower($call->class->toString()), [
+            'self',
+            'static',
+        ], true);
 
         if ($isLocal) {
             return self::enclosing($call, Class_::class)?->namespacedName?->toString() ?? '';
         }
 
-        return $call->class instanceof Name ? self::fullNameOf($call->class) : '';
+        if ($call->class instanceof Name) {
+            return self::fullNameOf($call->class);
+        }
+
+        return '';
     }
 
     /**
@@ -162,7 +173,11 @@ final class UnusedParameterRemover extends RefactorTool
             $argument = $receiver->args[0] ?? null;
             $value = $argument instanceof Arg ? $argument->value : null;
 
-            return $value instanceof ClassConstFetch && $value->class instanceof Name ? self::fullNameOf($value->class) : '';
+            if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
+                return self::fullNameOf($value->class);
+            }
+
+            return '';
         }
 
         if ($receiver instanceof PropertyFetch && $receiver->var instanceof Variable && $receiver->var->name === 'this' && $receiver->name instanceof Identifier) {
@@ -172,7 +187,11 @@ final class UnusedParameterRemover extends RefactorTool
         if ($receiver instanceof Variable && $receiver->name === 'this') {
             $class = self::enclosing($at, Class_::class);
 
-            return $class instanceof Class_ ? $class->namespacedName?->toString() ?? '' : '';
+            if ($class instanceof Class_) {
+                return $class->namespacedName?->toString() ?? '';
+            }
+
+            return '';
         }
 
         if ($receiver instanceof Variable && is_string($receiver->name)) {
@@ -228,7 +247,11 @@ final class UnusedParameterRemover extends RefactorTool
         $assignments = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name);
         $assignment = $assignments[0] ?? null;
 
-        return $assignment instanceof Assign ? self::classOf($assignment->expr, $assignment) : '';
+        if ($assignment instanceof Assign) {
+            return self::classOf($assignment->expr, $assignment);
+        }
+
+        return '';
     }
 
     /**
@@ -296,7 +319,11 @@ final class UnusedParameterRemover extends RefactorTool
      */
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -306,7 +333,11 @@ final class UnusedParameterRemover extends RefactorTool
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     // ----------[ Tests ]----------

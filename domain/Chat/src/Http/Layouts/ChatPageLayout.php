@@ -89,7 +89,12 @@ abstract class ChatPageLayout extends PageObject
     #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $entries;
 
-    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class, AgentWaitEvent::class, PresenceEvent::class])]
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [
+        ChatEvent::class,
+        DriverRunEvent::class,
+        AgentWaitEvent::class,
+        PresenceEvent::class,
+    ])]
     public LiveProp|ChatAgentBarData $agentBar;
 
     /**

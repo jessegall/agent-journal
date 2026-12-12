@@ -18,7 +18,10 @@ final class CreateMemoryToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateMemoryTool::class, ['text' => self::SAMPLE_RUN_ONLY_THE, 'weight' => 9])->assertHasNoErrors();
+        JournalServer::tool(CreateMemoryTool::class, [
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'weight' => 9,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE]);
     }

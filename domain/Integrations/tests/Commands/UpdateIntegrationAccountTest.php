@@ -74,6 +74,7 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
             fn () => $this->dispatch(new UpdateIntegrationAccountCommand($waiting->id, $data)),
             IntegrationAccountRefused::class,
         );
+
         $this->assertSame(0, $secrets->count());
     }
 

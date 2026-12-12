@@ -27,11 +27,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
+
         $entries = [
             new FileChangeEntryData(FileChangeEntryData::KEPT, 'kept'),
             new FileChangeEntryData(FileChangeEntryData::REMOVED, 'old line'),
             new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line'),
         ];
+
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];
         $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
 

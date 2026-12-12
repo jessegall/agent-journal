@@ -9,7 +9,6 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\TestHome;
-use Tools\Refactoring\PHP\Tools\Tests\TestSectionWriter;
 
 /**
  * Lays out the fixtures and tests sections of every refactor tool, and moves each old tool test in.

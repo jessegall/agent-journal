@@ -21,7 +21,10 @@ final class UpdateProjectToolTest extends EngineTestCase
     {
         $project = $this->project();
 
-        JournalServer::tool(UpdateProjectTool::class, ['project' => $project->id, 'name' => self::SAMPLE_AGENT_JOURNAL_6])->assertHasNoErrors();
+        JournalServer::tool(UpdateProjectTool::class, [
+            'project' => $project->id,
+            'name' => self::SAMPLE_AGENT_JOURNAL_6,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('projects', ['id' => $project->id, 'name' => self::SAMPLE_AGENT_JOURNAL_6]);
     }

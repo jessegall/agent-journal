@@ -93,7 +93,9 @@ final class ModelResourceWriter extends RefactorTool
         $end = $return->getEndFilePos() + 1;
         $file->rewriteText(substr($code, 0, $start)."return {$shortName}::from(\$this);".substr($code, $end));
 
-        return [$resource];
+        return [
+            $resource,
+        ];
     }
 
     /**

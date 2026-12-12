@@ -54,7 +54,9 @@ final class ArgumentValue extends Dto
     public function substitutions(): array
     {
         if ($this->type->isSubstitution()) {
-            return [$this];
+            return [
+                $this,
+            ];
         }
 
         return Argument::substitutionsOf($this->values);

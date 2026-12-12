@@ -77,6 +77,7 @@ final class Message extends ChildModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new message by a member of the inbox, given the uploads the Data names.
      *

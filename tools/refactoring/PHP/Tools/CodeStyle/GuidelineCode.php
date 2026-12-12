@@ -34,6 +34,7 @@ final class GuidelineCode extends RefactorTool
 
         foreach ($tree->textFilesUnder("{$root}/.ai/guidelines", ['*.md']) as $guideline) {
             $written = $guideline->committedCode();
+
             $filled = (string) preg_replace_callback(
                 self::BLOCK,
                 static fn (array $match) => $match[1].self::codeOf("{$root}/{$match[2]}").$match[3],

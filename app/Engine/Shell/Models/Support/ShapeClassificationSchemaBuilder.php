@@ -29,7 +29,12 @@ final readonly class ShapeClassificationSchemaBuilder
     {
         $connection = $this->connections->connection();
         $name = $connection->getDatabaseName();
-        $config = [...$connection->getConfig(), 'database' => 'postgres'];
+
+        $config = [
+            ...$connection->getConfig(),
+            'database' => 'postgres',
+        ];
+
         $server = $this->database->connectUsing(self::SERVER_CONNECTION, $config);
         $exists = $server->selectOne('select 1 as found from pg_database where datname = ?', [$name]) !== null;
 
@@ -71,6 +76,7 @@ final readonly class ShapeClassificationSchemaBuilder
         $connection->statement('drop table if exists shell_dynamic_shape_embeddings, shell_dynamic_shape_classifications, shell_dynamic_loads');
         $connection->statement('create table shell_dynamic_loads (fingerprint text not null)');
         $connection->statement('create table shell_dynamic_shape_embeddings (shape text primary key, vector real[] not null)');
+
         $connection->statement(<<<'SQL'
             create table shell_dynamic_shape_classifications (
                 shape text primary key,
@@ -80,6 +86,7 @@ final readonly class ShapeClassificationSchemaBuilder
                 nearest_similarity double precision
             )
             SQL);
+
         $this->createLearnedTableIfMissing($connection);
         $this->createNearestShapeFunction($connection);
     }

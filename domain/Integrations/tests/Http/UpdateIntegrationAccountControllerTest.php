@@ -26,7 +26,12 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
             ->post('/integrations/github/connect', ['token' => 'fake-token-for-tests'])
             ->assertOk();
 
-        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id, 'status' => 'connected', 'login' => self::FAKE_LOGIN]);
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $account->id,
+            'status' => 'connected',
+            'login' => self::FAKE_LOGIN,
+        ]);
+
         $this->assertSame(1, $secrets->count());
     }
 

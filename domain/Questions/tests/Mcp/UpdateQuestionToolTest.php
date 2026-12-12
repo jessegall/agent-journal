@@ -19,7 +19,10 @@ final class UpdateQuestionToolTest extends EngineTestCase
     {
         $question = $this->question();
 
-        JournalServer::tool(UpdateQuestionTool::class, ['question' => $question->id, 'answer' => 'Postgres.'])->assertHasNoErrors();
+        JournalServer::tool(UpdateQuestionTool::class, [
+            'question' => $question->id,
+            'answer' => 'Postgres.',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('questions', ['id' => $question->id, 'answer' => 'Postgres.']);
     }

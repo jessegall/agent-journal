@@ -74,16 +74,6 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Constructors ]----------
 
     /**
-     * The project whose folder link waits on the one-time code, if one does.
-     *
-     * @return Option<self>
-     */
-    public static function findWaitingOnLinkCode(string $code): Option
-    {
-        return self::query()->linkWaitingOnDigest(ProjectLink::digestOf($code))->option();
-    }
-
-    /**
      * A new project with the next project number.
      */
     public static function create(Actor $actor, CreateProjectData $data): self
@@ -389,6 +379,18 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     public function link(): HasOne
     {
         return $this->hasOne(ProjectLink::class, 'project_id');
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The project whose folder link waits on the one-time code, if one does.
+     *
+     * @return Option<self>
+     */
+    public static function findWaitingOnLinkCode(string $code): Option
+    {
+        return self::query()->linkWaitingOnDigest(ProjectLink::digestOf($code))->option();
     }
 
     // ----------[ Scopes ]----------

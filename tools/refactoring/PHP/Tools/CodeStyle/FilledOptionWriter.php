@@ -37,7 +37,12 @@ final class FilledOptionWriter extends RefactorTool
     /**
      * The reads of an Option that give its value, which the plain value replaces whole.
      */
-    private const array VALUE_READS = ['get', 'getOrElse', 'getOrCall', 'getOrThrow'];
+    private const array VALUE_READS = [
+        'get',
+        'getOrElse',
+        'getOrCall',
+        'getOrThrow',
+    ];
 
     // ----------[ Steps ]----------
 
@@ -114,7 +119,10 @@ final class FilledOptionWriter extends RefactorTool
 
                 foreach ($class->getMethods() as $method) {
                     if (strtolower($method->name->toString()) === $methodName) {
-                        return [$file, $method];
+                        return [
+                            $file,
+                            $method,
+                        ];
                     }
                 }
             }
@@ -141,7 +149,10 @@ final class FilledOptionWriter extends RefactorTool
         $isBuiltIn = in_array(strtolower($text), ['string', 'int', 'float', 'bool', 'array'], true);
         $node = $isBuiltIn ? new Node\Identifier($text) : self::classNameOf($method, $text);
 
-        return ['node' => $node, 'text' => $text];
+        return [
+            'node' => $node,
+            'text' => $text,
+        ];
     }
 
     /**
@@ -151,7 +162,11 @@ final class FilledOptionWriter extends RefactorTool
     {
         $resolved = $method->getAttribute('docNames', [])[$text] ?? null;
 
-        return is_string($resolved) ? new FullyQualified($resolved) : new Name($text);
+        if (is_string($resolved)) {
+            return new FullyQualified($resolved);
+        }
+
+        return new Name($text);
     }
 
     /**
@@ -176,6 +191,7 @@ final class FilledOptionWriter extends RefactorTool
     private static function unwrapCallsIn(TreeFile $file, string $className, string $methodName, int $position, string $name): bool
     {
         $isChanged = false;
+
         $calls = [
             ...$file->nodesOf(New_::class),
             ...$file->nodesOf(StaticCall::class),
@@ -231,7 +247,11 @@ final class FilledOptionWriter extends RefactorTool
         $isSome = ($value instanceof New_ || $value instanceof StaticCall) && $value->class instanceof Name
             && FilledOptionValidator::resolvedOf($value->class) === 'PhpOption\\Some';
 
-        return $isSome ? ($value->getArgs()[0]->value ?? null) : null;
+        if ($isSome) {
+            return $value->getArgs()[0]->value ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -245,6 +265,7 @@ final class FilledOptionWriter extends RefactorTool
 
         foreach ($file->find(static fn (Node $node): bool => $node instanceof Variable || $node instanceof PropertyFetch) as $read) {
             $isMethodVariable = $read instanceof Variable && $read->name === $name && self::functionOf($read) === $method;
+
             $isPropertyRead = $isPromoted && $read instanceof PropertyFetch && $read->name instanceof Node\Identifier
                 && $read->name->toString() === $name && self::isObjectOf($read->var, $className);
 
@@ -269,6 +290,7 @@ final class FilledOptionWriter extends RefactorTool
     private static function rewriteRead(TreeFile $file, Expr $read): void
     {
         $holder = $read->getAttribute('parent');
+
         $isValueRead = $holder instanceof MethodCall && $holder->var === $read && $holder->name instanceof Node\Identifier
             && in_array($holder->name->toString(), self::VALUE_READS, true);
 

@@ -56,7 +56,12 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
 
         $segments = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_2');
-        $this->assertSame([self::SAMPLE_NPM_CI, self::SAMPLE_NPM_TEST], array_map(fn ($segment) => $segment->text, $segments));
+
+        $this->assertSame([
+            self::SAMPLE_NPM_CI,
+            self::SAMPLE_NPM_TEST,
+        ], array_map(fn ($segment) => $segment->text, $segments));
+
         $this->assertStringContainsString($segments[1]->id, $reply->shellCommand->get());
         $this->assertSame($actorId, $this->app->make(ShellSegmentCache::class)->actorOf($segments[0]->id)->get());
     }

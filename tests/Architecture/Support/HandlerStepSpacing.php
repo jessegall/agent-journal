@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Bus\CommandHandler;
+use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
@@ -16,6 +17,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\Domains\HandlerStepSpacer;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class HandlerStepSpacing extends ArchitectureValidator
@@ -27,21 +30,31 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
         return 'handler-step-spacing-1';
     }
 
+    public function fixingTool(): RefactorTool
+    {
+        return new HandlerStepSpacer();
+    }
+
     /** @return list<string> */
     public function collect(ParsedFile $file): array
     {
-        return self::formatted($file) === $file->code ? [] : ['the handler steps are not spaced'];
+        return self::formatted($file->code, $file->statements) === $file->code ? [] : ['the handler steps are not spaced'];
     }
 
-    public static function formatted(ParsedFile $file): string
+    /**
+     * The code with each command handler's steps grouped by blank lines.
+     *
+     * @param  array<Node>  $statements
+     * @return string
+     */
+    public static function formatted(string $code, array $statements): string
     {
-        $code = $file->code;
 
         if (! str_contains($code, 'handle')) {
             return $code;
         }
 
-        $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
+        $classes = NodeIndex::findInstanceOf($statements, Class_::class);
 
         foreach (array_reverse($classes) as $class) {
             $method = $class->getMethod('handle');
@@ -180,8 +193,8 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
                 $formatted = ParsedFile::fromPath($folder.'/FormattedHandler.php');
                 $expected = str_replace('FormattedHandler', 'UnformattedHandler', $formatted->code);
 
-                $this->assertSame($expected, HandlerStepSpacing::formatted($unformatted));
-                $this->assertSame($formatted->code, HandlerStepSpacing::formatted($formatted));
+                $this->assertSame($expected, HandlerStepSpacing::formatted($unformatted->code, $unformatted->statements));
+                $this->assertSame($formatted->code, HandlerStepSpacing::formatted($formatted->code, $formatted->statements));
             }
 
             public function test_every_handler_groups_its_steps(): void
@@ -191,7 +204,7 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
                 $root = base_path().'/';
                 $files = array_map(static fn (string $path) => substr($path, strlen($root)), array_keys(array_filter($findings)));
 
-                $this->assertNoResults($files, 'Run composer lint to group handler steps.');
+                $this->assertNoResults($files, 'Group them with php tools/refactor handler-steps --apply.');
             }
         };
     }

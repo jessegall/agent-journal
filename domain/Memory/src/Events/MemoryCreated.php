@@ -38,6 +38,8 @@ final readonly class MemoryCreated implements ActorActivity, MemoryEvent
 
     public function activityDetails(): array
     {
-        return [self::MEMORY_LABEL => $this->text];
+        return [
+            self::MEMORY_LABEL => $this->text,
+        ];
     }
 }

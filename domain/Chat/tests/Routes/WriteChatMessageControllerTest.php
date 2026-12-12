@@ -26,7 +26,11 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'actor_id' => $actor->getKey(), 'body' => 'Hello']);
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $chat->id,
+            'actor_id' => $actor->getKey(),
+            'body' => 'Hello',
+        ]);
     }
 
     public function test_files_sent_with_a_message_show_on_it_and_download(): void
@@ -35,7 +39,10 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $chat = $this->chat();
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'See the file', 'files' => [$file]]);
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
+            'body' => 'See the file',
+            'files' => [$file],
+        ]);
 
         $page = $this->get("/chats/{$chat->id}");
         $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.0.attachments.0.name', 'notes.txt'));
@@ -49,7 +56,10 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
         $firstId = (string) DB::table('messages')->where('body', 'First')->value('id');
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Second', 'repliesToMessageId' => $firstId]);
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
+            'body' => 'Second',
+            'repliesToMessageId' => $firstId,
+        ]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.1.replyTo.id', $firstId)

@@ -35,7 +35,6 @@
         "barryvdh/laravel-ide-helper": "*",
         "brianium/paratest": "^7.30",
         "fakerphp/faker": "^1.24",
-        "friendsofphp/php-cs-fixer": "^3.95",
         "larastan/larastan": "^3.9",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",
@@ -101,7 +100,6 @@
             "Tests\\Fixtures\\Modules\\Notes\\Tests\\": "tests/Fixtures/Modules/Notes/tests/",
             "Tests\\Fixtures\\": "tests/Fixtures/",
             "Tests\\": "tests/",
-            "Tools\\CodeStyle\\": "tools/code-style/",
             "Tools\\ModelDocs\\": "tools/model-docs/",
             "Tools\\PHPStan\\": "tools/phpstan/",
             "Tools\\Refactoring\\PHP\\": "tools/refactoring/PHP/"
@@ -129,14 +127,30 @@
         ],
         "lint": [
             "@php tools/refactor relation-api --apply",
-            "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
+            "@php tools/refactor typed-constants --in=app,domain,tests,engine-tests,tools --apply",
+            "@php tools/refactor ternary-returns --in=app,domain,tools --apply",
+            "@php tools/refactor attribute-order --in=app,domain --apply",
+            "@php tools/refactor standalone-attributes --in=app,domain --apply",
+            "@php tools/refactor array-lines --in=app,domain,tools --apply",
+            "@php tools/refactor model-sections --in=app,domain --apply",
+            "@php tools/refactor multiline-spacing --in=app,domain --apply",
+            "@php tools/refactor handler-steps --in=app,domain --apply",
+            "@php tools/refactor blank-line-after-block --in=app,domain,tests,engine-tests --apply",
             "pint --parallel",
             "@php tools/refactor guideline-code --apply"
         ],
         "lint:check": [
             "@php tools/refactor relation-api --check",
             "pint --parallel --test",
-            "@php -d memory_limit=1G vendor/bin/php-cs-fixer check --config=tools/code-style/php-cs-fixer.php",
+            "@php tools/refactor typed-constants --in=app,domain,tests,engine-tests,tools --check",
+            "@php tools/refactor ternary-returns --in=app,domain,tools --check",
+            "@php tools/refactor attribute-order --in=app,domain --check",
+            "@php tools/refactor standalone-attributes --in=app,domain --check",
+            "@php tools/refactor array-lines --in=app,domain,tools --check",
+            "@php tools/refactor model-sections --in=app,domain --check",
+            "@php tools/refactor multiline-spacing --in=app,domain --check",
+            "@php tools/refactor handler-steps --in=app,domain --check",
+            "@php tools/refactor blank-line-after-block --in=app,domain,tests,engine-tests --check",
             "@php tools/refactor guideline-code --check"
         ],
         "ci:check": [

@@ -11,9 +11,9 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\ModelRelationReader;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**

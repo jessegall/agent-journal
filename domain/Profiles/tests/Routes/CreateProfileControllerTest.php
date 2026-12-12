@@ -15,7 +15,12 @@ final class CreateProfileControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('profiles.index'))->post(route('profiles.store'), ['name' => 'Reviewer', 'program' => 'claude', 'model' => 'sonnet', 'brief' => 'Review the change.'])->assertRedirect(route('profiles.index'));
+        $this->from(route('profiles.index'))->post(route('profiles.store'), [
+            'name' => 'Reviewer',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Review the change.',
+        ])->assertRedirect(route('profiles.index'));
 
         $this->assertDatabaseHas('profiles', ['name' => 'Reviewer']);
     }

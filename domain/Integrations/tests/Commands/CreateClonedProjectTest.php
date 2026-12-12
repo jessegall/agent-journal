@@ -32,6 +32,11 @@ final class CreateClonedProjectTest extends EngineTestCase
         $cloned = $this->dispatch(new CreateClonedProjectCommand($owner->getKey(), $import->id, $data));
 
         $this->assertSame(RepositoryImportStatus::Cloned, $cloned->status);
-        $this->assertDatabaseHas('projects', ['id' => $cloned->projectId->get(), 'name' => 'hello', 'folder' => $import->folder]);
+
+        $this->assertDatabaseHas('projects', [
+            'id' => $cloned->projectId->get(),
+            'name' => 'hello',
+            'folder' => $import->folder,
+        ]);
     }
 }

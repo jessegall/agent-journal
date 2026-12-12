@@ -18,7 +18,10 @@ final class CreateQuestionToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateQuestionTool::class, ['title' => self::SAMPLE_WHICH_DATABASE, 'context' => 'Postgres or SQLite.'])->assertHasNoErrors();
+        JournalServer::tool(CreateQuestionTool::class, [
+            'title' => self::SAMPLE_WHICH_DATABASE,
+            'context' => 'Postgres or SQLite.',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('questions', ['title' => self::SAMPLE_WHICH_DATABASE]);
     }

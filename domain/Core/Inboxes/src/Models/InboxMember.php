@@ -47,7 +47,9 @@ final class InboxMember extends ChildModel
 
     protected function casts(): array
     {
-        return ['is_hidden' => 'boolean'];
+        return [
+            'is_hidden' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------

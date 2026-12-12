@@ -10,6 +10,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Architecture\Support\ModelSectionReader;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
 
 /**
  * An Eloquent model's methods sit in marked sections in a fixed order, each holding one kind of method. Per file it
@@ -57,7 +59,12 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'Sort the model methods into their sections: run composer lint.';
+        return 'Sort the model methods into their sections: php tools/refactor model-sections --apply';
+    }
+
+    public function fixingTool(): RefactorTool
+    {
+        return new ModelSectionSorter();
     }
 
     /**
@@ -140,7 +147,7 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
     /**
      * An Eloquent model's methods sit in marked sections in a fixed order, each holding one type of method, with
      * constructors named create and Queries statics named by what they answer. The sections and names are in
-     * tools/refactoring/naming/model-sections.md; ModelSectionValidator lists every fault and composer lint sorts the methods.
+     * tools/refactoring/naming/model-sections.md; ModelSectionValidator lists every fault and the model-sections tool sorts the methods.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
@@ -154,7 +161,7 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
                 return [new FixtureCase('an accessor outside accessors and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AccessorOutsideAccessorSection.php'], [['calls', ['Attribute::get' => 1]], ['fault', 20, 'accessor progress sits in Getters, not in Accessors'], ['fault', 27, 'method isDone is no accessor, so it does not belong in Accessors']]), new FixtureCase('misplaced predicates transformers and calculations are flagged', ['tests/Fixtures/ModelSections/RepliesInTheWrongSection.php'], [['fault', 17, 'method label answers no yes or no, so it does not belong in Predicates'], ['fault', 24, 'method isOpen gives no value, so it does not belong in Getters']]), new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [['fault', 17, 'method isOpen is no assert method, so it does not belong in Asserts'], ['fault', 24, 'assert method assertOpen sits in Internals, not in Asserts']]), new FixtureCase('a builder one constructor uses is flagged', ['tests/Fixtures/ModelSections/ConstructorsNamedOtherwise.php'], [['builder', 32, 'ConstructorsNamedOtherwise', 'draft', 'open']]), new FixtureCase('a batch constructor that gives no ids is flagged', ['tests/Fixtures/ModelSections/BatchNamedCreate.php'], [['fault', 19, 'batch constructor create returns the ids of the rows it wrote, as an array']]), new FixtureCase('an assert judging a read and an assert after the work are flagged', ['tests/Fixtures/ModelSections/AssertThatJudgesRead.php'], [['fault', 34, 'method reopen calls an assert after its work: call each assert first'], ['fault', 53, 'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead'], ['fault', 64, 'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()']]), new FixtureCase('an accessor in accessors is clean', ['tests/Fixtures/ModelSections/AccessorInAccessorSection.php'], [['calls', ['Attribute::get' => 1]]])];
             }
 
-            private const string HOW_TO_FIX = 'Sort them with composer lint: ';
+            private const string HOW_TO_FIX = 'Sort them with php tools/refactor model-sections --apply: ';
 
             public function test_every_model_method_sits_in_a_known_section_in_order(): void
             {

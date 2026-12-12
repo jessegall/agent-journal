@@ -71,7 +71,9 @@ final class MarkActorActivityTest extends EngineTestCase
              */
             public function activityDetails(): array
             {
-                return ['Memory' => 'Keep the tests fast'];
+                return [
+                    'Memory' => 'Keep the tests fast',
+                ];
             }
         };
     }

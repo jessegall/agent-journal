@@ -69,9 +69,15 @@ final readonly class AgentsDomain implements Domain
     public function listeners(): array
     {
         return [
-            MessageCreated::class => [ReplyToNewMessage::class],
-            AgentCreated::class => [UpdateActorName::class],
-            AgentUpdated::class => [UpdateActorName::class],
+            MessageCreated::class => [
+                ReplyToNewMessage::class,
+            ],
+            AgentCreated::class => [
+                UpdateActorName::class,
+            ],
+            AgentUpdated::class => [
+                UpdateActorName::class,
+            ],
         ];
     }
 
@@ -82,12 +88,16 @@ final readonly class AgentsDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['agent' => Agent::class];
+        return [
+            'agent' => Agent::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -109,7 +119,11 @@ final readonly class AgentsDomain implements Domain
 
     public function states(): array
     {
-        return [AgentsRootState::class, ShellLineState::class, WaitingState::class];
+        return [
+            AgentsRootState::class,
+            ShellLineState::class,
+            WaitingState::class,
+        ];
     }
 
     /**

@@ -73,6 +73,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $mount = storage_path('framework/testing/bridge-'.uniqid());
         mkdir($mount.'/code/site', 0777, true);
         mkdir($mount.'/.hidden');
+
         config([
             'journal.system_bridge.enabled' => true,
             'journal.system_bridge.host_folder' => self::HOME,

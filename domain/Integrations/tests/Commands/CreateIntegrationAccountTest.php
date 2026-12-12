@@ -39,7 +39,11 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $account = $this->waitingAccount($this->actor());
         $code = $this->codeOf($account->id);
 
-        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id, 'code_digest' => hash('sha256', $code)]);
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $account->id,
+            'code_digest' => hash('sha256', $code),
+        ]);
+
         $this->assertDatabaseMissing('integration_accounts', ['code_digest' => $code]);
     }
 

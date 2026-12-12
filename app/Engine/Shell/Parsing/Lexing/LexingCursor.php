@@ -219,6 +219,7 @@ final class LexingCursor
                 $closing => -1,
                 default => 0,
             };
+
             $this->advanceOrRefuse(1, $start, $reason);
         } while ($depth > 0);
     }

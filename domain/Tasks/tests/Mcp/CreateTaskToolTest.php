@@ -18,7 +18,10 @@ final class CreateTaskToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateTaskTool::class, ['title' => self::SAMPLE_FIX_THE_SOCKET, 'brief' => 'It drops.'])->assertHasNoErrors();
+        JournalServer::tool(CreateTaskTool::class, [
+            'title' => self::SAMPLE_FIX_THE_SOCKET,
+            'brief' => 'It drops.',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_FIX_THE_SOCKET, 'status' => 'open']);
     }

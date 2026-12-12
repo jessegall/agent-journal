@@ -15,7 +15,13 @@ use App\Engine\Shell\Classifying\ProgramCall;
  */
 final readonly class SourceReaderCallClassifier implements CallClassifier
 {
-    private const array SOURCE_READERS = ['eval', 'source', '.', 'ksh', 'fish'];
+    private const array SOURCE_READERS = [
+        'eval',
+        'source',
+        '.',
+        'ksh',
+        'fish',
+    ];
 
     public function classifies(ProgramCall $call): bool
     {

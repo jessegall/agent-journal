@@ -214,7 +214,9 @@ final readonly class MoveClassesStep implements RefactorStep
             $file->import(NamespacePrefix::importedNamespaceOf($parent, $prefix));
         }
 
-        return [$prefix.'\\'.ClassNameText::shortName($class)];
+        return [
+            $prefix.'\\'.ClassNameText::shortName($class),
+        ];
     }
 
     /**

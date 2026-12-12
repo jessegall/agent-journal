@@ -27,6 +27,7 @@ final readonly class ToggleChatReactionController
     {
         $authenticatedActorId = $this->current->actor()->getKey();
         $data = new MessageReactionData($request->reaction());
+
         $this->commands->dispatch(
             new UpdateChatReactionCommand($authenticatedActorId, $request->inboxId(), $request->messageId(), $data),
         );

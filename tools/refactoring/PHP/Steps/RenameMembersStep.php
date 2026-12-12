@@ -1122,7 +1122,9 @@ final readonly class RenameMembersStep implements RefactorStep
             throw self::parameterMissing($path, $line, $parameter);
         }
 
-        return [$innermost];
+        return [
+            $innermost,
+        ];
     }
 
     /**

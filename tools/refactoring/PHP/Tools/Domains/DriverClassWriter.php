@@ -10,10 +10,10 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DriverKeyReader;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -52,7 +52,10 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
         $drivers = [];
 
         foreach ($tree->files() as $file) {
-            $drivers = [...$drivers, ...DriverKeyReader::declaredIn($file->statements)];
+            $drivers = [
+                ...$drivers,
+                ...DriverKeyReader::declaredIn($file->statements),
+            ];
         }
 
         foreach ($tree->files() as $file) {

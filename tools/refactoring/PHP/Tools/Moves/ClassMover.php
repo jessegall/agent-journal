@@ -89,7 +89,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     private static function expanded(CodebaseTree $tree, string $old, string $new): array
     {
         if (! str_ends_with($old, self::EVERY_CLASS)) {
-            return [$old => $new];
+            return [
+                $old => $new,
+            ];
         }
 
         $from = substr($old, 0, -1);

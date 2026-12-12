@@ -69,7 +69,10 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
-        Looping::class => [RecordWorkerHeartbeat::class, SetStaleActorsOffline::class],
+        Looping::class => [
+            RecordWorkerHeartbeat::class,
+            SetStaleActorsOffline::class,
+        ],
         ActorPresenceUpdated::class => [StopOfflineAgentContainer::class],
         WorkerStarting::class => [LoadClassificationDatabase::class],
     ];

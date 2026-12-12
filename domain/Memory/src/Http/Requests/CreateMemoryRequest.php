@@ -26,7 +26,9 @@ final class CreateMemoryRequest extends FormRequest
     {
         return [
             'text' => [
-                'required', 'string', 'max:400',
+                'required',
+                'string',
+                'max:400',
             ],
         ];
     }

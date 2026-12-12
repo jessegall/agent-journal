@@ -88,13 +88,27 @@ final readonly class ChatDomain implements Domain
     public function listeners(): array
     {
         return [
-            HookCalled::class => [MarkToolUse::class],
-            ShellSegmentStarted::class => [ShowAgentActivity::class],
-            AgentWaitEvent::class => [ShowAgentWait::class],
-            ActorActivity::class => [MarkActorActivity::class],
-            DriverRunStopRequested::class => [MarkStoppedRun::class],
-            MessageCreated::class => [MarkTurnDone::class],
-            QuestionCreated::class => [MarkCreatedQuestion::class],
+            HookCalled::class => [
+                MarkToolUse::class,
+            ],
+            ShellSegmentStarted::class => [
+                ShowAgentActivity::class,
+            ],
+            AgentWaitEvent::class => [
+                ShowAgentWait::class,
+            ],
+            ActorActivity::class => [
+                MarkActorActivity::class,
+            ],
+            DriverRunStopRequested::class => [
+                MarkStoppedRun::class,
+            ],
+            MessageCreated::class => [
+                MarkTurnDone::class,
+            ],
+            QuestionCreated::class => [
+                MarkCreatedQuestion::class,
+            ],
         ];
     }
 
@@ -105,7 +119,9 @@ final readonly class ChatDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array

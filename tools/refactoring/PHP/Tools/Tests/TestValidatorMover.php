@@ -426,10 +426,14 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if ($actual instanceof StaticCall && $this->isTesterCall($actual, 'findingsOf')) {
-            return [$this->projectAction($tree, $actual, $expected, $message)];
+            return [
+                $this->projectAction($tree, $actual, $expected, $message),
+            ];
         }
 
-        return [$this->fixtureAction($tree, $actual, $expected)];
+        return [
+            $this->fixtureAction($tree, $actual, $expected),
+        ];
     }
 
     /**
@@ -490,7 +494,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function concatenated(Expr $expression): array
     {
         if (! $expression instanceof Expr\BinaryOp\Concat) {
-            return [$expression];
+            return [
+                $expression,
+            ];
         }
 
         return [
@@ -734,7 +740,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function pathsOf(Node $paths): array
     {
         if (! $paths instanceof Array_) {
-            return [self::pathOf($paths)];
+            return [
+                self::pathOf($paths),
+            ];
         }
 
         $found = [];
@@ -1704,7 +1712,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $isFile = pathinfo($path, PATHINFO_EXTENSION) !== '';
 
         if ($isFile) {
-            return [$path];
+            return [
+                $path,
+            ];
         }
 
         return array_map(static fn (TreeFile $file) => $file->path, $tree->textFilesUnder($path, $fileNames));
@@ -1855,7 +1865,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         $isClassConstant = $segment instanceof ClassConstFetch && $segment->class instanceof Name
-            && in_array($segment->class->toLowerString(), ['self', 'static'], true) && $segment->name instanceof Identifier;
+            && in_array($segment->class->toLowerString(), [
+                'self',
+                'static',
+            ], true) && $segment->name instanceof Identifier;
 
         if ($isClassConstant) {
             foreach ($test->getConstants() as $constants) {

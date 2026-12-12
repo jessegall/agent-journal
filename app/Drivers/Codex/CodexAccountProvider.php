@@ -92,7 +92,13 @@ final readonly class CodexAccountProvider extends AccountProvider
 
         $decoded = base64_decode(strtr($sections[1], '-_', '+/'), true);
 
-        return is_string($decoded) && str_starts_with($decoded, '{') ? $decoded : '{}';
+        $isJsonObject = is_string($decoded) && str_starts_with($decoded, '{');
+
+        if ($isJsonObject) {
+            return $decoded;
+        }
+
+        return '{}';
     }
 
     /**

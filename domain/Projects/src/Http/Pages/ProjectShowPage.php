@@ -41,7 +41,9 @@ final class ProjectShowPage extends ProjectsPageLayout
      */
     protected function recordActions(): array
     {
-        return [PageActionData::dialog(self::LINK_LABEL, self::LINK_DIALOG)];
+        return [
+            PageActionData::dialog(self::LINK_LABEL, self::LINK_DIALOG),
+        ];
     }
 
     /**
@@ -54,6 +56,8 @@ final class ProjectShowPage extends ProjectsPageLayout
         $url = route('projects.link', $this->request->recordId());
         $form = CreationFormData::of(self::LINK_DIALOG, self::LINK_LABEL, [], 'Make the link line', $url);
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 }

@@ -41,7 +41,9 @@ final class SettingValue extends RootModel
      */
     protected function casts(): array
     {
-        return ['value' => 'json'];
+        return [
+            'value' => 'json',
+        ];
     }
 
     // ----------[ Getters ]----------

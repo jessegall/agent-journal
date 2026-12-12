@@ -11,6 +11,8 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ClassConstantTypeWriter;
 
 /**
  * The class constants of a file declared without a type, each with its line and name.
@@ -41,6 +43,16 @@ final readonly class UntypedConstantScan extends ArchitectureValidator
         }
 
         return $found;
+    }
+
+    public function message(): string
+    {
+        return 'Declare each class constant\'s type. Type the literal ones with php tools/refactor typed-constants --apply';
+    }
+
+    public function fixingTool(): RefactorTool
+    {
+        return new ClassConstantTypeWriter();
     }
 
     // ----------[ Tests ]----------

@@ -46,9 +46,21 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         Process::path($folder)->run(['git', 'remote', 'add', 'origin', 'git@example.com:someone/project.git'])->throw();
         File::put("{$folder}/README.md", 'A project.');
         Process::path($folder)->run(['git', 'add', 'README.md'])->throw();
+
         Process::path($folder)
-            ->run(['git', '-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', 'commit', '--quiet', '-m', 'First'])
+            ->run([
+                'git',
+                '-c',
+                'user.name=Tester',
+                '-c',
+                'user.email=tester@example.com',
+                'commit',
+                '--quiet',
+                '-m',
+                'First',
+            ])
             ->throw();
+
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'COPY_FOLDER' => $copy]);
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
@@ -56,6 +68,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
             ->run(['sh', "{$home}/link.sh"]);
+
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
@@ -93,6 +106,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     private function scriptFor(string $linkAddress, string $journalAddress): string
     {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
+
         $data = [
             'linkAddress' => $linkAddress,
             'journalAddress' => $journalAddress,

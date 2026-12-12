@@ -21,10 +21,19 @@ final class UpdateTaskToolTest extends EngineTestCase
     {
         $task = $this->task();
 
-        JournalServer::tool(UpdateTaskTool::class, ['task' => $task->id, 'status' => 'completed', 'outcome' => 'Fixed.'])
+        JournalServer::tool(UpdateTaskTool::class, [
+            'task' => $task->id,
+            'status' => 'completed',
+            'outcome' => 'Fixed.',
+        ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'status' => 'completed', 'outcome' => 'Fixed.', 'title' => self::SAMPLE_FIX_THE_SOCKET]);
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'status' => 'completed',
+            'outcome' => 'Fixed.',
+            'title' => self::SAMPLE_FIX_THE_SOCKET,
+        ]);
     }
 
     private function task(): TaskResource

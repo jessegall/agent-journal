@@ -31,6 +31,7 @@ final readonly class WriteChatMessageController
         $authenticatedActorId = $this->current->actor()->getKey();
         $data = new CreateChatMessageData($request->body(), $request->files());
         $repliesToMessageId = $request->repliesToMessageId();
+
         $this->commands->dispatch(
             new CreateChatMessageCommand($authenticatedActorId, $request->inboxId(), $data, $repliesToMessageId),
         );

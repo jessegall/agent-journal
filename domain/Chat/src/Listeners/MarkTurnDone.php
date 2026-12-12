@@ -32,6 +32,7 @@ final readonly class MarkTurnDone
 
         if ($endsTurn) {
             $data = new CreateChatMarkData(ChatMarkType::Done);
+
             $this->commands->dispatch(
                 new CreateChatMarkCommand($created->writerId, $created->inboxId, $data, None::create()),
             );

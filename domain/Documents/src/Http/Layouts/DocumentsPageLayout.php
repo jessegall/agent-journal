@@ -68,7 +68,9 @@ abstract class DocumentsPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', route('documents.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

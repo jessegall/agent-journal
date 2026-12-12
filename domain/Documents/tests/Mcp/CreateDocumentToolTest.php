@@ -18,7 +18,11 @@ final class CreateDocumentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateDocumentTool::class, ['title' => self::SAMPLE_DOMAIN_BLUEPRINT, 'abstract' => 'How every domain is built.', 'body' => '# Domain blueprint'])->assertHasNoErrors();
+        JournalServer::tool(CreateDocumentTool::class, [
+            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
+            'abstract' => 'How every domain is built.',
+            'body' => '# Domain blueprint',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('documents', ['title' => self::SAMPLE_DOMAIN_BLUEPRINT]);
     }

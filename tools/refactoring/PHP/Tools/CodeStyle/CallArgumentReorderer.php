@@ -8,9 +8,9 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 /**
  * Puts the arguments of each call of a method, by name, in another order, a nested call or a closure moving whole, and
@@ -47,7 +47,9 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
 
     protected function steps(): array
     {
-        return [$this->reorder(...)];
+        return [
+            $this->reorder(...),
+        ];
     }
 
     private function reorder(CodebaseTree $tree): void

@@ -68,7 +68,9 @@ abstract class SkillsPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', route('skills.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

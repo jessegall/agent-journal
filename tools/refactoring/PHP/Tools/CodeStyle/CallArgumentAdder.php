@@ -11,10 +11,10 @@ use ReflectionMethod;
 use RuntimeException;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\FailureSkipper;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\FailureSkipper;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -22,7 +22,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * each argument is Class::parameter=expression, the expression written with fully qualified class names, such as
  * App\Tasks\Commands\SaveTask\SaveTaskCommand::projects=\App\Projects\Dtos\ProjectSelection::all().
  */
-final class CallArgumentAdder extends RefactorTool implements FailureSkipper, ArgumentReceiver
+final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, FailureSkipper
 {
     // ----------[ Steps ]----------
 

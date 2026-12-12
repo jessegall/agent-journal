@@ -26,7 +26,10 @@ final class UpdateUploadToolTest extends EngineTestCase
         $inbox = $inboxes->create(new CreateInboxData('Team'), [$member]);
         $upload = $inboxes->createUpload($member, $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2)));
 
-        JournalServer::tool(UpdateUploadTool::class, ['inbox' => $inbox->id, 'upload' => $upload->id])->assertHasNoErrors();
+        JournalServer::tool(UpdateUploadTool::class, [
+            'inbox' => $inbox->id,
+            'upload' => $upload->id,
+        ])->assertHasNoErrors();
 
         $this->assertTrue(Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->isShared());
     }

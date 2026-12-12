@@ -51,10 +51,7 @@ final readonly class CreateChatHandler extends CommandHandler
             $command->projectId
         );
 
-        yield new CreateInboxCommand(new CreateInboxData($command->data->label), [
-            $actorId,
-            $participant->id,
-        ]);
+        yield new CreateInboxCommand(new CreateInboxData($command->data->label), [$actorId, $participant->id]);
     }
 
     /**

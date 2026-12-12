@@ -78,6 +78,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new comment with the next comment number.
      *

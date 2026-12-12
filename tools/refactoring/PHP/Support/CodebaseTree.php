@@ -107,7 +107,8 @@ final class CodebaseTree
     }
 
     /**
-     * The tree of the project's PHP code under its root, or of the given folders and files of it only.
+     * The tree of the project's PHP code under its root, or of the given folders and files of it only; the fixtures are
+     * in it only when a given path names them.
      *
      * @param  list<string>  $only  folders and files relative to the root
      * @return self
@@ -118,9 +119,13 @@ final class CodebaseTree
         $paths = array_map(static fn (string $path) => "{$root}/{$path}", $chosen);
         $folders = array_values(array_filter($paths, is_dir(...)));
         $namedFiles = array_values(array_filter($paths, is_file(...)));
-        $files = [...DomainFileReader::in($folders), ...$namedFiles];
+        $files = [
+            ...DomainFileReader::in($folders),
+            ...$namedFiles,
+        ];
         $current = array_filter($files, self::isCurrentCode(...));
-        $kept = $only === [] ? array_filter($current, self::isNoFixture(...)) : $current;
+        $namesFixtures = array_filter($chosen, static fn (string $path): bool => str_contains("/{$path}/", self::FIXTURES)) !== [];
+        $kept = $namesFixtures ? $current : array_filter($current, self::isNoFixture(...));
 
         return new self(array_values($kept), $root);
     }

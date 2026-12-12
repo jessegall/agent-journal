@@ -130,6 +130,8 @@ final class AgentsRootState extends ActorState
 
         $this->isStopRequested = false;
 
-        return [StateResponse::stop(self::STOPPED)];
+        return [
+            StateResponse::stop(self::STOPPED),
+        ];
     }
 }

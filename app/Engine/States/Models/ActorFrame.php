@@ -40,7 +40,9 @@ final class ActorFrame extends RootModel
      */
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        return [
+            'data' => 'array',
+        ];
     }
 
     // ----------[ Mutations ]----------

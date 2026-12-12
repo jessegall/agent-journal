@@ -15,10 +15,10 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 /**
  * Renames the array keys that fill a Data class through Class::from([...]), collect or validateAndCreate, after its
@@ -65,7 +65,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->renameKeys(...)];
+        return [
+            $this->renameKeys(...),
+        ];
     }
 
     private function renameKeys(CodebaseTree $tree): void

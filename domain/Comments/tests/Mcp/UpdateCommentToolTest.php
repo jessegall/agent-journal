@@ -21,7 +21,10 @@ final class UpdateCommentToolTest extends EngineTestCase
     {
         $comment = $this->comment();
 
-        JournalServer::tool(UpdateCommentTool::class, ['comment' => $comment->id, 'text' => self::SAMPLE_CURRENT_NEEDS_TWO])->assertHasNoErrors();
+        JournalServer::tool(UpdateCommentTool::class, [
+            'comment' => $comment->id,
+            'text' => self::SAMPLE_CURRENT_NEEDS_TWO,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => self::SAMPLE_CURRENT_NEEDS_TWO]);
     }

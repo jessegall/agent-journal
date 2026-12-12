@@ -221,13 +221,21 @@ final class StoreCallInliner extends RefactorTool
 
                 $resolved = $node instanceof Name ? $node->getAttribute('resolvedName') : null;
 
-                return $resolved instanceof FullyQualified ? ($this->nameFor)($resolved->toString()) : null;
+                if ($resolved instanceof FullyQualified) {
+                    return ($this->nameFor)($resolved->toString());
+                }
+
+                return null;
             }
         };
 
         $rewritten = new NodeTraverser($visitor)->traverse([$body])[0];
 
-        return $rewritten instanceof Expr ? $rewritten : throw new \LogicException('An inlined body is an expression.');
+        if ($rewritten instanceof Expr) {
+            return $rewritten;
+        }
+
+        throw new \LogicException('An inlined body is an expression.');
     }
 
     /**
@@ -297,7 +305,11 @@ final class StoreCallInliner extends RefactorTool
     {
         $bus = self::storeBusOf($store);
         $finder = new NodeFinder();
-        $selfNames = $finder->find($body, static fn (Node $node): bool => $node instanceof Name && in_array(strtolower($node->toString()), ['self', 'static', 'parent'], true));
+        $selfNames = $finder->find($body, static fn (Node $node): bool => $node instanceof Name && in_array(strtolower($node->toString()), [
+            'self',
+            'static',
+            'parent',
+        ], true));
         $currentUses = $finder->find($body, static fn (Node $node): bool => $node instanceof Variable && $node->name === 'this');
         $busUses = $finder->find($body, static fn (Node $node): bool => $node instanceof PropertyFetch && $node->var instanceof Variable && $node->var->name === 'this' && $node->name instanceof Identifier && $node->name->toString() === $bus);
 
@@ -566,7 +578,11 @@ final class StoreCallInliner extends RefactorTool
      */
     private static function domainOf(string $name): string
     {
-        return preg_match(self::DOMAIN_NAMESPACE, $name, $matches) === 1 ? $matches[1] : '';
+        if (preg_match(self::DOMAIN_NAMESPACE, $name, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return '';
     }
 
     /**
@@ -576,7 +592,11 @@ final class StoreCallInliner extends RefactorTool
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     /**

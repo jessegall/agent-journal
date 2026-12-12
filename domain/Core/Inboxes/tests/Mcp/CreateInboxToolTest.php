@@ -17,7 +17,10 @@ final class CreateInboxToolTest extends EngineTestCase
         $actor = $this->actor();
         $member = $this->newActor();
 
-        JournalServer::tool(CreateInboxTool::class, ['label' => 'Team', 'members' => [$member->getKey()]])->assertHasNoErrors();
+        JournalServer::tool(CreateInboxTool::class, [
+            'label' => 'Team',
+            'members' => [$member->getKey()],
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('inboxes', ['label' => 'Team']);
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $member->getKey()]);

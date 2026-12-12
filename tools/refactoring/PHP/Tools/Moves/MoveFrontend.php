@@ -57,7 +57,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->moveFiles(...)];
+        return [
+            $this->moveFiles(...),
+        ];
     }
 
     private function moveFiles(CodebaseTree $tree): void

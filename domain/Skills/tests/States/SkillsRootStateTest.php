@@ -32,6 +32,7 @@ final class SkillsRootStateTest extends EngineTestCase
             $this->tool($agent, ToolType::Shell),
             $this->tool($agent, ToolType::Write),
         ];
+
         $held = $this->tool($agent, ToolType::Write);
         $reading = $this->tool($agent, ToolType::Read);
         $skills->read($agent, $skill->id);

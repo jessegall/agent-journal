@@ -23,7 +23,12 @@ final class AddMessageReactionToolTest extends EngineTestCase
         $inbox = $inboxes->create(new CreateInboxData('Team'), [$actor]);
         $message = $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Hello'));
 
-        $arguments = ['inbox' => $inbox->id, 'message' => $message->id, 'reaction' => Reaction::ThumbsUp->value];
+        $arguments = [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+            'reaction' => Reaction::ThumbsUp->value,
+        ];
+
         JournalServer::tool(AddMessageReactionTool::class, $arguments)->assertHasNoErrors();
 
         $this->assertDatabaseHas('message_reactions', ['message_id' => $message->id, 'reaction' => '👍']);

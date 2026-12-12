@@ -55,6 +55,10 @@ final readonly class FolderMatchesResolver implements PageResolver
      */
     private static function countLineOf(int $count, string $home): string
     {
-        return $count === 1 ? "1 folder below {$home}" : "{$count} folders below {$home}";
+        if ($count === 1) {
+            return "1 folder below {$home}";
+        }
+
+        return "{$count} folders below {$home}";
     }
 }

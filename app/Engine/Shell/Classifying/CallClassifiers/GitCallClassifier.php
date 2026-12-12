@@ -15,9 +15,20 @@ use App\Engine\Shell\Classifying\ProgramCall;
  */
 final readonly class GitCallClassifier implements CallClassifier
 {
-    private const array VALUED_OPTIONS = ['-C', '--git-dir', '--work-tree', '--namespace'];
+    private const array VALUED_OPTIONS = [
+        '-C',
+        '--git-dir',
+        '--work-tree',
+        '--namespace',
+    ];
 
-    private const array FLAGS = ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'];
+    private const array FLAGS = [
+        '--no-pager',
+        '--no-optional-locks',
+        '--bare',
+        '--literal-pathspecs',
+        '-P',
+    ];
 
     private const string VALUED_FORM = '/^--(git-dir|work-tree|namespace)=/';
 
@@ -57,6 +68,10 @@ final readonly class GitCallClassifier implements CallClassifier
 
         $isFlag = in_array($option, self::FLAGS, true) || preg_match(self::VALUED_FORM, $option) === 1;
 
-        return $isFlag ? 1 : 0;
+        if ($isFlag) {
+            return 1;
+        }
+
+        return 0;
     }
 }

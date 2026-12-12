@@ -27,7 +27,9 @@ final class SignInRequest extends FormRequest
                 'required',
                 'string',
             ],
-            'remember' => ['boolean'],
+            'remember' => [
+                'boolean',
+            ],
         ];
     }
 

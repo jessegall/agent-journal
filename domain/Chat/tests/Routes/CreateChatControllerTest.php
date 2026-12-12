@@ -29,13 +29,27 @@ final class CreateChatControllerTest extends EngineTestCase
         $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
-        $response = $this->post('/chats', ['label' => self::LABEL, 'account' => self::ACCOUNT, 'model' => 'gpt-6-luna', 'effort' => 'high']);
+        $response = $this->post('/chats', [
+            'label' => self::LABEL,
+            'account' => self::ACCOUNT,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+        ]);
 
         $chat = $this->domain(InboxesStore::class)->forActor($viewer)->first();
         $agent = Agent::query()->first();
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
-        $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [$agent->driver, $agent->model, $agent->effort]);
+
+        $this->assertSame([
+            new CodexAccountProvider()->agentDriver(),
+            Model::Luna,
+            Effort::High,
+        ], [
+            $agent->driver,
+            $agent->model,
+            $agent->effort,
+        ]);
     }
 }

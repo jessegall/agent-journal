@@ -90,7 +90,9 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
 
     protected function casts(): array
     {
-        return ['status' => DocumentStatus::class];
+        return [
+            'status' => DocumentStatus::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

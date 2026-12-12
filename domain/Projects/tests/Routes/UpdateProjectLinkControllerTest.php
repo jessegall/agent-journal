@@ -51,6 +51,9 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 
-        return [$project, $project->currentLink()->get()->oneTimeCode()->get()];
+        return [
+            $project,
+            $project->currentLink()->get()->oneTimeCode()->get(),
+        ];
     }
 }

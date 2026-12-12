@@ -9,10 +9,10 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 /**
  * Points every use of one enum case at another case of the same enum, outside the enum itself, so cases can be

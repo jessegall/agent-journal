@@ -23,7 +23,10 @@ final class ReadMessageToolTest extends EngineTestCase
         $actor = $this->actor();
         [$inbox, $message] = $this->messageBy($actor);
 
-        JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => $message->id])->assertHasNoErrors();
+        JournalServer::tool(ReadMessageTool::class, [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('message_readers', ['message_id' => $message->id, 'actor_id' => $actor->getKey()]);
     }
@@ -41,6 +44,9 @@ final class ReadMessageToolTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
-        return [$inbox, $message];
+        return [
+            $inbox,
+            $message,
+        ];
     }
 }

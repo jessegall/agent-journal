@@ -22,8 +22,12 @@ final readonly class HookObject
         return [
             'event' => $call->event,
             'tool' => $call->toolName,
-            'prompt' => ['text' => $call->promptText()],
-            'shell' => ['command' => $call->shellCommand()],
+            'prompt' => [
+                'text' => $call->promptText(),
+            ],
+            'shell' => [
+                'command' => $call->shellCommand(),
+            ],
             'stop' => [
                 'closingWords' => $call->closingWords(),
                 'isAfterRefusedStop' => $call->isAfterRefusedStop(),

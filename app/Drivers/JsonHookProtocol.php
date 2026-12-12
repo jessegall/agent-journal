@@ -102,7 +102,9 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         }
 
         if (array_key_exists($toolName, static::TOOL_DETAILS)) {
-            return [static::TOOL_DETAILS[$toolName]];
+            return [
+                static::TOOL_DETAILS[$toolName],
+            ];
         }
 
         return [];
@@ -187,7 +189,10 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function toolFinishedReplyOf(HookResponse $response): array
     {
-        $output = ['hookEventName' => HookType::ToolFinished->value, 'additionalContext' => $response->context];
+        $output = [
+            'hookEventName' => HookType::ToolFinished->value,
+            'additionalContext' => $response->context,
+        ];
 
         return [
             'stdout' => json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR),

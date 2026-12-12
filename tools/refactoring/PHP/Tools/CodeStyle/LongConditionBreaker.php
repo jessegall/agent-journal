@@ -34,7 +34,9 @@ final class LongConditionBreaker extends RefactorTool
 
     protected function steps(): array
     {
-        return [$this->breakLines(...)];
+        return [
+            $this->breakLines(...),
+        ];
     }
 
     private function breakLines(CodebaseTree $tree): void
@@ -153,6 +155,7 @@ final class LongConditionBreaker extends RefactorTool
 
             if ($token->text === ':' && $token->id < 256 && ($openTernaries[$depth] ?? 0) > 0) {
                 $openTernaries[$depth]--;
+
                 $candidates[] = [
                     $index,
                     $depth,

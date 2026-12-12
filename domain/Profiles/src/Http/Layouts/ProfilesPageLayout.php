@@ -69,7 +69,9 @@ abstract class ProfilesPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

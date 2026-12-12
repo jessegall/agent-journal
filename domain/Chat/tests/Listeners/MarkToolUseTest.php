@@ -27,7 +27,11 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create(), new Some('npm test'), None::create(), None::create()));
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'type' => 'using', 'subject' => 'Bash']);
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'type' => 'using',
+            'subject' => 'Bash',
+        ]);
     }
 
     public function test_a_shell_calls_mark_keeps_the_tool_call_it_shows(): void
@@ -37,7 +41,10 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), None::create(), None::create()));
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'tool_call_id' => 'toolu_7']);
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'tool_call_id' => 'toolu_7',
+        ]);
     }
 
     public function test_a_finished_journal_search_gives_its_mark_the_number_of_results(): void

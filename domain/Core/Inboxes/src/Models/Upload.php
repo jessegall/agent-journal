@@ -82,7 +82,9 @@ final class Upload extends ChildModel
      */
     protected function casts(): array
     {
-        return ['message_id' => OptionCast::class];
+        return [
+            'message_id' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

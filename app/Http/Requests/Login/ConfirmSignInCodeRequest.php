@@ -38,7 +38,9 @@ final class ConfirmSignInCodeRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['code.required_without' => "That code didn't work. Please try again."];
+        return [
+            'code.required_without' => "That code didn't work. Please try again.",
+        ];
     }
 
     /**

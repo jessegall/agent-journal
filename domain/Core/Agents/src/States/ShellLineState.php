@@ -74,7 +74,9 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
 
-        return [new ToolUseCountdown($this, $limit, $this->refusal())];
+        return [
+            new ToolUseCountdown($this, $limit, $this->refusal()),
+        ];
     }
 
     /**

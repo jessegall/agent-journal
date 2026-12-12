@@ -117,10 +117,12 @@ final class CreationFormData extends Data
         string $notice,
     ): self {
         $after = route($afterRoute, absolute: false);
+
         $values = [
             'after' => $after,
             'notice' => $notice,
         ];
+
         $url = ReaderActionAddress::of($command, $recordId, $values);
 
         return self::confirm($dialog, "Delete {$name}", self::DELETE, $url);

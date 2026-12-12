@@ -67,6 +67,8 @@ final class ScriptRunnerTest extends EngineTestCase
         $script = ScriptParser::parse(self::SOURCE);
         $yields = new ScriptRunner()->run($script, $trigger, ['hook' => $hook], 'agent-id');
 
-        return [...$yields];
+        return [
+            ...$yields,
+        ];
     }
 }

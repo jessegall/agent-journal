@@ -46,7 +46,9 @@ final class AppServerRequest
      */
     public static function initialized(): array
     {
-        return ['method' => 'initialized'];
+        return [
+            'method' => 'initialized',
+        ];
     }
 
     /**

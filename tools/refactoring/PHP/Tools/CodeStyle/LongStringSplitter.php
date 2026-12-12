@@ -23,7 +23,9 @@ final class LongStringSplitter extends RefactorTool
 
     protected function steps(): array
     {
-        return [$this->splitStrings(...)];
+        return [
+            $this->splitStrings(...),
+        ];
     }
 
     private function splitStrings(CodebaseTree $tree): void

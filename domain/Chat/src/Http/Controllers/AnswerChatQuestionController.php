@@ -27,6 +27,7 @@ final readonly class AnswerChatQuestionController
     {
         $authenticatedActorId = $this->current->actor()->getKey();
         $data = new CreateChatQuestionAnswerData($request->answer());
+
         $this->commands->dispatch(
             new CreateChatQuestionAnswerCommand(
                 $authenticatedActorId,

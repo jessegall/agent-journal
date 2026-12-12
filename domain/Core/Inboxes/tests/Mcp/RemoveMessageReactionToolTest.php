@@ -24,7 +24,12 @@ final class RemoveMessageReactionToolTest extends EngineTestCase
         $message = $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Hello'));
         $inboxes->addReaction($actor, $inbox->id, $message->id, Reaction::ThumbsUp);
 
-        $arguments = ['inbox' => $inbox->id, 'message' => $message->id, 'reaction' => Reaction::ThumbsUp->value];
+        $arguments = [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+            'reaction' => Reaction::ThumbsUp->value,
+        ];
+
         JournalServer::tool(RemoveMessageReactionTool::class, $arguments)->assertHasNoErrors();
 
         $this->assertDatabaseCount('message_reactions', 0);

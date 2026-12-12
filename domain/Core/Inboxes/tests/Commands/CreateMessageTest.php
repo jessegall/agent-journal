@@ -41,6 +41,7 @@ final class CreateMessageTest extends EngineTestCase
             fn () => $this->dispatch(new CreateMessageCommand($this->newActor()->getKey(), $inbox->id, new CreateMessageData('Hi'), None::create())),
             InboxRefused::class,
         );
+
         $this->assertDatabaseCount('messages', 0);
     }
 

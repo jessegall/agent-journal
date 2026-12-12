@@ -42,14 +42,22 @@ final class ShowAgentActivityTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $first = '01JSEGMENTBBBBBBBBBBBBBBBB';
-        $segments = [new WrappedSegmentData($first, 'ls'), new WrappedSegmentData(self::SEGMENT, 'npm test --filter=Login')];
+
+        $segments = [
+            new WrappedSegmentData($first, 'ls'),
+            new WrappedSegmentData(self::SEGMENT, 'npm test --filter=Login'),
+        ];
+
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
         $this->dispatch(new UpdateShellSegmentCommand($first, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [$first, self::SEGMENT]);
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [
+            $first,
+            self::SEGMENT,
+        ]);
     }
 
     public function test_a_segment_no_longer_kept_reaches_nobody(): void

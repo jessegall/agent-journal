@@ -37,7 +37,16 @@ final class CreateChatTest extends EngineTestCase
         $agent = Agent::query()->firstOrFail();
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
-        $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [$agent->driver, $agent->model, $agent->effort]);
+
+        $this->assertSame([
+            new CodexAccountProvider()->agentDriver(),
+            Model::Luna,
+            Effort::High,
+        ], [
+            $agent->driver,
+            $agent->model,
+            $agent->effort,
+        ]);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void

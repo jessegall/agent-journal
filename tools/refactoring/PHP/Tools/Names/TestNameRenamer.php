@@ -42,7 +42,9 @@ final class TestNameRenamer extends RefactorTool
      */
     protected function steps(): array
     {
-        return [$this->renameTests(...)];
+        return [
+            $this->renameTests(...),
+        ];
     }
 
     /**

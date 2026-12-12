@@ -44,7 +44,9 @@ final class TaskLog extends ChildModel
 
     protected function casts(): array
     {
-        return ['is_important' => 'boolean'];
+        return [
+            'is_important' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------

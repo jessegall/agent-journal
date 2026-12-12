@@ -21,16 +21,23 @@ final class CreateProfileRequest extends FormRequest
     {
         return [
             'name' => [
-                'required', 'string', 'max:120',
+                'required',
+                'string',
+                'max:120',
             ],
             'program' => [
-                'required', 'string', 'max:32',
+                'required',
+                'string',
+                'max:32',
             ],
             'model' => [
-                'required', 'string', 'max:64',
+                'required',
+                'string',
+                'max:64',
             ],
             'brief' => [
-                'required', 'string',
+                'required',
+                'string',
             ],
         ];
     }

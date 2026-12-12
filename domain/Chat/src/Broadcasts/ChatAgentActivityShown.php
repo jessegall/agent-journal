@@ -47,7 +47,13 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     {
         $recent = array_map(self::arrayOf(...), $this->recent);
 
-        return ['__inertia' => ['props' => [self::PAGE_FIELD => $recent]]];
+        return [
+            '__inertia' => [
+                'props' => [
+                    self::PAGE_FIELD => $recent,
+                ],
+            ],
+        ];
     }
 
     /**

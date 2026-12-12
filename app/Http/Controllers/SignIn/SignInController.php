@@ -48,7 +48,11 @@ final readonly class SignInController
      */
     private function waitForTheCode(User $user, SignInRequest $request): RedirectResponse
     {
-        $pending = PendingSignInData::from(['userId' => $user->getKey(), 'shouldRemember' => $request->shouldRemember()]);
+        $pending = PendingSignInData::from([
+            'userId' => $user->getKey(),
+            'shouldRemember' => $request->shouldRemember(),
+        ]);
+
         $pending->keepIn($request->session());
 
         return $this->redirect->route('login.code');

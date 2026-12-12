@@ -16,7 +16,11 @@ final class CreateSkillToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateSkillTool::class, ['name' => 'Messages', 'description' => 'Read before answering messages.', 'body' => '# Messages'])->assertHasNoErrors();
+        JournalServer::tool(CreateSkillTool::class, [
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('skills', ['name' => 'Messages']);
     }

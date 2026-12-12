@@ -39,6 +39,7 @@ final readonly class MarkCreatedQuestion
 
         foreach ($chat as $inboxId) {
             $data = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
+
             $this->commands->dispatch(
                 new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),
             );

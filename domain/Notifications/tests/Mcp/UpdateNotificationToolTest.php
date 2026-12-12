@@ -21,7 +21,10 @@ final class UpdateNotificationToolTest extends EngineTestCase
     {
         $notification = $this->notification();
 
-        JournalServer::tool(UpdateNotificationTool::class, ['notification' => $notification->id, 'title' => self::SAMPLE_TASK_12_IS])->assertHasNoErrors();
+        JournalServer::tool(UpdateNotificationTool::class, [
+            'notification' => $notification->id,
+            'title' => self::SAMPLE_TASK_12_IS,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('notifications', ['id' => $notification->id, 'title' => self::SAMPLE_TASK_12_IS]);
     }

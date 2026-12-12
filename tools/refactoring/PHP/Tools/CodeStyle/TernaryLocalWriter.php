@@ -50,7 +50,9 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->writeLocals(...)];
+        return [
+            $this->writeLocals(...),
+        ];
     }
 
     private function writeLocals(CodebaseTree $tree): void
@@ -77,6 +79,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
 
             $name = $this->nameOf($file, $expression);
             $statement = self::statementOf($expression);
+
             $reason = match (true) {
                 $name === null => 'no name: give it one in the --list file as <file>:<line> <name>',
                 $statement === null => 'not in a statement of a function: write it by hand',
@@ -188,7 +191,11 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
 
         $isLoop = $statement instanceof Stmt\While_ || $statement instanceof Stmt\Do_ || $statement instanceof Stmt\For_;
 
-        return $isLoop ? 'a loop runs it again on each pass: write it by hand' : null;
+        if ($isLoop) {
+            return 'a loop runs it again on each pass: write it by hand';
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

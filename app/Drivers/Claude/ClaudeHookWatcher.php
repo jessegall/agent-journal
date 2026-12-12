@@ -48,6 +48,8 @@ final readonly class ClaudeHookWatcher implements FileWatcher
 
         $type = $payload->isCreatedFile() ? FileChangeType::Create : FileChangeType::Update;
 
-        return [FileChangeData::ofEntries($path, $type, $items)];
+        return [
+            FileChangeData::ofEntries($path, $type, $items),
+        ];
     }
 }

@@ -66,8 +66,12 @@ final readonly class IntegrationsDomain implements Domain
     public function listeners(): array
     {
         return [
-            IntegrationAccountDeleted::class => [EraseDeletedAccountToken::class],
-            RepositoryImportUpdated::class => [CreateClonedProject::class],
+            IntegrationAccountDeleted::class => [
+                EraseDeletedAccountToken::class,
+            ],
+            RepositoryImportUpdated::class => [
+                CreateClonedProject::class,
+            ],
         ];
     }
 
@@ -78,12 +82,16 @@ final readonly class IntegrationsDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['integration' => IntegrationAccount::class];
+        return [
+            'integration' => IntegrationAccount::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

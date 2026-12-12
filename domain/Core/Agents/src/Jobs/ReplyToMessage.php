@@ -77,6 +77,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         $body = $message->body;
         $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
         $attached = $message->attachedUploads()->all();
+
         $attachments = array_map(
             static fn (Upload $upload): string => self::attachmentOf($upload, $uploads),
             $attached,

@@ -24,7 +24,12 @@ final readonly class WrapperCallClassifier implements CallClassifier
 {
     private const string ASSIGNMENT = '/^([A-Za-z_][A-Za-z0-9_]*)=/';
 
-    private const array SHELLS = ['sh', 'dash', 'bash', 'zsh'];
+    private const array SHELLS = [
+        'sh',
+        'dash',
+        'bash',
+        'zsh',
+    ];
 
     public function __construct(
         private ClassificationRuleSetData $rules,
@@ -87,6 +92,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
             if ($option->isEmpty()) {
                 return None::create();
             }
+
             $count = $option->get()->takesNextArgument($cursor->text()) ? 2 : 1;
 
             $cursor->advance($count);

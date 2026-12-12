@@ -81,7 +81,9 @@ abstract class TasksPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', route('tasks.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

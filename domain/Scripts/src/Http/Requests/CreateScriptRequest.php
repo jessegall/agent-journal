@@ -21,10 +21,14 @@ final class CreateScriptRequest extends FormRequest
     {
         return [
             'name' => [
-                'required', 'string', 'max:120',
+                'required',
+                'string',
+                'max:120',
             ],
             'source' => [
-                'required', 'string', 'max:20000',
+                'required',
+                'string',
+                'max:20000',
             ],
         ];
     }

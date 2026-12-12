@@ -109,18 +109,24 @@ use Tests\Architecture\Support\ValueConstructorScan;
 use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
+use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
+use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
+use Tests\Architecture\Validators\CodeStyle\BlankLineAfterBlockValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
+use Tests\Architecture\Validators\CodeStyle\MultilineStatementSpacingValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SectionDividerValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
+use Tests\Architecture\Validators\CodeStyle\StandaloneAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
+use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
 use Tests\Architecture\Validators\CodeStyle\TestedFallbackValidator;
 use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
@@ -399,6 +405,12 @@ final class ArchitectureTester
         FilledOptionValidator::class,
         CommandIdReadValidator::class,
         UnpackedObjectValidator::class,
+        AttributeOrderValidator::class,
+        StandaloneAttributeValidator::class,
+        BlankLineAfterBlockValidator::class,
+        TernaryReturnValidator::class,
+        MultilineStatementSpacingValidator::class,
+        ArrayLineValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

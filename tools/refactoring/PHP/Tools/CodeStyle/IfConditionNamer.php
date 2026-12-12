@@ -26,13 +26,13 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\NamedIfScan;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\IfQuestionAssertion;
 use Tools\Refactoring\PHP\Support\IfQuestionName;
 use Tools\Refactoring\PHP\Support\IfQuestionScope;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -65,7 +65,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->accepted === [] ? $this->printPlan(...) : $this->applyPlan(...)];
+        return [
+            $this->accepted === [] ? $this->printPlan(...) : $this->applyPlan(...),
+        ];
     }
 
     private function printPlan(CodebaseTree $tree): void
@@ -75,6 +77,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             $scope = IfQuestionScope::for($condition);
             $suggestion = IfQuestionName::for($condition);
             $name = $suggestion['name'];
+
             $review = match (true) {
                 $scope === null => 'Extract by hand. This condition depends on its local scope or has an unknown parameter type.',
                 $name === '' => 'Choose a name for the question.',
@@ -143,12 +146,14 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         }
 
         $key = $scope->class->namespacedName?->toString().'|'.strtolower($name);
+
         $definition = [
             $entry['condition'],
             $entry['negated'],
             $scope->isStatic,
             $scope->parameters,
         ];
+
         $previous = $names[$key] ?? null;
 
         if (! self::isAvailableName($name, $scope->class) && $previous === null || $previous !== null && $previous !== $definition) {
@@ -252,18 +257,22 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         $question = $entry['negated'] && $condition instanceof BooleanNot ? $condition->expr : $condition;
         $inverse = $entry['negated'] && ! $condition instanceof BooleanNot;
+
         $result = match (true) {
             $inverse => self::oppositeOf($question),
             self::returnsBoolean($question) => $question,
             default => new Bool_($question),
         };
+
         $flags = Modifiers::PRIVATE | ($scope->isStatic ? Modifiers::STATIC : 0);
+
         $method = new ClassMethod($entry['name'], [
             'flags' => $flags,
             'params' => $parameters,
             'returnType' => new Identifier('bool'),
             'stmts' => [new Return_($result)],
         ]);
+
         $tags = [
             ...$parameterTags,
             ...IfQuestionAssertion::for($question, $inverse),
@@ -350,6 +359,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         if ($expression instanceof Expr\FuncCall && $expression->name instanceof Name) {
             $name = $expression->name->getLast();
+
             $booleans = [
                 'str_starts_with',
                 'str_ends_with',
@@ -411,6 +421,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             {
                 $path = (string) realpath(base_path(self::FIXTURE));
                 $code = (string) file_get_contents($path);
+
                 $entry = [
                     'file' => $path,
                     'line' => substr_count(substr($code, 0, (int) strpos($code, self::CONDITION)), "\n") + 1,
@@ -420,6 +431,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                     'negated' => false,
                     'review' => '',
                 ];
+
                 $tree = new CodebaseTree([$path]);
 
                 IfConditionNamer::fromArguments([json_encode($entry, JSON_THROW_ON_ERROR)])->run($tree, new Committer(false), new Container());
@@ -438,6 +450,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             {
                 $path = (string) realpath(base_path(self::FIXTURE));
                 $code = (string) file_get_contents($path);
+
                 $entry = [
                     'file' => $path,
                     'line' => 1,
@@ -447,6 +460,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                     'negated' => false,
                     'review' => '',
                 ];
+
                 $tree = new CodebaseTree([$path]);
 
                 IfConditionNamer::fromArguments([json_encode($entry, JSON_THROW_ON_ERROR)])->run($tree, new Committer(false), new Container());

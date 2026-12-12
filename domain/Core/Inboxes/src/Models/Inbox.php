@@ -87,7 +87,9 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
     protected function casts(): array
     {
-        return ['unread_count' => 'integer'];
+        return [
+            'unread_count' => 'integer',
+        ];
     }
 
     // ----------[ Constructors ]----------

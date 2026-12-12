@@ -25,10 +25,8 @@ final readonly class CreateAgentWaitHandler extends CommandHandler
     public function handle(CreateAgentWaitCommand $command, CreateAgentWaitData $data): iterable
     {
         $refusal = AgentRefused::commandNotRunning($data->command);
-        $segment = $this->segments->awaitableSegmentOf(
-            $command->authenticatedActorId,
-            $data->command,
-        )->getOrThrow($refusal);
+        $awaitable = $this->segments->awaitableSegmentOf($command->authenticatedActorId, $data->command);
+        $segment = $awaitable->getOrThrow($refusal);
 
         yield $this->waitFor($command->authenticatedActorId, $segment, $data);
     }

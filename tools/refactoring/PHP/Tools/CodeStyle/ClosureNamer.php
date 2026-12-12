@@ -22,10 +22,10 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\MethodExtraction;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 
@@ -68,7 +68,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->nameClosures(...)];
+        return [
+            $this->nameClosures(...),
+        ];
     }
 
     private function nameClosures(CodebaseTree $tree): void
@@ -88,6 +90,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     private function flaggedFiles(CodebaseTree $tree): iterable
     {
         $lines = array_merge(...array_values($this->locations));
+
         $holds = static fn (array $statements): bool => new NodeFinder()->findFirst(
             $statements,
             static fn (Node $node): bool => ($node instanceof Closure || $node instanceof ArrowFunction || $node instanceof Expr\CallLike)
@@ -148,6 +151,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
             }
 
             $isClosure = $node instanceof Closure || $node instanceof ArrowFunction;
+
             $sites[] = [
                 'place' => $location,
                 'node' => $node,
@@ -187,6 +191,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     private static function outerClosureAt(array $statements, int $line): Closure|ArrowFunction|null
     {
         $finder = new NodeFinder();
+
         $closures = $finder->find($statements, static fn (Node $node) => ($node instanceof Closure || $node instanceof ArrowFunction)
             && $node->getStartLine() === $line);
 
@@ -361,10 +366,12 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         $parameterArguments = array_map(static fn (Param $parameter) => new Arg(new Expr\Variable($parameter->var->name)), $site['parameters']);
         $variableArguments = array_map(static fn (string $variable) => new Arg(new Expr\Variable($variable)), $site['variables']);
         $isCallable = $site['isClosure'] && $site['variables'] === [];
+
         $arguments = $isCallable ? [new VariadicPlaceholder()] : [
             ...$parameterArguments,
             ...$variableArguments,
         ];
+
         $call = $site['isStatic']
             ? new Expr\StaticCall(new Name('self'), $site['name'], $arguments)
             : new Expr\MethodCall(new Expr\Variable('this'), $site['name'], $arguments);
@@ -391,12 +398,15 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         $node = $site['node'];
         $value = $node instanceof ArrowFunction ? $node->expr : $node;
         $isVoid = $returnType instanceof Identifier && in_array($returnType->name, ['void', 'never'], true);
+
         $statements = match (true) {
             $node instanceof Closure => $node->stmts,
             $isVoid => [new Stmt\Expression($value)],
             default => [new Stmt\Return_($value)],
         };
+
         $flags = Modifiers::PRIVATE | ($site['isStatic'] ? Modifiers::STATIC : 0);
+
         $method = new Stmt\ClassMethod($site['name'], [
             'flags' => $flags,
             'params' => $parameters,

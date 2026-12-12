@@ -18,7 +18,11 @@ final class CreateNotificationToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateNotificationTool::class, ['title' => self::SAMPLE_TASK_12_IS, 'text' => 'The worker finished it.', 'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA'])->assertHasNoErrors();
+        JournalServer::tool(CreateNotificationTool::class, [
+            'title' => self::SAMPLE_TASK_12_IS,
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('notifications', ['title' => self::SAMPLE_TASK_12_IS]);
     }

@@ -22,7 +22,10 @@ final class UpdateReminderToolTest extends EngineTestCase
     {
         $reminder = $this->reminder();
 
-        JournalServer::tool(UpdateReminderTool::class, ['reminder' => $reminder->id, 'title' => self::SAMPLE_VALIDATE_THE_RELEASE])->assertHasNoErrors();
+        JournalServer::tool(UpdateReminderTool::class, [
+            'reminder' => $reminder->id,
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'title' => self::SAMPLE_VALIDATE_THE_RELEASE]);
     }

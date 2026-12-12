@@ -40,7 +40,11 @@ final readonly class FallbackClassifier implements Contracts\CommandClassifier
 
         $embedded = $this->embeddings->classifySegment($segment);
 
-        return $embedded->isKnown() ? $embedded : $ruled;
+        if ($embedded->isKnown()) {
+            return $embedded;
+        }
+
+        return $ruled;
     }
 
     /**

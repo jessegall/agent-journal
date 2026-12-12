@@ -40,7 +40,11 @@ final readonly class ShellSegmentCache
         $this->cache->put($this->toolCallKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
 
         foreach ($segments as $segment) {
-            $record = ['actorId' => $actorId, 'text' => $segment->text];
+            $record = [
+                'actorId' => $actorId,
+                'text' => $segment->text,
+            ];
+
             $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
         }
 

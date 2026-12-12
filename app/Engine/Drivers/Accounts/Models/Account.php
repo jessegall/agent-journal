@@ -144,7 +144,11 @@ final class Account extends RootModel
         $label = $provider->label().' account';
         $taken = self::query()->labelledLike($label)->count();
 
-        return $taken === 0 ? $label : "{$label} ".($taken + 1);
+        if ($taken === 0) {
+            return $label;
+        }
+
+        return "{$label} ".($taken + 1);
     }
 
     /**

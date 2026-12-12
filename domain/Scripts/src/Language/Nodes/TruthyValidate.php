@@ -21,6 +21,8 @@ final readonly class TruthyValidate implements Condition
 
     public function operands(): array
     {
-        return [$this->operand];
+        return [
+            $this->operand,
+        ];
     }
 }

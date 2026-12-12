@@ -16,7 +16,12 @@ final class CreateProfileToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateProfileTool::class, ['name' => 'Worker', 'program' => 'claude', 'model' => 'sonnet', 'brief' => 'Write the code the task asks for.'])->assertHasNoErrors();
+        JournalServer::tool(CreateProfileTool::class, [
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('profiles', ['name' => 'Worker']);
     }

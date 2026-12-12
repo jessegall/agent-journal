@@ -73,7 +73,10 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 
-        return [$project, $this->linkOf($project)->oneTimeCode()->get()];
+        return [
+            $project,
+            $this->linkOf($project)->oneTimeCode()->get(),
+        ];
     }
 
     public function test_a_project_made_without_a_folder_takes_the_folder_and_name_of_its_first_link(): void

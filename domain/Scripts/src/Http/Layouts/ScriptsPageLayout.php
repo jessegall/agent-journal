@@ -67,7 +67,9 @@ abstract class ScriptsPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', route('scripts.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

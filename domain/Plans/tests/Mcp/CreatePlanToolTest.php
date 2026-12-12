@@ -18,7 +18,10 @@ final class CreatePlanToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreatePlanTool::class, ['title' => self::SAMPLE_SHIP_IT, 'brief' => 'Release 6.'])->assertHasNoErrors();
+        JournalServer::tool(CreatePlanTool::class, [
+            'title' => self::SAMPLE_SHIP_IT,
+            'brief' => 'Release 6.',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('plans', ['title' => self::SAMPLE_SHIP_IT, 'status' => 'draft']);
     }

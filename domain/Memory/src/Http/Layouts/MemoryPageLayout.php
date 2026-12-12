@@ -66,7 +66,9 @@ abstract class MemoryPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('memories.create', 'New memory', $fields, 'Create memory', route('memories.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

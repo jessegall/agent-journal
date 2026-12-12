@@ -158,7 +158,10 @@ final readonly class InboxesStore implements ResourceStore
         $withUploads = $inboxes->filter(static fn (Inbox $inbox): bool => $inbox->hasUploads());
         $chatFolders = $withUploads->map(static fn (Inbox $inbox): string => $inbox->uploadFolder());
 
-        return [Upload::SHARED_FOLDER, ...$chatFolders->values()->all()];
+        return [
+            Upload::SHARED_FOLDER,
+            ...$chatFolders->values()->all(),
+        ];
     }
 
     /**

@@ -29,7 +29,9 @@ final class ScreenTextAccepter extends RefactorTool
 
     protected function steps(): array
     {
-        return [$this->recordTexts(...)];
+        return [
+            $this->recordTexts(...),
+        ];
     }
 
     private function recordTexts(CodebaseTree $tree): void

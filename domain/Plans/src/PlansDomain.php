@@ -37,7 +37,9 @@ final readonly class PlansDomain implements Domain
 
     public function requires(): array
     {
-        return [TasksDomain::class];
+        return [
+            TasksDomain::class,
+        ];
     }
 
     public function commands(): array
@@ -68,7 +70,11 @@ final readonly class PlansDomain implements Domain
 
     public function listeners(): array
     {
-        return [TaskDeleted::class => [RemoveTaskFromPlan::class]];
+        return [
+            TaskDeleted::class => [
+                RemoveTaskFromPlan::class,
+            ],
+        ];
     }
 
     public function migrations(): string
@@ -78,12 +84,16 @@ final readonly class PlansDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['plan' => Plan::class];
+        return [
+            'plan' => Plan::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

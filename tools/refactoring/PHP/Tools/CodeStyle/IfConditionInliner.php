@@ -26,7 +26,9 @@ final class IfConditionInliner extends RefactorTool
 
     protected function steps(): array
     {
-        return [$this->fold(...)];
+        return [
+            $this->fold(...),
+        ];
     }
 
     private function fold(CodebaseTree $tree): void

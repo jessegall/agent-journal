@@ -24,7 +24,10 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         [$inbox, $message] = $this->messageBy($actor);
         $this->domain(InboxesStore::class)->readMessage($actor, $inbox->id, $message->id);
 
-        JournalServer::tool(RemoveMessageReaderTool::class, ['inbox' => $inbox->id, 'message' => $message->id])->assertHasNoErrors();
+        JournalServer::tool(RemoveMessageReaderTool::class, [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseCount('message_readers', 0);
     }
@@ -42,6 +45,9 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
-        return [$inbox, $message];
+        return [
+            $inbox,
+            $message,
+        ];
     }
 }

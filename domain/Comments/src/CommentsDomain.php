@@ -61,12 +61,16 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['comment' => Comment::class];
+        return [
+            'comment' => Comment::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -100,7 +104,9 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
 
     public function readerAdditions(): array
     {
-        return [CommentsReaderAddition::class];
+        return [
+            CommentsReaderAddition::class,
+        ];
     }
 
     public function childPages(): array

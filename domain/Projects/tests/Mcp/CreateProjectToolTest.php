@@ -18,7 +18,10 @@ final class CreateProjectToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateProjectTool::class, ['name' => self::SAMPLE_AGENT_JOURNAL, 'folder' => '/Users/someone/projects/agent-journal'])->assertHasNoErrors();
+        JournalServer::tool(CreateProjectTool::class, [
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '/Users/someone/projects/agent-journal',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('projects', ['name' => self::SAMPLE_AGENT_JOURNAL]);
     }

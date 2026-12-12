@@ -16,7 +16,10 @@ final class CreateScriptToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateScriptTool::class, ['name' => 'Review', 'source' => "ON STOP\n  YIELD \"Stop.\"\nEND\n"])->assertHasNoErrors();
+        JournalServer::tool(CreateScriptTool::class, [
+            'name' => 'Review',
+            'source' => "ON STOP\n  YIELD \"Stop.\"\nEND\n",
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('scripts', ['name' => 'Review']);
     }

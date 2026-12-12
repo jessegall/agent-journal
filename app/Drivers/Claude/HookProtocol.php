@@ -89,6 +89,7 @@ final readonly class HookProtocol extends JsonHookProtocol
             ...$this->rewriteOf($call, $response),
             'additionalContext' => $response->context,
         ];
+
         $reply = ['hookSpecificOutput' => array_filter($output, self::isFilled(...))];
 
         return [
@@ -109,9 +110,15 @@ final readonly class HookProtocol extends JsonHookProtocol
             return [];
         }
 
-        $input = [...$call->payload['tool_input'], 'command' => $response->shellCommand->get()];
+        $input = [
+            ...$call->payload['tool_input'],
+            'command' => $response->shellCommand->get(),
+        ];
 
-        return ['permissionDecision' => 'allow', 'updatedInput' => $input];
+        return [
+            'permissionDecision' => 'allow',
+            'updatedInput' => $input,
+        ];
     }
 
     /**

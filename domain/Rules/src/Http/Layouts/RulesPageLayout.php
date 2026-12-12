@@ -72,7 +72,9 @@ abstract class RulesPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', route('rules.store'));
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

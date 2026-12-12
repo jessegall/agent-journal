@@ -45,7 +45,9 @@ final class AgentSession extends RootModel
      */
     protected function casts(): array
     {
-        return ['driver' => DriverCast::class];
+        return [
+            'driver' => DriverCast::class,
+        ];
     }
 
     // ----------[ Getters ]----------
@@ -56,6 +58,7 @@ final class AgentSession extends RootModel
     }
 
     // ----------[ Queries ]----------
+
     /**
      * The actor's session on this driver, made or moved to the provider session the last run reported.
      *

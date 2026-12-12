@@ -45,10 +45,7 @@ final class Redirect extends Dto
      */
     public function commandArguments(): array
     {
-        return array_values([
-            $this->target,
-            ...$this->hereDocument->flatMap(self::bodyArgumentOf(...)),
-        ]);
+        return array_values([$this->target, ...$this->hereDocument->flatMap(self::bodyArgumentOf(...))]);
     }
 
     /**

@@ -22,7 +22,11 @@ final class UpdateMessageToolTest extends EngineTestCase
     {
         [$inbox, $message] = $this->messageBy($this->actor());
 
-        JournalServer::tool(UpdateMessageTool::class, ['inbox' => $inbox->id, 'message' => $message->id, 'body' => 'Changed'])
+        JournalServer::tool(UpdateMessageTool::class, [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+            'body' => 'Changed',
+        ])
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Changed']);
@@ -41,6 +45,9 @@ final class UpdateMessageToolTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
-        return [$inbox, $message];
+        return [
+            $inbox,
+            $message,
+        ];
     }
 }

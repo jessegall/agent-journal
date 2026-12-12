@@ -74,7 +74,9 @@ abstract class NotificationsPageLayout extends ListPageLayout
         $url = route('notifications.unread.update');
         $form = CreationFormData::of(self::READ_ALL, 'Mark all read', [], 'Mark all read', $url);
 
-        return [$form];
+        return [
+            $form,
+        ];
     }
 
     final protected function listHref(): string

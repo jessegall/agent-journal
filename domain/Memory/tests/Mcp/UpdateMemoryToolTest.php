@@ -21,7 +21,10 @@ final class UpdateMemoryToolTest extends EngineTestCase
     {
         $memory = $this->memory();
 
-        JournalServer::tool(UpdateMemoryTool::class, ['memory' => $memory->id, 'text' => self::SAMPLE_RUN_ONLY_THE])->assertHasNoErrors();
+        JournalServer::tool(UpdateMemoryTool::class, [
+            'memory' => $memory->id,
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'text' => self::SAMPLE_RUN_ONLY_THE]);
     }

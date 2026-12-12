@@ -55,7 +55,9 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
 
     public function recordTypes(): array
     {
-        return ['actor' => Actor::class];
+        return [
+            'actor' => Actor::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -83,7 +85,9 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
 
     public function actorNameSources(): array
     {
-        return [ActorsNameSource::class];
+        return [
+            ActorsNameSource::class,
+        ];
     }
 
     public function childPages(): array

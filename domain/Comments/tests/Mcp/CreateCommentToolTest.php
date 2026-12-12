@@ -18,7 +18,10 @@ final class CreateCommentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateCommentTool::class, ['text' => self::SAMPLE_CURRENT_NEEDS_A, 'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'])->assertHasNoErrors();
+        JournalServer::tool(CreateCommentTool::class, [
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['text' => self::SAMPLE_CURRENT_NEEDS_A]);
     }

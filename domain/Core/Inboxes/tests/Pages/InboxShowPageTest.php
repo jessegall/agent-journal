@@ -38,6 +38,7 @@ final class InboxShowPageTest extends EngineTestCase
             ->has('messages.items', 2)
             ->where('messages.items.0.text', 'Second')
             ->where('messages.items.0.note', fn (string $note) => str_starts_with($note, 'Tester')));
+
         $this->assertDatabaseCount('message_readers', 0);
     }
 
@@ -54,6 +55,7 @@ final class InboxShowPageTest extends EngineTestCase
         $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('messages.items', 50)
             ->where('messages.items.0.text', 'Message text 51'));
+
         $nextPage = $this->get("/inboxes/{$inbox->id}?messages_page=2")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('messages.items', 1)
             ->where('messages.items.0.text', 'Message text 1'));

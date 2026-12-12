@@ -173,7 +173,13 @@ final class AccountsSetupPage extends SetupStepPageLayout
     {
         $resource = $this->runningLogin()->map(self::resourceOf(...));
 
-        return $resource->isDefined() ? [$resource->get()] : [];
+        if ($resource->isDefined()) {
+            return [
+                $resource->get(),
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -205,7 +211,13 @@ final class AccountsSetupPage extends SetupStepPageLayout
     {
         $layout = $this->runningLogin()->map($this->signingLayoutOf(...));
 
-        return $layout->isDefined() ? [$layout->get()] : [];
+        if ($layout->isDefined()) {
+            return [
+                $layout->get(),
+            ];
+        }
+
+        return [];
     }
 
     /**

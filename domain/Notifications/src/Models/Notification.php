@@ -75,7 +75,9 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
 
     protected function casts(): array
     {
-        return ['status' => NotificationStatus::class];
+        return [
+            'status' => NotificationStatus::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

@@ -41,9 +41,15 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         try {
             $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
 
-            return ['repositories' => $this->github->repositoriesOf($token, $words), 'failure' => null];
+            return [
+                'repositories' => $this->github->repositoriesOf($token, $words),
+                'failure' => null,
+            ];
         } catch (RepositoryImportRefused|SecretUnreadable $refusal) {
-            return ['repositories' => [], 'failure' => $refusal->getMessage()];
+            return [
+                'repositories' => [],
+                'failure' => $refusal->getMessage(),
+            ];
         }
     }
 }

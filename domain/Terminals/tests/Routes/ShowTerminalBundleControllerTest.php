@@ -53,7 +53,12 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $bundle = $this->app->make(TerminalBundle::class);
         $digest = $bundle->digest();
         $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
-        $journal = StandInServer::start($router, ['BUNDLE_FILE' => $bundle->archivePath(), 'REPORT_FILE' => "{$home}/report.json"]);
+
+        $journal = StandInServer::start($router, [
+            'BUNDLE_FILE' => $bundle->archivePath(),
+            'REPORT_FILE' => "{$home}/report.json",
+        ]);
+
         $server = "{$project}/.journal/stand-in";
         File::ensureDirectoryExists($server);
         File::put("{$server}/origin", $journal->address()."\n");
@@ -71,7 +76,17 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertFileExists("{$server}/bundles/{$digest}/launcher.sh");
         $report = File::json("{$home}/report.json");
         $this->assertSame(self::SAMPLE_BEARER.str_repeat('b', 64), $report['authorization']);
-        $this->assertSame(['claude', 'sonnet', 'medium'], [$report['fields']['command'], $report['fields']['model'], $report['fields']['effort']]);
+
+        $this->assertSame([
+            'claude',
+            'sonnet',
+            'medium',
+        ], [
+            $report['fields']['command'],
+            $report['fields']['model'],
+            $report['fields']['effort'],
+        ]);
+
         $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
         $this->assertContains('sonnet', $ran);
         $this->assertContains("config={$server}/01kterminalchat", $ran);

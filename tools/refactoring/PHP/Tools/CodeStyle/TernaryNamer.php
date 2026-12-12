@@ -21,10 +21,10 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\MethodExtraction;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
 
@@ -67,7 +67,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->nameTernaries(...)];
+        return [
+            $this->nameTernaries(...),
+        ];
     }
 
     private function nameTernaries(CodebaseTree $tree): void
@@ -85,6 +87,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     private function flaggedFiles(CodebaseTree $tree): iterable
     {
         $lines = array_merge(...array_values($this->locations));
+
         $holds = static fn (array $statements): bool => new NodeFinder()->findFirst(
             $statements,
             static fn (Node $node): bool => $node instanceof Ternary && in_array($node->getStartLine(), $lines, true),
@@ -151,6 +154,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
             }
 
             $used[$name] = true;
+
             $sites[] = [
                 'place' => $location,
                 'ternary' => $ternary,
@@ -267,9 +271,11 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         }
 
         $arguments = array_map(static fn (string $variable) => new Arg(new Expr\Variable($variable)), $site['variables']);
+
         $call = $site['isStatic']
             ? new Expr\StaticCall(new Name('self'), $site['name'], $arguments)
             : new Expr\MethodCall(new Expr\Variable('this'), $site['name'], $arguments);
+
         $method = self::methodOf($site, $ternary, $parameters, $returnNative, $tags);
 
         $file->replace($ternary, $call);
@@ -295,6 +301,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         $work = $isIfPlain ? $ternary->else : $ternary->if;
         $condition = $isIfPlain ? $ternary->cond : self::negated($ternary->cond);
         $flags = Modifiers::PRIVATE | ($site['isStatic'] ? Modifiers::STATIC : 0);
+
         $method = new Stmt\ClassMethod($site['name'], [
             'flags' => $flags,
             'params' => $parameters,

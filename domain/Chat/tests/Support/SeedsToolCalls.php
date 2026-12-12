@@ -47,8 +47,16 @@ trait SeedsToolCalls
      */
     protected function finishTool(string $runId, string $toolCallId, array $input, array $response): void
     {
-        $requestPayload = ['tool_use_id' => $toolCallId, 'tool_input' => $input];
-        $finishPayload = ['tool_use_id' => $toolCallId, 'tool_response' => $response];
+        $requestPayload = [
+            'tool_use_id' => $toolCallId,
+            'tool_input' => $input,
+        ];
+
+        $finishPayload = [
+            'tool_use_id' => $toolCallId,
+            'tool_response' => $response,
+        ];
+
         $requestCall = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
         $finishCall = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
 

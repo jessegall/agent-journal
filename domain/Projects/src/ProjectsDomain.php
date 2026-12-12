@@ -63,12 +63,16 @@ final readonly class ProjectsDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['project' => Project::class];
+        return [
+            'project' => Project::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

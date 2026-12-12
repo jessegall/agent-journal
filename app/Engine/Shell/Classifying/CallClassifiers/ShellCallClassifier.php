@@ -27,7 +27,15 @@ final readonly class ShellCallClassifier implements CallClassifier
     /**
      * The options a shell takes before -c that change nothing the classifier looks at.
      */
-    private const array PLAIN_OPTIONS = ['-e', '-u', '-x', '-eu', '-ex', '-eux', '-o'];
+    private const array PLAIN_OPTIONS = [
+        '-e',
+        '-u',
+        '-x',
+        '-eu',
+        '-ex',
+        '-eux',
+        '-o',
+    ];
 
     public function classifies(ProgramCall $call): bool
     {

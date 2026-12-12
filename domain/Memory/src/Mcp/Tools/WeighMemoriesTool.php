@@ -51,9 +51,11 @@ final class WeighMemoriesTool extends CommandTool
 
         foreach ($memories as $weighed) {
             $number = (int) $weighed['number'];
+
             $memoryId = Option::fromArraysValue($idsByNumber, $number)->getOrThrow(
                 new ModelNotFoundException()->setModel(Memory::class, [$number]),
             );
+
             $weights[$memoryId] = (int) $weighed['weight'];
         }
 

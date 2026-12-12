@@ -62,7 +62,11 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
 
     protected function title(): string
     {
-        return Project::query()->exists() ? 'Connect another project' : 'Connect a project';
+        if (Project::query()->exists()) {
+            return 'Connect another project';
+        }
+
+        return 'Connect a project';
     }
 
     protected function line(): string

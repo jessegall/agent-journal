@@ -110,6 +110,7 @@ final class SimpleCommandDraft
             ...$this->arguments,
             ...$this->redirectArguments(),
         ];
+
         $substitutions = [];
 
         foreach ($arguments as $argument) {

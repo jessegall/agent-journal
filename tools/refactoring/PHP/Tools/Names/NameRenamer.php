@@ -11,15 +11,15 @@ use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\FrontendNameText;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 /**
  * The one rename tool: renames every name holding a word of the map in PHP, TypeScript and Vue, in one run; give every

@@ -155,6 +155,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $this->files->ensureDirectoryExists($stdio->source);
         $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
         $name = self::agentContainerName($start->actorId);
+
         $wanted = new ContainerStart(
             image: $image->name(),
             name: $name,
@@ -163,7 +164,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             mounts: [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
             workingFolder: $start->workingFolder,
         )->withDigestLabel();
+
         $existing = Option::fromValue($this->docker->inspectNamed($name));
+
         $kept = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
             && $found->matchesStart($wanted->digest()));
 
@@ -186,11 +189,13 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $source = $this->agentFolderOf($start->actorId)."/{$turnId}";
         $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
         $this->writeArgv($source, $start);
+
         $command = [
             ...self::SOCAT,
             "UNIX-LISTEN:{$inside}/stdio.sock,unlink-early,mode=0666",
             "EXEC:/usr/local/bin/journal-provider {$inside}",
         ];
+
         $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);
         $execId = $this->docker->createExec($containerId, $exec);
         $this->docker->runDetachedExec($execId);

@@ -86,7 +86,9 @@ final readonly class DeclaredType
         }
 
         if ($this->namesClass()) {
-            return [$this->name];
+            return [
+                $this->name,
+            ];
         }
 
         return [];
@@ -106,7 +108,9 @@ final readonly class DeclaredType
         }
 
         if ($this->isNamed()) {
-            return [$this->name];
+            return [
+                $this->name,
+            ];
         }
 
         return [];

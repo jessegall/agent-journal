@@ -26,6 +26,7 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
         $reaction = ['reaction' => Reaction::Party->value];
 
         $this->from("/chats/{$chat->id}")->post($address, $reaction)->assertRedirect("/chats/{$chat->id}");
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.0.reactions.0.reaction', Reaction::Party->value)
             ->where('entries.0.reactions.0.count', 1)

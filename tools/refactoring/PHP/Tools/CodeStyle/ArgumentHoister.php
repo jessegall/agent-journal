@@ -26,9 +26,9 @@ use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\InlineArgumentScan;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -161,7 +161,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [$this->hoist(...)];
+        return [
+            $this->hoist(...),
+        ];
     }
 
     private function hoist(CodebaseTree $tree): void
@@ -196,16 +198,19 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
             $statement = self::statementOf($argument);
             $function = $statement === null ? null : self::functionOf($statement);
+
             [$reason, $previous] = $statement === null || $function === null
                 ? [
                     'not in a statement of a function',
                     [],
                 ]
                 : self::unsafeReason($argument, $statement);
+
             $arguments = [
                 ...$previous,
                 $argument,
             ];
+
             $names = $reason === null ? self::namesFor($arguments, $function, [], $this->selectedFor($file)) : null;
 
             if ($reason !== null || $names === null) {
@@ -383,7 +388,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     {
         if ($node instanceof Expr\Assign) {
             if ($child === $node->expr && ! self::isPure($node->var)) {
-                return [$node->var];
+                return [
+                    $node->var,
+                ];
             }
 
             return [];
@@ -413,6 +420,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             ],
             default => [],
         };
+
         $before = [];
 
         foreach ($pieces as $piece) {
@@ -573,6 +581,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     private static function functionOfName(Node\Name $name): ReflectionFunction|null
     {
         $namespaced = $name->getAttribute('namespacedName');
+
         $candidates = array_filter([
             $namespaced instanceof Node\Name ? $namespaced->toString() : null,
             $name->toString(),
@@ -733,6 +742,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $mapped = self::nameOfValue($mapper->expr);
         $parameter = $mapper->params[0];
         $type = $parameter->type instanceof Node\Name ? lcfirst($parameter->type->getLast()) : null;
+
         $readsItsParameter = ($mapper->expr instanceof Expr\PropertyFetch || $mapper->expr instanceof MethodCall)
             && $mapper->expr->var instanceof Expr\Variable && $mapper->expr->var->name === $parameter->var->name;
 

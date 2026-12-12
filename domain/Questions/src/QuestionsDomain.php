@@ -59,12 +59,16 @@ final readonly class QuestionsDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['question' => Question::class];
+        return [
+            'question' => Question::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

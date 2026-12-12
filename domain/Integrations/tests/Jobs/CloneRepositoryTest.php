@@ -145,11 +145,13 @@ final class CloneRepositoryTest extends EngineTestCase
     {
         $docker = Mockery::mock(DockerService::class);
         $docker->shouldReceive('buildImage')->with(Mockery::type(DockerImage::class));
+
         $docker->shouldReceive('withTemporaryContainer')->andReturnUsing(function (ContainerStart $start, Closure $work) {
             $this->started[] = $start;
 
             return $work(new Container('container-1', $start->name));
         });
+
         $docker->shouldReceive('waitForExit')->andReturn($exitCode);
 
         return $docker;
@@ -176,9 +178,21 @@ final class CloneRepositoryTest extends EngineTestCase
         File::put("{$work}/README.md", 'A repository to clone.');
         Process::path($work)->run(['git', 'init', '--quiet'])->throw();
         Process::path($work)->run(['git', 'add', 'README.md'])->throw();
+
         Process::path($work)
-            ->run(['git', '-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', 'commit', '--quiet', '-m', 'First'])
+            ->run([
+                'git',
+                '-c',
+                'user.name=Tester',
+                '-c',
+                'user.email=tester@example.com',
+                'commit',
+                '--quiet',
+                '-m',
+                'First',
+            ])
             ->throw();
+
         Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
 
         return "file://{$host}";
@@ -190,6 +204,7 @@ final class CloneRepositoryTest extends EngineTestCase
     private function runCloneScript(string $host, string $repository, string $folder): ProcessResult
     {
         $owner = getmyuid().':'.getmygid();
+
         $environment = [
             'GIT_HOST' => $host,
             'REPOSITORY' => $repository,
@@ -197,6 +212,7 @@ final class CloneRepositoryTest extends EngineTestCase
             'GITHUB_TOKEN' => self::TOKEN,
             'AGENT_OWNER' => $owner,
         ];
+
         $script = base_path('domain/Integrations/resources/git-clone/clone.sh');
 
         return Process::env($environment)->run(['sh', $script]);

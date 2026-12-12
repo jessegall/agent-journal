@@ -21,10 +21,12 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
     public function test_the_account_reads_its_repositories_after_the_page_shows(): void
     {
         $this->fakeSecrets();
+
         Http::fake(['api.github.com/user/repos*' => Http::response([
             ['full_name' => self::READABLE_REPOSITORY, 'private' => false, 'updated_at' => '2026-12-11T10:00:00Z'],
             ['full_name' => self::PRIVATE_REPOSITORY, 'private' => true, 'updated_at' => '2026-12-09T10:00:00Z'],
         ])]);
+
         $this->fakeGithub();
         $account = $this->connectedAccount($this->actor());
 

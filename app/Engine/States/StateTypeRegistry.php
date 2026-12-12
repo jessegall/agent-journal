@@ -120,6 +120,7 @@ final readonly class StateTypeRegistry
         foreach ($this->domains->domains() as $domain) {
             $registered = $domain->states();
             self::assertOneRootPerActorType($domain::class, $registered);
+
             $states = [
                 ...$states,
                 ...$registered,
@@ -221,7 +222,9 @@ final readonly class StateTypeRegistry
             return [];
         }
 
-        return [$reflector->attribute(State::class)->actorType];
+        return [
+            $reflector->attribute(State::class)->actorType,
+        ];
     }
 
     /**

@@ -113,7 +113,11 @@ final class ObjectParameterWriter extends RefactorTool
      */
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -123,7 +127,10 @@ final class ObjectParameterWriter extends RefactorTool
     {
         $finder = new NodeFinder();
 
-        return $finder->findFirst([...$method->params, ...($method->stmts ?? [])], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name) !== null;
+        return $finder->findFirst([
+            ...$method->params,
+            ...($method->stmts ?? []),
+        ], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name) !== null;
     }
 
     /**

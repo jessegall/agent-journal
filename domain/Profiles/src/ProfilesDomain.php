@@ -52,7 +52,11 @@ final readonly class ProfilesDomain implements Domain
 
     public function listeners(): array
     {
-        return [UserCreated::class => [ShippedProfileCreator::class]];
+        return [
+            UserCreated::class => [
+                ShippedProfileCreator::class,
+            ],
+        ];
     }
 
     public function migrations(): string
@@ -62,12 +66,16 @@ final readonly class ProfilesDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['profile' => Profile::class];
+        return [
+            'profile' => Profile::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

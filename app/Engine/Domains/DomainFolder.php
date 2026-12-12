@@ -23,7 +23,11 @@ final class DomainFolder
         $segments = explode('\\', $class);
         $isCore = $segments[1] === self::CORE;
 
-        return $isCore ? 'Core/'.$segments[2] : $segments[1];
+        if ($isCore) {
+            return 'Core/'.$segments[2];
+        }
+
+        return $segments[1];
     }
 
     /**

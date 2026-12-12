@@ -59,12 +59,16 @@ final readonly class RemindersDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['reminder' => Reminder::class];
+        return [
+            'reminder' => Reminder::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider

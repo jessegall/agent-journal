@@ -19,7 +19,10 @@ final class UpdateProfileToolTest extends EngineTestCase
     {
         $profile = $this->profile();
 
-        JournalServer::tool(UpdateProfileTool::class, ['profile' => $profile->id, 'model' => 'opus'])->assertHasNoErrors();
+        JournalServer::tool(UpdateProfileTool::class, [
+            'profile' => $profile->id,
+            'model' => 'opus',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'model' => 'opus']);
     }

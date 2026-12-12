@@ -34,12 +34,24 @@ final class ParseCursor
     /**
      * The keywords after which a command starts.
      */
-    private const array COMMAND_STARTERS = ['do', 'then', 'else', 'elif', '!', '{', '}'];
+    private const array COMMAND_STARTERS = [
+        'do',
+        'then',
+        'else',
+        'elif',
+        '!',
+        '{',
+        '}',
+    ];
 
     /**
      * The keywords that close a loop, a conditional or a case.
      */
-    private const array CLOSERS = ['done', 'fi', 'esac'];
+    private const array CLOSERS = [
+        'done',
+        'fi',
+        'esac',
+    ];
 
     private int $index = 0;
 
@@ -261,7 +273,11 @@ final class ParseCursor
             return -1;
         }
 
-        return UnsupportedConstructType::openedBy($keyword)->isDefined() ? 1 : 0;
+        if (UnsupportedConstructType::openedBy($keyword)->isDefined()) {
+            return 1;
+        }
+
+        return 0;
     }
 
     // ----------[ Tokens ]----------

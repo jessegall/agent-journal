@@ -21,7 +21,10 @@ final class UpdateDocumentToolTest extends EngineTestCase
     {
         $document = $this->document();
 
-        JournalServer::tool(UpdateDocumentTool::class, ['document' => $document->id, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])->assertHasNoErrors();
+        JournalServer::tool(UpdateDocumentTool::class, [
+            'document' => $document->id,
+            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
     }

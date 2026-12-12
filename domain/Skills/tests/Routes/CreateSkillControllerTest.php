@@ -15,7 +15,11 @@ final class CreateSkillControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('skills.index'))->post(route('skills.store'), ['name' => 'Rules', 'description' => 'Read before writing rules.', 'body' => 'Write rules plainly.'])->assertRedirect(route('skills.index'));
+        $this->from(route('skills.index'))->post(route('skills.store'), [
+            'name' => 'Rules',
+            'description' => 'Read before writing rules.',
+            'body' => 'Write rules plainly.',
+        ])->assertRedirect(route('skills.index'));
 
         $this->assertDatabaseHas('skills', ['name' => 'Rules']);
     }

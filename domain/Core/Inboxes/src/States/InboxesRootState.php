@@ -53,7 +53,9 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
 
         $reason = $this->refusal();
 
-        return [new ToolUseCountdown($this, $limit, $reason)];
+        return [
+            new ToolUseCountdown($this, $limit, $reason),
+        ];
     }
 
     /**

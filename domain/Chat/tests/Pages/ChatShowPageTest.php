@@ -79,6 +79,7 @@ final class ChatShowPageTest extends EngineTestCase
         $stopUrl = ChatStopData::ofRun($runId)->url;
 
         $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.stop.url', $stopUrl));
     }
@@ -200,7 +201,12 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
 
-        foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
+        foreach ([
+            'mcp__journal__memories_create',
+            'mcp__journal__search',
+            'Bash',
+            'Frobnicate',
+        ] as $tool) {
             $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool), None::create()));
         }
 
@@ -215,7 +221,12 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci'), new WrappedSegmentData('01JSEGMENTBBBBBBBBBBBBBBBB', 'npm test')];
+
+        $segments = [
+            new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci'),
+            new WrappedSegmentData('01JSEGMENTBBBBBBBBBBBBBBBB', 'npm test'),
+        ];
+
         $this->dispatch(new CreateShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm test', 'npm test', $segments));
         $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Started, 10.0)));
         $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Stopped, 12.5, 0)));
@@ -269,7 +280,12 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_panel_another_domain_registers_opens_at_its_address_among_the_panels(): void
     {
         $this->domain(ChildPageRegistry::class)->add(ChatPanelPageLayout::class, NotesPanelPage::class);
-        Route::middleware(['web', 'auth'])->group(fn () => Route::page(NotesPanelPage::ROUTE, NotesPanelPage::class)->name(NotesPanelPage::route()));
+
+        Route::middleware([
+            'web',
+            'auth',
+        ])->group(fn () => Route::page(NotesPanelPage::ROUTE, NotesPanelPage::class)->name(NotesPanelPage::route()));
+
         Route::getRoutes()->refreshNameLookups();
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);

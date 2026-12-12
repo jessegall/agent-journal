@@ -33,7 +33,9 @@ final class ConfirmTwoStepRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['code.required' => "That code didn't work. Try the newest one from the app."];
+        return [
+            'code.required' => "That code didn't work. Try the newest one from the app.",
+        ];
     }
 
     /**

@@ -45,6 +45,7 @@ final readonly class MarkToolUse
             foreach (self::markTypeOf($call->event) as $type) {
                 $details = self::detailsOf($call);
                 $data = new CreateChatMarkData($type, $call->toolName, details: $details);
+
                 $this->commands->dispatch(
                     new CreateChatMarkCommand($call->actorId, $inboxId, $data, self::toolCallIdOf($call)),
                 );
@@ -78,7 +79,9 @@ final readonly class MarkToolUse
             return [];
         }
 
-        return [self::DETAIL_LABEL => $call->detail->get()];
+        return [
+            self::DETAIL_LABEL => $call->detail->get(),
+        ];
     }
 
     /**

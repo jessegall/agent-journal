@@ -103,7 +103,11 @@ final class NodeSequence extends Dto
     {
         $join = $this->joins[$index];
 
-        return $join === Join::End ? $after : $join;
+        if ($join === Join::End) {
+            return $after;
+        }
+
+        return $join;
     }
 
     /**

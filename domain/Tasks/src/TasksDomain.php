@@ -30,7 +30,9 @@ final readonly class TasksDomain implements Domain
 
     public function requires(): array
     {
-        return [ActorsDomain::class];
+        return [
+            ActorsDomain::class,
+        ];
     }
 
     public function commands(): array
@@ -65,12 +67,16 @@ final readonly class TasksDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['task' => Task::class];
+        return [
+            'task' => Task::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -85,7 +91,9 @@ final readonly class TasksDomain implements Domain
 
     public function states(): array
     {
-        return [TasksRootState::class];
+        return [
+            TasksRootState::class,
+        ];
     }
 
     /**

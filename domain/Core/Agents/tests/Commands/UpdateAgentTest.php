@@ -28,7 +28,16 @@ final class UpdateAgentTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateAgentCommand($agent->id, new UpdateAgentData('Grace')));
 
-        $this->assertSame([$agent->number, $agent->actorId, 'Grace'], [$updated->number, $updated->actorId, $updated->name]);
+        $this->assertSame([
+            $agent->number,
+            $agent->actorId,
+            'Grace',
+        ], [
+            $updated->number,
+            $updated->actorId,
+            $updated->name,
+        ]);
+
         $this->assertRaised(AgentUpdated::class);
     }
 

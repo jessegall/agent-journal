@@ -136,7 +136,11 @@ abstract class SetupStepPageLayout extends PageObject
     {
         $stage = $this->stage()->getOrElse(null);
 
-        return SetupHeaderData::from(['title' => $this->headerTitle(), 'stage' => $stage, 'stageCount' => $this->stageCount()]);
+        return SetupHeaderData::from([
+            'title' => $this->headerTitle(),
+            'stage' => $stage,
+            'stageCount' => $this->stageCount(),
+        ]);
     }
 
     /**

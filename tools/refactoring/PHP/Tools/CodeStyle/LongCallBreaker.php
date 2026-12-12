@@ -25,7 +25,9 @@ final class LongCallBreaker extends RefactorTool
 
     protected function steps(): array
     {
-        return [$this->breakLines(...)];
+        return [
+            $this->breakLines(...),
+        ];
     }
 
     private function breakLines(CodebaseTree $tree): void
@@ -217,7 +219,11 @@ final class LongCallBreaker extends RefactorTool
         $before = $first > 0 ? $tokens[$first - 1]->text : '';
         $lastBreak = strrpos($before, "\n");
 
-        return $lastBreak === false ? '' : substr($before, $lastBreak + 1);
+        if ($lastBreak === false) {
+            return '';
+        }
+
+        return substr($before, $lastBreak + 1);
     }
 
     /**

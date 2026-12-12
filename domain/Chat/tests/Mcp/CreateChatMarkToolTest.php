@@ -19,7 +19,11 @@ final class CreateChatMarkToolTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        JournalServer::tool(CreateChatMarkTool::class, ['inbox' => $chat->id, 'type' => 'using', 'subject' => 'Bash'])->assertHasNoErrors();
+        JournalServer::tool(CreateChatMarkTool::class, [
+            'inbox' => $chat->id,
+            'type' => 'using',
+            'subject' => 'Bash',
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'using', 'subject' => 'Bash']);
     }

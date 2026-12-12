@@ -80,22 +80,6 @@ final class User extends Auth\User implements Actor
         return $user;
     }
 
-    /**
-     * The user an actor is; refused for an actor that is no user.
-     */
-    public static function ofActor(Actor $actor): self
-    {
-        return self::query()->findOrFail($actor->getKey());
-    }
-
-    /**
-     * The user who signs in with the email; refused for an email no user has.
-     */
-    public static function ofEmail(string $email): self
-    {
-        return self::query()->withEmail($email)->firstOrFail();
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -128,6 +112,24 @@ final class User extends Auth\User implements Actor
     private function raise(BusMessage $event): void
     {
         event($event);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The user an actor is; refused for an actor that is no user.
+     */
+    public static function ofActor(Actor $actor): self
+    {
+        return self::query()->findOrFail($actor->getKey());
+    }
+
+    /**
+     * The user who signs in with the email; refused for an email no user has.
+     */
+    public static function ofEmail(string $email): self
+    {
+        return self::query()->withEmail($email)->firstOrFail();
     }
 
     // ----------[ Scopes ]----------

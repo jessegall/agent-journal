@@ -60,7 +60,9 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
 
     protected function steps(): array
     {
-        return [new RenameMembersStep($this->renames, $this->with, dirname(__DIR__, 5))];
+        return [
+            new RenameMembersStep($this->renames, $this->with, dirname(__DIR__, 5)),
+        ];
     }
 
     private static function className(string $name): string

@@ -115,11 +115,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function loginFileContentsFor(string $secret): string
     {
         return json_encode([
-            'claudeAiOauth' => [
-                'accessToken' => $secret,
-                'refreshToken' => null,
-                'scopes' => ['user:inference'],
-            ],
+            'claudeAiOauth' => ['accessToken' => $secret, 'refreshToken' => null, 'scopes' => ['user:inference']],
         ], JSON_THROW_ON_ERROR);
     }
 

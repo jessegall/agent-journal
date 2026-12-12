@@ -96,6 +96,10 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     {
         $status = $this->setup->import()->status;
 
-        return $status === RepositoryImportStatus::Waiting ? 'cloning' : $status->value;
+        if ($status === RepositoryImportStatus::Waiting) {
+            return 'cloning';
+        }
+
+        return $status->value;
     }
 }

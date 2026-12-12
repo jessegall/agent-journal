@@ -25,7 +25,10 @@ final class ShareChatUploadControllerTest extends EngineTestCase
         $file = UploadedFile::fake()->create('plan.pdf', 3);
         $upload = $this->dispatch(new CreateUploadCommand($viewer->getKey(), $chat->id, new CreateUploadData($file)));
 
-        $this->from(route('files.index'))->post(route('chats.uploads.share', [$chat->id, $upload->id]))->assertRedirect(route('files.index'));
+        $this->from(route('files.index'))->post(route('chats.uploads.share', [
+            $chat->id,
+            $upload->id,
+        ]))->assertRedirect(route('files.index'));
 
         $this->assertTrue($this->domain(InboxesStore::class)->uploadOf($viewer, $chat->id, $upload->id)->isShared());
     }

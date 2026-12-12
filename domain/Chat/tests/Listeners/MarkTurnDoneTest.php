@@ -36,7 +36,12 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         $inboxes->addMember($chat->id, $agent);
         $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Hi'));
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done', 'actor_id' => $agent->getKey()]);
+
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => $chat->id,
+            'type' => 'done',
+            'actor_id' => $agent->getKey(),
+        ]);
     }
 
     public function test_a_stopped_turn_gets_no_done_mark(): void

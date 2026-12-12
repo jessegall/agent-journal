@@ -39,7 +39,9 @@ final class SaveSetupNameRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['first_name.required' => 'Please enter your first name.'];
+        return [
+            'first_name.required' => 'Please enter your first name.',
+        ];
     }
 
     /**

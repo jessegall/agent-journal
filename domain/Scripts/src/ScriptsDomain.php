@@ -28,7 +28,9 @@ final readonly class ScriptsDomain implements Domain
 
     public function requires(): array
     {
-        return [ActorsDomain::class];
+        return [
+            ActorsDomain::class,
+        ];
     }
 
     public function commands(): array
@@ -61,12 +63,16 @@ final readonly class ScriptsDomain implements Domain
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['script' => Script::class];
+        return [
+            'script' => Script::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -81,7 +87,9 @@ final readonly class ScriptsDomain implements Domain
 
     public function states(): array
     {
-        return [ScriptsRootState::class];
+        return [
+            ScriptsRootState::class,
+        ];
     }
 
     /**

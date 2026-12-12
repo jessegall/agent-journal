@@ -22,7 +22,10 @@ final class DeleteMessageToolTest extends EngineTestCase
     {
         [$inbox, $message] = $this->messageBy($this->actor());
 
-        JournalServer::tool(DeleteMessageTool::class, ['inbox' => $inbox->id, 'message' => $message->id])->assertHasNoErrors();
+        JournalServer::tool(DeleteMessageTool::class, [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('messages', ['id' => $message->id]);
     }
@@ -40,6 +43,9 @@ final class DeleteMessageToolTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
-        return [$inbox, $message];
+        return [
+            $inbox,
+            $message,
+        ];
     }
 }

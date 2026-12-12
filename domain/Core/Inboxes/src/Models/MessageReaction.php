@@ -38,7 +38,9 @@ final class MessageReaction extends ChildModel
 
     protected function casts(): array
     {
-        return ['reaction' => Reaction::class];
+        return [
+            'reaction' => Reaction::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

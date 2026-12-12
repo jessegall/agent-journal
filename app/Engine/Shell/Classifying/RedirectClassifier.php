@@ -19,7 +19,13 @@ final readonly class RedirectClassifier
     /**
      * Endpoints a redirect may use without touching a file.
      */
-    private const array HARMLESS_ENDPOINTS = ['/dev/null', '/dev/stdin', '/dev/stdout', '/dev/stderr', '-'];
+    private const array HARMLESS_ENDPOINTS = [
+        '/dev/null',
+        '/dev/stdin',
+        '/dev/stdout',
+        '/dev/stderr',
+        '-',
+    ];
 
     /**
      * The actions the redirect adds to its line.
@@ -91,7 +97,11 @@ final readonly class RedirectClassifier
             return RedirectTarget::NetworkDevice;
         }
 
-        return str_starts_with($endpoint, '/dev/') ? RedirectTarget::UnknownDevice : RedirectTarget::File;
+        if (str_starts_with($endpoint, '/dev/')) {
+            return RedirectTarget::UnknownDevice;
+        }
+
+        return RedirectTarget::File;
     }
 
     /**
@@ -105,7 +115,10 @@ final readonly class RedirectClassifier
             RedirectType::Input => [Action::Read],
             RedirectType::Output, RedirectType::Append, RedirectType::Clobber, RedirectType::OutputAndError,
             RedirectType::AppendOutputAndError => [Action::Write],
-            RedirectType::ReadWrite => [Action::Read, Action::Write],
+            RedirectType::ReadWrite => [
+                Action::Read,
+                Action::Write,
+            ],
             RedirectType::DuplicateInput, RedirectType::DuplicateOutput, RedirectType::HereDocument,
             RedirectType::HereDocumentStrippingTabs, RedirectType::HereString => [],
         };

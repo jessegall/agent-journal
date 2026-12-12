@@ -61,12 +61,16 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 
     public function routes(): array
     {
-        return [dirname(__DIR__).'/routes/web.php'];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     public function recordTypes(): array
     {
-        return ['notification' => Notification::class];
+        return [
+            'notification' => Notification::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -103,7 +107,9 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
      */
     public function sharedProps(): array
     {
-        return [NotificationBellPropsData::from([])];
+        return [
+            NotificationBellPropsData::from([]),
+        ];
     }
 
     public function childPages(): array

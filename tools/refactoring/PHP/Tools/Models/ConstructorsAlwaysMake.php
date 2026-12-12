@@ -186,7 +186,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
     private static function replacementOf(Stmt $statement, string $save): array|null
     {
         if ($statement instanceof Stmt\Expression && self::isInsertIfAbsent($statement->expr)) {
-            return [self::saveOf($statement->expr, $save)];
+            return [
+                self::saveOf($statement->expr, $save),
+            ];
         }
 
         if (! $statement instanceof Stmt\If_ || $statement->elseifs !== [] || $statement->else !== null) {
@@ -197,7 +199,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $isRefusal = $condition instanceof Expr\BooleanNot && self::isInsertIfAbsent($condition->expr);
 
         if ($isRefusal && self::givesBackNothing(array_values($statement->stmts))) {
-            return [self::saveOf($condition->expr, $save)];
+            return [
+                self::saveOf($condition->expr, $save),
+            ];
         }
 
         if (self::isInsertIfAbsent($condition) && $statement->stmts !== []) {

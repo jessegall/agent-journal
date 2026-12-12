@@ -26,8 +26,18 @@ final class FadeMemoriesTest extends EngineTestCase
 
         $this->dispatch(new FadeMemoriesCommand($actor->getKey()));
 
-        $this->assertDatabaseHas('memories', ['id' => $heavy->id, 'weight' => 6, 'status' => MemoryStatus::Active->value]);
-        $this->assertDatabaseHas('memories', ['id' => $last->id, 'weight' => 0, 'status' => MemoryStatus::Faded->value]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $heavy->id,
+            'weight' => 6,
+            'status' => MemoryStatus::Active->value,
+        ]);
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $last->id,
+            'weight' => 0,
+            'status' => MemoryStatus::Faded->value,
+        ]);
+
         $this->assertRaised(MemoriesFaded::class, fn (MemoriesFaded $event) => $event->fadedIds === [$last->id]);
     }
 

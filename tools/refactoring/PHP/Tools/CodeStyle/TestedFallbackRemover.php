@@ -70,11 +70,13 @@ final class TestedFallbackRemover extends RefactorTool
         }
 
         $value = $assign->expr;
+
         $assign->expr = match (true) {
             $value instanceof MethodCall => new MethodCall($value->var, 'getOrThrow', [new Arg($exception)]),
             $value instanceof Coalesce => new Coalesce($value->left, new Throw_($exception)),
             default => $value,
         };
+
         array_splice($holder->stmts, $position + 1, 1);
         $file->markChanged();
     }

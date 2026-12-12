@@ -21,11 +21,16 @@ final class CreateTerminalSessionControllerTest extends EngineTestCase
 
     private const string TOKEN = 'a-token-the-terminal-keeps-to-itself-00';
 
-    private const array LIST_TOOLS = ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'];
+    private const array LIST_TOOLS = [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'tools/list',
+    ];
 
     public function test_a_new_chat_gets_an_agent_and_a_run_its_token_opens(): void
     {
         $key = $this->linkedFolderKey($this->actor());
+
         $chat = [
             'command' => 'codex',
             'name' => 'Grace',
@@ -47,7 +52,14 @@ final class CreateTerminalSessionControllerTest extends EngineTestCase
     {
         $this->linkedFolderKey($this->actor());
         $this->withExceptionHandling();
-        $chat = ['command' => 'claude', 'name' => 'Ada', 'model' => 'opus', 'effort' => 'high', 'token_digest' => str_repeat('a', 64)];
+
+        $chat = [
+            'command' => 'claude',
+            'name' => 'Ada',
+            'model' => 'opus',
+            'effort' => 'high',
+            'token_digest' => str_repeat('a', 64),
+        ];
 
         $this->withToken(str_repeat('0', 64))->postJson('/terminal/sessions', $chat)->assertUnauthorized();
 
