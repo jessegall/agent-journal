@@ -9,9 +9,9 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentHandler;
-use Domain\Documents\Commands\DeleteDocument\DeleteDocumentHandler;
-use Domain\Documents\Commands\UpdateDocument\UpdateDocumentHandler;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
@@ -29,12 +29,12 @@ final readonly class DocumentsDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateDocumentHandler::class,
-            UpdateDocumentHandler::class,
-            DeleteDocumentHandler::class,
+            CreateDocumentCommand::class,
+            UpdateDocumentCommand::class,
+            DeleteDocumentCommand::class,
         ];
     }
 

@@ -8,7 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use Domain\Core\Actors\Commands\CreateActor\CreateActorHandler;
+use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Models\Actor;
 
 /**
@@ -23,9 +23,9 @@ final readonly class ActorsDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
-        return [CreateActorHandler::class];
+        return [CreateActorCommand::class];
     }
 
     public function mcpTools(): array

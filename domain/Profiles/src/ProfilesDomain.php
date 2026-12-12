@@ -10,9 +10,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Events\UserCreated;
 use App\Http\Enums\Icon;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileHandler;
-use Domain\Profiles\Commands\DeleteProfile\DeleteProfileHandler;
-use Domain\Profiles\Commands\UpdateProfile\UpdateProfileHandler;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Listeners\CreateShippedProfiles;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
@@ -32,12 +32,12 @@ final readonly class ProfilesDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateProfileHandler::class,
-            UpdateProfileHandler::class,
-            DeleteProfileHandler::class,
+            CreateProfileCommand::class,
+            UpdateProfileCommand::class,
+            DeleteProfileCommand::class,
         ];
     }
 

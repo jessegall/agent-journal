@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
-use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Command;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -26,11 +26,11 @@ interface Domain
     public function requires(): array;
 
     /**
-     * The handlers of the domain's commands.
+     * The domain's commands; the bus finds each one's handler beside it, <Verb><Model>Handler.
      *
-     * @return list<class-string<CommandHandler>>
+     * @return list<class-string<Command>>
      */
-    public function handlers(): array;
+    public function commands(): array;
 
     /**
      * The domain's MCP tools.

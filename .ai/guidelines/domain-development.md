@@ -90,7 +90,7 @@ example. Read both whole before writing or changing a domain. These are its rule
 ## The domain class and the store
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
-  domain: the domains it `requires()`, its commands, MCP tools, listeners, migrations, routes, record types, search
+  domain: the domains it `requires()`, its commands (`commands()`; the bus finds each one's handler beside it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search
   provider, settings, states and its `navigation()` (a `Navigation` of `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
 - Each domain has one `<Name>Store` (`TasksStore`), for access from outside the domain only (owner 72244, 72247):

@@ -10,10 +10,10 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Tasks\Commands\CreateTask\CreateTaskHandler;
-use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogHandler;
-use Domain\Tasks\Commands\DeleteTask\DeleteTaskHandler;
-use Domain\Tasks\Commands\UpdateTask\UpdateTaskHandler;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -33,13 +33,13 @@ final readonly class TasksDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateTaskHandler::class,
-            UpdateTaskHandler::class,
-            DeleteTaskHandler::class,
-            CreateTaskLogHandler::class,
+            CreateTaskCommand::class,
+            UpdateTaskCommand::class,
+            DeleteTaskCommand::class,
+            CreateTaskLogCommand::class,
         ];
     }
 

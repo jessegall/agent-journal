@@ -25,7 +25,7 @@ final readonly class ShelfLabelsDomain implements Domain
     /**
      * No handlers.
      */
-    public function handlers(): array
+    public function commands(): array
     {
         return [];
     }

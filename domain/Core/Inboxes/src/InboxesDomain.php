@@ -12,20 +12,20 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
-use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionHandler;
-use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxHandler;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageHandler;
-use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadHandler;
-use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxHandler;
-use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageHandler;
-use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageHandler;
-use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberHandler;
-use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionHandler;
-use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderHandler;
-use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxHandler;
-use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberHandler;
-use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageHandler;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
+use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
@@ -53,23 +53,23 @@ final readonly class InboxesDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateInboxHandler::class,
-            UpdateInboxHandler::class,
-            DeleteInboxHandler::class,
-            AddInboxMemberHandler::class,
-            UpdateInboxMemberHandler::class,
-            RemoveInboxMemberHandler::class,
-            CreateMessageHandler::class,
-            ReadMessageHandler::class,
-            AddMessageReactionHandler::class,
-            RemoveMessageReactionHandler::class,
-            UpdateMessageHandler::class,
-            DeleteMessageHandler::class,
-            RemoveMessageReaderHandler::class,
-            CreateUploadHandler::class,
+            CreateInboxCommand::class,
+            UpdateInboxCommand::class,
+            DeleteInboxCommand::class,
+            AddInboxMemberCommand::class,
+            UpdateInboxMemberCommand::class,
+            RemoveInboxMemberCommand::class,
+            CreateMessageCommand::class,
+            ReadMessageCommand::class,
+            AddMessageReactionCommand::class,
+            RemoveMessageReactionCommand::class,
+            UpdateMessageCommand::class,
+            DeleteMessageCommand::class,
+            RemoveMessageReaderCommand::class,
+            CreateUploadCommand::class,
         ];
     }
 

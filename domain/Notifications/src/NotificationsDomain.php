@@ -10,9 +10,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Enums\Icon;
-use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
-use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationHandler;
-use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationHandler;
+use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
+use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
@@ -31,12 +31,12 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateNotificationHandler::class,
-            UpdateNotificationHandler::class,
-            DeleteNotificationHandler::class,
+            CreateNotificationCommand::class,
+            UpdateNotificationCommand::class,
+            DeleteNotificationCommand::class,
         ];
     }
 

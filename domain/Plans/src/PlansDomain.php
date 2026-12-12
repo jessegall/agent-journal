@@ -9,13 +9,13 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskHandler;
-use Domain\Plans\Commands\CreatePhase\CreatePhaseHandler;
-use Domain\Plans\Commands\CreatePlan\CreatePlanHandler;
-use Domain\Plans\Commands\DeletePhase\DeletePhaseHandler;
-use Domain\Plans\Commands\DeletePlan\DeletePlanHandler;
-use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskHandler;
-use Domain\Plans\Commands\UpdatePlan\UpdatePlanHandler;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
+use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Listeners\RemoveDeletedTask;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
@@ -40,16 +40,16 @@ final readonly class PlansDomain implements Domain
         return [TasksDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreatePlanHandler::class,
-            UpdatePlanHandler::class,
-            DeletePlanHandler::class,
-            CreatePhaseHandler::class,
-            DeletePhaseHandler::class,
-            AddPhaseTaskHandler::class,
-            RemovePlanTaskHandler::class,
+            CreatePlanCommand::class,
+            UpdatePlanCommand::class,
+            DeletePlanCommand::class,
+            CreatePhaseCommand::class,
+            DeletePhaseCommand::class,
+            AddPhaseTaskCommand::class,
+            RemovePlanTaskCommand::class,
         ];
     }
 

@@ -10,6 +10,16 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
+use EngineTests\Fixtures\StockShelfCommand;
+use EngineTests\Fixtures\ShelveBookCommand;
+use EngineTests\Fixtures\FindBookCommand;
+use EngineTests\Fixtures\NameReadersCommand;
+use EngineTests\Fixtures\FailAfterStockingCommand;
+use EngineTests\Fixtures\StockTwoShelvesCommand;
+use EngineTests\Fixtures\StockShelvesTogetherCommand;
+use EngineTests\Fixtures\StockThenFailTogetherCommand;
+use EngineTests\Fixtures\NestCommand;
+use EngineTests\Fixtures\ShelfKeeperOnlyCommand;
 
 /**
  * The engine's own test domain: shelves and their books.
@@ -21,19 +31,19 @@ final readonly class TestDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            StockShelfHandler::class,
-            ShelveBookHandler::class,
-            FindBookHandler::class,
-            NameReadersHandler::class,
-            FailAfterStockingHandler::class,
-            StockTwoShelvesHandler::class,
-            StockShelvesTogetherHandler::class,
-            StockThenFailTogetherHandler::class,
-            NestHandler::class,
-            ShelfKeeperOnlyHandler::class,
+            StockShelfCommand::class,
+            ShelveBookCommand::class,
+            FindBookCommand::class,
+            NameReadersCommand::class,
+            FailAfterStockingCommand::class,
+            StockTwoShelvesCommand::class,
+            StockShelvesTogetherCommand::class,
+            StockThenFailTogetherCommand::class,
+            NestCommand::class,
+            ShelfKeeperOnlyCommand::class,
         ];
     }
 

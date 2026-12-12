@@ -9,11 +9,11 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Projects\Commands\CreateProject\CreateProjectHandler;
-use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkHandler;
-use Domain\Projects\Commands\DeleteProject\DeleteProjectHandler;
-use Domain\Projects\Commands\UpdateProject\UpdateProjectHandler;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkHandler;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -31,14 +31,14 @@ final readonly class ProjectsDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateProjectHandler::class,
-            UpdateProjectHandler::class,
-            DeleteProjectHandler::class,
-            CreateProjectLinkHandler::class,
-            UpdateProjectLinkHandler::class,
+            CreateProjectCommand::class,
+            UpdateProjectCommand::class,
+            DeleteProjectCommand::class,
+            CreateProjectLinkCommand::class,
+            UpdateProjectLinkCommand::class,
         ];
     }
 

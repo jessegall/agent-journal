@@ -13,12 +13,12 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
-use Domain\Chat\Commands\CreateChat\CreateChatHandler;
-use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerHandler;
-use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
-use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageHandler;
-use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
-use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionHandler;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerCommand;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
+use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkAskedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
@@ -54,15 +54,15 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateChatHandler::class,
-            CreateChatMessageHandler::class,
-            CreateChatAnswerHandler::class,
-            UpdateChatReactionHandler::class,
-            CreateChatMarkHandler::class,
-            DeleteChatMarkHandler::class,
+            CreateChatCommand::class,
+            CreateChatMessageCommand::class,
+            CreateChatAnswerCommand::class,
+            UpdateChatReactionCommand::class,
+            CreateChatMarkCommand::class,
+            DeleteChatMarkCommand::class,
         ];
     }
 

@@ -7,30 +7,30 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountHandler;
-use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountHandler;
-use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountHandler;
-use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginHandler;
-use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeHandler;
-use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginHandler;
-use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeHandler;
-use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
-use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
+use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunHandler;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunHandler;
-use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
-use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesHandler;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallHandler;
-use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunHandler;
-use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
-use App\Engine\Shell\Commands\CreateProcess\CreateProcessHandler;
-use App\Engine\Shell\Commands\FinishProcess\FinishProcessHandler;
-use App\Engine\States\Commands\ListenEvent\ListenEventHandler;
-use App\Engine\States\Commands\ListenHook\ListenHookHandler;
-use App\Engine\States\Commands\PushActorState\PushActorStateHandler;
-use App\Engine\States\Commands\PushRootStates\PushRootStatesHandler;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -41,34 +41,34 @@ use PhpOption\Some;
 final class HandlerRegistry
 {
     /**
-     * The handlers of the engine's own commands, beside the domains' handlers.
+     * The engine's own commands, beside the domains' commands.
      *
-     * @var list<class-string<CommandHandler>>
+     * @var list<class-string<Command>>
      */
-    private const array ENGINE_HANDLERS = [
-        CreateLinkHandler::class,
-        DeleteLinkHandler::class,
-        RecordAgentSessionHandler::class,
-        CreateAccountHandler::class,
-        CreateLocalAccountHandler::class,
-        DeleteAccountHandler::class,
-        StartAccountLoginHandler::class,
-        ShowAccountLoginChallengeHandler::class,
-        FinishAccountLoginHandler::class,
-        SubmitAccountLoginCodeHandler::class,
-        UpdateSettingHandler::class,
-        ResetSettingHandler::class,
-        CreateDriverRunHandler::class,
-        EndDriverRunHandler::class,
-        StopDriverRunHandler::class,
-        RecordHookCallHandler::class,
-        RecordFileChangesHandler::class,
-        CreateProcessHandler::class,
-        FinishProcessHandler::class,
-        ListenHookHandler::class,
-        ListenEventHandler::class,
-        PushActorStateHandler::class,
-        PushRootStatesHandler::class,
+    private const array ENGINE_COMMANDS = [
+        CreateLinkCommand::class,
+        DeleteLinkCommand::class,
+        RecordAgentSessionCommand::class,
+        CreateAccountCommand::class,
+        CreateLocalAccountCommand::class,
+        DeleteAccountCommand::class,
+        StartAccountLoginCommand::class,
+        ShowAccountLoginChallengeCommand::class,
+        FinishAccountLoginCommand::class,
+        SubmitAccountLoginCodeCommand::class,
+        UpdateSettingCommand::class,
+        ResetSettingCommand::class,
+        CreateDriverRunCommand::class,
+        EndDriverRunCommand::class,
+        StopDriverRunCommand::class,
+        RecordHookCallCommand::class,
+        RecordFileChangesCommand::class,
+        CreateProcessCommand::class,
+        FinishProcessCommand::class,
+        ListenHookCommand::class,
+        ListenEventCommand::class,
+        PushActorStateCommand::class,
+        PushRootStatesCommand::class,
     ];
 
     /**
@@ -118,29 +118,32 @@ final class HandlerRegistry
             return $this->handlers;
         }
 
-        $handlers = [];
-
-        foreach (self::ENGINE_HANDLERS as $handler) {
-            $handlers[self::commandOf($handler)] = $handler;
-        }
+        $commands = self::ENGINE_COMMANDS;
 
         foreach ($this->domains->domains() as $domain) {
-            foreach ($domain->handlers() as $handler) {
-                $handlers[self::commandOf($handler)] = $handler;
-            }
+            array_push($commands, ...$domain->commands());
+        }
+
+        $handlers = [];
+
+        foreach ($commands as $command) {
+            $handlers[$command] = self::handlerBeside($command);
         }
 
         return $this->handlers = $handlers;
     }
 
     /**
-     * The command a handler handles, read from its attribute.
+     * The handler beside a command: <Verb><Model>Handler in the command's own namespace, which must handle it.
      *
-     * @param  class-string<CommandHandler>  $handler
-     * @return class-string<Command>
+     * @param  class-string<Command>  $command
+     * @return class-string<CommandHandler>
      */
-    private static function commandOf(string $handler): string
+    private static function handlerBeside(string $command): string
     {
-        return Reflector::of($handler)->attribute(Handles::class)->command;
+        $handler = substr($command, 0, -strlen('Command')).'Handler';
+        $isBeside = is_subclass_of($handler, CommandHandler::class) && Reflector::of($handler)->attribute(Handles::class)->command === $command;
+
+        return $isBeside ? $handler : throw HandlerMissing::for($command);
     }
 }

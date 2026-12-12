@@ -12,11 +12,11 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryHandler;
-use Domain\Memory\Commands\DeleteMemory\DeleteMemoryHandler;
-use Domain\Memory\Commands\FadeMemories\FadeMemoriesHandler;
-use Domain\Memory\Commands\UpdateMemory\UpdateMemoryHandler;
-use Domain\Memory\Commands\WeighMemories\WeighMemoriesHandler;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
+use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
@@ -36,14 +36,14 @@ final readonly class MemoryDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateMemoryHandler::class,
-            UpdateMemoryHandler::class,
-            DeleteMemoryHandler::class,
-            WeighMemoriesHandler::class,
-            FadeMemoriesHandler::class,
+            CreateMemoryCommand::class,
+            UpdateMemoryCommand::class,
+            DeleteMemoryCommand::class,
+            WeighMemoriesCommand::class,
+            FadeMemoriesCommand::class,
         ];
     }
 

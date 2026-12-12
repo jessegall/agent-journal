@@ -10,9 +10,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Rules\Commands\CreateRule\CreateRuleHandler;
-use Domain\Rules\Commands\DeleteRule\DeleteRuleHandler;
-use Domain\Rules\Commands\UpdateRule\UpdateRuleHandler;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
@@ -31,12 +31,12 @@ final readonly class RulesDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateRuleHandler::class,
-            UpdateRuleHandler::class,
-            DeleteRuleHandler::class,
+            CreateRuleCommand::class,
+            UpdateRuleCommand::class,
+            DeleteRuleCommand::class,
         ];
     }
 

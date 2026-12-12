@@ -9,9 +9,9 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionHandler;
-use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionHandler;
-use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionHandler;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
@@ -29,12 +29,12 @@ final readonly class QuestionsDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateQuestionHandler::class,
-            UpdateQuestionHandler::class,
-            DeleteQuestionHandler::class,
+            CreateQuestionCommand::class,
+            UpdateQuestionCommand::class,
+            DeleteQuestionCommand::class,
         ];
     }
 

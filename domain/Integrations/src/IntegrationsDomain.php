@@ -10,12 +10,12 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectHandler;
-use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountHandler;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportHandler;
-use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountHandler;
-use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountHandler;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportHandler;
+use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectCommand;
+use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Listeners\CreateClonedProject;
@@ -42,15 +42,15 @@ final readonly class IntegrationsDomain implements Domain
         ];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateIntegrationAccountHandler::class,
-            UpdateIntegrationAccountHandler::class,
-            DeleteIntegrationAccountHandler::class,
-            CreateRepositoryImportHandler::class,
-            UpdateRepositoryImportHandler::class,
-            CreateClonedProjectHandler::class,
+            CreateIntegrationAccountCommand::class,
+            UpdateIntegrationAccountCommand::class,
+            DeleteIntegrationAccountCommand::class,
+            CreateRepositoryImportCommand::class,
+            UpdateRepositoryImportCommand::class,
+            CreateClonedProjectCommand::class,
         ];
     }
 

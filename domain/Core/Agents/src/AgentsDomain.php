@@ -11,9 +11,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentHandler;
-use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentHandler;
-use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentHandler;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Listeners\AnswerNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -38,12 +38,12 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateAgentHandler::class,
-            UpdateAgentHandler::class,
-            DeleteAgentHandler::class,
+            CreateAgentCommand::class,
+            UpdateAgentCommand::class,
+            DeleteAgentCommand::class,
         ];
     }
 

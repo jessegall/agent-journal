@@ -12,10 +12,10 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
-use Domain\Skills\Commands\DeleteSkill\DeleteSkillHandler;
-use Domain\Skills\Commands\ReadSkill\ReadSkillHandler;
-use Domain\Skills\Commands\UpdateSkill\UpdateSkillHandler;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
@@ -35,13 +35,13 @@ final readonly class SkillsDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateSkillHandler::class,
-            ReadSkillHandler::class,
-            UpdateSkillHandler::class,
-            DeleteSkillHandler::class,
+            CreateSkillCommand::class,
+            ReadSkillCommand::class,
+            UpdateSkillCommand::class,
+            DeleteSkillCommand::class,
         ];
     }
 

@@ -10,9 +10,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
-use Domain\Comments\Commands\CreateComment\CreateCommentHandler;
-use Domain\Comments\Commands\DeleteComment\DeleteCommentHandler;
-use Domain\Comments\Commands\UpdateComment\UpdateCommentHandler;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Http\CommentsReaderAddition;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
@@ -31,12 +31,12 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateCommentHandler::class,
-            UpdateCommentHandler::class,
-            DeleteCommentHandler::class,
+            CreateCommentCommand::class,
+            UpdateCommentCommand::class,
+            DeleteCommentCommand::class,
         ];
     }
 

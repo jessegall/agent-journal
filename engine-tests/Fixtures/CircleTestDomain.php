@@ -17,7 +17,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No handlers.
      */
-    public function handlers(): array
+    public function commands(): array
     {
         return [];
     }

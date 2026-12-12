@@ -10,9 +10,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Scripts\Commands\CreateScript\CreateScriptHandler;
-use Domain\Scripts\Commands\DeleteScript\DeleteScriptHandler;
-use Domain\Scripts\Commands\UpdateScript\UpdateScriptHandler;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
+use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
@@ -31,12 +31,12 @@ final readonly class ScriptsDomain implements Domain
         return [ActorsDomain::class];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateScriptHandler::class,
-            UpdateScriptHandler::class,
-            DeleteScriptHandler::class,
+            CreateScriptCommand::class,
+            UpdateScriptCommand::class,
+            DeleteScriptCommand::class,
         ];
     }
 

@@ -9,9 +9,9 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Reminders\Commands\CreateReminder\CreateReminderHandler;
-use Domain\Reminders\Commands\DeleteReminder\DeleteReminderHandler;
-use Domain\Reminders\Commands\UpdateReminder\UpdateReminderHandler;
+use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
+use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
+use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
 use Domain\Reminders\Mcp\Tools\CreateReminderTool;
 use Domain\Reminders\Mcp\Tools\DeleteReminderTool;
 use Domain\Reminders\Mcp\Tools\UpdateReminderTool;
@@ -29,12 +29,12 @@ final readonly class RemindersDomain implements Domain
         return [];
     }
 
-    public function handlers(): array
+    public function commands(): array
     {
         return [
-            CreateReminderHandler::class,
-            UpdateReminderHandler::class,
-            DeleteReminderHandler::class,
+            CreateReminderCommand::class,
+            UpdateReminderCommand::class,
+            DeleteReminderCommand::class,
         ];
     }
 
