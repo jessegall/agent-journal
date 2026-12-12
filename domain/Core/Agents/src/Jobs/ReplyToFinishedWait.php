@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -23,11 +24,6 @@ use Illuminate\Queue\Attributes\Tries;
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
 final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
 {
-    /**
-     * The start of the subject of a turn the agent runs in an inbox.
-     */
-    private const string INBOX_SUBJECT_PREFIX = 'inbox:';
-
     public function __construct(public string $actorId, public string $notice) {}
 
     /**
@@ -41,8 +37,8 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         UploadMountResolver $uploads,
         TurnQueue $turns,
     ): void {
-        $subject = $runs->lastSubjectOf($this->actorId, self::INBOX_SUBJECT_PREFIX);
-        $inboxId = $subject->map(self::inboxIdOf(...));
+        $subject = $runs->lastSubjectOf($this->actorId, InboxSubject::PREFIX);
+        $inboxId = $subject->flatMap(InboxSubject::inboxIdOf(...));
 
         foreach ($inboxId as $id) {
             $turns->run($this->actorId, $this, fn () => $this->replyIn($id, $inboxes, $sessions, $actors, $uploads));
@@ -71,15 +67,5 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
 
         $reply = CreateMessageData::from(['body' => $sessionReply->text]);
         $inboxes->createMessage($inboxId, $reply);
-    }
-
-    /**
-     * The inbox id a turn's subject names.
-     */
-    private static function inboxIdOf(string $subject): string
-    {
-        $prefixLength = strlen(self::INBOX_SUBJECT_PREFIX);
-
-        return substr($subject, $prefixLength);
     }
 }

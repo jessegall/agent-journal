@@ -11,7 +11,6 @@ use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentSettingData;
@@ -19,6 +18,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Listeners\ShowAgentWait;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
@@ -121,7 +121,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function stopButtonOf(string $inboxId): Option
     {
-        $subject = ChatSubject::of($inboxId);
+        $subject = InboxSubject::of($inboxId);
         $run = $this->runs->workingRunOf($subject);
 
         return $run->map(static fn (DriverRun $working): ChatStopData => ChatStopData::ofRun($working->id));

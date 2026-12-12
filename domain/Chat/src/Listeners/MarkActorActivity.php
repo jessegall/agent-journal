@@ -7,10 +7,10 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\DriverRunStore;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Core\Agents\InboxSubject;
 use PhpOption\None;
 
 /**
@@ -29,8 +29,8 @@ final readonly class MarkActorActivity
 
         $chat = $this->runs->lastSubjectOf(
             $actorId,
-            ChatSubject::PREFIX,
-        )->flatMap(ChatSubject::chatIdOf(...));
+            InboxSubject::PREFIX,
+        )->flatMap(InboxSubject::inboxIdOf(...));
 
         foreach ($chat as $inboxId) {
             $subject = $activity->activityLine();

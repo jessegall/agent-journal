@@ -7,7 +7,6 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -15,6 +14,7 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Dtos\SearchToolHit;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\InboxSubject;
 use PhpOption\Option;
 
 /**
@@ -39,7 +39,7 @@ final readonly class MarkToolUse
     public function handle(HookCalled $call): void
     {
         $this->countSearchResults($call);
-        $chat = ChatSubject::chatIdOf($call->subject)->filterNot(ChatMark::isTurnStoppedIn(...));
+        $chat = InboxSubject::inboxIdOf($call->subject)->filterNot(ChatMark::isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {

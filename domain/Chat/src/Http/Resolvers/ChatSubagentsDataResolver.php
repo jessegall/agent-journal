@@ -7,9 +7,9 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\InboxSubject;
 
 /**
  * Reads the subagents panel of the chat the address names.
@@ -27,7 +27,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        $subject = ChatSubject::of($this->request->recordId());
+        $subject = InboxSubject::of($this->request->recordId());
 
         $calls = $this->runs->toolCallsOfTypes($subject, [ToolType::Subagent]);
 

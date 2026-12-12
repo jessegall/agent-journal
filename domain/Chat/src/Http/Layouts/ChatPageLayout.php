@@ -16,7 +16,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatEntryData;
@@ -30,6 +29,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -218,7 +218,7 @@ abstract class ChatPageLayout extends PageObject
          * @var list<string> $inboxIds
          */
         $inboxIds = $inboxes->modelKeys();
-        $subjects = array_map(ChatSubject::of(...), $inboxIds);
+        $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
         /**
          * @var list<string> $memberIds
@@ -230,7 +230,7 @@ abstract class ChatPageLayout extends PageObject
         foreach (array_reverse($inboxes->all()) as $inbox) {
             $agent = self::agentOf($inbox, $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
-            $isWorking = in_array(ChatSubject::of($inbox->id), $workingSubjects, true);
+            $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
         }
 

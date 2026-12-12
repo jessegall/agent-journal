@@ -8,8 +8,6 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Settings\Enums\SettingType;
-use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -41,7 +39,6 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\States\InboxesRootState;
 
 /**
  * The Inboxes domain: inboxes, their members and their messages.
@@ -133,21 +130,12 @@ final readonly class InboxesDomain implements Domain
 
     public function settings(): array
     {
-        return [
-            new SettingDeclaration(
-                InboxesRootState::TOOL_USES_BEFORE_READING,
-                'Tool uses an agent may make before it reads a message waiting for it',
-                SettingType::Number,
-                3,
-            ),
-        ];
+        return [];
     }
 
     public function states(): array
     {
-        return [
-            InboxesRootState::class,
-        ];
+        return [];
     }
 
     /**

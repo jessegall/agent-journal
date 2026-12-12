@@ -209,6 +209,16 @@ final class Message extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The message this one replies to; none when it replies to none.
+     *
+     * @return Option<self>
+     */
+    public function repliedMessage(): Option
+    {
+        return $this->replies_to_message_id->map($this->root->messageOrFail(...));
+    }
+
+    /**
      * The files given with the message.
      *
      * @return Collection<int, Upload>

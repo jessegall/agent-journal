@@ -35,6 +35,7 @@ use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -197,7 +198,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function sessionSettingsFor(string $inboxId, array $mounts): SessionSettings
     {
-        $subject = "inbox:{$inboxId}";
+        $subject = InboxSubject::of($inboxId);
 
         return new SessionSettings(
             $this->driver,

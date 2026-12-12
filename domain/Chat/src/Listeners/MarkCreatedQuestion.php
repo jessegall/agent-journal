@@ -6,10 +6,10 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\DriverRunStore;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsApi;
 use PhpOption\None;
@@ -34,8 +34,8 @@ final readonly class MarkCreatedQuestion
 
         $chat = $this->runs->lastSubjectOf(
             $actorId,
-            ChatSubject::PREFIX,
-        )->flatMap(ChatSubject::chatIdOf(...));
+            InboxSubject::PREFIX,
+        )->flatMap(InboxSubject::inboxIdOf(...));
 
         foreach ($chat as $inboxId) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Question, 'subject' => $created->questionId]);

@@ -7,12 +7,12 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
@@ -35,8 +35,9 @@ final readonly class ReplyToMessage implements ShouldQueue
         ActorResolver $actors,
         UploadMountResolver $uploads,
         TurnQueue $turns,
+        MessageTextWriter $writer,
     ): void {
-        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $sessions, $actors, $uploads));
+        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $sessions, $actors, $uploads, $writer));
     }
 
     /**
@@ -47,6 +48,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
+        MessageTextWriter $writer,
     ): void {
         $actor = $actors->actorOf($this->actorId);
         $waitingIds = $inboxes->unreadMessageIdsOf($this->inboxId, $actor);
@@ -56,7 +58,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         }
 
         $messages = $this->readMessages($waitingIds, $inboxes);
-        $prompt = $this->promptOf($messages, $inboxes, $uploads);
+        $prompt = $this->promptOf($messages, $writer);
         $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
         $settings = $agent->sessionSettingsFor($this->inboxId, $uploads->mountsFor($actor));
         $sessionReply = $sessions->request($actor, $settings, $prompt);
@@ -105,58 +107,10 @@ final readonly class ReplyToMessage implements ShouldQueue
      * @param  list<Message>  $messages
      * @return string
      */
-    private function promptOf(array $messages, InboxesApi $inboxes, UploadMountResolver $uploads): string
+    private function promptOf(array $messages, MessageTextWriter $writer): string
     {
-        $texts = array_map(fn (Message $message): string => $this->textOf($message, $inboxes, $uploads), $messages);
+        $texts = array_map($writer->textOf(...), $messages);
 
         return implode("\n\n", $texts);
-    }
-
-    /**
-     * A message as the agent reads it, after the message it answers as Markdown quote lines when it answers one.
-     */
-    private function textOf(Message $message, InboxesApi $inboxes, UploadMountResolver $uploads): string
-    {
-        $replied = $message->replies_to_message_id->map(
-            fn (string $repliedId): Message => $inboxes->messageOf($this->inboxId, $repliedId),
-        );
-
-        $quote = $replied->map(self::quoteOf(...));
-        $body = $message->body;
-        $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
-        $attached = $message->attachedUploads()->all();
-
-        $attachments = array_map(
-            static fn (Upload $upload): string => self::attachmentOf($upload, $uploads),
-            $attached,
-        );
-
-        return implode("\n\n", [$text, ...$attachments]);
-    }
-
-    /**
-     * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
-     * its name.
-     */
-    private static function attachmentOf(Upload $upload, UploadMountResolver $uploads): string
-    {
-        $mark = '```';
-        $path = $uploads->containerPathOf($upload);
-        $heading = "Attached file {$upload->name}, at {$path}";
-
-        return $upload->readableText()
-            ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
-            ->getOrElse("{$heading} ({$upload->mime_type}): open it from there.");
-    }
-
-    /**
-     * A message's text as Markdown quote lines.
-     */
-    private static function quoteOf(Message $replied): string
-    {
-        $lines = explode("\n", $replied->body);
-        $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
-
-        return implode("\n", $quotedLines);
     }
 }

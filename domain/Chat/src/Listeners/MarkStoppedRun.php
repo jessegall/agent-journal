@@ -7,10 +7,10 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Core\Agents\InboxSubject;
 use PhpOption\None;
 
 /**
@@ -25,7 +25,7 @@ final readonly class MarkStoppedRun
      */
     public function handle(DriverRunStopRequested $stop): void
     {
-        foreach (ChatSubject::chatIdOf($stop->subject) as $inboxId) {
+        foreach (InboxSubject::inboxIdOf($stop->subject) as $inboxId) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Stopped]);
             $command = new CreateChatMarkCommand($inboxId, $data, None::create());
 

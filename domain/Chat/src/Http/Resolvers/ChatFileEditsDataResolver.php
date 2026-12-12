@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\InboxSubject;
 
 /**
  * Reads the file edits panel of the chat the address names.
@@ -26,7 +26,7 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        $subject = ChatSubject::of($this->request->recordId());
+        $subject = InboxSubject::of($this->request->recordId());
 
         $changes = $this->runs->fileChangesOf($subject);
 

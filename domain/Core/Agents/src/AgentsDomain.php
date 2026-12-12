@@ -26,6 +26,7 @@ use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Agents\States\MessagesRootState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -126,6 +127,7 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AgentsRootState::class,
+            MessagesRootState::class,
             ShellLineState::class,
             WaitingState::class,
         ];

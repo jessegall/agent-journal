@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Messages;
+
+use Domain\Core\Agents\Uploads\UploadMountResolver;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Models\Upload;
+
+/**
+ * Writes a message as an agent reads it: its text, what it replies to and its files.
+ */
+final readonly class MessageTextWriter
+{
+    public function __construct(private UploadMountResolver $uploads) {}
+
+    /**
+     * A message as the agent reads it, after the message it answers as Markdown quote lines when it answers one.
+     */
+    public function textOf(Message $message): string
+    {
+        $quote = $message->repliedMessage()->map(self::quoteOf(...))->getOrElse('');
+        $files = $message->attachedUploads()->map($this->attachmentOf(...))->all();
+        $texts = array_filter([$quote, $message->body, ...$files], static fn (string $text): bool => $text !== '');
+
+        return implode("\n\n", $texts);
+    }
+
+    /**
+     * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
+     * its name.
+     */
+    private function attachmentOf(Upload $upload): string
+    {
+        $mark = '```';
+        $path = $this->uploads->containerPathOf($upload);
+        $heading = "Attached file {$upload->name}, at {$path}";
+
+        return $upload->readableText()
+            ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
+            ->getOrElse("{$heading} ({$upload->mime_type}): open it from there.");
+    }
+
+    /**
+     * A message's text as Markdown quote lines.
+     */
+    private static function quoteOf(Message $replied): string
+    {
+        $lines = explode("\n", $replied->body);
+        $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
+
+        return implode("\n", $quotedLines);
+    }
+}
