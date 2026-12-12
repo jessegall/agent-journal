@@ -16,7 +16,7 @@ const emit = defineEmits<{ line: [line: number] }>();
         <section class="flex flex-col gap-2 border-b border-line p-4">
             <h3 class="text-small font-semibold">Check</h3>
             <template v-if="compilation.problems.length === 0">
-                <p class="text-small text-good" data-script-no-problems>No problems found</p>
+                <p class="text-small text-tone-good" data-script-no-problems>No problems found</p>
                 <p class="text-small text-text-2">The script compiles. Save it to make it the script that runs.</p>
             </template>
             <template v-else>

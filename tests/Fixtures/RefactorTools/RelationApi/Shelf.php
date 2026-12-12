@@ -13,4 +13,9 @@ final class Shelf extends RootModel
     {
         return $this->hasMany(Book::class);
     }
+
+    public function labels(): HasMany
+    {
+        return $this->hasMany(Label::class);
+    }
 }

@@ -20,6 +20,7 @@ final class CreateScriptTest extends EngineTestCase
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
+
         $script = $this->dispatch(new CreateScriptCommand(CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
@@ -61,6 +62,7 @@ final class CreateScriptTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateScriptCommand(CreateScriptData::from([
             'name' => '  ',
             'source' => "ON STOP\nEND\n",

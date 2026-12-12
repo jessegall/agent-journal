@@ -216,11 +216,20 @@ final class RelationApi extends CodeGenerator
                 $this->assertStringContainsString('$shelf->createBook($title)', $tree->codeOf($this->path('Library.php')));
             }
 
+            public function test_a_create_imports_the_classes_only_its_doc_comment_names(): void
+            {
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsApi.php'));
+
+                $this->assertStringContainsString('use Tests\Fixtures\RefactorTools\RelationApi\Paint\Color;', $trait);
+                $this->assertStringContainsString('@param  list<Color>  $colors', $trait);
+            }
+
             private function treeAfterRun(): CodebaseTree
             {
                 $names = [
                     'Shelf.php',
                     'Book.php',
+                    'Label.php',
                     'Library.php',
                 ];
                 $paths = array_map($this->path(...), $names);

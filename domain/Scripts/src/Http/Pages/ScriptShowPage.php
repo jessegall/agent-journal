@@ -10,14 +10,18 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Scripts\Data\ScriptCompilationData;
+use Domain\Scripts\Data\ScriptTestPanelData;
 use Domain\Scripts\Data\ScriptVocabularyData;
+use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Layouts\ScriptsPageLayout;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Resolvers\ScriptCompilationDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
 use Domain\Scripts\Http\Resolvers\ScriptRevisionNumberResolver;
+use Domain\Scripts\Http\Resolvers\ScriptTestPanelDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
 use Domain\Scripts\Resources\ScriptResource;
+use Inertia\LiveProp;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -49,6 +53,12 @@ final class ScriptShowPage extends ScriptsPageLayout
 
     #[DataResolver(ScriptRevisionNumberResolver::class)]
     public ClosureLazy|int $revisionNumber;
+
+    /**
+     * @var LiveProp|ScriptTestPanelData|null
+     */
+    #[DataResolver(ScriptTestPanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    public LiveProp|ScriptTestPanelData|null $test;
 
     /**
      * The script's own reader, which edits its source.

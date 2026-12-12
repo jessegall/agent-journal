@@ -58,7 +58,7 @@ final class ShowAgentToolCallTest extends EngineTestCase
         $actor = $this->actor();
         $runId = $this->startChatRun($actor, self::CHAT);
 
-        $this->requestTool($runId, 'Bash', 'ls', new Some(new ShellCall('toolu_1', 'ls', '')));
+        $this->requestTool($runId, 'Bash', 'ls', new Some(ShellCall::requested('toolu_1', 'ls')));
 
         $this->assertSame([], $this->recentOf($actor));
     }

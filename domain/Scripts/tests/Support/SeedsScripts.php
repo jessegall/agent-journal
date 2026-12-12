@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Support;
+
+use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\CreateScriptTestRunData;
+use Domain\Scripts\Resources\ScriptResource;
+use Domain\Scripts\Resources\ScriptTestRunResource;
+use Domain\Scripts\ScriptsApi;
+
+/**
+ * Makes a script that greets on a prompt and holds a stop without the word done, and runs its tests.
+ */
+trait SeedsScripts
+{
+    private const string GREETING = 'Read the diff.';
+
+    private const string SOURCE = <<<'SCRIPT'
+        ON PromptSubmitted
+          YIELD "Read the diff."
+        END
+
+        ON StopRequested
+          REQUIRE hook.stop.closingWords == "done"
+          DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.stop.closingWords, brief: "")
+        END
+        SCRIPT;
+
+    /**
+     * A saved script.
+     */
+    protected function script(string $source = self::SOURCE): ScriptResource
+    {
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ]));
+    }
+
+    /**
+     * A test run of the script on the cases.
+     *
+     * @param  list<array<string, mixed>>  $cases
+     * @return ScriptTestRunResource
+     */
+    protected function testRunOf(ScriptResource $script, array $cases): ScriptTestRunResource
+    {
+        $data = CreateScriptTestRunData::from(['cases' => $cases]);
+
+        return $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
+    }
+
+    /**
+     * A case in which the script gives its greeting.
+     *
+     * @return array<string, mixed>
+     */
+    protected function greetingCase(): array
+    {
+        return [
+            'trigger' => 'PromptSubmitted',
+            'situation' => 'a question',
+            'expected' => 'output',
+            'expectedText' => self::GREETING,
+            'prompt' => 'Hello',
+        ];
+    }
+
+    /**
+     * A case the script fails: it holds the stop, where nothing is expected.
+     *
+     * @return array<string, mixed>
+     */
+    protected function failingCase(): array
+    {
+        return [
+            'trigger' => 'StopRequested',
+            'situation' => 'a stop halfway',
+            'expected' => 'nothing',
+            'closingWords' => 'halfway',
+        ];
+    }
+}

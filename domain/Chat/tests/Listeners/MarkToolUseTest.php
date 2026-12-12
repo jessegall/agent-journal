@@ -37,7 +37,7 @@ final class MarkToolUseTest extends EngineTestCase
     public function test_a_shell_calls_mark_keeps_the_tool_call_it_shows(): void
     {
         $actorId = $this->actor()->getKey();
-        $shell = new ShellCall('toolu_7', 'npm test', '');
+        $shell = ShellCall::requested('toolu_7', 'npm test');
 
         $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), None::create(), None::create()));
 

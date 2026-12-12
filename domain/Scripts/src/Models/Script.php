@@ -24,6 +24,7 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
+use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
@@ -51,6 +52,8 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $working_copy
  * @property-read Collection<int, ScriptRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read Collection<int, ScriptTestRun> $testRuns
+ * @property-read int|null $test_runs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -161,6 +164,24 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->working_copy->getOrElse($this->source);
     }
 
+    /**
+     * The number of the last test run; zero before the first.
+     */
+    public function lastTestRunNumber(): int
+    {
+        return (int) $this->testRuns()->max('number');
+    }
+
+    /**
+     * The working copy read into its handlers; refused while it does not compile.
+     */
+    public function parsedWorkingCopy(): ParsedScript
+    {
+        self::assertReadable($this->workingCopy());
+
+        return ScriptParser::parse($this->workingCopy());
+    }
+
     public function asResource(): ScriptResource
     {
         return ScriptResource::from($this);
@@ -194,6 +215,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->hasMany(ScriptRevision::class);
     }
 
+    /**
+     * The test runs of the script.
+     *
+     * @return HasMany<ScriptTestRun, $this>
+     */
+    public function testRuns(): HasMany
+    {
+        return $this->hasMany(ScriptTestRun::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -210,7 +241,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     private static function assertReadable(string $source): void
     {
         try {
-            ScriptValidator::validate(ScriptParser::parse($source));
+            $parsed = ScriptParser::parse($source);
+            ScriptValidator::validate($parsed);
         } catch (ScriptSyntaxError $error) {
             throw ScriptRefused::syntax($error);
         }

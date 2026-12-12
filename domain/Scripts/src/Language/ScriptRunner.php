@@ -15,10 +15,10 @@ use App\Engine\States\StateResponse;
 final readonly class ScriptRunner
 {
     /**
-     * Runs the statements of the script's handlers for the trigger.
+     * Runs the statements of the script's handlers for the trigger; what each gives comes with the statement's line.
      *
      * @param  array<string, mixed>  $objects
-     * @return iterable<ContextLine|StateResponse|Command>
+     * @return iterable<int, ContextLine|StateResponse|Command>
      */
     public function run(ParsedScript $script, string $trigger, array $objects): iterable
     {
@@ -26,7 +26,9 @@ final readonly class ScriptRunner
 
         foreach ($script->handlersOf($trigger) as $handler) {
             foreach ($handler->statements as $statement) {
-                yield from $statement->run($run);
+                foreach ($statement->run($run) as $given) {
+                    yield $statement->line => $given;
+                }
             }
         }
     }

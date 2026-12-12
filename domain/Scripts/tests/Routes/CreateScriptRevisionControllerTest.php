@@ -16,6 +16,7 @@ final class CreateScriptRevisionControllerTest extends EngineTestCase
     public function test_a_post_saves_the_working_copy_as_a_revision_and_goes_back(): void
     {
         $actor = $this->actor();
+
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",

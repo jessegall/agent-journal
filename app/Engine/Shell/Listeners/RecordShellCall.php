@@ -50,7 +50,7 @@ final readonly class RecordShellCall
     private function finish(HookCalled $call, ShellCall $shell): void
     {
         foreach ($this->processes->findByToolCall($call->runId, $shell->toolCallId) as $process) {
-            $data = FinishProcessData::from(['output' => $shell->output]);
+            $data = FinishProcessData::from(['output' => $shell->output->getOrElse('')]);
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
     }

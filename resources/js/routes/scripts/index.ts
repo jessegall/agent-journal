@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import revisions from './revisions'
+import testRuns from './test-runs'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -198,6 +199,7 @@ const scripts = {
     update: Object.assign(update, update),
     store: Object.assign(store, store),
     revisions: Object.assign(revisions, revisions),
+    testRuns: Object.assign(testRuns, testRuns),
 }
 
 export default scripts

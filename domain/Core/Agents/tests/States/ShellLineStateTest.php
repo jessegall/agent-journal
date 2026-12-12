@@ -141,7 +141,7 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_the_kept_segments_read_as_written_in_the_agents_working_folder(): void
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
-        $shell = new ShellCall('toolu_6', 'cat /work/app/notes.md', '');
+        $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
 
         $this->dispatch(new ListenHookCommand($actorId, $call));
@@ -155,7 +155,7 @@ final class ShellLineStateTest extends EngineTestCase
      */
     private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
-        $shell = new ShellCall($toolCallId, $command, '');
+        $shell = ShellCall::requested($toolCallId, $command);
         $call = new HookCall('PostToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
@@ -166,7 +166,7 @@ final class ShellLineStateTest extends EngineTestCase
      */
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
-        $shell = new ShellCall($toolCallId, $command, '');
+        $shell = ShellCall::requested($toolCallId, $command);
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));

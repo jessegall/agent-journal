@@ -401,8 +401,9 @@ final class RelationApiWriter
             $arguments[] = ($parameter->variadic ? '...' : '').'$'.$this->parameterName($parameter);
         }
 
+        $parameterTags = $this->parameterTags($constructor, $rest);
         $tags = [
-            ...$this->parameterTags($constructor, $rest),
+            ...$parameterTags,
             "@return {$relatedName}",
         ];
         $words = Str::lower(Str::snake($record, ' '));
@@ -418,8 +419,39 @@ final class RelationApiWriter
             'child' => $related,
             'name' => $name,
             'code' => $code,
-            'imports' => $imports,
+            'imports' => [
+                ...$imports,
+                ...$this->classesIn($parameterTags, $related),
+            ],
         ];
+    }
+
+    /**
+     * The classes the tags name, as the child's file imports them or declares them beside it.
+     *
+     * @param  list<string>  $tags
+     * @return list<string>
+     */
+    private function classesIn(array $tags, string $child): array
+    {
+        $imported = $this->tree->declaringFileOf($child)?->imports() ?? [];
+        $namespace = Str::beforeLast($child, '\\');
+        $classes = [];
+
+        foreach ($tags as $tag) {
+            preg_match_all('/(?<![\\\\\w$])[A-Z]\w*/', Str::before($tag, '$'), $names);
+
+            foreach ($names[0] as $name) {
+                $beside = "{$namespace}\\{$name}";
+                $class = $imported[strtolower($name)] ?? $beside;
+
+                if ($class !== $beside || $this->tree->classDeclaration($beside) !== null) {
+                    $classes[] = $class;
+                }
+            }
+        }
+
+        return $classes;
     }
 
     /**

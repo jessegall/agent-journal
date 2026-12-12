@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The editor's Test tab: one test run of the script with its cases, the runs to choose from, and how to run it again.
+ */
+#[TypeScript]
+final class ScriptTestPanelData extends JournalData
+{
+    /**
+     * @param  string  $failedLabel  empty when every case passed
+     * @param  list<ScriptTestRunOptionData>  $runs  the newest first
+     * @param  list<ScriptTestItemData>  $items
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $runId,
+        public readonly string $title,
+        public readonly string $line,
+        public readonly string $passedLabel,
+        public readonly string $failedLabel,
+        #[DataCollectionOf(ScriptTestRunOptionData::class)]
+        public readonly array $runs,
+        #[DataCollectionOf(ScriptTestItemData::class)]
+        public readonly array $items,
+        public readonly string $repeatHref,
+        public readonly string $repeatLabel = 'Run again',
+        public readonly string $note = 'The script ran as it does for an agent, but nothing it gave was carried out.',
+    ) {}
+}

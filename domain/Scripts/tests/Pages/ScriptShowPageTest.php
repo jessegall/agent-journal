@@ -6,7 +6,9 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Pages\ScriptShowPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -43,6 +45,43 @@ final class ScriptShowPageTest extends EngineTestCase
             ->where('compilation.flows.0.endLine', 3)
             ->where('compilation.flows.0.steps.0.keyword', 'YIELD')
             ->where('compilation.flows.0.steps.0.line', 2)
+            ->etc());
+    }
+
+    public function test_the_newest_test_run_shows_and_another_one_when_it_is_chosen(): void
+    {
+        $script = $this->script();
+
+        $case = [
+            'trigger' => 'PromptSubmitted',
+            'situation' => 'a question',
+            'expected' => 'output',
+        ];
+
+        $failing = [
+            ...$case,
+            'expected' => 'nothing',
+        ];
+
+        $bothData = CreateScriptTestRunData::from(['cases' => [$case, $failing]]);
+        $oneData = CreateScriptTestRunData::from(['cases' => [$case]]);
+        $first = $this->dispatch(new CreateScriptTestRunCommand($script->id, $bothData));
+        $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
+
+        $this->get(route('scripts.show', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('test.runId', $newest->id)
+            ->has('test.runs', 2)
+            ->has('test.items', 1)
+            ->where('test.failedLabel', '')
+            ->etc());
+
+        $this->get(route('scripts.show', [
+            'script' => $script->id,
+            'testRun' => $first->id,
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('test.runId', $first->id)
+            ->where('test.items.1.hasPassed', false)
+            ->where('test.items.1.lines', [2])
             ->etc());
     }
 

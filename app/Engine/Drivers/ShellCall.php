@@ -4,11 +4,25 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use PhpOption\None;
+use PhpOption\Option;
+
 /**
  * A shell command a program runs through its shell tool: the provider's id of the tool call, the command line and what
- * it printed, empty before it ran.
+ * it printed, none before it ran.
  */
 final readonly class ShellCall
 {
-    public function __construct(public string $toolCallId, public string $command, public string $output) {}
+    /**
+     * @param  Option<string>  $output
+     */
+    public function __construct(public string $toolCallId, public string $command, public Option $output) {}
+
+    /**
+     * A command the program asks to run: it has printed nothing yet.
+     */
+    public static function requested(string $toolCallId, string $command): self
+    {
+        return new self($toolCallId, $command, None::create());
+    }
 }

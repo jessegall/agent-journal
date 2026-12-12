@@ -12,8 +12,10 @@ use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptRevision\CreateScriptRevisionCommand;
+use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
+use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
@@ -45,6 +47,7 @@ final readonly class ScriptsDomain implements Domain
             CreateScriptCommand::class,
             UpdateScriptCommand::class,
             CreateScriptRevisionCommand::class,
+            CreateScriptTestRunCommand::class,
             DeleteScriptCommand::class,
         ];
     }
@@ -55,6 +58,7 @@ final readonly class ScriptsDomain implements Domain
             CreateScriptTool::class,
             UpdateScriptTool::class,
             DeleteScriptTool::class,
+            CreateScriptTestRunTool::class,
         ];
     }
 

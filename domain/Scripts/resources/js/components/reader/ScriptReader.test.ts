@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
+import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 const posts: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (url: string) => posts.push(url), get: () => undefined },
+    router: { post: (url: string) => posts.push(url), get: () => undefined, reload: () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -19,7 +20,7 @@ const flow = {
     steps: [{ keyword: "YIELD", text: '"Read the diff."', line: 2, yes: [], no: [] }],
 };
 
-function editor(problems: { line: number; message: string }[] = []) {
+function editor(problems: { line: number; message: string }[] = [], test: ScriptTestPanelData | null = null) {
     return mount(ScriptReader, {
         attachTo: document.body,
         props: {
@@ -28,6 +29,7 @@ function editor(problems: { line: number; message: string }[] = []) {
             script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             revisionNumber: 4,
+            test,
         },
     });
 }
@@ -60,5 +62,61 @@ it("lists the check's problems and keeps the next revision from being saved", as
     await view.get("[data-script-save]").trigger("click");
 
     expect(posts).toEqual([]);
+    view.unmount();
+});
+
+it("shows a run's cases in the Test tab, goes to a line and runs it again", async () => {
+    const view = editor([], {
+        runId: "r3",
+        title: "Test run 3",
+        line: "Run by Ada on the working copy as it is now",
+        passedLabel: "1 passed",
+        failedLabel: "1 failed",
+        runs: [{ value: "r3", label: "Run 3" }],
+        items: [
+            {
+                trigger: "PromptSubmitted",
+                situation: "a question",
+                hasPassed: true,
+                resultLabel: "Passed",
+                given: '"Read the diff."',
+                expected: "a line for the agent or a command",
+                commands: "CreateTaskCommand",
+                lines: [2],
+            },
+            {
+                trigger: "StopRequested",
+                situation: "open tasks",
+                hasPassed: false,
+                resultLabel: "Failed",
+                given: "nothing",
+                expected: "a refusal",
+                commands: "",
+                lines: [],
+            },
+        ],
+        repeatHref: "/scripts/s1/test-runs?testRun=r3",
+        repeatLabel: "Run again",
+        note: "Nothing was carried out.",
+    });
+
+    await view.findAll('[role="tab"]')[1].trigger("click");
+
+    expect(view.get("[data-script-test-failed]").text()).toBe("1 failed");
+    expect(view.get('[data-script-test-case="passed"]').text()).toContain("CreateTaskCommand");
+    expect(view.get('[data-script-test-case="failed"]').find("button").exists()).toBe(false);
+
+    await view.get("[data-script-test-repeat]").trigger("click");
+
+    expect(posts.at(-1)).toContain("/scripts/s1/test-runs");
+    view.unmount();
+});
+
+it("says how to get a run while the script has none", async () => {
+    const view = editor();
+
+    await view.findAll('[role="tab"]')[1].trigger("click");
+
+    expect(view.find("[data-script-test-empty]").exists()).toBe(true);
     view.unmount();
 });

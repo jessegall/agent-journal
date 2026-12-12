@@ -3,6 +3,9 @@ export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
 };
+export type CreateScriptTestRunData = {
+readonly cases: ScriptTestCaseData[],
+};
 export type ScriptActionsData = {
 readonly actions: PageActionData[],
 };
@@ -69,12 +72,66 @@ vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
+test?: ScriptTestPanelData | null,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type ScriptTestCaseData = {
+readonly trigger: string,
+readonly situation: string,
+readonly expected: ScriptTestOutcome,
+readonly expectedText: string,
+readonly tool?: string,
+readonly command?: string,
+readonly prompt?: string,
+readonly closingWords?: string,
+readonly isAfterRefusedStop: boolean,
+};
+export type ScriptTestItemData = {
+readonly trigger: string,
+readonly situation: string,
+readonly hasPassed: boolean,
+readonly resultLabel: string,
+readonly given: string,
+readonly expected: string,
+readonly commands: string,
+readonly lines: number[],
+};
+export type ScriptTestOutcome = 'nothing' | 'output' | 'refusal';
+export type ScriptTestPanelData = {
+readonly runId: string,
+readonly title: string,
+readonly line: string,
+readonly passedLabel: string,
+readonly failedLabel: string,
+readonly runs: ScriptTestRunOptionData[],
+readonly items: ScriptTestItemData[],
+readonly repeatHref: string,
+readonly repeatLabel: string,
+readonly note: string,
+};
+export type ScriptTestResultData = {
+readonly case: ScriptTestCaseData,
+readonly outcome: ScriptTestOutcome,
+readonly hasPassed: boolean,
+readonly outputs: string[],
+readonly commands: string[],
+readonly lines: number[],
+};
+export type ScriptTestRunOptionData = {
+readonly value: string,
+readonly label: string,
+};
+export type ScriptTestRunResource = {
+passed: number,
+readonly id: string,
+readonly scriptId: string,
+readonly number: number,
+readonly results: ScriptTestResultData[],
 };
 export type ScriptVocabularyData = {
 readonly keywords: string[],

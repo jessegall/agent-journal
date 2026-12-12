@@ -25,8 +25,8 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_a_shell_call_before_and_after_keeps_a_finished_process_with_its_output(): void
     {
-        $this->listen('PreToolUse', new ShellCall('call-1', self::COMMAND, ''));
-        $this->listen('PostToolUse', new ShellCall('call-1', self::COMMAND, "hello\n"));
+        $this->listen('PreToolUse', ShellCall::requested('call-1', self::COMMAND));
+        $this->listen('PostToolUse', new ShellCall('call-1', self::COMMAND, new Some("hello\n")));
 
         $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-1')->get();
 
@@ -37,7 +37,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_a_finished_process_cannot_finish_again(): void
     {
-        $call = new ShellCall('call-2', 'true', '');
+        $call = ShellCall::requested('call-2', 'true');
         $this->listen('PreToolUse', $call);
         $this->listen('PostToolUse', $call);
         $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-2')->get();

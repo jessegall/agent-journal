@@ -224,6 +224,10 @@ readonly provider: string,
 readonly label: string,
 readonly secret: string,
 };
+export type CreateBackgroundProcessData = {
+readonly name: string,
+readonly command: string,
+};
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
@@ -322,6 +326,7 @@ export type DriverRunToolCall = {
 readonly request: DriverRunHookCallResource,
 readonly finish: DriverRunHookCallResource | null,
 };
+export type DriverRunType = 'turn' | 'terminal';
 export type EmailSetupPage = {
 emailLabel: string,
 email: string,
@@ -372,12 +377,15 @@ readonly type: string,
 readonly text: string,
 };
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
+export type FinishProcessData = {
+readonly output: string,
+readonly exitCode?: number,
+};
 export type FirstAccountDraftData = {
 readonly firstName: string,
 readonly lastName: string,
 readonly email: string,
 };
-export type GroupSignal = 'TERM' | 'KILL';
 export type HereDocument = {
 readonly delimiter: string,
 readonly isQuoted: boolean,
@@ -665,8 +673,10 @@ readonly actorId: string,
 readonly command: string,
 readonly output: string | null,
 readonly status: ProcessStatus,
+readonly name: string | null,
+readonly exitCode: number | null,
 };
-export type ProcessStatus = 'running' | 'finished';
+export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramRuleSetData = {
 readonly spellings: string[],
 readonly rules: ClassificationRuleData[],

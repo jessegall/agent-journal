@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+
+/**
+ * What a test run of a script is made with: its cases, in the order they run.
+ */
+final class CreateScriptTestRunData extends JournalData
+{
+    /**
+     * @param  list<ScriptTestCaseData>  $cases
+     */
+    public function __construct(
+        #[DataCollectionOf(ScriptTestCaseData::class), Min(1), Max(50)]
+        public readonly array $cases,
+    ) {}
+}

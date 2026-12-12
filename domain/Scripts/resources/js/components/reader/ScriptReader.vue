@@ -18,11 +18,12 @@ import { store as storeRevision } from "@generated/routes/scripts/revisions";
 import type { ScriptShowPage } from "@generated/types/scripts";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
 import ScriptCompilationPanel from "./ScriptCompilationPanel.vue";
+import ScriptTestPanel from "./ScriptTestPanel.vue";
 
-const props =
-    defineProps<
-        Pick<Required<ScriptShowPage>, "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber">
-    >();
+const props = defineProps<
+    Pick<Required<ScriptShowPage>, "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber"> &
+        Pick<ScriptShowPage, "test">
+>();
 
 /** How long the editor waits after the last key before it keeps and checks the working copy. */
 const KEEP_AFTER_MS = 600;
@@ -31,7 +32,10 @@ const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const activeTab = ref("check");
-const tabs = [{ key: "check", label: "Check" }];
+const tabs = [
+    { key: "check", label: "Check" },
+    { key: "test", label: "Test" },
+];
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -135,7 +139,7 @@ onBeforeUnmount(() => {
                 <div class="flex items-center gap-3">
                     <span
                         class="text-small"
-                        :class="problemCount === 0 ? 'text-good' : 'text-danger'"
+                        :class="problemCount === 0 ? 'text-tone-good' : 'text-danger'"
                         data-script-problem-count
                     >
                         {{ problemLine }}
@@ -169,6 +173,16 @@ onBeforeUnmount(() => {
                     <Tabs v-model="activeTab" :tabs="tabs" label="Script panels">
                         <template #check>
                             <ScriptCompilationPanel :compilation="compilation" @line="goToLine" />
+                        </template>
+                        <template #test>
+                            <template v-if="test">
+                                <ScriptTestPanel :test="test" @line="goToLine" />
+                            </template>
+                            <template v-else>
+                                <p class="p-4 text-small text-text-2" data-script-test-empty>
+                                    No test run yet. An agent makes one: ask it to test this script.
+                                </p>
+                            </template>
                         </template>
                     </Tabs>
                 </aside>
