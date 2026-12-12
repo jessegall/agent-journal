@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Contracts;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use PhpOption\Option;
 
 /**
  * Runs a provider's own login in a container: starts it, reads what it printed, hands it the pasted code, and keeps
@@ -33,7 +34,10 @@ interface LoginLauncher
     public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void;
 
     /**
-     * Keeps the login file the program wrote as the account's, removes the container, and says whether a login came.
+     * Keeps the login file the program wrote as the account's, removes the container, and gives the login; none when
+     * no login came.
+     *
+     * @return Option<string>
      */
-    public function finish(string $loginId, AccountProvider $provider, string $containerId): bool;
+    public function finish(string $loginId, AccountProvider $provider, string $containerId): Option;
 }

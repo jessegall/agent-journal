@@ -111,6 +111,13 @@ abstract readonly class AccountProvider implements Castable
     abstract public function loginFile(): string;
 
     /**
+     * The name of whoever the login file belongs to, such as their email; none when the file does not say.
+     *
+     * @return Option<string>
+     */
+    abstract public function accountNameIn(string $login): Option;
+
+    /**
      * The text of the provider's login file for a pasted secret.
      */
     abstract public function loginFileContentsFor(string $secret): string;

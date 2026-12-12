@@ -32,7 +32,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $docker = $this->dockerPlaying('codex-login.txt');
         $login = $this->startedLogin(new CodexAccountProvider());
         mkdir("{$root}/logins/{$login->id}/config", 0777, true);
-        file_put_contents("{$root}/logins/{$login->id}/config/auth.json", '{"tokens":{"access_token":"fake"}}');
+        file_put_contents("{$root}/logins/{$login->id}/config/auth.json", self::codexLoginFor('octo@example.test'));
 
         $this->runLogin($login);
 
@@ -40,6 +40,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
         $this->assertSame(['https://auth.openai.com/codex/device', 'FAKE-CODE1'], [$login->challenge_url->get(), $login->challenge_code->get()]);
         $this->assertEquals(new CodexAccountProvider(), Account::query()->findOrFail($login->id)->provider);
+        $this->assertSame('octo@example.test', Account::query()->findOrFail($login->id)->label);
         $this->assertFileExists("{$root}/{$login->id}/auth.json");
         $this->assertSame(['codex', 'login', '--device-auth'], $docker->startedContainers[0]->command);
     }
@@ -61,6 +62,16 @@ final class RunAccountLoginTest extends EngineTestCase
     }
 
     /**
+     * A fake Codex login file whose identity token names the email.
+     */
+    private static function codexLoginFor(string $email): string
+    {
+        $claims = rtrim(strtr(base64_encode((string) json_encode(['email' => $email])), '+/', '-_'), '=');
+
+        return (string) json_encode(['tokens' => ['access_token' => 'fake', 'id_token' => "fake.{$claims}.fake"]]);
+    }
+
+    /**
      * A Docker whose containers print the recorded login output.
      */
     private function dockerPlaying(string $recording): SeenDocker
@@ -78,7 +89,7 @@ final class RunAccountLoginTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
-        $data = new StartAccountLoginData($provider, 'Work');
+        $data = new StartAccountLoginData($provider);
         $started = $this->dispatch(new StartAccountLoginCommand($this->actor()->getKey(), $data));
         Queue::assertPushed(RunAccountLogin::class);
 

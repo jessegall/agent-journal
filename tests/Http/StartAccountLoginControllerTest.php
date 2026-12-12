@@ -20,7 +20,7 @@ final class StartAccountLoginControllerTest extends EngineTestCase
         Queue::fake();
         $this->actor();
 
-        $this->from('/agents')->post('/accounts/logins', ['provider' => 'codex', 'label' => 'Work'])->assertRedirect('/agents');
+        $this->from('/agents')->post('/accounts/logins', ['provider' => 'codex'])->assertRedirect('/agents');
 
         $login = AccountLogin::query()->sole();
         $this->assertSame(AccountLoginStatus::Starting, $login->status);

@@ -1,7 +1,6 @@
 export type AccountLoginResource = {
 readonly id: string,
 readonly provider: string,
-readonly label: string,
 readonly status: AccountLoginStatus,
 readonly challengeUrl: string | null,
 readonly challengeCode: string | null,
@@ -867,7 +866,6 @@ readonly substitutions: CommandListNode[],
 };
 export type StartAccountLoginData = {
 readonly provider: string,
-readonly label: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';

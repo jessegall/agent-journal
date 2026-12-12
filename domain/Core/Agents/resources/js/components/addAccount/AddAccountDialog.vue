@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
-import { computed, ref, useId } from "vue";
+import { router, useForm } from "@inertiajs/vue3";
+import { computed, ref, useId, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -36,7 +36,7 @@ const provider = ref(props.dialog.providers[0]?.value ?? "");
 const method = ref<string | null>(null);
 const formId = `add-account-${useId()}`;
 const secretForm = useForm({ provider: provider.value, label: "", secret: "" });
-const loginForm = useForm({ provider: provider.value, label: "" });
+const loginForm = useForm({ provider: provider.value });
 const codeForm = useForm({ code: "" });
 // The login this dialog started; the page's newest login is it once the start came back.
 const startedLoginId = ref<string | null>(null);
@@ -56,7 +56,7 @@ const methodCards = computed(() =>
     })),
 );
 const login = computed(() => props.logins.find((candidate) => candidate.id === startedLoginId.value));
-const connectedLabel = computed(() => (signIn.value?.isLogin === true ? loginForm.label : secretForm.label));
+const connectedLabel = computed(() => (signIn.value?.isLogin === true ? (chosen.value?.mark.label ?? "") : secretForm.label));
 
 function markOf(value: string) {
     return props.dialog.providers.find((choice) => choice.value === value)?.mark ?? null;
@@ -73,6 +73,9 @@ function continueWithChoice(): void {
     secretForm.provider = provider.value;
     loginForm.provider = provider.value;
     step.value = "login";
+
+    // A sign-in asks for no name: the account is named after whoever signs in.
+    if (signIn.value?.isLogin === true) startLogin();
 }
 
 function connect(): void {
@@ -93,6 +96,11 @@ function sendCode(loginId: string): void {
 }
 
 const isConnected = computed(() => login.value?.status === "connected");
+
+// Once the sign-in connects, the accounts listed under the dialog read again, so the new account shows.
+watch(isConnected, (connected) => {
+    if (connected) router.reload({ only: ["results"] });
+});
 </script>
 
 <template>
@@ -165,17 +173,6 @@ const isConnected = computed(() => login.value?.status === "connected");
                                         :label="dialog.nameLabel"
                                         :hint="dialog.nameHint"
                                         :error="secretForm.errors.label"
-                                    />
-                                </form>
-                            </template>
-                            <template v-else-if="startedLoginId === null">
-                                <form :id="formId" class="flex flex-1 flex-col gap-3" @submit.prevent="startLogin">
-                                    <p class="text-field text-text-2">{{ signIn.line }}</p>
-                                    <Field
-                                        v-model="loginForm.label"
-                                        :label="dialog.nameLabel"
-                                        :hint="dialog.nameHint"
-                                        :error="loginForm.errors.label"
                                     />
                                 </form>
                             </template>
@@ -253,11 +250,6 @@ const isConnected = computed(() => login.value?.status === "connected");
                 <template v-if="signIn?.isLogin !== true">
                     <Button type="submit" :form="formId" variant="primary" :pending="secretForm.processing">{{
                         dialog.connectLabel
-                    }}</Button>
-                </template>
-                <template v-else-if="startedLoginId === null">
-                    <Button type="submit" :form="formId" variant="primary" :pending="isStarting">{{
-                        dialog.startLoginLabel
                     }}</Button>
                 </template>
                 <template v-else-if="login?.status === 'waiting' && login.challengeCode === null">

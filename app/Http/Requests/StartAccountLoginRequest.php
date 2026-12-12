@@ -26,11 +26,6 @@ final class StartAccountLoginRequest extends FormRequest
                 'required',
                 Rule::in($providers->keys()),
             ],
-            'label' => [
-                'required',
-                'string',
-                'max:120',
-            ],
         ];
     }
 

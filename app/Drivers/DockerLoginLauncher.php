@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use PhpOption\Option;
 
 /**
  * Runs a provider's own login in its agent image: the login writes its file into a folder of its own under the
@@ -71,20 +72,19 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         $this->files->put($path, trim($code));
     }
 
-    public function finish(string $loginId, AccountProvider $provider, string $containerId): bool
+    public function finish(string $loginId, AccountProvider $provider, string $containerId): Option
     {
         $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();
-        $isLoginHeld = $this->files->exists($loginPath);
+        $login = Option::fromValue($loginPath)->filter($this->files->exists(...))->map($this->files->get(...));
 
-        if ($isLoginHeld) {
-            $login = $this->files->get($loginPath);
-            $this->logins->write($loginId, $provider, $login);
+        foreach ($login as $written) {
+            $this->logins->write($loginId, $provider, $written);
         }
 
         $this->docker->removeContainer($containerId);
         $this->files->deleteDirectory($this->folderOf($loginId));
 
-        return $isLoginHeld;
+        return $login;
     }
 
     /**

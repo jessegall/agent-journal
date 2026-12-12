@@ -32,7 +32,6 @@ final class AccountLoginResource extends Resource
         #[Ulid]
         public readonly string $id,
         public readonly AccountProvider $provider,
-        public readonly string $label,
         public readonly AccountLoginStatus $status,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $challengeUrl,

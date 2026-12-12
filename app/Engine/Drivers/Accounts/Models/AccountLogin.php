@@ -29,7 +29,6 @@ use PhpOption\Some;
  * @property string $id
  * @property string $actor_id
  * @property AccountProvider $provider
- * @property string $label
  * @property AccountLoginStatus $status
  * @property Option<string> $challenge_url
  * @property Option<string> $challenge_code
@@ -72,7 +71,6 @@ final class AccountLogin extends RootModel
         $login = new self();
         $login->actor_id = $actor->getKey();
         $login->provider = $data->provider;
-        $login->label = trim($data->label);
         $login->challenge_url = None::create();
         $login->challenge_code = None::create();
         $login->failure = None::create();

@@ -16,7 +16,7 @@ import type { AccountsSetupPage, SetupOptionData } from "@generated/types/core";
  */
 const props = defineProps<Required<AccountsSetupPage>>();
 
-const signInForm = useForm({ provider: "", label: "" });
+const signInForm = useForm({ provider: "" });
 const codeForm = useForm({ code: "" });
 const isAddingAnother = ref(false);
 // A cancelled sign-in may still run on the server; the step stops showing it.
@@ -37,7 +37,6 @@ watch(
 
 function signIn(option: SetupOptionData): void {
     signInForm.provider = option.choice;
-    signInForm.label = option.title;
     signInForm.post(props.signInHref, { preserveScroll: true, preserveState: true });
 }
 

@@ -49,7 +49,6 @@ const dialog = {
     doneLabel: "Done",
     url: "/setup/accounts",
     loginUrl: "/accounts/logins",
-    startLoginLabel: "Start sign-in",
     startingText: "Starting",
     openLinkLabel: "Open the sign-in page",
     deviceCodeText: "Enter this code",
@@ -63,7 +62,6 @@ const dialog = {
 const waitingLogin = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     provider: "codex" as const,
-    label: "Work",
     status: "waiting" as const,
     challengeUrl: "https://auth.openai.com/codex/device",
     challengeCode: "FAKE-CODE1",
@@ -91,13 +89,11 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
-    it("starts the provider's login and shows its device code once it waits", async () => {
+    it("starts the provider's login at once, asking no name, and shows its device code once it waits", async () => {
         post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
         const view = mount(AddAccountDialog, { props: { dialog, logins: [waitingLogin] }, attachTo: document.body });
 
         await chooseSignIn(0);
-        [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
-        await flushPromises();
 
         expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
         expect(document.body.querySelector("[data-device-code]")?.textContent).toBe("FAKE-CODE1");

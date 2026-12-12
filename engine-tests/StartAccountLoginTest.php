@@ -22,7 +22,7 @@ final class StartAccountLoginTest extends EngineTestCase
     {
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
-        $this->assertSame([AccountLoginStatus::Starting, 'Work'], [$login->status, $login->label]);
+        $this->assertSame(AccountLoginStatus::Starting, $login->status);
         Queue::assertPushed(RunAccountLogin::class, fn (RunAccountLogin $job): bool => $job->loginId === $login->id);
     }
 
@@ -32,7 +32,7 @@ final class StartAccountLoginTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
-        $data = new StartAccountLoginData($provider, 'Work');
+        $data = new StartAccountLoginData($provider);
         $started = $this->dispatch(new StartAccountLoginCommand($this->actor()->getKey(), $data));
 
         return AccountLogin::query()->findOrFail($started->id);

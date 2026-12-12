@@ -1,6 +1,7 @@
 import { SetupHeaderData, SetupStepLayoutData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
+readonly token: string | null,
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
@@ -111,6 +112,10 @@ readonly status: RepositoryImportStatus,
 readonly projectId: string | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
+export type SealedGithubToken = {
+readonly identity: GithubIdentity,
+readonly reference: string,
+};
 export type SetupGithubData = {
 readonly accountId: string,
 readonly importId: string | null,

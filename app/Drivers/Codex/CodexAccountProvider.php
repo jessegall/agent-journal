@@ -66,6 +66,28 @@ final readonly class CodexAccountProvider extends AccountProvider
     }
 
     /**
+     * The email in the identity token of Codex's login file.
+     */
+    public function accountNameIn(string $login): Option
+    {
+        $token = (string) data_get(json_decode($login, true), 'tokens.id_token', '');
+        $claims = json_decode(self::payloadOf($token), true);
+
+        return Option::fromValue(data_get($claims, 'email'))->filter(is_string(...));
+    }
+
+    /**
+     * The decoded middle part of a JSON web token; empty for anything else.
+     */
+    private static function payloadOf(string $token): string
+    {
+        $sections = explode('.', $token);
+        $payload = strtr($sections[1] ?? '', '-_', '+/');
+
+        return (string) base64_decode($payload, true);
+    }
+
+    /**
      * Codex's device login needs no input.
      */
     public function loginCommand(): array

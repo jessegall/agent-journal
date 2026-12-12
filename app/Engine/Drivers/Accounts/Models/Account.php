@@ -28,6 +28,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -83,9 +84,13 @@ final class Account extends RootModel
     }
 
     /**
-     * The login a provider login left in its folder as an account; refused when the folder holds no login.
+     * The login a provider login left in its folder as an account, named as the provider says or after the provider;
+     * refused when the folder holds no login.
+     *
+     * @param  Option<string>  $accountName
+     * @return self
      */
-    public static function createForLogin(AccountLogin $login, bool $isLoginHeld): self
+    public static function createForLogin(AccountLogin $login, bool $isLoginHeld, Option $accountName): self
     {
         if (! $isLoginHeld) {
             throw AccountRefused::loginMissing($login->id, $login->provider->key());
@@ -94,7 +99,7 @@ final class Account extends RootModel
         $account = new self();
         $account->id = $login->id;
         $account->provider = $login->provider;
-        $account->label = $login->label;
+        $account->label = $accountName->getOrCall(static fn (): string => self::nextDefaultLabel($login->provider));
         $account->save();
 
         return $account;
@@ -132,6 +137,17 @@ final class Account extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * '<Provider> account', with the next number when an account already has that name.
+     */
+    private static function nextDefaultLabel(AccountProvider $provider): string
+    {
+        $label = $provider->label().' account';
+        $taken = self::query()->labelledLike($label)->count();
+
+        return $taken === 0 ? $label : "{$label} ".($taken + 1);
+    }
+
+    /**
      * Whether the account belongs to another provider.
      */
     private function isDifferentProvider(AccountProvider $provider): bool
@@ -140,6 +156,17 @@ final class Account extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The accounts whose name is the name given, alone or followed by a number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelledLike(Builder $query, string $label): void
+    {
+        $query->where('label', $label)->orWhere('label', 'like', $label.' %');
+    }
 
     /**
      * Limits the accounts to the actor's local account for the program.
