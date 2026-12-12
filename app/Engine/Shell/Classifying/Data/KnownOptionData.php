@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Shell\Classifying\Enums\Action;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,11 +14,15 @@ final class KnownOptionData extends Data
 {
     /**
      * @param  list<string>  $names
+     * @param  list<Action>  $actions  the actions the command takes with this option in place of its rule's; none
+     *                                 when the option does not change them
      */
     public function __construct(
         public readonly array $names,
         public readonly bool $takesValue = false,
         public readonly bool $isRequired = false,
+        public readonly array $actions = [],
+        public readonly bool $isUncertain = false,
     ) {}
 
     /**

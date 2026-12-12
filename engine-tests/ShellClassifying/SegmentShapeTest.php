@@ -29,6 +29,9 @@ final class SegmentShapeTest extends EngineTestCase
             'a number' => ['head -n 20', 'head -n <number>'],
             'an expansion' => ['echo $HOME', 'echo <dynamic>'],
             'redirects are left out' => ['cat notes.md > out.txt', 'cat <path>'],
+            'a value that is no plain word' => ['gh auth login --with-token ghp_AbC123dEf456gHi789', 'gh auth login --with-token <value>'],
+            'a word with too many digits' => ['docker logs a1b2c3d4e5', 'docker logs <value>'],
+            'a value glued to an option keeps only its letter' => ['gcc -Isrc/include main.c', 'gcc -I <path>'],
         ];
     }
 

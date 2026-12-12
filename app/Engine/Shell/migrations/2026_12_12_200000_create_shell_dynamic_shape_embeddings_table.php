@@ -8,7 +8,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Every segment shape the shell has seen, with its embedding vector and, once known, its actions.
+ * Every segment shape the shell has seen: its actions once known, its embedding vector, and for a shape without
+ * actions the labelled shape nearest to it, worked out when the shapes were calibrated.
  */
 return new class extends Migration
 {
@@ -22,6 +23,8 @@ return new class extends Migration
             $table->text('shape')->unique();
             $table->text('program');
             $table->jsonb('actions')->nullable();
+            $table->text('nearest_shape')->nullable();
+            $table->double('nearest_similarity')->nullable();
             $table->timestamps();
         });
 

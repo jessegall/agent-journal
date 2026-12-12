@@ -9,7 +9,6 @@ use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use PhpOption\Some;
 
 /**
  * One program run with its arguments, the object the call classifiers talk to: it reads its arguments and has the
@@ -70,6 +69,6 @@ final readonly class ProgramCall
      */
     public function unknown(UnresolvedReason $reason): SegmentClassification
     {
-        return SegmentClassification::unknown(new Some($this->program), $reason);
+        return SegmentClassification::unknown($this->program, $reason);
     }
 }

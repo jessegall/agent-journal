@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Classifying;
 
 use App\Engine\Shell\Classifying\Data\ClassificationRuleData;
 use App\Engine\Shell\Classifying\Data\KnownOptionData;
+use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use PhpOption\None;
 use PhpOption\Option;
@@ -81,12 +82,28 @@ final class ArgumentReading
         $options = $this->rule->optionsIn($text);
 
         if ($options === []) {
-            return new Some(UnresolvedReason::UnknownOption);
+            return $this->readUnlistedOption();
         }
 
         array_push($this->seen, ...$options);
         $takesValue = end($options)->takesNextArgument($text);
         $this->cursor->advance($takesValue ? 2 : 1);
+
+        return None::create();
+    }
+
+    /**
+     * Passes over an option the rule does not list when the rule accepts those, or refuses it.
+     *
+     * @return Option<UnresolvedReason>
+     */
+    private function readUnlistedOption(): Option
+    {
+        if (! $this->rule->acceptsUnlistedOptions) {
+            return new Some(UnresolvedReason::UnknownOption);
+        }
+
+        $this->cursor->advance();
 
         return None::create();
     }
@@ -140,5 +157,45 @@ final class ArgumentReading
     private function isAtOption(): bool
     {
         return ! $this->isAfterDoubleDash && $this->cursor->isAtOption();
+    }
+
+    /**
+     * The actions the command takes: those of the last option read that changes them, or the rule's own.
+     *
+     * @return list<Action>
+     */
+    public function actions(): array
+    {
+        $changing = array_filter($this->seen, self::changesActions(...));
+
+        if ($changing === []) {
+            return $this->rule->actions;
+        }
+
+        return end($changing)->actions;
+    }
+
+    /**
+     * Whether an option read makes the command's meaning uncertain.
+     */
+    public function isUncertain(): bool
+    {
+        return array_any($this->seen, self::makesUncertain(...));
+    }
+
+    /**
+     * Whether an option changes the command's actions.
+     */
+    private static function changesActions(KnownOptionData $option): bool
+    {
+        return $option->actions !== [];
+    }
+
+    /**
+     * Whether an option makes the command's meaning uncertain.
+     */
+    private static function makesUncertain(KnownOptionData $option): bool
+    {
+        return $option->isUncertain;
     }
 }

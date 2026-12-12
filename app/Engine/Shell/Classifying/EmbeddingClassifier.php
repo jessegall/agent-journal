@@ -12,8 +12,6 @@ use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
 use App\Models\Support\NearestShapeReader;
-use PhpOption\None;
-use PhpOption\Some;
 
 /**
  * Classifies a segment by the stored shapes: its own shape's label, or the label of the labelled shape whose vector
@@ -24,7 +22,7 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
     /**
      * How similar the nearest labelled shape must be for its actions to be taken.
      */
-    public const float LEAST_SIMILARITY = 0.95;
+    public const float LEAST_SIMILARITY = 0.97;
 
     public function __construct(
         private SegmentShape $shapes,
@@ -48,7 +46,7 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
         $name = $segment->programName();
 
         if ($name->isEmpty()) {
-            return SegmentClassification::unknown(None::create(), UnresolvedReason::UnresolvedExecutable);
+            return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnresolvedExecutable);
         }
 
         $program = basename($name->get());
@@ -64,7 +62,7 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
         $nearest = $this->nearestShapes->nearestTo($shape)->filter(self::isSimilarEnough(...));
 
         if ($nearest->isEmpty()) {
-            return SegmentClassification::unknown(new Some($program), UnresolvedReason::UnknownProgram);
+            return SegmentClassification::unknown($program, UnresolvedReason::UnknownProgram);
         }
 
         return SegmentClassification::known($program, $nearest->get()->actions);

@@ -7,7 +7,6 @@ namespace App\Engine\Shell\Classifying\Data;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\ArgumentReading;
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use PhpOption\None;
 use PhpOption\Option;
@@ -39,6 +38,7 @@ final class ClassificationRuleData extends Data
         public readonly bool $endsOptionsAtDoubleDash,
         public readonly bool $acceptsNumericOptions,
         public readonly array $tools = [],
+        public readonly bool $acceptsUnlistedOptions = false,
     ) {}
 
     /**
@@ -63,16 +63,16 @@ final class ClassificationRuleData extends Data
     }
 
     /**
-     * Why the arguments after the subcommands do not fit this rule, or none when they fit.
+     * A reading of the arguments after the subcommands against this rule.
      *
      * @param  list<Argument>  $arguments
-     * @return Option<UnresolvedReason>
+     * @return ArgumentReading
      */
-    public function refusalOf(array $arguments): Option
+    public function readingOf(array $arguments): ArgumentReading
     {
         $cursor = new ArgumentCursor($arguments);
 
-        return new ArgumentReading($this, $cursor)->refusal();
+        return new ArgumentReading($this, $cursor);
     }
 
     /**

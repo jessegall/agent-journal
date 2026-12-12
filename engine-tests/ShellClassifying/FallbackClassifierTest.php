@@ -17,12 +17,11 @@ use App\Engine\Testing\EngineTestCase;
 use Database\Seeders\ShapeEmbeddingSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[EngineTest(FallbackClassifier::class)]
 final class FallbackClassifierTest extends EngineTestCase
 {
-    private const int DIMENSIONS = 256;
-
     public function test_the_contract_is_the_fallback_classifier(): void
     {
         $this->assertInstanceOf(FallbackClassifier::class, $this->app->make(Contracts\CommandClassifier::class));
@@ -38,7 +37,7 @@ final class FallbackClassifierTest extends EngineTestCase
 
     public function test_a_shape_the_rules_do_not_know_takes_its_stored_label(): void
     {
-        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network], $this->vectorAlong(0));
+        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network]);
 
         $classification = $this->classify('pnpm audit --json');
 
@@ -48,8 +47,8 @@ final class FallbackClassifierTest extends EngineTestCase
 
     public function test_a_stored_unlabelled_shape_takes_the_label_of_its_nearest_labelled_shape(): void
     {
-        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network], $this->vectorAlong(0));
-        $this->storeShape('pnpm audit --fix', null, $this->vectorNear(0));
+        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network]);
+        $this->storeNearShape('pnpm audit --fix', 'pnpm audit --json', 0.97);
 
         $classification = $this->classify('pnpm audit --fix');
 
@@ -57,10 +56,10 @@ final class FallbackClassifierTest extends EngineTestCase
         $this->assertSame([Action::Read, Action::Network], $classification->actions());
     }
 
-    public function test_a_stored_unlabelled_shape_with_no_similar_labelled_shape_stays_unknown(): void
+    public function test_a_stored_unlabelled_shape_whose_nearest_labelled_shape_is_not_similar_enough_stays_unknown(): void
     {
-        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network], $this->vectorAlong(0));
-        $this->storeShape('pnpm publish', null, $this->vectorAlong(1));
+        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network]);
+        $this->storeNearShape('pnpm publish', 'pnpm audit --json', 0.9);
 
         $classification = $this->classify('pnpm publish');
 
@@ -78,7 +77,7 @@ final class FallbackClassifierTest extends EngineTestCase
 
     public function test_a_program_that_is_not_written_out_is_never_guessed(): void
     {
-        $this->storeShape('<dynamic>', [Action::Read], $this->vectorAlong(0));
+        $this->storeShape('<dynamic>', [Action::Read]);
 
         $classification = $this->classify('"$TOOL" --version');
 
@@ -88,7 +87,7 @@ final class FallbackClassifierTest extends EngineTestCase
 
     public function test_each_segment_falls_back_separately(): void
     {
-        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network], $this->vectorAlong(0));
+        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network]);
 
         $classification = $this->classify('pnpm audit --json && rm -rf build');
 
@@ -99,26 +98,23 @@ final class FallbackClassifierTest extends EngineTestCase
 
     public function test_redirects_of_a_line_still_count_when_its_segments_fall_back(): void
     {
-        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network], $this->vectorAlong(0));
+        $this->storeShape('pnpm audit --json', [Action::Read, Action::Network]);
 
         $classification = $this->classify('pnpm audit --json > report.json');
 
         $this->assertContains(Action::Write, $classification->actions());
     }
 
-    public function test_the_shipped_shapes_are_seeded_once_however_often_the_seeder_runs(): void
+    #[TimeLimit(seconds: 60, reason: 'It seeds the 44,000 shipped shapes twice.')]
+    public function test_the_shipped_shapes_are_seeded_once_however_often_the_seeder_runs_and_classify_their_segments(): void
     {
         $this->seed(ShapeEmbeddingSeeder::class);
         $this->seed(ShapeEmbeddingSeeder::class);
 
-        $shipped = count(json_decode((string) file_get_contents(resource_path('shell/shape-embeddings.json')), true));
+        $lines = gzdecode((string) file_get_contents(resource_path('shell/shape-embeddings.jsonl.gz')));
+        $shipped = substr_count((string) $lines, "\n");
 
         $this->assertSame($shipped, DB::table('shell_dynamic_shape_embeddings')->count());
-    }
-
-    public function test_a_shipped_shape_classifies_a_segment_of_the_same_shape(): void
-    {
-        $this->seed(ShapeEmbeddingSeeder::class);
 
         $embeddings = $this->app->make(EmbeddingClassifier::class);
         $line = $this->app->make(ShellLineReader::class)->read('grep -n "TODO" docs/notes.md', ShellDialect::Bash);
@@ -137,46 +133,35 @@ final class FallbackClassifierTest extends EngineTestCase
     }
 
     /**
-     * Stores a shape with its label and vector, as the seeder or a learned answer would.
+     * Stores a labelled shape, as the seeder or a learned answer would.
      *
-     * @param  list<Action>|null  $actions
-     * @param  list<float>  $vector
+     * @param  list<Action>  $actions
      */
-    private function storeShape(string $shape, array|null $actions, array $vector): void
+    private function storeShape(string $shape, array $actions): void
     {
-        $values = $actions === null ? null : json_encode(array_map(fn (Action $action) => $action->value, $actions));
-        $program = explode(' ', $shape)[0];
+        $values = json_encode(array_map(fn (Action $action) => $action->value, $actions));
 
-        DB::statement(
-            'insert into shell_dynamic_shape_embeddings (id, shape, program, actions, vector, created_at, updated_at) values (?, ?, ?, ?::jsonb, ?::real[], now(), now())',
-            [(string) Str::ulid(), $shape, $program, $values, '{'.implode(',', $vector).'}'],
-        );
+        $this->insertShape(['shape' => $shape, 'actions' => $values]);
     }
 
     /**
-     * A vector of length one along one dimension.
-     *
-     * @return list<float>
+     * Stores an unlabelled shape with its nearest labelled shape and how similar it is, as calibration finds them.
      */
-    private function vectorAlong(int $dimension): array
+    private function storeNearShape(string $shape, string $nearest, float $similarity): void
     {
-        $vector = array_fill(0, self::DIMENSIONS, 0.0);
-        $vector[$dimension] = 1.0;
-
-        return $vector;
+        $this->insertShape(['shape' => $shape, 'nearest_shape' => $nearest, 'nearest_similarity' => $similarity]);
     }
 
     /**
-     * A vector of length one, nearly along one dimension: its similarity to that dimension is above 0.99.
+     * Inserts a stored shape with these values.
      *
-     * @return list<float>
+     * @param  array<string, mixed>  $values
      */
-    private function vectorNear(int $dimension): array
+    private function insertShape(array $values): void
     {
-        $vector = $this->vectorAlong($dimension);
-        $vector[$dimension] = 0.995;
-        $vector[$dimension + 1] = sqrt(1 - 0.995 ** 2);
+        $program = explode(' ', $values['shape'])[0];
+        $record = ['id' => (string) Str::ulid(), 'program' => $program, 'created_at' => now(), 'updated_at' => now(), ...$values];
 
-        return $vector;
+        DB::table('shell_dynamic_shape_embeddings')->insert($record);
     }
 }

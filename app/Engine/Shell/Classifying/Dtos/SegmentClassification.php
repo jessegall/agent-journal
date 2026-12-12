@@ -43,14 +43,19 @@ final class SegmentClassification extends Dto
     }
 
     /**
-     * A segment of a program, or of no program, that is not known for this reason.
-     *
-     * @param  Option<string>  $program
-     * @return self
+     * A segment of a program that is not known for this reason.
      */
-    public static function unknown(Option $program, UnresolvedReason $reason): self
+    public static function unknown(string $program, UnresolvedReason $reason): self
     {
-        return new self($program, [], [$reason], []);
+        return new self(new Some($program), [], [$reason], []);
+    }
+
+    /**
+     * A segment whose program is not written out, which is not known for this reason.
+     */
+    public static function unknownWithoutProgram(UnresolvedReason $reason): self
+    {
+        return new self(None::create(), [], [$reason], []);
     }
 
     /**

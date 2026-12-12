@@ -24,7 +24,6 @@ use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use PhpOption\None;
 
 /**
  * Classifies a shell line by the classification rules the journal ships: each segment's program is classified by the first
@@ -61,7 +60,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         $line = $this->reader->read($source, $dialect);
 
         if ($line->outcome !== LineOutcome::Complete) {
-            $unreadable = SegmentClassification::unknown(None::create(), UnresolvedReason::UnsupportedSyntax);
+            $unreadable = SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnsupportedSyntax);
 
             return new LineClassification([$unreadable], []);
         }
@@ -78,13 +77,13 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     public function classifyCommand(array $command, int $depth): SegmentClassification
     {
         if (ShellLimit::Depth->isPassedBy($depth)) {
-            return SegmentClassification::unknown(None::create(), UnresolvedReason::UnsupportedSyntax);
+            return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnsupportedSyntax);
         }
 
         $name = $command[0]->literal()->filterNot(self::isBlank(...));
 
         if ($name->isEmpty()) {
-            return SegmentClassification::unknown(None::create(), UnresolvedReason::UnresolvedExecutable);
+            return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnresolvedExecutable);
         }
 
         $program = $this->rules->programNamed(basename($name->get()));

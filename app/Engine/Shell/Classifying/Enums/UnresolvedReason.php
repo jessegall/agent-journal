@@ -17,6 +17,7 @@ enum UnresolvedReason: string
     case DynamicArgument = 'dynamic_argument';
     case UnresolvedExecutable = 'unresolved_executable';
     case UnsupportedSyntax = 'unsupported_syntax';
+    case UncertainOption = 'uncertain_option';
 
     /**
      * Whether the reason is only that the rules lack this program, subcommand or option, so a similar known

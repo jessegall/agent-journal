@@ -16,6 +16,16 @@ final readonly class SegmentShape
     private const string PATH_LIKE = '/\.[A-Za-z0-9]{1,5}$/';
 
     /**
+     * A plain word: a letter, then at most 23 letters, digits or the marks programs use in names.
+     */
+    private const string PLAIN_WORD = '/^[A-Za-z][A-Za-z0-9._:+-]{0,23}$/';
+
+    /**
+     * The most digits a plain word holds; one with more is a value such as a key or an id.
+     */
+    private const int WORD_DIGIT_LIMIT = 4;
+
+    /**
      * The shape of the segment run by this program.
      */
     public function of(CommandSegment $segment, string $program): string
@@ -49,7 +59,7 @@ final readonly class SegmentShape
     private function typeOfText(string $text, bool $isQuoted): string
     {
         if (str_starts_with($text, '-')) {
-            return explode('=', $text)[0];
+            return $this->optionNameOf($text);
         }
 
         if (ctype_digit($text)) {
@@ -62,6 +72,37 @@ final readonly class SegmentShape
             return '<path>';
         }
 
-        return $isQuoted || str_contains($text, ' ') ? '<text>' : $text;
+        $isText = $isQuoted || str_contains($text, ' ');
+
+        if ($isText) {
+            return '<text>';
+        }
+
+        return $this->isPlainWord($text) ? $text : '<value>';
+    }
+
+    /**
+     * An option's name: before its equals sign, and only its letter when a value is glued to it, as in -Isrc/lib.
+     */
+    private function optionNameOf(string $option): string
+    {
+        $name = explode('=', $option)[0];
+        $letters = ltrim($name, '-');
+
+        if ($this->isPlainWord($letters)) {
+            return $name;
+        }
+
+        return substr($name, 0, 2);
+    }
+
+    /**
+     * Whether a written argument is a plain word, such as a subcommand, and not a value such as a key or an id.
+     */
+    private function isPlainWord(string $text): bool
+    {
+        $digits = strlen((string) preg_replace('/\D/', '', $text));
+
+        return preg_match(self::PLAIN_WORD, $text) === 1 && $digits <= self::WORD_DIGIT_LIMIT;
     }
 }

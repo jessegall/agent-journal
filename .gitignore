@@ -100,3 +100,9 @@ compose.exports.yaml
 # The folders the updater makes for the projects the journal manages, such as repository clones
 /project-checkouts
 /resources/js/types/generated/typescript-transformer-manifest.json
+
+# The parsed private shell corpus: kept locally to read, never committed.
+/resources/shell/corpus/
+
+# A local skill, never committed (owner 73233).
+/.claude/skills/shell-calibration/

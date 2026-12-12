@@ -23,6 +23,11 @@ final class RuleMatch
      */
     private Option $fit;
 
+    /**
+     * @var Option<ArgumentReading>
+     */
+    private Option $fitReading;
+
     private UnresolvedReason $closestRefusal = UnresolvedReason::UnknownSubcommand;
 
     private int $closestLength = -1;
@@ -35,6 +40,7 @@ final class RuleMatch
         private readonly array $arguments,
     ) {
         $this->fit = None::create();
+        $this->fitReading = None::create();
     }
 
     /**
@@ -49,8 +55,9 @@ final class RuleMatch
         }
 
         $rest = array_slice($this->arguments, $length->get());
-        $refusal = $rule->refusalOf($rest);
-        $this->keep($rule, $refusal, $length->get());
+        $reading = $rule->readingOf($rest);
+        $refusal = $reading->refusal();
+        $this->keep($rule, $reading, $refusal, $length->get());
 
         return $refusal->isEmpty();
     }
@@ -61,12 +68,17 @@ final class RuleMatch
     public function classification(): SegmentClassification
     {
         if ($this->fit->isEmpty()) {
-            return SegmentClassification::unknown(new Some($this->program), $this->closestRefusal);
+            return SegmentClassification::unknown($this->program, $this->closestRefusal);
         }
 
         $rule = $this->fit->get();
+        $reading = $this->fitReading->get();
 
-        return SegmentClassification::known($this->program, $rule->actions, $rule->tools);
+        if ($reading->isUncertain()) {
+            return SegmentClassification::unknown($this->program, UnresolvedReason::UncertainOption);
+        }
+
+        return SegmentClassification::known($this->program, $reading->actions(), $rule->tools);
     }
 
     /**
@@ -74,10 +86,11 @@ final class RuleMatch
      *
      * @param  Option<UnresolvedReason>  $refusal
      */
-    private function keep(ClassificationRuleData $rule, Option $refusal, int $length): void
+    private function keep(ClassificationRuleData $rule, ArgumentReading $reading, Option $refusal, int $length): void
     {
         if ($refusal->isEmpty()) {
             $this->fit = new Some($rule);
+            $this->fitReading = new Some($reading);
 
             return;
         }

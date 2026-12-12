@@ -137,6 +137,7 @@ return [
 
     'warm' => [
         ...Octane::defaultServicesToWarm(),
+        App\Engine\Shell\Classifying\Data\ClassificationRuleSetData::class,
     ],
 
     'flush' => [
