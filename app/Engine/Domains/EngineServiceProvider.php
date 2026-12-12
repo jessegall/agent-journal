@@ -174,7 +174,7 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
-        $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
+        $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
@@ -202,16 +202,6 @@ final class EngineServiceProvider extends ServiceProvider
                 $events->listen($event, RequestContainerListener::for($listener));
             }
         }
-    }
-
-    /**
-     * The command middleware, made in their order.
-     *
-     * @return list<Bus\Contracts\CommandMiddleware>
-     */
-    private function middleware(): array
-    {
-        return array_map($this->app->make(...), self::MIDDLEWARE);
     }
 
     /**

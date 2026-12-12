@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;
+use Illuminate\Container\Container;
+use Illuminate\Foundation\Application;
 use Tests\Engine\Fixtures\SignBoxCommand;
 
 #[EngineTest(BindAuthenticatedActorMiddleware::class)]
@@ -36,5 +40,30 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
         ];
 
         $this->assertSame([$first->getKey(), $second->getKey()], $signed);
+    }
+
+    public function test_a_request_s_command_runs_as_the_actor_that_request_signed_in(): void
+    {
+        $user = $this->newActor();
+        $request = $this->requestContainer();
+        $request->make(CurrentActor::class)->actAs($user);
+
+        $signed = $request->make(CommandBus::class)->dispatch(new SignBoxCommand());
+
+        $this->assertSame($user->getKey(), $signed);
+        $this->assertTrue($this->current()->acting()->isEmpty());
+    }
+
+    /**
+     * A container for one request, made from the worker's as Octane makes it.
+     */
+    private function requestContainer(): Application
+    {
+        $container = clone $this->app;
+        $container->instance('app', $container);
+        $container->instance(Container::class, $container);
+        $container->forgetScopedInstances();
+
+        return $container;
     }
 }

@@ -26,8 +26,8 @@ final class CommandBus implements Contracts\CommandBus
     private Command|null $running = null;
 
     /**
-     * @param  list<CommandMiddleware>  $middleware  the steps every command passes, in order, as the engine's service
-     *                                               provider registers them
+     * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
+     *                                                             made for the request that runs the command
      */
     public function __construct(
         private readonly Container $container,
