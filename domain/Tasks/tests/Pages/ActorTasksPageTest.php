@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ActorTasksPage::class)]
@@ -30,7 +30,7 @@ final class ActorTasksPageTest extends EngineTestCase
 
     private function taskOf(Actor $actor): TaskResource
     {
-        return $this->asActor($actor, fn () => $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->asActor($actor, fn () => $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ])));

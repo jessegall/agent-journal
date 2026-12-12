@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(UpdateTaskTool::class)]
 final class UpdateTaskToolTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class UpdateTaskToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => self::SAMPLE_FIX_THE_SOCKET,
             'brief' => 'It drops.',
         ]));

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -19,7 +18,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Documents domain.
  */
-final readonly class DocumentsStore implements ResourceStore
+final readonly class DocumentsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

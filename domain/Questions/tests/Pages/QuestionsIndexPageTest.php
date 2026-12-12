@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -31,7 +31,7 @@ final class QuestionsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
+        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

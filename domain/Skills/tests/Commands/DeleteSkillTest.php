@@ -10,7 +10,7 @@ use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 
 #[Tests(DeleteSkillCommand::class)]
 final class DeleteSkillTest extends EngineTestCase
@@ -30,7 +30,7 @@ final class DeleteSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',

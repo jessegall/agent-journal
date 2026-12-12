@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\DocumentsStore;
+use Domain\Documents\DocumentsApi;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -33,7 +33,7 @@ final class UpdateDocumentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsStore::class)->create(CreateDocumentData::from([
+        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
             'title' => 'Domain blueprint',
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',

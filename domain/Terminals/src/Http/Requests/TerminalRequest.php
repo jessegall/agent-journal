@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
@@ -20,7 +20,7 @@ class TerminalRequest extends FormRequest
     public function project(): Project
     {
         $key = (string) $this->bearerToken();
-        $project = $this->container->make(ProjectsStore::class)->findByLinkKey($key);
+        $project = $this->container->make(ProjectsApi::class)->findByLinkKey($key);
 
         return $project->getOrThrow(new UnauthorizedHttpException('Bearer'));
     }

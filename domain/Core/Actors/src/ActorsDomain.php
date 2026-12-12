@@ -25,6 +25,11 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return ActorsApi::class;
+    }
+
     public function commands(): array
     {
         return [

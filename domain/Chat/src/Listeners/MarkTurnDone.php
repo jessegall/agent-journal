@@ -9,7 +9,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use PhpOption\None;
 
@@ -18,7 +18,7 @@ use PhpOption\None;
  */
 final readonly class MarkTurnDone
 {
-    public function __construct(private AgentsStore $agents, private CommandBus $commands) {}
+    public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
 
     /**
      * Creates the done mark after an agent's message, unless its turn was stopped; a message of anyone else gets none.

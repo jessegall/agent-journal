@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -20,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Profiles domain.
  */
-final readonly class ProfilesStore implements ResourceStore
+final readonly class ProfilesApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

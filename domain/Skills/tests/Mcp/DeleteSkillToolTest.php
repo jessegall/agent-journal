@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 
 #[Tests(DeleteSkillTool::class)]
 final class DeleteSkillToolTest extends EngineTestCase
@@ -28,7 +28,7 @@ final class DeleteSkillToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',

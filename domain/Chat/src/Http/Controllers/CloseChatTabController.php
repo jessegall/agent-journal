@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -17,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class CloseChatTabController
 {
     public function __construct(
-        private InboxesStore $inboxes,
+        private InboxesApi $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}

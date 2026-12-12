@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileDeleted;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(DeleteProfileCommand::class)]
@@ -30,7 +30,7 @@ final class DeleteProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesStore::class)->create(CreateProfileData::from([
+        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',

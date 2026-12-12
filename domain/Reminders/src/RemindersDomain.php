@@ -29,6 +29,11 @@ final readonly class RemindersDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return RemindersApi::class;
+    }
+
     public function commands(): array
     {
         return [

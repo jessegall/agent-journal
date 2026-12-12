@@ -37,6 +37,11 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return SkillsApi::class;
+    }
+
     public function commands(): array
     {
         return [

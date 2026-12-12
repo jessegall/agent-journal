@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -20,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Skills domain.
  */
-final readonly class SkillsStore implements ResourceStore
+final readonly class SkillsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

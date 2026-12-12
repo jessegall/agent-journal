@@ -8,8 +8,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 
@@ -19,10 +19,10 @@ final class DeleteAgentToolTest extends EngineTestCase
     public function test_the_agent_goes(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), CreateAgentData::from([
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',

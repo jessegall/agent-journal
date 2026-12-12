@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadCreated;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Http\UploadedFile;
@@ -54,6 +54,6 @@ final class CreateUploadTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

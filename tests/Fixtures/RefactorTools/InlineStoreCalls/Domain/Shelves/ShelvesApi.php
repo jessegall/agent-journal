@@ -10,7 +10,7 @@ use Tests\Fixtures\RefactorTools\InlineStoreCalls\Domain\Shelves\Models\Shelf;
 /**
  * The reads and writes of the Shelves domain.
  */
-final readonly class ShelvesStore
+final readonly class ShelvesApi
 {
     private const int LIMIT = 10;
 

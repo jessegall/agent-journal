@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Tests(DeleteMessageCommand::class)]
@@ -21,7 +21,7 @@ final class DeleteMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Gone soon']));
+        $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Gone soon']));
         $this->recordEvents();
 
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
@@ -32,6 +32,6 @@ final class DeleteMessageTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

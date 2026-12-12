@@ -29,6 +29,11 @@ final readonly class QuestionsDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return QuestionsApi::class;
+    }
+
     public function commands(): array
     {
         return [

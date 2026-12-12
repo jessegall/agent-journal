@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reminders;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -19,7 +18,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Reminders domain.
  */
-final readonly class RemindersStore implements ResourceStore
+final readonly class RemindersApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

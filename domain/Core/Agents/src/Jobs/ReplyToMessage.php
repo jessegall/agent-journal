@@ -12,7 +12,7 @@ use App\Engine\Sessions\SessionRunner;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,7 +29,7 @@ final readonly class ReplyToMessage implements ShouldQueue
      * Answers the message as the agent, in a new session of it.
      */
     public function handle(
-        InboxesStore $inboxes,
+        InboxesApi $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
@@ -50,7 +50,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     private function replyAs(
         Agent $agent,
         Actor $actor,
-        InboxesStore $inboxes,
+        InboxesApi $inboxes,
         SessionRunner $sessions,
         UploadMountResolver $uploads,
     ): void {
@@ -70,7 +70,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     private function replyOf(
         Agent $agent,
         Actor $actor,
-        InboxesStore $inboxes,
+        InboxesApi $inboxes,
         SessionRunner $sessions,
         UploadMountResolver $uploads,
     ): SessionReply {
@@ -86,7 +86,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     /**
      * What the agent is asked: the message, after the message it answers as Markdown quote lines when it answers one.
      */
-    private function promptOf(Message $message, InboxesStore $inboxes, UploadMountResolver $uploads): string
+    private function promptOf(Message $message, InboxesApi $inboxes, UploadMountResolver $uploads): string
     {
         $replied = $message->replies_to_message_id->map(
             fn (string $repliedId): Message => $inboxes->messageOf($this->inboxId, $repliedId),
@@ -135,7 +135,7 @@ final readonly class ReplyToMessage implements ShouldQueue
      * Records the agent as a reader of every message waiting for it in the inbox: the prompt and any before it, which
      * its turn answers, so nothing holds its tools for them.
      */
-    private function markWaitingMessagesRead(InboxesStore $inboxes, Actor $agent): void
+    private function markWaitingMessagesRead(InboxesApi $inboxes, Actor $agent): void
     {
         foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
             $inboxes->readMessage($this->inboxId, $messageId);

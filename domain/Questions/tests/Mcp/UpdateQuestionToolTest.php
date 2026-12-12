@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
 #[Tests(UpdateQuestionTool::class)]
@@ -31,7 +31,7 @@ final class UpdateQuestionToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
+        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

@@ -13,12 +13,12 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Enums\MemoryStatus;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
 use PhpOption\None;
@@ -120,7 +120,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $expected = "Memory {$kept->number} (weight 3): ".$text;
 
         $this->assertSame($expected, $lines);
-        $store = $this->domain(MemoryStore::class);
+        $store = $this->domain(MemoryApi::class);
         $this->assertSame(2, $store->findOrFail($kept->id)->weight);
         $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
     }
@@ -147,14 +147,14 @@ final class MemoryRootStateTest extends EngineTestCase
     private function agent(): Actor
     {
         $this->actor();
-        $created = $this->domain(ActorsStore::class)->create();
+        $created = $this->domain(ActorsApi::class)->create();
 
-        return $this->domain(ActorsStore::class)->findOrFail($created->id);
+        return $this->domain(ActorsApi::class)->findOrFail($created->id);
     }
 
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->asActor($agent, fn () => $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
+        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
             'text' => $text,
             'weight' => $weight,
         ])));

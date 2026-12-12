@@ -11,9 +11,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(MarkCreatedQuestion::class)]
@@ -22,10 +22,10 @@ final class MarkCreatedQuestionTest extends EngineTestCase
     public function test_a_question_requested_from_a_chat_shows_there_as_its_card(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
 
-        $question = $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
+        $question = $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));
@@ -40,7 +40,7 @@ final class MarkCreatedQuestionTest extends EngineTestCase
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $this->actor();
-        $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
+        $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

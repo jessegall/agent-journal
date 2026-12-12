@@ -10,7 +10,7 @@ namespace Tests\Fixtures\RefactorTools\InlineStoreCalls\Domain\Shelves;
 final readonly class ShelfController
 {
     public function __construct(
-        private ShelvesStore $shelves,
+        private ShelvesApi $shelves,
         private string $actorId,
     ) {}
 
@@ -24,7 +24,7 @@ final readonly class ShelfController
         $this->shelves->delete($shelfId);
     }
 
-    public function deleteWith(ShelvesStore $shelves, string $shelfId): void
+    public function deleteWith(ShelvesApi $shelves, string $shelfId): void
     {
         $shelves->delete($shelfId);
     }

@@ -11,12 +11,12 @@ use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PlanDeleted;
-use Domain\Plans\PlansStore;
+use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(DeletePlanCommand::class)]
 final class DeletePlanTest extends EngineTestCase
@@ -41,7 +41,7 @@ final class DeletePlanTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansStore::class)->create(CreatePlanData::from([
+        return $this->domain(PlansApi::class)->create(CreatePlanData::from([
             'title' => 'Ship it',
             'brief' => 'Release 6.',
         ]));
@@ -49,7 +49,7 @@ final class DeletePlanTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+        return $this->domain(PlansApi::class)->createPhase($plan->id, CreatePhaseData::from([
             'title' => 'Build',
             'goal' => 'It runs.',
         ]));
@@ -59,7 +59,7 @@ final class DeletePlanTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

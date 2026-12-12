@@ -134,7 +134,7 @@ values.
   sent as the prop `target`.
 - Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
   route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
-  the model's own query (never the domain's store) and answered as not found when it does not exist. A page and its resolvers take the request with
+  the model's own query (never the domain's API) and answered as not found when it does not exist. A page and its resolvers take the request with
   `#[Hidden, FromContainer(ProjectRequest::class)]` and never read the route themselves. A request reads optional input
   only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
 

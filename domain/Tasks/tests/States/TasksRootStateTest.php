@@ -11,12 +11,12 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\States\TasksRootState;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use PhpOption\None;
 
 #[Tests(TasksRootState::class)]
@@ -36,7 +36,7 @@ final class TasksRootStateTest extends EngineTestCase
     public function test_a_stop_with_no_task_started_passes(): void
     {
         $this->actor();
-        $agent = $this->domain(ActorsStore::class)->create();
+        $agent = $this->domain(ActorsApi::class)->create();
 
         $response = $this->dispatch(new ListenHookCommand($agent->id, $this->stopCall(false)));
 
@@ -49,9 +49,9 @@ final class TasksRootStateTest extends EngineTestCase
     private function agentWithStartedTask(): Actor
     {
         $this->actor();
-        $agent = $this->domain(ActorsStore::class)->create();
-        $actor = $this->domain(ActorsStore::class)->findOrFail($agent->id);
-        $tasks = $this->domain(TasksStore::class);
+        $agent = $this->domain(ActorsApi::class)->create();
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->id);
+        $tasks = $this->domain(TasksApi::class);
         $task = $this->asActor($actor, fn () => $tasks->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',

@@ -6,7 +6,7 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -21,7 +21,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Agents domain.
  */
-final readonly class AgentsStore implements ResourceStore
+final readonly class AgentsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

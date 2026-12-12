@@ -14,7 +14,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ChatFileEditsPage::class)]
@@ -25,7 +25,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [

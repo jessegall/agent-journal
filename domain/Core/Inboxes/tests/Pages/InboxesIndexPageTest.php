@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(InboxesIndexPage::class)]
@@ -17,7 +17,7 @@ final class InboxesIndexPageTest extends EngineTestCase
     public function test_the_actor_sees_the_inboxes_they_are_in(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $viewers = $inboxes->create(CreateInboxData::from(['label' => 'Mine']), [$actor]);
         $inboxes->create(CreateInboxData::from(['label' => 'Not mine']));
 

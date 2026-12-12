@@ -11,7 +11,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[EngineTest(RecordTypeRegistry::class)]
 final class RecordTypeRegistryTest extends EngineTestCase
@@ -19,8 +19,8 @@ final class RecordTypeRegistryTest extends EngineTestCase
     public function test_a_listed_root_is_named_by_its_word(): void
     {
         $this->actor();
-        $resource = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix it', ''));
-        $task = $this->domain(TasksStore::class)->findOrFail($resource->id);
+        $resource = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix it', ''));
+        $task = $this->domain(TasksApi::class)->findOrFail($resource->id);
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertSame('task', $types->typeOf($task));

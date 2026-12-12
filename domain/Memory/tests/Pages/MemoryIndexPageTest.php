@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -31,7 +31,7 @@ final class MemoryIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
+        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
             'text' => 'Run only the domain tests.',
             'weight' => 9,
         ]));

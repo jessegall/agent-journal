@@ -9,7 +9,7 @@ code. Read it before writing or changing a domain.
   open, start, make, join, leave, assign, mark or hand over.
 - A command is `<Verb><Model>`, its handler `<Verb><Model>Handler`, its Data `<Verb><Model>Data`, its event
   `<Model><Past tense>`.
-- A read is never a command, only an entry of the domain's store; a `Read<Model>` action exists only where opening a
+- A read is never a command, only an entry of the domain's API; a `Read<Model>` action exists only where opening a
   record changes something (`ReadMessage` records its reader).
 
 - A class is named for what it is in plain programming terms: a registry, a resolver, a collector, a
@@ -84,8 +84,8 @@ code. Read it before writing or changing a domain.
   whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
   private generator method that yields the commands; each runs at once in the same transaction and its answer is sent
   back to the steps, and the handler gets the last command's answer.
-- Two writes (a dispatched command or a store's write) are never called from one method outside a command handler:
-  a store, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
+- Two writes (a dispatched command or an API's write) are never called from one method outside a command handler:
+  an API, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
 - No permissions: every signed-in actor may run every command.
 
 ## Agents and accounts
@@ -94,32 +94,33 @@ code. Read it before writing or changing a domain.
   terminal on a user's machine runs on that user's local account for its program, an account that holds no login,
   made the first time it is needed.
 
-## The domain class and the store
+## The domain class and the API
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
   domain: the domains it `requires()`, its commands (`commands()`; the bus finds each one's handler beside it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search
   provider, settings, states and its `navigation()` (a `Navigation` of `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
-- Each domain has one `<Name>Store` (`TasksStore`), for access from outside the domain only:
+- Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
+  in `api()` (`DomainApiValidator`). It is for access from outside the domain only:
   another domain, or core, reads and writes the domain through it and nothing else. Its reads return the domain's own
   models or an `Option`, never null; its writes dispatch the domain's own commands and give back their result.
 - The domain is the only place that queries its own models: code outside it (core, another domain, a
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
-  domain only through its store.
-- Every store implements `ResourceStore`, and every method of a store either reads the domain's own models through a
+  domain only through its API.
+- Every API implements `DomainApi`, which is a `ResourceStore` like the engine's own stores, and every method of one either reads the domain's own models through a
   query or dispatches one of its own commands; a method that does neither (a helper, a text, a constant, a pass-through)
   is a fault, and every mutation goes through a command.
-- Nothing inside a domain uses its own store: the domain's pages, resolvers, listeners, states, tools and handlers read
+- Nothing inside a domain uses its own API: the domain's pages, resolvers, listeners, states, tools and handlers read
   its models through their scopes and dispatch its commands themselves.
-- A store never reaches outside its domain: it uses only its own models, commands, Data, Resources and the engine,
-  and never passes a question or a write on to another domain (`ChatStore::isAgent` asking `AgentsStore` is wrong; the
-  caller asks `AgentsStore`). What combines several domains, such as a page's data, lives in the caller, which asks each
-  other domain's store itself. A store holds only what other domains really need, never a god class of the domain.
-  One code validator flags all three faults: a store reaching outside its domain, a domain using its own store, and
+- An API never reaches outside its domain: it uses only its own models, commands, Data, Resources and the engine,
+  and never passes a question or a write on to another domain (an `InboxesApi::isAgent` asking `AgentsApi` is wrong; the
+  caller asks `AgentsApi`). What combines several domains, such as a page's data, lives in the caller, which asks each
+  other domain's API itself. An API holds only what other domains really need, never a god class of the domain.
+  One code validator flags all three faults: an API reaching outside its domain, a domain using its own API, and
   code outside a domain querying its models.
-- A store never returns a query of any kind, a builder, a relation or a `ListQuery` (`StoreQueryValidator`): every read returns the records themselves. A domain's own list page builds its `ListQuery` from its own
+- An API never returns a query of any kind, a builder, a relation or a `ListQuery` (`StoreQueryValidator`): every read returns the records themselves. A domain's own list page builds its `ListQuery` from its own
   models (`new ListQuery(Task::query()->newestNumberFirst())`); a page listing another domain's records gets one
-  finished page from that domain's store, `paginator(...)` returning a `LengthAwarePaginator`, and hands it to the
+  finished page from that domain's API, `paginator(...)` returning a `LengthAwarePaginator`, and hands it to the
   layout as `new ListQuery($paginator)`.
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
@@ -130,7 +131,7 @@ code. Read it before writing or changing a domain.
 ## Pages, tools and tests
 
 - A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their
-  scopes and another domain through that domain's store; it changes things only by dispatching commands. Each record a page addresses has its own form request on `RecordRequest`
+  scopes and another domain through that domain's API; it changes things only by dispatching commands. Each record a page addresses has its own form request on `RecordRequest`
   (see "Pages are configured by the backend").
 - MCP tools are named `<subject>_<verb>`, each running one command.
 - Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in

@@ -33,6 +33,11 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return RulesApi::class;
+    }
+
     public function commands(): array
     {
         return [

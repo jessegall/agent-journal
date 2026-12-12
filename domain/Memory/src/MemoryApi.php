@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -19,7 +18,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Memory domain.
  */
-final readonly class MemoryStore implements ResourceStore
+final readonly class MemoryApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

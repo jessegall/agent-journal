@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\DocumentsStore;
+use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
@@ -48,7 +48,7 @@ final class DocumentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(DocumentsStore::class)->create(CreateDocumentData::from([
+        return $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
             'title' => 'Domain blueprint',
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',

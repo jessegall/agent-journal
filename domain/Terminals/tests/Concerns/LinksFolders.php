@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 
 /**
  * Seeds a project whose folder is linked, for the requests the journal command sends with the folder's key.
@@ -20,7 +20,7 @@ trait LinksFolders
      */
     private function linkedFolderKey(Actor $actor): string
     {
-        $projects = $this->domain(ProjectsStore::class);
+        $projects = $this->domain(ProjectsApi::class);
 
         $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
             'name' => 'Journal',

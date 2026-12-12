@@ -11,7 +11,7 @@ use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
-use Domain\Notifications\NotificationsStore;
+use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,7 +25,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->notificationFor($actor, $actor->getKey());
         $read = $this->notificationFor($actor, $actor->getKey());
         $markRead = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
-        $this->domain(NotificationsStore::class)->update($read->id, $markRead);
+        $this->domain(NotificationsApi::class)->update($read->id, $markRead);
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
@@ -58,6 +58,6 @@ final class NotificationBellPropsDataTest extends EngineTestCase
             'recipient' => $recipient,
         ]);
 
-        return $this->asActor($creator, fn () => $this->domain(NotificationsStore::class)->create($data));
+        return $this->asActor($creator, fn () => $this->domain(NotificationsApi::class)->create($data));
     }
 }

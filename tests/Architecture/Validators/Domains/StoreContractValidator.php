@@ -21,15 +21,21 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
 
 /**
- * A store is a class named Store that implements ResourceStore, and each of its methods reads records through a query
- * or dispatches a command: a class named Store without the interface, a ResourceStore not named Store, and a store
- * method that does neither. Each fault is "line<TAB>fault".
+ * A store of the engine is named Store and implements ResourceStore, and the API of a domain is named Api and implements
+ * DomainApi. Each method of either reads records through a query or dispatches a command. Each fault is
+ * "line<TAB>fault".
  *
  * @extends CodeValidator<string>
  */
 final readonly class StoreContractValidator extends CodeValidator
 {
-    public const string CONTRACT = 'ResourceStore';
+    /**
+     * The contract of each kind, by the end of its class names.
+     */
+    public const array CONTRACTS = [
+        'Store' => 'ResourceStore',
+        'Api' => 'DomainApi',
+    ];
 
     /**
      * The calls that end a query in a read or an aggregate.
@@ -64,7 +70,7 @@ final readonly class StoreContractValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'store-contract:1';
+        return 'store-contract:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -80,9 +86,9 @@ final readonly class StoreContractValidator extends CodeValidator
 
     public function message(): string
     {
-        return 'A store is named Store and implements ResourceStore, and each of its methods reads records through a query '
-            .'or dispatches a command. Add the interface with php tools/refactor store-interfaces --apply; move any other '
-            .'method out of the store.';
+        return 'A store of the engine is named Store and implements ResourceStore, the API of a domain is named Api and '
+            .'implements DomainApi, and each method of either reads records through a query or dispatches a command. Add the '
+            .'interface with php tools/refactor store-interfaces --apply; move any other method out of the class.';
     }
 
     public function fixingTool(): RefactorTool
@@ -98,21 +104,26 @@ final readonly class StoreContractValidator extends CodeValidator
     private static function faultsOf(Class_ $class): array
     {
         $name = $class->name?->toString() ?? '';
-        $isNamedStore = str_ends_with($name, 'Store');
         $implements = array_map(static fn (Name $interface): string => $interface->getLast(), $class->implements);
-        $isStore = in_array(self::CONTRACT, $implements, true);
         $line = $class->getStartLine();
         $faults = [];
+        $isStore = false;
 
-        if ($isNamedStore && ! $isStore) {
-            $faults[] = "{$line}\t{$name} is named Store and does not implement ".self::CONTRACT;
+        foreach (self::CONTRACTS as $ending => $contract) {
+            $isNamedSo = str_ends_with($name, $ending);
+            $implementsIt = in_array($contract, $implements, true);
+            $isStore = $isStore || $isNamedSo || $implementsIt;
+
+            if ($isNamedSo && ! $implementsIt) {
+                $faults[] = "{$line}\t{$name} is named {$ending} and does not implement {$contract}";
+            }
+
+            if ($implementsIt && ! $isNamedSo) {
+                $faults[] = "{$line}\t{$name} implements {$contract} and is not named {$ending}";
+            }
         }
 
-        if ($isStore && ! $isNamedStore) {
-            $faults[] = "{$line}\t{$name} implements ".self::CONTRACT.' and is not named Store';
-        }
-
-        if (! $isStore && ! $isNamedStore) {
+        if (! $isStore) {
             return $faults;
         }
 
@@ -167,16 +178,17 @@ final readonly class StoreContractValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a store without the interface, a ResourceStore not named Store, and a method that neither queries nor dispatches are found',
+                        'a store and an API without their interface, a ResourceStore not named Store, and a method that neither queries nor dispatches are found',
                         ['tests/Fixtures/StoreContracts'],
                         [
-                            "12\tShelfLookups implements ResourceStore and is not named Store",
-                            "13\tBooksStore is named Store and does not implement ResourceStore",
-                            "35\tBooksStore::titleOf neither queries nor dispatches",
+                            "13\tShelfLookups implements ResourceStore and is not named Store",
+                            "14\tBooksStore is named Store and does not implement ResourceStore",
+                            "36\tBooksStore::titleOf neither queries nor dispatches",
+                            "50\tLampsApi is named Api and does not implement DomainApi",
                         ],
                         leftAfterTool: [
-                            "12\tShelfLookups implements ResourceStore and is not named Store",
-                            "35\tBooksStore::titleOf neither queries nor dispatches",
+                            "13\tShelfLookups implements ResourceStore and is not named Store",
+                            "36\tBooksStore::titleOf neither queries nor dispatches",
                         ],
                     ),
                 ];

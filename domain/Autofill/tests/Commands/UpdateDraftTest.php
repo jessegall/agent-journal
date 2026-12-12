@@ -17,7 +17,7 @@ use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Resources\DraftResource;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -65,6 +65,6 @@ final class UpdateDraftTest extends EngineTestCase
     {
         $data = CreateInboxData::from(['label' => 'Drafter']);
 
-        return $this->domain(InboxesStore::class)->create($data, [$actor])->id;
+        return $this->domain(InboxesApi::class)->create($data, [$actor])->id;
     }
 }

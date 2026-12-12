@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[Tests(UpdateMemoryTool::class)]
@@ -33,7 +33,7 @@ final class UpdateMemoryToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
+        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
             'text' => 'Run only the domain tests.',
             'weight' => 9,
         ]));

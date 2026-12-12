@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\ResourceStore;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -17,6 +18,14 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class StoreInterfaceWriter extends RefactorTool
 {
+    /**
+     * The interface of each kind, by the end of its class names.
+     */
+    private const array INTERFACES = [
+        'Store' => ResourceStore::class,
+        'Api' => DomainApi::class,
+    ];
+
     // ----------[ Steps ]----------
 
     protected function steps(): array
@@ -27,19 +36,21 @@ final class StoreInterfaceWriter extends RefactorTool
     }
 
     /**
-     * Adds the interface to each class named Store that lacks it.
+     * Adds the interface its name asks for to each class named Store or Api that lacks it.
      */
     private function addStoreInterface(CodebaseTree $tree): void
     {
-        foreach ($tree->nodesOf(Class_::class, 'Store') as [$file, $class]) {
-            $name = $class->name?->toString() ?? '';
-            $implements = array_map(static fn (Name $interface): string => $interface->getLast(), $class->implements);
-            $lacksInterface = str_ends_with($name, 'Store') && ! in_array('ResourceStore', $implements, true);
+        foreach (self::INTERFACES as $ending => $interface) {
+            foreach ($tree->nodesOf(Class_::class, $ending) as [$file, $class]) {
+                $short = class_basename($interface);
+                $implements = array_map(static fn (Name $name): string => $name->getLast(), $class->implements);
+                $isNamedSo = str_ends_with($class->name?->toString() ?? '', $ending);
 
-            if ($lacksInterface) {
-                $class->implements[] = new Name('ResourceStore');
-                $file->import(ResourceStore::class);
-                $file->markChanged();
+                if ($isNamedSo && ! in_array($short, $implements, true)) {
+                    $class->implements[] = new Name($short);
+                    $file->import($interface);
+                    $file->markChanged();
+                }
             }
         }
     }

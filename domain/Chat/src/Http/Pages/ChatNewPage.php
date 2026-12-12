@@ -9,9 +9,9 @@ use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -26,11 +26,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatNewPage extends PageObject
 {
-    #[Hidden, FromContainer(ProfilesStore::class)]
-    public ProfilesStore $profiles;
+    #[Hidden, FromContainer(ProfilesApi::class)]
+    public ProfilesApi $profiles;
 
-    #[Hidden, FromContainer(ProjectsStore::class)]
-    public ProjectsStore $projects;
+    #[Hidden, FromContainer(ProjectsApi::class)]
+    public ProjectsApi $projects;
 
     /**
      * The page's title, as the shell shows it.

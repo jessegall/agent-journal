@@ -14,7 +14,7 @@ use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 
 #[Tests(UpdateProjectLinkCommand::class)]
 final class UpdateProjectLinkTest extends EngineTestCase
@@ -38,7 +38,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->assertSame('git@example.com:someone/journal.git', $link->remote->get());
         $this->assertTrue($link->key()->isDefined());
         $this->assertTrue($link->oneTimeCode()->isEmpty());
-        $found = $this->domain(ProjectsStore::class)->findByLinkKey($link->key()->get());
+        $found = $this->domain(ProjectsApi::class)->findByLinkKey($link->key()->get());
         $this->assertSame($project->id, $found->get()->id);
         $this->assertRaised(ProjectLinkUpdated::class);
     }
@@ -73,7 +73,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
-        $projects = $this->domain(ProjectsStore::class);
+        $projects = $this->domain(ProjectsApi::class);
         $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => $folder,

@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
@@ -33,7 +33,7 @@ final class ReadMessageToolTest extends EngineTestCase
 
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
             $creator,
             ...$others,
         ]);
@@ -45,7 +45,7 @@ final class ReadMessageToolTest extends EngineTestCase
     private function messageBy(Actor $writer): array
     {
         $inbox = $this->inboxWith($writer);
-        $message = $this->asActor($writer, fn () => $this->domain(InboxesStore::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello'])));
+        $message = $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello'])));
 
         return [
             $inbox,

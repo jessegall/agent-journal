@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Listeners;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ReplyToNewMessage
 {
     public function __construct(
-        private InboxesStore $inboxes,
+        private InboxesApi $inboxes,
         private Dispatcher $jobs,
     ) {}
 

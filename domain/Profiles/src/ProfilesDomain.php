@@ -32,6 +32,11 @@ final readonly class ProfilesDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return ProfilesApi::class;
+    }
+
     public function commands(): array
     {
         return [

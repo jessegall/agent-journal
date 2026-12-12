@@ -12,7 +12,7 @@ use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Support\ToolUseLabel;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ChatActivityPage::class)]
@@ -23,7 +23,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_the_activity_panel_lists_only_the_journals_tools_newest_first(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
@@ -41,7 +41,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->finishTool($runId, 'toolu-1', ['title' => 'Fix'], ['number' => 7], 'mcp__journal__tasks_create', ToolType::Journal);
         $this->useTool($runId, 'mcp__journal__search', ToolType::Journal, 'socket');

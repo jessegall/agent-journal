@@ -83,7 +83,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
         $parameters = $constructor === null ? [] : $constructor->params;
 
         foreach ($parameters as $parameter) {
-            $isStore = $parameter->type instanceof Name && str_ends_with($parameter->type->getLast(), 'Store');
+            $isStore = $parameter->type instanceof Name && preg_match('/(Store|Api)$/', $parameter->type->getLast()) === 1;
 
             if ($isStore && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
                 $names[] = $parameter->var->name;

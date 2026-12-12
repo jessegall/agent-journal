@@ -25,7 +25,7 @@ final readonly class ShelfController
         $this->commands->dispatch(new DeleteShelfCommand($shelfId));
     }
 
-    public function deleteWith(ShelvesStore $shelves, string $shelfId): void
+    public function deleteWith(ShelvesApi $shelves, string $shelfId): void
     {
         $shelves->delete($shelfId);
     }

@@ -31,6 +31,11 @@ final readonly class ProjectsDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return ProjectsApi::class;
+    }
+
     public function commands(): array
     {
         return [

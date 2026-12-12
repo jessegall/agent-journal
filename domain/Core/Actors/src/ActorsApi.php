@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Actors;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Data\UpdateActorData;
@@ -16,7 +16,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Actors domain.
  */
-final readonly class ActorsStore implements ResourceStore
+final readonly class ActorsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

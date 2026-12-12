@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -23,7 +23,7 @@ final class FilesIndexPageTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);

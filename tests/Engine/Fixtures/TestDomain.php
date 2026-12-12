@@ -21,6 +21,11 @@ final readonly class TestDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return TestDomainApi::class;
+    }
+
     public function commands(): array
     {
         return [

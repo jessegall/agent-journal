@@ -11,9 +11,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
 use PhpOption\None;
 
@@ -24,7 +24,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $skills = $this->domain(SkillsStore::class);
+        $skills = $this->domain(SkillsApi::class);
 
         $skill = $skills->create(CreateSkillData::from([
             'name' => 'Messages',
@@ -55,7 +55,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
 
-        $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
@@ -74,7 +74,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $skills = $this->domain(SkillsStore::class);
+        $skills = $this->domain(SkillsApi::class);
 
         $skill = $skills->create(CreateSkillData::from([
             'name' => 'Messages',
@@ -105,9 +105,9 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
-        $created = $this->domain(ActorsStore::class)->create();
+        $created = $this->domain(ActorsApi::class)->create();
 
-        return $this->domain(ActorsStore::class)->findOrFail($created->id);
+        return $this->domain(ActorsApi::class)->findOrFail($created->id);
     }
 
     /**

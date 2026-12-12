@@ -30,6 +30,11 @@ final readonly class TerminalsDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return TerminalsApi::class;
+    }
+
     public function commands(): array
     {
         return [

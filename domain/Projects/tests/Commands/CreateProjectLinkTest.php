@@ -12,7 +12,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use PhpOption\Option;
 
 #[Tests(CreateProjectLinkCommand::class)]
@@ -48,7 +48,7 @@ final class CreateProjectLinkTest extends EngineTestCase
      */
     private function project(Actor $actor): Project
     {
-        $created = $this->asActor($actor, fn () => $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        $created = $this->asActor($actor, fn () => $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
         ])));

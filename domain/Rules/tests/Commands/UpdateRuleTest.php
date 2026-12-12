@@ -13,7 +13,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesStore;
+use Domain\Rules\RulesApi;
 
 #[Tests(UpdateRuleCommand::class)]
 final class UpdateRuleTest extends EngineTestCase
@@ -45,6 +45,6 @@ final class UpdateRuleTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesStore::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
+        return $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
     }
 }

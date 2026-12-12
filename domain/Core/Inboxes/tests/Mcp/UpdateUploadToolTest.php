@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
@@ -22,7 +22,7 @@ final class UpdateUploadToolTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $member = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$member]);
         $upload = $inboxes->createUpload($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]));
 

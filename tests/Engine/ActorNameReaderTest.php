@@ -9,8 +9,8 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorNameReader::class)]
@@ -20,9 +20,9 @@ final class ActorNameReaderTest extends EngineTestCase
     {
         $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $actor = $this->actor();
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([$user->getKey(), $participant->getKey(), 'unknown']);
 

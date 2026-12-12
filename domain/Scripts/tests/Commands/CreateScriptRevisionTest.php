@@ -15,7 +15,7 @@ use Domain\Scripts\Events\ScriptRevisionCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 
 #[Tests(CreateScriptRevisionCommand::class)]
 final class CreateScriptRevisionTest extends EngineTestCase
@@ -55,7 +55,7 @@ final class CreateScriptRevisionTest extends EngineTestCase
 
     private function script(Actor $actor): ScriptResource
     {
-        return $this->asActor($actor, fn () => $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->asActor($actor, fn () => $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => self::SOURCE,
         ])));

@@ -15,7 +15,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\States\AgentsRootState;
 use PhpOption\None;
 
@@ -24,7 +24,7 @@ final class AgentsRootStateTest extends EngineTestCase
 {
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
-        $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
+        $authenticatedActorId = $this->domain(ActorsApi::class)->create()->id;
         $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -36,7 +36,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
     {
-        $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
+        $authenticatedActorId = $this->domain(ActorsApi::class)->create()->id;
         $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
         $this->dispatch(new StopDriverRunCommand($run->id));
         $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StoreContracts;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Domains\ListQuery;
 
@@ -45,3 +46,7 @@ final readonly class ShelvesStore implements ResourceStore
         return Shelf::query()->count();
     }
 }
+
+final readonly class LampsApi {}
+
+final readonly class ChairsApi implements DomainApi {}

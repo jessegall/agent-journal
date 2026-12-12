@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -43,7 +43,7 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesStore::class)->create(CreateProfileData::from([
+        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',

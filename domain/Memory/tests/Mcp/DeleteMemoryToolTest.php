@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[Tests(DeleteMemoryTool::class)]
@@ -28,7 +28,7 @@ final class DeleteMemoryToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
+        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
             'text' => 'Run only the domain tests.',
             'weight' => 9,
         ]));

@@ -10,14 +10,14 @@ use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlansIndexPage;
-use Domain\Plans\PlansStore;
+use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(PlansIndexPage::class)]
@@ -39,12 +39,12 @@ final class PlansIndexPageTest extends EngineTestCase
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
-        $plans = $this->domain(PlansStore::class);
+        $plans = $this->domain(PlansApi::class);
         $done = $this->task();
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
         $finished = UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']);
-        $this->domain(TasksStore::class)->update($done->id, $finished);
+        $this->domain(TasksApi::class)->update($done->id, $finished);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
@@ -55,7 +55,7 @@ final class PlansIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansStore::class)->create(CreatePlanData::from([
+        return $this->domain(PlansApi::class)->create(CreatePlanData::from([
             'title' => 'Ship it',
             'brief' => 'Release 6.',
         ]));
@@ -63,7 +63,7 @@ final class PlansIndexPageTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+        return $this->domain(PlansApi::class)->createPhase($plan->id, CreatePhaseData::from([
             'title' => 'Build',
             'goal' => 'It runs.',
         ]));
@@ -73,7 +73,7 @@ final class PlansIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

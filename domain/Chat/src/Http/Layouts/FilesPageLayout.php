@@ -11,7 +11,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Data\FileListItemData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
@@ -27,8 +27,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class FilesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(InboxesStore::class)]
-    public InboxesStore $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;

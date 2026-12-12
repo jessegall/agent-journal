@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class StoreQueryValidator extends CodeValidator
 {
     /**
-     * The end of a class name that makes a class a domain's store.
+     * The end of a class name that makes a class a store of the engine or the API of a domain.
      */
-    private const string STORE_CLASS = '/Store$/';
+    private const string STORE_CLASS = '/(Store|Api)$/';
 
     /**
      * The return types that hand out a query: a builder or a relation.
@@ -35,7 +35,7 @@ final readonly class StoreQueryValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'store-query:1';
+        return 'store-query:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -61,7 +61,7 @@ final readonly class StoreQueryValidator extends CodeValidator
 
     public function message(): string
     {
-        return 'A store gives back records, Options and values, never a query, a list query included: return a read that '
+        return 'A store or the API of a domain gives back records, Options and values, never a query, a list query included: return a read that '
             .'gets the records.';
     }
 

@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 
 #[Tests(DeleteProjectTool::class)]
@@ -28,7 +28,7 @@ final class DeleteProjectToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Agent journal',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

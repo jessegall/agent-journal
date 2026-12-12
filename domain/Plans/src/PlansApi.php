@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
@@ -22,7 +22,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Plans domain.
  */
-final readonly class PlansStore implements ResourceStore
+final readonly class PlansApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

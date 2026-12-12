@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ChatSubagentsPage::class)]
@@ -21,7 +21,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
     public function test_the_subagents_panel_lists_only_the_subagents_the_agent_started(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');

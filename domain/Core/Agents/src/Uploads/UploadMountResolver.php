@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Uploads;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dtos\Mount;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -18,7 +18,7 @@ use Illuminate\Filesystem\Filesystem;
 final readonly class UploadMountResolver
 {
     public function __construct(
-        private InboxesStore $inboxes,
+        private InboxesApi $inboxes,
         private Filesystem $files,
         #[Config('journal.uploads.root')]
         private string $root,

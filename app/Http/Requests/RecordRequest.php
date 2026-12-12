@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The request of a page about one record: its subclass names the route value that holds the record's id and gives the
- * record itself through the domain's store.
+ * record itself through the domain's API.
  */
 abstract class RecordRequest extends FormRequest
 {
@@ -42,14 +42,14 @@ abstract class RecordRequest extends FormRequest
     }
 
     /**
-     * The domain store the record is read through, made by the container.
+     * The domain's API the record is read through, made by the container.
      *
-     * @template TStore of object
+     * @template TApi of object
      *
-     * @param  class-string<TStore>  $class
-     * @return TStore
+     * @param  class-string<TApi>  $class
+     * @return TApi
      */
-    final protected function makeStore(string $class): object
+    final protected function makeApi(string $class): object
     {
         return $this->container->make($class);
     }

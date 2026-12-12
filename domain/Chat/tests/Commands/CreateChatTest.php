@@ -14,7 +14,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PhpOption\None;
 
@@ -33,7 +33,7 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create()));
 
-        $chat = $this->domain(InboxesStore::class)->findOrFail($created->id);
+        $chat = $this->domain(InboxesApi::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());

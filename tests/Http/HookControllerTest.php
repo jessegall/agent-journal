@@ -12,11 +12,11 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
 
@@ -58,9 +58,9 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_refused_hook_call_keeps_why_it_was_refused(): void
     {
         $this->actor();
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $tasks = $this->domain(TasksStore::class);
+        $tasks = $this->domain(TasksApi::class);
         $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.'])));
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));

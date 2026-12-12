@@ -7,7 +7,7 @@ namespace Domain\Comments\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
-use Domain\Comments\CommentsStore;
+use Domain\Comments\CommentsApi;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentUpdated;
@@ -33,7 +33,7 @@ final class UpdateCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(CommentsStore::class)->create(CreateCommentData::from([
+        return $this->domain(CommentsApi::class)->create(CreateCommentData::from([
             'text' => 'This needs a test.',
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]));

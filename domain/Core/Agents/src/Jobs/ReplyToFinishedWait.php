@@ -12,7 +12,7 @@ use App\Engine\Sessions\SessionRunner;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -32,7 +32,7 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     public function handle(
         DriverRunStore $runs,
-        InboxesStore $inboxes,
+        InboxesApi $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
@@ -54,7 +54,7 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     private function replyIn(
         string $inboxId,
-        InboxesStore $inboxes,
+        InboxesApi $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,

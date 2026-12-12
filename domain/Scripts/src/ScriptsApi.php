@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -18,7 +18,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Scripts domain.
  */
-final readonly class ScriptsStore implements ResourceStore
+final readonly class ScriptsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

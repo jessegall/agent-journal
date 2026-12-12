@@ -42,6 +42,11 @@ final readonly class IntegrationsDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return IntegrationsApi::class;
+    }
+
     public function commands(): array
     {
         return [

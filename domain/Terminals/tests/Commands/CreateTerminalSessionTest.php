@@ -10,11 +10,11 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionCommand;
 
 #[Tests(CreateTerminalSessionCommand::class)]
@@ -28,7 +28,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
         ]));
@@ -45,7 +45,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $created = $this->domain(AgentsStore::class)->forActor($this->domain(ActorsStore::class)->findOrFail($run->actorId))->get();
+        $created = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
         $this->assertSame("project:{$project->id}", $run->subject);
 
         $this->assertSame([

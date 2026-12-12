@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 
 #[Tests(UpdateScriptTool::class)]
 final class UpdateScriptToolTest extends EngineTestCase
@@ -33,7 +33,7 @@ final class UpdateScriptToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));

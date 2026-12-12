@@ -46,6 +46,11 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return AgentsApi::class;
+    }
+
     public function commands(): array
     {
         return [

@@ -17,6 +17,11 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No handlers.
      */
+    public function api(): string
+    {
+        return TestDomainApi::class;
+    }
+
     public function commands(): array
     {
         return [];

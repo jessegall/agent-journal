@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -52,7 +52,7 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Agent journal',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

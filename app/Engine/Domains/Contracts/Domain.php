@@ -26,6 +26,13 @@ interface Domain
     public function requires(): array;
 
     /**
+     * The domain's API: the one class code outside the domain reads and writes it through.
+     *
+     * @return class-string<DomainApi>
+     */
+    public function api(): string;
+
+    /**
      * The domain's commands; the bus finds each one's handler beside it, <Verb><Model>Handler.
      *
      * @return list<class-string<Command>>

@@ -32,6 +32,11 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    public function api(): string
+    {
+        return AutofillApi::class;
+    }
+
     public function commands(): array
     {
         return [

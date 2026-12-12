@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
@@ -96,8 +96,8 @@ final class CreateAgentTest extends EngineTestCase
 
     private function participant(): Actor
     {
-        $actor = $this->domain(ActorsStore::class)->create();
+        $actor = $this->domain(ActorsApi::class)->create();
 
-        return $this->domain(ActorsStore::class)->findOrFail($actor->id);
+        return $this->domain(ActorsApi::class)->findOrFail($actor->id);
     }
 }

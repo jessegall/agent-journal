@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ScriptsIndexPage::class)]
@@ -31,7 +31,7 @@ final class ScriptsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));

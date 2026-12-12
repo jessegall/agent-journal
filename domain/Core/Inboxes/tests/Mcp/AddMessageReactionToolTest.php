@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 
 #[Tests(AddMessageReactionTool::class)]
@@ -19,7 +19,7 @@ final class AddMessageReactionToolTest extends EngineTestCase
     public function test_the_tool_adds_the_reaction(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
 

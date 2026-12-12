@@ -15,7 +15,7 @@ final readonly class ShelfPage
         private string $shelfId,
     ) {}
 
-    public function throughStore(ShelvesStore $shelves): Shelf
+    public function throughStore(ShelvesApi $shelves): Shelf
     {
         return $shelves->shelf($this->shelfId);
     }

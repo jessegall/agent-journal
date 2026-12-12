@@ -10,7 +10,7 @@ use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Events\MemoryUpdated;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
 #[Tests(UpdateMemoryCommand::class)]
@@ -33,7 +33,7 @@ final class UpdateMemoryTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
+        return $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
             'text' => 'Run only the domain tests.',
             'weight' => 9,
         ]));

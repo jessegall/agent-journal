@@ -42,6 +42,11 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return PlansApi::class;
+    }
+
     public function commands(): array
     {
         return [

@@ -13,7 +13,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(CreateChatController::class)]
 final class CreateChatControllerTest extends EngineTestCase
@@ -42,7 +42,7 @@ final class CreateChatControllerTest extends EngineTestCase
             'effort' => 'high',
         ]);
 
-        $chat = $this->domain(InboxesStore::class)->forActor($viewer)->first();
+        $chat = $this->domain(InboxesApi::class)->forActor($viewer)->first();
         $agent = Agent::query()->first();
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -24,7 +23,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Projects domain.
  */
-final readonly class ProjectsStore implements ResourceStore
+final readonly class ProjectsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

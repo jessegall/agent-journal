@@ -10,7 +10,7 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileUpdated;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(UpdateProfileCommand::class)]
@@ -31,7 +31,7 @@ final class UpdateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesStore::class)->create(CreateProfileData::from([
+        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',

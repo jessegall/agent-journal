@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesStore;
+use Domain\Rules\RulesApi;
 
 #[Tests(DeleteRuleTool::class)]
 final class DeleteRuleToolTest extends EngineTestCase
@@ -28,6 +28,6 @@ final class DeleteRuleToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RulesStore::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
+        return $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
     }
 }

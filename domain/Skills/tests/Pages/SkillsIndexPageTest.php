@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SkillsIndexPage::class)]
@@ -31,7 +31,7 @@ final class SkillsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',

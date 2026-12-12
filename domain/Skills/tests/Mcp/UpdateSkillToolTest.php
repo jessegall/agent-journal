@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 
 #[Tests(UpdateSkillTool::class)]
 final class UpdateSkillToolTest extends EngineTestCase
@@ -44,7 +44,7 @@ final class UpdateSkillToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,

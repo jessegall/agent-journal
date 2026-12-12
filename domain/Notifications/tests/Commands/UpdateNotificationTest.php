@@ -10,7 +10,7 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Events\NotificationUpdated;
-use Domain\Notifications\NotificationsStore;
+use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 
 #[Tests(UpdateNotificationCommand::class)]
@@ -33,7 +33,7 @@ final class UpdateNotificationTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(NotificationsStore::class)->create(CreateNotificationData::from([
+        return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
             'title' => 'Task 12 is done',
             'text' => 'The worker finished it.',
             'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',

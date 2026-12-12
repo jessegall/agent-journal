@@ -14,6 +14,6 @@ final class ShelfRequest extends RecordRequest
 {
     public function record(): Shelf
     {
-        return $this->makeStore(ShelvesStore::class)->findOrFail($this->recordId());
+        return $this->makeApi(ShelvesApi::class)->findOrFail($this->recordId());
     }
 }

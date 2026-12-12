@@ -46,9 +46,9 @@ final class StoreCallInliner extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * A store: a class named <Something>Store right under its domain's namespace, the domain as its first group.
+     * An API: a class named <Something>Api right under its domain's namespace, the domain as its first group.
      */
-    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)\\\\[A-Z][A-Za-z]*Store$/';
+    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)\\\\[A-Z][A-Za-z]*Api$/';
 
     /**
      * The domain of a namespace, as its first group.
@@ -97,7 +97,7 @@ final class StoreCallInliner extends RefactorTool
     {
         $stores = [];
 
-        foreach ($tree->files(['Store']) as $file) {
+        foreach ($tree->files(['Api']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $name = $class instanceof Class_ ? $class->namespacedName?->toString() ?? '' : '';
 
@@ -369,7 +369,7 @@ final class StoreCallInliner extends RefactorTool
 
     /**
      * Whether the call is made on the domain's store: a property typed as it, a parameter of the enclosing method
-     * typed as it, or $this->makeStore(Store::class).
+     * typed as it, or $this->makeApi(Store::class).
      */
     private static function callsStore(MethodCall $call, Class_ $class, string $store): bool
     {
@@ -379,7 +379,7 @@ final class StoreCallInliner extends RefactorTool
             return (self::typedMembersOf($class)[$target->name->toString()] ?? '') === $store;
         }
 
-        if ($target instanceof MethodCall && $target->name instanceof Identifier && $target->name->toString() === 'makeStore') {
+        if ($target instanceof MethodCall && $target->name instanceof Identifier && $target->name->toString() === 'makeApi') {
             $argument = $target->args[0] ?? null;
             $value = $argument instanceof Arg ? $argument->value : null;
 
@@ -641,7 +641,7 @@ final class StoreCallInliner extends RefactorTool
                         'A domain reads its models and dispatches its commands itself.',
                         new StoreCallInliner(),
                         [
-                            'tests/Fixtures/RefactorTools/InlineStoreCalls/Domain/Shelves/ShelvesStore.php',
+                            'tests/Fixtures/RefactorTools/InlineStoreCalls/Domain/Shelves/ShelvesApi.php',
                             'tests/Fixtures/RefactorTools/InlineStoreCalls/Domain/Shelves/ShelfController.php',
                             'tests/Fixtures/RefactorTools/InlineStoreCalls/Domain/Shelves/ShelfRequest.php',
                             'tests/Fixtures/RefactorTools/InlineStoreCalls/Domain/Shelves/ShelvesPageLayout.php',

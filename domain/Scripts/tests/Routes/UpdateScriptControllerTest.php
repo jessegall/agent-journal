@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 
 #[Tests(UpdateScriptController::class)]
 final class UpdateScriptControllerTest extends EngineTestCase
@@ -45,7 +45,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
         ]));

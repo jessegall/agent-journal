@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Tests(RemoveMessageReaderCommand::class)]
@@ -21,7 +21,7 @@ final class RemoveMessageReaderTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Seen']));
         $inboxes->readMessage($inbox->id, $message->id);
         $this->recordEvents();
@@ -34,6 +34,6 @@ final class RemoveMessageReaderTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

@@ -11,10 +11,10 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\States\InboxesRootState;
 use PhpOption\None;
 
@@ -25,7 +25,7 @@ final class InboxesRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
@@ -50,7 +50,7 @@ final class InboxesRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
@@ -69,7 +69,7 @@ final class InboxesRootStateTest extends EngineTestCase
     {
         $this->actor();
         $agent = $this->agent();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Notes']), [$agent]);
         $this->asActor($agent, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'A note to myself.'])));
 
@@ -87,9 +87,9 @@ final class InboxesRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
-        $created = $this->domain(ActorsStore::class)->create();
+        $created = $this->domain(ActorsApi::class)->create();
 
-        return $this->domain(ActorsStore::class)->findOrFail($created->id);
+        return $this->domain(ActorsApi::class)->findOrFail($created->id);
     }
 
     /**

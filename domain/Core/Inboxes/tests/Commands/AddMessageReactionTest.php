@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(AddMessageReactionCommand::class)]
 final class AddMessageReactionTest extends EngineTestCase
@@ -20,7 +20,7 @@ final class AddMessageReactionTest extends EngineTestCase
     public function test_a_reaction_is_given_once_per_actor_and_emoji(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $data = MessageReactionData::from(['reaction' => Reaction::ThumbsUp]);

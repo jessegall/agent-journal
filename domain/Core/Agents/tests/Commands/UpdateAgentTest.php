@@ -9,8 +9,8 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -48,7 +48,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
-        $stored = $this->domain(AgentsStore::class)->findOrFail($agent->id);
+        $stored = $this->domain(AgentsApi::class)->findOrFail($agent->id);
         $this->assertSame([Model::Opus, Effort::High], [$stored->model, $stored->effort]);
     }
 
@@ -73,10 +73,10 @@ final class UpdateAgentTest extends EngineTestCase
 
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsStore::class)->create($participant, $this->accountId(), CreateAgentData::from([
+        return $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',

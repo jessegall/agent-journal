@@ -11,7 +11,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Questions\Events\QuestionCreated;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use PhpOption\None;
 
 /**
@@ -21,7 +21,7 @@ final readonly class MarkCreatedQuestion
 {
     public function __construct(
         private DriverRunStore $runs,
-        private QuestionsStore $questions,
+        private QuestionsApi $questions,
         private CommandBus $commands,
     ) {}
 

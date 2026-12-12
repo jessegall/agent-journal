@@ -9,14 +9,14 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\MemoryApi;
 
 #[Tests(WeighMemoriesTool::class)]
 final class WeighMemoriesToolTest extends EngineTestCase
 {
     public function test_memories_are_weighed_by_number(): void
     {
-        $store = $this->domain(MemoryStore::class);
+        $store = $this->domain(MemoryApi::class);
         $actor = $this->actor();
 
         $first = $store->create(CreateMemoryData::from(['text' => 'Run only the domain tests.', 'weight' => 5]));

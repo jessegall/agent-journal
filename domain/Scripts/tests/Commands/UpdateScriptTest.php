@@ -13,7 +13,7 @@ use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 
 #[Tests(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
@@ -61,7 +61,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
         ]));

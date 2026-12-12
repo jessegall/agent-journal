@@ -106,6 +106,7 @@ use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tests\Architecture\Validators\Domains\CommandIdScan;
 use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
+use Tests\Architecture\Validators\Domains\DomainApiValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
@@ -390,6 +391,7 @@ final class CodeValidatorRegistry
         FirstWrappedInOptionValidator::class,
         StoreQueryValidator::class,
         DomainBoundaryValidator::class,
+        DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
         CommandHandlerPairValidator::class,
         AuthenticatedActorValidator::class,

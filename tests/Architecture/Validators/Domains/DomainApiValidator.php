@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Domains;
+
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every domain has exactly one API, the class named after it that its domain class declares. Facts are each domain class
+ * with the API it declares and each class that is an API.
+ *
+ * @extends CodeValidator<array{type: string, namespace: string, name: string, api: string}>
+ */
+final readonly class DomainApiValidator extends CodeValidator
+{
+    private const string DOMAIN = 'domain';
+
+    private const string API = 'api';
+
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'domain-api:1';
+    }
+
+    public function paths(): array
+    {
+        return [base_path('domain')];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            $implements = array_map(static fn (Name $interface): string => $interface->getLast(), $class->implements);
+            $fullName = $class->namespacedName?->toString() ?? '';
+            $separator = (int) strrpos($fullName, '\\');
+
+            $fact = [
+                'namespace' => substr($fullName, 0, $separator),
+                'name' => ltrim(substr($fullName, $separator), '\\'),
+                'api' => self::declaredApiOf($class),
+            ];
+
+            if (in_array('Domain', $implements, true)) {
+                $facts[] = ['type' => self::DOMAIN, ...$fact];
+            }
+
+            if (in_array('DomainApi', $implements, true)) {
+                $facts[] = ['type' => self::API, ...$fact];
+            }
+        }
+
+        return $facts;
+    }
+
+    public function validate(array $facts): array
+    {
+        $all = array_merge(...array_values($facts));
+        $domains = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::DOMAIN);
+        $apis = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::API);
+        $faults = [];
+
+        foreach ($domains as $domain) {
+            $wanted = substr($domain['name'], 0, -strlen('Domain')).'Api';
+            $besideIt = array_filter($apis, static fn (array $api): bool => $api['namespace'] === $domain['namespace']);
+            $names = array_column($besideIt, 'name');
+
+            if ($domain['api'] !== $wanted) {
+                $faults[] = "{$domain['name']} does not declare {$wanted} as its API";
+            }
+
+            if ($names !== [$wanted]) {
+                $found = $names === [] ? 'none' : implode(', ', $names);
+                $faults[] = "{$domain['name']} must have {$wanted} as its one API, and has {$found}";
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'Every domain has exactly one API: a class named after the domain that implements DomainApi, beside the '
+            .'domain class, which names it in api(). It may be empty.';
+    }
+
+    /**
+     * The short name of the class the domain's api() gives back; empty when it declares none.
+     */
+    private static function declaredApiOf(Class_ $class): string
+    {
+        $return = NodeIndex::findFirstInstanceOf($class->getMethod('api')->stmts ?? [], Return_::class);
+        $value = $return?->expr;
+
+        return $value instanceof ClassConstFetch && $value->class instanceof Name ? $value->class->getLast() : '';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A domain without a declared API, with a wrong one, and with a second one are found.
+     */
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a domain that declares no API, another class, or has a second API is found',
+                        ['tests/Fixtures/DomainApis'],
+                        [
+                            'LampsDomain does not declare LampsApi as its API',
+                            'LampsDomain must have LampsApi as its one API, and has none',
+                            'RoomsDomain must have RoomsApi as its one API, and has RoomsApi, RoomsSecondApi',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

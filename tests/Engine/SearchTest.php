@@ -8,9 +8,9 @@ use App\Engine\Search\Search;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Data\CreateRuleData;
-use Domain\Rules\RulesStore;
+use Domain\Rules\RulesApi;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[EngineTest(Search::class)]
 final class SearchTest extends EngineTestCase
@@ -18,9 +18,9 @@ final class SearchTest extends EngineTestCase
     public function test_words_are_found_across_domains(): void
     {
         $actor = $this->actor();
-        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', ''));
-        $rule = $this->domain(RulesStore::class)->create(new CreateRuleData('Close every socket you open.'));
-        $this->domain(TasksStore::class)->create(new CreateTaskData('Write the docs', ''));
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $rule = $this->domain(RulesApi::class)->create(new CreateRuleData('Close every socket you open.'));
+        $this->domain(TasksApi::class)->create(new CreateTaskData('Write the docs', ''));
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
@@ -31,7 +31,7 @@ final class SearchTest extends EngineTestCase
     public function test_blank_words_find_nothing_and_the_limit_holds(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(TasksStore::class);
+        $tasks = $this->domain(TasksApi::class);
         $tasks->create(new CreateTaskData('Socket one', ''));
         $tasks->create(new CreateTaskData('Socket two', ''));
         $search = $this->app->make(Search::class);

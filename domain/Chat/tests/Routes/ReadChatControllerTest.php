@@ -10,7 +10,7 @@ use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(ReadChatController::class)]
 final class ReadChatControllerTest extends EngineTestCase
@@ -19,7 +19,7 @@ final class ReadChatControllerTest extends EngineTestCase
     {
         $different = $this->actor();
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
         $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'First'])));
         $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Second'])));
@@ -34,8 +34,8 @@ final class ReadChatControllerTest extends EngineTestCase
     public function test_reading_a_chat_opens_its_closed_tab_again(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
-        $this->domain(InboxesStore::class)->updateMember($chat->id, UpdateInboxMemberData::from(['isHidden' => true]));
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $this->domain(InboxesApi::class)->updateMember($chat->id, UpdateInboxMemberData::from(['isHidden' => true]));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");
 

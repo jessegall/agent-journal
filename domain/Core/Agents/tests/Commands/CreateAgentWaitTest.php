@@ -11,7 +11,7 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitCreated;
@@ -75,7 +75,7 @@ final class CreateAgentWaitTest extends EngineTestCase
     public function test_another_agents_command_is_refused(): void
     {
         $this->runningCommandOf();
-        $secondActorId = $this->domain(ActorsStore::class)->create()->id;
+        $secondActorId = $this->domain(ActorsApi::class)->create()->id;
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
 
@@ -90,7 +90,7 @@ final class CreateAgentWaitTest extends EngineTestCase
      */
     private function runningCommandOf(string $text = self::COMMAND): string
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $text])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', $text, $text, $segments));
 

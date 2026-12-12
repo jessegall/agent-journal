@@ -19,6 +19,11 @@ final readonly class TwoRootsDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return TestDomainApi::class;
+    }
+
     public function commands(): array
     {
         return [];

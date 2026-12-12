@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(DeleteTaskTool::class)]
 final class DeleteTaskToolTest extends EngineTestCase
@@ -28,7 +28,7 @@ final class DeleteTaskToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

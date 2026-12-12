@@ -13,7 +13,7 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(TaskShowPage::class)]
@@ -23,7 +23,7 @@ final class TaskShowPageTest extends EngineTestCase
     {
         $task = $this->task();
         $this->actor();
-        $this->domain(TasksStore::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
+        $this->domain(TasksApi::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('tasks/Index')
@@ -50,7 +50,7 @@ final class TaskShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

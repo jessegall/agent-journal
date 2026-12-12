@@ -31,6 +31,11 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
         return [];
     }
 
+    public function api(): string
+    {
+        return NotificationsApi::class;
+    }
+
     public function commands(): array
     {
         return [

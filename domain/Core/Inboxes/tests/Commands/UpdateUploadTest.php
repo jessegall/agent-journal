@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +24,7 @@ final class UpdateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $member = $this->actor();
-        $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $chatPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
         $this->recordEvents();
@@ -43,7 +43,7 @@ final class UpdateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $member = $this->actor();
-        $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
 

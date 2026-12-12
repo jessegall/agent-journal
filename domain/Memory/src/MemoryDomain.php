@@ -38,6 +38,11 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return MemoryApi::class;
+    }
+
     public function commands(): array
     {
         return [

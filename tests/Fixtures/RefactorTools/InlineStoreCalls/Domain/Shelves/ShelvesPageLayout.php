@@ -12,8 +12,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ShelvesPageLayout
 {
-    #[Hidden, FromContainer(ShelvesStore::class)]
-    public ShelvesStore $shelves;
+    #[Hidden, FromContainer(ShelvesApi::class)]
+    public ShelvesApi $shelves;
 
     public function newest(): array
     {

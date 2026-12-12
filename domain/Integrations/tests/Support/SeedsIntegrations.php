@@ -11,7 +11,7 @@ use App\Engine\Testing\FakeSecretStorage;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationProvider;
-use Domain\Integrations\IntegrationsStore;
+use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Support\Facades\Http;
 use PhpOption\None;
@@ -60,7 +60,7 @@ trait SeedsIntegrations
     {
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
-        return $this->asActor($actor, fn () => $this->domain(IntegrationsStore::class)->create($data));
+        return $this->asActor($actor, fn () => $this->domain(IntegrationsApi::class)->create($data));
     }
 
     /**
@@ -72,7 +72,7 @@ trait SeedsIntegrations
         $code = $this->codeOf($waiting->id);
         $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => self::FAKE_TOKEN]);
 
-        return $this->domain(IntegrationsStore::class)->update($waiting->id, $data);
+        return $this->domain(IntegrationsApi::class)->update($waiting->id, $data);
     }
 
     /**
@@ -80,6 +80,6 @@ trait SeedsIntegrations
      */
     protected function codeOf(string $accountId): string
     {
-        return $this->domain(IntegrationsStore::class)->findOrFail($accountId)->oneTimeCode()->get();
+        return $this->domain(IntegrationsApi::class)->findOrFail($accountId)->oneTimeCode()->get();
     }
 }

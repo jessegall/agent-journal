@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 
 #[Tests(CreateProjectLinkController::class)]
 final class CreateProjectLinkControllerTest extends EngineTestCase
@@ -18,7 +18,7 @@ final class CreateProjectLinkControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $created = $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
         ]));

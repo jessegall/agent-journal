@@ -13,12 +13,12 @@ use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
-use Domain\Plans\PlansStore;
+use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(UpdatePlanCommand::class)]
 final class UpdatePlanTest extends EngineTestCase
@@ -43,7 +43,7 @@ final class UpdatePlanTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansStore::class)->create(CreatePlanData::from([
+        return $this->domain(PlansApi::class)->create(CreatePlanData::from([
             'title' => self::SAMPLE_SHIP_IT,
             'brief' => 'Release 6.',
         ]));
@@ -51,7 +51,7 @@ final class UpdatePlanTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+        return $this->domain(PlansApi::class)->createPhase($plan->id, CreatePhaseData::from([
             'title' => 'Build',
             'goal' => 'It runs.',
         ]));
@@ -61,7 +61,7 @@ final class UpdatePlanTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

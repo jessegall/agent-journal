@@ -11,7 +11,7 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 
 #[Tests(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
@@ -35,7 +35,7 @@ final class UpdateSkillTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,

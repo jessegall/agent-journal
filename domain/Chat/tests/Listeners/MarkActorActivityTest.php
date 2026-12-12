@@ -13,7 +13,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\Icon;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 
@@ -23,7 +23,7 @@ final class MarkActorActivityTest extends EngineTestCase
     public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_with_its_details(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
 
         $this->app->make(Dispatcher::class)->dispatch($this->activityOf($actor->getKey()));

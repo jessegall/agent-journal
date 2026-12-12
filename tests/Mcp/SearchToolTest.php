@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
@@ -17,7 +17,7 @@ final class SearchToolTest extends EngineTestCase
     public function test_the_hits_name_their_records(): void
     {
         $this->actor();
-        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', ''));
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()

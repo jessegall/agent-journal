@@ -18,7 +18,7 @@ use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Listeners\ShowAgentWait;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
@@ -54,7 +54,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     public function __construct(
         private ChatRequest $request,
-        private AgentsStore $agents,
+        private AgentsApi $agents,
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
         private AccountProviderRegistry $providers,

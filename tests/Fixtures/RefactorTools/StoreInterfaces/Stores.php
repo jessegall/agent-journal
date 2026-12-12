@@ -45,3 +45,6 @@ final readonly class ShelvesStore implements ResourceStore
         return Shelf::query()->count();
     }
 }
+
+/** The API of a domain, without its interface. */
+final readonly class LampsApi {}

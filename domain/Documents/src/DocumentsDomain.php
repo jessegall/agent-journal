@@ -29,6 +29,11 @@ final readonly class DocumentsDomain implements Domain
         return [];
     }
 
+    public function api(): string
+    {
+        return DocumentsApi::class;
+    }
+
     public function commands(): array
     {
         return [

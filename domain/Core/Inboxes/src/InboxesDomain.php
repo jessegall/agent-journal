@@ -57,6 +57,11 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return InboxesApi::class;
+    }
+
     public function commands(): array
     {
         return [

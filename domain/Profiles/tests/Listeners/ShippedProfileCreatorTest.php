@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 
 #[Tests(ShippedProfileCreator::class)]
 final class ShippedProfileCreatorTest extends EngineTestCase
@@ -19,7 +19,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         User::createFirst('Grace', 'Hopper', 'grace@example.com', 'secret-words');
 
-        $names = $this->domain(ProfilesStore::class)->all()->pluck('name')->all();
+        $names = $this->domain(ProfilesApi::class)->all()->pluck('name')->all();
 
         $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
     }

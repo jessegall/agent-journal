@@ -13,7 +13,7 @@ use PhpOption\Option;
 
 /**
  * The records a list page shows, in their order: its own domain's query, which the page narrows and pages, or one page
- * of another domain's records that domain's store already ran and paged.
+ * of another domain's records that domain's API already ran and paged.
  *
  * @template TModel of Model
  */
@@ -25,7 +25,7 @@ final readonly class ListQuery
     public function __construct(private Builder|LengthAwarePaginator $records) {}
 
     /**
-     * One page of the records: the query narrowed by the page and paged, or the store's page as it is.
+     * One page of the records: the query narrowed by the page and paged, or the API's page as it is.
      *
      * @param  callable(Builder<TModel>): void  $filter
      * @return LengthAwarePaginator<int, TModel>
@@ -69,7 +69,7 @@ final readonly class ListQuery
     }
 
     /**
-     * Whether the records can be searched by words: a store's page took the words itself, and a query's model must
+     * Whether the records can be searched by words: an API's page took the words itself, and a query's model must
      * find its rows by words.
      */
     public function isSearchable(): bool

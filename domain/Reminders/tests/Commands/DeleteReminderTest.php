@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Events\ReminderDeleted;
-use Domain\Reminders\RemindersStore;
+use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
 #[Tests(DeleteReminderCommand::class)]
@@ -31,7 +31,7 @@ final class DeleteReminderTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(RemindersStore::class)->create(CreateReminderData::from([
+        return $this->domain(RemindersApi::class)->create(CreateReminderData::from([
             'title' => 'Check the release',
             'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
         ]));

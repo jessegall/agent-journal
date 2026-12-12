@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(DeleteProfileTool::class)]
@@ -28,7 +28,7 @@ final class DeleteProfileToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesStore::class)->create(CreateProfileData::from([
+        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',

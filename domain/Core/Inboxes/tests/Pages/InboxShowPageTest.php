@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Http\InboxFormFactory;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(InboxShowPage::class)]
@@ -19,7 +19,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First']));
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second']));
@@ -45,7 +45,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_scrolling_down_reads_the_next_page_of_older_messages(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
 
         foreach (range(1, 51) as $number) {

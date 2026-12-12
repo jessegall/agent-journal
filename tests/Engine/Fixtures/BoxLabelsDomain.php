@@ -22,6 +22,11 @@ final readonly class BoxLabelsDomain implements Domain
         return [TestDomain::class];
     }
 
+    public function api(): string
+    {
+        return TestDomainApi::class;
+    }
+
     /**
      * No handlers.
      */

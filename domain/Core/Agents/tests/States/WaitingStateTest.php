@@ -16,7 +16,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitDeleted;
@@ -93,7 +93,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitingActor(): string
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 

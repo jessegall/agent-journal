@@ -18,12 +18,12 @@ use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\AgentsStore;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,9 +36,9 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     public function __construct(
         private ChatRequest $request,
         private CurrentActor $current,
-        private InboxesStore $inboxes,
-        private AgentsStore $agents,
-        private QuestionsStore $questions,
+        private InboxesApi $inboxes,
+        private AgentsApi $agents,
+        private QuestionsApi $questions,
         private DriverRegistry $drivers,
         private ActorResolver $actors,
         private ShellSegmentCache $segments,

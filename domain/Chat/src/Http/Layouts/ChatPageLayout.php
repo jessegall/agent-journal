@@ -28,13 +28,13 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use PhpOption\None;
@@ -74,11 +74,11 @@ abstract class ChatPageLayout extends PageObject
         DriverRunEvent::class,
     ];
 
-    #[Hidden, FromContainer(InboxesStore::class)]
-    public InboxesStore $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
-    #[Hidden, FromContainer(AgentsStore::class)]
-    public AgentsStore $agents;
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
 
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;

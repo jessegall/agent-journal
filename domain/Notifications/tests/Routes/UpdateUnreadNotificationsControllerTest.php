@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController;
 use Domain\Notifications\Models\Notification;
-use Domain\Notifications\NotificationsStore;
+use Domain\Notifications\NotificationsApi;
 
 #[Tests(UpdateUnreadNotificationsController::class)]
 final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
@@ -17,7 +17,7 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
     public function test_a_post_marks_every_unread_notification_of_the_actor_read(): void
     {
         $actor = $this->actor();
-        $notifications = $this->domain(NotificationsStore::class);
+        $notifications = $this->domain(NotificationsApi::class);
 
         $notifications->create(CreateNotificationData::from([
             'title' => 'Task done',

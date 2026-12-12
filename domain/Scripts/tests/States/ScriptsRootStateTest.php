@@ -9,11 +9,11 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 use Domain\Scripts\Data\CreateScriptData;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptsRootState;
 use PhpOption\None;
 
@@ -27,10 +27,10 @@ final class ScriptsRootStateTest extends EngineTestCase
     public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
         $user = $this->actor();
-        $agent = $this->domain(ActorsStore::class)->create();
+        $agent = $this->domain(ActorsApi::class)->create();
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
-        $this->domain(ScriptsStore::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
 
@@ -42,14 +42,14 @@ final class ScriptsRootStateTest extends EngineTestCase
     public function test_what_a_script_does_on_a_users_event_is_done_by_its_agent(): void
     {
         $user = $this->actor();
-        $agent = $this->domain(ActorsStore::class)->create();
+        $agent = $this->domain(ActorsApi::class)->create();
 
-        $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Note each question',
             'source' => "ON EVENT Domain.Questions.Events.QuestionCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: \"".self::SAMPLE_TASK."\", brief: \"From a script.\")\nEND\n",
         ]));
 
-        $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
+        $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'It must hold text.',
             'options' => ['One', 'Two'],

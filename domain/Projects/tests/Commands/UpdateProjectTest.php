@@ -10,7 +10,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Events\ProjectUpdated;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 
 #[Tests(UpdateProjectCommand::class)]
@@ -33,7 +33,7 @@ final class UpdateProjectTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Agent journal',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

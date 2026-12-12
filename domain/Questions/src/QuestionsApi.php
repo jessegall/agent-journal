@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
@@ -19,7 +18,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Questions domain.
  */
-final readonly class QuestionsStore implements ResourceStore
+final readonly class QuestionsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

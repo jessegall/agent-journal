@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -63,7 +63,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
+        return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
             'name' => 'Agent journal',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

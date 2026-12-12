@@ -9,7 +9,7 @@ namespace Tests\Fixtures\RefactorTools\InlineStoreCalls\Domain\Shelves;
  */
 final readonly class ShelfLabeler
 {
-    public function __construct(private ShelvesStore $shelves) {}
+    public function __construct(private ShelvesApi $shelves) {}
 
     public function labelOf(string $id): string
     {

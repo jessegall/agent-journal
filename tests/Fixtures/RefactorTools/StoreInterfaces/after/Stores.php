@@ -7,6 +7,7 @@ namespace Tests\Fixtures\RefactorTools\StoreInterfaces;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\DomainApi;
 
 /** A class that answers like a store without its name. */
 final readonly class ShelfLookups implements ResourceStore {}
@@ -45,3 +46,6 @@ final readonly class ShelvesStore implements ResourceStore
         return Shelf::query()->count();
     }
 }
+
+/** The API of a domain, without its interface. */
+final readonly class LampsApi implements DomainApi {}

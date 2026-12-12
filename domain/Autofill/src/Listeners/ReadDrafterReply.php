@@ -11,7 +11,7 @@ use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Dtos\DrafterReply;
 use Domain\Autofill\Models\Draft;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 
 /**
  * Reads the drafter's reply in its chat into the draft waiting there: the values of the dialog's own fields, or a
@@ -21,7 +21,7 @@ final readonly class ReadDrafterReply
 {
     private const string NO_VALUES = 'The agent did not fill the fields. Try another sentence.';
 
-    public function __construct(private CommandBus $commands, private InboxesStore $inboxes) {}
+    public function __construct(private CommandBus $commands, private InboxesApi $inboxes) {}
 
     /**
      * Fills the waiting draft from the drafter's message; the actor's own messages are left alone.

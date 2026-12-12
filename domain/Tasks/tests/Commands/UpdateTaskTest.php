@@ -13,7 +13,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 
 #[Tests(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
@@ -52,7 +52,7 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => self::SAMPLE_FIX_THE_SOCKET,
             'brief' => 'It drops.',
         ]));

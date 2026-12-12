@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 
 #[Tests(CreateAgentTool::class)]
@@ -16,7 +16,7 @@ final class CreateAgentToolTest extends EngineTestCase
 {
     public function test_an_actor_becomes_an_agent(): void
     {
-        $participant = $this->domain(ActorsStore::class)->create();
+        $participant = $this->domain(ActorsApi::class)->create();
 
         JournalServer::tool(CreateAgentTool::class, [
             'actor' => $participant->id,

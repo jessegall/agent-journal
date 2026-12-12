@@ -9,13 +9,13 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
@@ -25,17 +25,17 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
+        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
         ]));
 
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
 
         $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Reply with exactly the word: apple']));
@@ -60,17 +60,17 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-reply.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
-        $actors = $this->domain(ActorsStore::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
+        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
         ]));
 
-        $inboxes = $this->domain(InboxesStore::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
         $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
         $inboxes->addMember($inbox->id, $agentActor);

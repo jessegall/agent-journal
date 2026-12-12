@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PhpOption\None;
@@ -23,7 +23,7 @@ final class CreateChatMessageTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
         $data = CreateChatMessageData::from(['body' => self::BODY, 'files' => [$file]]);
 

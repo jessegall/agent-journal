@@ -11,7 +11,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksStore;
+use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(TasksIndexPage::class)]
@@ -55,7 +55,7 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));
@@ -64,7 +64,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(TasksStore::class);
+        $tasks = $this->domain(TasksApi::class);
 
         $socket = $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
 
@@ -80,7 +80,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_the_done_filter_lists_the_tasks_that_ended(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(TasksStore::class);
+        $tasks = $this->domain(TasksApi::class);
         $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
 
         $written = $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));

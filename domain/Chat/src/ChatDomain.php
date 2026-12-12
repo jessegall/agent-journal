@@ -67,6 +67,11 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return ChatApi::class;
+    }
+
     public function commands(): array
     {
         return [

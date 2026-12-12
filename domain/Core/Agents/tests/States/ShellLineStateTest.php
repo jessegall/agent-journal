@@ -19,7 +19,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Tools\CreateShellClassificationTool;
-use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\States\ShellLineState;
 use PhpOption\None;
 use PhpOption\Some;
@@ -39,7 +39,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
 
         $reply = $this->shellRequestOf($actorId, 'toolu_1', 'cd src && npm test | tee log.txt');
 
@@ -51,7 +51,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_the_wrapped_segments_are_kept_for_the_actor_in_line_order(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
 
         $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
 
@@ -68,7 +68,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_line_with_nothing_to_wrap_is_left_as_requested(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
 
         $reply = $this->shellRequestOf($actorId, 'toolu_3', 'cd src');
 
@@ -78,7 +78,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $call = new HookCall('PreToolUse', 'Read', None::create(), [], ToolType::Read, None::create());
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
@@ -88,7 +88,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_command_the_journal_cannot_classify_is_requested_once(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
         $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out');
@@ -103,7 +103,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
         $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
@@ -120,7 +120,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_tools_pass_again_once_the_command_is_classified(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
         $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
@@ -140,7 +140,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_the_kept_segments_read_as_written_in_the_agents_working_folder(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $actorId = $this->domain(ActorsApi::class)->create()->id;
         $shell = new ShellCall('toolu_6', 'cat /work/app/notes.md', '');
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
 

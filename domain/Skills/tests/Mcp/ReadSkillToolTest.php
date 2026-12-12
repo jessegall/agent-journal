@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 
 #[Tests(ReadSkillTool::class)]
 final class ReadSkillToolTest extends EngineTestCase
@@ -20,7 +20,7 @@ final class ReadSkillToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $skill = $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        $skill = $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,

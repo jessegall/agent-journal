@@ -9,8 +9,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -21,8 +21,8 @@ final class AgentsIndexPageTest extends EngineTestCase
     public function test_the_agents_show_newest_number_first(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsStore::class);
-        $agents = $this->domain(AgentsStore::class);
+        $actors = $this->domain(ActorsApi::class);
+        $agents = $this->domain(AgentsApi::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
 

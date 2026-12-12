@@ -31,6 +31,11 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         return [];
     }
 
+    public function api(): string
+    {
+        return CommentsApi::class;
+    }
+
     public function commands(): array
     {
         return [

@@ -12,10 +12,10 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerHandler;
 use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
-use Domain\Questions\QuestionsStore;
+use Domain\Questions\QuestionsApi;
 
 #[Tests(AnswerChatQuestionController::class)]
 final class AnswerChatQuestionControllerTest extends EngineTestCase
@@ -23,9 +23,9 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
     public function test_an_answer_closes_the_question_and_is_written_in_the_chat(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
-        $questions = $this->domain(QuestionsStore::class);
+        $questions = $this->domain(QuestionsApi::class);
 
         $question = $questions->create(CreateQuestionData::from([
             'title' => 'Which database?',

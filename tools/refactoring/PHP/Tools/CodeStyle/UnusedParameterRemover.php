@@ -34,11 +34,11 @@ final class UnusedParameterRemover extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * The methods whose argument names the receiver's class: $this->domain(X::class) and $this->makeStore(X::class).
+     * The methods whose argument names the receiver's class: $this->domain(X::class) and $this->makeApi(X::class).
      */
     private const array CLASS_ARGUMENT_CALLS = [
         'domain',
-        'makeStore',
+        'makeApi',
     ];
 
     protected function steps(): array

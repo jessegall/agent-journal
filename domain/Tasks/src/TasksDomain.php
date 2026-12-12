@@ -35,6 +35,11 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    public function api(): string
+    {
+        return TasksApi::class;
+    }
+
     public function commands(): array
     {
         return [

@@ -6,12 +6,12 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\CurrentActor;
 use Domain\Chat\Http\Requests\ChatUploadRequest;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final readonly class DownloadChatUploadController
 {
-    public function __construct(private InboxesStore $inboxes, private CurrentActor $current) {}
+    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 
     /**
      * Sends a file given in the chat to a member of it, under the file's own name.

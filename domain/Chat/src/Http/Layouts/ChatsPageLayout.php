@@ -14,7 +14,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Data\ChatListItemData;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
@@ -28,8 +28,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(InboxesStore::class)]
-    public InboxesStore $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;

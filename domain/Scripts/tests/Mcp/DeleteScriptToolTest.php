@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\ScriptsApi;
 
 #[Tests(DeleteScriptTool::class)]
 final class DeleteScriptToolTest extends EngineTestCase
@@ -28,7 +28,7 @@ final class DeleteScriptToolTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));

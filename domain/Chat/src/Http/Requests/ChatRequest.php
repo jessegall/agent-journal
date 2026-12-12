@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -18,7 +18,7 @@ final class ChatRequest extends RecordRequest
      */
     public function record(): Inbox
     {
-        return $this->makeStore(InboxesStore::class)->findOrFail($this->recordId());
+        return $this->makeApi(InboxesApi::class)->findOrFail($this->recordId());
     }
 
     /**

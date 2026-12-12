@@ -10,7 +10,7 @@ use App\Engine\Testing\StandInServer;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -92,7 +92,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     private function waitingCode(): string
     {
         $actor = $this->actor();
-        $projects = $this->domain(ProjectsStore::class);
+        $projects = $this->domain(ProjectsApi::class);
 
         $created = $projects->create(CreateProjectData::from(['name' => 'Journal', 'folder' => '/projects/journal']));
 

@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\ProjectsApi;
 
 #[Tests(UpdateProjectLinkController::class)]
 final class UpdateProjectLinkControllerTest extends EngineTestCase
@@ -46,7 +46,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
     private function waitingProject(): array
     {
         $actor = $this->actor();
-        $projects = $this->domain(ProjectsStore::class);
+        $projects = $this->domain(ProjectsApi::class);
 
         $created = $projects->create(CreateProjectData::from(['name' => 'Journal', 'folder' => '/projects/journal']));
 

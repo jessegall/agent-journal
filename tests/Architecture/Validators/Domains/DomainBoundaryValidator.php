@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain's store is for access from outside the domain only, and only the domain queries its own models: a store
- * that uses a class of another domain, a class that uses its own domain's store, and a static call on another
+ * that uses a class of another domain, a class that uses its own domain's API, and a static call on another
  * domain's model. Each fault is "line<TAB>fault".
  *
  * @extends CodeValidator<string>
@@ -31,9 +31,9 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
 
     /**
-     * A store: a class named <Something>Store right under its domain's namespace.
+     * An API: a class named <Something>Api right under its domain's namespace.
      */
-    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\[A-Z][A-Za-z]*Store$/';
+    private const string API_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\[A-Z][A-Za-z]*Api$/';
 
     /**
      * A model: a class in a domain's Models namespace.
@@ -44,7 +44,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'domain-boundary:1';
+        return 'domain-boundary:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -68,9 +68,9 @@ final readonly class DomainBoundaryValidator extends CodeValidator
 
     public function message(): string
     {
-        return 'A store is for access from outside its domain only, and only the domain queries its own models: a store '
-            .'uses nothing of another domain, a domain never uses its own store, and code of another domain asks the '
-            .'store instead of querying the model.';
+        return 'The API of a domain is for access from outside it only, and only the domain queries its own models: an '
+            .'API uses nothing of another domain, a domain uses its own API only to declare it, and code of another domain '
+            .'asks the API instead of querying the model.';
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     {
         $className = $class->namespacedName?->toString() ?? '';
         $shortName = $class->name?->toString() ?? '';
-        $isStore = self::regexMatch(self::STORE_NAME, $className) === 1;
+        $isApi = self::regexMatch(self::API_NAME, $className) === 1;
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($class, Name::class) as $name) {
@@ -90,14 +90,14 @@ final readonly class DomainBoundaryValidator extends CodeValidator
             $usedDomain = self::domainOf($usedName);
             $line = $name->getStartLine();
 
-            if ($isStore && $usedDomain !== '' && $usedDomain !== $domain) {
+            if ($isApi && $usedDomain !== '' && $usedDomain !== $domain) {
                 $faults[] = "{$line}\t{$shortName} uses {$usedName} of the {$usedDomain} domain";
             }
 
-            $isDomainStore = $usedDomain === $domain && self::regexMatch(self::STORE_NAME, $usedName) === 1;
+            $isDomainApi = $usedDomain === $domain && self::regexMatch(self::API_NAME, $usedName) === 1;
 
-            if (! $isStore && $isDomainStore) {
-                $faults[] = "{$line}\t{$shortName} uses its own domain's store {$usedName}";
+            if (! $isApi && $isDomainApi && $shortName !== "{$domain}Domain") {
+                $faults[] = "{$line}\t{$shortName} uses its own domain's API {$usedName}";
             }
         }
 
@@ -170,8 +170,8 @@ final readonly class DomainBoundaryValidator extends CodeValidator
                         ['tests/Fixtures/DomainBoundaries'],
                         [
                             "17\tReaderPage queries Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\Models\\Shelf::query of the Shelves domain",
-                            "18\tShelfPage uses its own domain's store Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\ShelvesStore",
-                            "16\tShelvesStore uses Tests\\Fixtures\\DomainBoundaries\\Domain\\Readers\\ReadersStore of the Readers domain",
+                            "18\tShelfPage uses its own domain's API Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\ShelvesApi",
+                            "16\tShelvesApi uses Tests\\Fixtures\\DomainBoundaries\\Domain\\Readers\\ReadersApi of the Readers domain",
                         ],
                     ),
                 ];

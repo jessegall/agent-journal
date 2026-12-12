@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -42,7 +42,7 @@ use PhpOption\Some;
 /**
  * The reads and writes of the Inboxes domain.
  */
-final readonly class InboxesStore implements ResourceStore
+final readonly class InboxesApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 

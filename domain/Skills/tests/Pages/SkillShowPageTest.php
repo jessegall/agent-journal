@@ -10,7 +10,7 @@ use App\Http\Support\SafeMarkdown;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsStore;
+use Domain\Skills\SkillsApi;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SkillShowPage::class)]
@@ -44,7 +44,7 @@ final class SkillShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',

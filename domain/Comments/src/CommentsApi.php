@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Comments domain.
  */
-final readonly class CommentsStore implements ResourceStore
+final readonly class CommentsApi implements DomainApi
 {
     public function __construct(private CommandBus $commands) {}
 
