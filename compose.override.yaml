@@ -9,8 +9,9 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         build:
             target: development
-        # On a change to PHP the app runs, Octane reloads its workers in place (restart-on-change.sh polls, as file
-        # events from the host's editor do not reach the container reliably); a test or frontend edit does nothing.
+        # On a change to PHP the app runs, the server starts again (restart-on-change.sh polls, as file events from the
+        # host's editor do not reach the container reliably); a test or frontend edit does nothing. Reloading Octane's
+        # workers in place left FrankenPHP answering every request with a 500 until it was started again.
         command:
             [
                 "sh",
@@ -23,7 +24,6 @@ services:
                 "--caddyfile=.docker/app/Caddyfile",
             ]
         environment:
-            RELOAD_COMMAND: php artisan octane:reload
             WATCH_RELATION_API: 1
             # Server-side rendering in development goes to the Vite container, not to localhost inside this one.
             INERTIA_SSR_HOT_URL: http://vite:${VITE_PORT:-54701}

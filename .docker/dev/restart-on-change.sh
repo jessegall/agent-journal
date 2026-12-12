@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs a long-lived PHP command in development and, once PHP files the app runs changed and stayed still for
-# QUIET_SECONDS (10), runs RELOAD_COMMAND if set or else starts the command again. Tests never count as a change.
+# QUIET_SECONDS (10), starts the command again. Tests never count as a change.
 set -eu
 
 dev_scripts=$(dirname "$0")
@@ -37,17 +37,11 @@ start_command() {
     echo "$!"
 }
 
-# A process that can reload its code in place does so; any other is started again. The process id is printed.
+# The process is started again with the changed code. Its new id is printed.
 apply_change() {
     local child
     child=$1
     shift
-
-    if [ -n "${RELOAD_COMMAND:-}" ]; then
-        sh -c "$RELOAD_COMMAND" >/proc/1/fd/1 2>/proc/1/fd/2 || true
-        echo "$child"
-        return
-    fi
 
     stop_command "$child"
     start_command "$@"
