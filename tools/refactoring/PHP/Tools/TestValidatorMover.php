@@ -540,14 +540,14 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             'validator' => $validator,
             'paths' => $seen['paths'],
             'expected' => $seen['kind'] === 'faults' ? self::faultList($expected) : self::listOf($expected),
-            'judge' => $seen['judge'],
+            'configuredValidator' => $seen['configuredValidator'],
         ];
     }
 
     /**
      * What the asserted call asks of which rule on which files.
      *
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observe(CodebaseTree $tree, Expr $actual): array
     {
@@ -570,7 +570,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeValidate(MethodCall $call): array
     {
@@ -582,31 +582,31 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             throw new UnexpectedValueException('validate is not given the findings of the files');
         }
 
-        [$validator, $judge] = self::scanOf($call->var);
+        [$validator, $configuredValidator] = self::scanOf($call->var);
         $seen = $this->observeFindings($getter, 'validate');
 
         if ($seen['validator'] !== $validator) {
             throw new UnexpectedValueException('a rule judges the findings of another rule');
         }
 
-        $seen['judge'] ??= $judge;
+        $seen['configuredValidator'] ??= $configuredValidator;
 
         return $seen;
     }
 
     /**
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeFindings(StaticCall $call, string $type): array
     {
         $arguments = self::flatArguments($call);
 
-        [$validator, $judge] = self::scanOf($arguments[0] ?? $call);
+        [$validator, $configuredValidator] = self::scanOf($arguments[0] ?? $call);
 
         return [
             'kind' => $type,
             'validator' => $validator,
-            'judge' => $judge,
+            'configuredValidator' => $configuredValidator,
             'paths' => self::pathsOf($arguments[1] ?? $call),
             'tool' => null,
         ];
@@ -615,7 +615,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The test case's own support methods: the faults of a rule as lines, and what a rule finds once its tool ran.
      *
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeLocalFunction(CodebaseTree $tree, StaticCall $call): array
     {
@@ -623,13 +623,13 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $arguments = self::flatArguments($call);
 
         if ($name === 'validatorFaults') {
-            [$validator, $judge] = self::scanOf($arguments[0] ?? $call);
+            [$validator, $configuredValidator] = self::scanOf($arguments[0] ?? $call);
             $this->assertDefaultValidate($tree, $validator);
 
             return [
                 'kind' => 'faults',
                 'validator' => $validator,
-                'judge' => $judge,
+                'configuredValidator' => $configuredValidator,
                 'paths' => array_map(self::pathOf(...), array_slice($arguments, 1)),
                 'tool' => null,
             ];
@@ -648,7 +648,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             return [
                 'kind' => 'proof',
                 'validator' => $validator,
-                'judge' => null,
+                'configuredValidator' => null,
                 'paths' => self::pathsOf($arguments[2] ?? $call),
                 'tool' => $tool,
             ];
@@ -711,15 +711,15 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if ($scan instanceof New_ && $scan->class instanceof Name) {
-            $judge = $scan->getArgs() === [] ? null : $scan;
+            $configuredValidator = $scan->getArgs() === [] ? null : $scan;
 
-            if ($judge !== null) {
-                self::assertPure($judge);
+            if ($configuredValidator !== null) {
+                self::assertPure($configuredValidator);
             }
 
             return [
                 $scan->class->toString(),
-                $judge,
+                $configuredValidator,
             ];
         }
 
@@ -1346,9 +1346,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             new Arg($this->localized($file, $action['expected'])),
         ];
 
-        if ($action['judge'] instanceof New_) {
-            $judge = $this->localized($file, $action['judge']);
-            $arguments[] = new Arg($judge, false, false, [], new Identifier('judge'));
+        if ($action['configuredValidator'] instanceof New_) {
+            $configuredValidator = $this->localized($file, $action['configuredValidator']);
+            $arguments[] = new Arg($configuredValidator, false, false, [], new Identifier('configuredValidator'));
         }
 
         return new New_($this->nameFor($file, FixtureCase::class), $arguments);
@@ -1553,7 +1553,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 continue;
             }
 
-            [$judge, $settings] = self::judgeIn($bodies, $rule, $tree->root(), $class) ?? [
+            [$configuredValidator, $settings] = self::validateIn($bodies, $rule, $tree->root(), $class) ?? [
                 null,
                 [],
             ];
@@ -1563,7 +1563,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 'validator' => $rule,
                 'paths' => $paths,
                 'expected' => self::valueNode($found),
-                'judge' => $judge,
+                'configuredValidator' => $configuredValidator,
                 'name' => self::caseName($method->name->toString(), $number + 1, count($rules)),
             ];
         }
@@ -1772,7 +1772,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  list<Node>  $bodies
      * @return array{New_, list<mixed>}|null
      */
-    private static function judgeIn(array $bodies, string $rule, string $root, Class_ $test): array|null
+    private static function validateIn(array $bodies, string $rule, string $root, Class_ $test): array|null
     {
         foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof New_) as $new) {
             $isRule = $new->class instanceof Name && CodebaseTree::resolvedNameOf($new->class) === $rule;

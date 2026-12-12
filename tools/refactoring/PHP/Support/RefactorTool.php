@@ -65,7 +65,7 @@ abstract class RefactorTool
             fwrite(STDERR, static::class." {$name}: {$seconds} s\n");
         }
 
-        $this->judgeChangedFiles($tree);
+        $this->validateChangedFiles($tree);
     }
 
     /**
@@ -93,7 +93,7 @@ abstract class RefactorTool
     /**
      * Judges the tool's rule on every file it changed, as the file now reads, and prints each finding left.
      */
-    private function judgeChangedFiles(CodebaseTree $tree): void
+    private function validateChangedFiles(CodebaseTree $tree): void
     {
         $rule = $this->rule();
 

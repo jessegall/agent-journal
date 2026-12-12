@@ -14,13 +14,13 @@ final readonly class FixtureCase
      * @param  list<string>  $paths  folders and files relative to the project, under tests/Fixtures
      * @param  list<mixed>  $expected  what the rule's validate() gives on those files
      * @param  list<mixed>|null  $leftAfterTool  what it gives after the rule's tool ran; null when no tool proof
-     * @param  ArchitectureValidator<mixed>|null  $judge  the rule built with the fixture's own settings, when it needs any
+     * @param  ArchitectureValidator<mixed>|null  $configuredValidator  the rule built with the fixture's own settings, when it needs any
      */
     public function __construct(
         public string $name,
         public array $paths,
         public array $expected,
         public array|null $leftAfterTool = null,
-        public ArchitectureValidator|null $judge = null,
+        public ArchitectureValidator|null $configuredValidator = null,
     ) {}
 }

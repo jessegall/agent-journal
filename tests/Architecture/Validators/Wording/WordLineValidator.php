@@ -164,7 +164,7 @@ readonly class WordLineValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], judge: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
+                return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], configuredValidator: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
             }
         };
     }

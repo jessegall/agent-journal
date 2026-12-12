@@ -97,8 +97,8 @@ final class ArchitectureTest extends TestCase
     public function test_the_rule_finds_exactly_what_its_fixtures_hold(string $validator): void
     {
         foreach (ArchitectureTester::fixturesOf($validator) as $case) {
-            $judge = $case->judge ?? ArchitectureTester::validatorFor($validator);
-            $found = $judge->validate(ArchitectureTester::findingsByFile($judge, self::absolutePaths($case->paths)));
+            $validatorForCase = $case->configuredValidator ?? ArchitectureTester::validatorFor($validator);
+            $found = $validatorForCase->validate(ArchitectureTester::findingsByFile($validatorForCase, self::absolutePaths($case->paths)));
 
             $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
         }

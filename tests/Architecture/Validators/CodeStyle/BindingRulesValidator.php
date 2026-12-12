@@ -86,7 +86,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      * @param  list<PublicOwner>  $owners
      * @return list<Violation>
      */
-    public static function judge(array $facts, array $owners): array
+    public static function faultsOf(array $facts, array $owners): array
     {
         $violations = [];
         $definitions = [];
@@ -318,7 +318,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
                 $owners = [PublicOwner::core(), ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode())];
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];
                 $validator = new BindingRulesValidator();
-                $violations = BindingRulesValidator::judge(
+                $violations = BindingRulesValidator::faultsOf(
                     $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, $folders)),
                     $owners,
                 );
@@ -355,7 +355,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
                 ];
 
                 $validator = new BindingRulesValidator();
-                $violations = BindingRulesValidator::judge(
+                $violations = BindingRulesValidator::faultsOf(
                     $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
                     $owners,
                 );

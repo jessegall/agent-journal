@@ -138,7 +138,7 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('query reads are found outside the list query module', ['tests/Fixtures/AddressQueryReads'], ['domain/Notes/resources/js/NoteTab.vue:3', 'resources/js/composables/useSelectedNote.ts:3'], judge: new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads')))];
+                return [new FixtureCase('query reads are found outside the list query module', ['tests/Fixtures/AddressQueryReads'], ['domain/Notes/resources/js/NoteTab.vue:3', 'resources/js/composables/useSelectedNote.ts:3'], configuredValidator: new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads')))];
             }
 
             private const string HOW_TO_FIX = 'Give the selection its own route path and visit it with a generated route:';

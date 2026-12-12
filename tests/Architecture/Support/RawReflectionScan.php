@@ -377,7 +377,7 @@ Use a Reflector or the answer it gives.'], ['line' => 21, 'message' => 'new Refl
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26, 'message' => 'ReflectionClass::getName()
 Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
 Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
-Use a private native handle and a public answer that names no native reflector.']], judge: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
+Use a private native handle and a public answer that names no native reflector.']], configuredValidator: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
             }
 
             public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
