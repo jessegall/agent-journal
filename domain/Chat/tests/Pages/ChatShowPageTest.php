@@ -25,6 +25,8 @@ use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
+use Domain\Chat\Http\Pages\ChatSubagentsPage;
+use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Support\ToolUseLabel;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -318,8 +320,10 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('layout.panels', 4)
             ->where('layout.panels.0.key', ChatActivityPage::key())
             ->where('layout.panels.0.href', $activityHref)
-            ->where('layout.panels.3.key', ChatFileEditsPage::key())
-            ->where('layout.panels.3.href', $fileEditsHref)
+            ->where('layout.panels.1.key', ChatTerminalPage::key())
+            ->where('layout.panels.2.key', ChatFileEditsPage::key())
+            ->where('layout.panels.2.href', $fileEditsHref)
+            ->where('layout.panels.3.key', ChatSubagentsPage::key())
             ->missing('items'));
     }
 
@@ -344,6 +348,6 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.openPanelKey', NotesPanelPage::key())
             ->where('layout.panels.1.key', NotesPanelPage::key())
             ->where('layout.panels.1.href', $notesHref)
-            ->where('items.0.line', 'ls'));
+            ->where('items.0.text', 'ls'));
     }
 }

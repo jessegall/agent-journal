@@ -6,9 +6,12 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,17 +52,38 @@ final readonly class HookController
         }
 
         $call = $hooks->callOf($request->json()->all());
-        $this->record($run, $call);
-        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+        $response = $this->responseTo($run, $call);
 
         return new JsonResponse($hooks->replyOf($call, $response));
     }
 
     /**
+     * What the states of the run's agent answer to the hook call, recorded under its run with why it was refused.
+     */
+    private function responseTo(DriverRun $run, HookCall $call): HookResponse
+    {
+        $recorded = $this->record($run, $call);
+        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+        $this->recordRefusal($recorded, $run, $response);
+
+        return $response;
+    }
+
+    /**
      * Records the hook call under its run.
      */
-    private function record(DriverRun $run, HookCall $call): void
+    private function record(DriverRun $run, HookCall $call): DriverRunHookCallResource
     {
-        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call));
+        return $this->commands->dispatch(new RecordHookCallCommand($run->id, $call));
+    }
+
+    /**
+     * Records on the hook call why the journal refused it, when it did.
+     */
+    private function recordRefusal(DriverRunHookCallResource $recorded, DriverRun $run, HookResponse $response): void
+    {
+        foreach ($response->refusal() as $reason) {
+            $this->commands->dispatch(new RecordHookRefusalCommand($run->id, $recorded->id, $reason));
+        }
     }
 }

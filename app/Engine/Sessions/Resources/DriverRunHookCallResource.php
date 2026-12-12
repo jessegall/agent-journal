@@ -27,6 +27,7 @@ final class DriverRunHookCallResource extends JournalResource
      * @param  array<string, mixed>  $payload
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<string>  $detail
+     * @param  Option<string>  $refusal  why the journal refused the call; none when it let it through
      */
     public function __construct(
         #[Ulid]
@@ -39,6 +40,8 @@ final class DriverRunHookCallResource extends JournalResource
         public readonly ToolType $toolType,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $detail,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $refusal,
     ) {}
 
     /**

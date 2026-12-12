@@ -19,6 +19,14 @@ final class ChatSubject
     public const string PREFIX = 'inbox:';
 
     /**
+     * The subject of a run that works for the chat.
+     */
+    public static function of(string $chatId): string
+    {
+        return self::PREFIX.$chatId;
+    }
+
+    /**
      * The chat a run's subject names; none for a run that works for something other than a chat.
      *
      * @return Option<string>

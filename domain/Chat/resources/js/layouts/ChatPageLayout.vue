@@ -29,19 +29,13 @@ const panelTabs = computed(() =>
 );
 const openTab = computed({
     get: () => openPanel.value?.key ?? "",
-    set: (key: string) => visitPanel(props.layout.panels.find((panel) => panel.key === key)?.href ?? props.layout.closePanelHref),
+    set: (key: string) =>
+        visitPanel(props.layout.panels.find((panel) => panel.key === key)?.href ?? props.layout.closePanelHref),
 });
 
 // A panel's address keeps the conversation where it was, so moving between panels never jumps the chat.
 function visitPanel(href: string): void {
     router.visit(href, { preserveScroll: true, preserveState: true });
-}
-
-// The inspector opens on its first tab and shuts again from the same button.
-function toggleInspector(): void {
-    const firstPanel = props.layout.panels[0];
-    const target = openPanel.value === null && firstPanel !== undefined ? firstPanel.href : props.layout.closePanelHref;
-    visitPanel(target);
 }
 
 // Closing a tab takes the chat out of the bar; opening the chat again brings its tab back.
@@ -113,14 +107,6 @@ function closePanel(): void {
                     <span>{{ layout.newChatLabel }}</span>
                 </Button>
                 <span class="flex flex-none items-center gap-0.5 pl-2">
-                    <IconButton
-                        icon="activity"
-                        :label="layout.inspectorLabel"
-                        size="sm"
-                        :pressed="openPanel !== null"
-                        data-chat-inspector-button
-                        @click="toggleInspector"
-                    />
                     <IconButton
                         icon="list"
                         :label="layout.listLabel"

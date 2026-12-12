@@ -121,7 +121,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function stopButtonOf(string $inboxId): Option
     {
-        $run = $this->runs->workingRunOf(ChatSubject::PREFIX, $inboxId);
+        $subject = ChatSubject::of($inboxId);
+        $run = $this->runs->workingRunOf($subject);
 
         return $run->map(static fn (DriverRun $working): ChatStopData => ChatStopData::ofRun($working->id));
     }

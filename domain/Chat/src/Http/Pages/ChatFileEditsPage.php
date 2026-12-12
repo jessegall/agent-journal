@@ -50,7 +50,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
 
     public static function position(): int
     {
-        return 40;
+        return 30;
     }
 
     public static function emptyNotice(): PageNoticeData

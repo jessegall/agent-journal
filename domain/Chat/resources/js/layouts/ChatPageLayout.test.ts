@@ -64,20 +64,20 @@ const layout: ChatLayoutData = {
     newChatHref: "/chats/new",
 };
 
-const slots = { default: () => h("p", "Conversation"), panel: ({ panel }: { panel: { key: string } }) => h("p", `Lines of ${panel.key}`) };
+const slots = {
+    default: () => h("p", "Conversation"),
+    panel: ({ panel }: { panel: { key: string } }) => h("p", `Lines of ${panel.key}`),
+};
 
 describe("ChatPageLayout", () => {
     beforeEach(() => visit.mockClear());
 
-    it("draws the chat alone, and its inspector button visits the first panel's address", async () => {
+    it("draws the chat alone, its tab band offering no panel", () => {
         const page = mount(ChatPageLayout, { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-chat-split]").exists()).toBe(false);
-
-        await page.get("[data-chat-inspector-button]").trigger("click");
-
-        expect(visit).toHaveBeenCalledWith(layout.panels[0]?.href, expect.objectContaining({ preserveScroll: true }));
+        expect(page.get("[data-chat-bar]").find('[aria-label="Inspector"]').exists()).toBe(false);
     });
 
     it("draws the open panel beside the conversation, its tabs visiting the other panel and its close the chat", async () => {
@@ -92,8 +92,11 @@ describe("ChatPageLayout", () => {
 
         expect(visit).toHaveBeenCalledWith(layout.panels[1]?.href, expect.objectContaining({ preserveState: true }));
 
-        await page.get("[data-chat-inspector-button]").trigger("click");
+        await page.get('[aria-label="Close the panel"]').trigger("click");
 
-        expect(visit).toHaveBeenLastCalledWith(layout.closePanelHref, expect.objectContaining({ preserveScroll: true }));
+        expect(visit).toHaveBeenLastCalledWith(
+            layout.closePanelHref,
+            expect.objectContaining({ preserveScroll: true }),
+        );
     });
 });

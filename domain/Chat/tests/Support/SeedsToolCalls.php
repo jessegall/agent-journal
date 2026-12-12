@@ -30,13 +30,13 @@ trait SeedsToolCalls
     }
 
     /**
-     * Records that the run's program asked to use a tool.
+     * Records that the run's program requested a tool, and gives the hook call's id.
      */
-    protected function useTool(string $runId, string $toolName, ToolType $type, string $detail): void
+    protected function useTool(string $runId, string $toolName, ToolType $type, string|null $detail): string
     {
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call));
+        return $this->dispatch(new RecordHookCallCommand($runId, $call))->id;
     }
 
     /**
@@ -45,8 +45,14 @@ trait SeedsToolCalls
      * @param  array<string, mixed>  $input
      * @param  array<string, mixed>  $response
      */
-    protected function finishTool(string $runId, string $toolCallId, array $input, array $response): void
-    {
+    protected function finishTool(
+        string $runId,
+        string $toolCallId,
+        array $input,
+        array $response,
+        string $toolName = 'Bash',
+        ToolType $type = ToolType::Shell,
+    ): void {
         $requestPayload = [
             'tool_use_id' => $toolCallId,
             'tool_input' => $input,
@@ -57,8 +63,8 @@ trait SeedsToolCalls
             'tool_response' => $response,
         ];
 
-        $requestCall = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
-        $finishCall = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
+        $requestCall = new HookCall('PreToolUse', $toolName, None::create(), $requestPayload, $type, Option::fromArraysValue($input, 'command'));
+        $finishCall = new HookCall('PostToolUse', $toolName, None::create(), $finishPayload, $type, None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $requestCall));
         $this->dispatch(new RecordHookCallCommand($runId, $finishCall));

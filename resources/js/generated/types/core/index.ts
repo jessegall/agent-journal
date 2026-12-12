@@ -311,6 +311,7 @@ readonly payload: Record<string, any>,
 readonly toolName: string | null,
 readonly toolType: ToolType,
 readonly detail: string | null,
+readonly refusal: string | null,
 };
 export type DriverRunResource = {
 readonly id: string,

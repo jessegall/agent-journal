@@ -32,7 +32,7 @@ final class RecordedHookLog implements HookLog
         foreach ($lines as $line) {
             $call = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
             $id = "fake-{$call['number']}";
-            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create());
+            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create(), None::create());
         }
     }
 

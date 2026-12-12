@@ -218,7 +218,8 @@ abstract class ChatPageLayout extends PageObject
          * @var list<string> $inboxIds
          */
         $inboxIds = $inboxes->modelKeys();
-        $workingSubjects = $this->runs->workingSubjectsOf(ChatSubject::PREFIX, $inboxIds);
+        $subjects = array_map(ChatSubject::of(...), $inboxIds);
+        $workingSubjects = $this->runs->workingSubjectsOf($subjects);
         /**
          * @var list<string> $memberIds
          */
@@ -229,7 +230,7 @@ abstract class ChatPageLayout extends PageObject
         foreach (array_reverse($inboxes->all()) as $inbox) {
             $agent = self::agentOf($inbox, $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
-            $isWorking = in_array(ChatSubject::PREFIX.$inbox->id, $workingSubjects, true);
+            $isWorking = in_array(ChatSubject::of($inbox->id), $workingSubjects, true);
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
         }
 

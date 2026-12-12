@@ -21,13 +21,13 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $runId = $this->startRun('inbox:chat', 'token');
 
-        $working = $this->runs()->workingRunOf('inbox:', 'chat');
-        $subjects = $this->runs()->workingSubjectsOf('inbox:', ['chat', 'other']);
+        $working = $this->runs()->workingRunOf('inbox:chat');
+        $subjects = $this->runs()->workingSubjectsOf(['inbox:chat', 'inbox:other']);
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertSame($runId, $working->get()->id);
         $this->assertSame(['inbox:chat'], $subjects);
-        $this->assertTrue($this->runs()->workingRunOf('inbox:', 'chat')->isEmpty());
+        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }
 
     public function test_a_run_left_open_works_no_longer_once_a_newer_run_ended(): void
@@ -37,7 +37,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($newer));
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:', 'chat')->isEmpty());
+        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }
 
     public function test_a_run_left_open_works_no_longer_once_its_agent_is_offline(): void
@@ -47,7 +47,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->travel(16)->minutes();
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:', 'chat')->isEmpty());
+        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }
 
     public function test_a_started_run_raises_its_start(): void

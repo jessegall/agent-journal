@@ -57,8 +57,8 @@ final class ChatActivityPage extends ChatPanelPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Activity,
-            'title' => 'No tools used yet',
-            'text' => 'Each tool the agent uses shows here as it works, with what it was given and what it gave back.',
+            'title' => 'No journal tools used yet',
+            'text' => 'Each tool of the journal the agent uses shows here, with what it was given and what it gave back.',
         ]);
     }
 

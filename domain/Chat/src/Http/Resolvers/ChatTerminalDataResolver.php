@@ -6,31 +6,43 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatSubject;
-use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Requests\ChatRequest;
 
 /**
  * Reads the terminal panel of the chat the address names.
  *
- * @implements PageResolver<list<ChatActivityData>>
+ * @implements PageResolver<list<ChatTerminalLineData>>
  */
 final readonly class ChatTerminalDataResolver implements PageResolver
 {
     public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
-     * The commands the chat's agents ran, the newest first.
+     * The commands the chat's agents ran and the files they read, the newest last, as a terminal fills.
      *
-     * @return list<ChatActivityData>
+     * @return list<ChatTerminalLineData>
      */
     public function resolve(): array
     {
-        $inboxId = $this->request->recordId();
+        $subject = ChatSubject::of($this->request->recordId());
 
-        $calls = $this->runs->toolCallsOfType(ChatSubject::PREFIX, $inboxId, ToolType::Shell);
+        $calls = $this->runs->toolCallsOfTypes($subject, [ToolType::Shell, ToolType::Read]);
 
-        return array_values(ChatActivityData::collect($calls));
+        $shown = array_filter($calls, self::namesWhatItDid(...));
+        $newestLast = array_reverse($shown);
+
+        return array_values(ChatTerminalLineData::collect($newestLast));
+    }
+
+    /**
+     * Whether the call says which command it ran or which file it read; one that only loads a tool does not.
+     */
+    private static function namesWhatItDid(DriverRunToolCall $call): bool
+    {
+        return $call->request->detail->isDefined();
     }
 }

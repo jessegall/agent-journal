@@ -10,6 +10,7 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 
 #[Handles(RecordHookCallCommand::class)]
 final readonly class RecordHookCallHandler extends CommandHandler
@@ -17,12 +18,15 @@ final readonly class RecordHookCallHandler extends CommandHandler
     public function __construct(private DriverRegistry $drivers) {}
 
     /**
-     * Records the hook call on the driver run, with the files the run's driver says it changed.
+     * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back.
      */
-    public function handle(RecordHookCallCommand $command, DriverRun $run): void
+    public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        $run->listen($command->call);
+        $hookCall = $run->listen($command->call);
+
         $run->recordFileChanges($this->changesOf($run, $command->call));
+
+        return $hookCall;
     }
 
     /**

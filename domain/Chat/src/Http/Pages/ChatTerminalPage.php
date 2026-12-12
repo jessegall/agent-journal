@@ -8,7 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
-use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
@@ -25,11 +25,11 @@ final class ChatTerminalPage extends ChatPanelPageLayout
     public const string ROUTE = '/chats/{inbox}/terminal';
 
     /**
-     * The shell commands the chat's agents ran, the newest first.
+     * The commands the chat's agents ran and the files they read, the newest last.
      *
-     * @var list<ChatActivityData>
+     * @var list<ChatTerminalLineData>
      */
-    #[DataCollectionOf(ChatActivityData::class)]
+    #[DataCollectionOf(ChatTerminalLineData::class)]
     #[DataResolver(ChatTerminalDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
@@ -50,7 +50,7 @@ final class ChatTerminalPage extends ChatPanelPageLayout
 
     public static function position(): int
     {
-        return 30;
+        return 20;
     }
 
     public static function emptyNotice(): PageNoticeData
@@ -64,6 +64,6 @@ final class ChatTerminalPage extends ChatPanelPageLayout
 
     public static function panelComponent(): PageComponentData
     {
-        return PageComponentData::ofPage(self::class, 'components/display/ChatActivityPanel');
+        return PageComponentData::ofPage(self::class, 'components/display/ChatTerminalPanel');
     }
 }

@@ -50,7 +50,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
 
     public static function position(): int
     {
-        return 20;
+        return 40;
     }
 
     public static function emptyNotice(): PageNoticeData

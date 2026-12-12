@@ -7,10 +7,16 @@ namespace Tests\Http;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
+use Domain\Core\Actors\ActorsStore;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\TasksStore;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
 
@@ -47,6 +53,23 @@ final class HookControllerTest extends EngineTestCase
         $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello', 'status' => 'finished']);
         $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello
 ', 'status' => 'finished']);
+    }
+
+    public function test_a_refused_hook_call_keeps_why_it_was_refused(): void
+    {
+        $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+        $tasks = $this->domain(TasksStore::class);
+        $task = $tasks->create($agent, CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.']));
+        $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
+        $this->recordEvents();
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();
+
+        $this->assertRaised(HookCallRefused::class);
+        $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'Stop', 'refusal' => null]);
     }
 
     public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void

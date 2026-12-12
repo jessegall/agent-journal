@@ -218,13 +218,21 @@ readonly count: number | null,
 readonly mark: DriverMarkData | null,
 readonly isWorking: boolean,
 };
+export type ChatTerminalLineData = {
+readonly key: string,
+readonly prompt: ChatTerminalPrompt,
+readonly text: string,
+readonly output: string | null,
+readonly refusal: string | null,
+};
 export type ChatTerminalPage = {
-items: ChatActivityData[],
+items: ChatTerminalLineData[],
 entries: ChatEntryData[],
 agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 };
+export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

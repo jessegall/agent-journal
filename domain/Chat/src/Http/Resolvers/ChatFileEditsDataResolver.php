@@ -26,9 +26,9 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        $inboxId = $this->request->recordId();
+        $subject = ChatSubject::of($this->request->recordId());
 
-        $changes = $this->runs->fileChangesOf(ChatSubject::PREFIX, $inboxId);
+        $changes = $this->runs->fileChangesOf($subject);
 
         return array_values(ChatFileEditData::collect($changes));
     }

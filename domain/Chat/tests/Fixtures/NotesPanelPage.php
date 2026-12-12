@@ -8,7 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
-use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
@@ -25,9 +25,9 @@ final class NotesPanelPage extends ChatPanelPageLayout
     /**
      * What the panel lists.
      *
-     * @var list<ChatActivityData>
+     * @var list<ChatTerminalLineData>
      */
-    #[DataCollectionOf(ChatActivityData::class)]
+    #[DataCollectionOf(ChatTerminalLineData::class)]
     #[DataResolver(ChatTerminalDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 

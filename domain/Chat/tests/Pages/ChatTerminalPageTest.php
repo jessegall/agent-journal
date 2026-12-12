@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
@@ -18,17 +21,51 @@ final class ChatTerminalPageTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    public function test_the_terminal_panel_lists_only_the_shell_commands_the_agent_ran(): void
+    public function test_the_terminal_lists_the_commands_and_the_files_read_newest_last_each_with_its_prompt(): void
+    {
+        [$chatId, $runId] = $this->chatWithRun();
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls '.Agent::WORKING_FOLDER.'/src');
+        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
+        $this->useTool($runId, 'ToolSearch', ToolType::Read, null);
+        $this->useTool($runId, 'Read', ToolType::Read, Agent::WORKING_FOLDER.'/src/A.php');
+        $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'journal task list');
+
+        $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.openPanelKey', ChatTerminalPage::key())
+            ->has('items', 3)
+            ->where('items.0.prompt', ChatTerminalPrompt::Shell->value)
+            ->where('items.0.text', 'ls src')
+            ->where('items.1.prompt', ChatTerminalPrompt::File->value)
+            ->where('items.1.text', 'src/A.php')
+            ->where('items.2.prompt', ChatTerminalPrompt::Journal->value)
+            ->where('items.2.refusal', null));
+    }
+
+    public function test_a_command_shows_what_it_printed_and_why_the_journal_refused_it(): void
+    {
+        [$chatId, $runId] = $this->chatWithRun();
+        $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
+        $refusedId = $this->useTool($runId, 'Bash', ToolType::Shell, 'rm -rf /');
+        $this->dispatch(new RecordHookRefusalCommand($runId, $refusedId, 'Not allowed.'));
+
+        $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.0.output', 'a.txt')
+            ->where('items.1.output', null)
+            ->where('items.1.refusal', 'Not allowed.'));
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function chatWithRun(): array
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $runId = $this->startChatRun($actor, $chat->id);
-        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
-        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
 
-        $this->get(route('chats.terminal', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.openPanelKey', ChatTerminalPage::key())
-            ->has('items', 1)
-            ->where('items.0.line', 'ls'));
+        return [
+            $chat->id,
+            $this->startChatRun($actor, $chat->id),
+        ];
     }
 }

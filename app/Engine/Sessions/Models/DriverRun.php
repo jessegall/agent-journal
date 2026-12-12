@@ -54,8 +54,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $prefix, string $id)
- * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(string $prefix, list<string> $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  *
@@ -127,11 +127,11 @@ final class DriverRun extends RootModel
     /**
      * Records one hook call of the run, after the ones it has, and raises the event for it.
      */
-    public function listen(HookCall $call): void
+    public function listen(HookCall $call): DriverRunHookCall
     {
         $this->touch();
 
-        $this->createHookCall($this->nextHookCallNumber(), $call);
+        $hookCall = $this->createHookCall($this->nextHookCallNumber(), $call);
 
         $this->raise(new HookCalled(
             $this->id,
@@ -144,6 +144,8 @@ final class DriverRun extends RootModel
             $call->toolUseId(),
             $call->responseText(),
         ));
+
+        return $hookCall;
     }
 
     /**
@@ -188,52 +190,18 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The tools the run's program asked to use, the newest first, at most the given number.
+     * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
+     * the hook call made when it finished.
      *
-     * @return list<DriverRunHookCallResource>
-     */
-    public function toolRequests(int $limit): array
-    {
-        return $this->hookCalls()->toolRequestsNewestFirst()->limit($limit)->get()->map->asResource()->values()->all();
-    }
-
-    /**
-     * The calls made as the run's tools finished, the newest first, at most the given number.
-     *
-     * @return list<DriverRunHookCallResource>
-     */
-    public function toolFinishes(int $limit): array
-    {
-        return $this->hookCalls()->toolFinishesNewestFirst()->limit($limit)->get()->map->asResource()->values()->all();
-    }
-
-    /**
-     * The tools the run asked to use, the newest first, at most the limit, each with the hook call made when it
-     * finished.
-     *
+     * @param  list<ToolType>  $types
      * @return list<DriverRunToolCall>
      */
-    public function toolCalls(int $limit): array
+    public function toolCallsOfTypes(array $types, int $limit): array
     {
-        return $this->toolCallsOfRequests($this->toolRequests($limit), $limit);
-    }
+        $requests = $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit)->get();
+        $finishes = $this->hookCalls()->toolFinishesNewestFirst()->ofToolTypes($types)->limit($limit)->get();
 
-    /**
-     * The tools of the type the run used, such as the subagents it started, the newest first, each with how it
-     * finished.
-     *
-     * @return list<DriverRunToolCall>
-     */
-    public function toolCallsOfType(ToolType $type, int $limit): array
-    {
-        $allRequests = $this->toolRequests($limit);
-
-        $requests = array_filter(
-            $allRequests,
-            static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type,
-        );
-
-        return $this->toolCallsOfRequests(array_values($requests), $limit);
+        return self::matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
     }
 
     public function asResource(): DriverRunResource
@@ -280,14 +248,15 @@ final class DriverRun extends RootModel
     /**
      * Each tool request with the hook call made when its tool finished, matched by the tool call's id.
      *
-     * @param  list<DriverRunHookCallResource>  $requests
+     * @param  array<int, DriverRunHookCallResource>  $requests
+     * @param  array<int, DriverRunHookCallResource>  $finishes
      * @return list<DriverRunToolCall>
      */
-    private function toolCallsOfRequests(array $requests, int $limit): array
+    private static function matchedCalls(array $requests, array $finishes): array
     {
         $finishesById = [];
 
-        foreach ($this->toolFinishes($limit) as $finish) {
+        foreach ($finishes as $finish) {
             $finishId = HookPayload::fromArray($finish->payload)->toolCallId();
 
             if ($finishId !== '') {
@@ -330,14 +299,14 @@ final class DriverRun extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the runs to those whose subject is the record the prefix and id name, such as record:<id>.
+     * Limits the runs to those that work for the subject, such as record:<id>.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withSubject(Builder $query, string $prefix, string $id): void
+    protected function withSubject(Builder $query, string $subject): void
     {
-        $query->where('subject', $prefix.$id);
+        $query->where('subject', $subject);
     }
 
     /**
@@ -368,16 +337,14 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those of the subjects the prefix and ids name.
+     * Limits the runs to those that work for one of the subjects.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  list<string>  $subjects
      */
     #[Scope]
-    protected function withSubjects(Builder $query, string $prefix, array $ids): void
+    protected function withSubjects(Builder $query, array $subjects): void
     {
-        $subjects = array_map(static fn (string $id): string => $prefix.$id, $ids);
-
         $query->whereIn('subject', $subjects);
     }
 

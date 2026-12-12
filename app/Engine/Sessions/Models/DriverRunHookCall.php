@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -30,11 +31,13 @@ use PhpOption\Option;
  * @property Option<string> $tool_name
  * @property ToolType $tool_type
  * @property Option<string> $detail
+ * @property Option<string> $refusal
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofToolTypes(list<ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
@@ -51,6 +54,7 @@ final class DriverRunHookCall extends ChildModel
             'tool_name' => OptionCast::class,
             'tool_type' => ToolType::class,
             'detail' => OptionCast::class,
+            'refusal' => OptionCast::class,
         ];
     }
 
@@ -72,6 +76,18 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->save();
 
         return $hookCall;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records why the journal refused the call of the run, and raises the event for it.
+     */
+    public function refuse(DriverRun $run, string $reason): void
+    {
+        $this->refusal = Option::fromValue($reason);
+        $this->save();
+        $this->raise(new HookCallRefused($run->id, $run->actor_id, $run->subject));
     }
 
     // ----------[ Getters ]----------
@@ -102,6 +118,18 @@ final class DriverRunHookCall extends ChildModel
     protected function after(Builder $query, int $number): void
     {
         $query->where('number', '>', $number)->orderBy('number');
+    }
+
+    /**
+     * Limits the query to the calls about a tool of one of the types.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<ToolType>  $types
+     */
+    #[Scope]
+    protected function ofToolTypes(Builder $query, array $types): void
+    {
+        $query->whereIn('tool_type', $types);
     }
 
     /**

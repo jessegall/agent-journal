@@ -27,9 +27,9 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        $inboxId = $this->request->recordId();
+        $subject = ChatSubject::of($this->request->recordId());
 
-        $calls = $this->runs->toolCallsOfType(ChatSubject::PREFIX, $inboxId, ToolType::Subagent);
+        $calls = $this->runs->toolCallsOfTypes($subject, [ToolType::Subagent]);
 
         return array_values(ChatActivityData::collect($calls));
     }

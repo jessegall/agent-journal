@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatSubject;
@@ -20,15 +21,15 @@ final readonly class ChatActivityDataResolver implements PageResolver
     public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
-     * The tools the chat's agents asked to use, the newest first.
+     * The journal's tools the chat's agents used, the newest first.
      *
      * @return list<ChatActivityData>
      */
     public function resolve(): array
     {
-        $inboxId = $this->request->recordId();
+        $subject = ChatSubject::of($this->request->recordId());
 
-        $calls = $this->runs->toolCallsOf(ChatSubject::PREFIX, $inboxId);
+        $calls = $this->runs->toolCallsOfTypes($subject, [ToolType::Journal]);
 
         return array_values(ChatActivityData::collect($calls));
     }

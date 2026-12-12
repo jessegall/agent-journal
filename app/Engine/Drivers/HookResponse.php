@@ -25,6 +25,16 @@ final readonly class HookResponse
     ) {}
 
     /**
+     * Why the call is refused; none for an answer that lets it through.
+     *
+     * @return Option<string>
+     */
+    public function refusal(): Option
+    {
+        return $this->reason->filter(fn (): bool => $this->decision === HookDecision::Deny);
+    }
+
+    /**
      * An answer that neither allows nor denies, with the context lines the program reads.
      */
     public static function neutral(string $context = ''): self

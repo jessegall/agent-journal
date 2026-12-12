@@ -24,27 +24,16 @@ final readonly class DriverRunStore implements ResourceStore
     private const int READ_LIMIT = 50;
 
     /**
-     * The tools the runs of the subject asked to use, the newest first, each with how it finished.
+     * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
+     * how it finished.
      *
+     * @param  list<ToolType>  $types
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOf(string $prefix, string $id): array
+    public function toolCallsOfTypes(string $subject, array $types): array
     {
-        $runs = self::runsOf($prefix, $id);
-
-        return $runs->flatMap->toolCalls(self::READ_LIMIT)->take(self::READ_LIMIT)->values()->all();
-    }
-
-    /**
-     * The tools of one type the runs of the subject used, such as the subagents they started or the commands they ran,
-     * the newest first, each with how it finished.
-     *
-     * @return list<DriverRunToolCall>
-     */
-    public function toolCallsOfType(string $prefix, string $id, ToolType $type): array
-    {
-        $runs = self::runsOf($prefix, $id);
-        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfType($type, self::READ_LIMIT));
+        $runs = self::runsOf($subject);
+        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
 
         return $calls->take(self::READ_LIMIT)->values()->all();
     }
@@ -54,9 +43,9 @@ final readonly class DriverRunStore implements ResourceStore
      *
      * @return list<DriverRunFileChangeResource>
      */
-    public function fileChangesOf(string $prefix, string $id): array
+    public function fileChangesOf(string $subject): array
     {
-        $runs = self::runsOf($prefix, $id);
+        $runs = self::runsOf($subject);
 
         return $runs->flatMap->fileChangesNewestFirst(self::READ_LIMIT)->take(self::READ_LIMIT)->values()->all();
     }
@@ -66,20 +55,20 @@ final readonly class DriverRunStore implements ResourceStore
      *
      * @return Option<DriverRun>
      */
-    public function workingRunOf(string $prefix, string $id): Option
+    public function workingRunOf(string $subject): Option
     {
-        return DriverRun::query()->withSubject($prefix, $id)->working()->option();
+        return DriverRun::query()->withSubject($subject)->working()->option();
     }
 
     /**
      * The subjects among these that a turn works for now.
      *
-     * @param  list<string>  $ids
+     * @param  list<string>  $subjects
      * @return list<string>
      */
-    public function workingSubjectsOf(string $prefix, array $ids): array
+    public function workingSubjectsOf(array $subjects): array
     {
-        return DriverRun::query()->withSubjects($prefix, $ids)->working()->pluck('subject')->values()->all();
+        return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();
     }
 
     /**
@@ -99,8 +88,8 @@ final readonly class DriverRunStore implements ResourceStore
      *
      * @return Collection<int, DriverRun>
      */
-    private static function runsOf(string $prefix, string $id): Collection
+    private static function runsOf(string $subject): Collection
     {
-        return DriverRun::query()->withSubject($prefix, $id)->newestFirst()->limit(self::READ_LIMIT)->get();
+        return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
     }
 }
