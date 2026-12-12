@@ -36,7 +36,7 @@ final class SectionDividerSyntax
     {
         $dividers = [];
 
-        foreach (NodeIndex::find($statements, self::isClassLike(...)) as $class) {
+        foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             foreach ($class->stmts as $member) {
                 foreach (array_filter($member->getComments(), self::isLineComment(...)) as $comment) {
                     $dividers[$comment->getStartLine()] = trim($comment->getText());
@@ -91,14 +91,6 @@ final class SectionDividerSyntax
     public static function isShortName(string $name): bool
     {
         return count(preg_split('/\s+/', trim($name)) ?: []) <= self::NAME_WORD_LIMIT;
-    }
-
-    /**
-     * Whether a node is a class, an enum, an interface or a trait.
-     */
-    private static function isClassLike(Node $node): bool
-    {
-        return $node instanceof ClassLike;
     }
 
     /**

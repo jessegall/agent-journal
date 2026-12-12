@@ -8,13 +8,13 @@ use PhpParser\Node\Stmt\ClassLike;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 /**
  * Moves or renames classes with every reference, their files and the comments and strings that name them: given as
@@ -144,6 +144,18 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         [
                             'tests/Fixtures/RefactorTools/MoveClasses/Vault.php',
                             'tests/Fixtures/RefactorTools/MoveClasses/Teller.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'two moved classes that take one short name are written through their namespaces, never imported twice',
+                        new ClassMover([
+                            self::SPACE.'\Drivers\ClaudeDriver' => self::SPACE.'\Claude\Driver',
+                            self::SPACE.'\Drivers\CodexDriver' => self::SPACE.'\Codex\Driver',
+                        ], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Drivers/ClaudeDriver.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Drivers/CodexDriver.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Registry.php',
                         ],
                     ),
                 ];

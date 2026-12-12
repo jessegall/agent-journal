@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\ClassRenamer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
+use Tools\Refactoring\PHP\Support\NamespacePrefix;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -114,13 +115,22 @@ final readonly class MoveClassesStep implements RefactorStep
 
             $oldShort = ClassNameText::shortName($full);
             $newShort = ClassNameText::shortName($new);
+            $file->markChanged();
+
+            if ($item->alias === null && self::isTakenByAnother($file, $new, $full)) {
+                foreach (self::writtenThroughNamespace($file, $new) as $written) {
+                    NamespacePrefix::removeImport($file, $item);
+                    $shortRenames[strtolower($oldShort)] = $written;
+
+                    continue 2;
+                }
+            }
 
             if ($item->alias === null && $oldShort !== $newShort) {
                 $shortRenames[strtolower($oldShort)] = $newShort;
             }
 
             $item->name = new Name($new, $item->name->getAttributes());
-            $file->markChanged();
         }
 
         return $shortRenames;
@@ -159,11 +169,52 @@ final readonly class MoveClassesStep implements RefactorStep
             return;
         }
 
+        if (ClassNameText::namespaceOf($new) !== $namespace && NamespacePrefix::isShortNameTaken($file, $new)) {
+            foreach (self::writtenThroughNamespace($file, $new) as $written) {
+                $name->name = $written;
+
+                return;
+            }
+        }
+
         if (ClassNameText::namespaceOf($new) !== $namespace) {
             $file->import($new);
         }
 
         $name->name = ClassNameText::shortName($new);
+    }
+
+    /**
+     * Whether the moved class's new short name already stands for a class other than the one it moves from.
+     */
+    private static function isTakenByAnother(TreeFile $file, string $new, string $old): bool
+    {
+        $short = strtolower(ClassNameText::shortName($new));
+        $taken = $file->imports()[$short] ?? null;
+
+        return $taken !== null && $taken !== $old && $taken !== $new;
+    }
+
+    /**
+     * The class written through the shortest free ending of its namespace, with that namespace imported; none when
+     * every ending is taken.
+     *
+     * @return list<string>
+     */
+    private static function writtenThroughNamespace(TreeFile $file, string $class): array
+    {
+        $parent = ClassNameText::namespaceOf($class);
+        $prefix = NamespacePrefix::of($file, $parent);
+
+        if ($prefix === null || $prefix === '') {
+            return [];
+        }
+
+        if (NamespacePrefix::isOutsideFileNamespace($file, $parent)) {
+            $file->import(NamespacePrefix::importedNamespaceOf($parent, $prefix));
+        }
+
+        return [$prefix.'\\'.ClassNameText::shortName($class)];
     }
 
     /**
