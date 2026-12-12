@@ -14,9 +14,9 @@ use App\Http\Pages\Setups\Data\SetupStepLayoutData;
  */
 final readonly class LoginLayoutDataResolver implements PageResolver
 {
-    private const string TITLE = 'Sign in';
+    private const string TITLE = 'Welcome back';
 
-    private const string LINE = 'Use the account you set up for this journal.';
+    private const string LINE = 'Sign in to continue.';
 
     private const string PRIMARY_LABEL = 'Sign in';
 

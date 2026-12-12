@@ -67,8 +67,6 @@ final class DoneSetupPage extends SetupStepPageLayout
      */
     private function firstName(): string
     {
-        $user = User::ofActor($this->current->actor());
-
-        return $user->first_name;
+        return User::ofActor($this->current->actor())->first_name;
     }
 }

@@ -34,9 +34,9 @@ final class LoginPage extends PageObject
 
     public string $signingInLabel = 'Signing in';
 
-    public string $wrongNote = 'That email and password do not match.';
+    public string $wrongNote = "That email and password don't match. Please try again.";
 
-    public string $throttledNote = 'Too many tries. Wait a moment and try again.';
+    public string $throttledNote = 'Too many tries. Please wait a minute and try again.';
 
     /**
      * The sign-in page under the app's pages.

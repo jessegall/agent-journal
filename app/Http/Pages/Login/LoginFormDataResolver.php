@@ -33,6 +33,6 @@ final readonly class LoginFormDataResolver implements PageResolver
         $email = $isLocal ? $this->localEmail : '';
         $password = $isLocal ? $this->localPassword : '';
 
-        return LoginFormData::from(['email' => $email, 'password' => $password, 'shouldRemember' => false]);
+        return LoginFormData::from(['email' => $email, 'password' => $password, 'shouldRemember' => true]);
     }
 }

@@ -39,7 +39,7 @@ final class ScanSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $qrCodeSvg {
-        get => $this->qrCode();
+        get => $this->qrCodeOf($this->user());
     }
 
     /**
@@ -99,12 +99,10 @@ final class ScanSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The code to scan for the signed-in user's secret.
+     * The code to scan for the user's secret.
      */
-    private function qrCode(): string
+    private function qrCodeOf(User $user): string
     {
-        $user = $this->user();
-
         return $user->twoFactorQrCodeSvg();
     }
 

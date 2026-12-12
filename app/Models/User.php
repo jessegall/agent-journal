@@ -85,6 +85,14 @@ final class User extends Auth\User implements Actor
         return self::query()->findOrFail($actor->getKey());
     }
 
+    /**
+     * The user who signs in with the email; refused for an email no user has.
+     */
+    public static function ofEmail(string $email): self
+    {
+        return self::query()->where('email', $email)->firstOrFail();
+    }
+
     // ----------[ Mutations ]----------
 
     /**

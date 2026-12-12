@@ -14,7 +14,7 @@ use App\Http\Pages\Setups\Data\SetupHeaderData;
  */
 final readonly class LoginHeaderDataResolver implements PageResolver
 {
-    private const string TITLE = 'Agent Journal';
+    private const string TITLE = 'Your journal';
 
     /**
      * A bar with the journal's name, outside the stages.

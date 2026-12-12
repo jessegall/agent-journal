@@ -35,6 +35,18 @@ final class SignInControllerTest extends EngineTestCase
         $this->assertSame($user->getKey(), $this->app->make(CurrentActor::class)->actor()->getKey());
     }
 
+    public function test_a_user_with_two_step_on_gives_the_code_before_signing_in(): void
+    {
+        $user = $this->user();
+        $this->actingAs($user)->post('/setup/security');
+        $user->refresh()->confirmTwoStep();
+        $this->post('/logout');
+
+        $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/login/code');
+
+        $this->assertGuest();
+    }
+
     public function test_a_wrong_password_is_refused(): void
     {
         $this->user();

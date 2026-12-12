@@ -54,6 +54,16 @@ readonly providerSessionId: string,
 export type AndOrNode = {
 readonly items: NodeSequence,
 };
+export type AppCodeChallengePage = {
+codeLabel: string,
+switchLabel: string,
+checkingLabel: string,
+codeField: string,
+confirmHref: string,
+switchHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type AppContextData = {
 installation?: InstallationData,
 viewer?: ViewerData,
@@ -84,12 +94,22 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
+export type BackupCodeChallengePage = {
+codeLabel: string,
+switchLabel: string,
+checkingLabel: string,
+codeField: string,
+confirmHref: string,
+switchHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type BackupCodesSetupPage = {
 copyLabel: string,
 copiedLabel: string,
 downloadLabel: string,
 downloadName: string,
-codes: string[],
+codes?: string[],
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -600,6 +620,10 @@ createHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type PendingSignInData = {
+readonly userId: string,
+readonly shouldRemember: boolean,
+};
 export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
@@ -674,7 +698,7 @@ keyLine: string,
 codeLabel: string,
 checkingLabel: string,
 qrCodeSvg: string,
-keyGroups: string[],
+keyGroups?: string[],
 confirmHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,

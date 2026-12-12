@@ -56,6 +56,14 @@ abstract class SetupStepPageLayout extends PageObject
     abstract protected function line(): string;
 
     /**
+     * The name in the bar above the step.
+     */
+    protected function headerTitle(): string
+    {
+        return self::HEADER_TITLE;
+    }
+
+    /**
      * The step's place among the setup's stages, from 1; none for a step outside them, such as a greeting.
      *
      * @return Option<int>
@@ -120,7 +128,7 @@ abstract class SetupStepPageLayout extends PageObject
     {
         $stage = $this->stage()->getOrElse(null);
 
-        return SetupHeaderData::from(['title' => self::HEADER_TITLE, 'stage' => $stage, 'stageCount' => self::STAGE_COUNT]);
+        return SetupHeaderData::from(['title' => $this->headerTitle(), 'stage' => $stage, 'stageCount' => self::STAGE_COUNT]);
     }
 
     /**
