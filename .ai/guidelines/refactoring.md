@@ -34,6 +34,11 @@ and nothing else.
   once at the end. A tool never parses, reads or writes a file, never commits and never runs a process:
   `RefactorToolsTest` and `PureValidatorValidator` fail on one that does. No tool, step or support class runs PHPStan,
   node or any other program: what the tree cannot tell is left for a person.
+- A tool that writes code extends `CodeGenerator`: its `key()` names its output, every class it writes carries
+  `#[Generated('<key>')]`, and its `writeGenerated` step writes what `generate()` gives and deletes every other file
+  with its key, so a moved or removed source leaves nothing behind (`relation-api` is `model-api`, `scope-stubs`).
+  `GeneratedCodeValidator` fails on a class written "do not edit by hand" without the attribute, or a key no
+  generator writes.
 - `rewriteText()` replaces a file's code with text, for a change of layout the tree cannot print; no later step may
   change that file's tree.
 

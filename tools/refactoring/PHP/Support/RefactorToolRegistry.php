@@ -69,6 +69,7 @@ use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
+use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
@@ -153,6 +154,7 @@ final class RefactorToolRegistry
         'tool-data' => ToolDataWriter::class,
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,
+        'scope-stubs' => ScopeStubWriter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,

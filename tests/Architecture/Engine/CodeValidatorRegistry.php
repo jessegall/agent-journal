@@ -11,6 +11,7 @@ use Tests\Architecture\Validators\Architecture\CodeReadScan;
 use Tests\Architecture\Validators\Architecture\ConfigKeyScan;
 use Tests\Architecture\Validators\Architecture\ContainerTagScan;
 use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
+use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
@@ -418,6 +419,7 @@ final class CodeValidatorRegistry
         HandBuiltValueValidator::class,
         StateSectionValidator::class,
         RecordDataValidator::class,
+        GeneratedCodeValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

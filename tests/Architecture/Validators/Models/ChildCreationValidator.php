@@ -8,11 +8,13 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
@@ -30,7 +32,7 @@ final readonly class ChildCreationValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'child-creation:1';
+        return 'child-creation:3';
     }
 
     public function collect(ParsedFile $file): array
@@ -45,7 +47,7 @@ final readonly class ChildCreationValidator extends CodeValidator
             }
         }
 
-        if (str_contains($file->code, RelationApiWriter::GENERATED_MARK)) {
+        if (self::isGenerated($file)) {
             return $facts;
         }
 
@@ -97,6 +99,24 @@ final readonly class ChildCreationValidator extends CodeValidator
     public function fixingTool(): RefactorTool
     {
         return new RelationApi();
+    }
+
+    /**
+     * Whether a generator wrote the file: a class in it carries #[Generated].
+     */
+    private static function isGenerated(ParsedFile $file): bool
+    {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
+            foreach ($class->attrGroups as $group) {
+                foreach ($group->attrs as $attribute) {
+                    if (self::fullNameOf($attribute->name) === CodeGenerator::ATTRIBUTE) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

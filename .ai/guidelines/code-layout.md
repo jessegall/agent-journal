@@ -15,7 +15,7 @@
 - A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`
   (`ReturnTagValidator`, `php tools/refactor return-tags --apply`). Pint keeps a `@return` that repeats the native type.
 - Model docs are generated: `composer models:docs` writes each model's doc block from scratch (ide-helper with `--reset`
-  and the hooks in `tools/model-docs`) and the scopes stub file. State a column type the generator cannot know with an
+  and the hooks in `tools/model-docs`) and the scopes stub file (`php tools/refactor scope-stubs --apply`). State a column type the generator cannot know with an
   `@column <name> <type>` line in the model's `casts()` doc comment, and declare a count a scope selects as an integer
   cast. After changing a model, a scope or a name, run `composer models:docs` and `composer ide:helpers`.
 - A class is imported under its own name. Two classes of one name are told apart by importing their namespaces

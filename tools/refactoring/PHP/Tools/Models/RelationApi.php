@@ -16,8 +16,8 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Support\Committer;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -26,33 +26,35 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * create method; the model uses its RelationApi trait, a child is created through its parent's create method, and a
  * generated file no model needs is deleted. Takes no arguments.
  */
-final class RelationApi extends RefactorTool
+final class RelationApi extends CodeGenerator
 {
-    private const string API_FOLDER = '/Concerns/Api/';
-
     // ----------[ Steps ]----------
+
+    public static function key(): string
+    {
+        return 'model-api';
+    }
 
     protected function steps(): array
     {
         return [
-            $this->writeApi(...),
+            $this->writeGenerated(...),
             $this->createThroughParents(...),
             UnusedImportDropper::class,
         ];
     }
 
     /**
-     * Writes each model's traits, has the model use its RelationApi trait, and deletes the generated files no model
-     * needs.
+     * Has each model use its RelationApi trait and gives the traits of every model.
      */
-    private function writeApi(CodebaseTree $tree): void
+    protected function generate(CodebaseTree $tree): array
     {
         $writer = new RelationApiWriter($tree);
         $expected = [];
 
         foreach ($tree->files(['extends']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $model) {
-                if ($writer->isModel($model) && ! $this->isGenerated($file) && ! $this->isFixture($file)) {
+                if ($writer->isModel($model) && ! self::isGenerated($file) && ! $this->isFixture($file)) {
                     $files = $writer->filesOf($model, $file->path);
                     $expected = [
                         ...$expected,
@@ -63,15 +65,7 @@ final class RelationApi extends RefactorTool
             }
         }
 
-        foreach ($expected as $path => $code) {
-            $this->writeFile($tree, $path, $code);
-        }
-
-        foreach ($tree->files([RelationApiWriter::GENERATED_MARK]) as $file) {
-            if ($this->isGenerated($file) && ! isset($expected[$file->path])) {
-                $file->delete();
-            }
-        }
+        return $expected;
     }
 
     /**
@@ -122,18 +116,6 @@ final class RelationApi extends RefactorTool
     }
 
     /**
-     * Writes the generated file when its code changed.
-     */
-    private function writeFile(CodebaseTree $tree, string $path, string $code): void
-    {
-        $file = $tree->textFile($path);
-
-        if ($file->code !== $code) {
-            $file->rewriteText($code);
-        }
-    }
-
-    /**
      * Calls the parent's create method in place of each Child::create(parent, ...) outside the generated traits.
      */
     private function createThroughParents(CodebaseTree $tree): void
@@ -145,7 +127,7 @@ final class RelationApi extends RefactorTool
         }
 
         foreach ($tree->files(['::create(']) as $file) {
-            if ($this->isGenerated($file) || $this->isFixture($file)) {
+            if (self::isGenerated($file) || $this->isFixture($file)) {
                 continue;
             }
 
@@ -199,14 +181,6 @@ final class RelationApi extends RefactorTool
     private function isFixture(TreeFile $file): bool
     {
         return str_contains($file->path, '/engine-tests/Fixtures/');
-    }
-
-    /**
-     * Whether the file is one of the generated relation traits.
-     */
-    private function isGenerated(TreeFile $file): bool
-    {
-        return str_contains($file->path, self::API_FOLDER) && str_contains($file->code, RelationApiWriter::GENERATED_MARK);
     }
 
     // ----------[ Tests ]----------

@@ -17,6 +17,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
+use Tools\Refactoring\PHP\Tools\Models\RelationApi;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
  * Writes a model's relation API from the tree: one trait per relation with its read methods, and for a relation to a
@@ -223,7 +225,7 @@ final class RelationApiWriter
             $imports[] = 'Illuminate\Database\Eloquent\Collection';
         }
 
-        $imports = array_values(array_unique($imports));
+        $imports = array_values(array_unique([...$imports, CodeGenerator::ATTRIBUTE]));
         sort($imports);
 
         return [
@@ -694,9 +696,10 @@ final class RelationApiWriter
 
         $methods = implode("\n", $trait['methods']);
         $mark = self::GENERATED_MARK;
+        $attribute = self::attributeLine();
 
         return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\n{$imports}\n/**\n * {$mark} from "
-            ."{$source}; do not edit by hand.\n */\ntrait {$name}\n{\n{$methods}}\n";
+            ."{$source}; do not edit by hand.\n */\n{$attribute}\ntrait {$name}\n{\n{$methods}}\n";
     }
 
     /**
@@ -714,8 +717,20 @@ final class RelationApiWriter
         }
 
         $mark = self::GENERATED_MARK;
+        $import = CodeGenerator::ATTRIBUTE;
+        $attribute = self::attributeLine();
 
-        return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\n/**\n * {$mark} from {$model}'s "
-            ."relations; do not edit by hand.\n */\ntrait {$name}\n{\n{$uses}}\n";
+        return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\nuse {$import};\n\n/**\n * {$mark} from "
+            ."{$model}'s relations; do not edit by hand.\n */\n{$attribute}\ntrait {$name}\n{\n{$uses}}\n";
+    }
+
+    /**
+     * The attribute line that marks a generated trait with the relation API's key.
+     */
+    private static function attributeLine(): string
+    {
+        $key = RelationApi::key();
+
+        return "#[Generated('{$key}')]";
     }
 }
