@@ -9,7 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\Account;
 
 /**
- * Deletes an account; its login stays in its folder.
+ * Deletes an account and the login the journal holds for it.
  */
 final readonly class DeleteAccountCommand extends Command
 {

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
@@ -14,10 +15,12 @@ use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Listeners\UpdateActorName;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
@@ -59,6 +62,7 @@ final readonly class AgentsDomain implements Domain
             UpdateAgentCommand::class,
             DeleteAgentCommand::class,
             StartAgentWaitCommand::class,
+            MoveAgentsToAccountCommand::class,
         ];
     }
 
@@ -77,6 +81,9 @@ final readonly class AgentsDomain implements Domain
         return [
             MessageCreated::class => [
                 ReplyToNewMessage::class,
+            ],
+            AccountEvent::class => [
+                MoveAgentsWithoutAccount::class,
             ],
             AgentCreated::class => [
                 UpdateActorName::class,

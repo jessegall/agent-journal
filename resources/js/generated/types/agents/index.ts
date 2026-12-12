@@ -1,10 +1,44 @@
-import { DriverMarkData, AccountSignInData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
 readonly signIns: AccountSignInData[],
 };
+export type AccountReaderData = {
+readonly title: string,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly fields: ReaderFieldData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly sections: ReaderSectionData[],
+};
+export type AccountShowPage = {
+reader?: RecordReaderData,
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type AccountsIndexPage = {
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type AccountsPageLayout = {
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,

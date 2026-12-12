@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Events\AccountCreated;
+use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
@@ -28,6 +30,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> heldFor(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -64,6 +67,7 @@ final class Account extends RootModel
         $account->provider = $data->provider;
         $account->label = $data->label;
         $account->save();
+        $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
     }
@@ -79,6 +83,7 @@ final class Account extends RootModel
         $account->actor_id = new Some($actor->getKey());
         $account->label = self::LOCAL_LABEL_PREFIX.$provider->label();
         $account->save();
+        $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
     }
@@ -101,8 +106,22 @@ final class Account extends RootModel
         $account->provider = $login->provider;
         $account->label = $accountName->getOrCall(static fn (): string => self::nextDefaultLabel($login->provider));
         $account->save();
+        $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Removes the account; the agents that run on it are moved by the Agents domain.
+     */
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+        $this->raise(new AccountDeleted($this->id, $this->provider->key()));
+
+        return $deleted;
     }
 
     // ----------[ Getters ]----------
@@ -181,6 +200,17 @@ final class Account extends RootModel
     protected function localOf(Builder $query, string $actorId, AccountProvider $provider): void
     {
         $query->where('actor_id', $actorId)->where('provider', $provider->key());
+    }
+
+    /**
+     * Limits the accounts to the provider's logins the journal holds, not the local ones of a user's machine.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function heldFor(Builder $query, string $provider): void
+    {
+        $query->whereNull('actor_id')->where('provider', $provider);
     }
 
     /**

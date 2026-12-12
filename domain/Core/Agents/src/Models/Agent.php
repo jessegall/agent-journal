@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Casts\DriverEffortCast;
@@ -65,6 +66,8 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -156,6 +159,16 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Moves the agent to another account, which its next turn runs on.
+     */
+    public function moveTo(Account $account): void
+    {
+        $this->account_id = $account->id;
+        $this->save();
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
      * Removes the agent; its actor stays.
      */
     public function delete(): bool
@@ -164,6 +177,16 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
         $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number));
 
         return $deleted;
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the agent's program signs in with a login of the account's provider.
+     */
+    public function runsOn(Account $account): bool
+    {
+        return $this->provider()->key() === $account->provider->key();
     }
 
     // ----------[ Getters ]----------
@@ -295,6 +318,29 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     protected function ofActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the query to the agents whose account is none of these, such as one that was deleted.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function outsideAccounts(Builder $query, array $accountIds): void
+    {
+        $query->whereNotIn('account_id', $accountIds);
+    }
+
+    /**
+     * Limits the query to the agents on the account.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
     }
 
     /**

@@ -152,6 +152,68 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQuer
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts/{account}'
+*/
+const RenderPageControllere130108836210f9a67d38ae76f50612b = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere130108836210f9a67d38ae76f50612b.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllere130108836210f9a67d38ae76f50612b.definition = {
+    methods: ["get","head"],
+    url: '/accounts/{account}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts/{account}'
+*/
+RenderPageControllere130108836210f9a67d38ae76f50612b.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { account: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            account: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        account: args.account,
+    }
+
+    return RenderPageControllere130108836210f9a67d38ae76f50612b.definition.url
+            .replace('{account}', parsedArgs.account.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts/{account}'
+*/
+RenderPageControllere130108836210f9a67d38ae76f50612b.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere130108836210f9a67d38ae76f50612b.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts/{account}'
+*/
+RenderPageControllere130108836210f9a67d38ae76f50612b.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllere130108836210f9a67d38ae76f50612b.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 const RenderPageController7b2eda49dbab55e777d154efbde5f8c5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3309,6 +3371,7 @@ const RenderPageController = {
     '/agents': RenderPageController0d7e397564ddf1e4f5234d37d8bd0502,
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
+    '/accounts/{account}': RenderPageControllere130108836210f9a67d38ae76f50612b,
     '/inboxes': RenderPageController7b2eda49dbab55e777d154efbde5f8c5,
     '/inboxes/{inbox}': RenderPageController8a029ea37b546119e74bd8424e069293,
     '/chats': RenderPageController0d958d3c255923e9dcb1e53539810c55,

@@ -58,6 +58,22 @@ final readonly class LoginFileWriter
     }
 
     /**
+     * Erases the account's login; its sessions stay, so agents moved to another account can take them along.
+     */
+    public function erase(string $accountId, AccountProvider $provider): void
+    {
+        $this->files->delete($this->loginPathOf($accountId, $provider));
+    }
+
+    /**
+     * Copies the session transcripts of one account to another, so agents moved there resume where they were.
+     */
+    public function copySessions(string $accountId, string $newAccountId): void
+    {
+        $this->files->copyDirectory($this->sessionsPathOf($accountId), $this->sessionsPathOf($newAccountId));
+    }
+
+    /**
      * The path of the account's login file for the provider.
      */
     public function loginPathOf(string $accountId, AccountProvider $provider): string
