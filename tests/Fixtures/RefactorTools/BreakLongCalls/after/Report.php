@@ -9,10 +9,10 @@ final class Report
     public function line(): string
     {
         return $this->join(
-'first argument is long enough',
- 'second argument is long enough',
- 'third argument is longer',
-);
+            'first argument is long enough',
+            'second argument is long enough',
+            'third argument is longer',
+        );
     }
 
     public function short(): string

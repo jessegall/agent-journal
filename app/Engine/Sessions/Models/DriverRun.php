@@ -228,7 +228,10 @@ final class DriverRun extends RootModel
     public function toolCallsOfType(ToolType $type, int $limit): array
     {
         $allRequests = $this->toolRequests($limit);
-        $requests = array_filter($allRequests, static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type);
+        $requests = array_filter(
+            $allRequests,
+            static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type,
+        );
 
         return $this->toolCallsOfRequests(array_values($requests), $limit);
     }

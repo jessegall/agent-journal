@@ -79,13 +79,16 @@ final class BreakLongCalls extends RefactorTool
         $closings = [];
         $commas = [];
         $trailing = [];
+        $indents = [];
 
         foreach (array_keys($breaks) as $open) {
             $close = self::closingOf($tokens, $open);
-            $closings[$close] = true;
+            $indent = self::indentOf($tokens, $open);
+            $closings[$close] = $indent;
+            $indents[$open] = $indent;
 
             foreach (self::topLevelCommas($tokens, $open, $close) as $comma) {
-                $commas[$comma] = true;
+                $commas[$comma] = $indent;
             }
 
             if (! self::isTrailingComma($tokens, $close)) {
@@ -94,24 +97,56 @@ final class BreakLongCalls extends RefactorTool
         }
 
         $rewritten = '';
+        $isAfterBreak = false;
 
         foreach ($tokens as $index => $token) {
+            if ($isAfterBreak && $token->id === T_WHITESPACE) {
+                $isAfterBreak = false;
+
+                continue;
+            }
+
+            $isAfterBreak = false;
+
             if (isset($trailing[$index])) {
                 $rewritten .= ',';
             }
 
             if (isset($closings[$index])) {
-                $rewritten .= "\n";
+                $rewritten .= "\n".$closings[$index];
             }
 
             $rewritten .= $token->text;
 
-            if (isset($breaks[$index]) || isset($commas[$index])) {
-                $rewritten .= "\n";
+            $argumentIndent = $indents[$index] ?? $commas[$index] ?? null;
+
+            if ($argumentIndent !== null) {
+                $rewritten .= "\n".$argumentIndent.'    ';
+                $isAfterBreak = true;
             }
         }
 
         return $rewritten;
+    }
+
+    /**
+     * The indentation of the line the token stands on.
+     *
+     * @param  list<PhpToken>  $tokens
+     */
+    private static function indentOf(array $tokens, int $index): string
+    {
+        $line = $tokens[$index]->line;
+        $first = $index;
+
+        while ($first > 0 && $tokens[$first - 1]->line === $line) {
+            $first--;
+        }
+
+        $before = $first > 0 ? $tokens[$first - 1]->text : '';
+        $lastBreak = strrpos($before, "\n");
+
+        return $lastBreak === false ? '' : substr($before, $lastBreak + 1);
     }
 
     /**

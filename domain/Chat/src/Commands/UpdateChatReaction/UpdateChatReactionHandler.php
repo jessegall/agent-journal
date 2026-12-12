@@ -39,9 +39,19 @@ final readonly class UpdateChatReactionHandler extends CommandHandler
         $authenticatedActorId = $command->authenticatedActorId;
 
         if ($isGiven) {
-            return new RemoveMessageReactionCommand($authenticatedActorId, $command->inboxId, $command->messageId, $command->data);
+            return new RemoveMessageReactionCommand(
+                $authenticatedActorId,
+                $command->inboxId,
+                $command->messageId,
+                $command->data,
+            );
         }
 
-        return new AddMessageReactionCommand($authenticatedActorId, $command->inboxId, $command->messageId, $command->data);
+        return new AddMessageReactionCommand(
+            $authenticatedActorId,
+            $command->inboxId,
+            $command->messageId,
+            $command->data,
+        );
     }
 }

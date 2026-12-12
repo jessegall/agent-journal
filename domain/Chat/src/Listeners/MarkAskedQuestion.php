@@ -31,7 +31,10 @@ final readonly class MarkAskedQuestion
     {
         $authenticatedActorId = $this->questions->findOrFail($created->questionId)->actor_id;
 
-        $chat = $this->runs->lastSubjectOf($authenticatedActorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+        $chat = $this->runs->lastSubjectOf(
+            $authenticatedActorId,
+            ChatSubject::PREFIX,
+        )->flatMap(ChatSubject::chatIdOf(...));
 
         foreach ($chat as $inboxId) {
             $data = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);

@@ -48,7 +48,10 @@ final class DriverServiceProvider extends ServiceProvider
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
         $this->app->singleton(ProviderHooksRegistry::class, $this->hooksRegistry(...));
-        $this->app->singleton(AccountProviderRegistry::class, static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS));
+        $this->app->singleton(
+            AccountProviderRegistry::class,
+            static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS),
+        );
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);

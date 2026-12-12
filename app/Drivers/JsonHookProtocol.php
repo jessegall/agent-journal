@@ -38,7 +38,7 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
     private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
 
     /**
-     * The inputs of a journal tool that say what it is about, the first one given wins: a record's title, a note's text.
+     * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
      */
     private const array JOURNAL_DETAIL_KEYS = [
         'title',
@@ -57,8 +57,17 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
         $toolName = $hook->toolName();
         $toolType = $this->toolTypeOf($toolName);
         $toolSummary = $this->detailOf($hook);
+        $event = $hook->eventName();
+        $shellCall = $this->shellCallOf($hook);
 
-        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType, $toolSummary);
+        return new HookCall(
+            $event,
+            $toolName,
+            $shellCall,
+            $payload,
+            $toolType,
+            $toolSummary,
+        );
     }
 
     /**

@@ -102,6 +102,6 @@ abstract class ChatsPageLayout extends ListPageLayout
         $href = route('chats.new');
         $create = PageActionData::visit('New chat', $href);
 
-        return PageActionSetData::withOptions($create, []);
+        return PageActionSetData::withPrimary($create);
     }
 }

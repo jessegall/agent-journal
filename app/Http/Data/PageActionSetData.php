@@ -37,6 +37,14 @@ final class PageActionSetData extends Data
     }
 
     /**
+     * A primary action alone.
+     */
+    public static function withPrimary(PageActionData $primary): self
+    {
+        return self::withOptions($primary, []);
+    }
+
+    /**
      * A primary action with the options behind its caret, and no menu.
      *
      * @param  list<PageActionData>  $options

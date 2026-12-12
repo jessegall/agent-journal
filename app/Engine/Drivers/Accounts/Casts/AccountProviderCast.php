@@ -46,8 +46,12 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
      * @param  CreationContext<*>  $context
      * @return AccountProvider
      */
-    public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): AccountProvider
-    {
+    public function cast(
+        DataProperty $property,
+        mixed $value,
+        array $properties,
+        CreationContext $context,
+    ): AccountProvider {
         return $this->providerOf($value);
     }
 

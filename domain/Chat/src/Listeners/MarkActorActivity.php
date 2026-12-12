@@ -26,7 +26,10 @@ final readonly class MarkActorActivity
     {
         $authenticatedActorId = $activity->actorId();
 
-        $chat = $this->runs->lastSubjectOf($authenticatedActorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+        $chat = $this->runs->lastSubjectOf(
+            $authenticatedActorId,
+            ChatSubject::PREFIX,
+        )->flatMap(ChatSubject::chatIdOf(...));
 
         foreach ($chat as $inboxId) {
             $subject = $activity->activityLine();

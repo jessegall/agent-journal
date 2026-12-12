@@ -60,7 +60,7 @@ final class AddAccountDialogData extends Data
     {
         $add = PageActionData::dialog('Add account', self::DIALOG);
 
-        return PageActionSetData::withOptions($add, []);
+        return PageActionSetData::withPrimary($add);
     }
 
     /**

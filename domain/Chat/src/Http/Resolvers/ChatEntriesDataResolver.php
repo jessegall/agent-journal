@@ -62,8 +62,11 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      * @param  Collection<int, ChatMark>  $markModels
      * @return list<ChatEntryData>
      */
-    private static function entriesInOrder(ChatEntryFactory $authors, Collection $messageModels, Collection $markModels): array
-    {
+    private static function entriesInOrder(
+        ChatEntryFactory $authors,
+        Collection $messageModels,
+        Collection $markModels,
+    ): array {
         $messages = $messageModels->map($authors->entryOfMessage(...))->all();
         $marks = $markModels->map($authors->entryOfMark(...))->all();
 
