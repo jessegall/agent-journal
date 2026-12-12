@@ -34,6 +34,6 @@ final readonly class UpdateShellSegmentHandler extends CommandHandler
 
         $this->segments->stop($command->segmentId, $data->at, $data->exitCode);
 
-        yield new ShellSegmentStopped($command->segmentId);
+        yield new ShellSegmentStopped($command->segmentId, $data->exitCode);
     }
 }

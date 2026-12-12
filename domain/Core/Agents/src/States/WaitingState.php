@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\States;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StateType;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Events\AgentWaitDeleted;
+use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+
+/**
+ * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
+ * ends.
+ */
+#[StateType('agents.waiting')]
+final class WaitingState extends ActorState
+{
+    /**
+     * The id of the wrapped segment the agent waits for.
+     */
+    public string $segmentId = '';
+
+    /**
+     * The command as the agent wrote it.
+     */
+    public string $command = '';
+
+    /**
+     * The agent's few words on what the command does.
+     */
+    public string $title = '';
+
+    /**
+     * Whether the agent's turn ended while it waited.
+     */
+    public bool $isTurnOver = false;
+
+    /**
+     * Whether the command ended.
+     */
+    public bool $hasStopped = false;
+
+    /**
+     * The command's exit code, once it ended.
+     */
+    public int $exitCode = 0;
+
+    /**
+     * Whether the wait is over.
+     */
+    public bool $isDone = false;
+
+    public function isFinished(): bool
+    {
+        return $this->isDone;
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    /**
+     * @return iterable<AgentWaitDeleted>
+     */
+    public function onExit(): iterable
+    {
+        yield new AgentWaitDeleted($this->actorId);
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Ends the wait as a new turn begins: the command ended, or a message came in.
+     *
+     * @return iterable<never>
+     */
+    #[Hook(HookType::SessionStarted)]
+    public function onSessionStarted(HookCall $call): iterable
+    {
+        $this->isDone = true;
+
+        return [];
+    }
+
+    /**
+     * Adds a notice that the command ended to the next tool the agent uses while it still works.
+     *
+     * @return iterable<ContextLine>
+     */
+    #[Hook(HookType::ToolFinished)]
+    public function onToolFinished(HookCall $call): iterable
+    {
+        if (! $this->hasStopped) {
+            return;
+        }
+
+        $this->isDone = true;
+
+        yield new ContextLine($this->notice());
+    }
+
+    /**
+     * Lets the agent end its turn while the command runs; once it ended, keeps the agent working to read it.
+     *
+     * @return iterable<StateResponse>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): iterable
+    {
+        if ($this->hasStopped) {
+            $this->isDone = true;
+
+            yield StateResponse::deny($this->notice());
+
+            return;
+        }
+
+        $this->isTurnOver = true;
+
+        yield StateResponse::allow();
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Records that the command ended, and starts a new turn for the agent when its turn is over.
+     *
+     * @return iterable<ReplyToFinishedWait>
+     */
+    public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
+    {
+        $isAnotherSegment = $event->segmentId !== $this->segmentId;
+
+        if ($isAnotherSegment) {
+            return;
+        }
+
+        $this->hasStopped = true;
+        $this->exitCode = $event->exitCode;
+
+        if ($this->isTurnOver) {
+            $this->isDone = true;
+
+            yield new ReplyToFinishedWait($this->actorId, $this->notice());
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * What the agent reads when the command it waited for ended.
+     */
+    private function notice(): string
+    {
+        return "The command you waited for, {$this->title} ({$this->command}), ended with exit code {$this->exitCode}. "
+            .'Read its output and carry on.';
+    }
+}

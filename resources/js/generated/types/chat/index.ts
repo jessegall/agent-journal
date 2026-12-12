@@ -23,6 +23,8 @@ readonly activityLabel: string,
 readonly terminalLabel: string,
 readonly thinkingLabel: string,
 readonly stop: ChatStopData | null,
+readonly waitingLabel: string,
+readonly waitingFor: string | null,
 };
 export type ChatAgentData = {
 readonly actorId: string,

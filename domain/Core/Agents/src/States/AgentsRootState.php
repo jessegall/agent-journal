@@ -13,6 +13,7 @@ use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Events\AgentWaitCreated;
 
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
@@ -81,6 +82,27 @@ final class AgentsRootState extends ActorState
         }
 
         return [];
+    }
+
+    /**
+     * Puts a waiting state on the stack when the actor says it waits for one of its running commands.
+     *
+     * @return iterable<WaitingState>
+     */
+    public function onAgentWaitCreated(AgentWaitCreated $event): iterable
+    {
+        $isAnotherActor = $event->actorId !== $this->actorId;
+
+        if ($isAnotherActor) {
+            return;
+        }
+
+        $waiting = new WaitingState();
+        $waiting->segmentId = $event->segmentId;
+        $waiting->command = $event->command;
+        $waiting->title = $event->title;
+
+        yield $waiting;
     }
 
     // ----------[ Internals ]----------

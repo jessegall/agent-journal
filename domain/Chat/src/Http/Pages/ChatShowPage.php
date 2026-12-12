@@ -22,6 +22,7 @@ use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
+use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
@@ -48,7 +49,7 @@ final class ChatShowPage extends ChatPageLayout
     ])]
     public LiveProp|array $entries;
 
-    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class])]
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class, AgentWaitEvent::class])]
     public LiveProp|ChatAgentBarData $agentBar;
 
     /**

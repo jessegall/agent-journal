@@ -231,7 +231,9 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
         $text = $line->textOf($segment);
         $shape = $this->shapes->ofCommand($text);
 
-        if (! $isUnknownToRules || array_key_exists($shape, $this->unclassified)) {
+        $isClassifiedOrQueued = ! $isUnknownToRules || array_key_exists($shape, $this->unclassified);
+
+        if ($isClassifiedOrQueued) {
             return;
         }
 

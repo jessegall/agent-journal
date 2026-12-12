@@ -9,5 +9,5 @@ namespace App\Engine\Shell\Events;
  */
 final readonly class ShellSegmentStopped implements ProcessEvent
 {
-    public function __construct(public string $segmentId) {}
+    public function __construct(public string $segmentId, public int $exitCode) {}
 }

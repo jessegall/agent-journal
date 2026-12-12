@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Jobs;
+
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\SessionRunner;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesStore;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Starts a new turn for an agent whose awaited command ended: in the inbox it last worked in, its reply posted there.
+ */
+final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
+{
+    /**
+     * The start of the subject of a turn the agent runs in an inbox.
+     */
+    private const string INBOX_SUBJECT_PREFIX = 'inbox:';
+
+    public function __construct(public string $actorId, public string $notice) {}
+
+    /**
+     * Runs the agent's turn on the notice and posts its reply; does nothing when the agent never worked in an inbox.
+     */
+    public function handle(
+        DriverRunStore $runs,
+        InboxesStore $inboxes,
+        SessionRunner $sessions,
+        ActorResolver $actors,
+    ): void {
+        $subject = $runs->lastSubjectOf($this->actorId, self::INBOX_SUBJECT_PREFIX);
+        $inboxId = $subject->map(self::inboxIdOf(...));
+
+        foreach ($inboxId as $id) {
+            $this->replyIn($id, $inboxes, $sessions, $actors);
+        }
+    }
+
+    /**
+     * Runs the turn for the inbox and posts the reply once the turn completes.
+     */
+    private function replyIn(
+        string $inboxId,
+        InboxesStore $inboxes,
+        SessionRunner $sessions,
+        ActorResolver $actors,
+    ): void {
+        $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
+        $actor = $actors->actorOf($this->actorId);
+        $sessionReply = $sessions->request($actor, $agent->sessionSettingsFor($inboxId), $this->notice);
+
+        if (! $sessionReply->isCompleted) {
+            return;
+        }
+
+        $reply = new CreateMessageData($sessionReply->text);
+        $inboxes->createMessage($actor, $inboxId, $reply);
+    }
+
+    /**
+     * The inbox id a turn's subject names.
+     */
+    private static function inboxIdOf(string $subject): string
+    {
+        $prefixLength = strlen(self::INBOX_SUBJECT_PREFIX);
+
+        return substr($subject, $prefixLength);
+    }
+}

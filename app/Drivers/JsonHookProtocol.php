@@ -167,7 +167,9 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     {
         $isToolFinished = HookType::tryFrom($call->event) === HookType::ToolFinished;
 
-        if ($isToolFinished && $response->context !== '') {
+        $hasToolFinishedContext = $isToolFinished && $response->context !== '';
+
+        if ($hasToolFinishedContext) {
             return $this->toolFinishedReplyOf($response);
         }
 

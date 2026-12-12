@@ -31,4 +31,15 @@ final class AgentRefused extends RuntimeException
     {
         return new self('agent.actor_already_used', "Actor {$actorId} is an agent already.");
     }
+
+    /**
+     * Refuses a wait for a command the agent has not started or that has ended.
+     */
+    public static function commandNotRunning(string $command): self
+    {
+        return new self(
+            'agent.command_not_running',
+            "No command of yours that reads \"{$command}\" is running. Name one command of the line exactly as you wrote it.",
+        );
+    }
 }

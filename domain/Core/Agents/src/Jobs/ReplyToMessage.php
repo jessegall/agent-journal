@@ -8,14 +8,12 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\SessionReply;
 use App\Engine\Sessions\SessionRunner;
-use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\Some;
 
 /**
  * Sends a message to the agent's program and writes its answer to the inbox as the agent. A turn that does not
@@ -23,11 +21,6 @@ use PhpOption\Some;
  */
 final readonly class ReplyToMessage implements ShouldQueue
 {
-    /**
-     * The folder the agent works in inside its container: the agent image's scratch folder.
-     */
-    private const string WORKING_FOLDER = '/projects/scratch';
-
     public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
 
     /**
@@ -54,7 +47,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $this->markWaitingMessagesRead($inboxes, $actor);
-        $settings = $this->settingsFor($agent);
+        $settings = $agent->sessionSettingsFor($this->inboxId);
         $prompt = $this->promptOf($message, $inboxes);
 
         return $sessions->request($actor, $settings, $prompt);
@@ -110,22 +103,5 @@ final readonly class ReplyToMessage implements ShouldQueue
         foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
             $inboxes->readMessage($agent, $this->inboxId, $messageId);
         }
-    }
-
-    /**
-     * How the agent runs its turn: its driver, account and model, in the scratch folder, for this inbox.
-     */
-    private function settingsFor(Agent $agent): SessionSettings
-    {
-        $subject = "inbox:{$this->inboxId}";
-
-        return new SessionSettings(
-            $agent->driver,
-            new Some($agent->account_id),
-            $agent->model,
-            new Some($agent->effort),
-            self::WORKING_FOLDER,
-            $subject,
-        );
     }
 }

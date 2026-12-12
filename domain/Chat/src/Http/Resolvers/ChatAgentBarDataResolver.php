@@ -17,9 +17,11 @@ use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Listeners\ShowAgentWait;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
 /**
@@ -41,6 +43,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     private const string THINKING_LABEL = 'thinking';
 
+    private const string WAITING_LABEL = 'waiting';
+
     private const string MODEL_LABEL = 'Model';
 
     private const string EFFORT_LABEL = 'Effort';
@@ -51,6 +55,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
         private AccountProviderRegistry $providers,
+        private ShowAgentWait $waits,
     ) {}
 
     /**
@@ -59,11 +64,12 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     public function resolve(): ChatAgentBarData
     {
         $inbox = $this->request->record();
-        $agent = $this->agents->forActorIds($inbox->memberActorIds())->first();
-        $chatAgent = Option::fromValue($agent)->map($this->chatAgentOf(...));
+        $foundAgent = $this->agentOf($inbox);
+        $chatAgent = $foundAgent->map($this->chatAgentOf(...));
         $isWorking = ChatMark::isAgentWorkingIn($inbox->id);
         $active = $this->currentActivityOf($inbox->id, $isWorking);
         $stop = $this->stopButtonOf($inbox->id, $isWorking);
+        $waitingFor = $foundAgent->flatMap($this->waitOf(...));
 
         return new ChatAgentBarData(
             $active,
@@ -75,7 +81,32 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             self::TERMINAL_LABEL,
             self::THINKING_LABEL,
             $stop,
+            self::WAITING_LABEL,
+            $waitingFor,
         );
+    }
+
+    /**
+     * The chat's agent; none for a chat without one.
+     *
+     * @return Option<Agent>
+     */
+    private function agentOf(Inbox $inbox): Option
+    {
+        $memberIds = $inbox->memberActorIds();
+        $agent = $this->agents->forActorIds($memberIds)->first();
+
+        return Option::fromValue($agent);
+    }
+
+    /**
+     * The title of what the agent says it waits for; none while it waits for nothing.
+     *
+     * @return Option<string>
+     */
+    private function waitOf(Agent $agent): Option
+    {
+        return $this->waits->waitOf($agent->actor_id);
     }
 
     /**

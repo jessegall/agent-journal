@@ -19,6 +19,7 @@ final class ChatAgentBarData extends Data
     /**
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
      * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
+     * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      */
     public function __construct(
         public readonly string $active,
@@ -32,5 +33,8 @@ final class ChatAgentBarData extends Data
         public readonly string $thinkingLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $stop,
+        public readonly string $waitingLabel,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $waitingFor,
     ) {}
 }

@@ -41,6 +41,8 @@ const bar = {
         confirmLabel: "Stop",
         cancelLabel: "Keep working",
     },
+    waitingLabel: "waiting",
+    waitingFor: null,
 };
 
 it("shows what the agent is doing and opens its menu with its page and recent activity", async () => {
@@ -95,4 +97,13 @@ it("rolls each command the agent starts into place, program and arguments apart,
     expect(view.get("[data-chat-activity-line]").text()).toBe("thinking");
     view.unmount();
     vi.useRealTimers();
+});
+
+it("shows that the agent waits and, smaller, what it waits for", () => {
+    const waitingBar = { ...bar, isWorking: false, active: "Idle", stop: null, waitingFor: "the test suite" };
+    const view = mount(ChatAgentBar, { props: { bar: waitingBar } });
+
+    expect(view.get("[data-chat-waiting]").text()).toContain("waiting");
+    expect(view.get("[data-chat-waiting-for]").text()).toBe("the test suite");
+    view.unmount();
 });

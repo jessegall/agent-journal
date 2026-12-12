@@ -18,6 +18,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
@@ -37,6 +38,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -84,6 +86,11 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     private const string READER_MODEL = 'Model';
 
     private const string READER_EFFORT = 'Effort';
+
+    /**
+     * The folder the agent works in inside its container: the agent image's scratch folder.
+     */
+    private const string WORKING_FOLDER = '/projects/scratch';
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -194,6 +201,23 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
         return ListPageItemData::of($this->id, $this->name, Icon::Agents, $href)
             ->withLine("{$this->driver::key()} · {$this->model->key()}");
+    }
+
+    /**
+     * How the agent runs a turn in an inbox: its driver, account, model and effort, in the scratch folder.
+     */
+    public function sessionSettingsFor(string $inboxId): SessionSettings
+    {
+        $subject = "inbox:{$inboxId}";
+
+        return new SessionSettings(
+            $this->driver,
+            new Some($this->account_id),
+            $this->model,
+            new Some($this->effort),
+            self::WORKING_FOLDER,
+            $subject,
+        );
     }
 
     // ----------[ Asserts ]----------

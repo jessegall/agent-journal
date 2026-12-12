@@ -54,16 +54,27 @@ final readonly class ShowAgentActivity
     {
         $actor = $this->segments->actorOf($started->segmentId);
         $segment = $this->segments->segment($started->segmentId);
+        $isSegmentGone = $actor->isEmpty() || $segment->isEmpty();
 
-        if ($actor->isEmpty() || $segment->isEmpty()) {
+        if ($isSegmentGone) {
             return;
         }
 
         $activity = $this->activityOf($started->segmentId, $actor->get(), $segment->get());
         $recent = $this->recentWith($activity);
+        $this->broadcastToEveryUser($recent);
+    }
 
+    /**
+     * Sends the agent's latest commands to every user's chat pages.
+     *
+     * @param  list<ChatAgentActivityData>  $recent
+     */
+    private function broadcastToEveryUser(array $recent): void
+    {
         foreach (User::query()->pluck('id') as $userId) {
-            $this->events->dispatch(new ChatAgentActivityShown((string) $userId, $recent));
+            $shown = new ChatAgentActivityShown((string) $userId, $recent);
+            $this->events->dispatch($shown);
         }
     }
 
@@ -79,7 +90,9 @@ final readonly class ShowAgentActivity
          */
         $kept = $this->cache->get($this->recentKey($actorId), []);
 
-        return array_map(ChatAgentActivityData::fromStored(...), $kept);
+        $recent = ChatAgentActivityData::collect($kept);
+
+        return array_values($recent);
     }
 
     /**
@@ -133,7 +146,9 @@ final readonly class ShowAgentActivity
     {
         $segments = $this->reader->read($segment->text, ShellDialect::Bash)->segments;
 
-        if ($segments === [] || $segments[0]->program->isEmpty()) {
+        $hasNoProgram = $segments === [] || $segments[0]->program->isEmpty();
+
+        if ($hasNoProgram) {
             return new ChatAgentActivityData($segmentId, $actorId, $segment->text, None::create());
         }
 

@@ -78,7 +78,9 @@ final readonly class HookProtocol extends JsonHookProtocol
         $isToolRequest = HookType::tryFrom($call->event) === HookType::ToolRequested;
         $hasHookOutput = $response->shellCommand->isDefined() || $response->context !== '';
 
-        if (! $isToolRequest || ! $hasHookOutput) {
+        $isPassedOn = ! $isToolRequest || ! $hasHookOutput;
+
+        if ($isPassedOn) {
             return parent::passedReplyOf($call, $response);
         }
 

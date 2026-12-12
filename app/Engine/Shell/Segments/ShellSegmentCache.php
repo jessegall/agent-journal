@@ -7,7 +7,9 @@ namespace App\Engine\Shell\Segments;
 use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Illuminate\Contracts\Cache\Repository;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Keeps the wrapped segments of each shell tool call in the cache, with when each started and stopped, and the line
@@ -19,6 +21,11 @@ final readonly class ShellSegmentCache
      * How long a tool call's segments are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 86400;
+
+    /**
+     * The most segments kept per actor for finding the one it waits for.
+     */
+    private const int ACTOR_SEGMENTS_LIMIT = 50;
 
     public function __construct(private Repository $cache) {}
 
@@ -36,6 +43,45 @@ final readonly class ShellSegmentCache
             $record = ['actorId' => $actorId, 'text' => $segment->text];
             $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
         }
+
+        $actorKey = $this->actorKey($actorId);
+        $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
+        $this->cache->put($actorKey, $recent, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * The newest of an actor's recent segments that reads as the command and may still be waited for; none when no
+     * such segment runs.
+     *
+     * @return Option<ShellSegmentTime>
+     */
+    public function awaitableSegmentOf(string $actorId, string $command): Option
+    {
+        $recentIds = $this->cache->get($this->actorKey($actorId), []);
+        $ids = array_reverse($recentIds);
+        $times = array_map($this->timeOf(...), $ids);
+        $kept = array_filter($times);
+
+        return self::newestAwaitable($kept, trim($command));
+    }
+
+    /**
+     * The first of the segments, newest first, that reads as the text and may still be waited for; none when none does.
+     *
+     * @param  array<ShellSegmentTime>  $times
+     * @return Option<ShellSegmentTime>
+     */
+    private static function newestAwaitable(array $times, string $text): Option
+    {
+        foreach ($times as $time) {
+            $isAwaited = $time->text === $text && $time->allowsAwait();
+
+            if ($isAwaited) {
+                return new Some($time);
+            }
+        }
+
+        return None::create();
     }
 
     /**
@@ -145,6 +191,14 @@ final readonly class ShellSegmentCache
         $exitCode = Option::fromValue($record['exitCode'] ?? null);
 
         return new ShellSegmentTime($segmentId, $record['text'], $startedAt, $stoppedAt, $exitCode);
+    }
+
+    /**
+     * The cache key of an actor's recent segment ids, the newest last.
+     */
+    private function actorKey(string $actorId): string
+    {
+        return "shell-actor-segments:{$actorId}";
     }
 
     /**

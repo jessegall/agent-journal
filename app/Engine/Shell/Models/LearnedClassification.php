@@ -36,28 +36,16 @@ final class LearnedClassification extends RootModel
      */
     public static function create(Actor $actor, string $shape, string $program, array $actions): self
     {
-        $classification = self::query()->ofShape($shape)->option()->getOrCall(self::newOf(...));
+        $classification = self::query()->ofShape($shape)->option()->getOrCall(static fn (): self => new self());
+        $values = array_map(self::valueOf(...), $actions);
         $classification->shape = $shape;
         $classification->program = $program;
-        $classification->actions = implode(',', array_map(self::valueOf(...), $actions));
+        $classification->actions = implode(',', $values);
         $classification->actor_id = $actor->getKey();
         $classification->save();
         $classification->raise(new ShellClassificationCreated($classification->actor_id, $shape));
 
         return $classification;
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * Narrows the query to the classification of one shape.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofShape(Builder $query, string $shape): void
-    {
-        $query->where('shape', $shape);
     }
 
     // ----------[ Getters ]----------
@@ -75,18 +63,23 @@ final class LearnedClassification extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * A classification not stored yet.
-     */
-    private static function newOf(): self
-    {
-        return new self();
-    }
-
-    /**
      * The value an action is stored as.
      */
     private static function valueOf(Action $action): string
     {
         return $action->value;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Narrows the query to the classification of one shape.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofShape(Builder $query, string $shape): void
+    {
+        $query->where('shape', $shape);
     }
 }

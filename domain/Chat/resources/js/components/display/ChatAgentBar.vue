@@ -66,6 +66,14 @@ watch(
                         </span>
                     </Transition>
                 </template>
+                <template v-else-if="bar.waitingFor !== null">
+                    <span class="flex min-w-0 items-center" data-chat-waiting>
+                        <StateBadge :label="bar.waitingLabel" tone="busy" />
+                        <span class="ml-1.5 truncate text-[10.5px] text-text-3" data-chat-waiting-for>{{
+                            bar.waitingFor
+                        }}</span>
+                    </span>
+                </template>
                 <template v-else>
                     <StateBadge :label="bar.active" :tone="tone" />
                 </template>

@@ -14,3 +14,4 @@
 - A behavior may hold readonly settings and a reference back to its owner. Only the state keeps progress. Only the stack asks whether a state is finished.
 - A behavior may answer hooks, facts and lifecycle steps. Its effects belong to its owner's frame. Only an owning state can push a frame.
 - Each reached frame calls its state first, then its behaviors in list order. All selected receivers of the frame answer before the walk stops on its first allow or deny.
+- An exception to a rule of a state lower on the stack is a state pushed above it that answers first: a waiting agent's `WaitingState` allows the stop a root state would refuse, and leaves when the wait ends.

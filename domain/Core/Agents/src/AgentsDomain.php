@@ -14,15 +14,18 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
+use Domain\Core\Agents\Mcp\Tools\CreateAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ShellLineRootState;
+use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 
@@ -47,6 +50,7 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
             CreateAgentCommand::class,
             UpdateAgentCommand::class,
             DeleteAgentCommand::class,
+            CreateAgentWaitCommand::class,
         ];
     }
 
@@ -56,6 +60,7 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
             CreateAgentTool::class,
             UpdateAgentTool::class,
             DeleteAgentTool::class,
+            CreateAgentWaitTool::class,
         ];
     }
 
@@ -98,7 +103,7 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function states(): array
     {
-        return [AgentsRootState::class, ShellLineRootState::class];
+        return [AgentsRootState::class, ShellLineRootState::class, WaitingState::class];
     }
 
     /**
