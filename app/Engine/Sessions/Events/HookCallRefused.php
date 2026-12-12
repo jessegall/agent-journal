@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
+use PhpOption\Option;
+
 /**
  * The journal refused what a running program asked in a hook call, such as a command it may not run.
  */
 final readonly class HookCallRefused implements DriverRunEvent
 {
+    /**
+     * @param  Option<string>  $toolUseId  the id of the refused tool call; none for a refused stop
+     * @param  string  $reason  what the agent read
+     */
     public function __construct(
         public string $runId,
         public string $actorId,
         public string $subject,
+        public Option $toolUseId,
+        public string $reason,
     ) {}
 }

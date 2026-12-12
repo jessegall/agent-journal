@@ -13,6 +13,7 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Http\Enums\Icon;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -30,6 +31,7 @@ use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
+use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
@@ -99,6 +101,9 @@ final readonly class ChatDomain implements Domain
             HookCalled::class => [
                 MarkToolUse::class,
                 ShowAgentToolCall::class,
+            ],
+            HookCallRefused::class => [
+                MarkRefusedTool::class,
             ],
             DriverRunStarted::class => [
                 ClearAgentActivity::class,

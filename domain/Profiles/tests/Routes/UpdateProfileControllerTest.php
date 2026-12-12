@@ -37,15 +37,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertSame('Reviewer', $changed->name);
 
         $expected = ProfileAccessData::from([
-            'tools' => [
-                'read',
-                'write',
-            ],
+            'tools' => ['read', 'write'],
             'journalTools' => ['messages_create'],
-            'folders' => [
-                'docs',
-                '.github',
-            ],
+            'folders' => ['docs', '.github'],
         ]);
 
         $this->assertEquals($expected, $changed->access);
@@ -65,6 +59,28 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('folders');
         $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'name' => 'Worker']);
+    }
+
+    public function test_the_requirements_are_saved_and_a_chain_of_commands_comes_back_as_an_error(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+        $profile = $this->profile();
+        $address = route('profiles.update', $profile->id);
+
+        $tests = [
+            'name' => 'Tests',
+            'command' => 'composer test:affected',
+        ];
+
+        $this->post($address, [...$this->form(), 'requirements' => [$tests]])->assertSessionHasNoErrors();
+
+        $this->post($address, [
+            ...$this->form(),
+            'requirements' => [['name' => 'Both', 'command' => 'a && b']],
+        ])->assertSessionHasErrors('requirements');
+
+        $this->assertSame([$tests], $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements->toArray());
     }
 
     /**

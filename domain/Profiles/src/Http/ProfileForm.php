@@ -10,6 +10,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Str;
 
@@ -34,6 +35,10 @@ final readonly class ProfileForm
 
     private const string JOURNAL_TOOLS_HINT = 'Reading and answering messages is always allowed.';
 
+    private const string NO_REQUIREMENTS = 'None: it stops when it is done.';
+
+    private const string REQUIREMENTS_HINT = 'An agent that changed files runs each of these itself and stops once they passed.';
+
     private const string FOLDERS_HINT = 'A command in the shell can still write anywhere. '
         .'Leave out the shell when folders matter.';
 
@@ -42,7 +47,7 @@ final readonly class ProfileForm
      */
     public static function forNew(): CreationFormData
     {
-        $fields = self::fieldsOf('', 'claude', 'sonnet', '', ProfileAccessData::from([]));
+        $fields = self::fieldsOf('', 'claude', 'sonnet', '', ProfileAccessData::from([]), []);
 
         return CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));
     }
@@ -61,14 +66,17 @@ final readonly class ProfileForm
             $profile->model,
             $profile->brief,
             $profile->access,
+            $profile->requirements->items(),
         );
 
         return CreationFormData::of('profiles.edit', $title, $fields, 'Save', $url);
     }
 
     /**
-     * Every field of the form with the values it shows first: what an agent starts with, then what it may use.
+     * Every field of the form with the values it shows first: what an agent starts with, what it may use and what must
+     * pass before it stops.
      *
+     * @param  list<ProfileRequirementData>  $requirements
      * @return list<CreationFieldData>
      */
     private static function fieldsOf(
@@ -77,11 +85,39 @@ final readonly class ProfileForm
         string $model,
         string $brief,
         ProfileAccessData $access,
+        array $requirements,
     ): array {
         return [
             ...self::startFields($name, $program, $model, $brief),
             ...self::accessFields($access),
+            self::requirementsField($requirements),
         ];
+    }
+
+    /**
+     * The commands that must pass before an agent stops.
+     *
+     * @param  list<ProfileRequirementData>  $requirements
+     * @return CreationFieldData
+     */
+    private static function requirementsField(array $requirements): CreationFieldData
+    {
+        $columns = [
+            CreationFieldData::text('name', 'Name', 'Tests'),
+            CreationFieldData::text('command', 'Command', 'composer test'),
+        ];
+
+        $entries = array_map(static fn (ProfileRequirementData $requirement): array => $requirement->toArray(), $requirements);
+
+        return CreationFieldData::entries(
+            'requirements',
+            'Checks before it stops',
+            self::NO_REQUIREMENTS,
+            $columns,
+            $entries,
+            'Add a check',
+            self::REQUIREMENTS_HINT,
+        );
     }
 
     /**

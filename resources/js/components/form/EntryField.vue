@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import Button from "@components/button/Button.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Field from "@components/form/Field.vue";
+import Input from "@components/form/Input.vue";
+
+/**
+ * A field that holds any number of entries, each with the same few inputs: one button adds an entry and one beside each
+ * removes it. While there is none, the placeholder says what that means.
+ */
+const props = defineProps<{
+    label: string;
+    columns: readonly { name: string; label: string; placeholder: string }[];
+    addLabel: string;
+    placeholder?: string;
+    hint?: string;
+    error?: string;
+}>();
+const entries = defineModel<Record<string, string>[]>({ default: () => [] });
+
+function add(): void {
+    entries.value = [...entries.value, Object.fromEntries(props.columns.map((column) => [column.name, ""]))];
+}
+
+function remove(position: number): void {
+    entries.value = entries.value.filter((_, index) => index !== position);
+}
+
+function write(position: number, name: string, value: string): void {
+    entries.value = entries.value.map((entry, index) => (index === position ? { ...entry, [name]: value } : entry));
+}
+</script>
+
+<template>
+    <Field v-slot="{ id, describedBy }" :label="label" :hint="hint" :error="error">
+        <div :id="id" role="group" :aria-label="label" :aria-describedby="describedBy" class="flex flex-col gap-2">
+            <template v-if="entries.length === 0 && placeholder">
+                <p class="text-small text-text-3" data-entry-none>{{ placeholder }}</p>
+            </template>
+            <template v-for="(entry, index) in entries" :key="index">
+                <div class="flex items-center gap-2" data-entry>
+                    <template v-for="column in columns" :key="column.name">
+                        <Input
+                            :model-value="entry[column.name]"
+                            :aria-label="`${column.label} ${index + 1}`"
+                            :placeholder="column.placeholder"
+                            class="min-w-0 flex-1 last-of-type:flex-2"
+                            :data-entry-column="column.name"
+                            @update:model-value="write(index, column.name, $event)"
+                        />
+                    </template>
+                    <IconButton icon="close" :label="`Remove ${index + 1}`" data-entry-remove @click="remove(index)" />
+                </div>
+            </template>
+            <div>
+                <Button variant="bordered" size="small" data-entry-add @click="add">{{ addLabel }}</Button>
+            </div>
+        </div>
+    </Field>
+</template>

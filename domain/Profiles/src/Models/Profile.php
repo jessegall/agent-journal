@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -20,6 +21,7 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
+use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
@@ -28,12 +30,14 @@ use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\DataCollection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -50,6 +54,7 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $updated_at
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
+ * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  *
@@ -87,6 +92,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected $attributes = [
         'is_main_agent' => false,
         'access' => '{}',
+        'requirements' => '[]',
     ];
 
     /**
@@ -99,6 +105,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return [
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
+            'requirements' => DataCollection::class.':'.ProfileRequirementData::class,
         ];
     }
 
@@ -109,18 +116,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     public static function create(Actor $actor, CreateProfileData $data): self
     {
-        $label = trim($data->name);
-        self::assertValidName($label);
-
         $profile = new self();
         $profile->actor_id = $actor->getKey();
         $profile->number = NumberAllocator::of(self::class)->next();
-        $profile->name = $label;
+        $profile->name = self::validNameOf($data->name);
         $profile->program = $data->program;
         $profile->model = $data->model;
         $profile->brief = $data->brief;
         $profile->is_main_agent = $data->isMainAgent;
         $profile->fillAccess($data->access);
+        $profile->fillRequirements($data->requirements);
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -135,8 +140,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function updateWith(UpdateProfileData $data): void
     {
         if (! $data->name instanceof Optional) {
-            $this->name = trim($data->name);
-            self::assertValidName($this->name);
+            $this->name = self::validNameOf($data->name);
         }
 
         if (! $data->program instanceof Optional) {
@@ -152,6 +156,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         }
 
         $this->fillAccess($data->access);
+        $this->fillRequirements($data->requirements);
         $this->save();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
@@ -240,7 +245,65 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         }
     }
 
+    /**
+     * Refuses two requirements of one name.
+     *
+     * @param  list<ProfileRequirementData>  $requirements
+     */
+    private static function assertNamedApart(array $requirements): void
+    {
+        $names = array_column($requirements, 'name');
+        $repeated = array_diff_assoc($names, array_unique($names));
+
+        foreach ($repeated as $name) {
+            throw ProfileRefused::requirementNameTaken($name);
+        }
+    }
+
+    /**
+     * Refuses a requirement whose line holds more or less than one command, as the journal follows each command by itself.
+     *
+     * @param  list<ProfileRequirementData>  $requirements
+     */
+    private static function assertSingleCommands(array $requirements): void
+    {
+        $reader = Container::getInstance()->make(ShellLineReader::class);
+
+        foreach ($requirements as $requirement) {
+            if (! $reader->isSingleCommand($requirement->command)) {
+                throw ProfileRefused::requirementNotOneCommand($requirement->command);
+            }
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Takes the requirements; those left out stay as they are.
+     *
+     * @param  list<ProfileRequirementData>|Optional  $requirements
+     */
+    private function fillRequirements(array|Optional $requirements): void
+    {
+        if ($requirements instanceof Optional) {
+            return;
+        }
+
+        self::assertNamedApart($requirements);
+        self::assertSingleCommands($requirements);
+        $this->requirements = ProfileRequirementData::collect($requirements, DataCollection::class);
+    }
+
+    /**
+     * The name without the blanks around it, refused when it is empty or too long.
+     */
+    private static function validNameOf(string $name): string
+    {
+        $label = trim($name);
+        self::assertValidName($label);
+
+        return $label;
+    }
 
     /**
      * Takes the access, its folders written one way; one left out stays as it is.

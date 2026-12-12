@@ -237,7 +237,7 @@ describe("ListPageLayout", () => {
         const form: CreationFormData = {
             dialog: "notes.create",
             title: "New note",
-            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "", options: [], chosen: [], hint: "" }],
+            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "", options: [], chosen: [], hint: "", columns: [], entries: [], addLabel: "" }],
             submit: "Create note",
             cancel: "Cancel",
             url: "/notes",

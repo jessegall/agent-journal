@@ -9,20 +9,38 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Events\ProfileRequirementsFailed;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Support\Str;
 use PhpOption\None;
 
 #[Tests(ProfileRootState::class)]
 final class ProfileRootStateTest extends EngineTestCase
 {
     use SeedsProfiles;
+
+    private const array TESTS = [
+        'name' => 'Tests',
+        'command' => 'composer test:affected',
+    ];
+
+    private const array STYLE = [
+        'name' => 'Style',
+        'command' => 'vendor/bin/pint --test',
+    ];
 
     private Actor $agent;
 
@@ -107,6 +125,86 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->assertSame([HookDecision::Deny, HookDecision::Neutral], [$before->decision, $after->decision]);
     }
 
+    public function test_an_agent_that_changed_nothing_or_has_no_requirements_stops_at_once(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS]]);
+        $withoutChanges = $this->stop();
+        $this->putOnProfile([]);
+        $this->changeFile();
+
+        $withoutRequirements = $this->stop();
+
+        $this->assertSame([
+            HookDecision::Neutral,
+            HookDecision::Neutral,
+        ], [
+            $withoutRequirements->decision,
+            $withoutChanges->decision,
+        ]);
+    }
+
+    public function test_a_stop_after_a_change_is_refused_with_the_requirements_that_have_not_passed(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS, self::STYLE]]);
+        $this->changeFile();
+        $this->runCommand(self::TESTS['command'], 0);
+
+        $refused = $this->stop();
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertStringContainsString(self::STYLE['command'], $refused->reason->get());
+        $this->assertStringNotContainsString(self::TESTS['command'], $refused->reason->get());
+    }
+
+    public function test_the_agent_stops_once_every_requirement_passed(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS, self::STYLE]]);
+        $this->changeFile();
+        $this->runCommand(self::TESTS['command'], 0);
+        $this->runCommand(self::STYLE['command'], 0);
+
+        $this->assertSame(HookDecision::Neutral, $this->stop()->decision);
+    }
+
+    public function test_a_failed_requirement_and_one_another_actor_ran_do_not_count(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS]]);
+        $this->changeFile();
+        $this->runCommand(self::TESTS['command'], 1);
+        $this->runCommand(self::TESTS['command'], 0, $this->agentActor());
+
+        $this->assertSame(HookDecision::Deny, $this->stop()->decision);
+    }
+
+    public function test_a_change_makes_every_requirement_due_again(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS]]);
+        $this->changeFile();
+        $this->runCommand(self::TESTS['command'], 0);
+        $this->recordChange();
+
+        $this->assertSame(HookDecision::Deny, $this->stop()->decision);
+    }
+
+    public function test_after_three_refused_stops_the_agent_stops_and_the_owner_of_the_profile_is_notified(): void
+    {
+        $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
+        $this->changeFile();
+        $this->recordEvents();
+
+        $decisions = array_map(fn (): HookDecision => $this->stop()->decision, range(1, 5));
+
+        $this->assertSame([
+            HookDecision::Deny,
+            HookDecision::Deny,
+            HookDecision::Deny,
+            HookDecision::Neutral,
+            HookDecision::Neutral,
+        ], $decisions);
+
+        $this->assertRaised(ProfileRequirementsFailed::class, static fn (ProfileRequirementsFailed $event): bool => $event->requirementNames === [self::TESTS['name']] && $event->profileId === $profile->id);
+    }
+
     /**
      * Puts the agent on a new profile with the access, and gives the profile's id.
      *
@@ -115,10 +213,60 @@ final class ProfileRootStateTest extends EngineTestCase
      */
     private function limitTo(array $access): string
     {
-        $profile = $this->profile(['access' => $access]);
+        return $this->putOnProfile(['access' => $access])->id;
+    }
+
+    /**
+     * Puts the agent on a new profile with the values.
+     *
+     * @param  array<string, mixed>  $values
+     * @return ProfileResource
+     */
+    private function putOnProfile(array $values): ProfileResource
+    {
+        $profile = $this->profile($values);
         $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->getKey()));
 
-        return $profile->id;
+        return $profile;
+    }
+
+    /**
+     * The agent's edit tool changes a file.
+     */
+    private function changeFile(): void
+    {
+        $call = new HookCall('PostToolUse', 'Edit', None::create(), [], ToolType::Write, None::create(), ['src/Task.php']);
+        $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
+    }
+
+    /**
+     * The scan of the agent's folder records a changed file, by whatever tool.
+     */
+    private function recordChange(): void
+    {
+        $event = new FileChangesRecorded('run', $this->agent->getKey(), 'inbox:chat');
+        $this->dispatch(new ListenEventCommand($this->agent->getKey(), $event));
+    }
+
+    /**
+     * The actor runs the command, which ends with the code.
+     */
+    private function runCommand(string $command, int $exitCode, Actor|null $actor = null): void
+    {
+        $segment = WrappedSegmentData::from(['id' => (string) Str::ulid(), 'text' => $command]);
+        $runner = $actor ?? $this->agent;
+        $this->app->make(ShellSegmentCache::class)->register($runner->getKey(), (string) Str::ulid(), [$segment]);
+        $this->dispatch(new ListenEventCommand($this->agent->getKey(), new ShellSegmentStopped($segment->id, $exitCode)));
+    }
+
+    /**
+     * What the agent's stack answers as it wants to stop.
+     */
+    private function stop(): HookResponse
+    {
+        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+
+        return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
 
     /**

@@ -11,10 +11,13 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Events\UserCreated;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Events\ProfileRequirementsFailed;
+use Domain\Profiles\Listeners\NotifyProfileOwner;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
@@ -35,6 +38,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return [
             ActorsDomain::class,
+            NotificationsDomain::class,
         ];
     }
 
@@ -68,6 +72,9 @@ final readonly class ProfilesDomain implements Domain
         return [
             UserCreated::class => [
                 ShippedProfileCreator::class,
+            ],
+            ProfileRequirementsFailed::class => [
+                NotifyProfileOwner::class,
             ],
         ];
     }

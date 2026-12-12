@@ -54,6 +54,11 @@ use Spatie\LaravelData\Optional;
 #[Table('chat_marks')]
 final class ChatMark extends RootModel
 {
+    /**
+     * The word a refused tool call shows, and the detail that holds why it was refused.
+     */
+    public const string REFUSAL_LABEL = 'Refused';
+
     protected function casts(): array
     {
         return [
@@ -104,6 +109,16 @@ final class ChatMark extends RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the journal refused the tool call the mark shows.
+     */
+    public function isRefused(): bool
+    {
+        $labels = array_column($this->details->toArray(), 'label');
+
+        return in_array(self::REFUSAL_LABEL, $labels, true);
+    }
+
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -126,6 +141,10 @@ final class ChatMark extends RootModel
     {
         if ($this->type === ChatMarkType::Activity) {
             return $this->subject;
+        }
+
+        if ($this->isRefused()) {
+            return self::REFUSAL_LABEL;
         }
 
         if ($this->type === ChatMarkType::Using) {

@@ -107,7 +107,7 @@ show.head = (args: { profile: string | number } | [profile: string | number ] | 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
 * @route '/profiles'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
 * @route '/profiles'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
 * @route '/profiles'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -141,7 +141,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
 * @route '/profiles/{profile}'
 */
 export const update = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -156,7 +156,7 @@ update.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
 * @route '/profiles/{profile}'
 */
 update.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -183,7 +183,7 @@ update.url = (args: { profile: string | number } | [profile: string | number ] |
 
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
 * @route '/profiles/{profile}'
 */
 update.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

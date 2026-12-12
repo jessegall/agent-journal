@@ -16,11 +16,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CreateProfileController
 {
-    /**
-     * The form field a refused folder shows under.
-     */
-    private const string FOLDERS_FIELD = 'folders';
-
     public function __construct(
         private CommandBus $commands,
         private PageActionResponder $responder,
@@ -34,7 +29,7 @@ final readonly class CreateProfileController
         try {
             $this->commands->dispatch(new CreateProfileCommand($request->profile()));
         } catch (ProfileRefused $refused) {
-            return $this->responder->backWithError(self::FOLDERS_FIELD, $refused->getMessage());
+            return $this->responder->backWithError($refused->field, $refused->getMessage());
         }
 
         return $this->responder->backWithNotice('Profile created.');

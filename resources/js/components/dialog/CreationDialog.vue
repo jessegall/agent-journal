@@ -4,6 +4,7 @@ import { ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceField from "@components/form/ChoiceField.vue";
+import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 import { store as storeDraft } from "@generated/routes/drafts";
@@ -24,8 +25,19 @@ const emit = defineEmits<{ close: [] }>();
 
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
 
-function startValueOf(field: CreationFieldData): string | string[] {
-    return field.type === "choices" ? [...field.chosen] : field.value;
+type FieldValue = string | string[] | Record<string, string>[];
+
+function startValueOf(field: CreationFieldData): FieldValue {
+    if (field.type === "choices") return [...field.chosen];
+
+    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : field.value;
+}
+
+// A refusal inside a list, such as of its second entry, shows under the field that holds the list.
+function errorOf(name: string): string | undefined {
+    const key = Object.keys(values.errors).find((candidate) => candidate === name || candidate.startsWith(`${name}.`));
+
+    return key === undefined ? undefined : values.errors[key];
 }
 
 function send(): void {
@@ -106,7 +118,19 @@ watch(
                         :options="field.options"
                         :placeholder="field.placeholder"
                         :hint="field.hint"
-                        :error="values.errors[field.name]"
+                        :error="errorOf(field.name)"
+                        :data-creation-field="field.name"
+                    />
+                </template>
+                <template v-else-if="field.type === 'entries'">
+                    <EntryField
+                        v-model="values[field.name] as Record<string, string>[]"
+                        :label="field.label"
+                        :columns="field.columns"
+                        :add-label="field.addLabel"
+                        :placeholder="field.placeholder"
+                        :hint="field.hint"
+                        :error="errorOf(field.name)"
                         :data-creation-field="field.name"
                     />
                 </template>
@@ -116,7 +140,7 @@ watch(
                         :label="field.label"
                         :multiline="field.type === 'multiline'"
                         :hint="field.hint"
-                        :error="values.errors[field.name]"
+                        :error="errorOf(field.name)"
                         :placeholder="field.placeholder"
                         :data-creation-field="field.name"
                         @submit="send"

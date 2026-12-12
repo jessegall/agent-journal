@@ -62,6 +62,19 @@ final class ProfileFormRequest extends FormRequest
                 'nullable',
                 'string',
             ],
+            'requirements' => [
+                'array',
+            ],
+            'requirements.*.name' => [
+                'required',
+                'string',
+                'max:60',
+            ],
+            'requirements.*.command' => [
+                'required',
+                'string',
+                'max:500',
+            ],
         ];
     }
 
@@ -70,7 +83,7 @@ final class ProfileFormRequest extends FormRequest
      */
     public function profile(): CreateProfileData
     {
-        return CreateProfileData::from([...$this->startValues(), 'access' => $this->access()]);
+        return CreateProfileData::from($this->values());
     }
 
     /**
@@ -78,17 +91,21 @@ final class ProfileFormRequest extends FormRequest
      */
     public function changes(): UpdateProfileData
     {
-        return UpdateProfileData::from([...$this->startValues(), 'access' => $this->access()]);
+        return UpdateProfileData::from($this->values());
     }
 
     /**
-     * What an agent of the profile starts with.
+     * Everything the form holds, under the names of the profile.
      *
      * @return array<string, mixed>
      */
-    private function startValues(): array
+    private function values(): array
     {
-        return $this->safe(['name', 'program', 'model', 'brief']);
+        return [
+            ...$this->safe(['name', 'program', 'model', 'brief']),
+            'access' => $this->access(),
+            'requirements' => $this->array('requirements'),
+        ];
     }
 
     /**

@@ -40,10 +40,7 @@ final class ProfileShowPageTest extends EngineTestCase
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write.',
-            'access' => [
-                'tools' => ['read'],
-                'folders' => ['docs'],
-            ],
+            'access' => ['tools' => ['read'], 'folders' => ['docs']],
         ]);
 
         $profile = $this->domain(ProfilesApi::class)->create($data);

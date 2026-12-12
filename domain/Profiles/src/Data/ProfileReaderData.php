@@ -25,7 +25,11 @@ final class ProfileReaderData extends RecordReaderData
 
     private const string READER_FOLDERS = 'Folders it may change';
 
+    private const string READER_REQUIREMENTS = 'Checks before it stops';
+
     private const string EVERYTHING = 'All';
+
+    private const string NO_REQUIREMENTS = 'None';
 
     /**
      * The profile with its program, its model, what it allows and its brief.
@@ -42,8 +46,23 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(self::READER_TOOLS, Str::ucfirst(self::listOf($tools)))
             ->withField(self::READER_JOURNAL_TOOLS, self::listOf($access->journalTools))
             ->withField(self::READER_FOLDERS, self::listOf($access->folders))
+            ->withField(self::READER_REQUIREMENTS, self::requirementsOf($profile))
             ->withMarkdownBody($profile->brief)
             ->withPrimaryFormAction(ProfileForm::EDIT_LABEL, ProfileForm::forEdit($profile));
+    }
+
+    /**
+     * The profile's requirements as one line, or that there are none.
+     */
+    private static function requirementsOf(Profile $profile): string
+    {
+        $requirements = $profile->requirements->toCollection();
+
+        if ($requirements->isEmpty()) {
+            return self::NO_REQUIREMENTS;
+        }
+
+        return $requirements->map(static fn (ProfileRequirementData $requirement): string => "{$requirement->name}: {$requirement->command}")->implode(', ');
     }
 
     /**

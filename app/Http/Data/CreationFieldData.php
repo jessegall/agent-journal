@@ -19,6 +19,9 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationOptionData>  $options  what a field of choices offers
      * @param  list<string>  $chosen  the options a field of choices starts with
      * @param  string  $hint  the line under the field; empty for none
+     * @param  list<CreationFieldData>  $columns  the fields each entry of a field of entries has
+     * @param  list<array<string, string>>  $entries  the entries a field of entries starts with
+     * @param  string  $addLabel  the button that adds an entry
      */
     public function __construct(
         public readonly string $name,
@@ -30,6 +33,10 @@ final class CreationFieldData extends JournalData
         public readonly array $options = [],
         public readonly array $chosen = [],
         public readonly string $hint = '',
+        #[DataCollectionOf(CreationFieldData::class)]
+        public readonly array $columns = [],
+        public readonly array $entries = [],
+        public readonly string $addLabel = '',
     ) {}
 
     /**
@@ -83,6 +90,34 @@ final class CreationFieldData extends JournalData
             options: $options,
             chosen: $chosen,
             hint: $hint,
+        );
+    }
+
+    /**
+     * A field that holds any number of entries, each with the same few fields; its placeholder says what none means.
+     *
+     * @param  list<CreationFieldData>  $columns
+     * @param  list<array<string, string>>  $entries
+     * @return self
+     */
+    public static function entries(
+        string $name,
+        string $label,
+        string $placeholder,
+        array $columns,
+        array $entries,
+        string $addLabel,
+        string $hint = '',
+    ): self {
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Entries,
+            $placeholder,
+            hint: $hint,
+            columns: $columns,
+            entries: $entries,
+            addLabel: $addLabel,
         );
     }
 }

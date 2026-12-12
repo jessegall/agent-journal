@@ -244,8 +244,11 @@ readonly value: string,
 readonly options: CreationOptionData[],
 readonly chosen: string[],
 readonly hint: string,
+readonly columns: CreationFieldData[],
+readonly entries: Record<string, string>[],
+readonly addLabel: string,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choices';
+export type CreationFieldType = 'text' | 'multiline' | 'choices' | 'entries';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,

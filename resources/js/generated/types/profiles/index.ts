@@ -11,6 +11,7 @@ readonly model: string,
 readonly brief: string,
 readonly isMainAgent: boolean,
 readonly access?: ProfileAccessData,
+readonly requirements?: ProfileRequirementData[],
 };
 export type ProfileAccessData = {
 readonly tools: ToolType[],
@@ -43,6 +44,10 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly sections: ReaderSectionData[],
 };
+export type ProfileRequirementData = {
+readonly name: string,
+readonly command: string,
+};
 export type ProfileResource = {
 readonly id: string,
 readonly actorId: string,
@@ -52,6 +57,7 @@ readonly program: string,
 readonly model: string,
 readonly brief: string,
 readonly access: ProfileAccessData,
+readonly requirements: ProfileRequirementData[],
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
@@ -84,4 +90,5 @@ readonly program?: string,
 readonly model?: string,
 readonly brief?: string,
 readonly access?: ProfileAccessData,
+readonly requirements?: ProfileRequirementData[],
 };

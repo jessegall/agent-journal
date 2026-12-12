@@ -46,6 +46,18 @@ final readonly class ShellLineReader
     }
 
     /**
+     * Whether the line is one command and nothing more: no second one behind an operator, a pipe or on its own line.
+     */
+    public function isSingleCommand(string $line): bool
+    {
+        $command = trim($line);
+        $read = $this->read($command, ShellDialect::Bash);
+        $texts = array_map($read->textOf(...), $read->segments);
+
+        return $read->outcome === LineOutcome::Complete && $texts === [$command];
+    }
+
+    /**
      * The line read into its segments, refused when it cannot be.
      */
     private function readWhole(string $line, ShellDialect $dialect): ShellLine

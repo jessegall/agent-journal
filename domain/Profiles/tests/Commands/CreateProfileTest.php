@@ -10,6 +10,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase
@@ -71,5 +72,55 @@ final class CreateProfileTest extends EngineTestCase
 
             $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ProfileRefused::class);
         }
+    }
+
+    public function test_a_requirement_is_one_command_and_no_two_share_a_name(): void
+    {
+        $this->actor();
+
+        foreach ([
+            'npm test && npm run lint',
+            'npm test | tail -5',
+            "npm test\nnpm run lint",
+            'npm test;',
+            '',
+        ] as $command) {
+            $this->assertThrows(fn () => $this->createWithRequirements([[
+                'name' => 'Tests',
+                'command' => $command,
+            ]]), ProfileRefused::class);
+        }
+
+        $requirement = [
+            'name' => 'Tests',
+            'command' => 'npm test',
+        ];
+
+        $this->assertThrows(fn () => $this->createWithRequirements([
+            $requirement,
+            $requirement,
+        ]), ProfileRefused::class);
+
+        $profile = $this->createWithRequirements([['name' => 'Words', 'command' => 'grep -c "a|b && c" notes.md']]);
+        $this->assertSame('Words', $profile->requirements[0]->name);
+    }
+
+    /**
+     * A new profile with the requirements.
+     *
+     * @param  list<array<string, string>>  $requirements
+     * @return ProfileResource
+     */
+    private function createWithRequirements(array $requirements): ProfileResource
+    {
+        $data = CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => '',
+            'requirements' => $requirements,
+        ]);
+
+        return $this->dispatch(new CreateProfileCommand($data));
     }
 }

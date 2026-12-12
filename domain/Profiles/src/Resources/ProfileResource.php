@@ -7,6 +7,8 @@ namespace Domain\Profiles\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileRequirementData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -17,6 +19,9 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProfileResource extends JournalResource implements ActionNotice
 {
+    /**
+     * @param  list<ProfileRequirementData>  $requirements
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -28,6 +33,8 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $model,
         public readonly string $brief,
         public readonly ProfileAccessData $access,
+        #[DataCollectionOf(ProfileRequirementData::class)]
+        public readonly array $requirements,
     ) {}
 
     /**

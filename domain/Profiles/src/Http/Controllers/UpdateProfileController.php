@@ -17,11 +17,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateProfileController
 {
-    /**
-     * The form field a refused folder shows under.
-     */
-    private const string FOLDERS_FIELD = 'folders';
-
     private const string DONE = 'Profile saved.';
 
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
@@ -34,7 +29,7 @@ final readonly class UpdateProfileController
         try {
             $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $form->changes()));
         } catch (ProfileRefused $refused) {
-            return $this->responder->backWithError(self::FOLDERS_FIELD, $refused->getMessage());
+            return $this->responder->backWithError($refused->field, $refused->getMessage());
         }
 
         return $this->responder->backWithNotice(self::DONE);
