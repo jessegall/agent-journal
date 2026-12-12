@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -39,7 +40,7 @@ final class SignInControllerTest extends EngineTestCase
     {
         $user = $this->user();
         $this->actingAs($user)->post('/setup/security');
-        $user->refresh()->confirmTwoStep();
+        $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
         $this->post('/logout');
 
         $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/login/code');

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setup;
 
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Requests\Setup\ConfirmTwoStepRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +20,7 @@ final readonly class ConfirmTwoStepController
     private const string WRONG_CODE = "That code didn't work. Try the newest one from the app.";
 
     public function __construct(
+        private CommandBus $commands,
         private CurrentActor $current,
         private TwoFactorAuthenticationProvider $provider,
         private Redirector $redirect,
@@ -36,7 +39,7 @@ final readonly class ConfirmTwoStepController
             throw ValidationException::withMessages(['code' => self::WRONG_CODE]);
         }
 
-        $user->confirmTwoStep();
+        $this->commands->dispatch(new ConfirmTwoStepCommand());
 
         return $this->redirect->route('setup.codes');
     }

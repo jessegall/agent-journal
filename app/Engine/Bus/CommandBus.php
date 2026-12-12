@@ -86,6 +86,7 @@ final class CommandBus implements Contracts\CommandBus
     private function runInTransaction(Command $command): mixed
     {
         $this->running = $command;
+        $this->messages->open();
 
         try {
             return $this->database->transaction(fn (): mixed => $this->sendThroughMiddleware($command));

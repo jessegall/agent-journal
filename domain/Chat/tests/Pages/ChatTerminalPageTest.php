@@ -6,10 +6,11 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
@@ -62,9 +63,10 @@ final class ChatTerminalPageTest extends EngineTestCase
     public function test_a_process_the_agent_started_stands_between_its_commands_with_what_it_printed(): void
     {
         [$chatId, $runId] = $this->chatWithRun();
-        $agent = $this->current()->actor();
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+        $launcher->shouldReceive('canStartFor')->andReturnTrue();
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
-        $process = Process::createInBackground($agent, $runId, new CreateBackgroundProcessData('server', 'npm start'));
+        $process = $this->dispatch(new CreateBackgroundProcessCommand(new CreateBackgroundProcessData('server', 'npm start')));
         $this->dispatch(new FinishProcessCommand($process->id, new FinishProcessData('ready')));
         $this->useTool($runId, 'Bash', ToolType::Shell, 'pwd');
 

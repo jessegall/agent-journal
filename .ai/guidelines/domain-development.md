@@ -6,7 +6,10 @@ code. Read it before writing or changing a domain.
 ## Words
 
 - Create, update and delete for a record; add and remove for attaching a related record (a pivot row). Never send,
-  open, start, make, join, leave, assign, mark or hand over.
+  open, start, make, join, leave, assign, mark or hand over where one of these says it.
+- A command has the verb of what really happens, so a domain's own verb is right where it says more than one of these: a
+  question is answered (`AnswerQuestion`, `$question->answer(...)`, `QuestionAnswered`), never updated with an answer
+  and never given a created answer. The model has the method of that name, and its event says it in the past tense.
 - A command is `<Verb><Model>`, its handler `<Verb><Model>Handler`, its Data `<Verb><Model>Data`, its event
   `<Model><Past tense>`.
 - A read is never a command, only an entry of the domain's API; a `Read<Model>` action exists only where opening a
@@ -28,6 +31,10 @@ code. Read it before writing or changing a domain.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
+- A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
+  have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
+  after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the
+  global `event()` or the `Event` facade (`GlobalEventValidator`).
 - An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_id`.
 - Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
   `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey`.
@@ -80,7 +87,11 @@ code. Read it before writing or changing a domain.
 - A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
   never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that
   domain's own command.
-- Work that needs several commands at once, such as creating a chat (an actor, an agent, an inbox), is one command
+- A domain never writes another domain's records as a consequence of its own. What follows from something that happened
+  is a listener on the event of the domain that owns it: Questions answers a question and raises `QuestionAnswered`, and
+  Chat hears it and writes the answer in the chat, wherever the question was answered. A domain the user works through,
+  such as Chat, only checks what is its own and passes the request on.
+- Work that makes one thing out of several records at once, such as creating a chat (an actor, an agent, an inbox), is one command
   whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
   private generator method that yields the commands; each runs at once in the same transaction and its answer is sent
   back to the steps, and the handler gets the last command's answer.

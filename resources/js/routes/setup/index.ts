@@ -402,7 +402,7 @@ password.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:26
+* @see Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -417,7 +417,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:26
+* @see Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -426,7 +426,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:26
+* @see Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

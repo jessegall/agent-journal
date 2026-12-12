@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
@@ -15,7 +16,6 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\AccountsSetupPage;
-use App\Models\User;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\Some;
@@ -32,7 +32,7 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_the_step_offers_both_providers_and_lists_connected_accounts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $data = new CreateAccountData(new ClaudeAccountProvider(), 'Work', 'a-setup-token');
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -51,7 +51,7 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_a_running_sign_in_shows_its_signing_step_and_code(): void
     {
         Queue::fake();
-        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $data = new StartAccountLoginData(new CodexAccountProvider());
         $started = $this->asActor($user, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
         $challenge = new LoginChallengeData(self::DEVICE_PAGE, new Some(self::DEVICE_CODE));

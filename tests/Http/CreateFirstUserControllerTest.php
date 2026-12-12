@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\CreateFirstUserController;
@@ -45,7 +46,7 @@ final class CreateFirstUserControllerTest extends EngineTestCase
 
     public function test_once_a_user_exists_the_setup_sends_to_sign_in(): void
     {
-        User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
         $this->get('/setup')->assertRedirect('/login');
         $this->post('/setup', ['password' => self::STRONG_PASSWORD])->assertRedirect('/login');

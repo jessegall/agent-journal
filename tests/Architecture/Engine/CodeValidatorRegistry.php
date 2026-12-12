@@ -12,6 +12,7 @@ use Tests\Architecture\Validators\Architecture\ConfigKeyScan;
 use Tests\Architecture\Validators\Architecture\ContainerTagScan;
 use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
 use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
+use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
@@ -299,6 +300,7 @@ final class CodeValidatorRegistry
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
+        GlobalEventValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,
         FrontendInventedValueValidator::class,

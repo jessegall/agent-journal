@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
@@ -40,7 +41,7 @@ final class ConfirmTwoStepControllerTest extends EngineTestCase
      */
     private function userWithSecret(): User
     {
-        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $this->actingAs($user)->post('/setup/security');
 
         return $user->refresh();

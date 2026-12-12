@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setup;
 
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Exceptions\SetupClosed;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Requests\CreateFirstUserRequest;
@@ -17,7 +19,11 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreateFirstUserController
 {
-    public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
+    public function __construct(
+        private CommandBus $commands,
+        private StatefulGuard $guard,
+        private Redirector $redirect,
+    ) {}
 
     /**
      * Creates the first user from the setup's draft and the password, signs them in and offers two-step sign-in, refusing
@@ -31,8 +37,15 @@ final readonly class CreateFirstUserController
 
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session);
-        $user = User::createFirst($draft->firstName, $draft->lastName, $draft->email, $request->password());
-        $this->guard->login($user);
+
+        $command = new CreateFirstUserCommand(
+            $draft->firstName,
+            $draft->lastName,
+            $draft->email,
+            $request->password(),
+        );
+
+        $this->guard->login($this->commands->dispatch($command));
         FirstAccountDraftData::forgetIn($session);
 
         return $this->redirect->route('setup.security');

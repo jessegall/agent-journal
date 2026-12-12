@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
@@ -56,6 +58,8 @@ final class HandlerRegistry
      * @var list<class-string<Command>>
      */
     private const array ENGINE_COMMANDS = [
+        CreateFirstUserCommand::class,
+        ConfirmTwoStepCommand::class,
         CreateLinkCommand::class,
         DeleteLinkCommand::class,
         RecordAgentSessionCommand::class,

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Concerns\RaisesEvents;
+use App\Engine\Bus\Contracts\EventRaiser;
 use App\Events\UserCreated;
 use App\Events\UserUpdated;
 use Carbon\CarbonImmutable;
@@ -41,9 +42,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @mixin \Eloquent
  */
 #[Table('users')]
-final class User extends Auth\User implements Actor
+final class User extends Auth\User implements Actor, EventRaiser
 {
     use HasUlids;
+    use RaisesEvents;
     use TwoFactorAuthenticatable;
 
     protected $hidden = [
@@ -75,7 +77,7 @@ final class User extends Auth\User implements Actor
         $user->email = $email;
         $user->password = $password;
         $user->save();
-        event(new UserCreated($user->getKey()));
+        $user->raise(new UserCreated($user->getKey()));
 
         return $user;
     }
@@ -102,16 +104,6 @@ final class User extends Auth\User implements Actor
     public function getKey(): string
     {
         return (string) parent::getKey();
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Sends the event the user's change raised.
-     */
-    private function raise(BusMessage $event): void
-    {
-        event($event);
     }
 
     // ----------[ Queries ]----------

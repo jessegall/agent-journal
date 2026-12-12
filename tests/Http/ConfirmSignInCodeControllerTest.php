@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
@@ -60,9 +62,9 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
      */
     private function userWaitingForTheCode(): User
     {
-        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', self::PASSWORD);
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', self::PASSWORD));
         $this->actingAs($user)->post('/setup/security');
-        $user->refresh()->confirmTwoStep();
+        $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
         $this->post('/logout');
         $this->post('/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
 

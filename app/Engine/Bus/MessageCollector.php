@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Exceptions\EventRaiseRefused;
 
 /**
  * The messages a running command produced, its models' events and its handler's yields, in order, until the bus sends
@@ -18,10 +19,27 @@ final class MessageCollector
     private array $messages = [];
 
     /**
-     * Adds a message to send after the command commits.
+     * Whether a command runs that sends what is collected.
+     */
+    private bool $isOpen = false;
+
+    /**
+     * Starts to collect for a command that begins.
+     */
+    public function open(): void
+    {
+        $this->isOpen = true;
+    }
+
+    /**
+     * Adds a message to send after the command commits; refused while none runs.
      */
     public function collect(BusMessage $message): void
     {
+        if (! $this->isOpen) {
+            throw EventRaiseRefused::for($message::class);
+        }
+
         $this->messages[] = $message;
     }
 
@@ -33,7 +51,7 @@ final class MessageCollector
     public function pullAll(): array
     {
         $messages = $this->messages;
-        $this->messages = [];
+        $this->clear();
 
         return $messages;
     }
@@ -44,5 +62,6 @@ final class MessageCollector
     public function clear(): void
     {
         $this->messages = [];
+        $this->isOpen = false;
     }
 }
