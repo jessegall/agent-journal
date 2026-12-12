@@ -40,9 +40,6 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
-    private const string REFUSAL = 'Classify the shell commands the journal could not classify with '
-        .CreateShellClassificationTool::NAME.' first.';
-
     /**
      * The segments the agent ran that the journal could not classify, by their shape.
      *
@@ -79,7 +76,7 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
 
-        return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
+        return [new ToolUseCountdown($this, $limit, $this->refusal())];
     }
 
     /**
@@ -160,6 +157,25 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Why the agent's tools are held: the commands that wait for their classification.
+     */
+    private function refusal(): string
+    {
+        $tool = CreateShellClassificationTool::NAME;
+        $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
+
+        return "Classify these shell commands with {$tool} first, each as shown: {$commands}.";
+    }
+
+    /**
+     * A command written as code.
+     */
+    private static function quoted(string $command): string
+    {
+        return "`{$command}`";
+    }
 
     /**
      * The rewrite of a shell call's line and the command that keeps its segments; nothing when no segment is wrapped.

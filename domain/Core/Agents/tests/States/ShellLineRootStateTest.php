@@ -103,11 +103,12 @@ final class ShellLineRootStateTest extends EngineTestCase
         $replies = [];
 
         foreach (range(1, $limit + 1) as $use) {
-            $replies[] = $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out')->decision;
+            $replies[] = $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
         }
 
-        $this->assertSame(HookDecision::Neutral, $replies[$limit - 1]);
-        $this->assertSame(HookDecision::Deny, $replies[$limit]);
+        $this->assertSame(HookDecision::Neutral, $replies[$limit - 1]->decision);
+        $this->assertSame(HookDecision::Deny, $replies[$limit]->decision);
+        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $replies[$limit]->reason->get());
     }
 
     public function test_tools_pass_again_once_the_command_is_classified(): void
