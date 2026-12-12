@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Http;
+
+#[Tests(ConnectGithubTokenSetupController::class)]
+final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    private const string PASTED_TOKEN = 'a-pasted-fake-token';
+
+    public function test_a_token_github_accepts_connects_the_account(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->actor();
+
+        $this->post(route('setup.github.account.store'), ['token' => self::PASTED_TOKEN])->assertRedirect(route('setup.github.repositories'));
+
+        $this->assertDatabaseHas('integration_accounts', ['login' => self::FAKE_LOGIN]);
+    }
+
+    public function test_without_a_token_the_account_waits_for_the_command(): void
+    {
+        $this->actor();
+
+        $this->post(route('setup.github.account.store'))->assertRedirect(route('setup.github.command'));
+
+        $this->assertDatabaseHas('integration_accounts', ['status' => IntegrationAccountStatus::Waiting->value]);
+    }
+
+    public function test_a_token_github_refuses_goes_back_with_why(): void
+    {
+        $this->fakeSecrets();
+        Http::fake(['api.github.com/*' => Http::response(['message' => 'Bad credentials'], 401)]);
+        $this->actor();
+
+        $this->from(route('setup.github.token'))->post(route('setup.github.account.store'), ['token' => self::PASTED_TOKEN])
+            ->assertRedirect(route('setup.github.token'))
+            ->assertSessionHasErrors('token');
+
+        $this->assertDatabaseCount('integration_accounts', 0);
+    }
+}

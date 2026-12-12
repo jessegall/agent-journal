@@ -1,13 +1,73 @@
-import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
 };
+export type GithubCommandSetupPage = {
+commandLine: string,
+showLabel: string,
+copyLabel: string,
+copiedLabel: string,
+waitingLabel: string,
+expiresLabel: string,
+command: string,
+expiresAt: string,
+isConnected?: boolean,
+nextHref: string,
+backHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
+export type GithubConnectingSetupPage = {
+failedText: string,
+tryAgainLabel: string,
+importStatus?: string,
+nextHref: string,
+retryHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type GithubIdentity = {
 readonly remoteId: string,
 readonly login: string,
+};
+export type GithubRepositoriesSetupPage = {
+searchLabel: string,
+loadingText: string,
+noMatchText: string,
+tryAgainLabel: string,
+listing?: {
+repositories: GithubRepositoryData[],
+failure: string | null,
+},
+importHref: string,
+backHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
+export type GithubRepositoryData = {
+readonly fullName: string,
+readonly line: string,
+};
+export type GithubSetupPage = {
+skipLabel: string,
+commandHref: string,
+tokenHref: string,
+backHref: string,
+skipHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
+export type GithubTokenSetupPage = {
+tokenLabel: string,
+tokenHint: string,
+connectingLabel: string,
+connectHref: string,
+backHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type IntegrationAccountResource = {
 readonly id: string,
@@ -51,6 +111,10 @@ readonly status: RepositoryImportStatus,
 readonly projectId: string | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
+export type SetupGithubData = {
+readonly accountId: string,
+readonly importId: string | null,
+};
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,

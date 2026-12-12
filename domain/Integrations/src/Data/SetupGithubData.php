@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Data;
+
+use Illuminate\Contracts\Session\Session;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+
+/**
+ * The GitHub account the setup is connecting and, once a repository is chosen, its import.
+ */
+final class SetupGithubData extends Data
+{
+    private const string SESSION_KEY = 'setup.github';
+
+    public function __construct(
+        #[Ulid]
+        public readonly string $accountId,
+        #[Ulid]
+        public readonly string|null $importId = null,
+    ) {}
+
+    /**
+     * The setup's GitHub account; none before the setup made one.
+     *
+     * @return Option<self>
+     */
+    public static function fromSession(Session $session): Option
+    {
+        return Option::fromValue($session->get(self::SESSION_KEY))->map(self::from(...));
+    }
+
+    /**
+     * The same account with the import of the repository chosen.
+     */
+    public function withImport(string $importId): self
+    {
+        return new self($this->accountId, $importId);
+    }
+
+    /**
+     * Keeps the account for the next steps.
+     */
+    public function keepIn(Session $session): void
+    {
+        $session->put(self::SESSION_KEY, $this->toArray());
+    }
+}

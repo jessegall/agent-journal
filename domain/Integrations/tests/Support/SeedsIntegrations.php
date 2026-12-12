@@ -14,6 +14,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Support\Facades\Http;
+use PhpOption\None;
 
 /**
  * What a test of the Integrations domain seeds with: GitHub's answers played with fake values, a secret store held in
@@ -57,7 +58,7 @@ trait SeedsIntegrations
      */
     protected function waitingAccount(Actor $actor): IntegrationAccountResource
     {
-        $data = new CreateIntegrationAccountData(IntegrationProvider::Github);
+        $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
         return $this->domain(IntegrationsStore::class)->create($actor, $data);
     }

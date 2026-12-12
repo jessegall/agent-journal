@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers;
+
+use Domain\Integrations\Data\SetupGithubData;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\RepositoryImport;
+use Illuminate\Http\Request;
+
+/**
+ * The GitHub account and the import the setup is connecting, read from the session.
+ */
+final readonly class SetupGithubAccountResolver
+{
+    public function __construct(private Request $request) {}
+
+    /**
+     * The setup's account; not found before the setup made one.
+     */
+    public function account(): IntegrationAccount
+    {
+        $accountId = $this->kept()->accountId;
+
+        return IntegrationAccount::query()->findOrFail($accountId);
+    }
+
+    /**
+     * The import of the repository the setup chose; not found before one was chosen.
+     */
+    public function import(): RepositoryImport
+    {
+        $importId = (string) $this->kept()->importId;
+        $account = $this->account();
+
+        return $account->getImport($importId);
+    }
+
+    /**
+     * What the setup keeps of its GitHub account; not found before it made one.
+     */
+    private function kept(): SetupGithubData
+    {
+        return SetupGithubData::fromSession($this->request->session())->getOrCall(static fn (): never => abort(404));
+    }
+}

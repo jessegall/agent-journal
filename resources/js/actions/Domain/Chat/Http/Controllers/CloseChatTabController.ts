@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
 * @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
@@ -50,27 +50,5 @@ CloseChatTabController.post = (args: { inbox: string | number } | [inbox: string
     url: CloseChatTabController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
-* @route '/chats/{inbox}/close'
-*/
-const CloseChatTabControllerForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CloseChatTabController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
-* @route '/chats/{inbox}/close'
-*/
-CloseChatTabControllerForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CloseChatTabController.url(args, options),
-    method: 'post',
-})
-
-CloseChatTabController.form = CloseChatTabControllerForm
 
 export default CloseChatTabController

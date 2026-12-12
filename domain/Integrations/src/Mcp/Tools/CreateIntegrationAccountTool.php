@@ -13,6 +13,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\None;
 
 #[Description('Creates an account that waits for its token; the answer holds the line that connects it.')]
 final class CreateIntegrationAccountTool extends CommandTool
@@ -37,7 +38,7 @@ final class CreateIntegrationAccountTool extends CommandTool
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $provider = $request->string('provider', IntegrationProvider::Github->value)->toString();
-        $data = CreateIntegrationAccountData::validateAndCreate(['provider' => $provider]);
+        $data = new CreateIntegrationAccountData(IntegrationProvider::from($provider), None::create());
 
         return new CreateIntegrationAccountCommand($actor->getKey(), $data);
     }

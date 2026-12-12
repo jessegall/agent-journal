@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Casts\OptionCast;
 use Domain\Integrations\Enums\IntegrationProvider;
+use PhpOption\Option;
+use SensitiveParameter;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Data;
 
 /**
@@ -12,5 +16,12 @@ use Spatie\LaravelData\Data;
  */
 final class CreateIntegrationAccountData extends Data
 {
-    public function __construct(public readonly IntegrationProvider $provider) {}
+    /**
+     * @param  Option<string>  $token
+     */
+    public function __construct(
+        public readonly IntegrationProvider $provider,
+        #[SensitiveParameter, WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $token,
+    ) {}
 }

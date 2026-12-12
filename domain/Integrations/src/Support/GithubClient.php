@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Dtos\GithubIdentity;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
@@ -19,6 +20,11 @@ final readonly class GithubClient
     private const string API = 'https://api.github.com';
 
     private const int SECONDS_LIMIT = 20;
+
+    /**
+     * The most repositories the picker lists.
+     */
+    private const int REPOSITORY_COUNT_LIMIT = 100;
 
     public function __construct(private Factory $http) {}
 
@@ -51,7 +57,43 @@ final readonly class GithubClient
         }
     }
 
+    /**
+     * The repositories the token reads, most recently updated first, whose names hold the words; refused when GitHub
+     * does not answer.
+     *
+     * @return list<GithubRepositoryData>
+     */
+    public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
+    {
+        $query = ['per_page' => self::REPOSITORY_COUNT_LIMIT, 'sort' => 'updated'];
+        $response = $this->request($token)->get('user/repos', $query);
+
+        if (! $response->successful()) {
+            throw RepositoryImportRefused::listingFailed();
+        }
+
+        /**
+         * @var list<array{full_name: string, private: bool, updated_at: string}> $listed
+         */
+        $listed = $response->json();
+        $matching = array_filter($listed, static fn (array $repository): bool => self::nameHolds($repository, $words));
+        $repositories = array_map(GithubRepositoryData::ofListing(...), $matching);
+
+        return array_values($repositories);
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether a repository's full name holds the words, in any case; every repository for no words.
+     *
+     * @param  array{full_name: string}  $repository
+     * @return bool
+     */
+    private static function nameHolds(array $repository, string $words): bool
+    {
+        return str_contains(mb_strtolower($repository['full_name']), mb_strtolower(trim($words)));
+    }
 
     /**
      * A request to GitHub's API with the token.

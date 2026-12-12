@@ -33,6 +33,14 @@ final class RepositoryImportRefused extends RuntimeException
     }
 
     /**
+     * The refusal when GitHub does not list the account's repositories.
+     */
+    public static function listingFailed(): self
+    {
+        return new self('import.listing_failed', 'GitHub did not answer. Try again.');
+    }
+
+    /**
      * The refusal for a change the import's status does not allow.
      */
     public static function notAllowed(int $number, string $status): self

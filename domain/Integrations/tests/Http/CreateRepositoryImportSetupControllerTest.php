@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Bus;
+
+#[Tests(CreateRepositoryImportSetupController::class)]
+final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    private const string UNREADABLE_REPOSITORY = 'someone-else/secret';
+
+    public function test_a_chosen_repository_starts_its_import_and_shows_it_connecting(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $account = $this->connectedAccount($this->actor());
+
+        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+            ->post(route('setup.github.repositories.store'), ['repository' => self::READABLE_REPOSITORY])
+            ->assertRedirect(route('setup.github.connecting'));
+
+        $this->assertDatabaseHas('repository_imports', ['repository' => self::READABLE_REPOSITORY]);
+    }
+
+    public function test_a_repository_the_account_cannot_read_goes_back_with_why(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $account = $this->connectedAccount($this->actor());
+
+        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+            ->from(route('setup.github.repositories'))
+            ->post(route('setup.github.repositories.store'), ['repository' => self::UNREADABLE_REPOSITORY])
+            ->assertRedirect(route('setup.github.repositories'))
+            ->assertSessionHasErrors('repository');
+    }
+}

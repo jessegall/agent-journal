@@ -41,8 +41,6 @@ final readonly class FolderListingResolver implements PageResolver
      */
     private function requestedPath(): string
     {
-        $path = $this->request->string(self::PATH)->toString();
-
-        return $path === '' ? $this->bridge->homeFolder() : $path;
+        return $this->request->string(self::PATH, $this->bridge->homeFolder())->toString();
     }
 }

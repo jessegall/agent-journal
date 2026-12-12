@@ -13,6 +13,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use PhpOption\None;
 
 #[Tests(CreateIntegrationAccountCommand::class)]
 final class CreateIntegrationAccountTest extends EngineTestCase
@@ -23,7 +24,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
     {
         $this->recordEvents();
         $actor = $this->actor();
-        $data = new CreateIntegrationAccountData(IntegrationProvider::Github);
+        $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
         $account = $this->dispatch(new CreateIntegrationAccountCommand($actor->getKey(), $data));
 
@@ -46,7 +47,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
     {
         $actor = $this->actor();
         $this->waitingAccount($actor);
-        $command = new CreateIntegrationAccountCommand($actor->getKey(), new CreateIntegrationAccountData(IntegrationProvider::Github));
+        $command = new CreateIntegrationAccountCommand($actor->getKey(), new CreateIntegrationAccountData(IntegrationProvider::Github, None::create()));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

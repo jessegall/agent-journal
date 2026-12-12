@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
@@ -50,27 +50,5 @@ CreateProjectLinkController.post = (args: { project: string | number } | [projec
     url: CreateProjectLinkController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
-* @route '/projects/{project}/link'
-*/
-const CreateProjectLinkControllerForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateProjectLinkController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
-* @route '/projects/{project}/link'
-*/
-CreateProjectLinkControllerForm.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateProjectLinkController.url(args, options),
-    method: 'post',
-})
-
-CreateProjectLinkController.form = CreateProjectLinkControllerForm
 
 export default CreateProjectLinkController

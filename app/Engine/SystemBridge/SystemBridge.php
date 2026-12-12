@@ -89,6 +89,18 @@ final readonly class SystemBridge
     public function search(string $words): array
     {
         $this->assertReachable();
+        $found = array_slice($this->matchingFolders($words), 0, self::SEARCH_MATCH_LIMIT);
+
+        return array_map($this->hostPathOf(...), $found);
+    }
+
+    /**
+     * The folders inside the journal below the shared folder whose names hold the words, nearest first.
+     *
+     * @return list<string>
+     */
+    private function matchingFolders(string $words): array
+    {
         $matches = [];
         $read = 0;
         $level = [$this->mount];
@@ -110,9 +122,7 @@ final readonly class SystemBridge
             $level = $next;
         }
 
-        $found = array_slice($matches, 0, self::SEARCH_MATCH_LIMIT);
-
-        return array_map($this->hostPathOf(...), $found);
+        return $matches;
     }
 
     /**
@@ -122,9 +132,9 @@ final readonly class SystemBridge
     {
         $this->assertReachable();
         $home = $this->homeFolder();
-        $isShared = $path === $home || str_starts_with($path, $home.'/');
+        $isShared = ($path === $home || str_starts_with($path, $home.'/')) && ! str_contains($path, '/../');
 
-        if (! $isShared || str_contains($path, '/../')) {
+        if (! $isShared) {
             throw FolderRefused::forPath($path);
         }
 
@@ -156,7 +166,9 @@ final readonly class SystemBridge
      */
     private function assertReachable(): void
     {
-        if (! $this->isOn() || ! $this->files->isDirectory($this->mount)) {
+        $isReachable = $this->isOn() && $this->files->isDirectory($this->mount);
+
+        if (! $isReachable) {
             throw SystemBridgeUnreachable::create();
         }
     }

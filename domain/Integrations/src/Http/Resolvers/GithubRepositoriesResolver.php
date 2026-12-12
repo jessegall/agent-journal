@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers;
+
+use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Support\GithubClient;
+use Illuminate\Http\Request;
+
+/**
+ * The repositories the setup's account reads whose names hold the words a partial reload sends.
+ *
+ * @implements PageResolver<array{repositories: list<GithubRepositoryData>, failure: string|null}>
+ */
+final readonly class GithubRepositoriesResolver implements PageResolver
+{
+    public const string WORDS = 'words';
+
+    public function __construct(
+        private Request $request,
+        private SetupGithubAccountResolver $setup,
+        private SecretStorage $secrets,
+        private GithubClient $github,
+    ) {}
+
+    /**
+     * The repositories, or why GitHub did not list them.
+     *
+     * @return array{repositories: list<GithubRepositoryData>, failure: string|null}
+     */
+    public function resolve(): array
+    {
+        $account = $this->setup->account();
+        $words = $this->request->string(self::WORDS)->toString();
+
+        try {
+            $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+
+            return ['repositories' => $this->github->repositoriesOf($token, $words), 'failure' => null];
+        } catch (RepositoryImportRefused|SecretUnreadable $refusal) {
+            return ['repositories' => [], 'failure' => $refusal->getMessage()];
+        }
+    }
+}

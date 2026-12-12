@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
 * @see Http/Controllers/Setup/SaveSetupNameController.php:19
@@ -32,27 +32,5 @@ SaveSetupNameController.post = (options?: RouteQueryOptions): RouteDefinition<'p
     url: SaveSetupNameController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
-* @see Http/Controllers/Setup/SaveSetupNameController.php:19
-* @route '/setup/name'
-*/
-const SaveSetupNameControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SaveSetupNameController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
-* @see Http/Controllers/Setup/SaveSetupNameController.php:19
-* @route '/setup/name'
-*/
-SaveSetupNameControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SaveSetupNameController.url(options),
-    method: 'post',
-})
-
-SaveSetupNameController.form = SaveSetupNameControllerForm
 
 export default SaveSetupNameController

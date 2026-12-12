@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
 * @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:33
@@ -32,27 +32,5 @@ StartLocalProjectSetupController.post = (options?: RouteQueryOptions): RouteDefi
     url: StartLocalProjectSetupController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:33
-* @route '/setup/local'
-*/
-const StartLocalProjectSetupControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: StartLocalProjectSetupController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:33
-* @route '/setup/local'
-*/
-StartLocalProjectSetupControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: StartLocalProjectSetupController.url(options),
-    method: 'post',
-})
-
-StartLocalProjectSetupController.form = StartLocalProjectSetupControllerForm
 
 export default StartLocalProjectSetupController

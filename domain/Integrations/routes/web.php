@@ -2,10 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\RecordSetupStep;
+use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
+use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
+use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -23,3 +31,11 @@ Route::post('/integrations/github/connect', UpdateIntegrationAccountController::
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('integrations.connect');
+
+Route::page('/setup/github', GithubSetupPage::class)->middleware(RecordSetupStep::class.':welcome,2')->name('setup.github');
+Route::page('/setup/github/command', GithubCommandSetupPage::class)->name('setup.github.command');
+Route::page('/setup/github/token', GithubTokenSetupPage::class)->name('setup.github.token');
+Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.github.account.store');
+Route::page('/setup/github/repositories', GithubRepositoriesSetupPage::class)->name('setup.github.repositories');
+Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.github.repositories.store');
+Route::page('/setup/github/connecting', GithubConnectingSetupPage::class)->name('setup.github.connecting');
