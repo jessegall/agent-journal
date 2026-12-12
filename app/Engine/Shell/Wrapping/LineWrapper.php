@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Wrapping;
 
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
@@ -23,6 +24,12 @@ final readonly class LineWrapper
      * The program in every agent image that times one segment.
      */
     public const string WRAPPER = 'journal-segment';
+
+    /**
+     * What a segment the line runs in the background starts in: a session of its own, so the program that ran the line
+     * (Codex ends the line's process group when it returns) leaves it running and it reports its end.
+     */
+    private const string BACKGROUND_SESSION = 'setsid';
 
     /**
      * Programs the shell runs itself: wrapped, they would run in a process of their own and lose their effect on the
@@ -85,8 +92,8 @@ final readonly class LineWrapper
     }
 
     /**
-     * The source with the wrapper and an id put before each segment's program, from the last segment to the first so
-     * the earlier positions hold.
+     * The source with the wrapper and an id put before each segment's program, and a session of its own before a
+     * background segment, from the last segment to the first so the earlier positions hold.
      *
      * @param  list<CommandSegment>  $wrappable
      * @param  list<WrappedSegmentData>  $segments
@@ -97,8 +104,10 @@ final readonly class LineWrapper
         $rewritten = $source;
 
         foreach (array_reverse(array_keys($wrappable)) as $index) {
-            $position = $wrappable[$index]->program->get()->span->start;
-            $prefix = self::WRAPPER.' '.$segments[$index]->id.' ';
+            $segment = $wrappable[$index];
+            $position = $segment->program->get()->span->start;
+            $session = $segment->join === Join::Background ? self::BACKGROUND_SESSION.' ' : '';
+            $prefix = $session.self::WRAPPER.' '.$segments[$index]->id.' ';
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }
 
