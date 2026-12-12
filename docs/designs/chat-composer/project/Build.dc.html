@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sizes, icons and tokens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="composer.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl light bd">
+<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav>
+<div><h1>Sizes, icons and tokens</h1><p class="bd-lead">Everything to build it from. Token names are those of <span class="bd-code">resources/css/app.css</span>, and each holds in light and dark.</p></div>
+<div><h2>The button</h2>
+<table class="bd-table"><thead><tr><th scope="col" style="width: 14%">State</th><th scope="col" style="width: 22%">When, first match wins</th><th scope="col" style="width: 12%">Icon</th><th scope="col" style="width: 12%">Fill</th><th scope="col" style="width: 12%">Border</th><th scope="col" style="width: 12%">Icon colour</th><th scope="col" style="width: 16%">Label and tooltip</th></tr></thead><tbody>
+<tr><th scope="row">Sending</th><td>A message is on its way</td><td>Spinner, 11 px</td><td><code>brand</code></td><td><code>brand</code></td><td><code>on-brand</code></td><td>Send, busy, no tooltip</td></tr>
+<tr><th scope="row">Send</th><td>There is text</td><td><code>enter</code>, 14 px</td><td><code>brand</code></td><td><code>brand</code></td><td><code>on-brand</code></td><td>Send</td></tr>
+<tr><th scope="row">Stopping</th><td>A stop was asked for</td><td>Spinner, 11 px</td><td><code>bg</code></td><td><code>border-2</code></td><td><code>text</code></td><td>Stop, busy, no tooltip</td></tr>
+<tr><th scope="row">Stop</th><td>A turn runs</td><td><code>stop-filled</code>, 14 px</td><td><code>bg</code></td><td><code>border-2</code></td><td><code>text</code></td><td>Stop</td></tr>
+<tr><th scope="row">Send, at rest</th><td>None of these</td><td><code>enter</code>, 14 px</td><td>None</td><td>None</td><td><code>text-3</code></td><td>Send</td></tr>
+</tbody></table>
+<p class="bd-lead">26 by 26 px in every state, the library IconButton’s size md, with <span class="bd-code">radius-control</span> (6 px) and a 1 px border. Under the pointer: <span class="bd-code">hover</span> behind Send at rest, with the icon in <span class="bd-code">text</span>, and behind Stop; Send brightens by 12 percent. Sending and Stopping stand at 45 percent and take no click. Fill, border and icon change in <span class="bd-code">duration-hover</span> (120 ms). On a touch screen the place to press is 44 by 44 px.</p></div>
+<div><h2>Two new icons</h2><p class="bd-lead" style="margin-bottom: 14px !important">Both in the library’s 16 by 16 box, beside the others in <span class="bd-code">Icon.vue</span>. Send no longer uses the arrow.</p>
+<div class="bd-icons"><div><span class="b"><svg class="" width="48" height="48" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"></path></svg></span><p><b style="font-weight: 500">enter</b>, the return arrow of the Enter key. Stroke 1.4, no fill.<br><span class="bd-code">M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8</span></p></div><div><span class="b"><svg class="" width="48" height="48" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="2"></rect></svg></span><p><b style="font-weight: 500">stop-filled</b>, a rounded square. Filled in the current colour, no stroke.<br><span class="bd-code">rect x=4 y=4 width=8 height=8 rx=2</span></p></div></div></div>
+<div><h2>The composer and the status line</h2>
+<table class="bd-table"><thead><tr><th scope="col" style="width: 18%">Part</th><th scope="col" style="width: 42%">Size and place</th><th scope="col" style="width: 22%">Type</th><th scope="col" style="width: 18%">Colour</th></tr></thead><tbody>
+<tr><th scope="row">Composer</th><td>Padding 10, 10, 8 and 12 px, <code>radius-composer</code>. The row with the button is 26 px high, 8 px under the text. It grows upward.</td><td><code>text-body</code>, 13 px</td><td><code>bg</code>, <code>border-3</code></td></tr>
+<tr><th scope="row">Escape hint</th><td>Left of the button, 12 px from it</td><td><code>text-small</code>, 12 px</td><td><code>text-3</code></td></tr>
+<tr><th scope="row">Refused send</th><td>6 px above the composer, never under it</td><td><code>text-small</code>, 12 px</td><td><code>danger</code></td></tr>
+<tr><th scope="row">Status line</th><td>24 px high, 6 px under the composer, 4 px in from both sides</td><td>All on one baseline</td><td><br></td></tr>
+<tr><th scope="row">Dot</th><td>6 px, 6 px before the word. Hollow at 7 px with a 1.5 px line when offline. Pulses while a turn runs or stops.</td><td><br></td><td><code>text-4</code></td></tr>
+<tr><th scope="row">Status word</th><td>Dot and word together always 64 px wide, then 10 px to the subject</td><td><code>font-sans</code>, <code>text-small</code>, 12 px</td><td><code>text-4</code> in every state</td></tr>
+<tr><th scope="row">Program</th><td>One command at a time</td><td><code>font-mono</code>, <code>text-meta</code>, 11 px, 600</td><td><code>text</code></td></tr>
+<tr><th scope="row">Arguments</th><td>6 px after the program, cut off with an ellipsis before the agent’s name</td><td><code>font-mono</code>, <code>text-meta</code>, 11 px, 400</td><td><code>text-3</code></td></tr>
+<tr><th scope="row">What it waits for</th><td>In the command’s place</td><td><code>font-sans</code>, <code>text-small</code>, 12 px</td><td><code>text</code></td></tr>
+<tr><th scope="row">Agent menu</th><td>As today, on the right, at most 40 percent of the line</td><td><code>text-small</code>, 12 px</td><td><code>text-2</code></td></tr>
+</tbody></table>
+<p class="bd-lead">The roll-up keeps its timing: out in 150 ms, in over 180 ms, each command at least 250 ms. Status words: Idle, Working, Thinking, Waiting, Stopping, Offline. A screen reader hears the word when it changes, never each command.</p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1144}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

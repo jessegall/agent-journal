@@ -11,60 +11,66 @@
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
 <div class="jl light bd">
-<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav><div><h1>The button and the keyboard</h1><p class="bd-lead">One place in the composer’s corner, 62 by 24 pixels. The icon sits on the same spot in every state. Only the word and the frame come and go.</p></div>
-<div class="bd-big">
-<sc-for list="{{looks}}" as="look" hint-placeholder-count="5"><figure><div class="z"><span class="{{look.slot}}"><button type="button" class="{{look.cls}}" aria-label="{{look.word}}"><span class="cs-word">{{look.word}}</span><svg class="cs-icon arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"></path></svg><svg class="cs-icon square" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"></rect></svg><span class="jr-spinner"></span></button></span></div><figcaption><b>{{look.title}}</b>{{look.when}}</figcaption></figure></sc-for>
+<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav>
+<div><h1>The button and the keyboard</h1><p class="bd-lead">One place in the composer’s corner, 26 by 26 pixels. It holds an icon in every state and never a word. The word is the tooltip and the label for screen readers.</p></div>
+<div class="bd-cols" style="margin: 0 -40px">
+<sc-for list="{{sides}}" as="side" hint-placeholder-count="2"><div class="{{side.cls}}" style="padding: 24px 40px"><div class="bd-big" style="gap: 16px">
+<sc-for list="{{looks}}" as="look" hint-placeholder-count="5"><figure style="width: 110px"><div class="z"><span class="cs-slot"><button type="button" class="{{look.cls}}" aria-label="{{look.word}}"><svg class="cs-icon enter" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"></path></svg><svg class="cs-icon square" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="2"></rect></svg><span class="jr-spinner"></span></button></span></div><figcaption><b>{{look.title}}</b>{{look.when}}</figcaption></figure></sc-for>
+</div></div></sc-for>
 </div>
 <div class="bd-cols" style="gap: 48px">
-<div class="bd-case"><h2>Today</h2><p class="w">Stop follows the text, so it jumps with every command. The word changes colour.</p>
-<div><div class="bd-old"><span class="s"><span class="cs-dot"></span>working</span><span>Read <span style="font-size: 10.5px; color: var(--text-3)">ChatComposer.vue</span></span><span class="jr-button bordered sm">Stop</span></div>
-<div class="bd-old"><span class="s"><span class="cs-dot"></span>working</span><span>git <span style="font-size: 10.5px; color: var(--text-3)">status</span></span><span class="jr-button bordered sm">Stop</span></div>
-<div class="bd-old"><span class="s"><span class="cs-dot"></span>thinking</span><span class="jr-button bordered sm">Stop</span></div>
-<div class="bd-old"><span class="s rest"><span class="cs-dot"></span>Idle</span></div></div></div>
-<div class="bd-case"><h2>New</h2><p class="w">One quiet colour for the word, the page’s own ink for the subject. The subject always starts at the same place, and nothing to click sits in the moving part.</p>
-<div><sc-for list="{{lines}}" as="line" hint-placeholder-count="4"><div class="cs-bar" style="padding: 0"><div class="cs-status"><span class="cs-state"><span class="{{line.dot}}"></span>{{line.word}}</span><span class="{{line.cls}}">{{line.subject}}<span class="args">{{line.args}}</span></span></div></div></sc-for></div></div>
+<div class="bd-case"><h2>The status line</h2><p class="w">One quiet colour for the word in every state. The command is a bit smaller than the word: the program bold in the text colour, its arguments after it.</p>
+<div><sc-for list="{{lines}}" as="line" hint-placeholder-count="6"><div class="cs-bar" style="padding: 0"><div class="cs-status"><span class="cs-state"><span class="{{line.dot}}"></span>{{line.word}}</span><span class="{{line.cls}}">{{line.subject}}<span class="args">{{line.args}}</span></span></div></div></sc-for></div></div>
+<div class="bd-case"><h2>One command at a time</h2><p class="w">The line never shows a chain. When the agent runs <span class="bd-code">cd domain/Chat && npm run types | tail -5</span>, its three commands roll by one after another, in this order:</p>
+<div><sc-for list="{{chain}}" as="line" hint-placeholder-count="3"><div class="cs-bar" style="padding: 0"><div class="cs-status"><span class="cs-state"><span class="{{line.dot}}"></span>{{line.word}}</span><span class="{{line.cls}}">{{line.subject}}<span class="args">{{line.args}}</span></span></div></div></sc-for></div></div>
 </div>
 <div class="bd-cols" style="gap: 48px">
 <div><h2>From one to the next</h2>
-<table class="bd-table"><thead><tr><th>Change</th><th>What you see</th></tr></thead><tbody>
-<tr><td>First letter typed</td><td>The frame fills and opens to the left in 180 ms, and the word Send appears. From Stop, only the fill, the icon and the word change.</td></tr>
-<tr><td>Text deleted</td><td>Back to the bare arrow, or to Stop while the agent runs.</td></tr>
-<tr><td>Message sent</td><td>A spinner on the filled button until the message is in the chat. Then Stop if the agent runs, else the bare arrow.</td></tr>
-<tr><td>Stop pressed</td><td>A spinner on the Stop button, and the line says Stopping. At the agent’s next step the line says Idle and the chat shows Stopped.</td></tr>
-<tr><td>Turn ends by itself</td><td>Stop closes to the bare arrow. A late click lands on the arrow, which only puts the cursor in the text.</td></tr>
-<tr><td>Reduced motion</td><td>Every change is instant, and the dot does not pulse.</td></tr>
+<table class="bd-table"><thead><tr><th scope="col" style="width: 24%">Change</th><th scope="col" style="width: 76%">What you see</th></tr></thead><tbody>
+<tr><th scope="row">First letter typed</th><td>The button fills in 120 ms. From Stop, the square also gives way to the Enter icon.</td></tr>
+<tr><th scope="row">Text deleted</th><td>Back to the bare Enter icon, or to Stop while the agent runs.</td></tr>
+<tr><th scope="row">Message sent</th><td>A spinner on the filled button until the message is in the chat. Then Stop if the agent runs, else the bare icon.</td></tr>
+<tr><th scope="row">Stop pressed</th><td>It stops at once, without a question. A spinner on the button, and the line says Stopping. At the agent’s next step the line says Idle and the chat shows Stopped.</td></tr>
+<tr><th scope="row">Turn ends by itself</th><td>Stop gives way to the bare icon. A late click only puts the cursor in the text.</td></tr>
+<tr><th scope="row">Reduced motion</th><td>Every change is instant, and the dot does not pulse.</td></tr>
 </tbody></table></div>
 <div><h2>Keyboard</h2>
-<table class="bd-table"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
-<tr><td><span class="bd-kbd">Enter</span></td><td>Sends when there is text. With no text it does nothing, and it never stops the agent.</td></tr>
-<tr><td><span class="bd-kbd">Shift</span> <span class="bd-kbd">Enter</span></td><td>Starts a new line.</td></tr>
-<tr><td><span class="bd-kbd">Escape</span></td><td>Cancels the reply first, if there is one. While the agent runs, the first press shows “Press Escape again to stop” for three seconds and the second press stops it. The text stays, so this is also how you stop with a message half written.</td></tr>
-<tr><td><span class="bd-kbd">Tab</span></td><td>Text, Attach files, the button, the agent menu. The button keeps the focus when it changes.</td></tr>
+<table class="bd-table"><thead><tr><th scope="col" style="width: 22%">Key</th><th scope="col" style="width: 78%">What it does</th></tr></thead><tbody>
+<tr><th scope="row"><span class="bd-kbd">Enter</span></th><td>Sends when there is text. With no text it does nothing, and it never stops the agent.</td></tr>
+<tr><th scope="row"><span class="bd-kbd">Shift</span> <span class="bd-kbd">Enter</span></th><td>Starts a new line.</td></tr>
+<tr><th scope="row"><span class="bd-kbd">Escape</span></th><td>Cancels the reply first, if there is one. While the agent runs, the first press shows “Press Escape again to stop” for three seconds and the second press stops it. The text stays, so this is also how you stop with a message half written.</td></tr>
+<tr><th scope="row"><span class="bd-kbd">Tab</span></th><td>Text, Attach files, the button, the agent menu. The button keeps the focus when it changes.</td></tr>
 </tbody></table>
 <p class="bd-lead">Stop takes no click in its first half second. A double click on Send then never stops the agent you just wrote to.</p></div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":932}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1004}}'>
 class Component extends DCLogic {
   renderVals() {
-    const look = (state, word, title, when) => ({ slot: `cs-slot guide`, cls: `cs-action ${state}`, word, title, when });
+    const look = (state, word, title, when) => ({ cls: `cs-action ${state}`, word, title, when });
     const line = (dot, word, subject, args, cls) => ({ dot: `cs-dot${dot}`, word, subject, args, cls: `cs-subject ${cls}` });
     return {
+      sides: [{ cls: 'jl light' }, { cls: 'jl dark' }],
       looks: [
-        look('quiet', 'Send', 'Bare arrow', 'No text, no turn running'),
+        look('quiet', 'Send', 'Send, at rest', 'No text, no turn running'),
         look('send', 'Send', 'Send', 'Text, in every agent state'),
-        look('sending', 'Send', 'Sending', 'Until the message is in the chat'),
+        look('sending', 'Send', 'Sending', 'Until it is in the chat'),
         look('stop', 'Stop', 'Stop', 'No text, the agent runs'),
         look('stopping', 'Stop', 'Stopping', 'Until the agent’s next step'),
       ],
       lines: [
         line('', 'Working', 'Read', 'ChatComposer.vue', 'command'),
-        line('', 'Working', 'git', 'status', 'command'),
         line('', 'Thinking', '', '', 'command'),
         line('', 'Waiting', 'the test run to finish', '', ''),
+        line('', 'Stopping', '', '', ''),
         line('', 'Idle', '', '', ''),
         line(' away', 'Offline', '', '', ''),
+      ],
+      chain: [
+        line('', 'Working', 'cd', 'domain/Chat', 'command'),
+        line('', 'Working', 'npm', 'run types', 'command'),
+        line('', 'Working', 'tail', '-5', 'command'),
       ],
     };
   }

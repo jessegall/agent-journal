@@ -11,14 +11,14 @@
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
 <div class="{{rootCls}}">
-<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav><div><h1>{{title}}</h1><p class="bd-lead">Down: what the agent does. Across: what the composer holds. Only text makes a Send button. A message needs text, so files alone do not. While the agent waits no turn runs, so there is nothing to stop.</p></div>
+<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav><div><h1>{{title}}</h1><p class="bd-lead">Down: what the agent does. Across: what the composer holds. Only text fills the Send button. A message needs text, so files alone do not. While the agent waits no turn runs, so there is nothing to stop.</p></div>
 <div class="bd-grid" style="grid-template-columns: {{columns}}">
 <span></span><sc-for list="{{heads}}" as="head" hint-placeholder-count="4"><span class="bd-col">{{head}}</span></sc-for>
 <sc-for list="{{cells}}" as="cell" hint-placeholder-count="20"><sc-if value="{{cell.isName}}" hint-placeholder-val="{{ false }}"><span class="bd-name">{{cell.label}}</span></sc-if><sc-if value="{{cell.isFooter}}" hint-placeholder-val="{{ true }}"><dc-import name="ChatFooter" theme="{{cell.theme}}" agent="{{cell.agent}}" text="{{cell.text}}" files="{{cell.files}}" command="{{cell.command}}" hint-size="100%,106px"></dc-import></sc-if></sc-for>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"width":{"editor":"enum","options":["wide","narrow"],"default":"wide"},"$preview":{"width":3160,"height":1176}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"width":{"editor":"enum","options":["wide","narrow"],"default":"wide"},"$preview":{"width":3160,"height":1190}}'>
 class Component extends DCLogic {
   renderVals() {
     const theme = this.props.theme ?? 'light';
