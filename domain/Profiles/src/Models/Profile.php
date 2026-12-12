@@ -20,14 +20,18 @@ use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Optional;
 
@@ -44,6 +48,8 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_main_agent
+ * @property-read Collection<int, AgentProfile> $agents
+ * @property-read int|null $agents_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
@@ -51,6 +57,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(\App\Engine\Actors\Contracts\Actor $agent)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -59,6 +66,7 @@ use Spatie\LaravelData\Optional;
 final class Profile extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use ProfileRelationApi;
 
     /**
      * The name of the profile the journal ships as the default, chosen first on the New chat page.
@@ -148,6 +156,23 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return $deleted;
     }
 
+    /**
+     * Puts the agent on the profile.
+     */
+    public function addAgent(Actor $agent): void
+    {
+        $this->createAgent($agent);
+        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->getKey()));
+    }
+
+    /**
+     * Takes the agent off the profile.
+     */
+    public function removeAgent(Actor $agent): void
+    {
+        $this->agents()->ofActor($agent)->delete();
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): ProfileResource
@@ -169,6 +194,18 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function toListItem(): ListPageItemData
     {
         return ProfileListItemData::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agents that work by the profile.
+     *
+     * @return HasMany<AgentProfile, $this>
+     */
+    public function agents(): HasMany
+    {
+        return $this->hasMany(AgentProfile::class);
     }
 
     // ----------[ Asserts ]----------
@@ -216,6 +253,17 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function named(Builder $query, string $name): void
     {
         $query->where('name', $name);
+    }
+
+    /**
+     * Keeps the profile the agent works by.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, Actor $agent): void
+    {
+        $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $agent->getKey()));
     }
 
     /**

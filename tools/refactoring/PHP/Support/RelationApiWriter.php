@@ -407,9 +407,11 @@ final class RelationApiWriter
             "@return {$relatedName}",
         ];
         $words = Str::lower(Str::snake($record, ' '));
+        $startsWithVowel = Str::startsWith($words, ['a', 'e', 'i', 'o', 'u']);
+        $article = $startsWithVowel ? 'an' : 'a';
         $passed = implode(', ', $arguments);
         $code = $this->method(
-            "Creates a {$words} of the record, with the record as its parent.",
+            "Creates {$article} {$words} of the record, with the record as its parent.",
             $tags,
             self::signatureOf($name, $signature, $relatedName),
             "{$relatedName}::create({$passed})",

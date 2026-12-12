@@ -31,7 +31,7 @@ enum Icon: string
     case Reminder = 'clock';
     case Settings = 'settings';
     case Agents = 'agents';
-    case Profiles = 'profiles';
+    case IdCard = 'id-card';
     case Book = 'book';
     case Project = 'folder';
     case Github = 'github';

@@ -62,6 +62,6 @@ final readonly class CreateDraftHandler extends CommandHandler
             'effort' => $newChat->effort,
         ]);
 
-        return yield new CreateChatCommand($newChat->accountId, $data, None::create());
+        return yield new CreateChatCommand($newChat->accountId, $data, None::create(), None::create());
     }
 }

@@ -8,7 +8,7 @@ import Sheet from "@components/dialog/Sheet.vue";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
 import NavigationList from "./NavigationList.vue";
-import SidebarProfileCard from "./SidebarProfileCard.vue";
+import SidebarUserCard from "./SidebarUserCard.vue";
 
 defineProps<{ shell?: ShellData }>();
 const page = usePage();
@@ -57,14 +57,14 @@ function closeSheet(): void {
         </div>
         <NavigationList :is-mini="isMini" />
         <footer class="mt-auto flex flex-col gap-1 border-t border-line pt-2">
-            <SidebarProfileCard v-if="shell" v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
+            <SidebarUserCard v-if="shell" v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :title="shell?.pagesLabel ?? 'Pages'" @close="closeSheet">
         <div v-if="isOpenOnPhone" class="flex h-full flex-col">
             <NavigationList :is-mini="false" />
             <footer v-if="shell" class="mt-auto border-t border-line pt-2">
-                <SidebarProfileCard v-model:open="isPhoneAccountOpen" :shell="shell" />
+                <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />
             </footer>
         </div>
     </Sheet>

@@ -14,6 +14,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesApi;
 
 #[Tests(CreateChatController::class)]
 final class CreateChatControllerTest extends EngineTestCase
@@ -35,7 +37,11 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
+        $profileData = CreateProfileData::from(['name' => 'Reviewer', 'program' => 'codex', 'model' => 'gpt-6-luna', 'brief' => 'Review.']);
+        $profile = $this->domain(ProfilesApi::class)->create($profileData);
+
         $response = $this->post('/chats', [
+            'profile' => $profile->id,
             'label' => self::LABEL,
             'account' => self::ACCOUNT,
             'model' => 'gpt-6-luna',
@@ -46,6 +52,7 @@ final class CreateChatControllerTest extends EngineTestCase
         $agent = Agent::query()->first();
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
+        $this->assertDatabaseHas('agent_profiles', ['profile_id' => $profile->id, 'actor_id' => $agent->actor_id]);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
 
         $this->assertSame([

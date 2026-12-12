@@ -69,9 +69,9 @@ describe("the shell layout", () => {
 
         expect(view.get("[data-head]").text()).toBe("Accounts - Journal");
 
-        props.title = "Profiles";
+        props.title = "Agents";
         await view.vm.$nextTick();
-        expect(view.get("[data-head]").text()).toBe("Profiles - Journal");
+        expect(view.get("[data-head]").text()).toBe("Agents - Journal");
     });
 
     it("gives the tab no component name when the page has no registered title", () => {

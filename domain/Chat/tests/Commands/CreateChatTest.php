@@ -13,10 +13,14 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
@@ -31,7 +35,7 @@ final class CreateChatTest extends EngineTestCase
         $this->account();
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create()));
+        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create()));
 
         $chat = $this->domain(InboxesApi::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
@@ -54,10 +58,24 @@ final class CreateChatTest extends EngineTestCase
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $this->actor();
-        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create())), ModelNotFoundException::class);
 
         $this->assertDatabaseCount('agents', 0);
         $this->assertDatabaseCount('inboxes', 0);
+    }
+
+    public function test_the_agent_works_by_the_chosen_profile(): void
+    {
+        $this->actor();
+        $this->account();
+        $chatData = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
+        $profileData = CreateProfileData::from(['name' => 'Reviewer', 'program' => 'codex', 'model' => 'gpt-6-luna', 'brief' => 'Review.']);
+        $profile = $this->domain(ProfilesApi::class)->create($profileData);
+
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $chatData, None::create(), new Some($profile->id)));
+
+        $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent)->get()->id);
     }
 
     private function account(): void

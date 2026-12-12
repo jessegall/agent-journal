@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -61,6 +62,16 @@ final readonly class ProfilesApi implements DomainApi
     public function all(): Collection
     {
         return Profile::query()->mainAgentFirst()->newestNumberFirst()->get();
+    }
+
+    /**
+     * The profile the agent works by, if it has one.
+     *
+     * @return Option<Profile>
+     */
+    public function ofAgent(Actor $agent): Option
+    {
+        return Profile::query()->ofAgent($agent)->option();
     }
 
     // ----------[ Writes ]----------

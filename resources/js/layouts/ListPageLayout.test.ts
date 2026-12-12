@@ -28,7 +28,7 @@ const rows = [
         key: "agent",
         label: "Agent",
         line: "Talks with you",
-        href: "/profiles/agent",
+        href: "/agents/first",
         icon: "agents",
         mark: null,
         markLabel: null,
@@ -38,7 +38,7 @@ const rows = [
         key: "subagent",
         label: "Subagent",
         line: "Reads only",
-        href: "/profiles/subagent",
+        href: "/agents/second",
         icon: "agents",
         mark: "failed",
         markLabel: "Failed",
@@ -47,27 +47,27 @@ const rows = [
 ] as const;
 
 const notices = {
-    empty: { icon: "agents", title: "No profiles", text: "Profiles show here." },
-    start: { icon: "agents", title: "Profiles", text: "Choose one." },
+    empty: { icon: "agents", title: "No agents", text: "Agents show here." },
+    start: { icon: "agents", title: "Agents", text: "Choose one." },
 } as const;
 
 describe("ListPageLayout", () => {
     it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
         const props = listPageLayout({
-            title: "Profiles",
+            title: "Agents",
             items: [...rows],
             selectedKey: "subagent",
             actions: {
                 primary: {
-                    label: "Add profile",
+                    label: "Add agent",
                     icon: null,
                     href: null,
-                    dialog: "profile",
+                    dialog: "agent",
                     options: [
                         {
                             label: "Write it yourself",
                             icon: null,
-                            href: "/profiles/new",
+                            href: "/agents/new",
                             dialog: null,
                             options: [],
                             isDrafted: false,
@@ -78,7 +78,7 @@ describe("ListPageLayout", () => {
                         },
                     ],
                     isDrafted: false,
-                    optionsLabel: "More ways to add a profile",
+                    optionsLabel: "More ways to add an agent",
                     only: [],
                     method: "get" as const,
                     confirm: null,
@@ -90,7 +90,7 @@ describe("ListPageLayout", () => {
                         {
                             label: "Export",
                             icon: null,
-                            href: "/profiles/export",
+                            href: "/agents/export",
                             dialog: null,
                             options: [],
                             isDrafted: false,
@@ -102,26 +102,26 @@ describe("ListPageLayout", () => {
                     ],
                 },
             },
-            views: [{ label: "Profiles", href: "/profiles", isCurrent: true }],
-            filters: [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: false }],
+            views: [{ label: "Agents", href: "/agents", isCurrent: true }],
+            filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
             ...notices,
         });
         const view = mount(ListPage, { attachTo: document.body, props });
 
         const drawn = view.findAll("[data-list-page-row]");
-        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/profiles/agent", "/profiles/subagent"]);
+        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/agents/second"]);
         expect(drawn[0]?.text()).toContain("Talks with you");
         expect(drawn[1]?.get("[data-row-mark]").attributes("aria-label")).toBe("Failed");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
 
         await view.get("[data-page-primary-options] button").trigger("click");
-        // The layout holds no form named profile, so it hands the action to the page.
-        expect(view.emitted<[{ dialog: string }]>("dialog")?.[0]?.[0].dialog).toBe("profile");
+        // The layout holds no form named agent, so it hands the action to the page.
+        expect(view.emitted<[{ dialog: string }]>("dialog")?.[0]?.[0].dialog).toBe("agent");
         expect(view.find("[data-page-menu]").exists()).toBe(true);
         expect(view.find("[data-page-primary-options]").exists()).toBe(true);
-        expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Profiles");
+        expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Agents");
         await view.get("[data-page-filters] button").trigger("click");
-        expect(visits).toContain("/profiles?filter=mine");
+        expect(visits).toContain("/agents?filter=mine");
         view.unmount();
     });
 
@@ -129,7 +129,7 @@ describe("ListPageLayout", () => {
         const option = {
             label: "Write it yourself",
             icon: null,
-            href: "/profiles/new",
+            href: "/agents/new",
             dialog: null,
             options: [],
             isDrafted: false,
@@ -139,9 +139,9 @@ describe("ListPageLayout", () => {
             confirm: null,
         };
         const primary = {
-            label: "Add profile",
+            label: "Add agent",
             icon: null,
-            href: "/profiles/new",
+            href: "/agents/new",
             dialog: null,
             options: [option],
             isDrafted: false,
@@ -151,7 +151,7 @@ describe("ListPageLayout", () => {
             confirm: null,
         };
         const actions = { primary, secondary: [] };
-        const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
+        const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: true }];
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, filters, isBlank: true }) });
 
         expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
@@ -174,9 +174,9 @@ describe("ListPageLayout", () => {
 
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
         const primary = {
-            label: "Add profile",
+            label: "Add agent",
             icon: null,
-            href: "/profiles/new",
+            href: "/agents/new",
             dialog: null,
             options: [],
             isDrafted: false,
@@ -194,7 +194,7 @@ describe("ListPageLayout", () => {
     it("draws the empty state when it lists nothing", () => {
         const empty = mount(ListPage, { props: listPageLayout({ ...notices }) });
 
-        expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");
+        expect(empty.get("[data-list-page-empty]").text()).toContain("No agents");
     });
 
     it("pages with links that request only the results", () => {
@@ -214,7 +214,7 @@ describe("ListPageLayout", () => {
     });
 
     it("reloads the results and the filters when a filter is chosen", async () => {
-        const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: false }];
+        const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }];
         const view = mount(ListPage, { props: listPageLayout({ ...notices, items: [...rows], filters }) });
 
         await view.get("[data-page-filters] button").trigger("click");

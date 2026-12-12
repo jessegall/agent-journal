@@ -1,4 +1,9 @@
 import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+export type AgentProfileResource = {
+readonly id: string,
+readonly profileId: string,
+readonly actorId: string,
+};
 export type CreateProfileData = {
 readonly name: string,
 readonly program: string,

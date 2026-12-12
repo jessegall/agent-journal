@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Events\ProfileAgentAdded;
+use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Str;
+
+#[Tests(AddProfileAgentCommand::class)]
+final class AddProfileAgentTest extends EngineTestCase
+{
+    use SeedsProfiles;
+
+    public function test_an_agent_works_by_the_profile(): void
+    {
+        $this->actor();
+        $profile = $this->profile();
+        $agent = $this->agentActor();
+        $this->recordEvents();
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
+
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent)->get()->id);
+        $this->assertRaised(ProfileAgentAdded::class, static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey());
+    }
+
+    public function test_another_profile_replaces_the_first(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+        $reviewer = $this->profile(['name' => 'Reviewer']);
+
+        $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->getKey()));
+
+        $this->assertSame($reviewer->id, $this->domain(ProfilesApi::class)->ofAgent($agent)->get()->id);
+        $this->assertDatabaseCount('agent_profiles', 1);
+    }
+
+    public function test_a_deleted_profile_leaves_its_agents_without_one(): void
+    {
+        $this->actor();
+        $profile = $this->profile();
+        $agent = $this->agentActor();
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
+
+        $this->dispatch(new DeleteProfileCommand($profile->id));
+
+        $this->assertTrue($this->domain(ProfilesApi::class)->ofAgent($agent)->isEmpty());
+    }
+
+    public function test_an_unknown_profile_is_refused(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+
+        $this->assertThrows(fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->getKey())), ModelNotFoundException::class);
+    }
+}

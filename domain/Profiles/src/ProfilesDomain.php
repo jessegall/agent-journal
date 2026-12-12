@@ -10,10 +10,13 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Events\UserCreated;
 use App\Http\Enums\Icon;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
+use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
@@ -29,7 +32,9 @@ final readonly class ProfilesDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [
+            ActorsDomain::class,
+        ];
     }
 
     public function api(): string
@@ -43,6 +48,7 @@ final readonly class ProfilesDomain implements Domain
             CreateProfileCommand::class,
             UpdateProfileCommand::class,
             DeleteProfileCommand::class,
+            AddProfileAgentCommand::class,
         ];
     }
 
@@ -52,6 +58,7 @@ final readonly class ProfilesDomain implements Domain
             CreateProfileTool::class,
             UpdateProfileTool::class,
             DeleteProfileTool::class,
+            AddProfileAgentTool::class,
         ];
     }
 
@@ -103,7 +110,7 @@ final readonly class ProfilesDomain implements Domain
      */
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('profiles.index', 'Profiles', Icon::Profiles));
+        return Navigation::of(new NavigationItem('profiles.index', 'Profiles', Icon::IdCard));
     }
 
     public function childPages(): array

@@ -1,0 +1,79 @@
+// @vitest-environment happy-dom
+import { shallowMount, type VueWrapper } from "@vue/test-utils";
+import { beforeEach, expect, it, vi } from "vitest";
+import { reactive } from "vue";
+import type { NewChatFormData } from "@generated/types/chat";
+
+const posts: Record<string, unknown>[] = [];
+
+vi.mock("@inertiajs/vue3", () => ({
+    useForm: (data: Record<string, unknown>) => {
+        const form = reactive({
+            ...data,
+            errors: {},
+            processing: false,
+            transform: (change: (values: Record<string, unknown>) => Record<string, unknown>) => ({
+                post: () => posts.push(change({ ...form })),
+            }),
+        });
+
+        return form;
+    },
+}));
+
+const { default: New } = await import("./New.vue");
+
+const form = {
+    title: "New chat",
+    nameLabel: "Name",
+    namePlaceholder: "New chat",
+    profileLabel: "Profile",
+    noProfileLabel: "No profile",
+    profiles: [
+        { value: "p1", label: "Coordinator", program: "claude", model: "opus" },
+        { value: "p2", label: "Reviewer", program: "claude", model: "sonnet" },
+    ],
+    defaultProfile: "p1",
+    projectLabel: "Project",
+    noProjectLabel: "No project",
+    projects: [],
+    agentLabel: "Agent",
+    accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["high"] }],
+    modelLabel: "Model",
+    effortLabel: "Effort",
+    noAccountText: "Add an account first.",
+    addAccountLabel: "Add an account",
+    addAccountHref: "/accounts",
+    startLabel: "Start chat",
+    url: "/chats",
+} as unknown as NewChatFormData;
+
+function page() {
+    return shallowMount(New, { props: { title: "New chat", form }, global: { renderStubDefaultSlot: true } });
+}
+
+beforeEach(() => posts.splice(0));
+
+it("starts the chat on the profile it offers first", async () => {
+    await page().get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat" });
+});
+
+it("sends the chosen profile with the model it names", async () => {
+    const view = page();
+    (view.getComponent("[data-new-chat-profile]") as VueWrapper).vm.$emit("update:modelValue", "p2");
+
+    await view.get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet" });
+});
+
+it("starts a chat without a profile", async () => {
+    const view = page();
+    (view.getComponent("[data-new-chat-profile]") as VueWrapper).vm.$emit("update:modelValue", "");
+
+    await view.get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ profile: "" });
+});

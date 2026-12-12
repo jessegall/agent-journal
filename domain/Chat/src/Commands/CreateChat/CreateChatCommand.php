@@ -22,11 +22,13 @@ final readonly class CreateChatCommand extends ChatCommand implements Authentica
 
     /**
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
+     * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      */
     public function __construct(
         #[Target(Account::class)]
         public string $accountId,
         public CreateChatData $data,
         public Option $projectId,
+        public Option $profileId,
     ) {}
 }

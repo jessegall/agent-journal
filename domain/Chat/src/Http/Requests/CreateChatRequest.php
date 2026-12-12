@@ -47,6 +47,10 @@ final class CreateChatRequest extends FormRequest
                 'nullable',
                 'string',
             ],
+            'profile' => [
+                'nullable',
+                'string',
+            ],
         ];
     }
 
@@ -78,5 +82,15 @@ final class CreateChatRequest extends FormRequest
     public function projectId(): Option
     {
         return $this->optionalString('project');
+    }
+
+    /**
+     * The profile the new chat's agent works by; none for an agent without one.
+     *
+     * @return Option<string>
+     */
+    public function profileId(): Option
+    {
+        return $this->optionalString('profile');
     }
 }

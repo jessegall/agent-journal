@@ -49,7 +49,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
-            'icon' => Icon::Profiles,
+            'icon' => Icon::IdCard,
             'title' => 'No profiles yet',
             'text' => 'A profile names the program, the model and the brief an agent starts with.',
         ]);

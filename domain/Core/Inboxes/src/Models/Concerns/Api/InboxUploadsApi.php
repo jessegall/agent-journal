@@ -68,7 +68,7 @@ trait InboxUploadsApi
     }
 
     /**
-     * Creates a upload of the record, with the record as its parent.
+     * Creates an upload of the record, with the record as its parent.
      *
      * @return Upload
      */

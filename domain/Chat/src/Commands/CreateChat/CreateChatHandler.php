@@ -16,6 +16,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
@@ -32,7 +33,7 @@ final readonly class CreateChatHandler extends CommandHandler
     }
 
     /**
-     * Creates the agent's actor, the agent on the account, and the inbox between the actor and the agent.
+     * Creates the agent's actor, the agent on the account and on its profile, and the inbox between the actor and the agent.
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
@@ -45,6 +46,10 @@ final readonly class CreateChatHandler extends CommandHandler
         $agentData = self::agentDataOf($command->data, $account);
 
         yield new CreateAgentCommand($participant->id, $command->accountId, $agentData, $command->projectId);
+
+        foreach ($command->profileId as $profileId) {
+            yield new AddProfileAgentCommand($profileId, $participant->id);
+        }
 
         $inboxData = CreateInboxData::from(['label' => $command->data->label]);
 

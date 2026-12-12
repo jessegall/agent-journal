@@ -25,7 +25,6 @@ project-checkouts
 # The app reads its MCP contract from docs; docs/accounts, which the image builds write their record into, is mounted
 # from the installation instead (compose.yaml).
 docs/**
-!docs/mcp/contract-v1.json
 tests
 domain/*/tests
 tools/checks

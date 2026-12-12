@@ -23,7 +23,7 @@ final class ProfileListItemData extends ListPageItemData
         return self::of(
             $profile->id,
             $profile->name,
-            Icon::Profiles,
+            Icon::IdCard,
             $href,
         )->withLine("{$profile->program} · {$profile->model}");
     }

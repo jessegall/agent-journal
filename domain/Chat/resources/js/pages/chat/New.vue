@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
@@ -20,16 +20,17 @@ const props = defineProps<Required<ChatNewPage>>();
 const firstAccount = props.form.accounts[0];
 const values = useForm({
     label: "",
+    profile: props.form.defaultProfile ?? "",
     project: "",
     account: firstAccount?.id ?? "",
     model: firstAccount?.models[0] ?? "",
     effort: firstAccount?.efforts[0] ?? "",
 });
-const profile = ref<string | null>(props.form.defaultProfile);
 
-const profileOptions = computed(() =>
-    props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),
-);
+const profileOptions = computed(() => [
+    { value: "", label: props.form.noProfileLabel },
+    ...props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),
+]);
 const projectOptions = computed(() =>
     props.form.projects.map((choice) => ({ value: choice.value, label: choice.label })),
 );
@@ -37,7 +38,7 @@ const refusal = computed(() => Object.values(values.errors)[0]);
 
 // A profile names the model it starts with, which the agent takes when its account offers that model.
 function chooseProfile(value: string | null): void {
-    profile.value = value;
+    values.profile = value ?? "";
     const chosen = props.form.profiles.find((choice) => choice.value === value);
     const account = props.form.accounts.find((choice) => choice.id === values.account);
 
@@ -90,7 +91,7 @@ function start(): void {
                             data-new-chat-row="profile"
                         >
                             <Select
-                                :model-value="profile"
+                                :model-value="values.profile"
                                 :options="profileOptions"
                                 :placeholder="form.noProfileLabel"
                                 :disabled="values.processing"

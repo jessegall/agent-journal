@@ -29,9 +29,14 @@ final readonly class CreateChatController
     {
         $actor = $this->current->actor();
 
-        $chat = $this->commands->dispatch(
-            new CreateChatCommand($request->accountId(), $request->chat(), $request->projectId()),
+        $command = new CreateChatCommand(
+            $request->accountId(),
+            $request->chat(),
+            $request->projectId(),
+            $request->profileId(),
         );
+
+        $chat = $this->commands->dispatch($command);
 
         return $this->redirect->route('chats.show', $chat->id);
     }
