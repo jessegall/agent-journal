@@ -7,6 +7,7 @@ namespace App\Engine\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Generator;
 
@@ -27,11 +28,11 @@ abstract readonly class StateStackHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage, mixed, WalkResult>
      */
-    protected function walkStack(Actor $actor, string $method, object $input): Generator
+    protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {
         $frames = ActorFrame::stackOf($actor);
         $states = array_map($this->stateOf(...), $frames);
-        $result = $this->walk->askStates($states, $method, $input);
+        $result = $this->walk->askStates($states, $handler, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
 
         foreach ($reached as $index => $frame) {

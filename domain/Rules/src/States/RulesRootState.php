@@ -6,9 +6,11 @@ namespace Domain\Rules\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Rules\Models\Rule;
 
@@ -27,6 +29,7 @@ final class RulesRootState extends ActorState
      *
      * @return iterable<ContextLine>
      */
+    #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
         foreach (Rule::query()->activeOldestFirst()->get()->values()->all() as $rule) {

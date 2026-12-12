@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Records\Attributes\DecodesAnyJson;
-use App\Engine\States\Enums\HookMoment;
+use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Language\Nodes\DispatchStatement;
 use Domain\Scripts\Language\Nodes\IfStatement;
 use Domain\Scripts\Language\Nodes\Operand;
@@ -102,7 +102,7 @@ final class ScriptParser
 
         if ($line->operand === self::STOP) {
             return [
-                HookMoment::StopRequested->name,
+                HookType::StopRequested->name,
                 false,
             ];
         }
@@ -116,10 +116,10 @@ final class ScriptParser
             ];
         }
 
-        foreach (HookMoment::cases() as $moment) {
-            if ($this->isMomentOf($moment, $line)) {
+        foreach (HookType::cases() as $hookType) {
+            if ($this->isHookTypeOf($hookType, $line)) {
                 return [
-                    $moment->name,
+                    $hookType->name,
                     false,
                 ];
             }
@@ -333,9 +333,9 @@ final class ScriptParser
     /**
      * Whether the moment is the one the line names.
      */
-    private function isMomentOf(HookMoment $moment, ScriptLine $line): bool
+    private function isHookTypeOf(HookType $hookType, ScriptLine $line): bool
     {
-        return $moment->name === $line->operand;
+        return $hookType->name === $line->operand;
     }
 
     /**

@@ -19,6 +19,7 @@ use Tools\Refactoring\PHP\Tools\FindAttribute;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
+use Tools\Refactoring\PHP\Tools\HookAttributes;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InlineLocals;
 use Tools\Refactoring\PHP\Tools\InlineStoreCalls;
@@ -93,6 +94,7 @@ final class RefactorTools
         'local-argument-renames' => LocalArgumentRenames::class,
         'domain-commands' => DomainCommands::class,
         'driver-classes' => DriverClasses::class,
+        'hook-attributes' => HookAttributes::class,
         'namespace-imports' => NamespaceImports::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,

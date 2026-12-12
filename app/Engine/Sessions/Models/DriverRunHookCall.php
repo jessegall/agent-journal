@@ -9,7 +9,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Engine\States\Enums\HookMoment;
+use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,7 +112,7 @@ final class DriverRunHookCall extends ChildModel
     #[Scope]
     protected function toolRequestsNewestFirst(Builder $query): void
     {
-        $query->where('event', HookMoment::ToolRequested->value)->orderByDesc('number');
+        $query->where('event', HookType::ToolRequested->value)->orderByDesc('number');
     }
 
     /**
@@ -123,6 +123,6 @@ final class DriverRunHookCall extends ChildModel
     #[Scope]
     protected function toolFinishesNewestFirst(Builder $query): void
     {
-        $query->where('event', HookMoment::ToolFinished->value)->orderByDesc('number');
+        $query->where('event', HookType::ToolFinished->value)->orderByDesc('number');
     }
 }

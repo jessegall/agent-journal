@@ -7,9 +7,11 @@ namespace Domain\Memory\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateAnswer;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
@@ -64,6 +66,7 @@ final class MemoryRootState extends ActorState
      *
      * @return iterable<ContextLine|FadeMemoriesCommand>
      */
+    #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
         $isAfterCompaction = $call->isAfterCompaction();
@@ -89,6 +92,7 @@ final class MemoryRootState extends ActorState
      *
      * @return iterable<ContextLine>
      */
+    #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): iterable
     {
         return $this->reviewAtMark($call);
@@ -99,6 +103,7 @@ final class MemoryRootState extends ActorState
      *
      * @return iterable<ContextLine>
      */
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
     {
         $this->toolUses++;
@@ -111,6 +116,7 @@ final class MemoryRootState extends ActorState
      *
      * @return iterable<StateAnswer>
      */
+    #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
     {
         if ($this->mustDemandWeighing($call)) {

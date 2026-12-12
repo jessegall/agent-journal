@@ -6,7 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\States\Enums\HookMoment;
+use App\Engine\States\Enums\HookType;
 use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -45,8 +45,8 @@ final readonly class MarkToolUse
      */
     private static function markTypeOf(string $event): Option
     {
-        $type = match (HookMoment::tryFrom($event)) {
-            HookMoment::ToolRequested => ChatMarkType::Using,
+        $type = match (HookType::tryFrom($event)) {
+            HookType::ToolRequested => ChatMarkType::Using,
             default => null,
         };
 

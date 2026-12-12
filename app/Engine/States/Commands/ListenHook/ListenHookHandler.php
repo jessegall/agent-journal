@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookAnswer;
-use App\Engine\States\Enums\HookMoment;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateStackHandler;
 use Generator;
 
@@ -24,13 +24,13 @@ final readonly class ListenHookHandler extends StateStackHandler
     {
         yield from $this->pushMissingRootStates($actor);
 
-        $moment = HookMoment::tryFrom($command->call->event);
+        $hookType = HookType::tryFrom($command->call->event);
 
-        if ($moment === null) {
+        if ($hookType === null) {
             return HookAnswer::neutral();
         }
 
-        $result = yield from $this->walkStack($actor, $moment->method(), $command->call);
+        $result = yield from $this->walkStack($actor, $hookType, $command->call);
 
         return $result->answer();
     }

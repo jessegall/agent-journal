@@ -160,6 +160,7 @@ use Tests\Architecture\Validators\Infrastructure\DockerImportValidator;
 use Tests\Architecture\Validators\Infrastructure\DriverKeyValidator;
 use Tests\Architecture\Validators\Infrastructure\EnvironmentVariableValidator;
 use Tests\Architecture\Validators\Infrastructure\GatewayProgramsImageValidator;
+use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
@@ -389,6 +390,7 @@ final class ArchitectureTester
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
         DriverKeyValidator::class,
+        HookAttributeValidator::class,
         ImportAliasValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,

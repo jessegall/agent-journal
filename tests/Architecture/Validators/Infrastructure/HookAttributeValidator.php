@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Infrastructure;
+
+use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\HookHandlers;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\HookAttributes;
+
+/**
+ * A state or behavior answers a hook through a method marked #[Hook(HookType::X)] and named onX; the stack walk finds
+ * handlers by the attribute. Each fault is "line<TAB>" with the unmarked or misnamed method.
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class HookAttributeValidator extends ArchitectureValidator
+{
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'hook-attribute:1';
+    }
+
+    public function paths(): array
+    {
+        return [...parent::paths(), base_path('engine-tests')];
+    }
+
+    public function codeFiles(): array
+    {
+        return [base_path('tests/Architecture/Support/HookHandlers.php')];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $unmarked = array_map(self::unmarkedFaultOf(...), HookHandlers::unmarkedIn($file->statements));
+        $misnamed = array_map(self::misnamedFaultOf(...), HookHandlers::misnamedIn($file->statements));
+
+        return [...$unmarked, ...$misnamed];
+    }
+
+    public function message(): string
+    {
+        return 'Mark each hook handler with #[Hook(HookType::...)]: php tools/refactor hook-attributes --apply';
+    }
+
+    public function fixingTool(): RefactorTool
+    {
+        return new HookAttributes();
+    }
+
+    /**
+     * The fault of one unmarked handler.
+     *
+     * @param  array{0: ClassMethod, 1: string}  $handler
+     */
+    private static function unmarkedFaultOf(array $handler): string
+    {
+        [$method, $case] = $handler;
+
+        return "{$method->getStartLine()}\t{$method->name} answers {$case} unmarked";
+    }
+
+    /**
+     * The fault of one handler not named for the hook type it is marked with.
+     *
+     * @param  array{0: ClassMethod, 1: string}  $handler
+     */
+    private static function misnamedFaultOf(array $handler): string
+    {
+        [$method, $case] = $handler;
+
+        return "{$method->getStartLine()}\t{$method->name} answers {$case}, so it is named on{$case}";
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An unmarked handler is found; a marked one is not.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'an unmarked or misnamed hook handler is found, a marked one named for its type is not',
+                        ['tests/Fixtures/HookAttributes/ShelfState.php'],
+                        [
+                            "19\tonToolRequested answers ToolRequested unmarked",
+                            "36\twhenStopping answers StopRequested, so it is named onStopRequested",
+                        ],
+                        leftAfterTool: [],
+                    ),
+                ];
+            }
+        };
+    }
+}

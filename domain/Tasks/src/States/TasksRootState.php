@@ -6,8 +6,10 @@ namespace Domain\Tasks\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateAnswer;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Tasks\Models\Task;
@@ -27,6 +29,7 @@ final class TasksRootState extends ActorState
      *
      * @return iterable<StateAnswer>
      */
+    #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
     {
         if ($call->isAfterRefusedStop()) {

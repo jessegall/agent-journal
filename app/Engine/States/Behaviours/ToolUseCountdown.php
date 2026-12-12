@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\States\Behaviours;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Behaviour;
 use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateAnswer;
 
 /**
@@ -28,6 +30,7 @@ final class ToolUseCountdown extends Behaviour
      *
      * @return iterable<StateAnswer>
      */
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
         if ($this->isAllowedWithoutCounting($call)) {

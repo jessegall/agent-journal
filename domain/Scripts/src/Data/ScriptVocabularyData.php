@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Engine\States\Enums\HookMoment;
+use App\Engine\States\Enums\HookType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -45,7 +45,7 @@ final class ScriptVocabularyData extends Data
      */
     public static function ofLanguage(): self
     {
-        $hooks = array_map(self::nameOf(...), HookMoment::cases());
+        $hooks = array_map(self::nameOf(...), HookType::cases());
 
         return self::from(['keywords' => self::KEYWORDS, 'hooks' => $hooks]);
     }
@@ -53,8 +53,8 @@ final class ScriptVocabularyData extends Data
     /**
      * The name a script gives a hook moment.
      */
-    private static function nameOf(HookMoment $moment): string
+    private static function nameOf(HookType $hookType): string
     {
-        return $moment->name;
+        return $hookType->name;
     }
 }

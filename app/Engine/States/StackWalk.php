@@ -6,7 +6,9 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Enums\HookType;
 
 /**
  * Walks an actor's states from the top for one hook or event. Each frame's state answers first, then its behaviours in
@@ -20,7 +22,7 @@ final readonly class StackWalk
      * @param  list<ActorState>  $states  the stack, top first
      * @return WalkResult
      */
-    public function askStates(array $states, string $method, object $input): WalkResult
+    public function askStates(array $states, string|HookType $handler, object $input): WalkResult
     {
         $result = new WalkResult();
 
@@ -31,7 +33,7 @@ final readonly class StackWalk
             ];
 
             foreach ($receivers as $receiver) {
-                $this->callReceiver($result, $receiver, $method, $input);
+                $this->callReceiver($result, $receiver, $handler, $input);
             }
 
             if ($result->finishFrame()) {
@@ -67,11 +69,16 @@ final readonly class StackWalk
     /**
      * The receiver's method for the input; an event a receiver has no method of its own for reaches its onEvent.
      */
-    private function callReceiver(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
-    {
+    private function callReceiver(
+        WalkResult $result,
+        StateReceiver $receiver,
+        string|HookType $handler,
+        object $input,
+    ): void {
         $reflector = Reflector::of($receiver);
+        $method = self::methodFor($reflector, $handler);
 
-        if ($reflector->hasPublicInstanceMethod($method)) {
+        if ($method !== '' && $reflector->hasPublicInstanceMethod($method)) {
             $this->addYields($result, $receiver, $receiver->{$method}($input));
 
             return;
@@ -94,5 +101,40 @@ final readonly class StackWalk
         foreach ($yields as $yielded) {
             $result->add($receiver, $yielded);
         }
+    }
+
+    /**
+     * The name of the method that handles the input: the one marked for a hook type, or the one named for an event.
+     *
+     * @param  Reflector<object>  $reflector
+     * @return string
+     */
+    private static function methodFor(Reflector $reflector, string|HookType $handler): string
+    {
+        if ($handler instanceof HookType) {
+            return self::hookMethodOf($reflector, $handler);
+        }
+
+        return $handler;
+    }
+
+    /**
+     * The name of the receiver's method marked as answering the hook type; empty when it answers none.
+     *
+     * @param  Reflector<object>  $reflector
+     * @return string
+     */
+    private static function hookMethodOf(Reflector $reflector, HookType $type): string
+    {
+        foreach ($reflector->methods() as $method) {
+            $hook = $method->findAttribute(Hook::class);
+            $isHandler = $hook->isDefined() && $hook->get()->type === $type;
+
+            if ($isHandler) {
+                return $method->name();
+            }
+        }
+
+        return '';
     }
 }

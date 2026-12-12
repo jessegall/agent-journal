@@ -9,6 +9,8 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateAnswer;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Enums\HookType;
 
 /**
  * A test state: it counts tool uses, refuses one tool, refuses to stop through its behaviour, pushes a note on a prompt
@@ -48,6 +50,7 @@ final class ShelfCheckState extends ActorState
     /**
      * @return iterable<ContextLine|StateAnswer>
      */
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
         $this->toolUses++;
@@ -62,11 +65,13 @@ final class ShelfCheckState extends ActorState
     /**
      * @return iterable<ShelfNoteState>
      */
+    #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): iterable
     {
         yield new ShelfNoteState();
     }
 
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
     {
         $this->isDone = true;

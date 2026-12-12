@@ -7,11 +7,13 @@ namespace Domain\Skills\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
@@ -85,6 +87,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      *
      * @return iterable<ContextLine>
      */
+    #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
         $this->readSkillIds = [];

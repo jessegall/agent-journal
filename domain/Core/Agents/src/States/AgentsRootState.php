@@ -7,8 +7,10 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateAnswer;
 use Domain\Core\Actors\Models\Actor;
 
@@ -33,6 +35,7 @@ final class AgentsRootState extends ActorState
      *
      * @return iterable<never>
      */
+    #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
         $this->isStopRequested = false;
@@ -45,6 +48,7 @@ final class AgentsRootState extends ActorState
      *
      * @return iterable<StateAnswer>
      */
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
         return $this->stopAnswers();
@@ -55,6 +59,7 @@ final class AgentsRootState extends ActorState
      *
      * @return iterable<StateAnswer>
      */
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
     {
         return $this->stopAnswers();
