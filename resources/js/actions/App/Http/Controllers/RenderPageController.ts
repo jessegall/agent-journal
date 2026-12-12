@@ -4006,6 +4006,86 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.form = RenderPageController
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+const RenderPageController100be6cc1b726aab22a24f2b4aba2d27 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url = (options?: RouteQueryOptions) => {
+    return RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+const RenderPageController100be6cc1b726aab22a24f2b4aba2d27Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.form = RenderPageController100be6cc1b726aab22a24f2b4aba2d27Form
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 const RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -4777,6 +4857,7 @@ const RenderPageController = {
     '/login/code': RenderPageController9e779959ab583f8eda7eff35e243b367,
     '/login/backup-code': RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff,
     '/settings': RenderPageController4b87d2df7e3aa853f6720faea796e36c,
+    '/settings/setups': RenderPageController100be6cc1b726aab22a24f2b4aba2d27,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,
     '/setup/name': RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6,
     '/setup/email': RenderPageControllera55846d5f1003aa669ae414d7c4b0097,

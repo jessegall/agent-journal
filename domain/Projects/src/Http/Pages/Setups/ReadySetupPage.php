@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\Setups;
 
+use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use PhpOption\Option;
@@ -18,11 +19,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ReadySetupPage extends SetupStepPageLayout
 {
     /**
-     * Where Finish setup goes: the journal.
+     * Where Finish setup posts the welcome setup's completion.
      */
     #[Computed]
     public string $nextHref {
-        get => route('home');
+        get => route('setups.update', SetupRegistry::WELCOME);
     }
 
     /**

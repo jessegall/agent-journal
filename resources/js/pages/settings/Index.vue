@@ -36,7 +36,11 @@ function resetToDefault(setting: SettingData): void {
 
 <template>
     <div class="h-full overflow-y-auto" data-settings-page>
-        <PageHeader :title="title" />
+        <PageHeader :title="title">
+            <template #actions>
+                <Button variant="bordered" size="sm" :href="setupsHref" data-settings-setups>{{ setupsLabel }}</Button>
+            </template>
+        </PageHeader>
         <div class="flex max-w-190 flex-col gap-6 px-5.5 py-4.5">
             <template v-for="group in groups" :key="group.title">
                 <TitledSection :title="group.title" :level="2" data-setting-group>

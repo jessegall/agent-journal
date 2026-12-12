@@ -27,6 +27,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
@@ -74,6 +75,7 @@ final class HandlerRegistry
         UpdateShellSegmentCommand::class,
         UpdateActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,
+        UpdateSetupRunCommand::class,
         CreateShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,

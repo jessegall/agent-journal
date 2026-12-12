@@ -12,6 +12,7 @@ use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Resources\LearnedClassificationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * The actions an agent gave for a segment shape the journal could not classify, kept in the shell's classification
@@ -22,6 +23,15 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $program
  * @property string $actions
  * @property string $actor_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofShape(string $shape)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 final class LearnedClassification extends RootModel
 {

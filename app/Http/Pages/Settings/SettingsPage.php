@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,6 +34,16 @@ final class SettingsPage extends PageObject
      * The word on a changed setting's reset button.
      */
     public string $resetLabel = 'Reset to default';
+
+    public string $setupsLabel = 'Setups';
+
+    /**
+     * Where the setups list is.
+     */
+    #[Computed]
+    public string $setupsHref {
+        get => route('settings.setups');
+    }
 
     /**
      * The settings page under the app's pages.

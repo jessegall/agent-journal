@@ -23,7 +23,7 @@ function choose(option: { choice: string }): void {
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" @option="choose">
         <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.visit(props.skipHref)">{{ skipLabel }}</Button>
+            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
         </template>
     </SetupStepPageLayout>
 </template>

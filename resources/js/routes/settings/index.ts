@@ -1,5 +1,86 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+setups.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+setups.url = (options?: RouteQueryOptions) => {
+    return setups.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: setups.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+const setupsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+setupsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/settings/setups'
+*/
+setupsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+setups.form = setupsForm
+
+/**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @see Http/Controllers/Settings/UpdateSettingController.php:39
 * @route '/settings/{setting}'
@@ -148,6 +229,7 @@ resetForm.post = (args: { setting: string | number } | [setting: string | number
 reset.form = resetForm
 
 const settings = {
+    setups: Object.assign(setups, setups),
     update: Object.assign(update, update),
     reset: Object.assign(reset, reset),
 }

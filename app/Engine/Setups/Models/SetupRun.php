@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Setups\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Setups\Data\UpdateSetupRunData;
+use App\Engine\Setups\Enums\SetupRunChange;
+use App\Engine\Setups\Enums\SetupRunStatus;
+use App\Engine\Setups\Events\SetupRunUpdated;
+use App\Engine\Setups\Resources\SetupRunResource;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * How far an actor came through one setup: the stage it reached, and whether it is in progress, skipped, completed
+ * or restarted.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $setup
+ * @property SetupRunStatus $status
+ * @property int $stage
+ * @property CarbonImmutable $status_changed_at
+ * @property Option<string> $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndSetup(string $actorId, string $setup)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('setup_runs')]
+final class SetupRun extends RootModel
+{
+    /**
+     * @return array<string, string>
+     *
+     * @column completed_at Option<string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => SetupRunStatus::class,
+            'stage' => 'integer',
+            'status_changed_at' => 'immutable_datetime',
+            'completed_at' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Creates the actor's run through the setup at its first change.
+     */
+    public static function create(Actor $actor, string $setup, UpdateSetupRunData $data): self
+    {
+        $run = new self();
+        $run->actor_id = $actor->getKey();
+        $run->setup = $setup;
+        $run->status = SetupRunStatus::InProgress;
+        $run->stage = 1;
+        $run->completed_at = None::create();
+        $run->updateWith($data);
+
+        return $run;
+    }
+
+    /**
+     * The run of a setup the actor never began, held in memory only.
+     */
+    public static function notStarted(string $actorId, string $setup): self
+    {
+        $run = new self();
+        $run->actor_id = $actorId;
+        $run->setup = $setup;
+        $run->status = SetupRunStatus::NotStarted;
+        $run->stage = 1;
+        $run->completed_at = None::create();
+        $run->status_changed_at = Carbon::now()->toImmutable();
+
+        return $run;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Applies a change: a step reached moves an open or skipped run on, and a skip, a finish or a restart sets its
+     * status. A step reached after the run was completed changes nothing.
+     */
+    public function updateWith(UpdateSetupRunData $data): void
+    {
+        match ($data->change) {
+            SetupRunChange::Step => $this->reachStage($data->stage),
+            SetupRunChange::Skip => $this->moveTo(SetupRunStatus::Skipped, $this->stage),
+            SetupRunChange::Complete => $this->complete(),
+            SetupRunChange::Restart => $this->moveTo(SetupRunStatus::Restarted, 1),
+        };
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): SetupRunResource
+    {
+        return SetupRunResource::from($this);
+    }
+
+    /**
+     * When the run was last completed; none while it never was.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function lastCompletedAt(): Option
+    {
+        return $this->completed_at->map(CarbonImmutable::parse(...));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Moves an open or skipped run to the stage reached; a completed run stays as it is.
+     */
+    private function reachStage(int $stage): void
+    {
+        if ($this->status === SetupRunStatus::Completed) {
+            return;
+        }
+
+        $status = $this->status === SetupRunStatus::Skipped ? SetupRunStatus::InProgress : $this->status;
+        $this->moveTo($status, $stage);
+    }
+
+    /**
+     * Marks the run completed now.
+     */
+    private function complete(): void
+    {
+        $this->completed_at = new Some(Carbon::now()->toIso8601String());
+        $this->moveTo(SetupRunStatus::Completed, $this->stage);
+    }
+
+    /**
+     * Saves the status and stage, and raises the change.
+     */
+    private function moveTo(SetupRunStatus $status, int $stage): void
+    {
+        $isStatusChanged = $status !== $this->status || ! $this->exists;
+
+        if ($isStatusChanged) {
+            $this->status_changed_at = Carbon::now()->toImmutable();
+        }
+        $this->status = $status;
+        $this->stage = $stage;
+        $this->save();
+        $this->raise(new SetupRunUpdated($this->id, $status));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The actor's run through one setup.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActorAndSetup(Builder $query, string $actorId, string $setup): void
+    {
+        $query->where('actor_id', $actorId)->where('setup', $setup);
+    }
+
+    /**
+     * Every run of one actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+}

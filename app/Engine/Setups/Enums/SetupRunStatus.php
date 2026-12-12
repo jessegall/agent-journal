@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Setups\Enums;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How far an actor came through a setup.
+ */
+#[TypeScript]
+enum SetupRunStatus: string
+{
+    case NotStarted = 'not_started';
+    case InProgress = 'in_progress';
+    case Completed = 'completed';
+    case Skipped = 'skipped';
+    case Restarted = 'restarted';
+
+    /**
+     * The word for the status, as the setups list shows it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::NotStarted => 'Not started',
+            self::InProgress => 'In progress',
+            self::Completed => 'Completed',
+            self::Skipped => 'Skipped',
+            self::Restarted => 'Restarted',
+        };
+    }
+
+    /**
+     * Whether a run with this status still has steps to go.
+     */
+    public function isOpen(): bool
+    {
+        return $this === self::InProgress || $this === self::Restarted;
+    }
+}

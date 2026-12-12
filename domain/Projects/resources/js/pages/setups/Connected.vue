@@ -14,7 +14,7 @@ const props = defineProps<Required<ProjectsConnectedSetupPage>>();
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" @primary="router.visit(props.nextHref)">
         <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.visit(props.skipHref)">{{ skipLabel }}</Button>
+            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
         </template>
         <TickedList :names="projectNames" />
         <template #actions>

@@ -749,6 +749,8 @@ title: string,
 groups: SettingGroupData[],
 saveLabel: string,
 resetLabel: string,
+setupsLabel: string,
+setupsHref: string,
 };
 export type SetupActionData = {
 readonly label: string,
@@ -759,12 +761,35 @@ readonly title: string,
 readonly stage: number | null,
 readonly stageCount: number,
 };
+export type SetupListItemData = {
+readonly actions: SetupRunActionData[],
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+};
 export type SetupOptionData = {
 readonly choice: string,
 readonly icon: Icon,
 readonly title: string,
 readonly line: string,
 };
+export type SetupRunActionData = {
+readonly label: string,
+readonly href: string,
+readonly change: string | null,
+};
+export type SetupRunChange = 'step' | 'skip' | 'complete' | 'restart';
+export type SetupRunResource = {
+readonly id: string,
+readonly setup: string,
+readonly status: SetupRunStatus,
+readonly stage: number,
+};
+export type SetupRunStatus = 'not_started' | 'in_progress' | 'completed' | 'skipped' | 'restarted';
 export type SetupStepLayoutData = {
 readonly title: string,
 readonly line: string,
@@ -777,6 +802,12 @@ readonly isWide: boolean,
 export type SetupStepPageLayout = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type SetupsIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
 };
 export type ShellData = {
 readonly breadcrumbLabel: string,
@@ -848,6 +879,10 @@ readonly type: UnsupportedConstructType,
 readonly span: undefined,
 };
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
+export type UpdateSetupRunData = {
+readonly change: SetupRunChange,
+readonly stage: number,
+};
 export type UpdateShellSegmentData = {
 readonly signal: ShellSegmentSignal,
 readonly at: number,

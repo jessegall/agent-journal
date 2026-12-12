@@ -31,7 +31,7 @@ watch(
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" @back="router.visit(props.backHref)">
         <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.visit(props.skipHref)">{{ skipLabel }}</Button>
+            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
         </template>
         <NumberedSteps :steps="steps" />
         <div class="flex flex-col gap-2" data-setup-command>

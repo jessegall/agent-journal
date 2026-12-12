@@ -19,6 +19,6 @@ final class ReadySetupPageTest extends EngineTestCase
         $this->get('/setup/ready')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Ready')
             ->where('layout.isCentred', true)
-            ->where('nextHref', route('home')));
+            ->where('nextHref', route('setups.update', 'welcome')));
     }
 }
