@@ -7,10 +7,11 @@ const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
-    router: { reload, visit },
+    router: { reload, visit, on: () => () => undefined },
 }));
 
 const { default: ContextMenu } = await import("./ContextMenu.vue");
+const { default: PageActionHost } = await import("@components/dialog/PageActionHost.vue");
 
 const DELETE = {
     label: "Delete",
@@ -31,8 +32,9 @@ function openOnItem(): ReturnType<typeof mount> {
     });
     const view = mount(
         {
-            components: { ContextMenu },
-            template: '<div><div data-context-menu="p1" id="item">Item</div><ContextMenu /></div>',
+            components: { ContextMenu, PageActionHost },
+            template:
+                '<div><div data-context-menu="p1" id="item">Item</div><PageActionHost><ContextMenu /></PageActionHost></div>',
         },
         { attachTo: document.body },
     );
@@ -58,7 +60,7 @@ describe("ContextMenu", () => {
         expect(document.body.textContent).toContain("Delete");
     });
 
-    it("asks an action's question before it visits the action's address with its method", async () => {
+    it("asks an action's question in the page's dialog before it runs", async () => {
         openOnItem();
         await flushPromises();
         const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((found) =>
@@ -67,15 +69,12 @@ describe("ContextMenu", () => {
         item?.click();
         await flushPromises();
 
-        expect(document.querySelector("[data-context-question]")?.textContent).toBe("Delete this project?");
+        expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("Delete this project?");
         expect(visit).not.toHaveBeenCalled();
 
-        const confirm = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
-            (found) => found.textContent?.trim() === "Delete",
-        );
-        confirm?.click();
+        document.querySelector<HTMLElement>("[data-action-confirm]")?.click();
         await flushPromises();
 
-        expect(visit).toHaveBeenCalledWith("/projects/p1", { method: "post" });
+        expect(visit).toHaveBeenCalledWith("/projects/p1", expect.objectContaining({ method: "post" }));
     });
 });

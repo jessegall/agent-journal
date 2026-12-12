@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import type { ReminderListItemData } from "@generated/types/reminders";
 import { expect, it, vi } from "vitest";
 
 vi.mock("@inertiajs/vue3", () => ({ Link: { props: ["href"], template: "<a :href='href'><slot /></a>" } }));
@@ -16,9 +17,10 @@ it("shows when the reminder is due and its state", () => {
         mark: null,
         markLabel: null,
         hasActions: false,
+        actions: [],
         dueAt: "2026-11-03T12:19:00+00:00",
         state: "Waiting",
-    } as const;
+    } satisfies ReminderListItemData;
     const row = mount(ReminderItem, { props: { item } });
 
     expect(row.get("time").attributes("datetime")).toBe(item.dueAt);

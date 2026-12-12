@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { CreationFormData } from "@/generated/types/core";
+import type { CreationFormData, ListPageItemData } from "@/generated/types/core";
 import { listPageLayout } from "./listPage.fixture";
 
 const visits: string[] = [];
@@ -23,7 +23,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: ListPage } = await import("./ListPageLayout.vue");
 
-const rows = [
+const rows: ListPageItemData[] = [
     {
         key: "agent",
         label: "Agent",
@@ -33,6 +33,7 @@ const rows = [
         mark: null,
         markLabel: null,
         hasActions: false,
+        actions: [],
     },
     {
         key: "subagent",
@@ -43,8 +44,9 @@ const rows = [
         mark: "failed",
         markLabel: "Failed",
         hasActions: false,
+        actions: [],
     },
-] as const;
+];
 
 const notices = {
     empty: { icon: "agents", title: "No agents", text: "Agents show here." },

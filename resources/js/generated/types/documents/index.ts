@@ -17,6 +17,7 @@ readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly hasActions: boolean,
+readonly actions: PageActionData[],
 };
 export type DocumentReaderData = {
 readonly title: string,

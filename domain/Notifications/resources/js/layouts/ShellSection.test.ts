@@ -22,6 +22,7 @@ const page = reactive<{ props: Record<string, unknown> }>({
                 icon: "activity",
                 mark: "busy",
                 markLabel: "Unread",
+                actions: [],
             },
         ],
     },
@@ -91,6 +92,7 @@ describe("the notification bell", () => {
             icon: "activity",
             mark: null,
             markLabel: null,
+            actions: [],
         };
 
         page.props.recentNotificationItems = [arrived, ...(page.props.recentNotificationItems as object[])];

@@ -6,15 +6,19 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One item of a list page: its key, its label, the line under it, the address it opens, its icon, the mark beside it,
- * such as busy or done, and whether its record offers actions in a context menu.
+ * such as busy or done, whether its record offers actions in a context menu, and the actions drawn on the item itself.
  */
 #[TypeScript]
 class ListPageItemData extends JournalData
 {
+    /**
+     * @param  list<PageActionData>  $actions
+     */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
@@ -24,6 +28,8 @@ class ListPageItemData extends JournalData
         public readonly string|null $mark = null,
         public readonly string|null $markLabel = null,
         public readonly bool $hasActions = false,
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $actions = [],
     ) {}
 
     /**

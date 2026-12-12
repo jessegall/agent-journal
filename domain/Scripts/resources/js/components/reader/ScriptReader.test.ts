@@ -7,7 +7,12 @@ import type { ScriptTestPanelData } from "@generated/types/scripts";
 const posts: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (url: string) => posts.push(url), get: () => undefined, reload: () => undefined },
+    router: {
+        post: (url: string) => posts.push(url),
+        get: () => undefined,
+        reload: () => undefined,
+        on: () => () => undefined,
+    },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 

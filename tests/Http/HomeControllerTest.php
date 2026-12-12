@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\HomeController;
@@ -46,6 +47,8 @@ final class HomeControllerTest extends EngineTestCase
     {
         $folder = base_path('tests/Engine/Fixtures/NoCoreDomains');
 
-        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $folder));
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
+        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $folder, $reflectors));
     }
 }

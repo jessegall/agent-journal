@@ -13,6 +13,7 @@ const item: ChatListItemData = {
     mark: null,
     markLabel: null,
     hasActions: false,
+    actions: [],
     count: 3,
 };
 

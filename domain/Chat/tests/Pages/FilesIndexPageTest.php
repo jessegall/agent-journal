@@ -40,8 +40,8 @@ final class FilesIndexPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.label', 'plan.pdf')
             ->where('results.items.0.href', route('chats.uploads.show', [$chat->id, $plan->id]))
-            ->where('results.items.0.shareHref', route('chats.uploads.share', [$chat->id, $plan->id]))
+            ->where('results.items.0.actions.0.href', route('chats.uploads.share', [$chat->id, $plan->id]))
             ->where('results.items.1.label', 'notes.txt')
-            ->where('results.items.1.shareHref', null));
+            ->where('results.items.1.actions', []));
     }
 }

@@ -55,6 +55,17 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * An action that posts to an address and reads the named props again.
+     *
+     * @param  list<string>  $only
+     * @return self
+     */
+    public static function post(string $label, string $href, array $only = []): self
+    {
+        return clone (self::visit($label, $href), ['method' => PageActionMethod::Post, 'only' => $only]);
+    }
+
+    /**
      * An action that opens a dialog by its name.
      */
     public static function dialog(string $label, string $dialog): self
@@ -97,17 +108,7 @@ final class PageActionData extends JournalData
     ): self {
         $href = ReaderActionAddress::of($command, $recordId, ['notice' => $notice, ...$values]);
 
-        return self::from([
-            'label' => $label,
-            'icon' => null,
-            'href' => $href,
-            'dialog' => null,
-            'options' => [],
-            'isDrafted' => false,
-            'optionsLabel' => null,
-            'only' => [],
-            'method' => PageActionMethod::Post,
-        ])->withConfirm($confirm);
+        return self::post($label, $href)->withConfirm($confirm);
     }
 
     /**

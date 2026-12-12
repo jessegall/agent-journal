@@ -8,14 +8,13 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Chat\Data\FileListItemData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -68,13 +67,13 @@ abstract class FilesPageLayout extends ListPageLayout
         $location = $record->isShared() ? 'Shared' : 'Given in a chat';
         $size = Number::fileSize($record->size);
 
-        return FileListItemData::from([
+        return ListPageItemData::from([
             'key' => $record->id,
             'label' => $record->name,
             'line' => "{$location} · {$size}",
             'href' => $href,
-            'shareHref' => $this->shareHrefOf($record),
-            'shareLabel' => 'Move to shared',
+            'icon' => Icon::File,
+            'actions' => $this->actionsOf($record),
         ]);
     }
 
@@ -90,25 +89,26 @@ abstract class FilesPageLayout extends ListPageLayout
         ]);
     }
 
-    final protected function itemComponent(): Option
-    {
-        return self::relativeComponent('components/list/FileItem');
-    }
-
     final protected function listHref(): string
     {
         return route('files.index');
     }
 
     /**
-     * Where a file not shared yet is moved to the shared folder; none once it is shared.
+     * What a file offers: to move it to the shared folder while it is not there yet.
+     *
+     * @return list<PageActionData>
      */
-    private function shareHrefOf(Upload $upload): string|null
+    private function actionsOf(Upload $upload): array
     {
         if ($upload->isShared()) {
-            return null;
+            return [];
         }
 
-        return route('chats.uploads.share', [$upload->inbox_id, $upload->id]);
+        $href = route('chats.uploads.share', [$upload->inbox_id, $upload->id]);
+
+        return [
+            PageActionData::post('Move to shared', $href, ['results']),
+        ];
     }
 }

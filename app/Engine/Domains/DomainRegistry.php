@@ -6,7 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
@@ -31,6 +31,7 @@ final class DomainRegistry
         private readonly array $classes,
         private readonly Filesystem $files,
         private readonly string $coreFolder,
+        private readonly ReflectorFactory $reflectors,
     ) {}
 
     /**
@@ -58,7 +59,7 @@ final class DomainRegistry
         $providers = [];
 
         foreach ($this->domains() as $domain) {
-            if (Reflector::of($domain::class)->implements($contract)) {
+            if ($this->reflectors->is($domain, $contract)) {
                 /**
                  * @var Domain&TContract $domain
                  */

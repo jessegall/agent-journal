@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
@@ -7,10 +9,13 @@ import { iconStatusOf } from "@components/icon/iconStatus";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
- * The list page's row: an item's icon and mark, its label and line, opening the item when it has an address. A page
- * that draws its own row fills only what differs.
+ * The list page's row: an item's icon and mark, its label and line, and the actions it offers, opening the item when it
+ * has an address. A page that draws its own row fills only what differs.
  */
-withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { selected: false });
+const props = withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { selected: false });
+
+// Whether the item offers something of its own at its end: its actions, or the menu of its record.
+const offersActions = computed(() => props.item.hasActions || props.item.actions.length > 0);
 </script>
 
 <template>
@@ -38,9 +43,12 @@ withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { se
             <template #subline
                 ><slot name="subline">{{ item.line }}</slot></template
             >
-            <template v-if="$slots.trail || item.hasActions" #trail>
+            <template v-if="$slots.trail || offersActions" #trail>
                 <slot name="trail">
-                    <ItemMenuButton />
+                    <template v-for="action in item.actions" :key="action.label">
+                        <PageActionButton :action="action" data-list-item-action />
+                    </template>
+                    <template v-if="item.hasActions"><ItemMenuButton /></template>
                 </slot>
             </template>
         </ListItem>

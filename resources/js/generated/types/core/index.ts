@@ -506,6 +506,7 @@ readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly hasActions: boolean,
+readonly actions: PageActionData[],
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
@@ -828,27 +829,11 @@ readonly title: string,
 readonly stage: number | null,
 readonly stageCount: number,
 };
-export type SetupListItemData = {
-readonly actions: SetupRunActionData[],
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly href: string,
-readonly icon: Icon,
-readonly mark: string | null,
-readonly markLabel: string | null,
-readonly hasActions: boolean,
-};
 export type SetupOptionData = {
 readonly choice: string,
 readonly icon: Icon,
 readonly title: string,
 readonly line: string,
-};
-export type SetupRunActionData = {
-readonly label: string,
-readonly href: string,
-readonly change: string | null,
 };
 export type SetupRunChange = 'step' | 'skip' | 'complete' | 'restart';
 export type SetupRunResource = {

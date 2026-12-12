@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, DriverRunFileChangeResource, PagePanelData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -134,6 +134,7 @@ readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
 readonly hasActions: boolean,
+readonly actions: PageActionData[],
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -273,18 +274,6 @@ readonly details?: Record<string, string>,
 export type CreateChatMessageData = {
 readonly body: string,
 readonly files: undefined[],
-};
-export type FileListItemData = {
-readonly shareHref: string | null,
-readonly shareLabel: string,
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly href: string,
-readonly icon: Icon,
-readonly mark: string | null,
-readonly markLabel: string | null,
-readonly hasActions: boolean,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,

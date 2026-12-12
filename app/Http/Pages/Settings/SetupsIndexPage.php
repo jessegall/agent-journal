@@ -12,9 +12,8 @@ use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\SetupListItemData;
-use App\Http\Data\SetupRunActionData;
 use App\Http\Layouts\ListPageLayout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -72,15 +71,16 @@ final class SetupsIndexPage extends ListPageLayout
     {
         $setup = $this->setups->find($record->setup)->get();
         $actions = $this->actionsOf($setup, $record);
-        $href = $actions[0]->href;
+        $href = $setup->hrefOf($record->stage);
         $line = $this->lineOf($setup, $record);
         $mark = $this->markOf($record->status);
 
-        return SetupListItemData::from([
+        return ListPageItemData::from([
             'key' => $setup->key,
             'label' => $setup->title,
             'line' => $line,
             'href' => $href,
+            'icon' => Icon::Settings,
             'mark' => $mark,
             'markLabel' => $record->status->label(),
             'actions' => $actions,
@@ -99,11 +99,6 @@ final class SetupsIndexPage extends ListPageLayout
     protected function note(): Option
     {
         return new Some('Setups you skip wait here. Restart one to go through it again.');
-    }
-
-    protected function itemComponent(): Option
-    {
-        return self::relativeComponent('components/list/SetupItem');
     }
 
     protected function listHref(): string
@@ -153,14 +148,14 @@ final class SetupsIndexPage extends ListPageLayout
     /**
      * What the viewer can do with the setup: start or continue it, and restart it once started.
      *
-     * @return list<SetupRunActionData>
+     * @return list<PageActionData>
      */
     private function actionsOf(Setup $setup, SetupRun $run): array
     {
-        $changeHref = route('setups.update', $setup->key);
-        $restart = SetupRunActionData::change('Restart', $changeHref, 'restart');
-        $start = SetupRunActionData::visit('Start', $setup->hrefOf(1));
-        $continue = SetupRunActionData::visit('Continue', $setup->hrefOf($run->stage));
+        $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
+        $restart = PageActionData::post('Restart', $restartHref);
+        $start = PageActionData::visit('Start', $setup->hrefOf(1));
+        $continue = PageActionData::visit('Continue', $setup->hrefOf($run->stage));
 
         return match ($run->status) {
             SetupRunStatus::NotStarted => [$start],
