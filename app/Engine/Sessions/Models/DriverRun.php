@@ -205,6 +205,21 @@ final class DriverRun extends RootModel
         return self::matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
     }
 
+    /**
+     * What the agent wrote each time it wanted to stop and the journal kept it working, in order.
+     *
+     * @return list<string>
+     */
+    public function textsOfRefusedStops(): array
+    {
+        return $this->hookCalls()
+            ->refusedStops()
+            ->get()
+            ->map(static fn (DriverRunHookCall $stop): string => $stop->asResource()->closingWords()->getOrElse(''))
+            ->values()
+            ->all();
+    }
+
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);

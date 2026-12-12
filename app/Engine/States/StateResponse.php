@@ -15,6 +15,11 @@ use PhpOption\Some;
 final readonly class StateResponse
 {
     /**
+     * What an agent reads after the reason its stop is refused.
+     */
+    public const string WORDS_ARE_KEPT = 'The user gets what you just wrote, so do not repeat it. Do not write about this request; add only what is new for the user.';
+
+    /**
      * @param  Option<string>  $reason
      */
     private function __construct(public HookDecision $decision, public Option $reason) {}
@@ -35,6 +40,15 @@ final readonly class StateResponse
         $refusedWith = Some::create($reason);
 
         return new self(HookDecision::Deny, $refusedWith);
+    }
+
+    /**
+     * An answer that keeps the agent working instead of stopping, with what to do first. Its words until now are
+     * kept for the user, so it is asked not to write about the journal.
+     */
+    public static function refuseStop(string $reason): self
+    {
+        return self::deny("{$reason} ".self::WORDS_ARE_KEPT);
     }
 
     /**

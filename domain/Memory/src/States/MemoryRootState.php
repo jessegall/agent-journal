@@ -117,7 +117,7 @@ final class MemoryRootState extends ActorState
     public function onStopRequested(HookCall $call): iterable
     {
         if ($this->mustDemandWeighing($call)) {
-            yield StateResponse::deny(self::HOLD_UNTIL_WEIGHED);
+            yield StateResponse::refuseStop(self::HOLD_UNTIL_WEIGHED);
 
             return;
         }
@@ -125,7 +125,7 @@ final class MemoryRootState extends ActorState
         if ($this->mustRefuseStop()) {
             $this->wasStopRefused = true;
 
-            yield StateResponse::deny(self::HOLD_UNTIL_KEPT);
+            yield StateResponse::refuseStop(self::HOLD_UNTIL_KEPT);
         }
     }
 

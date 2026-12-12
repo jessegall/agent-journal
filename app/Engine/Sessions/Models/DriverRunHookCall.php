@@ -133,6 +133,17 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
+     * Limits the query to the calls whose stop the journal refused, in their order.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function refusedStops(Builder $query): void
+    {
+        $query->where('event', HookType::StopRequested->value)->whereNotNull('refusal')->orderBy('number');
+    }
+
+    /**
      * Limits the query to the calls made as the program asked to use a tool, the newest first.
      *
      * @param  Builder<self>  $query

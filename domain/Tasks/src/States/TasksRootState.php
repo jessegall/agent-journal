@@ -36,7 +36,7 @@ final class TasksRootState extends ActorState
         $started = Task::query()->ownedBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
 
         if ($started !== []) {
-            yield StateResponse::deny(self::refusalFor($started));
+            yield StateResponse::refuseStop(self::refusalFor($started));
         }
     }
 

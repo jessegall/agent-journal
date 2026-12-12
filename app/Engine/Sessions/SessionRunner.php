@@ -89,10 +89,25 @@ final readonly class SessionRunner
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
 
         try {
-            return $this->runProgram($tokenedStart, $settings->driver, $prompt, $collector);
+            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $prompt, $collector);
+            $collector->refusedStopTexts = $this->textsOfRefusedStops($driverRun->id);
+
+            return $sessionId;
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
         }
+    }
+
+    /**
+     * What the agent wrote at each stop of the run the journal refused, in order.
+     *
+     * @return list<string>
+     */
+    private function textsOfRefusedStops(string $runId): array
+    {
+        $run = DriverRun::query()->findOrFail($runId);
+
+        return $run->textsOfRefusedStops();
     }
 
     /**
