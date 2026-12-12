@@ -6,15 +6,16 @@ namespace EngineTests\Fixtures;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
-use App\Engine\States\Attributes\StateType;
 use App\Engine\States\StateResponse;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Attributes\State;
+use App\Engine\Actors\Contracts\Actor;
 
 /**
  * A test state that lets every tool through, so the walk stops at it.
  */
-#[StateType('boxes.note')]
+#[State(Actor::class, 'boxes.note')]
 final class BoxNoteState extends ActorState
 {
     /**

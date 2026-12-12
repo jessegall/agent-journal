@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Responses\PageActionResponder;
 use Domain\Core\Inboxes\InboxesStore;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Moves a file given in one of the viewer's chats to the shared folder, so every agent's container sees it.
@@ -24,7 +23,7 @@ final readonly class ShareChatUploadController
     /**
      * Shares the file and goes back with a notice.
      */
-    public function __invoke(Request $request, string $inbox, string $upload): RedirectResponse
+    public function __invoke(string $inbox, string $upload): RedirectResponse
     {
         $this->inboxes->shareUpload($this->current->actor(), $inbox, $upload);
 

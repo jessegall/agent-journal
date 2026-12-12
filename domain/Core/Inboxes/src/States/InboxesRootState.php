@@ -6,8 +6,7 @@ namespace Domain\Core\Inboxes\States;
 
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\Contracts\ToolUseCounter;
 use Domain\Core\Actors\Models\Actor;
@@ -19,8 +18,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  * Holds an agent's tools that may change something, after a few more uses, while a message someone else wrote in one
  * of its inboxes is still unread; reading every such message lets it go on.
  */
-#[RootState(Actor::class)]
-#[StateType('inboxes.root')]
+#[State(Actor::class, 'inboxes.root', isRoot: true)]
 final class InboxesRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'inboxes.tool_uses_before_reading';
@@ -83,7 +81,6 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
-
     /**
      * Keeps a message another actor wrote in one of the agent's inboxes as waiting.
      *

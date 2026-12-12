@@ -70,7 +70,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * Puts each root of the actor's type it does not hold yet under its stack, entering it.
+     * Puts each root of the actor's type it does not hold yet under its stack, entering it, with the children it yields
+     * on top.
      *
      * @return Generator<int, BusMessage>
      */
@@ -90,6 +91,10 @@ abstract readonly class StateStackHandler extends CommandHandler
             ActorFrame::pushUnder($actor, $name, $this->builder->valuesOf($root));
 
             yield from $entered->messages;
+
+            foreach ($entered->children as $child) {
+                yield from $this->push($actor, $child);
+            }
         }
     }
 

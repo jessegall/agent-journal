@@ -32,9 +32,8 @@ final readonly class SetupGithubAccountResolver
     public function import(): RepositoryImport
     {
         $importId = (string) $this->kept()->importId;
-        $account = $this->account();
 
-        return $account->getImport($importId);
+        return $this->account()->getImport($importId);
     }
 
     /**

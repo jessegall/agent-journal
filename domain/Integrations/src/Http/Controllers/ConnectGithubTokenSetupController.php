@@ -51,6 +51,7 @@ final readonly class ConnectGithubTokenSetupController
      * Creates the GitHub account, connected with the token when one is given.
      *
      * @param  Option<string>  $token
+     * @return IntegrationAccountResource
      */
     private function createAccount(Option $token): IntegrationAccountResource
     {
@@ -64,6 +65,7 @@ final readonly class ConnectGithubTokenSetupController
      * The repositories once a token connected the account, the command while it waits for one.
      *
      * @param  Option<string>  $token
+     * @return string
      */
     private function nextHrefOf(Option $token): string
     {

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Gives every actor the name people read, kept by the domain that names it.
+     * Gives every actor the name it goes by, kept by the domain that names it.
      */
     public function up(): void
     {

@@ -15,9 +15,9 @@ final class CreateMemoryControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('memories.index'))->post(route('memories.store'), ['text' => 'Keep pages small.'])->assertRedirect(route('memories.index'));
+        $this->from(route('memories.index'))->post(route('memories.store'), ['text' => 'Small'])->assertRedirect(route('memories.index'));
 
-        $this->assertDatabaseHas('memories', ['text' => 'Keep pages small.']);
+        $this->assertDatabaseHas('memories', ['text' => 'Small']);
     }
 
     public function test_a_post_without_its_fields_comes_back_with_errors(): void

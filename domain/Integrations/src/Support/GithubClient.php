@@ -77,7 +77,8 @@ final readonly class GithubClient
          */
         $listed = $response->json();
         $matching = array_filter($listed, static fn (array $repository): bool => self::nameHolds($repository, $words));
-        $repositories = array_map(GithubRepositoryData::ofListing(...), $matching);
+
+        $repositories = GithubRepositoryData::collect(array_values($matching));
 
         return array_values($repositories);
     }

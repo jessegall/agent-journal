@@ -15,7 +15,7 @@ interface Actor
     public function getKey(): string;
 
     /**
-     * The actor's name as people read it.
+     * The name the actor goes by.
      */
     public function name(): string;
 }

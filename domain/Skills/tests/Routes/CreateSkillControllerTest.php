@@ -15,9 +15,9 @@ final class CreateSkillControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('skills.index'))->post(route('skills.store'), ['name' => 'Rules skill', 'description' => 'Read before writing rules.', 'body' => 'Write rules plainly.'])->assertRedirect(route('skills.index'));
+        $this->from(route('skills.index'))->post(route('skills.store'), ['name' => 'Rules', 'description' => 'Read before writing rules.', 'body' => 'Write rules plainly.'])->assertRedirect(route('skills.index'));
 
-        $this->assertDatabaseHas('skills', ['name' => 'Rules skill']);
+        $this->assertDatabaseHas('skills', ['name' => 'Rules']);
     }
 
     public function test_a_post_without_its_fields_comes_back_with_errors(): void

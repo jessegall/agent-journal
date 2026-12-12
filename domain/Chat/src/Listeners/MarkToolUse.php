@@ -12,6 +12,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Dtos\SearchToolHit;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use PhpOption\Option;
@@ -123,13 +124,11 @@ final readonly class MarkToolUse
      */
     private static function resultCountOf(string $response): int
     {
-        $results = json_decode($response, true);
-
-        if (! is_array($results)) {
+        if (! str_starts_with(ltrim($response), '[')) {
             return 0;
         }
 
-        return count($results);
+        return count(SearchToolHit::collect(json_decode($response, true)));
     }
 
     /**

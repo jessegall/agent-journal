@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\Codex\Dtos\CodexIdentity;
+use App\Drivers\Codex\Dtos\CodexLogin;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -70,21 +72,26 @@ final readonly class CodexAccountProvider extends AccountProvider
      */
     public function accountNameIn(string $login): Option
     {
-        $token = (string) data_get(json_decode($login, true), 'tokens.id_token', '');
-        $claims = json_decode(self::payloadOf($token), true);
+        $file = CodexLogin::from(json_decode($login, true));
+        $identity = CodexIdentity::from(json_decode(self::payloadOf($file->identityToken()), true));
 
-        return Option::fromValue(data_get($claims, 'email'))->filter(is_string(...));
+        return Option::fromValue($identity->email);
     }
 
     /**
-     * The decoded middle part of a JSON web token; empty for anything else.
+     * The decoded middle part of a JSON web token; an empty JSON object for anything else.
      */
     private static function payloadOf(string $token): string
     {
         $sections = explode('.', $token);
-        $payload = strtr($sections[1] ?? '', '-_', '+/');
 
-        return (string) base64_decode($payload, true);
+        if (count($sections) < 3) {
+            return '{}';
+        }
+
+        $decoded = base64_decode(strtr($sections[1], '-_', '+/'), true);
+
+        return is_string($decoded) && str_starts_with($decoded, '{') ? $decoded : '{}';
     }
 
     /**

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
@@ -19,7 +20,7 @@ use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
  * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
  * ends.
  */
-#[StateType('agents.waiting')]
+#[State(Actor::class, 'agents.waiting')]
 final class WaitingState extends ActorState
 {
     /**

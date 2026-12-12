@@ -15,9 +15,9 @@ final class CreateDocumentControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from(route('documents.index'))->post(route('documents.store'), ['title' => 'Setup notes', 'abstract' => 'How the setup runs.', 'body' => 'The setup connects a project.'])->assertRedirect(route('documents.index'));
+        $this->from(route('documents.index'))->post(route('documents.store'), ['title' => 'Notes', 'abstract' => 'How the setup runs.', 'body' => 'The setup connects a project.'])->assertRedirect(route('documents.index'));
 
-        $this->assertDatabaseHas('documents', ['title' => 'Setup notes']);
+        $this->assertDatabaseHas('documents', ['title' => 'Notes']);
     }
 
     public function test_a_post_without_its_fields_comes_back_with_errors(): void

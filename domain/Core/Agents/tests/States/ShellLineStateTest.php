@@ -20,12 +20,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Tools\CreateShellClassificationTool;
 use Domain\Core\Actors\ActorsStore;
-use Domain\Core\Agents\States\ShellLineRootState;
+use Domain\Core\Agents\States\ShellLineState;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(ShellLineRootState::class)]
-final class ShellLineRootStateTest extends EngineTestCase
+#[Tests(ShellLineState::class)]
+final class ShellLineStateTest extends EngineTestCase
 {
     private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-segment (\w+) npm test \| journal-segment (\w+) tee log\.txt$/';
 
@@ -100,7 +100,7 @@ final class ShellLineRootStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsStore::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
-        $limit = $this->app->make(Settings::class)->numberOf(ShellLineRootState::TOOL_USES_BEFORE_CLASSIFYING);
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
         $replies = [];
 
@@ -117,7 +117,7 @@ final class ShellLineRootStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsStore::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
-        $limit = $this->app->make(Settings::class)->numberOf(ShellLineRootState::TOOL_USES_BEFORE_CLASSIFYING);
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
         foreach (range(1, $limit) as $use) {
             $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');

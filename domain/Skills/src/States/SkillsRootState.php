@@ -8,8 +8,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
@@ -22,8 +21,7 @@ use Domain\Skills\Models\Skill;
  * Names the skills an agent must read when a session starts, and holds its tools that may change something, after a
  * few more uses, until it has read each of them in that session.
  */
-#[RootState(Actor::class)]
-#[StateType('skills.root')]
+#[State(Actor::class, 'skills.root', isRoot: true)]
 final class SkillsRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
@@ -81,7 +79,6 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * Forgets what the agent read and gives one context line per skill it must read.
      *
@@ -99,7 +96,6 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
-
     /**
      * Keeps a skill the agent read, and starts the count again once none waits.
      *
@@ -121,7 +117,6 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The skills that must be read and are not read yet in this session.
      *

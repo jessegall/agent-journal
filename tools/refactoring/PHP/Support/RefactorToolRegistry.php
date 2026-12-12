@@ -5,65 +5,66 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
-use Tools\Refactoring\PHP\Tools\ScreenTextAccepter;
-use Tools\Refactoring\PHP\Tools\CallArgumentAdder;
 use Tools\Refactoring\PHP\Tools\AddDocumentTag;
-use Tools\Refactoring\PHP\Tools\LongCallBreaker;
-use Tools\Refactoring\PHP\Tools\LongConditionBreaker;
+use Tools\Refactoring\PHP\Tools\ArgumentHoister;
+use Tools\Refactoring\PHP\Tools\CallArgumentAdder;
+use Tools\Refactoring\PHP\Tools\CallArgumentReorderer;
+use Tools\Refactoring\PHP\Tools\ClassMover;
+use Tools\Refactoring\PHP\Tools\ClosureNamer;
 use Tools\Refactoring\PHP\Tools\CollectionValueRewriter;
+use Tools\Refactoring\PHP\Tools\CommandMerger;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\DataKeyRenamer;
+use Tools\Refactoring\PHP\Tools\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\DriverClassWriter;
+use Tools\Refactoring\PHP\Tools\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\FindAttribute;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
-use Tools\Refactoring\PHP\Tools\ArgumentHoister;
 use Tools\Refactoring\PHP\Tools\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\IfConditionInliner;
-use Tools\Refactoring\PHP\Tools\LocalInliner;
-use Tools\Refactoring\PHP\Tools\StoreCallInliner;
+use Tools\Refactoring\PHP\Tools\IfConditionNamer;
 use Tools\Refactoring\PHP\Tools\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\LocalArgumentRenamer;
-use Tools\Refactoring\PHP\Tools\CommandMerger;
+use Tools\Refactoring\PHP\Tools\LocalInliner;
+use Tools\Refactoring\PHP\Tools\LongCallBreaker;
+use Tools\Refactoring\PHP\Tools\LongConditionBreaker;
+use Tools\Refactoring\PHP\Tools\LongStringSplitter;
+use Tools\Refactoring\PHP\Tools\MethodRemover;
 use Tools\Refactoring\PHP\Tools\ModelAttributeDefaultWriter;
-use Tools\Refactoring\PHP\Tools\ClassMover;
+use Tools\Refactoring\PHP\Tools\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\MoveFrontend;
-use Tools\Refactoring\PHP\Tools\ClosureNamer;
-use Tools\Refactoring\PHP\Tools\IfConditionNamer;
+use Tools\Refactoring\PHP\Tools\NameRenamer;
 use Tools\Refactoring\PHP\Tools\NamespaceImporter;
-use Tools\Refactoring\PHP\Tools\TernaryNamer;
 use Tools\Refactoring\PHP\Tools\NameWordPrinter;
 use Tools\Refactoring\PHP\Tools\QueryOptionCallWriter;
-use Tools\Refactoring\PHP\Tools\ToolFixtureRecorder;
 use Tools\Refactoring\PHP\Tools\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\RelationApi;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
-use Tools\Refactoring\PHP\Tools\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
-use Tools\Refactoring\PHP\Tools\MethodRemover;
-use Tools\Refactoring\PHP\Tools\UnusedParameterRemover;
-use Tools\Refactoring\PHP\Tools\DataKeyRenamer;
 use Tools\Refactoring\PHP\Tools\RenameMember;
-use Tools\Refactoring\PHP\Tools\NameRenamer;
-use Tools\Refactoring\PHP\Tools\CallArgumentReorderer;
-use Tools\Refactoring\PHP\Tools\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\ReplacePath;
-use Tools\Refactoring\PHP\Tools\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\RuleTestSectionWriter;
+use Tools\Refactoring\PHP\Tools\ScreenTextAccepter;
+use Tools\Refactoring\PHP\Tools\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\SharedPrefixRenamer;
-use Tools\Refactoring\PHP\Tools\LongStringSplitter;
+use Tools\Refactoring\PHP\Tools\StateAttributeWriter;
+use Tools\Refactoring\PHP\Tools\StoreCallInliner;
 use Tools\Refactoring\PHP\Tools\StoreInterfaceWriter;
+use Tools\Refactoring\PHP\Tools\TernaryNamer;
 use Tools\Refactoring\PHP\Tools\TestedFallbackRemover;
 use Tools\Refactoring\PHP\Tools\TestNameRenamer;
 use Tools\Refactoring\PHP\Tools\TestValidatorMover;
+use Tools\Refactoring\PHP\Tools\ToolFixtureRecorder;
 use Tools\Refactoring\PHP\Tools\ToolTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\UnusedCommandPropertyRemover;
-use Tools\Refactoring\PHP\Tools\SectionDividerWriter;
+use Tools\Refactoring\PHP\Tools\UnusedParameterRemover;
 use Tools\Refactoring\PHP\Tools\YieldBlankLineWriter;
 
 /**
@@ -92,6 +93,7 @@ final class RefactorToolRegistry
         'store-interfaces' => StoreInterfaceWriter::class,
         'yield-blank-lines' => YieldBlankLineWriter::class,
         'section-dividers' => SectionDividerWriter::class,
+        'state-attributes' => StateAttributeWriter::class,
         'remove-unused-parameters' => UnusedParameterRemover::class,
         'local-argument-renames' => LocalArgumentRenamer::class,
         'domain-commands' => DomainCommandRegistrar::class,

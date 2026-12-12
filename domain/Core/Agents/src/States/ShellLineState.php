@@ -20,8 +20,7 @@ use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Shell\Wrapping\LineWrapper;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
@@ -34,9 +33,8 @@ use Domain\Core\Actors\Models\Actor;
  * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
  * the journal, and has the agent classify the segments the journal could not, holding its tools after a few uses.
  */
-#[RootState(Actor::class)]
-#[StateType('agents.shell_line')]
-final class ShellLineRootState extends ActorState implements ToolUseCounter
+#[State(Actor::class, 'agents.shell_line')]
+final class ShellLineState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
@@ -104,7 +102,6 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.
@@ -140,7 +137,6 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
-
     /**
      * Forgets a segment once any agent classified its shape, and starts the count again once none waits.
      *
@@ -158,7 +154,6 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
-
     /**
      * Why the agent's tools are held: the commands that wait for their classification.
      */

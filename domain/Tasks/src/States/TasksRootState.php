@@ -7,8 +7,7 @@ namespace Domain\Tasks\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
@@ -18,8 +17,7 @@ use Domain\Tasks\Models\Task;
  * Holds an agent's stop once while it has a task started, asking it to log, close or block the task first; the stop
  * right after passes, so an agent is never stuck.
  */
-#[RootState(Actor::class)]
-#[StateType('tasks.root')]
+#[State(Actor::class, 'tasks.root', isRoot: true)]
 final class TasksRootState extends ActorState
 {
     // ----------[ Hooks ]----------

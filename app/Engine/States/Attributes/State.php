@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Attributes;
+
+use App\Engine\Actors\Contracts\Actor;
+use Attribute;
+
+/**
+ * A state of an actor type: the name it is stored under, such as records.read-note, and whether it is the root every
+ * actor of the type starts with.
+ */
+#[Attribute(Attribute::TARGET_CLASS)]
+final readonly class State
+{
+    /**
+     * @param  class-string<Actor>  $actorType
+     */
+    public function __construct(public string $actorType, public string $name, public bool $isRoot = false) {}
+}

@@ -16,7 +16,7 @@ final readonly class UpdateActorCommand extends ActorCommand
 {
     public function __construct(
         #[Target(Actor::class)]
-        public string $actorId,
+        public string $namedActorId,
         public UpdateActorData $data,
     ) {}
 }

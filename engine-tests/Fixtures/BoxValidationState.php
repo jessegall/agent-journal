@@ -6,17 +6,18 @@ namespace EngineTests\Fixtures;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
-use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Attributes\State;
+use App\Engine\Actors\Contracts\Actor;
 
 /**
  * A test state: it counts tool uses, refuses one tool, refuses to stop through its behaviour, pushes a note on a prompt
  * and finishes when a tool finishes, stocking a box as it leaves.
  */
-#[StateType('boxes.check')]
+#[State(Actor::class, 'boxes.check')]
 final class BoxValidationState extends ActorState
 {
     public string $forbiddenTool = 'Rm';

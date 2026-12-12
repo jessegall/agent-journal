@@ -23,6 +23,7 @@ final readonly class UpdateIntegrationAccountHandler extends CommandHandler
         $account->assertAcceptsCode($data->code);
 
         $sealed = $this->sealer->seal($data->token, $account->secretOwner());
+
         $account->updateWith($data, $sealed->identity, $sealed->reference);
 
         return $account;

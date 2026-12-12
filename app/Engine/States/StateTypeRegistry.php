@@ -10,8 +10,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Database\Eloquent\Model;
 
@@ -119,13 +118,30 @@ final readonly class StateTypeRegistry
         $states = [];
 
         foreach ($this->domains->domains() as $domain) {
+            $registered = $domain->states();
+            self::assertOneRootPerActorType($domain::class, $registered);
             $states = [
                 ...$states,
-                ...$domain->states(),
+                ...$registered,
             ];
         }
 
         return $states;
+    }
+
+    /**
+     * Refuses a domain that registers two root states for one actor type.
+     *
+     * @param  list<class-string<ActorState>>  $states
+     */
+    private static function assertOneRootPerActorType(string $domain, array $states): void
+    {
+        $actorTypes = array_merge(...array_map(self::actorTypeOf(...), $states));
+        $repeated = array_keys(array_filter(array_count_values($actorTypes), static fn (int $count): bool => $count > 1));
+
+        foreach ($repeated as $actorType) {
+            throw StateRefused::secondRoot($domain, $actorType);
+        }
     }
 
     /**
@@ -138,11 +154,11 @@ final readonly class StateTypeRegistry
     {
         $reflector = Reflector::of($class);
 
-        if (! $reflector->hasAttribute(StateType::class)) {
+        if (! $reflector->hasAttribute(State::class)) {
             throw StateRefused::unnamed($class);
         }
 
-        return $reflector->attribute(StateType::class)->name;
+        return $reflector->attribute(State::class)->name;
     }
 
     /**
@@ -199,11 +215,13 @@ final readonly class StateTypeRegistry
     {
         $reflector = Reflector::of($class);
 
-        if (! $reflector->hasAttribute(RootState::class)) {
+        $isRoot = $reflector->hasAttribute(State::class) && $reflector->attribute(State::class)->isRoot;
+
+        if (! $isRoot) {
             return [];
         }
 
-        return [$reflector->attribute(RootState::class)->actorType];
+        return [$reflector->attribute(State::class)->actorType];
     }
 
     /**

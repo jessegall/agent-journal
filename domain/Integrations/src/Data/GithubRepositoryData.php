@@ -25,7 +25,7 @@ final class GithubRepositoryData extends Data
      * @param  array{full_name: string, private: bool, updated_at: string}  $repository
      * @return self
      */
-    public static function ofListing(array $repository): self
+    public static function fromArray(array $repository): self
     {
         $updated = 'updated '.Carbon::parse($repository['updated_at'])->ago();
 

@@ -12,7 +12,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Rewrites each comment that divides a class into the one form, // ----------[ Name ]----------, keeping its words
- * as the name; a divider whose words are more than two is left for a person to name.
+ * as the name; a divider whose words are more than two is left to be named by hand.
  */
 final class SectionDividerWriter extends RefactorTool
 {

@@ -20,7 +20,15 @@ final class StateRefused extends LogicException
     }
 
     /**
-     * Refuses a state class that has no StateType name.
+     * Fails for a domain that registers a second root state for one actor type.
+     */
+    public static function secondRoot(string $domain, string $actorType): self
+    {
+        return new self("{$domain} registers two root states for {$actorType}: one domain has one root state per actor type.");
+    }
+
+    /**
+     * Fails for a state class without its State attribute.
      */
     public static function unnamed(string $class): self
     {

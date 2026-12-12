@@ -15,10 +15,10 @@ final readonly class UpdateActorHandler extends CommandHandler
     /**
      * Gives the actor its name.
      */
-    public function handle(Actor $actor, UpdateActorData $data): Actor
+    public function handle(Actor $namedActor, UpdateActorData $data): Actor
     {
-        $actor->updateWith($data);
+        $namedActor->updateWith($data);
 
-        return $actor;
+        return $namedActor;
     }
 }

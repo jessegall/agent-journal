@@ -8,9 +8,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\RootState;
-use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Events\AgentWaitCreated;
@@ -18,8 +18,7 @@ use Domain\Core\Agents\Events\AgentWaitCreated;
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
  */
-#[RootState(Actor::class)]
-#[StateType('agents.root')]
+#[State(Actor::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState
 {
     private const string STOPPED = 'Your turn was stopped. Stop working now and wait for the next message.';
@@ -29,8 +28,21 @@ final class AgentsRootState extends ActorState
      */
     public bool $isStopRequested = false;
 
-    // ----------[ Hooks ]----------
+    public function __construct(private readonly StateBuilder $states) {}
 
+    // ----------[ Lifecycle ]----------
+
+    /**
+     * Puts the state that follows the agent's shell lines on the stack, beside this root, for as long as it lives.
+     *
+     * @return iterable<ActorState>
+     */
+    public function onEnter(): iterable
+    {
+        yield $this->states->build(ShellLineState::class, [], $this->actorId);
+    }
+
+    // ----------[ Hooks ]----------
     /**
      * Starts each turn with no stop asked for.
      *
@@ -67,7 +79,6 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Events ]----------
-
     /**
      * Keeps that someone asked the actor's turn to stop.
      *
