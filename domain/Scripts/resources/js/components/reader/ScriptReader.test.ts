@@ -5,10 +5,14 @@ import { EditorView } from "@codemirror/view";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 const posts: string[] = [];
+const sent: unknown[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
-        post: (url: string) => posts.push(url),
+        post: (url: string, data: unknown) => {
+            posts.push(url);
+            sent.push(data);
+        },
         get: () => undefined,
         reload: () => undefined,
         on: () => () => undefined,
@@ -52,7 +56,6 @@ async function editor(problems: { line: number; message: string }[] = [], opened
             vocabulary: { keywords: ["ON", "YIELD", "END"], hooks: ["PromptSubmitted"] },
             script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
-            revisionNumber: 4,
             panel: {
                 label: "Beside the script",
                 closeLabel: "Close",
@@ -74,10 +77,11 @@ async function editor(problems: { line: number; message: string }[] = [], opened
 
 afterEach(() => {
     posts.length = 0;
+    sent.length = 0;
     document.body.innerHTML = "";
 });
 
-it("edits the working copy, shows the check and its flow, and saves the next revision", async () => {
+it("edits the working copy, shows the check and its flow, and saves the text that is seen", async () => {
     const view = await editor();
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("PromptSubmitted");
@@ -89,11 +93,12 @@ it("edits the working copy, shows the check and its flow, and saves the next rev
     expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
     await view.get("[data-script-save]").trigger("click");
 
-    expect(posts.at(-1)).toContain("/scripts/s1/revisions");
+    expect(posts.at(-1)).toBe("/scripts/s1");
+    expect(sent.at(-1)).toEqual({ source: `${source}\n` });
     view.unmount();
 });
 
-it("lists the check's problems and keeps the next revision from being saved", async () => {
+it("lists the check's problems and keeps the script from being saved", async () => {
     const view = await editor([{ line: 1, message: "Unknown trigger Nowhere." }]);
 
     expect(view.get("[data-script-problems]").text()).toContain("Unknown trigger Nowhere.");

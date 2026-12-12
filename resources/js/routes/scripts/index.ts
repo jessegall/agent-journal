@@ -1,6 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import chatB2e4da from './chat'
-import revisions from './revisions'
 import testRuns from './test-runs'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
@@ -290,7 +289,6 @@ const scripts = {
     show: Object.assign(show, show),
     test: Object.assign(test, test),
     update: Object.assign(update, update),
-    revisions: Object.assign(revisions, revisions),
     testRuns: Object.assign(testRuns, testRuns),
 }
 

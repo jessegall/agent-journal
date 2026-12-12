@@ -83,19 +83,19 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the script with the actor as its owner.
+     * Creates the script and its first revision, with the actor as its owner.
      */
     public static function create(Actor $actor, CreateScriptData $data): self
     {
         $name = trim($data->name);
-        self::assertValidName($name);
-        self::assertReadable($data->source);
+        self::assertNameAndSource($name, $data->source);
 
         $script = new self();
         $script->actor_id = $actor->getKey();
         $script->name = $name;
         $script->source = $data->source;
         $script->save();
+        $script->createRevision($actor);
         $script->raise(new ScriptCreated($script->id));
 
         return $script;
@@ -104,25 +104,32 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the script to the given values.
+     * Changes the script to the given values; a new source becomes its next revision and the text being edited.
      */
-    public function updateWith(UpdateScriptData $data): void
+    public function updateWith(Actor $actor, UpdateScriptData $data): void
     {
         if (! $data->name instanceof Optional) {
             $this->name = trim($data->name);
             self::assertValidName($this->name);
         }
 
-        if (! $data->source instanceof Optional) {
-            self::assertReadable($data->source);
-            $this->source = $data->source;
-        }
-
         if (! $data->workingCopy instanceof Optional) {
             $this->working_copy = new Some($data->workingCopy);
         }
 
+        if (! $data->source instanceof Optional) {
+            self::assertReadable($data->source);
+            $this->source = $data->source;
+            $this->working_copy = new Some($data->source);
+        }
+
+        $isSourceChanged = $this->isDirty('source');
         $this->save();
+
+        if ($isSourceChanged) {
+            $this->createRevision($actor);
+        }
+
         $this->raise(new ScriptUpdated($this->id));
     }
 
@@ -132,18 +139,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $this->raise(new ScriptDeleted($this->id));
 
         return $deleted;
-    }
-
-    /**
-     * Runs the saved revision from now on: its source becomes the script's, and the working copy matches it again.
-     */
-    public function adoptRevision(ScriptRevision $revision): void
-    {
-        self::assertReadable($revision->source);
-        $this->source = $revision->source;
-        $this->working_copy = new Some($revision->source);
-        $this->save();
-        $this->raise(new ScriptUpdated($this->id));
     }
 
     // ----------[ Getters ]----------
@@ -206,7 +201,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Relations ]----------
 
     /**
-     * The revisions saved from the script's working copy.
+     * The revisions of the script's source; the newest is the one that runs.
      *
      * @return HasMany<ScriptRevision, $this>
      */
@@ -226,6 +221,15 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * The name and the source are both fit for a script.
+     */
+    private static function assertNameAndSource(string $name, string $source): void
+    {
+        self::assertValidName($name);
+        self::assertReadable($source);
+    }
 
     /**
      * Fails when the name is empty or too long.

@@ -22,6 +22,8 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string BROKEN_SOURCE = "ON Nowhere\nEND\n";
 
+    private const string CHANGED_SOURCE = "ON PromptSubmitted\n  YIELD \"Read the diff twice.\"\nEND\n";
+
     public function test_the_segments_given_change(): void
     {
         $script = $this->script();
@@ -44,6 +46,34 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertSame($script->source, $updated->source);
         $this->assertSame(self::BROKEN_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
+        $this->assertDatabaseCount('script_revisions', 1);
+    }
+
+    public function test_a_changed_source_becomes_the_next_revision_and_the_text_being_edited(): void
+    {
+        $script = $this->script();
+        $typed = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
+        $this->dispatch(new UpdateScriptCommand($script->id, $typed));
+        $data = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
+
+        $this->dispatch(new UpdateScriptCommand($script->id, $data));
+
+        $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
+        $this->assertDatabaseHas('script_revisions', [
+            'script_id' => $script->id,
+            'number' => 2,
+            'source' => self::CHANGED_SOURCE,
+        ]);
+    }
+
+    public function test_the_same_source_makes_no_revision(): void
+    {
+        $script = $this->script();
+        $data = UpdateScriptData::from(['source' => $script->source]);
+
+        $this->dispatch(new UpdateScriptCommand($script->id, $data));
+
+        $this->assertDatabaseCount('script_revisions', 1);
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void
@@ -53,6 +83,7 @@ final class UpdateScriptTest extends EngineTestCase
         $command = new UpdateScriptCommand($script->id, $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertDatabaseCount('script_revisions', 1);
     }
 
     private function script(): ScriptResource

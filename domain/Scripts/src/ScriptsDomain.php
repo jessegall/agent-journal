@@ -11,7 +11,6 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Commands\CreateScriptRevision\CreateScriptRevisionCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -50,7 +49,6 @@ final readonly class ScriptsDomain implements Domain
         return [
             CreateScriptCommand::class,
             UpdateScriptCommand::class,
-            CreateScriptRevisionCommand::class,
             CreateScriptTestRunCommand::class,
             DeleteScriptCommand::class,
         ];

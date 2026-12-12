@@ -27,6 +27,11 @@ final class CreateScriptTest extends EngineTestCase
         ])));
 
         $this->assertSame('Review', $script->name);
+        $this->assertDatabaseHas('script_revisions', [
+            'script_id' => $script->id,
+            'number' => 1,
+            'source' => $source,
+        ]);
         $this->assertRaised(ScriptCreated::class);
     }
 

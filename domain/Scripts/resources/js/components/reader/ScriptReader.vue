@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the revision it
- * saves, and beside it the panel the page opened, whose tab and component any domain adds.
+ * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the Save that
+ * makes it run, and beside it the panel the page opened, whose tab and component any domain adds.
  */
 import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
@@ -14,7 +14,6 @@ import Button from "@components/button/Button.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { update } from "@generated/routes/scripts";
-import { store as storeRevision } from "@generated/routes/scripts/revisions";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
@@ -25,10 +24,9 @@ import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabula
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<
-    Pick<
-        Required<ScriptCompilationPage>,
-        "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber" | "panel"
-    > & { back?: { href: string; label: string } }
+    Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel"> & {
+        back?: { href: string; label: string };
+    }
 >();
 
 /** How long the editor waits after the last key before it keeps and checks the working copy. */
@@ -50,7 +48,7 @@ let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
 
 const problemCount = computed(() => props.compilation.problems.length);
-const isChanged = computed(() => workingText() !== props.script.source || props.revisionNumber === 0);
+const isChanged = computed(() => workingText() !== props.script.source);
 // What the header says beside Save: first what keeps it from being saved, else whether it is.
 const status = computed(() => {
     if (problemCount.value > 0) {
@@ -174,8 +172,8 @@ function store(): void {
 
     isSaving.value = true;
     router.post(
-        storeRevision.url(props.script.id),
-        {},
+        update.url(props.script.id),
+        { source: workingText() },
         { preserveScroll: true, preserveState: true, onFinish: () => (isSaving.value = false) },
     );
 }

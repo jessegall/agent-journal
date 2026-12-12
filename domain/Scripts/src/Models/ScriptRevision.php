@@ -6,14 +6,13 @@ namespace Domain\Scripts\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
-use Domain\Scripts\Events\ScriptRevisionCreated;
 use Domain\Scripts\Resources\ScriptRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One saved revision of a script: its number and the source saved from the working copy.
+ * One revision of a script: its number and the source it had then.
  *
  * @property string $id
  * @property string $script_id
@@ -36,7 +35,7 @@ final class ScriptRevision extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new revision of the script, numbered one past its last, holding the script's working copy.
+     * A new revision of the script, numbered one past its last, holding the script's source.
      */
     public static function create(Script $script, Actor $actor): self
     {
@@ -46,9 +45,8 @@ final class ScriptRevision extends ChildModel
         $revision->script_id = $script->id;
         $revision->actor_id = $actor->getKey();
         $revision->number = $number;
-        $revision->source = $script->workingCopy();
+        $revision->source = $script->source;
         $revision->save();
-        $revision->raise(new ScriptRevisionCreated($script->id, $revision->id));
 
         return $revision;
     }

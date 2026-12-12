@@ -35,7 +35,6 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $script = $this->script();
 
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('revisionNumber', 0)
             ->has('compilation.problems', 0)
             ->has('compilation.flows', 1)
             ->where('compilation.flows.0.trigger', 'PromptSubmitted')

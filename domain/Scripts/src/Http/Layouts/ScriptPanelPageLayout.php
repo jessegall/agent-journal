@@ -18,7 +18,6 @@ use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Resolvers\ScriptCompilationDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
-use Domain\Scripts\Http\Resolvers\ScriptRevisionNumberResolver;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\LiveProp;
@@ -55,9 +54,6 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
 
     #[DataResolver(ScriptCompilationDataResolver::class, invalidatedBy: [ScriptEvent::class])]
     public LiveProp|ScriptCompilationData $compilation;
-
-    #[DataResolver(ScriptRevisionNumberResolver::class)]
-    public ClosureLazy|int $revisionNumber;
 
     /**
      * The panel beside the editor, with this page open.

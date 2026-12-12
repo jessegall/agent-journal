@@ -28,7 +28,7 @@ final class UpdateScriptTool extends CommandTool
         return [
             'script' => $schema->string()->description('The id of the script.')->required(),
             'name' => $schema->string()->description('A short name for the script.'),
-            'workingCopy' => $schema->string()->description('The new text of the working copy: ON a trigger, its statements, END. It runs once a user saves it as a revision.'),
+            'workingCopy' => $schema->string()->description('The new text of the working copy: ON a trigger, its statements, END. It runs once a user saves it.'),
         ];
     }
 
