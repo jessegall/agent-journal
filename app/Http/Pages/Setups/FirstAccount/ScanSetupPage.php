@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Setups\FirstAccount;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Models\User;
+use Laravel\Fortify\Fortify;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The first account's fifth stage: the code to scan with an authenticator app, its key to type instead, and the field
+ * for the six-digit code that turns two-step sign-in on.
+ */
+#[TypeScript]
+final class ScanSetupPage extends SetupStepPageLayout
+{
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    public string $keyLine = "Can't scan it? Type this key into the app:";
+
+    public string $codeLabel = 'Code';
+
+    public string $checkingLabel = 'Checking the code';
+
+    /**
+     * The code to scan, as an SVG image.
+     */
+    #[Computed]
+    public string $qrCodeSvg {
+        get => $this->qrCode();
+    }
+
+    /**
+     * The secret key in groups of four, to type into the app.
+     *
+     * @var ClosureLazy|list<string>
+     */
+    #[Computed]
+    public ClosureLazy|array $keyGroups {
+        get => Lazy::closure($this->keyGroups(...));
+    }
+
+    /**
+     * Where the code is sent to turn two-step sign-in on.
+     */
+    #[Computed]
+    public string $confirmHref {
+        get => route('setup.scan.store');
+    }
+
+    /**
+     * The step under the app's setup pages.
+     */
+    public function component(): string
+    {
+        return 'setups/Scan';
+    }
+
+    protected function title(): string
+    {
+        return 'Scan this code with your phone';
+    }
+
+    protected function line(): string
+    {
+        return 'Use an authenticator app, then type the six-digit code it shows.';
+    }
+
+    protected function stage(): Option
+    {
+        return new Some(5);
+    }
+
+    protected function primary(): Option
+    {
+        return new Some(new SetupActionData('Turn on'));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The signed-in user turning two-step sign-in on.
+     */
+    private function user(): User
+    {
+        return User::ofActor($this->current->actor());
+    }
+
+    /**
+     * The code to scan for the signed-in user's secret.
+     */
+    private function qrCode(): string
+    {
+        $user = $this->user();
+
+        return $user->twoFactorQrCodeSvg();
+    }
+
+    /**
+     * The signed-in user's secret key in groups of four.
+     *
+     * @return list<string>
+     */
+    private function keyGroups(): array
+    {
+        $secret = $this->user()->two_factor_secret;
+        $key = Fortify::currentEncrypter()->decrypt($secret);
+
+        return str_split($key, 4);
+    }
+}

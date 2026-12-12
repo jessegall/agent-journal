@@ -1,6 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import nameC96a91 from './name'
 import email85aaee from './email'
+import security176da1 from './security'
+import scan195c99 from './scan'
 import accountsDb024e from './accounts'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -304,6 +306,249 @@ store.form = storeForm
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+export const security = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: security.url(options),
+    method: 'get',
+})
+
+security.definition = {
+    methods: ["get","head"],
+    url: '/setup/security',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+security.url = (options?: RouteQueryOptions) => {
+    return security.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+security.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: security.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+security.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: security.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+const securityForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: security.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+securityForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: security.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/security'
+*/
+securityForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: security.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+security.form = securityForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+export const scan = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: scan.url(options),
+    method: 'get',
+})
+
+scan.definition = {
+    methods: ["get","head"],
+    url: '/setup/scan',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+scan.url = (options?: RouteQueryOptions) => {
+    return scan.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+scan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: scan.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: scan.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+const scanForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: scan.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+scanForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: scan.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/scan'
+*/
+scanForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: scan.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+scan.form = scanForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+export const codes = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: codes.url(options),
+    method: 'get',
+})
+
+codes.definition = {
+    methods: ["get","head"],
+    url: '/setup/codes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+codes.url = (options?: RouteQueryOptions) => {
+    return codes.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+codes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: codes.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+codes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: codes.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+const codesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: codes.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+codesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: codes.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/codes'
+*/
+codesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: codes.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+codes.form = codesForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 export const done = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -468,6 +713,9 @@ const setup = {
     email: Object.assign(email, email85aaee),
     password: Object.assign(password, password),
     store: Object.assign(store, store),
+    security: Object.assign(security, security176da1),
+    scan: Object.assign(scan, scan195c99),
+    codes: Object.assign(codes, codes),
     done: Object.assign(done, done),
     accounts: Object.assign(accounts, accountsDb024e),
 }

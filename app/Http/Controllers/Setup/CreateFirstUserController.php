@@ -20,7 +20,7 @@ final readonly class CreateFirstUserController
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
     /**
-     * Creates the first user from the setup's draft and the password, signs them in and shows the last step, refusing
+     * Creates the first user from the setup's draft and the password, signs them in and offers two-step sign-in, refusing
      * once a user exists.
      */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
@@ -35,6 +35,6 @@ final readonly class CreateFirstUserController
         $this->guard->login($user);
         FirstAccountDraftData::forgetIn($session);
 
-        return $this->redirect->route('setup.done');
+        return $this->redirect->route('setup.security');
     }
 }

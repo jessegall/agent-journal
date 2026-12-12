@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Pages\Setups\FirstAccount\ExtraSecuritySetupPage;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ExtraSecuritySetupPage::class)]
+final class ExtraSecuritySetupPageTest extends EngineTestCase
+{
+    public function test_the_step_shows_as_designed(): void
+    {
+        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+
+        $this->actingAs($user)->get('/setup/security')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('setups/ExtraSecurity')
+            ->where('header.stage', 4)
+            ->where('notNowHref', route('setup.done'))
+            ->where('turnOnHref', route('setup.security.store')));
+    }
+}

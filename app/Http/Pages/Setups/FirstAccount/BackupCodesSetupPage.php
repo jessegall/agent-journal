@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Setups\FirstAccount;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Models\User;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The first account's sixth stage: the backup codes, each a way to sign in once without the phone.
+ */
+#[TypeScript]
+final class BackupCodesSetupPage extends SetupStepPageLayout
+{
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    public string $copyLabel = 'Copy';
+
+    public string $copiedLabel = 'Copied';
+
+    public string $downloadLabel = 'Download';
+
+    public string $downloadName = 'journal-backup-codes.txt';
+
+    /**
+     * The user's backup codes.
+     *
+     * @var ClosureLazy|list<string>
+     */
+    #[Computed]
+    public ClosureLazy|array $codes {
+        get => Lazy::closure($this->codesOfUser(...));
+    }
+
+    /**
+     * Where I've saved them goes: the last step.
+     */
+    #[Computed]
+    public string $nextHref {
+        get => route('setup.done');
+    }
+
+    /**
+     * The step under the app's setup pages.
+     */
+    public function component(): string
+    {
+        return 'setups/BackupCodes';
+    }
+
+    protected function title(): string
+    {
+        return 'Save your backup codes';
+    }
+
+    protected function line(): string
+    {
+        return 'If you lose your phone, each code lets you sign in once.';
+    }
+
+    protected function stage(): Option
+    {
+        return new Some(6);
+    }
+
+    protected function primary(): Option
+    {
+        return new Some(new SetupActionData("I've saved them"));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The signed-in user's backup codes.
+     *
+     * @return list<string>
+     */
+    private function codesOfUser(): array
+    {
+        $user = User::ofActor($this->current->actor());
+
+        return array_values($user->recoveryCodes());
+    }
+}

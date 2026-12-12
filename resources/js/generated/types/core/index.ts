@@ -84,6 +84,16 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
+export type BackupCodesSetupPage = {
+copyLabel: string,
+copiedLabel: string,
+downloadLabel: string,
+downloadName: string,
+codes: string[],
+nextHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type BindOptionData = {
 readonly NonRecursive: boolean,
 };
@@ -299,6 +309,13 @@ readonly Tty: boolean,
 export type ExecState = {
 readonly isRunning: boolean,
 readonly exitCode: number | null,
+};
+export type ExtraSecuritySetupPage = {
+notNowLabel: string,
+notNowHref: string,
+turnOnHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type FileChangeData = {
 readonly path: string,
@@ -651,6 +668,16 @@ readonly image: string,
 readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
+};
+export type ScanSetupPage = {
+keyLine: string,
+codeLabel: string,
+checkingLabel: string,
+qrCodeSvg: string,
+keyGroups: string[],
+confirmHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type ScrollListData = {
 readonly title: string,

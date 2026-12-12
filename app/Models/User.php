@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Events\UserCreated;
+use App\Events\UserUpdated;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth;
 use Illuminate\Support\Carbon;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * A user who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
@@ -23,6 +27,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property string $first_name
  * @property string $last_name
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property CarbonImmutable|null $two_factor_confirmed_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -34,15 +41,21 @@ use Illuminate\Support\Carbon;
 final class User extends Auth\User implements Actor
 {
     use HasUlids;
+    use TwoFactorAuthenticatable;
 
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return [
+            'password' => 'hashed',
+            'two_factor_confirmed_at' => 'immutable_datetime',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -64,6 +77,26 @@ final class User extends Auth\User implements Actor
         return $user;
     }
 
+    /**
+     * The user an actor is; refused for an actor that is no user.
+     */
+    public static function ofActor(Actor $actor): self
+    {
+        return self::query()->findOrFail($actor->getKey());
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Turns two-step sign-in on once the user gave a code that matches their secret.
+     */
+    public function confirmTwoStep(): void
+    {
+        $this->two_factor_confirmed_at = Carbon::now()->toImmutable();
+        $this->save();
+        $this->raise(new UserUpdated($this->getKey()));
+    }
+
     // ----------[ Getters ]----------
 
     public function getKey(): string
@@ -71,6 +104,15 @@ final class User extends Auth\User implements Actor
         return (string) parent::getKey();
     }
 
-    // ----------[ Scopes ]----------
+    // ----------[ Internals ]----------
 
+    /**
+     * Sends the event the user's change raised.
+     */
+    private function raise(BusMessage $event): void
+    {
+        event($event);
+    }
+
+    // ----------[ Scopes ]----------
 }
