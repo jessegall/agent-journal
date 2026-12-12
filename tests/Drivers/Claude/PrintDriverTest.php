@@ -28,7 +28,7 @@ final class PrintDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new PrintDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -43,7 +43,7 @@ final class PrintDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple');
 

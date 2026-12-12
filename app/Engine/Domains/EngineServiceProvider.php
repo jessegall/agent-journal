@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
@@ -13,6 +14,7 @@ use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Presence\Listeners\SetStaleActorsOffline;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
@@ -67,6 +69,7 @@ final class EngineServiceProvider extends ServiceProvider
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
         Looping::class => [RecordWorkerHeartbeat::class, SetStaleActorsOffline::class],
+        ActorPresenceUpdated::class => [StopOfflineAgentContainer::class],
         WorkerStarting::class => [LoadClassificationDatabase::class],
     ];
 

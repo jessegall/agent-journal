@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Contracts\ProgramSocket;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -14,7 +15,7 @@ use PhpOption\Some;
  */
 final readonly class SocketConnection implements ProgramConnection
 {
-    public function __construct(private ContainerSocket $socket) {}
+    public function __construct(private ProgramSocket $socket) {}
 
     /**
      * Writes a line to the program.

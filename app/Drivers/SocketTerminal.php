@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Contracts\ProgramSocket;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -19,7 +20,7 @@ final readonly class SocketTerminal implements TerminalConnection
 
     private const int MICROSECONDS = 1_000_000;
 
-    public function __construct(private ContainerSocket $socket) {}
+    public function __construct(private ProgramSocket $socket) {}
 
     /**
      * Types the text into the terminal.

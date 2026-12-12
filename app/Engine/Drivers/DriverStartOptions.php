@@ -26,6 +26,7 @@ final readonly class DriverStartOptions
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      */
     public function __construct(
+        public string $actorId,
         public Option $accountId,
         public DriverModel $model,
         public Option $effort,

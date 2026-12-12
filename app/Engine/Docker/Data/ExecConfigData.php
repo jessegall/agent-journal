@@ -16,6 +16,7 @@ final class ExecConfigData extends Data
 {
     /**
      * @param  list<string>  $command
+     * @param  list<string>  $environment  each variable as NAME=value
      */
     public function __construct(
         #[MapOutputName('Cmd')]
@@ -28,6 +29,8 @@ final class ExecConfigData extends Data
         public readonly bool $isOutputAttached = true,
         #[MapOutputName('AttachStderr')]
         public readonly bool $isErrorAttached = true,
+        #[MapOutputName('Env')]
+        public readonly array $environment = [],
     ) {}
 
     /**
@@ -35,6 +38,17 @@ final class ExecConfigData extends Data
      */
     public static function fromStart(ExecStart $start): self
     {
-        return new self($start->command, $start->user, (string) $start->workingFolder);
+        $names = array_keys($start->environment);
+        $environment = array_map(self::entryOf(...), $names, $start->environment);
+
+        return new self($start->command, $start->user, (string) $start->workingFolder, environment: $environment);
+    }
+
+    /**
+     * One environment variable as NAME=value.
+     */
+    private static function entryOf(string $name, string $value): string
+    {
+        return "{$name}={$value}";
     }
 }

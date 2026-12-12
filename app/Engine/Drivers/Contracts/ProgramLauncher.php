@@ -21,4 +21,9 @@ interface ProgramLauncher
      * Starts the program in a terminal of its own and connects to that terminal.
      */
     public function startTerminal(ProgramStartOptions $start): TerminalConnection;
+
+    /**
+     * Stops the container the actor's turns run in, so what it left running there ends; nothing when it has none.
+     */
+    public function stopAgentContainer(string $actorId): void;
 }

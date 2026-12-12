@@ -124,6 +124,7 @@ abstract class InteractiveRun implements RunningDriver
         $arguments = $this->argumentsFor($prompt);
 
         $program = new ProgramStartOptions(
+            $this->start->actorId,
             $this->program(),
             $arguments,
             $this->start->workingFolder,

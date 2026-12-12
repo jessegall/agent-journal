@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
@@ -18,10 +20,11 @@ use App\Engine\Drivers\ProgramStartOptions;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
- * Runs a provider's program in its own agent container. socat serves the program's input and output on a socket in a
- * folder the journal shares with the container, and the connection reads and writes it line by line.
+ * Runs a provider's program in an agent container, served by socat on a socket in a folder shared with the container:
+ * an agent's turns in one container that stays up until its actor goes offline, a terminal in a container of its own.
  */
 final readonly class DockerProgramLauncher implements ProgramLauncher
 {
@@ -29,21 +32,29 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * socat serves the program's input and output on the shared socket. After the journal ends the program's input, it
      * keeps reading the answer for up to an hour instead of its default half second.
      */
-    private const array COMMAND = [
+    private const array SOCAT = [
         'socat',
         '-t',
         '3600',
-        'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
-        'EXEC:/usr/local/bin/journal-provider',
     ];
+
+    /**
+     * What an agent's container runs between its turns: nothing, until it is stopped.
+     */
+    private const array IDLE_COMMAND = [
+        'sleep',
+        'infinity',
+    ];
+
+    private const string AGENT_CONTAINER_PREFIX = 'journal-agent-';
+
+    private const int STOP_GRACE_SECONDS = 5;
 
     /**
      * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a user.
      */
     private const array TERMINAL_COMMAND = [
-        'socat',
-        '-t',
-        '3600',
+        ...self::SOCAT,
         'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
         'EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr',
     ];
@@ -74,9 +85,24 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     public function start(ProgramStartOptions $start): ProgramConnection
     {
-        $socket = $this->startContainer($start, self::COMMAND);
+        $containerId = $this->agentContainerFor($start);
+        $socket = $this->startTurn($containerId, $start);
 
         return new SocketConnection($socket);
+    }
+
+    /**
+     * Stops and removes the actor's agent container; nothing when it has none.
+     */
+    public function stopAgentContainer(string $actorId): void
+    {
+        $name = self::agentContainerName($actorId);
+        $container = Option::fromValue($this->docker->inspectNamed($name));
+
+        foreach ($container as $found) {
+            $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);
+            $this->docker->removeContainer($found->id);
+        }
     }
 
     /**
@@ -84,45 +110,122 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
-        $socket = $this->startContainer($start, self::TERMINAL_COMMAND);
+        $socket = $this->startTerminalContainer($start);
 
         return new SocketTerminal($socket);
     }
 
     /**
-     * Starts the program's agent container with socat serving it as the command says, and gives its socket.
-     *
-     * @param  list<string>  $command
-     * @return ContainerSocket
+     * Starts a terminal's own container with socat serving the program in a pseudo-terminal, and gives its socket.
      */
-    private function startContainer(ProgramStartOptions $start, array $command): ContainerSocket
+    private function startTerminalContainer(ProgramStartOptions $start): ContainerSocket
     {
         $image = $this->images->imageFor($start->program);
         $this->docker->buildImage($image);
-
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
-        $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-        $this->files->ensureDirectoryExists($source);
-        // The program runs as the agent image's own user, which must be able to make its socket in the folder.
-        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
-        $this->files->put("{$source}/argv.json", $argv);
-
-        $stdio = new Mount($source, Mount::DRIVER_STDIO_FOLDER, false);
+        $this->writeArgv($source, $start);
 
         $containerStart = new ContainerStart(
             image: $image->name(),
             name: self::CONTAINER_PREFIX.$startId,
-            command: $command,
+            command: self::TERMINAL_COMMAND,
             environment: $start->environment,
             hosts: [self::JOURNAL_HOST => $this->journalAddress],
-            mounts: [$stdio, ...$this->loginMountsOf($start)],
+            mounts: [new Mount($source, Mount::DRIVER_STDIO_FOLDER, false), ...$this->loginMountsOf($start)],
             workingFolder: $start->workingFolder,
         );
 
         $container = $this->docker->startContainer($containerStart);
 
-        return new ContainerSocket("{$source}/stdio.sock", $this->docker, $container->id);
+        $socket = new UnixSocket("{$source}/stdio.sock");
+
+        return new ContainerSocket($socket, $this->docker, $container->id);
+    }
+
+    /**
+     * The id of the actor's running agent container as this start needs it, made anew when it is missing, stopped or
+     * made for another image, account or folder.
+     */
+    private function agentContainerFor(ProgramStartOptions $start): string
+    {
+        $image = $this->images->imageFor($start->program);
+        $this->docker->buildImage($image);
+        $stdio = new Mount($this->agentFolderOf($start->actorId), Mount::DRIVER_STDIO_FOLDER, false);
+        $this->files->ensureDirectoryExists($stdio->source);
+        $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
+        $name = self::agentContainerName($start->actorId);
+        $wanted = new ContainerStart(
+            image: $image->name(),
+            name: $name,
+            command: self::IDLE_COMMAND,
+            hosts: [self::JOURNAL_HOST => $this->journalAddress],
+            mounts: [$stdio, ...$this->loginMountsOf($start)],
+            workingFolder: $start->workingFolder,
+        )->withDigestLabel();
+        $existing = Option::fromValue($this->docker->inspectNamed($name));
+        $kept = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
+            && $found->matchesStart($wanted->digest()));
+
+        foreach ($kept as $container) {
+            return $container->id;
+        }
+
+        $this->stopAgentContainer($start->actorId);
+
+        return $this->docker->startContainer($wanted)->id;
+    }
+
+    /**
+     * Runs one turn's program in the agent container with socat serving it in a folder of the turn's own, and gives its
+     * socket.
+     */
+    private function startTurn(string $containerId, ProgramStartOptions $start): UnixSocket
+    {
+        $turnId = strtolower((string) Str::ulid());
+        $source = $this->agentFolderOf($start->actorId)."/{$turnId}";
+        $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
+        $this->writeArgv($source, $start);
+        $command = [
+            ...self::SOCAT,
+            "UNIX-LISTEN:{$inside}/stdio.sock,unlink-early,mode=0666",
+            "EXEC:/usr/local/bin/journal-provider {$inside}",
+        ];
+        $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);
+        $execId = $this->docker->createExec($containerId, $exec);
+        $this->docker->runDetachedExec($execId);
+
+        return new UnixSocket("{$source}/stdio.sock");
+    }
+
+    /**
+     * Writes the program's command line into its stdio folder, where journal-provider reads it.
+     */
+    private function writeArgv(string $source, ProgramStartOptions $start): void
+    {
+        $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $this->files->ensureDirectoryExists($source);
+        // The program runs as the agent image's own user, which must be able to make its socket in the folder.
+        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
+        $this->files->put("{$source}/argv.json", $argv);
+    }
+
+    /**
+     * The folder the journal shares with an actor's agent container, one folder inside it per turn.
+     */
+    private function agentFolderOf(string $actorId): string
+    {
+        $folder = strtolower($actorId);
+
+        return "{$this->stdioRoot}/agent-{$folder}";
+    }
+
+    /**
+     * The name of an actor's agent container.
+     */
+    private static function agentContainerName(string $actorId): string
+    {
+        return self::AGENT_CONTAINER_PREFIX.strtolower($actorId);
     }
 
     /**

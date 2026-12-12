@@ -40,6 +40,7 @@ final readonly class AppServerDriver implements Driver
         ];
 
         $program = new ProgramStartOptions(
+            $start->actorId,
             self::PROGRAM,
             $arguments,
             $start->workingFolder,

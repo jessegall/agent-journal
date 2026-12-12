@@ -35,3 +35,11 @@
   picks the newest (sonnet, opus), otherwise by its full name. A driver names its provider (`provider()`), so an agent's
   `model` and `effort` columns read back as its provider's cases (`DriverModelCast`, `DriverEffortCast`), and a name the
   provider does not offer is refused (`modelOf`, `effortOf`). Data from outside carries the plain names.
+
+## An agent's container
+
+- An agent's turns run in one container of its own (`journal-agent-<actor>`), each turn through `docker exec`, so a
+  command it starts in the background outlives the turn. The container is made anew when a turn needs another image,
+  account or folder, and stops only when its actor goes offline (`StopOfflineAgentContainer`). A terminal still runs in
+  a container of its own.
+

@@ -28,7 +28,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new StreamJsonDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Reply with exactly the word: banana');
         $run->send('Count slowly from 1 to 200, one number per line.');
@@ -44,9 +44,9 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($launcher);
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
+        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
 
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new EventRecorder());
+        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new EventRecorder());
 
         $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -2));
     }
@@ -56,7 +56,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
         $driver = new StreamJsonDriver($launcher);
 
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
+        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
 
         $arguments = $launcher->starts[0]->arguments;
         $effortAt = array_search('--effort', $arguments, true);

@@ -26,7 +26,7 @@ final class ExecDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -44,7 +44,7 @@ final class ExecDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
         $run->send('Reply with exactly the word: apple');
         $run->stop();
 

@@ -17,6 +17,7 @@ final readonly class ProgramStartOptions
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      */
     public function __construct(
+        public string $actorId,
         public string $program,
         public array $arguments,
         public string $workingFolder,

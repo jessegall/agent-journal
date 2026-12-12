@@ -53,6 +53,7 @@ final readonly class SessionRunner
         $newSessionId = (string) Str::uuid();
 
         return new DriverStartOptions(
+            $agent->getKey(),
             $settings->accountId,
             $settings->model,
             $settings->effort,

@@ -52,6 +52,7 @@ final readonly class StreamJsonDriver implements Driver
         $arguments = self::argumentsFor($start);
 
         $program = new ProgramStartOptions(
+            $start->actorId,
             self::PROGRAM,
             $arguments,
             $start->workingFolder,

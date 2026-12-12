@@ -38,6 +38,7 @@ abstract class OneShotRun implements RunningDriver
         $arguments = $this->argumentsFor();
 
         $program = new ProgramStartOptions(
+            $this->start->actorId,
             $this->program(),
             $arguments,
             $this->start->workingFolder,

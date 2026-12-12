@@ -75,6 +75,8 @@ final class RecordedProgram implements ProgramLauncher
         return new RecordedConnection($entries);
     }
 
+    public function stopAgentContainer(string $actorId): void {}
+
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $entries = $this->nextStartOf($start);

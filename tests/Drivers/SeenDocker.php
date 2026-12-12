@@ -13,6 +13,7 @@ use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\ExecOutput;
 use Closure;
 use LogicException;
@@ -43,6 +44,20 @@ final class SeenDocker implements DockerService
      */
     public array $removedContainers = [];
 
+    /**
+     * Each exec made, by the container it runs in.
+     *
+     * @var list<array{containerId: string, start: ExecStart}>
+     */
+    public array $execs = [];
+
+    /**
+     * The containers still there, by name, as Docker would report them.
+     *
+     * @var array<string, ContainerInspection>
+     */
+    private array $kept = [];
+
     public function buildImage(DockerImage $image): void
     {
         $this->builtImages[] = $image;
@@ -51,8 +66,10 @@ final class SeenDocker implements DockerService
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
+        $containerId = 'container-'.count($this->startedContainers);
+        $this->kept[$start->name] = self::inspectionOf($containerId, $start);
 
-        return new Container('container-'.count($this->startedContainers), $start->name);
+        return new Container($containerId, $start->name);
     }
 
     public function stopContainer(string $containerId, int $graceSeconds): void {}
@@ -60,6 +77,7 @@ final class SeenDocker implements DockerService
     public function removeContainer(string $containerId): void
     {
         $this->removedContainers[] = $containerId;
+        $this->kept = array_filter($this->kept, static fn (ContainerInspection $kept): bool => $kept->id !== $containerId);
     }
 
     public function hasImage(string $name): bool
@@ -74,7 +92,7 @@ final class SeenDocker implements DockerService
 
     public function inspectNamed(string $name): ContainerInspection|null
     {
-        throw self::notMade(__FUNCTION__);
+        return $this->kept[$name] ?? null;
     }
 
     public function startCreated(string $containerId): void
@@ -119,7 +137,9 @@ final class SeenDocker implements DockerService
 
     public function createExec(string $containerId, ExecStart $start): string
     {
-        throw self::notMade(__FUNCTION__);
+        $this->execs[] = ['containerId' => $containerId, 'start' => $start];
+
+        return 'exec-'.count($this->execs);
     }
 
     public function streamExec(string $execId): ExecOutput
@@ -127,10 +147,7 @@ final class SeenDocker implements DockerService
         throw self::notMade(__FUNCTION__);
     }
 
-    public function runDetachedExec(string $execId): void
-    {
-        throw self::notMade(__FUNCTION__);
-    }
+    public function runDetachedExec(string $execId): void {}
 
     public function execState(string $execId): ExecState
     {
@@ -145,6 +162,28 @@ final class SeenDocker implements DockerService
     public function machineCapacity(): MachineCapacityData
     {
         throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * The running container a start made, as Docker reports it.
+     */
+    private static function inspectionOf(string $containerId, ContainerStart $start): ContainerInspection
+    {
+        $mounts = array_map(self::reportedMountOf(...), $start->mounts);
+        $config = ['Image' => $start->image, 'Cmd' => $start->command, 'WorkingDir' => (string) $start->workingFolder, 'Labels' => $start->labels];
+        $state = ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => ''];
+
+        return ContainerInspection::from(['Id' => $containerId, 'State' => $state, 'Config' => $config, 'Mounts' => $mounts]);
+    }
+
+    /**
+     * A bind mount as Docker reports it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function reportedMountOf(Mount $mount): array
+    {
+        return ['Type' => $mount->type->value, 'Source' => $mount->source, 'Destination' => $mount->target, 'RW' => ! $mount->isReadOnly];
     }
 
     private static function notMade(string $call): LogicException
