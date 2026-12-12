@@ -21,8 +21,8 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
 const isRolling = computed(() => queue.shown.value !== null || (queue.isThinking.value && props.bar.isWorking));
 const lineKey = computed(() => (queue.isThinking.value ? "thinking" : (queue.shown.value?.key ?? "none")));
 
-// The commands already queued, so a list delivered again adds only what is new.
-const queuedKeys = new Set<string>();
+// The commands already queued or seen when the page loaded, so a list delivered again adds only what is new.
+const queuedKeys = new Set<string>(props.activity.map((activity) => activity.key));
 
 watch(
     () => props.activity,
@@ -36,7 +36,7 @@ watch(
             }
         }
     },
-    { immediate: false },
+    { deep: true },
 );
 
 watch(

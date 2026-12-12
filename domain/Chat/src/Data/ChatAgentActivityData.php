@@ -28,4 +28,17 @@ final class ChatAgentActivityData extends Data
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $arguments,
     ) {}
+
+    /**
+     * The command a cache entry kept as plain values, since the cache restores no objects.
+     *
+     * @param  array{key: string, actorId: string, program: string, arguments: string|null}  $stored
+     * @return self
+     */
+    public static function fromStored(array $stored): self
+    {
+        $arguments = Option::fromValue($stored['arguments']);
+
+        return new self($stored['key'], $stored['actorId'], $stored['program'], $arguments);
+    }
 }

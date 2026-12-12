@@ -12,7 +12,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Models\User;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
-use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 use PhpOption\Option;
@@ -30,6 +30,12 @@ final readonly class ShowAgentActivity
     private const int RECENT_LIMIT = 20;
 
     /**
+     * How long one segment's start may hold, and wait for, the agent's list, in seconds; segments of one pipeline start
+     * together.
+     */
+    private const int LOCK_SECONDS_LIMIT = 5;
+
+    /**
      * How long an agent's latest commands are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
@@ -38,7 +44,7 @@ final readonly class ShowAgentActivity
         private ShellSegmentCache $segments,
         private ShellLineReader $reader,
         private Dispatcher $events,
-        private Repository $cache,
+        private CacheManager $cache,
     ) {}
 
     /**
@@ -62,21 +68,62 @@ final readonly class ShowAgentActivity
     }
 
     /**
+     * The latest commands an agent started, the newest last; none when it started none lately.
+     *
+     * @return list<ChatAgentActivityData>
+     */
+    public function recentOf(string $actorId): array
+    {
+        /**
+         * @var list<array{key: string, actorId: string, program: string, arguments: string|null}> $kept
+         */
+        $kept = $this->cache->get($this->recentKey($actorId), []);
+
+        return array_map(ChatAgentActivityData::fromStored(...), $kept);
+    }
+
+    /**
      * The agent's latest commands with this one added last, kept for the next broadcast.
      *
      * @return list<ChatAgentActivityData>
      */
     private function recentWith(ChatAgentActivityData $activity): array
     {
-        $key = "chat-agent-activity:{$activity->actorId}";
-        /**
-         * @var list<ChatAgentActivityData> $kept
-         */
-        $kept = $this->cache->get($key, []);
-        $recent = array_slice([...$kept, $activity], -self::RECENT_LIMIT);
-        $this->cache->put($key, $recent, self::KEPT_SECONDS_LIMIT);
+        $lock = $this->cache->lock($this->recentKey($activity->actorId).':lock', self::LOCK_SECONDS_LIMIT);
+
+        return $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->appended($activity));
+    }
+
+    /**
+     * Adds a command to the agent's kept latest commands, for a caller that holds the agent's lock.
+     *
+     * @return list<ChatAgentActivityData>
+     */
+    private function appended(ChatAgentActivityData $activity): array
+    {
+        $recent = array_slice([...$this->recentOf($activity->actorId), $activity], -self::RECENT_LIMIT);
+        $stored = array_map(self::arrayOf(...), $recent);
+        $this->cache->put($this->recentKey($activity->actorId), $stored, self::KEPT_SECONDS_LIMIT);
 
         return $recent;
+    }
+
+    /**
+     * A command as the cache keeps it: plain values, since the cache restores no objects.
+     *
+     * @return array<string, mixed>
+     */
+    private static function arrayOf(ChatAgentActivityData $activity): array
+    {
+        return $activity->toArray();
+    }
+
+    /**
+     * The cache key of an agent's latest commands.
+     */
+    private function recentKey(string $actorId): string
+    {
+        return "chat-agent-activity:{$actorId}";
     }
 
     /**
