@@ -18,7 +18,7 @@ final readonly class UpdateSetupRunHandler extends CommandHandler
      */
     public function handle(UpdateSetupRunCommand $command, Actor $actor, UpdateSetupRunData $data): SetupRun
     {
-        $run = SetupRun::query()->ofActorAndSetup($actor->getKey(), $command->setup)->option();
+        $run = SetupRun::query()->ofActorAndSetup($command->authenticatedActorId, $command->setup)->option();
 
         if ($run->isEmpty()) {
             return SetupRun::create($actor, $command->setup, $data);

@@ -16,10 +16,10 @@ final readonly class UpdateActorPresenceHandler extends CommandHandler
     /**
      * Records the actor's sign at the current time, creating its presence at its first sign.
      */
-    public function handle(Actor $actor): void
+    public function handle(UpdateActorPresenceCommand $command, Actor $actor): void
     {
         $now = Carbon::now();
-        $presence = ActorPresence::query()->ofActor($actor->getKey())->option();
+        $presence = ActorPresence::query()->ofActor($command->authenticatedActorId)->option();
 
         if ($presence->isEmpty()) {
             ActorPresence::create($actor, $now);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Commands\CreateShellSegments;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -17,9 +16,9 @@ final readonly class CreateShellSegmentsHandler extends CommandHandler
     /**
      * Keeps the tool call's segments and its rewritten line for the actor.
      */
-    public function handle(CreateShellSegmentsCommand $command, Actor $actor): void
+    public function handle(CreateShellSegmentsCommand $command): void
     {
-        $this->segments->register($actor->getKey(), $command->toolCallId, $command->segments);
-        $this->segments->rememberLine($actor->getKey(), $command->command, $command->line);
+        $this->segments->register($command->authenticatedActorId, $command->toolCallId, $command->segments);
+        $this->segments->rememberLine($command->authenticatedActorId, $command->command, $command->line);
     }
 }

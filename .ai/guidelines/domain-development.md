@@ -64,6 +64,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
   (owner 72033, `CommandDataIdsValidator`). An id that may be missing is an `Option<string>` parameter, and a
   reader action fills it from the request value of the same name.
+- A handler reads an id the command carries from the command, never from the record the bus bound for it
+  (`$actor->getKey()` where the command has the actor's id): `CommandIdReadValidator`, fixed by
+  `php tools/refactor command-id-reads --apply`.
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (owner 71960,

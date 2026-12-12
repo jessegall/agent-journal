@@ -12,6 +12,7 @@ use Tools\Refactoring\PHP\Tools\CallArgumentReorderer;
 use Tools\Refactoring\PHP\Tools\ClassMover;
 use Tools\Refactoring\PHP\Tools\ClosureNamer;
 use Tools\Refactoring\PHP\Tools\CollectionValueRewriter;
+use Tools\Refactoring\PHP\Tools\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\CommandMerger;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBaseSwitcher;
@@ -134,6 +135,7 @@ final class RefactorToolRegistry
         'name-ternaries' => TernaryNamer::class,
         'ternary-locals' => TernaryLocalWriter::class,
         'filled-options' => FilledOptionWriter::class,
+        'command-id-reads' => CommandIdReadWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'rename-member' => RenameMember::class,
         'hoist-arguments' => ArgumentHoister::class,

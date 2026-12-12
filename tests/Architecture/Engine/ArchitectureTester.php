@@ -134,6 +134,7 @@ use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
+use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
@@ -395,6 +396,7 @@ final class ArchitectureTester
         YieldSpacingValidator::class,
         StandaloneTernaryValidator::class,
         FilledOptionValidator::class,
+        CommandIdReadValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,
