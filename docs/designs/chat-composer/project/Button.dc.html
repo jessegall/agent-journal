@@ -12,14 +12,14 @@
 <helmet><style>body{margin:0}</style></helmet>
 <div class="jl light bd">
 <nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav>
-<div><h1>The button and the keyboard</h1><p class="bd-lead">One place in the composer’s corner, 26 by 26 pixels. It holds an icon in every state and never a word. The word is the tooltip and the label for screen readers.</p></div>
+<div><h1>The button and the keyboard</h1><p class="bd-lead">One place in the composer’s corner, 26 by 26 pixels. It holds an icon in every state and never a word. It is the library’s IconButton as it stands: no border, no fill, and the hover background under the pointer.</p></div>
 <div class="bd-cols" style="margin: 0 -40px">
-<sc-for list="{{sides}}" as="side" hint-placeholder-count="2"><div class="{{side.cls}}" style="padding: 24px 40px"><div class="bd-big" style="gap: 16px">
-<sc-for list="{{looks}}" as="look" hint-placeholder-count="5"><figure style="width: 110px"><div class="z"><span class="cs-slot"><button type="button" class="{{look.cls}}" aria-label="{{look.word}}"><svg class="cs-icon enter" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"></path></svg><svg class="cs-icon square" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="2"></rect></svg><span class="jr-spinner"></span></button></span></div><figcaption><b>{{look.title}}</b>{{look.when}}</figcaption></figure></sc-for>
+<sc-for list="{{sides}}" as="side" hint-placeholder-count="2"><div class="{{side.cls}}" style="padding: 24px 40px"><div class="bd-big" style="gap: 14px">
+<sc-for list="{{looks}}" as="look" hint-placeholder-count="5"><figure style="width: 90px"><div class="z"><span class="cs-slot"><button type="button" class="{{look.cls}}" aria-label="{{look.word}}"><svg class="cs-icon enter" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"></path></svg><svg class="cs-icon square" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="2"></rect></svg><span class="jr-spinner"></span></button></span></div><figcaption><b>{{look.title}}</b>{{look.when}}</figcaption></figure></sc-for>
 </div></div></sc-for>
 </div>
 <div class="bd-cols" style="gap: 48px">
-<div class="bd-case"><h2>The status line</h2><p class="w">One quiet colour for the word in every state. The command is a bit smaller than the word: the program bold in the text colour, its arguments after it.</p>
+<div class="bd-case"><h2>The status line</h2><p class="w">One quiet colour for the word in every state. The command is the quietest thing on the line: smaller than the word and fainter, the program bold, its arguments fainter still.</p>
 <div><sc-for list="{{lines}}" as="line" hint-placeholder-count="6"><div class="cs-bar" style="padding: 0"><div class="cs-status"><span class="cs-state"><span class="{{line.dot}}"></span>{{line.word}}</span><span class="{{line.cls}}">{{line.subject}}<span class="args">{{line.args}}</span></span></div></div></sc-for></div></div>
 <div class="bd-case"><h2>One command at a time</h2><p class="w">The line never shows a chain. When the agent runs <span class="bd-code">cd domain/Chat && npm run types | tail -5</span>, its three commands roll by one after another, in this order:</p>
 <div><sc-for list="{{chain}}" as="line" hint-placeholder-count="3"><div class="cs-bar" style="padding: 0"><div class="cs-status"><span class="cs-state"><span class="{{line.dot}}"></span>{{line.word}}</span><span class="{{line.cls}}">{{line.subject}}<span class="args">{{line.args}}</span></span></div></div></sc-for></div></div>
@@ -27,11 +27,11 @@
 <div class="bd-cols" style="gap: 48px">
 <div><h2>From one to the next</h2>
 <table class="bd-table"><thead><tr><th scope="col" style="width: 24%">Change</th><th scope="col" style="width: 76%">What you see</th></tr></thead><tbody>
-<tr><th scope="row">First letter typed</th><td>The button fills in 120 ms. From Stop, the square also gives way to the Enter icon.</td></tr>
-<tr><th scope="row">Text deleted</th><td>Back to the bare Enter icon, or to Stop while the agent runs.</td></tr>
-<tr><th scope="row">Message sent</th><td>A spinner on the filled button until the message is in the chat. Then Stop if the agent runs, else the bare icon.</td></tr>
-<tr><th scope="row">Stop pressed</th><td>It stops at once, without a question. A spinner on the button, and the line says Stopping. At the agent’s next step the line says Idle and the chat shows Stopped.</td></tr>
-<tr><th scope="row">Turn ends by itself</th><td>Stop gives way to the bare icon. A late click only puts the cursor in the text.</td></tr>
+<tr><th scope="row">First letter typed</th><td>The Enter icon takes the text colour in 120 ms. From Stop, the square gives way to it.</td></tr>
+<tr><th scope="row">Text deleted</th><td>Back to the Enter icon at rest, or to Stop while the agent runs.</td></tr>
+<tr><th scope="row">Message sent</th><td>A spinner in the icon’s place until the message is in the chat. Then Stop if the agent runs, else the Enter icon at rest.</td></tr>
+<tr><th scope="row">Stop pressed</th><td>It stops at once, without a question. A spinner in the icon’s place, and the line says Stopping. At the agent’s next step the line says Idle and the chat shows Stopped.</td></tr>
+<tr><th scope="row">Turn ends by itself</th><td>Stop gives way to the Enter icon at rest. A late click only puts the cursor in the text.</td></tr>
 <tr><th scope="row">Reduced motion</th><td>Every change is instant, and the dot does not pulse.</td></tr>
 </tbody></table></div>
 <div><h2>Keyboard</h2>
@@ -45,10 +45,10 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1004}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1040}}'>
 class Component extends DCLogic {
   renderVals() {
-    const look = (state, word, title, when) => ({ cls: `cs-action ${state}`, word, title, when });
+    const look = (state, word, title, when) => ({ cls: `jr-icon-button md cs-action ${state}`, word, title, when });
     const line = (dot, word, subject, args, cls) => ({ dot: `cs-dot${dot}`, word, subject, args, cls: `cs-subject ${cls}` });
     return {
       sides: [{ cls: 'jl light' }, { cls: 'jl dark' }],
@@ -58,6 +58,7 @@ class Component extends DCLogic {
         look('sending', 'Send', 'Sending', 'Until it is in the chat'),
         look('stop', 'Stop', 'Stop', 'No text, the agent runs'),
         look('stopping', 'Stop', 'Stopping', 'Until the agent’s next step'),
+        look('quiet pointed', 'Send', 'Under the pointer', 'The same in every state'),
       ],
       lines: [
         line('', 'Working', 'Read', 'ChatComposer.vue', 'command'),

@@ -42,29 +42,24 @@
 .cs-grow { flex:1; min-width:0; }
 .cs-hint { margin-right:6px; font-size:var(--text-small); color:var(--text-3); white-space:nowrap; }
 
-/* The one place of the button: 26 by 26 px in the composer's corner, an icon in every state and never a word. */
+/* The one place of the button: the library's IconButton in size md (.jr-icon-button), unchanged. The states differ by the icon only. */
 .cs-slot { position:relative; display:flex; width:26px; height:26px; flex:none; border-radius:var(--radius-control); }
 .cs-slot.guide { outline:1px dashed var(--tone-work); outline-offset:3px; }
-.jl .cs-action { position:relative; width:26px; height:26px; border:1px solid transparent; border-radius:var(--radius-control); transition:background-color 120ms, border-color 120ms, color 120ms; }
 .cs-icon { position:absolute; inset:0; margin:auto; transition:opacity 120ms; }
 .cs-icon.square { opacity:0; }
-.jl .cs-action.quiet { color:var(--text-3); }
-.jl .cs-action.quiet:hover { background:var(--hover); color:var(--text); }
-.jl .cs-action.send, .jl .cs-action.sending { border-color:var(--brand); background:var(--brand); color:var(--on-brand); }
-.jl .cs-action.send:hover { filter:brightness(1.12); }
-.jl .cs-action.stop, .jl .cs-action.stopping { border-color:var(--border-2); background:var(--bg); color:var(--text); }
-.jl .cs-action.stop:hover { background:var(--hover); }
+.jl .cs-action.send { color:var(--text) !important; }
 .cs-action.stop .cs-icon.square { opacity:1; }
 .cs-action.stop .cs-icon.enter { opacity:0; }
 .cs-action.sending .cs-icon, .cs-action.stopping .cs-icon { opacity:0; transition:none; }
-.jl .cs-action.sending, .jl .cs-action.stopping { opacity:.45; pointer-events:none; }
+.cs-action.sending, .cs-action.stopping { pointer-events:none; }
 .cs-action .jr-spinner { display:none; position:absolute; inset:0; margin:auto; }
 .cs-action.sending .jr-spinner, .cs-action.stopping .jr-spinner { display:block; }
+.jl .cs-action.pointed { background:var(--hover) !important; color:var(--text) !important; }
 .cs-tip { display:none; position:absolute; left:50%; bottom:calc(100% + 6px); z-index:3; transform:translateX(-50%); }
 .cs-slot.quiet:hover .cs-tip, .cs-slot.send:hover .cs-tip, .cs-slot.stop:hover .cs-tip, .cs-slot.tip .cs-tip { display:block; }
 @media (pointer:coarse) { .cs-slot::before { content:''; position:absolute; inset:-9px; } }
 
-/* The status line: one quiet colour for the word, the page's own ink for the subject, which always starts at the same place. */
+/* The status line: one quiet colour for the word and what it waits for, a fainter command, and a subject that always starts at the same place. */
 .cs-bar { display:flex; height:24px; min-width:0; align-items:center; justify-content:space-between; gap:12px; padding:0 4px; }
 .cs-status { display:flex; flex:1; min-width:0; align-items:baseline; gap:10px; }
 .cs-state { display:inline-flex; flex:none; width:64px; align-items:baseline; gap:6px; font-size:var(--text-small); color:var(--text-4); }
@@ -72,9 +67,9 @@
 .cs-dot.running { animation:cs-pulse 2s cubic-bezier(.4,0,.6,1) infinite; }
 .cs-dot.away { width:7px; height:7px; margin-right:-1px; border:1.5px solid currentColor; background:transparent; }
 @keyframes cs-pulse { 50% { opacity:.5; } }
-.cs-subject { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-small); color:var(--text); }
-.cs-subject.command { font-family:var(--font-mono); font-size:var(--text-meta); font-weight:600; }
-.cs-subject .args { margin-left:6px; font-weight:400; color:var(--text-3); }
+.cs-subject { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-small); color:var(--text-4); }
+.cs-subject.command { font-family:var(--font-mono); font-size:10px; font-weight:600; color:color-mix(in srgb, var(--text-4) 80%, transparent); }
+.cs-subject .args { margin-left:6px; font-weight:400; color:color-mix(in srgb, var(--text-4) 60%, transparent); }
 .cs-subject.out { opacity:0; transform:translateY(-10px); transition:opacity 150ms ease, transform 150ms cubic-bezier(.22,.7,.3,1); }
 .cs-subject.in-a { animation:cs-rise-a 180ms cubic-bezier(.22,.7,.3,1); }
 .cs-subject.in-b { animation:cs-rise-b 180ms cubic-bezier(.22,.7,.3,1); }
@@ -142,7 +137,7 @@
 .bd-icons .b { display:grid; width:72px; height:72px; flex:none; place-items:center; border:1px solid var(--line); border-radius:var(--radius-field); }
 
 @media (prefers-reduced-motion:reduce) {
-  .jl .cs-action, .cs-icon, .cs-subject, .pg-chat { transition:none !important; animation:none !important; }
+  .jl .jr-icon-button, .cs-icon, .cs-subject, .pg-chat { transition:none !important; animation:none !important; }
   .cs-dot.running { animation:none; }
 }
 @keyframes jr-spin { to { transform:rotate(360deg); } }

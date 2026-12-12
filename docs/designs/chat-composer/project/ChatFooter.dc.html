@@ -60,7 +60,7 @@ class Component extends DCLogic {
       text, change: on.change ?? none, keyDown: on.keyDown ?? none, fieldRef: on.fieldRef ?? none, attach: on.attach ?? none, act: on.act ?? none,
       hasHint: Boolean(p.hint),
       slotCls: `cs-slot ${action}${p.guide ? ' guide' : ''}`,
-      actionCls: `cs-action ${action}`,
+      actionCls: `jr-icon-button md cs-action ${action}`,
       actionLabel: isStop ? 'Stop' : 'Send',
       isBusy: action === 'sending' || action === 'stopping' ? 'true' : 'false',
       word: isStop ? 'Stop' : 'Send',
