@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Rules\Models\Rule;
-use PhpOption\Some;
 
 /**
  * Finds the rule records whose text holds the words.
@@ -25,15 +23,6 @@ final readonly class RuleSearch implements SearchProvider
      */
     private static function hitOf(Rule $rule): SearchHit
     {
-        $address = route('rules.show', $rule->id);
-        $record = RecordReference::of($rule);
-        $line = Some::create($rule->status->value);
-
-        return new SearchHit(
-            $record,
-            "#{$rule->number} {$rule->text}",
-            $line,
-            $address,
-        );
+        return SearchHit::of($rule, 'rules.show', "#{$rule->number} {$rule->text}")->withLine($rule->status->value);
     }
 }

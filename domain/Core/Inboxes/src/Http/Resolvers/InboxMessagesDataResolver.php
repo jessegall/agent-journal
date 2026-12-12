@@ -30,6 +30,6 @@ final readonly class InboxMessagesDataResolver implements PageResolver
         $memberIds = $inbox->memberActorIds();
         $authorNames = $this->names->namesOf($memberIds);
 
-        return $this->request->record()->toScrolledMessages($authorNames);
+        return $inbox->toScrolledMessages($authorNames);
     }
 }

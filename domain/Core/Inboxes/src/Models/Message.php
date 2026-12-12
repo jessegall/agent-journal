@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Http\Data\ReaderLineData;
@@ -52,16 +53,17 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
  */
 #[Table('messages')]
 final class Message extends ChildModel
 {
+    use BelongsToOneActor;
     use MessageRelationApi;
 
     /**
@@ -308,17 +310,6 @@ final class Message extends ChildModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('number');
-    }
-
-    /**
-     * Limits the query to the messages the actor wrote.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function writtenBy(Builder $query, Actor $actor): void
-    {
-        $query->where('actor_id', $actor->getKey());
     }
 
     /**

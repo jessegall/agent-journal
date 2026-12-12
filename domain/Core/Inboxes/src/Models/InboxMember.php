@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
@@ -35,6 +34,8 @@ use Illuminate\Support\Carbon;
 #[Table('inbox_members')]
 final class InboxMember extends ChildModel
 {
+    use BelongsToOneActor;
+
     public const string|null UPDATED_AT = null;
 
     /**
@@ -94,15 +95,4 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the memberships of the actor.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofActor(Builder $query, Actor $actor): void
-    {
-        $query->where('actor_id', $actor->getKey());
-    }
 }

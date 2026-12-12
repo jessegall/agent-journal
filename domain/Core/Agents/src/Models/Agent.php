@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -67,6 +68,7 @@ use Spatie\LaravelData\Optional;
 #[Table('agents')]
 final class Agent extends RootModel implements ListedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
@@ -276,17 +278,6 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the agent of the actor.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofActor(Builder $query, Actor $actor): void
-    {
-        $query->where('actor_id', $actor->getKey());
-    }
 
     /**
      * Limits the query to the agents of the actors.

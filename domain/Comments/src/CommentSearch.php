@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Comments\Models\Comment;
-use PhpOption\None;
 
 /**
  * Finds the comment records whose text holds the words.
@@ -25,14 +23,6 @@ final readonly class CommentSearch implements SearchProvider
      */
     private static function hitOf(Comment $comment): SearchHit
     {
-        $address = route('comments.show', $comment->id);
-        $record = RecordReference::of($comment);
-
-        return new SearchHit(
-            $record,
-            "#{$comment->number} {$comment->text}",
-            None::create(),
-            $address,
-        );
+        return SearchHit::of($comment, 'comments.show', "#{$comment->number} {$comment->text}");
     }
 }

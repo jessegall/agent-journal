@@ -109,7 +109,7 @@ final readonly class SessionRunner
      */
     private function providerSessionIdOf(Actor $agent, string $driver): Option
     {
-        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
+        $session = AgentSession::query()->ofActor($agent)->onDriver($driver)->option();
 
         return $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
     }

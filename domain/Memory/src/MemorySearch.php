@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Memory\Models\Memory;
-use PhpOption\Some;
 
 /**
  * Finds the memory records whose text holds the words.
@@ -25,15 +23,6 @@ final readonly class MemorySearch implements SearchProvider
      */
     private static function hitOf(Memory $memory): SearchHit
     {
-        $address = route('memories.show', $memory->id);
-        $record = RecordReference::of($memory);
-        $line = Some::create($memory->status->value);
-
-        return new SearchHit(
-            $record,
-            "#{$memory->number} {$memory->text}",
-            $line,
-            $address,
-        );
+        return SearchHit::of($memory, 'memories.show', "#{$memory->number} {$memory->text}")->withLine($memory->status->value);
     }
 }

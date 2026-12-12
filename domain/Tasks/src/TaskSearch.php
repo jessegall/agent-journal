@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Tasks\Models\Task;
-use PhpOption\Some;
 
 /**
  * Finds the task records whose title holds the words.
@@ -25,15 +23,6 @@ final readonly class TaskSearch implements SearchProvider
      */
     private static function hitOf(Task $task): SearchHit
     {
-        $address = route('tasks.show', $task->id);
-        $record = RecordReference::of($task);
-        $line = Some::create($task->status->value);
-
-        return new SearchHit(
-            $record,
-            "#{$task->number} {$task->title}",
-            $line,
-            $address,
-        );
+        return SearchHit::of($task, 'tasks.show', "#{$task->number} {$task->title}")->withLine($task->status->value);
     }
 }

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Core\Inboxes\Resources\MessageReaderResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
@@ -32,6 +31,8 @@ use Illuminate\Support\Carbon;
 #[Table('message_readers')]
 final class MessageReader extends ChildModel
 {
+    use BelongsToOneActor;
+
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------
@@ -67,15 +68,4 @@ final class MessageReader extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the reads of the actor.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofActor(Builder $query, Actor $actor): void
-    {
-        $query->where('actor_id', $actor->getKey());
-    }
 }

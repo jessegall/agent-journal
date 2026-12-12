@@ -27,7 +27,10 @@ final readonly class CloseChatTabController
      */
     public function __invoke(ChatRequest $request): RedirectResponse
     {
-        $this->inboxes->updateMember($this->current->actor(), $request->recordId(), new UpdateInboxMemberData(isHidden: true));
+        $viewer = $this->current->actor();
+        $inboxId = $request->recordId();
+        $data = new UpdateInboxMemberData(isHidden: true);
+        $this->inboxes->updateMember($viewer, $inboxId, $data);
 
         return $this->redirect->back();
     }

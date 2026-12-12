@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Bus\Command;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -27,6 +29,11 @@ final class CreationFormData extends Data
      * The submit button of a rename dialog.
      */
     private const string SAVE = 'Save';
+
+    /**
+     * The word on the button that deletes a record.
+     */
+    private const string DELETE = 'Delete';
 
     /**
      * @param  list<CreationFieldData>  $fields
@@ -75,5 +82,46 @@ final class CreationFormData extends Data
         $fields = [new CreationFieldData($field, self::NAME_LABEL, CreationFieldType::Text, $name, $name)];
 
         return self::of($dialog, "Rename {$name}", $fields, self::SAVE, $url);
+    }
+
+    /**
+     * A dialog that gives a record another name through the reader action of the command.
+     *
+     * @param  class-string<Command>  $command
+     * @return self
+     */
+    public static function renameThrough(
+        string $dialog,
+        string $name,
+        string $field,
+        string $command,
+        string $recordId,
+    ): self {
+        $url = ReaderActionAddress::of($command, $recordId);
+
+        return self::rename($dialog, $name, $field, $url);
+    }
+
+    /**
+     * A dialog that deletes a record through the reader action of the command, then goes to the address with the notice.
+     *
+     * @param  class-string<Command>  $command
+     * @return self
+     */
+    public static function deleteThrough(
+        string $dialog,
+        string $name,
+        string $command,
+        string $recordId,
+        string $after,
+        string $notice,
+    ): self {
+        $values = [
+            'after' => $after,
+            'notice' => $notice,
+        ];
+        $url = ReaderActionAddress::of($command, $recordId, $values);
+
+        return self::confirm($dialog, "Delete {$name}", self::DELETE, $url);
     }
 }

@@ -35,7 +35,8 @@ final readonly class ReadChatController
         }
 
         if ($this->inboxes->isHiddenBy($viewer, $inboxId)) {
-            $this->inboxes->updateMember($viewer, $inboxId, new UpdateInboxMemberData(isHidden: false));
+            $data = new UpdateInboxMemberData(isHidden: false);
+            $this->inboxes->updateMember($viewer, $inboxId, $data);
         }
 
         return $this->redirect->back();

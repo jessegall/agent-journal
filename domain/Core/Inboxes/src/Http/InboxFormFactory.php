@@ -49,9 +49,13 @@ final readonly class InboxFormFactory
      */
     public static function renameForm(InboxResource $inbox): CreationFormData
     {
-        $url = ReaderActionAddress::of(UpdateInboxCommand::class, $inbox->id);
-
-        return CreationFormData::rename('inboxes.rename', $inbox->label, 'label', $url);
+        return CreationFormData::renameThrough(
+            'inboxes.rename',
+            $inbox->label,
+            'label',
+            UpdateInboxCommand::class,
+            $inbox->id,
+        );
     }
 
     /**
@@ -59,11 +63,16 @@ final readonly class InboxFormFactory
      */
     public static function deleteForm(InboxResource $inbox): CreationFormData
     {
-        $url = ReaderActionAddress::of(DeleteInboxCommand::class, $inbox->id, [
-            'after' => route('inboxes.index', absolute: false),
-            'notice' => $inbox->deletedNotice(),
-        ]);
+        $after = route('inboxes.index', absolute: false);
+        $notice = $inbox->deletedNotice();
 
-        return CreationFormData::confirm('inboxes.delete', "Delete {$inbox->label}", self::DELETE, $url);
+        return CreationFormData::deleteThrough(
+            'inboxes.delete',
+            $inbox->label,
+            DeleteInboxCommand::class,
+            $inbox->id,
+            $after,
+            $notice,
+        );
     }
 }

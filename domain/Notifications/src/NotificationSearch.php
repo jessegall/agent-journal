@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Notifications;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Notifications\Models\Notification;
-use PhpOption\Some;
 
 /**
  * Finds the notification records whose title holds the words.
@@ -27,15 +25,6 @@ final readonly class NotificationSearch implements SearchProvider
      */
     private static function hitOf(Notification $notification): SearchHit
     {
-        $address = route('notifications.show', $notification->id);
-        $record = RecordReference::of($notification);
-        $line = Some::create($notification->status->value);
-
-        return new SearchHit(
-            $record,
-            "#{$notification->number} {$notification->title}",
-            $line,
-            $address,
-        );
+        return SearchHit::of($notification, 'notifications.show', "#{$notification->number} {$notification->title}")->withLine($notification->status->value);
     }
 }

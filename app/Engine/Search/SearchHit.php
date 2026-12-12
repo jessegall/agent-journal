@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A record that holds the words searched for: the record, its title, a line about it when it has one and the address
@@ -22,4 +25,23 @@ final readonly class SearchHit
         public Option $line,
         public string $address,
     ) {}
+
+    /**
+     * The hit for a record, at its page's route, with no line under its title.
+     */
+    public static function of(RootModel $record, string $route, string $title): self
+    {
+        $reference = RecordReference::of($record);
+        $address = route($route, $record->getKey());
+
+        return new self($reference, $title, None::create(), $address);
+    }
+
+    /**
+     * The same hit with a line under its title.
+     */
+    public function withLine(string $line): self
+    {
+        return clone ($this, ['line' => new Some($line)]);
+    }
 }

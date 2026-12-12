@@ -106,9 +106,6 @@ final class ChatEntryData extends Data
     }
 
     /**
-     * The entry of a mark, with its icon.
-     */
-    /**
      * The chat entry of a mark: its line, icon and details.
      *
      * @param  list<ChatMarkDetailData>  $details
