@@ -2,11 +2,10 @@
 import { computed, ref, useTemplateRef } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import SettingItem from "@components/display/SettingItem.vue";
+import SelectSetting from "@components/form/SelectSetting.vue";
 import ListBox from "@components/list/ListBox.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
-import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import ItemAction from "../button/ItemAction.vue";
 import type { NewChatAccountData, NewChatFormData } from "@generated/types/chat";
 
@@ -83,23 +82,8 @@ function chooseAccount(choice: NewChatAccountData): void {
             </ListBox>
             <template v-if="account !== undefined">
                 <div class="space-y-2 border-t border-line px-3 py-2.5">
-                    <SettingItem compact width="short" :title="form.modelLabel" start>
-                        <SegmentedControl
-                            v-model="model"
-                            :label="form.modelLabel"
-                            :items="models"
-                            class="min-w-0 flex-wrap"
-                            data-agent-model
-                        />
-                    </SettingItem>
-                    <SettingItem compact width="short" :title="form.effortLabel">
-                        <SegmentedControl
-                            v-model="effort"
-                            :label="form.effortLabel"
-                            :items="efforts"
-                            data-agent-effort
-                        />
-                    </SettingItem>
+                    <SelectSetting v-model="model" :title="form.modelLabel" :options="models" data-agent-model />
+                    <SelectSetting v-model="effort" :title="form.effortLabel" :options="efforts" data-agent-effort />
                 </div>
             </template>
         </Popover>

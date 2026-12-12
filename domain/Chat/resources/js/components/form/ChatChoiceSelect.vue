@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
-import SettingItem from "@components/display/SettingItem.vue";
-import Select from "@components/form/Select.vue";
+import SelectSetting from "@components/form/SelectSetting.vue";
 import type { ChatAgentSettingData } from "@generated/types/chat";
 
 /**
@@ -24,22 +23,11 @@ function choose(label: string | null): void {
 </script>
 
 <template>
-    <SettingItem
-        v-slot="{ titleId }"
-        compact
-        width="short"
+    <SelectSetting
         :title="setting.title"
-        class="py-1.5"
+        :options="options"
+        :model-value="current"
         :data-agent-setting="setting.title.toLowerCase()"
-    >
-        <div class="flex justify-end">
-            <Select
-                class="w-32"
-                :model-value="current"
-                :options="options"
-                :aria-labelledby="titleId"
-                @update:model-value="choose"
-            />
-        </div>
-    </SettingItem>
+        @update:model-value="choose"
+    />
 </template>
