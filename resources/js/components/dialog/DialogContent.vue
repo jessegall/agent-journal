@@ -3,10 +3,9 @@ import DialogPanel from "@components/dialog/DialogPanel.vue";
 import DialogBody from "@components/dialog/DialogBody.vue";
 import DialogFooter from "@components/dialog/DialogFooter.vue";
 import DialogHeader from "@components/dialog/DialogHeader.vue";
-withDefaults(defineProps<{ title: string; size?: "sm" | "md" | "lg"; header?: boolean; flush?: boolean }>(), {
+withDefaults(defineProps<{ title: string; size?: "sm" | "md" | "lg"; header?: boolean }>(), {
     size: "md",
     header: true,
-    flush: false,
 });
 const emit = defineEmits<{ close: [] }>();
 </script>
@@ -20,7 +19,7 @@ const emit = defineEmits<{ close: [] }>();
             </slot>
         </template>
         <template v-if="$slots.description" #description><slot name="description" /></template>
-        <DialogBody :flush="flush"><slot /></DialogBody>
+        <DialogBody><slot /></DialogBody>
         <template v-if="$slots.footer">
             <DialogFooter>
                 <template v-if="$slots.secondary" #secondary><slot name="secondary" /></template>

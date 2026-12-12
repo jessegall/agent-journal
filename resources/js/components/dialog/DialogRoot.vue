@@ -113,12 +113,12 @@ onBeforeUnmount(() => {
                 class="inset-0 flex justify-center"
                 :class="[
                     {
-                        'top-64': 'fixed z-(--z-dialog) items-start pt-16',
-                        'top-72': 'fixed z-(--z-dialog) items-start pt-18',
-                        'top-180': 'fixed z-(--z-dialog) items-start pt-[min(180px,30vh)]',
+                        'top-64': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-16',
+                        'top-72': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-18',
+                        'top-180': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-[min(180px,30vh)]',
                         pane: 'absolute z-5 items-center',
                     }[position],
-                    { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },
+                    { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': mobileSheet },
                 ]"
                 :inert="suspended"
                 :aria-hidden="suspended || undefined"

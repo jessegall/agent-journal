@@ -49,11 +49,7 @@ function toggle(): void {
             <template v-if="$slots.subline" #subline><slot name="subline" /></template>
         </ListItem>
         <template v-if="isOpen">
-            <div
-                :id="detailId"
-                class="flex flex-col gap-2.5 border-b border-line px-3 pt-2 pb-3"
-                data-disclosure-detail
-            >
+            <div :id="detailId" class="border-b border-line" data-disclosure-detail>
                 <slot name="detail" />
             </div>
         </template>

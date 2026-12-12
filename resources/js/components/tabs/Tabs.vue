@@ -55,7 +55,7 @@ provide(tabsKey, {
         </TabList>
         <slot v-if="hasPanels" name="panels">
             <template v-for="tab in tabs" :key="tab.key">
-                <TabPanel :value="tab.key" :padded="variant !== 'toolbar'" :scroll="fill">
+                <TabPanel :value="tab.key" :scroll="fill">
                     <slot :name="tab.key" />
                 </TabPanel>
             </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject } from "vue";
 import { tabsKey } from "@components/display/tabs";
-defineProps<{ value: string; labelledBy?: string; padded?: boolean; scroll?: boolean }>();
+defineProps<{ value: string; labelledBy?: string; scroll?: boolean }>();
 const group = inject(tabsKey);
 </script>
 
@@ -13,7 +13,7 @@ const group = inject(tabsKey);
         role="tabpanel"
         tabindex="0"
         class="outline-none focus-visible:outline-2 focus-visible:outline-focus"
-        :class="{ 'pt-3': padded, 'min-h-0 flex-1 overflow-y-auto': scroll }"
+        :class="{ 'min-h-0 flex-1 overflow-y-auto': scroll }"
     >
         <slot />
     </div>

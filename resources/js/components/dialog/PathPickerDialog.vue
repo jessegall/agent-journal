@@ -62,7 +62,12 @@ function innerItemsOf(path: string, depth: number): TreeItem[] {
 }
 
 function nameOf(path: string): string {
-    return path.split("/").filter((segment) => segment !== "").pop() ?? path;
+    return (
+        path
+            .split("/")
+            .filter((segment) => segment !== "")
+            .pop() ?? path
+    );
 }
 
 function choose(path: string): void {
@@ -87,8 +92,14 @@ function search(words: string): void {
 
 <template>
     <Dialog :open="open" :title="title" size="lg" @close="emit('close')">
-        <div class="flex flex-col gap-3" data-path-picker>
-            <SearchField v-model="query" :label="searchLabel" :placeholder="searchLabel" :search-delay="250" @search="search" />
+        <div class="flex flex-col gap-3 px-4 py-3.5" data-path-picker>
+            <SearchField
+                v-model="query"
+                :label="searchLabel"
+                :placeholder="searchLabel"
+                :search-delay="250"
+                @search="search"
+            />
             <p class="text-small text-text-3" data-path-picker-root>{{ isSearching ? matchesLabel : rootLabel }}</p>
             <div class="h-72 overflow-y-auto rounded-card border border-border" role="tree" :aria-label="rootLabel">
                 <template v-if="isRootLoading">
@@ -112,29 +123,45 @@ function search(words: string): void {
                                 data-path-picker-folder
                                 @click="choose(item.path)"
                             >
-                                <span class="text-text-3 transition-transform" :class="{ 'rotate-90': item.isOpen }"><Icon name="chevron" :size="12" /></span>
+                                <span class="text-text-3 transition-transform" :class="{ 'rotate-90': item.isOpen }"
+                                    ><Icon name="chevron" :size="12"
+                                /></span>
                                 <span class="text-text-2"><Icon name="folder" :size="14" /></span>
                                 <span class="min-w-0 truncate">{{ nameOf(item.path) }}</span>
                             </button>
                         </template>
                         <template #loading>
-                            <p class="flex items-center gap-2 py-1.5 text-small text-text-3" :style="{ paddingLeft: `${28 + item.depth * 16}px` }">
+                            <p
+                                class="flex items-center gap-2 py-1.5 text-small text-text-3"
+                                :style="{ paddingLeft: `${28 + item.depth * 16}px` }"
+                            >
                                 <Spinner />{{ loadingText }}
                             </p>
                         </template>
                         <template #empty>
-                            <p class="py-1.5 text-small text-text-3" :style="{ paddingLeft: `${28 + item.depth * 16}px` }">{{ emptyText }}</p>
+                            <p
+                                class="py-1.5 text-small text-text-3"
+                                :style="{ paddingLeft: `${28 + item.depth * 16}px` }"
+                            >
+                                {{ emptyText }}
+                            </p>
                         </template>
                     </SwitchCase>
                 </template>
             </div>
         </div>
         <template #footer>
-            <span class="min-w-0 flex-1 truncate font-mono text-small text-text-2" data-path-picker-chosen>{{ picked ?? noChosenText }}</span>
+            <span class="min-w-0 flex-1 truncate font-mono text-small text-text-2" data-path-picker-chosen>{{
+                picked ?? noChosenText
+            }}</span>
             <Button variant="ghost" @click="emit('close')">{{ cancelLabel }}</Button>
-            <Button variant="primary" :disabled="picked === null" data-path-picker-select @click="picked !== null && emit('select', picked)">{{
-                selectLabel
-            }}</Button>
+            <Button
+                variant="primary"
+                :disabled="picked === null"
+                data-path-picker-select
+                @click="picked !== null && emit('select', picked)"
+                >{{ selectLabel }}</Button
+            >
         </template>
     </Dialog>
 </template>

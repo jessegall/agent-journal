@@ -17,11 +17,14 @@ const { isMini, isOpenOnPhone, closeOnPhone, toggle } = useSidebar();
 const isAccountOpen = ref(false);
 const isPhoneAccountOpen = ref(false);
 
-watch(() => page.url, () => {
-    isAccountOpen.value = false;
-    isPhoneAccountOpen.value = false;
-    closeOnPhone();
-});
+watch(
+    () => page.url,
+    () => {
+        isAccountOpen.value = false;
+        isPhoneAccountOpen.value = false;
+        closeOnPhone();
+    },
+);
 
 function changeSidebar(): void {
     isAccountOpen.value = false;
@@ -61,7 +64,7 @@ function closeSheet(): void {
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :title="shell?.pagesLabel ?? 'Pages'" @close="closeSheet">
-        <div v-if="isOpenOnPhone" class="flex h-full flex-col">
+        <div v-if="isOpenOnPhone" class="flex h-full flex-col p-3">
             <NavigationList :is-mini="false" />
             <footer v-if="shell" class="mt-auto border-t border-line pt-2">
                 <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />

@@ -191,6 +191,8 @@ final class DataBuilderWriter extends CodeGenerator
     {
         $words = Str::lower(Str::headline($name));
         $tag = '';
+        $isNullable = str_starts_with($type, '?') || in_array('null', explode(' | ', $type), true);
+        $default = $isNullable ? ' = null' : '';
 
         if ($documentType !== null) {
             self::importDocumentWords($documentType, $file, $imports);
@@ -198,7 +200,7 @@ final class DataBuilderWriter extends CodeGenerator
         }
 
         return "    /**\n     * The builder with the {$words} set.\n{$tag}     */\n"
-            ."    public function {$name}({$type} \${$name}): self\n    {\n"
+            ."    public function {$name}({$type} \${$name}{$default}): self\n    {\n"
             ."        return \$this->with('{$name}', \${$name});\n    }\n";
     }
 

@@ -14,7 +14,7 @@ const emit = defineEmits<{ close: [] }>();
 
 <template>
     <Dialog :open="true" :title="mark.text" size="sm" @close="emit('close')">
-        <dl class="flex flex-col gap-3 text-body" data-chat-mark-dialog>
+        <dl class="flex flex-col gap-3 px-4 py-3.5 text-body" data-chat-mark-dialog>
             <div class="flex flex-col gap-0.5">
                 <dt class="text-small text-text-3">{{ whenLabel }}</dt>
                 <dd class="text-text">{{ dateTime(mark.at) }}</dd>

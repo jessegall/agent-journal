@@ -15,7 +15,11 @@ drawn by hand.
 - An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
   filled in by hand or drafted by an agent (`PageActionData::visit`, `::dialog`, `::draft`). Options behind a caret
   and a menu behind the ellipsis are lists of the same actions.
-- A layout adds no padding around the content it holds, and draws every action, empty state and item one way.
+- An element around a slot for a page or for content never has padding, in a layout, a page and a shared frame such as a
+  dialog, a sheet, a tab or a reader: the content brings its own, so it can reach the edge and line up with what is beside
+  it. Nothing undoes a padding with a negative margin. Only a header or footer bar, and a part that draws one thing around
+  a label or a sentence, such as a button, a field or a note, has padding (`PaddedSlotValidator`).
+- A layout draws every action, empty state and item one way.
 
 ## Pages of one kind extend one base page
 

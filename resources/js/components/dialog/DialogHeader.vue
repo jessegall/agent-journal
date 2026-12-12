@@ -12,7 +12,7 @@ const emit = defineEmits<{ close: [] }>();
 </script>
 
 <template>
-    <div class="flex h-12 shrink-0 items-center gap-2.5 border-b border-line pr-2 pl-4">
+    <header class="flex h-12 shrink-0 items-center gap-2.5 border-b border-line pr-2 pl-4">
         <slot name="leading" />
         <div class="min-w-0 flex-1 leading-tight">
             <DialogTitle>{{ title }}</DialogTitle>
@@ -20,5 +20,5 @@ const emit = defineEmits<{ close: [] }>();
         </div>
         <slot name="trailing" />
         <IconButton icon="close" label="Close" :tooltip="false" @click="emit('close')" />
-    </div>
+    </header>
 </template>

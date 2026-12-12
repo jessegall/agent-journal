@@ -56,7 +56,9 @@ const methodCards = computed(() =>
     })),
 );
 const login = computed(() => props.logins.find((candidate) => candidate.id === startedLoginId.value));
-const connectedLabel = computed(() => (signIn.value?.isLogin === true ? (chosen.value?.mark.label ?? "") : secretForm.label));
+const connectedLabel = computed(() =>
+    signIn.value?.isLogin === true ? (chosen.value?.mark.label ?? "") : secretForm.label,
+);
 
 function markOf(value: string) {
     return props.dialog.providers.find((choice) => choice.value === value)?.mark ?? null;
@@ -112,7 +114,7 @@ watch(isConnected, (connected) => {
                 </template>
             </DialogHeader>
         </template>
-        <div class="flex min-h-[420px] flex-col gap-4" data-add-account>
+        <div class="flex min-h-[420px] flex-col gap-4 px-4 py-3.5" data-add-account>
             <template v-if="isConnected || step === 'connected'">
                 <CenteredState role="status">
                     <OutcomeMark tone="success" data-mark="done">✓</OutcomeMark>

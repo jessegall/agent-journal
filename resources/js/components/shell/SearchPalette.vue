@@ -55,12 +55,31 @@ function press(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <Dialog :open="isSearchOpen" :title="shell.searchLabel" :header="false" flush initial-focus="[data-search-input]" @close="close">
+    <Dialog
+        :open="isSearchOpen"
+        :title="shell.searchLabel"
+        :header="false"
+        initial-focus="[data-search-input]"
+        @close="close"
+    >
         <div class="flex flex-col" @keydown="press">
             <div class="border-b border-line p-2">
-                <Input v-model="words" data-search-input type="search" autocomplete="off" :aria-label="shell.searchLabel" :placeholder="shell.searchLabel" class="w-full" />
+                <Input
+                    v-model="words"
+                    data-search-input
+                    type="search"
+                    autocomplete="off"
+                    :aria-label="shell.searchLabel"
+                    :placeholder="shell.searchLabel"
+                    class="w-full"
+                />
             </div>
-            <div class="max-h-[60dvh] overflow-y-auto" role="listbox" :aria-label="shell.searchResultsLabel" :aria-busy="isLoading">
+            <div
+                class="max-h-[60dvh] overflow-y-auto"
+                role="listbox"
+                :aria-label="shell.searchResultsLabel"
+                :aria-busy="isLoading"
+            >
                 <template v-if="isTooShort">
                     <EmptyState density="compact" :title="shell.searchHint" />
                 </template>
@@ -68,7 +87,13 @@ function press(event: KeyboardEvent): void {
                     <EmptyState density="compact" :title="shell.noResultsLabel" />
                 </template>
                 <template v-for="(result, index) in results" :key="result.key">
-                    <ListItem variant="two" option :selected="index === active" @click="open(result)" @mouseenter="active = index">
+                    <ListItem
+                        variant="two"
+                        option
+                        :selected="index === active"
+                        @click="open(result)"
+                        @mouseenter="active = index"
+                    >
                         <template #title>{{ result.title }}</template>
                         <template v-if="result.line !== null" #subline>{{ result.line }}</template>
                     </ListItem>

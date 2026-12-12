@@ -81,7 +81,7 @@ final class ShelfDataBuilding extends ValueBuilding
     /**
      * The builder with the floor set.
      */
-    public function floor(int | null $floor): self
+    public function floor(int | null $floor = null): self
     {
         return $this->with('floor', $floor);
     }

@@ -135,6 +135,7 @@ use Tests\Architecture\Validators\Frontend\FrontendImportScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
 use Tests\Architecture\Validators\Frontend\FrontendInventedValueValidator;
 use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
+use Tests\Architecture\Validators\Frontend\PaddedSlotValidator;
 use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
@@ -334,6 +335,7 @@ final class CodeValidatorRegistry
         NegatedFilterScan::class,
         CoreDomainWordValidator::class,
         LocalArgumentNameValidator::class,
+        PaddedSlotValidator::class,
         PagePollValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,

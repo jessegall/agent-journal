@@ -86,68 +86,74 @@ watch(
 
 <template>
     <Dialog :open="true" :title="form.title" @close="emit('close')">
-        <template v-if="isDrafted">
-            <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
-                <Field
-                    v-model="sentence"
-                    class="flex-1"
-                    label="Describe it in a sentence"
-                    placeholder="An agent fills the fields for you"
-                    data-creation-sentence
-                    @submit="requestDraft"
-                />
-                <Button
-                    variant="bordered"
-                    :pending="isDrafting"
-                    :disabled="sentence.trim() === ''"
-                    data-creation-draft-send
-                    @click="requestDraft"
-                    >{{ isDrafting ? "Drafting…" : "Draft" }}</Button
-                >
-            </form>
-            <template v-if="refusal">
-                <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>{{ refusal }}</p>
-            </template>
+        <template v-if="isDrafted || form.fields.length > 0">
+            <div class="px-4 py-3.5">
+                <template v-if="isDrafted">
+                    <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
+                        <Field
+                            v-model="sentence"
+                            class="flex-1"
+                            label="Describe it in a sentence"
+                            placeholder="An agent fills the fields for you"
+                            data-creation-sentence
+                            @submit="requestDraft"
+                        />
+                        <Button
+                            variant="bordered"
+                            :pending="isDrafting"
+                            :disabled="sentence.trim() === ''"
+                            data-creation-draft-send
+                            @click="requestDraft"
+                            >{{ isDrafting ? "Drafting…" : "Draft" }}</Button
+                        >
+                    </form>
+                    <template v-if="refusal">
+                        <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>
+                            {{ refusal }}
+                        </p>
+                    </template>
+                </template>
+                <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
+                    <template v-for="field in form.fields" :key="field.name">
+                        <template v-if="field.type === 'choices'">
+                            <ChoiceField
+                                v-model="values[field.name] as string[]"
+                                :label="field.label"
+                                :options="field.options"
+                                :placeholder="field.placeholder"
+                                :hint="field.hint"
+                                :error="errorOf(field.name)"
+                                :data-creation-field="field.name"
+                            />
+                        </template>
+                        <template v-else-if="field.type === 'entries'">
+                            <EntryField
+                                v-model="values[field.name] as Record<string, string>[]"
+                                :label="field.label"
+                                :columns="field.columns"
+                                :add-label="field.addLabel"
+                                :placeholder="field.placeholder"
+                                :hint="field.hint"
+                                :error="errorOf(field.name)"
+                                :data-creation-field="field.name"
+                            />
+                        </template>
+                        <template v-else>
+                            <Field
+                                v-model="values[field.name] as string"
+                                :label="field.label"
+                                :multiline="field.type === 'multiline'"
+                                :hint="field.hint"
+                                :error="errorOf(field.name)"
+                                :placeholder="field.placeholder"
+                                :data-creation-field="field.name"
+                                @submit="send"
+                            />
+                        </template>
+                    </template>
+                </form>
+            </div>
         </template>
-        <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
-            <template v-for="field in form.fields" :key="field.name">
-                <template v-if="field.type === 'choices'">
-                    <ChoiceField
-                        v-model="values[field.name] as string[]"
-                        :label="field.label"
-                        :options="field.options"
-                        :placeholder="field.placeholder"
-                        :hint="field.hint"
-                        :error="errorOf(field.name)"
-                        :data-creation-field="field.name"
-                    />
-                </template>
-                <template v-else-if="field.type === 'entries'">
-                    <EntryField
-                        v-model="values[field.name] as Record<string, string>[]"
-                        :label="field.label"
-                        :columns="field.columns"
-                        :add-label="field.addLabel"
-                        :placeholder="field.placeholder"
-                        :hint="field.hint"
-                        :error="errorOf(field.name)"
-                        :data-creation-field="field.name"
-                    />
-                </template>
-                <template v-else>
-                    <Field
-                        v-model="values[field.name] as string"
-                        :label="field.label"
-                        :multiline="field.type === 'multiline'"
-                        :hint="field.hint"
-                        :error="errorOf(field.name)"
-                        :placeholder="field.placeholder"
-                        :data-creation-field="field.name"
-                        @submit="send"
-                    />
-                </template>
-            </template>
-        </form>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">{{ form.cancel }}</Button>
             <Button variant="primary" :pending="values.processing" data-creation-send @click="send">{{

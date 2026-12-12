@@ -64,7 +64,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the note set.
      */
-    public function note(string|null $note): self
+    public function note(string|null $note = null): self
     {
         return $this->with('note', $note);
     }

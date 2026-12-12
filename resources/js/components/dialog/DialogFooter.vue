@@ -6,11 +6,11 @@
 </script>
 
 <template>
-    <div class="flex shrink-0 items-center justify-end gap-2 border-t border-line py-2.5 pr-3 pl-4">
+    <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-line py-2.5 pr-3 pl-4">
         <template v-if="$slots.secondary">
             <slot name="secondary" />
             <span class="flex-1" />
         </template>
         <slot />
-    </div>
+    </footer>
 </template>

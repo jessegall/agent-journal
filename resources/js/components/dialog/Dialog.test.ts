@@ -159,7 +159,7 @@ describe("Dialog", () => {
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
 
         expect(overlay.className).toContain("items-start");
-        expect(overlay.className).toContain("pt-16");
+        expect(overlay.className).toContain("[&>[aria-modal]]:mt-16");
         expect(overlay.className).not.toContain("items-center");
     });
 

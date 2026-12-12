@@ -5,6 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import ActionCard from "@components/list/ActionCard.vue";
 import { usePage } from "@inertiajs/vue3";
+import { useAppearance } from "@/composables/useAppearance";
 import { slideDirectionOf } from "@/layouts/setupSlide";
 import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
 
@@ -25,6 +26,9 @@ const props = withDefaults(
     { isForm: false, isPending: false, pendingLabel: undefined, isDisabled: false },
 );
 const emit = defineEmits<{ back: []; primary: []; option: [option: SetupOptionData] }>();
+
+// The setup shows before the shell does, so it follows the chosen light or dark itself.
+useAppearance();
 
 const slots = useSlots();
 // Back alone never takes a row of its own: it sits below the column, so a page without a way on keeps its height.
@@ -56,18 +60,25 @@ function pressPrimary(): void {
             <span class="flex-1" />
             <slot name="header" />
         </header>
-        <main class="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pt-6 pb-[52px]">
+        <main class="flex min-h-0 flex-1 flex-col items-center justify-center">
             <Transition appear :name="slide">
                 <component
                     :is="columnElement"
-                    class="relative flex w-full flex-col gap-5"
-                    :class="[layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]', layout.isCentred ? 'items-center text-center' : '']"
+                    class="relative mt-6 mb-[52px] flex w-[calc(100%-32px)] flex-col gap-5"
+                    :class="[
+                        layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]',
+                        layout.isCentred ? 'items-center text-center' : '',
+                    ]"
                     :novalidate="isForm || undefined"
                     data-setup-column
                     @submit.prevent="emit('primary')"
                 >
                     <slot name="mark" />
-                    <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''" data-setup-heading>
+                    <div
+                        class="flex flex-col gap-2"
+                        :class="layout.isCentred ? 'items-center text-center' : ''"
+                        data-setup-heading
+                    >
                         <h1 class="m-0 text-[24px] leading-[1.25] font-semibold tracking-[-0.01em] text-text">
                             {{ layout.title }}
                         </h1>
