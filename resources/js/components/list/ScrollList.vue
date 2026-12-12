@@ -5,9 +5,9 @@
 import { InfiniteScroll } from "@inertiajs/vue3";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { ScrolledLinesData } from "@/generated/types/core";
+import type { ScrollListData } from "@/generated/types/core";
 
-defineProps<{ prop: string; list: ScrolledLinesData }>();
+defineProps<{ prop: string; list: ScrollListData }>();
 </script>
 
 <template>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
-use App\Http\Data\ScrolledLinesData;
+use App\Http\Data\ScrollListData;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
@@ -107,7 +107,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * Where a scrolled list's page sits among the others.
      */
-    private static function scrollOf(ScrolledLinesData $list): ProvidesScrollMetadata
+    private static function scrollOf(ScrollListData $list): ProvidesScrollMetadata
     {
         return $list->scroll();
     }

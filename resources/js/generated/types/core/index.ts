@@ -468,7 +468,7 @@ readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
 };
-export type ScrolledLinesData = {
+export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
 };

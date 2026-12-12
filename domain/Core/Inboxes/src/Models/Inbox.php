@@ -10,7 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Data\ScrolledLinesData;
+use App\Http\Data\ScrollListData;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -195,16 +195,16 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      * One page of the inbox's messages, newest first, as lines that grow by a page as the reader scrolls.
      *
      * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
-     * @return ScrolledLinesData
+     * @return ScrollListData
      */
-    public function toScrolledMessages(array $authorNames): ScrolledLinesData
+    public function messageScrollList(array $authorNames): ScrollListData
     {
         $page = $this->messages()
             ->newestFirst()
             ->simplePaginate(self::MESSAGE_PAGE_LIMIT, pageName: self::MESSAGES_PAGE_NAME)
             ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine($authorNames));
 
-        return ScrolledLinesData::ofPage(self::READER_MESSAGES, $page);
+        return ScrollListData::ofPage(self::READER_MESSAGES, $page);
     }
 
     /**

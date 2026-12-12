@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of a long list of reader lines under its title, which grows by a page as the reader scrolls.
  */
 #[TypeScript]
-final class ScrolledLinesData extends Data
+final class ScrollListData extends Data
 {
     /**
      * @param  list<ReaderLineData>  $items

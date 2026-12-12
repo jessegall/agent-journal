@@ -1,4 +1,4 @@
-import { RecordReaderData, ReaderSectionData, ScrolledLinesData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { RecordReaderData, ReaderSectionData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -20,7 +20,7 @@ readonly label: string,
 export type InboxShowPage = {
 reader?: RecordReaderData,
 members?: ReaderSectionData,
-messages?: ScrolledLinesData,
+messages?: ScrollListData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

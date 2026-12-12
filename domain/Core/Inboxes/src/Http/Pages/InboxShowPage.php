@@ -9,7 +9,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Data\ScrolledLinesData;
+use App\Http\Data\ScrollListData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
@@ -40,10 +40,10 @@ final class InboxShowPage extends InboxesPageLayout
     public ClosureLazy|ReaderSectionData $members;
 
     /**
-     * @phpstan-var ScrollProp<ScrolledLinesData>|ScrolledLinesData
+     * @phpstan-var ScrollProp<ScrollListData>|ScrollListData
      */
     #[DataResolver(InboxMessagesDataResolver::class)]
-    public ScrollProp|ScrolledLinesData $messages;
+    public ScrollProp|ScrollListData $messages;
 
     /**
      * The inbox's own reader, which scrolls through its messages.

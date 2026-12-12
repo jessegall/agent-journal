@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import ScrolledLines from "@components/reader/ScrolledLines.vue";
+import ScrollList from "@components/list/ScrollList.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { props: ["data"], template: "<div class='infinite' :data-prop='data'><slot /></div>" },
 }));
 
-describe("ScrolledLines", () => {
+describe("ScrollList", () => {
     it("draws the page of lines under its title, scrolling the prop it names", () => {
-        const view = mount(ScrolledLines, {
+        const view = mount(ScrollList, {
             props: { prop: "messages", list: { title: "Messages", items: [{ text: "Hello", note: "Message 2" }] } },
         });
 
