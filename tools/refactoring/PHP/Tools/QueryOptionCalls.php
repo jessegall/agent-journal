@@ -53,7 +53,7 @@ final class QueryOptionCalls extends RefactorTool
     }
 
     /**
-     * Puts the query's option() call in the wrap's place, and drops the local the first() was kept in.
+     * Puts the query's option() call in the wrap's location, and drops the local the first() was kept in.
      */
     private function rewrite(TreeFile $file, Class_ $class, StaticCall $wrap): void
     {

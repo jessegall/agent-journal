@@ -93,10 +93,10 @@ final class CodebaseTree
         $shared = $paths === [] ? [] : explode('/', dirname($paths[0]));
 
         foreach ($paths as $path) {
-            $parts = explode('/', dirname($path));
+            $segments = explode('/', dirname($path));
             $same = 0;
 
-            while (isset($shared[$same], $parts[$same]) && $shared[$same] === $parts[$same]) {
+            while (isset($shared[$same], $segments[$same]) && $shared[$same] === $segments[$same]) {
                 $same++;
             }
 
@@ -308,7 +308,7 @@ final class CodebaseTree
      */
     public function codeOf(string $path): string
     {
-        $this->keepChangedLookups();
+        $this->keepChangedResolvers();
         $file = $this->touched[$path] ?? null;
 
         if ($file === null) {
@@ -342,7 +342,7 @@ final class CodebaseTree
      */
     public function changedFiles(): array
     {
-        $this->keepChangedLookups();
+        $this->keepChangedResolvers();
 
         return array_values(array_filter($this->touched, static fn (TreeFile $file) => $file->isChanged()));
     }
@@ -354,7 +354,7 @@ final class CodebaseTree
      */
     public function touchedFiles(): array
     {
-        $this->keepChangedLookups();
+        $this->keepChangedResolvers();
 
         return array_values($this->touched);
     }
@@ -410,7 +410,7 @@ final class CodebaseTree
     /**
      * Keeps every file a step changed through a lookup, such as a class it moved, with the changed files.
      */
-    private function keepChangedLookups(): void
+    private function keepChangedResolvers(): void
     {
         foreach ($this->lookedUp as $file) {
             $this->keepWhenTouched($file);

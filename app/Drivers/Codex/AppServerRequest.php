@@ -58,7 +58,7 @@ final class AppServerRequest
     {
         return self::request(self::THREAD_ID, 'thread/start', [
             'model' => $start->model->key(),
-            'cwd' => $start->workingDirectory,
+            'cwd' => $start->workingFolder,
             ...self::POLICY,
         ]);
     }
@@ -91,15 +91,15 @@ final class AppServerRequest
     /**
      * A request with its id, method and parameters.
      *
-     * @param  array<string, mixed>  $params
+     * @param  array<string, mixed>  $parameters
      * @return array<string, mixed>
      */
-    private static function request(string $id, string $method, array $params): array
+    private static function request(string $id, string $method, array $parameters): array
     {
         return [
             'id' => $id,
             'method' => $method,
-            'params' => $params,
+            'params' => $parameters,
         ];
     }
 }

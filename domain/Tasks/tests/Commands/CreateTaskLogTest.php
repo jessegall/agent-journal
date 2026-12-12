@@ -19,13 +19,13 @@ final class CreateTaskLogTest extends EngineTestCase
     public function test_log_lines_are_numbered_within_their_task(): void
     {
         $task = $this->task();
-        $other = $this->task();
+        $different = $this->task();
         $actor = $this->actor();
         $this->recordEvents();
 
         $first = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, new CreateTaskLogData('Started.')));
         $second = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, new CreateTaskLogData('Changed the plan.', true)));
-        $elsewhere = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $other->id, new CreateTaskLogData('Started.')));
+        $elsewhere = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $different->id, new CreateTaskLogData('Started.')));
 
         $this->assertSame([1, 2, 1], [$first->number, $second->number, $elsewhere->number]);
         $this->assertSame([true, $actor->getKey()], [$second->isImportant, $second->actorId]);

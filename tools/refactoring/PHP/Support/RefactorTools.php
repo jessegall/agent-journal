@@ -7,7 +7,7 @@ namespace Tools\Refactoring\PHP\Support;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
 use Tools\Refactoring\PHP\Tools\AddCallArguments;
-use Tools\Refactoring\PHP\Tools\AddDocTag;
+use Tools\Refactoring\PHP\Tools\AddDocumentTag;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\CollectionValues;
@@ -40,7 +40,7 @@ use Tools\Refactoring\PHP\Tools\RedundantScopes;
 use Tools\Refactoring\PHP\Tools\RelationApi;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
-use Tools\Refactoring\PHP\Tools\RemoveDocTag;
+use Tools\Refactoring\PHP\Tools\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RemoveUnusedParameters;
@@ -111,8 +111,8 @@ final class RefactorTools
         'record-tool-fixtures' => RecordToolFixtures::class,
         'remove-methods' => RemoveMethods::class,
         'remove-attribute' => RemoveAttribute::class,
-        'add-doc-tag' => AddDocTag::class,
-        'remove-doc-tag' => RemoveDocTag::class,
+        'add-document-tag' => AddDocumentTag::class,
+        'remove-document-tag' => RemoveDocumentTag::class,
         'model-attribute-defaults' => ModelAttributeDefaults::class,
         'resources-from-models' => ResourcesFromModels::class,
         'replace-path' => ReplacePath::class,

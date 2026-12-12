@@ -21,7 +21,7 @@ final class ChatAgentBarData extends Data
      * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
      */
     public function __construct(
-        public readonly string $doing,
+        public readonly string $active,
         public readonly bool $isWorking,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agent,

@@ -22,14 +22,14 @@ use PhpParser\NodeFinder;
 final class TreeTypes
 {
     /**
-     * What a place stands for in a message: its variable, or the ternary's value.
+     * What a location stands for in a message: its variable, or the ternary's value.
      *
      * @param  array<string, mixed>  $site
      * @return string
      */
-    public static function unknownPartOf(array $site, int $place): string
+    public static function unknownSegmentOf(array $site, int $location): string
     {
-        $variable = $site['variables'][$place] ?? null;
+        $variable = $site['variables'][$location] ?? null;
 
         if ($variable === null) {
             return 'the value';
@@ -205,22 +205,22 @@ final class TreeTypes
      */
     public static function declaredTypeOf(Node|null $type, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
-        $parts = match (true) {
+        $segments = match (true) {
             $type instanceof Identifier => [$type->name],
             $type instanceof Name => [self::classNameOf($type, $class)],
             $type instanceof Node\NullableType => [
                 self::declaredTypeOf($type->type, $class),
                 'null',
             ],
-            $type instanceof Node\UnionType => array_map(static fn (Node $part) => self::declaredTypeOf($part, $class), $type->types),
+            $type instanceof Node\UnionType => array_map(static fn (Node $segment) => self::declaredTypeOf($segment, $class), $type->types),
             default => [null],
         };
 
-        if (in_array(null, $parts, true)) {
+        if (in_array(null, $segments, true)) {
             return null;
         }
 
-        return self::joined($parts);
+        return self::joined($segments);
     }
 
     public static function classNameOf(Name $name, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null

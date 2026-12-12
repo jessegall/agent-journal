@@ -54,12 +54,12 @@ final readonly class StreamJsonDriver implements Driver
         $program = new ProgramStartOptions(
             self::PROGRAM,
             $arguments,
-            $start->workingDirectory,
+            $start->workingFolder,
             $start->accountId,
             $start->environment,
         );
 
-        $connection = $this->launcher->launch($program);
+        $connection = $this->launcher->start($program);
         $run = new StreamJsonRun($connection, $events);
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);
         $run->initialize($sessionId);

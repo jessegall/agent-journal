@@ -228,12 +228,12 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
         return match (true) {
             $value instanceof FuncCall => $value->name instanceof Node\Name,
             $value instanceof StaticCall, $value instanceof New_ => $value->class instanceof Node\Name,
-            $value instanceof MethodCall => self::isConstant($value->var) || self::isThis($value->var),
+            $value instanceof MethodCall => self::isConstant($value->var) || self::isCurrent($value->var),
             default => false,
         };
     }
 
-    private static function isThis(Expr $value): bool
+    private static function isCurrent(Expr $value): bool
     {
         return $value instanceof Expr\Variable && $value->name === 'this';
     }

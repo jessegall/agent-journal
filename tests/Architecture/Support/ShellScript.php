@@ -24,7 +24,7 @@ final class ShellScript
 
     private const string STATEMENT_START = '(?:^|[;{(]|&&|\|\||\bthen\b|\bdo\b|\belse\b)\s*';
 
-    private const array OTHER_LANGUAGES = [
+    private const array DIFFERENT_LANGUAGES = [
         'python3 -c',
         'python -c',
         'php -r',
@@ -172,7 +172,7 @@ final class ShellScript
         $faults = [];
 
         foreach ($this->lines as $index => $line) {
-            foreach (self::OTHER_LANGUAGES as $language) {
+            foreach (self::DIFFERENT_LANGUAGES as $language) {
                 if (str_contains($line, $language) && ! str_starts_with(ltrim($line), '#')) {
                     $faults[] = 'line '.($index + 1).": {$language} holds another language; make it a file";
                 }

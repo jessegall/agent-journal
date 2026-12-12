@@ -20,9 +20,9 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
-use Domain\Scripts\Language\ScriptChecker;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
+use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -156,7 +156,7 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
     private static function assertReadable(string $source): void
     {
         try {
-            ScriptChecker::check(ScriptParser::parse($source));
+            ScriptValidator::validate(ScriptParser::parse($source));
         } catch (ScriptSyntaxError $error) {
             throw ScriptRefused::syntax($error);
         }

@@ -83,7 +83,7 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
             return null;
         }
 
-        if (NodeIndex::findFirst($method->stmts ?? [], self::usesThisClass(...)) !== null) {
+        if (NodeIndex::findFirst($method->stmts ?? [], self::usesCurrentClass(...)) !== null) {
             return null;
         }
 
@@ -124,7 +124,7 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
      * Whether the node uses the method's own object or class: $this, or a call of self::, static:: or parent::. Such
      * a method hands out its object's values, such as $switch->options(), or does work of its class.
      */
-    private static function usesThisClass(Node $node): bool
+    private static function usesCurrentClass(Node $node): bool
     {
         if ($node instanceof Expr\Variable) {
             return $node->name === 'this';

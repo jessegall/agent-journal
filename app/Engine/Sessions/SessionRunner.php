@@ -31,7 +31,7 @@ final readonly class SessionRunner
     /**
      * Sends the agent the prompt and returns its answer, resuming its session on the driver when it has one.
      */
-    public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionReply
+    public function request(Actor $agent, SessionSettings $settings, string $prompt): SessionReply
     {
         $start = $this->driverStartFor($agent, $settings);
         $collector = new TurnCollector();
@@ -56,7 +56,7 @@ final readonly class SessionRunner
             $settings->accountId,
             $settings->model,
             $settings->effort,
-            $settings->workingDirectory,
+            $settings->workingFolder,
             $resumedSessionId,
             $newSessionId,
         );

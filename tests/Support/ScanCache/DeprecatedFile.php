@@ -15,7 +15,7 @@ final class DeprecatedFile
     /**
      * @var array<string, bool>
      */
-    private static array $answers = [];
+    private static array $returns = [];
 
     /**
      * Whether the file is old code.
@@ -26,7 +26,7 @@ final class DeprecatedFile
             return false;
         }
 
-        return self::$answers[$file] ??= self::isInDeprecatedFolder($file) || self::headIsDeprecated($file);
+        return self::$returns[$file] ??= self::isInDeprecatedFolder($file) || self::headIsDeprecated($file);
     }
 
     /**

@@ -157,8 +157,8 @@ final class Link extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function between(Builder $query, RecordReference $one, RecordReference $other): void
+    protected function between(Builder $query, RecordReference $one, RecordReference $different): void
     {
-        $query->ofRecord($one)->ofRecord($other);
+        $query->ofRecord($one)->ofRecord($different);
     }
 }

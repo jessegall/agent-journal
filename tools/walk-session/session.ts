@@ -56,12 +56,12 @@ export function responseAt(page: Page, url: string, prefetch: boolean): Promise<
     });
 }
 
-/** The next Inertia GET response whose partial selection names this prop. */
-export function partialResponseFor(page: Page, prop: string): Promise<Response> {
+/** The next Inertia GET response whose partial selection names this property. */
+export function partialResponseFor(page: Page, property: string): Promise<Response> {
     return page.waitForResponse((response) => {
         const only = response.request().headers()["x-inertia-partial-data"] ?? "";
 
-        return response.request().method() === "GET" && only.split(",").includes(prop);
+        return response.request().method() === "GET" && only.split(",").includes(property);
     });
 }
 

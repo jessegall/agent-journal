@@ -15,13 +15,13 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Takes a doc comment tag, such as `@deprecated`, off every class, interface, trait and enum of the tree that carries
- * it: the tag's line goes with the empty line before it, and a doc comment left empty goes whole. Limit the tree with
+ * Takes a document comment tag, such as `@deprecated`, off every class, interface, trait and enum of the tree that carries
+ * it: the tag's line goes with the empty line before it, and a document comment left empty goes whole. Limit the tree with
  * --in:
  *
- *   php tools/refactor remove-doc-tag "@deprecated" --in=app/Engine/Docker [--apply]
+ *   php tools/refactor remove-document-tag "@deprecated" --in=app/Engine/Docker [--apply]
  */
-final class RemoveDocTag extends RefactorTool implements TakesArguments
+final class RemoveDocumentTag extends RefactorTool implements TakesArguments
 {
     // ----------[ Steps ]----------
 
@@ -65,7 +65,7 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The new text of each doc comment that carries the tag, by its start, with its end.
+     * The new text of each document comment that carries the tag, by its start, with its end.
      *
      * @param  list<Node>  $statements
      * @return array<int, array{int, string}>
@@ -75,13 +75,13 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
         $replacements = [];
 
         foreach (new NodeFinder()->findInstanceOf($statements, ClassLike::class) as $type) {
-            $doc = $type->getDocComment();
+            $document = $type->getDocComment();
 
-            if (($type instanceof Class_ && $type->isAnonymous()) || $doc === null) {
+            if (($type instanceof Class_ && $type->isAnonymous()) || $document === null) {
                 continue;
             }
 
-            $text = $doc->getText();
+            $text = $document->getText();
             $quoted = preg_quote($this->tag, '/');
             $stripped = (string) preg_replace('/(\n \*)?\n \* '.$quoted.'[^\n]*/', '', $text);
 
@@ -90,9 +90,9 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
             }
 
             $isEmpty = preg_match('/^\/\*\*\s*\*\/$/', $stripped) === 1;
-            $end = $doc->getEndFilePos();
+            $end = $document->getEndFilePos();
 
-            $replacements[$doc->getStartFilePos()] = $isEmpty ? [
+            $replacements[$document->getStartFilePos()] = $isEmpty ? [
                 $end + 1,
                 '',
             ] : [
@@ -121,8 +121,8 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
                 return [
                     new ToolFixtureCase(
                         'the tag goes, and a comment left empty goes whole',
-                        RemoveDocTag::fromArguments(['@deprecated']),
-                        ['tests/Fixtures/RefactorTools/RemoveDocTag/Shelf.php'],
+                        RemoveDocumentTag::fromArguments(['@deprecated']),
+                        ['tests/Fixtures/RefactorTools/RemoveDocumentTag/Shelf.php'],
                     ),
                 ];
             }

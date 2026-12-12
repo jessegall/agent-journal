@@ -18,7 +18,7 @@ use Domain\Questions\Resources\QuestionResource;
 #[Tests(UpdateQuestionCommand::class)]
 final class UpdateQuestionTest extends EngineTestCase
 {
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $question = $this->question();
         $this->recordEvents();

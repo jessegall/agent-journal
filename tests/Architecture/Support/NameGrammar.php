@@ -201,7 +201,7 @@ final class NameGrammar
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
-        $partWords = self::partWords($forbiddenWordsFile);
+        $partWords = self::segmentWords($forbiddenWordsFile);
         $verbs = $vocabulary->verbs;
         $commandVerbs = $vocabulary->commandVerbs;
         $nouns = $vocabulary->nouns;
@@ -214,7 +214,7 @@ final class NameGrammar
             $reasons = array_filter([
                 self::forbiddenWordFault($declared, $forbidden, $allowedFolders),
                 self::typeWordFault($declared, $forbiddenInTypes),
-                self::partWordFault($declared, $partWords),
+                self::segmentWordFault($declared, $partWords),
                 self::betterVerbFault($declared, $betterVerbs),
                 // A test is named for its subject, which is judged itself: HandManagedSettingsToHostTest.
                 isset($typeNames[preg_replace('/Test$/', '', $declared->name)]) && $declared->name !== preg_replace('/Test$/', '', $declared->name)
@@ -246,7 +246,7 @@ final class NameGrammar
      * @param  array<string, string>  $partWords
      * @return string|null
      */
-    private static function partWordFault(DeclaredName $declared, array $partWords): string|null
+    private static function segmentWordFault(DeclaredName $declared, array $partWords): string|null
     {
         $words = $declared->words();
         $held = array_values(array_filter($words, fn (string $word) => isset($partWords[$word])));
@@ -850,7 +850,7 @@ final class NameGrammar
      *
      * @return array<string, string> word => the word with why
      */
-    private static function partWords(string $file): array
+    private static function segmentWords(string $file): array
     {
         $words = [];
 

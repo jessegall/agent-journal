@@ -57,7 +57,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         $settings = $this->settingsFor($agent);
         $prompt = $this->promptOf($message, $inboxes);
 
-        return $sessions->ask($actor, $settings, $prompt);
+        return $sessions->request($actor, $settings, $prompt);
     }
 
     /**

@@ -73,7 +73,7 @@ async function walkLostReply(
     const card = openCard(page, control(page));
     await card.waitFor({ state: "visible" });
     const answer = await answerOf(card);
-    // Earlier walks leave answered cards with the same answer, so only the answers shown since this send count.
+    // Earlier walks leave replied cards with the same answer, so only the answers shown since this send count.
     const shown = page.locator("p").filter({ hasText: `Answer: ${answer}` });
     const shownBefore = await shown.count();
     await send(card, answer);

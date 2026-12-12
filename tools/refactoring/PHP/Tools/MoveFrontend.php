@@ -189,7 +189,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
     private function targetOf(string $specifier, string $file, array $aliases): string|null
     {
         if (str_starts_with($specifier, '.')) {
-            return $this->normalized(dirname($file).'/'.$specifier);
+            return $this->normalised(dirname($file).'/'.$specifier);
         }
 
         foreach ($aliases as $alias => $folder) {
@@ -244,7 +244,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
         return './'.$path;
     }
 
-    private function normalized(string $path): string
+    private function normalised(string $path): string
     {
         $segments = [];
 

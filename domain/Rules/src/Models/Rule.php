@@ -106,7 +106,7 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -168,9 +168,9 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the rule has ended.
      */
-    private function assertMayChangeTo(RuleStatus $status): void
+    private function assertCanChangeTo(RuleStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => RuleRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => RuleRefused::ended($this->number, $status->value));
     }
 
     /**

@@ -27,9 +27,9 @@ const layout: ChatLayoutData = {
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
     panels: [
-        { prop: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet", emptyLine: "Tools" },
+        { property: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet", emptyLine: "Tools" },
         {
-            prop: "subagents",
+            property: "subagents",
             label: "Subagents",
             icon: "agents",
             emptyText: "No subagents started yet",
@@ -52,7 +52,7 @@ describe("ChatPageLayout", () => {
     it("draws the chat's tabs and opens the inspector beside the conversation, its tabs switching the panel", async () => {
         const page = mount(ChatPageLayout, {
             props: { layout, "onUpdate:panel": (panel) => page.setProps({ panel }) },
-            slots: { default: () => h("p", "Conversation"), panel: ({ panel }) => h("p", `Lines of ${panel.prop}`) },
+            slots: { default: () => h("p", "Conversation"), panel: ({ panel }) => h("p", `Lines of ${panel.property}`) },
         });
 
         expect(page.text()).toContain("Talk");

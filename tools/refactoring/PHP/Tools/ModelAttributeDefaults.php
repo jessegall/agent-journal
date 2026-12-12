@@ -26,7 +26,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Moves the constant values a model's static create() gives a new row (an empty text, a number, a switch, an empty list,
+ * Moves the constant values a model's static create() gives a new item (an empty text, a number, a switch, an empty list,
  * an enum case) into the model's own $attributes, leaving a model that already declares them for a user; run as
  * php tools/refactor model-attribute-defaults --in=domain/Tasks [--apply].
  */
@@ -114,25 +114,25 @@ final class ModelAttributeDefaults extends RefactorTool
     }
 
     /**
-     * The constant assignments to the new row made in create(), each with its column and its default's text.
+     * The constant assignments to the new item made in create(), each with its column and its default's text.
      *
      * @param  list<Node\Stmt>  $statements  create()'s statements
      * @return list<array{Expression, string, string}>
      */
     private function defaultsIn(array $statements, string $code): array
     {
-        $row = $this->newRowName($statements);
+        $item = $this->newItemName($statements);
         $defaults = [];
 
         foreach ($statements as $statement) {
             $assign = $statement instanceof Expression ? $statement->expr : null;
-            $isRowColumn = $assign instanceof Assign
+            $isItemColumn = $assign instanceof Assign
                 && $assign->var instanceof PropertyFetch
                 && $assign->var->var instanceof Variable
-                && $assign->var->var->name === $row
+                && $assign->var->var->name === $item
                 && $assign->var->name instanceof Identifier;
 
-            if (! $isRowColumn || ! $this->isConstant($assign->expr)) {
+            if (! $isItemColumn || ! $this->isConstant($assign->expr)) {
                 continue;
             }
 
@@ -147,12 +147,12 @@ final class ModelAttributeDefaults extends RefactorTool
     }
 
     /**
-     * The name of the variable create() makes its row in with new self().
+     * The name of the variable create() makes its item in with new self().
      *
      * @param  list<Node\Stmt>  $statements
      * @return string
      */
-    private function newRowName(array $statements): string
+    private function newItemName(array $statements): string
     {
         foreach (new NodeFinder()->findInstanceOf($statements, Assign::class) as $assign) {
             $isNewSelf = $assign->expr instanceof New_
@@ -177,7 +177,7 @@ final class ModelAttributeDefaults extends RefactorTool
     }
 
     /**
-     * The default as its row holds it: an enum case by its value.
+     * The default as its item holds it: an enum case by its value.
      */
     private function defaultText(Node $value, string $code): string
     {
@@ -201,7 +201,7 @@ final class ModelAttributeDefaults extends RefactorTool
 
         return <<<PHP
                 /**
-                 * The values a new row starts with.
+                 * The values a new item starts with.
                  *
                  * @var array<string, mixed>
                  */
@@ -214,7 +214,7 @@ final class ModelAttributeDefaults extends RefactorTool
     }
 
     /**
-     * Where the method's text begins, its doc comment included, at the start of its line.
+     * Where the method's text begins, its document comment included, at the start of its line.
      */
     private function startOf(ClassMethod $method, string $code): int
     {
@@ -237,7 +237,7 @@ final class ModelAttributeDefaults extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The tool on a model whose create() gives a new row an empty text, a switch and an enum case.
+     * The tool on a model whose create() gives a new item an empty text, a switch and an enum case.
      */
     public static function tests(): RefactorToolTestCase
     {
@@ -250,7 +250,7 @@ final class ModelAttributeDefaults extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'the constant values of a new row move into $attributes',
+                        'the constant values of a new item move into $attributes',
                         new ModelAttributeDefaults(),
                         ['tests/Fixtures/RefactorTools/ModelAttributeDefaults/Shelf.php'],
                     ),

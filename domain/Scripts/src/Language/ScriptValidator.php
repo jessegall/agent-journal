@@ -12,7 +12,7 @@ use Domain\Scripts\Language\Nodes\ScriptHandler;
 /**
  * Checks that a parsed script uses only events, commands and objects the journal has.
  */
-final class ScriptChecker
+final class ScriptValidator
 {
     /**
      * The objects a script reads.
@@ -25,7 +25,7 @@ final class ScriptChecker
     /**
      * Fails unless every handler of the script can run.
      */
-    public static function check(ParsedScript $script): void
+    public static function validate(ParsedScript $script): void
     {
         foreach ($script->handlers as $handler) {
             self::assertRunnable($handler);

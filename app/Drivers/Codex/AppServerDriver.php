@@ -42,12 +42,12 @@ final readonly class AppServerDriver implements Driver
         $program = new ProgramStartOptions(
             self::PROGRAM,
             $arguments,
-            $start->workingDirectory,
+            $start->workingFolder,
             $start->accountId,
             $start->environment,
         );
 
-        $connection = $this->launcher->launch($program);
+        $connection = $this->launcher->start($program);
         $run = new AppServerRun($connection, $events);
         $run->initialize($start);
 

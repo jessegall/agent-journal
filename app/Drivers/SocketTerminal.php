@@ -52,9 +52,9 @@ final readonly class SocketTerminal implements TerminalConnection
         $write = null;
         $except = null;
         $whole = (int) $seconds;
-        $part = (int) (($seconds - $whole) * self::MICROSECONDS);
+        $segment = (int) (($seconds - $whole) * self::MICROSECONDS);
 
-        return stream_select($read, $write, $except, $whole, $part) !== 0;
+        return stream_select($read, $write, $except, $whole, $segment) !== 0;
     }
 
     /**

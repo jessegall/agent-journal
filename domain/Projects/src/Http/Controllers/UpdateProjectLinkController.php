@@ -44,14 +44,14 @@ final readonly class UpdateProjectLinkController
             return new Response($refused->getMessage(), self::REFUSED, ['Content-Type' => 'text/plain']);
         }
 
-        return new Response($this->answerFor($link, $project->number), 200, ['Content-Type' => 'text/plain']);
+        return new Response($this->responseFor($link, $project->number), 200, ['Content-Type' => 'text/plain']);
     }
 
     /**
      * The script's answer: the key, and the folder of the journal's copy when the installation names its projects
      * folder.
      */
-    private function answerFor(ProjectLink $link, int $number): string
+    private function responseFor(ProjectLink $link, int $number): string
     {
         $lines = ['key='.$link->key()->get()];
         $folder = Option::fromValue($this->hostFolder)->filter(self::isNamed(...));

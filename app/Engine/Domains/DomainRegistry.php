@@ -129,10 +129,10 @@ final readonly class DomainRegistry
         $requirements = Option::fromArraysValue($requirementsByClass, $last)->getOrElse([]);
 
         foreach ($requirements as $required) {
-            $place = array_search($required, $path, true);
+            $location = array_search($required, $path, true);
 
-            if ($place !== false) {
-                $circle = array_slice($path, $place);
+            if ($location !== false) {
+                $circle = array_slice($path, $location);
 
                 throw CircularDomainRequirement::of([...$circle, $required]);
             }

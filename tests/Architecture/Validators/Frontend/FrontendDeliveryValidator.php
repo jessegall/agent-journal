@@ -42,7 +42,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     private const string CHAIN = '(?:\s*\??\.\s*[\w$]+|\s*\[[^\]]*\])*';
 
-    private const string LOOKUP_PAGES = '/resources/js/components/projects/RepositoryPicker.vue';
+    private const string RESOLVER_PAGES = '/resources/js/components/projects/RepositoryPicker.vue';
 
     private const string KEYED_POST = '/resources/js/framework/keyedPost.ts';
 
@@ -226,7 +226,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
         $others = [...$others, ...self::headerLiterals($clean), ...self::routerReplacements($bare, $routers)];
 
-        if (! self::pathEndsWith($path, self::LOOKUP_PAGES)) {
+        if (! self::pathEndsWith($path, self::RESOLVER_PAGES)) {
             $others = [...$others, ...self::grownArrays($bare)];
         }
 

@@ -22,7 +22,7 @@ trait StaysEnded
      *
      * @param  Closure(): Throwable  $refusal
      */
-    public function assertMayChangeTo(self $next, Closure $refusal): void
+    public function assertCanChangeTo(self $next, Closure $refusal): void
     {
         if ($this->isMoveAfterEnd($next)) {
             throw $refusal();

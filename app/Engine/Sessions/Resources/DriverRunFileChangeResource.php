@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Casts\OptionCast;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +26,7 @@ final class DriverRunFileChangeResource extends Resource
 {
     /**
      * @param  Option<string>  $movedFrom
-     * @param  list<FileChangeRowData>  $rows
+     * @param  list<FileChangeItemData>  $items
      */
     public function __construct(
         #[Ulid]
@@ -37,7 +37,7 @@ final class DriverRunFileChangeResource extends Resource
         public readonly FileChangeType $type,
         public readonly int $added,
         public readonly int $removed,
-        #[DataCollectionOf(FileChangeRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(FileChangeItemData::class)]
+        public readonly array $items,
     ) {}
 }

@@ -110,21 +110,21 @@ final class RemoveUnusedParameters extends RefactorTool
     }
 
     /**
-     * Removes the arguments of the removed parameters from the call, named or at their place, the last place first.
+     * Removes the arguments of the removed parameters from the call, named or at their location, the last location first.
      *
-     * @param  list<array{int, string}>  $parameters  each removed parameter's place and name, the last place first
+     * @param  list<array{int, string}>  $parameters  each removed parameter's location and name, the last location first
      */
     private static function dropsFrom(MethodCall|StaticCall $call, array $parameters): bool
     {
         $dropped = false;
 
         foreach ($parameters as [$index, $name]) {
-            foreach ($call->args as $place => $argument) {
+            foreach ($call->args as $location => $argument) {
                 $isNamed = $argument instanceof Arg && $argument->name?->toString() === $name;
-                $isAtPlace = $argument instanceof Arg && $argument->name === null && $place === $index;
+                $isAtLocation = $argument instanceof Arg && $argument->name === null && $location === $index;
 
-                if ($isNamed || $isAtPlace) {
-                    array_splice($call->args, $place, 1);
+                if ($isNamed || $isAtLocation) {
+                    array_splice($call->args, $location, 1);
                     $dropped = true;
 
                     break;

@@ -637,7 +637,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
                 $depth++;
             } elseif (in_array($c, [')', ']', '}'], true)) {
                 $depth--;
-            } elseif ($c === $char && $depth === 0 && ! self::isOperatorPart($text, $i)) {
+            } elseif ($c === $char && $depth === 0 && ! self::isOperatorSegment($text, $i)) {
                 return $i;
             }
         }
@@ -645,7 +645,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
         return null;
     }
 
-    private static function isOperatorPart(string $text, int $i): bool
+    private static function isOperatorSegment(string $text, int $i): bool
     {
         if ($text[$i] !== '=') {
             return false;

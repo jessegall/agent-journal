@@ -14,7 +14,7 @@ use Domain\Projects\ProjectsStore;
 #[Tests(UpdateProjectLinkController::class)]
 final class UpdateProjectLinkControllerTest extends EngineTestCase
 {
-    public function test_the_report_links_the_project_and_answers_its_key_and_copy(): void
+    public function test_the_report_links_the_project_and_returns_its_key_and_copy(): void
     {
         config(['journal.projects.host_folder' => '/Users/someone/agent-journal/projects']);
         [$project, $code] = $this->waitingProject();

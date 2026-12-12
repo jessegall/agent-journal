@@ -40,7 +40,7 @@ final class DomainRegistryTest extends EngineTestCase
         $this->assertSame([], $this->classesOf($registry));
     }
 
-    public function test_domains_that_require_each_other_in_a_circle_are_refused_with_the_circle_named(): void
+    public function test_domains_that_require_each_different_in_a_circle_are_refused_with_the_circle_named(): void
     {
         $registry = new DomainRegistry([CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
         $circle = [CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class, CircleFirstDomain::class];

@@ -137,7 +137,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -201,9 +201,9 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the document has ended.
      */
-    private function assertMayChangeTo(DocumentStatus $status): void
+    private function assertCanChangeTo(DocumentStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
     }
 
     /**

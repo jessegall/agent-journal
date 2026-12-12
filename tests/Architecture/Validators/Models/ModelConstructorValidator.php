@@ -34,8 +34,8 @@ final readonly class ModelConstructorValidator extends ArchitectureValidator
             foreach ($class->getMethods() as $method) {
                 $start = $method->getStartFilePos();
                 $body = substr($file->code, $start, $method->getEndFilePos() - $start + 1);
-                $makesRecord = self::regexMatch(ModelClasses::ROW_SAVES_NEW, $body) === 1
-                    && self::regexMatch(ModelClasses::ROW_NOT_ONE_NEW, $body) === 0;
+                $makesRecord = self::regexMatch(ModelClasses::ITEM_SAVES_NEW, $body) === 1
+                    && self::regexMatch(ModelClasses::ITEM_NOT_ONE_NEW, $body) === 0;
                 $isNamedCreate = str_starts_with($method->name->toString(), 'create');
 
                 if ($method->isStatic() && $method->isPublic() && $makesRecord && ! $isNamedCreate) {

@@ -28,7 +28,7 @@ final class CollectionValues extends RefactorTool
     }
 
     /**
-     * Puts the values() call into the chain in place of the array_values() around it.
+     * Puts the values() call into the chain in location of the array_values() around it.
      */
     private function chainValues(CodebaseTree $tree): void
     {

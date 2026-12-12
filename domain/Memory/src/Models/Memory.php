@@ -127,7 +127,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -217,9 +217,9 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the memory has ended.
      */
-    private function assertMayChangeTo(MemoryStatus $status): void
+    private function assertCanChangeTo(MemoryStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -237,7 +237,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     private function assertOwnedBy(Actor $actor): void
     {
-        if ($this->isOtherActor($actor)) {
+        if ($this->isDifferentActor($actor)) {
             throw MemoryRefused::notOwned($this->number);
         }
     }
@@ -380,7 +380,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Whether the actor is not the one who wrote it.
      */
-    private function isOtherActor(Actor $actor): bool
+    private function isDifferentActor(Actor $actor): bool
     {
         return $this->actor_id !== $actor->getKey();
     }

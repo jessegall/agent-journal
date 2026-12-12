@@ -18,7 +18,7 @@ final class UpdateNotificationTest extends EngineTestCase
 {
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $notification = $this->notification();
         $this->recordEvents();

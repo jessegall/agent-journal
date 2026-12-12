@@ -95,10 +95,10 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
     private static function isPresenceValidation(Node $condition): bool
     {
         if ($condition instanceof BooleanNot) {
-            return self::isThisCall($condition->expr, self::PRESENCE_VALIDATIONS);
+            return self::isCurrentCall($condition->expr, self::PRESENCE_VALIDATIONS);
         }
 
-        return self::isThisCall($condition, ['missing']);
+        return self::isCurrentCall($condition, ['missing']);
     }
 
     /**
@@ -161,14 +161,14 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     private static function isInputRead(Node $node): bool
     {
-        return self::isThisCall($node, self::INPUT_READS);
+        return self::isCurrentCall($node, self::INPUT_READS);
     }
 
     /**
      * @param  list<string>  $methods
      * @return bool
      */
-    private static function isThisCall(Node $node, array $methods): bool
+    private static function isCurrentCall(Node $node, array $methods): bool
     {
         return $node instanceof MethodCall
             && $node->var instanceof Variable

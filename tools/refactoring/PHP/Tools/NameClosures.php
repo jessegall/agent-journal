@@ -32,7 +32,7 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
 /**
  * Fixes what NestedClosuresTest finds: moves what it flags into a private method named by hand. A closure that holds
  * another closure becomes the method, and a loop given a closure as one side of a condition becomes a method that
- * answers it. A place the tree cannot type is listed on stderr. Given as lines `<file>:<line> <name>` of a --list file.
+ * answers it. A location the tree cannot type is listed on stderr. Given as lines `<file>:<line> <name>` of a --list file.
  */
 final class NameClosures extends RefactorTool implements TakesArguments
 {
@@ -110,8 +110,8 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The places to move: on each flagged line, the outer closure that holds another, or the loop that is one side of
-     * a condition. With reporting on, a place that cannot move is named on the error output, and one without a name
+     * The locations to move: on each flagged line, the outer closure that holds another, or the loop that is one side of
+     * a condition. With reporting on, a location that cannot move is named on the error output, and one without a name
      * is shown on the output.
      *
      * @return list<array<string, mixed>>
@@ -149,7 +149,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
 
             $isClosure = $node instanceof Closure || $node instanceof ArrowFunction;
             $sites[] = [
-                'place' => $location,
+                'location' => $location,
                 'node' => $node,
                 'name' => $name,
                 'variables' => self::capturedBy($node),
@@ -166,7 +166,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Names a place that stays, and shows it with its method and text when it needs a name.
+     * Names a location that stays, and shows it with its method and text when it needs a name.
      */
     private function say(TreeFile $file, string $location, Node|null $node, string $reason): void
     {
@@ -269,7 +269,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Moves the place into a private method and puts a call in its place, when the tree gives all the types it needs.
+     * Moves the location into a private method and puts a call in its location, when the tree gives all the types it needs.
      *
      * @param  array<string, mixed>  $site
      */
@@ -279,23 +279,23 @@ final class NameClosures extends RefactorTool implements TakesArguments
         $types = self::typesOf($site);
         $count = count($site['variables']);
         $untyped = array_filter($site['parameters'], static fn (Param $parameter) => $parameter->type === null);
-        $missing = array_filter(range(0, $count), static fn (int $place) => ! isset($types[$place]));
+        $missing = array_filter(range(0, $count), static fn (int $location) => ! isset($types[$location]));
 
         if ($missing !== [] || $untyped !== []) {
-            $unknown = TreeTypes::unknownPartOf($site, (int) array_key_first($missing));
+            $unknown = TreeTypes::unknownSegmentOf($site, (int) array_key_first($missing));
             $why = $untyped !== [] ? 'a parameter of the closure has no type' : "the type of {$unknown} cannot be told from the tree";
-            fwrite(STDERR, "{$site['place']}\ttyped: {$why}\n");
+            fwrite(STDERR, "{$site['location']}\ttyped: {$why}\n");
 
             return;
         }
 
-        $builderDocumentation = self::enclosingBuilderDoc($node);
+        $builderDocumentation = self::enclosingBuilderDocument($node);
         $returnDescription = $types[$count];
-        $tags = $site['isClosure'] ? self::parameterDocsOf($site['parameters'], $builderDocumentation) : [];
+        $tags = $site['isClosure'] ? self::parameterDocumentsOf($site['parameters'], $builderDocumentation) : [];
         $parameters = array_map(static fn (Param $parameter) => clone $parameter, $site['parameters']);
 
-        foreach ($site['variables'] as $place => $variable) {
-            [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($types[$place]);
+        foreach ($site['variables'] as $location => $variable) {
+            [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($types[$location]);
             $file->importAll($classes);
             $parameters[] = new Param(new Expr\Variable($variable), null, new Identifier($native));
 
@@ -326,7 +326,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The return type a closure declares, or the one the tree gives; a native type, its doc type and its classes.
+     * The return type a closure declares, or the one the tree gives; a native type, its document type and its classes.
      *
      * @return array{Node, string|null, list<string>}
      */
@@ -350,7 +350,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * What takes the place's place: a first-class callable when the closure reads nothing around it, a short arrow
+     * What takes the location's location: a first-class callable when the closure reads nothing around it, a short arrow
      * that hands the method what it reads otherwise, and the method's answer for a loop.
      *
      * @param  array<string, mixed>  $site
@@ -412,14 +412,14 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * A doc line for each closure parameter declared Builder, with the query builder type the enclosing method
+     * A document line for each closure parameter declared Builder, with the query builder type the enclosing method
      * documents, such as Builder<Task>.
      *
      * @param  list<Param>  $parameters
      * @param  string|null  $builderDocumentation  the query builder type the enclosing method documents
      * @return list<string>
      */
-    private static function parameterDocsOf(array $parameters, string|null $builderDocumentation = null): array
+    private static function parameterDocumentsOf(array $parameters, string|null $builderDocumentation = null): array
     {
         $documentation = [];
 
@@ -438,7 +438,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * The query builder type the enclosing method documents for its builder, such as Builder<self>, which a closure
      * on that query receives.
      */
-    private static function enclosingBuilderDoc(Node $node): string|null
+    private static function enclosingBuilderDocument(Node $node): string|null
     {
         $documentation = MethodExtraction::enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
 
@@ -450,7 +450,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The types of the variables the place takes by position, and its value's last, given by the tree alone: a
+     * The types of the variables the location takes by position, and its value's last, given by the tree alone: a
      * closure's value is its return type. A position the tree cannot type is left out.
      *
      * @param  array<string, mixed>  $site
@@ -460,11 +460,11 @@ final class NameClosures extends RefactorTool implements TakesArguments
     {
         $types = [];
 
-        foreach ($site['variables'] as $place => $variable) {
+        foreach ($site['variables'] as $location => $variable) {
             $type = TreeTypes::variableTypeOf($variable, $site['node'], $site['class']);
 
             if ($type !== null) {
-                $types[$place] = $type;
+                $types[$location] = $type;
             }
         }
 

@@ -61,7 +61,7 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
         $faults = [];
 
         foreach ($model->getMethods() as $method) {
-            if (self::mayWriteClauses($method)) {
+            if (self::canWriteClauses($method)) {
                 continue;
             }
 
@@ -80,7 +80,7 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
     /**
      * Whether a method may write clauses: a scope, or a relation that constrains what it relates.
      */
-    private static function mayWriteClauses(ClassMethod $method): bool
+    private static function canWriteClauses(ClassMethod $method): bool
     {
         if (str_starts_with($method->name->toString(), 'scope')) {
             return true;

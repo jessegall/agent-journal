@@ -77,8 +77,8 @@ final class SharedPrefixNames extends RefactorTool
      */
     private function renameParameter(TreeFile $file, string $fault): void
     {
-        [, $place, $old, $new] = explode("\t", $fault);
-        [$class, $methodName] = explode('::', $place);
+        [, $location, $old, $new] = explode("\t", $fault);
+        [$class, $methodName] = explode('::', $location);
         $method = $this->methodOf($file, $class, $methodName);
 
         if ($method === null) {
@@ -96,7 +96,7 @@ final class SharedPrefixNames extends RefactorTool
             $variable->name = $newName;
         }
 
-        $this->renameInDocComment($method, $oldName, $newName);
+        $this->renameInDocumentComment($method, $oldName, $newName);
         $file->markChanged();
     }
 
@@ -111,7 +111,7 @@ final class SharedPrefixNames extends RefactorTool
         return null;
     }
 
-    private function renameInDocComment(ClassMethod $method, string $old, string $new): void
+    private function renameInDocumentComment(ClassMethod $method, string $old, string $new): void
     {
         $comment = $method->getDocComment();
 
@@ -142,7 +142,7 @@ final class SharedPrefixNames extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'The leading word goes from the parameter, its uses and its doc line.',
+                        'The leading word goes from the parameter, its uses and its document line.',
                         new SharedPrefixNames(),
                         ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
                     ),

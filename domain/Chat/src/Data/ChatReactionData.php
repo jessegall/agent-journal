@@ -16,6 +16,6 @@ final class ChatReactionData extends Data
     public function __construct(
         public readonly string $reaction,
         public readonly int $count,
-        public readonly bool $isMine,
+        public readonly bool $isViewers,
     ) {}
 }

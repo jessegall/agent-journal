@@ -18,15 +18,15 @@ final class InboxesIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $mine = $inboxes->create(new CreateInboxData('Mine'), [$actor]);
+        $viewers = $inboxes->create(new CreateInboxData('Mine'), [$actor]);
         $inboxes->create(new CreateInboxData('Not mine'));
 
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
             ->where('frame.title', 'Inboxes')
             ->has('results.items', 1)
-            ->where('results.items.0.key', $mine->id)
-            ->where('results.items.0.href', route('inboxes.show', $mine->id))
+            ->where('results.items.0.key', $viewers->id)
+            ->where('results.items.0.href', route('inboxes.show', $viewers->id))
             ->where('selectedKey', null));
     }
 

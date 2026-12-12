@@ -35,7 +35,7 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
-    public function test_a_plan_row_shows_how_many_of_its_tasks_are_done(): void
+    public function test_a_plan_item_shows_how_many_of_its_tasks_are_done(): void
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);

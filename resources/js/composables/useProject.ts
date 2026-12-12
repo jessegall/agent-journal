@@ -114,7 +114,7 @@ export function currentProjectHeaders(): Record<string, string> {
  * A project's name, with its number beside it when another project shares the name.
  */
 export function projectLabel(project: ProjectResource, projects: ProjectResource[]): string {
-    const isShared = projects.some((other) => other.id !== project.id && other.name === project.name);
+    const isShared = projects.some((different) => different.id !== project.id && different.name === project.name);
 
     return isShared ? `${project.name} · ${project.number}` : project.name;
 }

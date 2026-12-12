@@ -96,7 +96,7 @@ final class RepositoryImport extends RootModel
      */
     public function updateWith(UpdateRepositoryImportData $data, Option $projectId): void
     {
-        $this->assertMayChangeTo($data, $projectId);
+        $this->assertCanChangeTo($data, $projectId);
 
         $this->status = $data->status;
 
@@ -155,7 +155,7 @@ final class RepositoryImport extends RootModel
      * @param  Option<string>  $projectId
      * @return void
      */
-    private function assertMayChangeTo(UpdateRepositoryImportData $data, Option $projectId): void
+    private function assertCanChangeTo(UpdateRepositoryImportData $data, Option $projectId): void
     {
         $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
 

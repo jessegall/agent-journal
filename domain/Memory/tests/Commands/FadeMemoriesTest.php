@@ -33,12 +33,12 @@ final class FadeMemoriesTest extends EngineTestCase
 
     public function test_a_memory_of_another_actor_is_left_alone(): void
     {
-        $other = $this->memory($this->actor(), 4);
+        $different = $this->memory($this->actor(), 4);
         $actor = $this->actor();
 
         $this->dispatch(new FadeMemoriesCommand($actor->getKey()));
 
-        $this->assertDatabaseHas('memories', ['id' => $other->id, 'weight' => 4]);
+        $this->assertDatabaseHas('memories', ['id' => $different->id, 'weight' => 4]);
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

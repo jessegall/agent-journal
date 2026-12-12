@@ -21,13 +21,13 @@ final readonly class RecordReference
      */
     public static function fromText(string $text): self
     {
-        $parts = explode(self::SEPARATOR, $text, 2);
+        $segments = explode(self::SEPARATOR, $text, 2);
 
-        if (self::isNotTwoParts($parts)) {
+        if (self::isNotTwoSegments($segments)) {
             throw RecordReferenceMalformed::for($text);
         }
 
-        return new self($parts[0], $parts[1]);
+        return new self($segments[0], $segments[1]);
     }
 
     /**
@@ -49,19 +49,19 @@ final readonly class RecordReference
     /**
      * Whether both references name the same record.
      */
-    public function is(self $other): bool
+    public function is(self $different): bool
     {
-        return $this->type === $other->type && $this->id === $other->id;
+        return $this->type === $different->type && $this->id === $different->id;
     }
 
     /**
      * Whether the text did not split into a type and an id.
      *
-     * @param  array<array-key, mixed>  $parts
+     * @param  array<array-key, mixed>  $segments
      * @return bool
      */
-    private static function isNotTwoParts(array $parts): bool
+    private static function isNotTwoSegments(array $segments): bool
     {
-        return count($parts) !== 2 || $parts[0] === '' || $parts[1] === '';
+        return count($segments) !== 2 || $segments[0] === '' || $segments[1] === '';
     }
 }

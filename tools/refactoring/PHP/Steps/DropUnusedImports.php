@@ -28,7 +28,7 @@ final readonly class DropUnusedImports implements RefactorStep
 
     private function dropUnusedIn(TreeFile $file): void
     {
-        $used = self::usedFirstParts($file);
+        $used = self::usedFirstSegments($file);
         $comments = self::commentTexts($file);
 
         foreach ($file->nodesOf(Use_::class) as $import) {
@@ -55,11 +55,11 @@ final readonly class DropUnusedImports implements RefactorStep
     }
 
     /**
-     * The first part of every name the file writes outside its imports, as written: the alias an import gives.
+     * The first segment of every name the file writes outside its imports, as written: the alias an import gives.
      *
      * @return array<string, true>
      */
-    private static function usedFirstParts(TreeFile $file): array
+    private static function usedFirstSegments(TreeFile $file): array
     {
         $used = [];
 
@@ -73,7 +73,7 @@ final readonly class DropUnusedImports implements RefactorStep
     }
 
     /**
-     * The text of every comment of the file, doc comments included, where a type may name an import.
+     * The text of every comment of the file, document comments included, where a type may name an import.
      *
      * @return list<string>
      */
@@ -105,7 +105,7 @@ final readonly class DropUnusedImports implements RefactorStep
     }
 
     /**
-     * Whether the text holds the word on its own, not as part of a longer name.
+     * Whether the text holds the word on its own, not as segment of a longer name.
      */
     private static function holdsWord(string $text, string $word): bool
     {
@@ -115,7 +115,7 @@ final readonly class DropUnusedImports implements RefactorStep
             $before = $found === 0 ? ' ' : $text[$found - 1];
             $after = $text[$found + strlen($word)] ?? ' ';
 
-            if (! self::isNamePart($before) && ! self::isNamePart($after)) {
+            if (! self::isNameSegment($before) && ! self::isNameSegment($after)) {
                 return true;
             }
 
@@ -125,7 +125,7 @@ final readonly class DropUnusedImports implements RefactorStep
         return false;
     }
 
-    private static function isNamePart(string $character): bool
+    private static function isNameSegment(string $character): bool
     {
         return ctype_alnum($character) || $character === '_' || $character === '\\';
     }

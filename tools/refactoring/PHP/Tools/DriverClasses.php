@@ -18,21 +18,21 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Replaces each string that writes a driver's key with the driver's class, or with StreamJsonDriver::key() where a
- * --list line names the place as "<file>:<line>", such as a value sent over the wire. A built piece of a key and the
+ * --list line names the location as "<file>:<line>", such as a value sent over the wire. A built piece of a key and the
  * rules' own tests are left alone.
  */
 final class DriverClasses extends RefactorTool implements TakesArguments
 {
     /**
-     * @param  array<string, true>  $keyPlaces  the places, as "<file>:<line>", that keep the key, asked of the driver
+     * @param  array<string, true>  $keyLocations  the locations, as "<file>:<line>", that keep the key, asked of the driver
      */
-    public function __construct(private readonly array $keyPlaces = []) {}
+    public function __construct(private readonly array $keyLocations = []) {}
 
     public static function fromArguments(array $arguments): static
     {
-        $places = array_map(trim(...), $arguments);
+        $locations = array_map(trim(...), $arguments);
 
-        return new self(array_fill_keys($places, true));
+        return new self(array_fill_keys($locations, true));
     }
 
     // ----------[ Steps ]----------
@@ -78,20 +78,20 @@ final class DriverClasses extends RefactorTool implements TakesArguments
 
             if ($class !== null) {
                 $file->import($class);
-                $place = "{$relative}:{$string->getStartLine()}";
-                $file->replace($string, $this->driverOf($class, $place));
+                $location = "{$relative}:{$string->getStartLine()}";
+                $file->replace($string, $this->driverOf($class, $location));
             }
         }
     }
 
     /**
-     * The driver asked for its key at a listed place, and the driver's class anywhere else.
+     * The driver asked for its key at a listed location, and the driver's class anywhere else.
      */
-    private function driverOf(string $class, string $place): ClassConstFetch|StaticCall
+    private function driverOf(string $class, string $location): ClassConstFetch|StaticCall
     {
         $name = new Name(ClassNameText::shortName($class));
 
-        if (isset($this->keyPlaces[$place])) {
+        if (isset($this->keyLocations[$location])) {
             return new StaticCall($name, 'key');
         }
 

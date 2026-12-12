@@ -23,7 +23,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         config(['journal.accounts.driver_stdio_root' => $root]);
 
         $start = new ProgramStartOptions('claude', ['--print', '--model', 'haiku'], '/projects/scratch', None::create());
-        $this->app->make(DockerProgramLauncher::class)->launch($start);
+        $this->app->make(DockerProgramLauncher::class)->start($start);
 
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());
         $this->assertStringContainsString('@anthropic-ai/claude-code', (string) file_get_contents($docker->builtImages[0]->dockerfile()));
@@ -42,7 +42,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
         $start = new ProgramStartOptions('claude', ['--model', 'haiku', 'Hello'], '/projects/scratch', None::create());
 
-        $this->app->make(DockerProgramLauncher::class)->launchTerminal($start);
+        $this->app->make(DockerProgramLauncher::class)->startTerminal($start);
 
         $command = $docker->startedContainers[0]->command;
         $this->assertSame('EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr', end($command));

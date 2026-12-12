@@ -22,9 +22,9 @@ use PhpParser\Node\Stmt\Return_;
 final class ModelRelations
 {
     /**
-     * The relation kinds read.
+     * The relation types read.
      */
-    public const array KINDS = [
+    public const array TYPES = [
         'belongsTo',
         'hasMany',
         'hasOne',
@@ -32,7 +32,7 @@ final class ModelRelations
     ];
 
     /**
-     * Each plain relation of the class: [method, kind, related class, string arguments after the class as written].
+     * Each plain relation of the class: [method, type, related class, string arguments after the class as written].
      *
      * @return list<array{string, string, string, list<string>}>
      */
@@ -42,13 +42,13 @@ final class ModelRelations
 
         foreach ($class->getMethods() as $method) {
             $call = self::relationCallOf($method);
-            $kind = $call?->name instanceof Identifier ? $call->name->toString() : '';
+            $type = $call?->name instanceof Identifier ? $call->name->toString() : '';
             $related = $call === null ? null : self::classArgumentOf($call);
 
-            if ($call !== null && $related !== null && in_array($kind, self::KINDS, true)) {
+            if ($call !== null && $related !== null && in_array($type, self::TYPES, true)) {
                 $found[] = [
                     $method->name->toString(),
-                    $kind,
+                    $type,
                     $related,
                     self::extraArgumentsOf($call),
                 ];

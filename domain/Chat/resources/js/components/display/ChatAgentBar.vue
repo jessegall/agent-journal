@@ -19,7 +19,7 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
     <div class="flex min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
         <span class="flex min-w-0 items-center gap-2">
             <span class="min-w-0 truncate font-mono" data-running-command>
-                <StateBadge :label="bar.doing" :tone="tone" />
+                <StateBadge :label="bar.active" :tone="tone" />
             </span>
             <template v-if="bar.stop !== null">
                 <ChatStopButton :stop="bar.stop" />

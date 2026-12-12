@@ -1,5 +1,5 @@
 /**
- * Walks the GitHub device sign-in form with its begin, poll and cancel requests answered by the walk: an unreadable reply
+ * Walks the GitHub device sign-in form with its begin, poll and cancel requests replied by the walk: an unreadable reply
  * stops the loop and offers Retry, a refused poll ends or reports, Cancel during a scheduled retry stops every poll, a
  * reply that lands after the form is gone changes nothing, and two tabs keep separate attempt ids.
  *

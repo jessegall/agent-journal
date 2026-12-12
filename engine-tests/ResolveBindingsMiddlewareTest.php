@@ -20,10 +20,10 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
     public function test_a_root_target_is_loaded_and_a_child_found_through_it(): void
     {
         $actor = $this->actor()->getKey();
-        $shelf = $this->dispatch(new StockShelfCommand('Fiction'));
-        $book = $this->dispatch(new ShelveBookCommand($shelf->id, 'Dune'));
+        $collection = $this->dispatch(new StockShelfCommand('Fiction'));
+        $book = $this->dispatch(new ShelveBookCommand($collection->id, 'Dune'));
 
-        $found = $this->dispatch(new FindBookCommand($shelf->id, $book->id));
+        $found = $this->dispatch(new FindBookCommand($collection->id, $book->id));
 
         $this->assertSame($book->id, $found->id);
     }
@@ -31,11 +31,11 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
     public function test_a_child_under_another_root_is_not_found(): void
     {
         $actor = $this->actor()->getKey();
-        $shelf = $this->dispatch(new StockShelfCommand('Fiction'));
-        $other = $this->dispatch(new StockShelfCommand('History'));
-        $book = $this->dispatch(new ShelveBookCommand($other->id, 'Rome'));
+        $collection = $this->dispatch(new StockShelfCommand('Fiction'));
+        $different = $this->dispatch(new StockShelfCommand('History'));
+        $book = $this->dispatch(new ShelveBookCommand($different->id, 'Rome'));
 
-        $this->assertThrows(fn () => $this->dispatch(new FindBookCommand($shelf->id, $book->id)), ModelNotFoundException::class);
+        $this->assertThrows(fn () => $this->dispatch(new FindBookCommand($collection->id, $book->id)), ModelNotFoundException::class);
     }
 
     public function test_actor_targets_are_bound_as_actors(): void
@@ -47,7 +47,7 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
         $this->assertSame($readerIds, $ids);
     }
 
-    public function test_an_actor_of_another_kind_is_refused(): void
+    public function test_an_actor_of_another_type_is_refused(): void
     {
         $this->assertThrows(fn () => $this->dispatch(new ShelfKeeperOnlyCommand($this->actor()->getKey())), ActorRefused::class);
     }

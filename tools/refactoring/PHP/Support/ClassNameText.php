@@ -64,7 +64,7 @@ final class ClassNameText
         return array_values(array_unique($matches[0]));
     }
 
-    public static function isNamePart(string $character): bool
+    public static function isNameSegment(string $character): bool
     {
         return $character !== '' && (ctype_alnum($character) || $character === '_' || $character === '\\');
     }

@@ -25,13 +25,13 @@ use PHPStan\PhpDocParser\ParserConfig;
 use PHPStan\PhpDocParser\Printer\Printer;
 
 /**
- * Reads and changes doc comments through PHPStan's doc parser, printing a change so the rest of the comment keeps its
- * form, and builds new doc comments from their nodes.
+ * Reads and changes document comments through PHPStan's document parser, printing a change so the rest of the comment keeps its
+ * form, and builds new document comments from their nodes.
  */
 final class DocumentationComment
 {
     /**
-     * A doc comment of one line of text and the tags given, as "@name" => value.
+     * A document comment of one line of text and the tags given, as "@name" => value.
      *
      * @param  array<string, string>  $tags
      * @return string

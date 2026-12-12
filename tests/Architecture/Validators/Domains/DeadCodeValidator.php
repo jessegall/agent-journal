@@ -170,7 +170,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
     private static function namesIn(array $statements): array
     {
         $names = array_map(self::fullNameOf(...), NodeIndex::findInstanceOf($statements, Name::class));
-        array_push($names, ...self::docCommentNamesIn($statements));
+        array_push($names, ...self::documentCommentNamesIn($statements));
 
         return array_values(array_unique($names));
     }
@@ -181,7 +181,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
      * @param  list<Node>  $statements
      * @return list<string>
      */
-    private static function docCommentNamesIn(array $statements): array
+    private static function documentCommentNamesIn(array $statements): array
     {
         $namespace = NodeIndex::findFirstInstanceOf($statements, Namespace_::class)?->name?->toString() ?? '';
         $imports = [];
@@ -194,7 +194,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
 
         $names = [];
 
-        foreach (NodeIndex::find($statements, self::hasDocComment(...)) as $node) {
+        foreach (NodeIndex::find($statements, self::hasDocumentComment(...)) as $node) {
             self::regexMatchAll('/(?<![\\\\\w$])[A-Z]\w*/', $node->getDocComment()->getText(), $words);
 
             foreach ($words[0] as $word) {
@@ -205,7 +205,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
         return $names;
     }
 
-    private static function hasDocComment(Node $node): bool
+    private static function hasDocumentComment(Node $node): bool
     {
         return $node->getDocComment() !== null;
     }

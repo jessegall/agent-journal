@@ -188,7 +188,7 @@ final readonly class MethodReceiverReader
         return match (true) {
             $class === null => Receiver::unknown(),
             $this->isSameClass($class) => $this->selfReceiver(ReceiverOrigin::SameClass),
-            default => new Receiver(ReceiverOrigin::OtherClass, $class),
+            default => new Receiver(ReceiverOrigin::DifferentClass, $class),
         };
     }
 
@@ -247,7 +247,7 @@ final readonly class MethodReceiverReader
 
         return $this->isSameClass($class)
             ? $this->selfReceiver(ReceiverOrigin::NewRecord)
-            : new Receiver(ReceiverOrigin::OtherClass, $class);
+            : new Receiver(ReceiverOrigin::DifferentClass, $class);
     }
 
     private function receiverOfProperty(Expr $owner): Receiver
@@ -290,7 +290,7 @@ final readonly class MethodReceiverReader
         return match (true) {
             $this->isSameClass($class) && $makesRecord => $this->selfReceiver(ReceiverOrigin::NewRecord),
             $this->isSameClass($class) => $this->selfReceiver(ReceiverOrigin::SelfQuery),
-            default => new Receiver(ReceiverOrigin::OtherQuery, $class),
+            default => new Receiver(ReceiverOrigin::DifferentQuery, $class),
         };
     }
 }

@@ -35,10 +35,10 @@ final class ScriptRunnerTest extends EngineTestCase
     public function test_if_and_else_yield_the_line_of_the_branch_taken(): void
     {
         $review = $this->runScript('PromptSubmitted', ['prompt' => ['text' => 'review']]);
-        $other = $this->runScript('PromptSubmitted', ['prompt' => ['text' => 'hello']]);
+        $different = $this->runScript('PromptSubmitted', ['prompt' => ['text' => 'hello']]);
 
         $this->assertEquals([new ContextLine('Read the diff.')], $review);
-        $this->assertEquals([new ContextLine('Say what you will do.')], $other);
+        $this->assertEquals([new ContextLine('Say what you will do.')], $different);
     }
 
     public function test_a_requirement_that_fails_denies_with_what_was_required(): void

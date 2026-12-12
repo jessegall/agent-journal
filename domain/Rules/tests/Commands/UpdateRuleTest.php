@@ -20,7 +20,7 @@ final class UpdateRuleTest extends EngineTestCase
 {
     private const string SAMPLE_WRITE_SHORT_SENTENCES = 'Write short sentences.';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $rule = $this->rule();
         $this->recordEvents();

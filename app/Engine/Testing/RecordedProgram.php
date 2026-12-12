@@ -20,7 +20,7 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * @var list<ProgramStartOptions>
      */
-    public array $launches = [];
+    public array $starts = [];
 
     /**
      * @var list<RecordedTerminal>
@@ -58,8 +58,8 @@ final class RecordedProgram implements ProgramLauncher
     public static function fromFile(string $path): self
     {
         $text = (string) file_get_contents($path);
-        $parts = explode("\n", $text);
-        $lines = array_filter($parts);
+        $segments = explode("\n", $text);
+        $lines = array_filter($segments);
         $recording = array_map(self::entryOf(...), $lines);
 
         return new self(array_values($recording));
@@ -68,16 +68,16 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * Starts the next recorded program run, checking the arguments against the recording.
      */
-    public function launch(ProgramStartOptions $start): ProgramConnection
+    public function start(ProgramStartOptions $start): ProgramConnection
     {
-        $entries = $this->nextLaunchOf($start);
+        $entries = $this->nextStartOf($start);
 
         return new RecordedConnection($entries);
     }
 
-    public function launchTerminal(ProgramStartOptions $start): TerminalConnection
+    public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
-        $entries = $this->nextLaunchOf($start);
+        $entries = $this->nextStartOf($start);
         $terminal = new RecordedTerminal($entries, $this->hookLog);
         $this->terminals[] = $terminal;
 
@@ -89,9 +89,9 @@ final class RecordedProgram implements ProgramLauncher
      *
      * @return list<array{direction: string, line: string}>
      */
-    private function nextLaunchOf(ProgramStartOptions $start): array
+    private function nextStartOf(ProgramStartOptions $start): array
     {
-        $this->launches[] = $start;
+        $this->starts[] = $start;
         $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');
         $message = 'The program was started with other arguments than recorded.';
         RecordedConnection::assertMatchesRecording($generation[0]['line'], $start->arguments, $message);

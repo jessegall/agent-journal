@@ -20,7 +20,7 @@ use PhpOption\Some;
  */
 abstract readonly class JsonHookProtocol implements ProviderHooks
 {
-    private const int DENIED_EXIT_CODE = 2;
+    private const int REFUSED_EXIT_CODE = 2;
 
     /**
      * What each of this program's own tools does, by the name the program gives it; any other tool is another kind.
@@ -149,7 +149,7 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
             return [
                 'stdout' => '',
                 'stderr' => $response->reason->get(),
-                'exitCode' => self::DENIED_EXIT_CODE,
+                'exitCode' => self::REFUSED_EXIT_CODE,
             ];
         }
 

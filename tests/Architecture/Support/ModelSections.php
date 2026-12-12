@@ -23,7 +23,7 @@ use RuntimeException;
 final class ModelSections
 {
     /** The sections a method is placed in by what it is, never kept in because it sits there. */
-    public const array BY_LOOKS = [
+    public const array BY_CHECKS = [
         'Predicates',
         'Getters',
         'Accessors',
@@ -59,7 +59,7 @@ final class ModelSections
 
     public const string MARKER_ANYWHERE = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/m';
 
-    public const string ROW_WRITES = '/->(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
+    public const string ITEM_WRITES = '/->(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
 
     /**
      * Whether a method is an accessor: it returns an Attribute, whatever its visibility.
@@ -133,9 +133,9 @@ final class ModelSections
             in_array($returns, self::RELATIONS, true) => 'Relations',
             str_starts_with($name, 'assert') => 'Asserts',
             ! $method->isPublic() => 'Internals',
-            $method->isStatic() && preg_match(ModelClasses::ROW_MAKES, $body) === 1 => 'Constructors',
+            $method->isStatic() && preg_match(ModelClasses::ITEM_MAKES, $body) === 1 => 'Constructors',
             $method->isStatic() => 'Queries',
-            in_array($returns, ['void', 'never'], true) || preg_match(self::ROW_WRITES, $body) === 1 => 'Mutations',
+            in_array($returns, ['void', 'never'], true) || preg_match(self::ITEM_WRITES, $body) === 1 => 'Mutations',
             self::returnsBool($method) => 'Predicates',
             default => 'Getters',
         };
@@ -213,7 +213,7 @@ final class ModelSections
 
             $body = substr($source, $method->getStartFilePos(), $method->getEndFilePos() + 1 - $method->getStartFilePos());
 
-            $isBuilder = $method->isStatic() && preg_match(ModelClasses::ROW_MAKES, $body) === 1;
+            $isBuilder = $method->isStatic() && preg_match(ModelClasses::ITEM_MAKES, $body) === 1;
 
             if (! $isBuilder || count($selfCallers) !== 1) {
                 continue;
@@ -260,7 +260,7 @@ final class ModelSections
      * The read a statement binds, as the name of its variable, when it reads one row that may be missing: ->first() or
      * ->find(...); null for any other statement.
      */
-    private static function readRowOf(Node\Stmt $statement): string|null
+    private static function readItemOf(Node\Stmt $statement): string|null
     {
         $assign = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
         $read = $assign instanceof Node\Expr\Assign ? $assign->expr : null;
@@ -323,7 +323,7 @@ final class ModelSections
             $hasWorked = false;
 
             foreach ($statements as $at => $statement) {
-                $record = self::readRowOf($statement);
+                $record = self::readItemOf($statement);
                 $next = $statements[$at + 1] ?? null;
 
                 if ($record !== null && $next !== null && self::judgesAbsence($next, $record)) {
@@ -498,7 +498,7 @@ final class ModelSections
 
             $current = null;
 
-            if (in_array($name, self::SECTIONS, true) && ! in_array($name, self::BY_LOOKS, true)) {
+            if (in_array($name, self::SECTIONS, true) && ! in_array($name, self::BY_CHECKS, true)) {
                 $current = $name;
             }
         }

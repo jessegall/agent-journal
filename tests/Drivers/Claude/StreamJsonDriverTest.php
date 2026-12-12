@@ -22,7 +22,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 {
     private const string SESSION = '00000000-0000-4000-8000-000000000001';
 
-    public function test_two_turns_are_answered_and_a_third_is_stopped(): void
+    public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $events = new RecordedEvents();
@@ -48,7 +48,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new RecordedEvents());
 
-        $this->assertSame(['--resume', self::SESSION], array_slice($launcher->launches[1]->arguments, -2));
+        $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -2));
     }
 
     public function test_an_effort_is_passed_to_claude(): void
@@ -58,7 +58,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $driver->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new RecordedEvents());
 
-        $arguments = $launcher->launches[0]->arguments;
+        $arguments = $launcher->starts[0]->arguments;
         $effortAt = array_search('--effort', $arguments, true);
         $this->assertSame('high', $arguments[$effortAt + 1]);
     }

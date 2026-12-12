@@ -32,7 +32,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $frames = ActorFrame::stackOf($actor);
         $states = array_map($this->stateOf(...), $frames);
-        $result = $this->walk->askStates($states, $handler, $input);
+        $result = $this->walk->requestStates($states, $handler, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
 
         foreach ($reached as $index => $frame) {

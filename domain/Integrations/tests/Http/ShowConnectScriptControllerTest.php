@@ -27,7 +27,7 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
             ->assertSee($authorization, false);
     }
 
-    public function test_any_other_code_is_not_found(): void
+    public function test_any_different_code_is_not_found(): void
     {
         $this->withExceptionHandling();
 

@@ -212,7 +212,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses any move except reopening when the task has ended.
      */
-    private function assertMayChangeTo(TaskStatus $status): void
+    private function assertCanChangeTo(TaskStatus $status): void
     {
         if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
@@ -234,7 +234,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     private function moveTo(TaskStatus $status): void
     {
-        $this->assertMayChangeTo($status);
+        $this->assertCanChangeTo($status);
         $this->status = $status;
 
         if (! $status->isEnded()) {

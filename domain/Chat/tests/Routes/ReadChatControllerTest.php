@@ -17,12 +17,12 @@ final class ReadChatControllerTest extends EngineTestCase
 {
     public function test_the_viewer_reads_every_message_another_actor_wrote_in_the_chat(): void
     {
-        $other = $this->actor();
+        $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$other, $viewer]);
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('First'));
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('Second'));
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$different, $viewer]);
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('First'));
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('Second'));
         $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read")->assertRedirect("/chats/{$chat->id}");

@@ -21,9 +21,9 @@ final readonly class LiveGroup
     public static function nameOf(string $group): string
     {
         $qualified = '\\'.$group;
-        $lastPart = (string) strrchr($qualified, '\\');
+        $lastSegment = (string) strrchr($qualified, '\\');
 
-        return substr($lastPart, 1);
+        return substr($lastSegment, 1);
     }
 
     /**

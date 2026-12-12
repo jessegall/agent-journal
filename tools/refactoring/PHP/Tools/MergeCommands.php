@@ -116,7 +116,7 @@ final class MergeCommands extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Imports what the moved calls name, and writes the replacement's name in the file's doc comments.
+     * Imports what the moved calls name, and writes the replacement's name in the file's document comments.
      *
      * @param  array{replacement: string, template: list<string>, imports: list<string>}  $merge
      */
@@ -275,7 +275,7 @@ final class MergeCommands extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Writes the replacement's short name for the retired one in the file's doc comments.
+     * Writes the replacement's short name for the retired one in the file's document comments.
      */
     private static function renameInComments(TreeFile $file, string $retired, string $replacement): void
     {
@@ -359,7 +359,7 @@ final class MergeCommands extends RefactorTool implements TakesArguments
 
     /**
      * The call's arguments by placeholder: {n} is its n-th argument, {name} the argument the old command's
-     * constructor names so, given by place or by name; an optional parameter left out holds its default.
+     * constructor names so, given by location or by name; an optional parameter left out holds its default.
      *
      * @return array<string, Expr>
      */

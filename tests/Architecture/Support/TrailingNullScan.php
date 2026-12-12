@@ -233,11 +233,11 @@ final readonly class TrailingNullScan extends ArchitectureValidator
             return self::className($receiver->class, $receiver);
         }
 
-        if (self::isThis($receiver)) {
+        if (self::isCurrent($receiver)) {
             return self::className(new Name('self'), $receiver);
         }
 
-        if ($receiver instanceof Expr\PropertyFetch && self::isThis($receiver->var)) {
+        if ($receiver instanceof Expr\PropertyFetch && self::isCurrent($receiver->var)) {
             $reader = new DeclaredTypeReader(static fn () => null);
             $types = $reader->typesOf($receiver);
             $classes = array_values(array_diff($types, ['null']));
@@ -296,7 +296,7 @@ final readonly class TrailingNullScan extends ArchitectureValidator
         };
     }
 
-    private static function isThis(Expr $expression): bool
+    private static function isCurrent(Expr $expression): bool
     {
         return $expression instanceof Expr\Variable && $expression->name === 'this';
     }

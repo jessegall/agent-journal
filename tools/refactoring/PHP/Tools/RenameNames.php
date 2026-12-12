@@ -25,14 +25,14 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  * The one rename tool: renames every name holding a word of the map in PHP, TypeScript and Vue, in one run; give every
  * rename of a piece of work in one map. A dry run prints the diffs; shell names are renamed by hand.
  *
- *   php tools/refactor rename --map=answered:carried,answerMessage:recordMessage [--type=class,method]
+ *   php tools/refactor rename --map=replied:carried,answerMessage:recordMessage [--type=class,method]
  *       [--namespace=App\\Sessions] [--path=app] [--verb] [--apply]
  *
  * --verb renames only actions that start with the word; --type, --namespace and --path limit the names chosen.
  */
 final class RenameNames extends RefactorTool implements TakesArguments
 {
-    private const array TYPE_KINDS = [
+    private const array TYPE_TYPES = [
         'class',
         'interface',
         'trait',
@@ -178,7 +178,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
         $renamed = $this->replacedWord($shortName);
         $location = (string) preg_replace('/:\d+$/', '', $declared->location);
         $file = str_starts_with($location, $this->root.'/') ? substr($location, strlen($this->root) + 1) : $location;
-        $isType = in_array($declared->declarationType, self::TYPE_KINDS, true);
+        $isType = in_array($declared->declarationType, self::TYPE_TYPES, true);
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
 
         match (true) {
@@ -333,7 +333,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The places of the segments that spell the phrase from a segment on, word segments with at most one separator
+     * The locations of the segments that spell the phrase from a segment on, word segments with at most one separator
      * between two of them, or none when the phrase does not start there.
      *
      * @param  list<string>  $segments
@@ -431,7 +431,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
             private function enumCase(): ToolFixtureCase
             {
                 $path = self::RECEIVER_FIXTURES.'/EnumAndMembers';
-                $tool = RenameNames::fromArguments(['--map=kind:sort', '--path='.$path]);
+                $tool = RenameNames::fromArguments(['--map=type:sort', '--path='.$path]);
 
                 return new ToolFixtureCase('an enum and the members spelling its word are renamed in one run', $tool, [
                     "{$path}/Caller.php",

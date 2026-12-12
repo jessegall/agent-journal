@@ -22,7 +22,7 @@ final class AppServerDriverTest extends EngineTestCase
 {
     private const string THREAD = '00000000-0000-4000-8000-000000000002';
 
-    public function test_two_turns_are_answered_and_a_third_is_stopped(): void
+    public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
         $events = new RecordedEvents();
         $driver = new AppServerDriver($this->recordedCodex());
@@ -39,7 +39,7 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 
-    public function test_a_resumed_thread_answers_from_its_history(): void
+    public function test_a_resumed_thread_returns_from_its_history(): void
     {
         $launcher = $this->recordedCodex();
         $driver = new AppServerDriver($launcher);
@@ -49,7 +49,7 @@ final class AppServerDriverTest extends EngineTestCase
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
         $run->send('Which fruit word did you reply with first? Reply with that one word only.');
 
-        $this->assertSame(['app-server', '--stdio'], $launcher->launches[1]->arguments);
+        $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
     }
 
@@ -65,6 +65,6 @@ final class AppServerDriverTest extends EngineTestCase
 
         new AppServerDriver($launcher)->start($start, new RecordedEvents());
 
-        $this->assertContains('model_reasoning_effort="high"', $launcher->launches[0]->arguments);
+        $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
     }
 }

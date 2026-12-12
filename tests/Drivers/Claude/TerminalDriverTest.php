@@ -45,7 +45,7 @@ final class TerminalDriverTest extends EngineTestCase
         $run->stop();
         $run->stop();
 
-        $this->assertCount(1, $launcher->launches);
+        $this->assertCount(1, $launcher->starts);
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
@@ -185,6 +185,6 @@ final class TerminalDriverTest extends EngineTestCase
 
         $run->send('Reply with exactly the word: apple');
 
-        $this->assertContains('--effort', $launcher->launches[0]->arguments);
+        $this->assertContains('--effort', $launcher->starts[0]->arguments);
     }
 }

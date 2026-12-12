@@ -45,7 +45,7 @@ final readonly class RenameMembersStep implements RefactorStep
     ];
 
     /**
-     * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
+     * @param  list<list<string>>  $renames  the member type word, the class or folder, the old name and the new name
      * @param  list<string>  $with  other classes whose member of the same name is renamed as well
      */
     public function __construct(
@@ -117,8 +117,8 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Makes the edits in the file's working tree: each names a variable or an identifier by the place it was parsed at,
-     * or a stretch of a doc comment.
+     * Makes the edits in the file's working tree: each names a variable or an identifier by the location it was parsed at,
+     * or a stretch of a document comment.
      *
      * @param  list<array{int, int, string}>  $edits
      */
@@ -138,10 +138,10 @@ final readonly class RenameMembersStep implements RefactorStep
             $nodeAt[$node->getStartFilePos().':'.$node->getEndFilePos()] = $node;
         }
 
-        $docs = [];
+        $documents = [];
 
         foreach ($file->find(static fn (Node $node): bool => $node->getDocComment() !== null) as $node) {
-            $docs[] = $node;
+            $documents[] = $node;
         }
 
         foreach ($unique as [$start, $end, $text]) {
@@ -153,7 +153,7 @@ final readonly class RenameMembersStep implements RefactorStep
             } elseif ($node instanceof Node\Identifier) {
                 $node->name = $name;
             } else {
-                self::editDocument($docs, $start, $end, $text);
+                self::editDocument($documents, $start, $end, $text);
             }
         }
 
@@ -161,9 +161,9 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Replaces the stretch of the doc comment that holds the positions.
+     * Replaces the stretch of the document comment that holds the positions.
      *
-     * @param  list<Node>  $owners  the nodes that carry a doc comment
+     * @param  list<Node>  $owners  the nodes that carry a document comment
      */
     private static function editDocument(array $owners, int $start, int $end, string $text): void
     {
@@ -243,7 +243,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Prints what one rename changed, and the places left to check by hand.
+     * Prints what one rename changed, and the locations left to check by hand.
      *
      * @param  list<string>  $rename
      * @param  array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}  $changes
@@ -280,7 +280,7 @@ final readonly class RenameMembersStep implements RefactorStep
     private function renameMember(array $all, array $searched, array $index, array $namedIndex, array $rename): array
     {
         [$what, $owner, $old, $new] = array_pad($rename, 4, '');
-        $kinds = [
+        $types = [
             'method',
             'property',
             'constant',
@@ -288,7 +288,7 @@ final readonly class RenameMembersStep implements RefactorStep
             'argument',
         ];
 
-        if (! in_array($what, $kinds, true) || $owner === '' || $old === '' || $new === '') {
+        if (! in_array($what, $types, true) || $owner === '' || $old === '' || $new === '') {
             throw self::malformed();
         }
 
@@ -545,7 +545,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
     /**
      * The class and every project class that extends it, directly or further down: the classes a static call through
-     * one of them can reach. Interfaces and traits play no part, as a static call always names its class.
+     * one of them can reach. Interfaces and traits play no segment, as a static call always names its class.
      *
      * @param  array<string, array{parent: string|null}>  $index
      * @return list<string>
@@ -881,7 +881,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The nearest node above of the kind given.
+     * The nearest node above of the type given.
      *
      * @template T of Node
      *
@@ -900,7 +900,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The places one node names the member: its declaration in the family, an instance call or access by name, a static
+     * The locations one node names the member: its declaration in the family, an instance call or access by name, a static
      * call, access or constant of the family, and a named argument passed to a family constructor.
      *
      * @param  array<string, true>  $family
@@ -1052,7 +1052,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 ];
             }
 
-            array_push($sites, ...self::docSites($method->getDocComment(), $old, $new));
+            array_push($sites, ...self::documentSites($method->getDocComment(), $old, $new));
         }
 
         return $sites;
@@ -1085,7 +1085,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 $statements,
                 static fn (Node $node) => $node instanceof Node\FunctionLike,
             ) as $function) {
-                array_push($found, ...self::docSites($function->getDocComment(), $old, $new));
+                array_push($found, ...self::documentSites($function->getDocComment(), $old, $new));
             }
 
             if ($found !== []) {
@@ -1126,11 +1126,11 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The $old mentions of a doc comment, such as its @param line.
+     * The $old mentions of a document comment, such as its @param line.
      *
      * @return list<array{int, int, string}>
      */
-    private static function docSites(Doc|null $documentation, string $old, string $new): array
+    private static function documentSites(Doc|null $documentation, string $old, string $new): array
     {
         if ($documentation === null) {
             return [];

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -484,7 +483,7 @@ final readonly class DataExitScan extends ArchitectureValidator
     {
         $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_METHOD;
 
-        return $isNamed && self::isRootedAtThis($call->var) && ! $call->isFirstClassCallable();
+        return $isNamed && self::isRootedAtCurrent($call->var) && ! $call->isFirstClassCallable();
     }
 
     /**
@@ -513,7 +512,7 @@ final readonly class DataExitScan extends ArchitectureValidator
         $types = [];
 
         foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
-            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
+            if (! self::isRootedAtCurrent($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
                 || self::isPipelineRun($call) || self::isScopeRestriction($call)) {
                 continue;
             }
@@ -603,7 +602,7 @@ final readonly class DataExitScan extends ArchitectureValidator
             $made !== null => [$made],
             $value instanceof Node\Expr\Variable && is_string($value->name) => $variables[$value->name] ?? [],
             $value instanceof Node\Expr\PropertyFetch && $value->name instanceof Node\Identifier => $properties[$value->name->toString()] ?? [],
-            $value instanceof MethodCall && self::isThis($value->var) && $value->name instanceof Node\Identifier => $returns[$value->name->toString()] ?? [],
+            $value instanceof MethodCall && self::isCurrent($value->var) && $value->name instanceof Node\Identifier => $returns[$value->name->toString()] ?? [],
             $value instanceof MethodCall && $value->name instanceof Node\Identifier => array_map(
                 fn (string $receiver) => self::CALL_MARK.$receiver.'::'.$value->name->toString(),
                 self::typesOf($value->var, $variables, $properties, $returns),
@@ -617,16 +616,16 @@ final readonly class DataExitScan extends ArchitectureValidator
         };
     }
 
-    private static function isRootedAtThis(Node\Expr $value): bool
+    private static function isRootedAtCurrent(Node\Expr $value): bool
     {
         while ($value instanceof Node\Expr\PropertyFetch) {
             $value = $value->var;
         }
 
-        return self::isThis($value);
+        return self::isCurrent($value);
     }
 
-    private static function isThis(Node\Expr $value): bool
+    private static function isCurrent(Node\Expr $value): bool
     {
         return $value instanceof Node\Expr\Variable && $value->name === 'this';
     }
@@ -640,7 +639,7 @@ final readonly class DataExitScan extends ArchitectureValidator
         $isSelfFactory = $value instanceof StaticCall && $value->class instanceof Name
             && in_array(strtolower($value->class->toString()), ['self', 'static'], true);
 
-        return self::isThis($value) || $isSelfFactory;
+        return self::isCurrent($value) || $isSelfFactory;
     }
 
     /**

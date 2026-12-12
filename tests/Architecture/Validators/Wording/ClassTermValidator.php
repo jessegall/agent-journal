@@ -38,12 +38,12 @@ final readonly class ClassTermValidator extends ArchitectureValidator
     /**
      * The endings that hide what kind of class a class is.
      */
-    private const string HIDDEN_KIND = '/(List|Map|Catalogue|Catalog|Directory|Book|Lookup)$/';
+    private const string HIDDEN_TYPE = '/(List|Map|Catalogue|Catalog|Directory|Book|Lookup)$/';
 
     /**
      * The kinds a class may be, by the class or contract that makes it so.
      */
-    private const array KINDS = [
+    private const array TYPES = [
         'data' => Data::class,
         'dto' => Dto::class,
         'resource' => Resource::class,
@@ -103,7 +103,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
 
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
-            $kinds = array_keys(array_filter(self::KINDS, static fn (string $base) => Reflector::matchesType($class, $base)));
+            $kinds = array_keys(array_filter(self::TYPES, static fn (string $base) => Reflector::matchesType($class, $base)));
 
             array_push($kinds, ...self::shapesOf($reflector, $class));
             $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $kinds];
@@ -143,7 +143,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         $endsIn = static fn (string $ending): bool => str_ends_with($name, $ending);
         $faults = [];
 
-        if (preg_match(self::HIDDEN_KIND, $name) === 1) {
+        if (preg_match(self::HIDDEN_TYPE, $name) === 1) {
             $faults[] = 'hides its kind';
         }
 

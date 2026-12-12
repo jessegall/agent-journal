@@ -30,7 +30,7 @@ final class ModelAccessors
         .'\$this->assert\w*\(|self::assert\w*\(|\$this->\w+\s*(=[^=>]|\?\?=|\+=|-=|\.=)/';
 
     /** What a body does when it reads rows, which an accessor never does, so such an answer stays a method. */
-    public const string ROW_READS = '/::query\(|->query\(|\b(self|static)::\w*[wW]here|DB::|->load(Missing|Count)?\(|'
+    public const string ITEM_READS = '/::query\(|->query\(|\b(self|static)::\w*[wW]here|DB::|->load(Missing|Count)?\(|'
         .'\$this->\w+\(\)->(where|get|first|sole|count|exists|pluck|latest|oldest|orderBy|find)\w*\(/';
 
     /** The static answers of a model that name it and read no row: its stored actor type and its link type. */
@@ -46,11 +46,11 @@ final class ModelAccessors
      * @param  list<string>  $followed  the methods of the model already followed, so a loop of calls ends
      * @return bool
      */
-    private static function readsRows(string $source, string $class, Class_ $model, ClassMethod $method, array $followed): bool
+    private static function readsItems(string $source, string $class, Class_ $model, ClassMethod $method, array $followed): bool
     {
         $body = substr($source, $method->getStartFilePos(), $method->getEndFilePos() + 1 - $method->getStartFilePos());
 
-        if (preg_match(self::ROW_READS, $body) === 1) {
+        if (preg_match(self::ITEM_READS, $body) === 1) {
             return true;
         }
 
@@ -75,7 +75,7 @@ final class ModelAccessors
 
             $modelMethod = $model->getMethod($name);
 
-            if ($modelMethod !== null && self::readsRows($source, $class, $model, $modelMethod, [
+            if ($modelMethod !== null && self::readsItems($source, $class, $model, $modelMethod, [
                 ...$followed,
                 $method->name->toString(),
             ])) {
@@ -182,7 +182,7 @@ final class ModelAccessors
                     .'dispatches or runs something, so make it a plain method';
             }
 
-            if (ModelSections::isAccessor($method) && self::readsRows($source, $class, $model, $method, [])) {
+            if (ModelSections::isAccessor($method) && self::readsItems($source, $class, $model, $method, [])) {
                 $faults[] = "{$method->getStartLine()}\taccessor {$name} reads rows";
             }
 

@@ -310,7 +310,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
         $names = [];
 
-        foreach (self::partsOf(substr($binding, 1, -1)) as $part) {
+        foreach (self::segmentsOf(substr($binding, 1, -1)) as $part) {
             $part = trim(self::regexReplace('~^\.\.\.~', '', trim($part)));
             $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $part);
             $bound = self::regexMatch('~^[^:]+:\s*(.+)$~s', $bound, $renamed) === 1 ? $renamed[1] : $bound;
@@ -325,7 +325,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
      *
      * @return list<string>
      */
-    private static function partsOf(string $text): array
+    private static function segmentsOf(string $text): array
     {
         $parts = [];
         $depth = 0;
@@ -536,7 +536,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
         }
 
         return array_any(
-            self::partsOf(substr($literal, 1, -1)),
+            self::segmentsOf(substr($literal, 1, -1)),
             fn (string $part) => self::buildsGenerated($part, $arrays - 1),
         );
     }

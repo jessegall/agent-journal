@@ -129,7 +129,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -243,9 +243,9 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Fails when the plan has ended and the status differs.
      */
-    private function assertMayChangeTo(PlanStatus $status): void
+    private function assertCanChangeTo(PlanStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => PlanRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => PlanRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -340,7 +340,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     #[Scope]
     protected function holdingTask(Builder $query, string $taskId): void
     {
-        $query->whereHas('phaseTasks', static fn (Builder $places) => $places->where('task_id', $taskId));
+        $query->whereHas('phaseTasks', static fn (Builder $locations) => $locations->where('task_id', $taskId));
     }
 
     /**

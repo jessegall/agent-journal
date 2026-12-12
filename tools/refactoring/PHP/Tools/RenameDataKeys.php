@@ -137,7 +137,7 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
 
         foreach ($value->items as $item) {
             if ($item->key instanceof String_ && isset($renamed[$item->key->value])) {
-                $item->key = new String_($renamed[$item->key->value], ['kind' => $item->key->getAttribute('kind')]);
+                $item->key = new String_($renamed[$item->key->value], ['type' => $item->key->getAttribute('type')]);
                 $isChanged = true;
             } elseif ($item->key === null && $item->value instanceof Array_) {
                 $isChanged = $this->renameIn($item->value, $renamed) || $isChanged;

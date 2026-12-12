@@ -28,7 +28,7 @@ final class NotFoundResponderTest extends TestDomainTestCase
 
     public function test_a_record_that_does_not_exist_shows_the_not_found_page_naming_the_record(): void
     {
-        Route::middleware(['web', 'auth'])->get('/shelves/{id}', $this->showShelf(...));
+        Route::middleware(['web', 'auth'])->get('/shelves/{id}', $this->showCollection(...));
         $expected = 'This shelf does not exist, or it was deleted.';
 
         $this->withExceptionHandling()
@@ -48,7 +48,7 @@ final class NotFoundResponderTest extends TestDomainTestCase
     /**
      * Shows a shelf by its id, failing when it does not exist.
      */
-    private function showShelf(string $id): Shelf
+    private function showCollection(string $id): Shelf
     {
         return Shelf::query()->findOrFail($id);
     }

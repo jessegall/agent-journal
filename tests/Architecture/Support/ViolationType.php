@@ -15,8 +15,8 @@ enum ViolationType: string
     case PrivateEventListenedTo = 'private-event-listened-to';
     case OutsideEveryDomain = 'outside-every-domain';
     case TableOfNoDomain = 'table-of-no-domain';
-    case OtherOwnersTable = 'other-owners-table';
-    case ChangesOtherTable = 'changes-other-table';
+    case DifferentOwnersTable = 'other-owners-table';
+    case ChangesDifferentTable = 'changes-other-table';
     case TableNotWritten = 'table-not-written';
     case PivotNotWritten = 'pivot-not-written';
     case ModelTableElsewhere = 'model-table-elsewhere';
@@ -62,14 +62,14 @@ enum ViolationType: string
             ),
             self::OutsideEveryDomain => "uses {$violation->subject}, which is project code outside every domain",
             self::TableOfNoDomain => "uses table {$violation->subject}, which no domain owns",
-            self::OtherOwnersTable => sprintf(
+            self::DifferentOwnersTable => sprintf(
                 'uses table %s of %s; only %s reads, joins, keys or changes its tables, so use what %s exports',
                 $violation->subject,
                 $violation->owner,
                 $violation->owner,
                 $violation->owner,
             ),
-            self::ChangesOtherTable => "changes table {$violation->subject}, which {$violation->owner} owns",
+            self::ChangesDifferentTable => "changes table {$violation->subject}, which {$violation->owner} owns",
             self::TableNotWritten => "names a table with {$violation->subject}; write the table name out",
             self::PivotNotWritten => "leaves the pivot table of {$violation->subject} to Laravel; write it out",
             self::ModelTableElsewhere => "has model table {$violation->subject}, which {$violation->owner} owns",

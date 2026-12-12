@@ -17,7 +17,6 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
@@ -68,7 +67,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
 
     private const string DATA_ATTRIBUTE = '/<(?:Deferred|WhenVisible|InfiniteScroll)\b[^>]*?\s(:?)data="([^"]*)"/';
 
-    private const string PROP_READER = '/\buseProp(?:<[^>()]*>)?\(\s*["\']([\w$.]+)["\']/';
+    private const string PROPERTY_READER = '/\buseProp(?:<[^>()]*>)?\(\s*["\']([\w$.]+)["\']/';
 
     private const string STRING_LITERAL = '/(["\'])([A-Za-z_$][\w$.]*)\1/';
 
@@ -230,7 +229,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
         foreach ($class->getProperties() as $property) {
             if ($property->isPublic() && ! $property->isStatic()) {
                 foreach ($property->props as $item) {
-                    $props[] = self::propOf($item->name->toString(), $property->type, $property->attrGroups);
+                    $props[] = self::propertyOf($item->name->toString(), $property->type, $property->attrGroups);
                 }
             }
         }
@@ -239,7 +238,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
 
         foreach ($constructor instanceof ClassMethod ? $constructor->params : [] as $param) {
             if (self::isPromotedPublic($param) && $param->var instanceof Variable && is_string($param->var->name)) {
-                $props[] = self::propOf($param->var->name, $param->type, $param->attrGroups);
+                $props[] = self::propertyOf($param->var->name, $param->type, $param->attrGroups);
             }
         }
 
@@ -260,7 +259,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      * @param  array<AttributeGroup>  $groups
      * @return array{name: string, isLazy: bool, resolver: string|null}|null
      */
-    private static function propOf(
+    private static function propertyOf(
         string $name,
         Name|Identifier|UnionType|IntersectionType|ComplexType|null $type,
         array $groups,
@@ -419,7 +418,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      */
     private static function readSelections(string $code): array
     {
-        self::regexMatchAll(self::PROP_READER, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::PROPERTY_READER, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
         return array_values(array_map(static fn (array $match): array => [
             'trigger' => 'useProp',

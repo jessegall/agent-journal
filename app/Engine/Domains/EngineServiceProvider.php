@@ -161,9 +161,9 @@ final class EngineServiceProvider extends ServiceProvider
     /**
      * The path of an engine part's folder.
      */
-    private static function engineFolder(string $part): string
+    private static function engineFolder(string $segment): string
     {
-        return dirname(__DIR__).'/'.$part;
+        return dirname(__DIR__).'/'.$segment;
     }
 
     /**

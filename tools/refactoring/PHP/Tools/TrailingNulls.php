@@ -231,8 +231,8 @@ final class TrailingNulls extends RefactorTool
             return self::classOf($type, $receiver, $method);
         }
 
-        $isThis = $receiver instanceof Expr\Variable && $receiver->name === 'this';
-        $class = $isThis ? self::enclosingClass($receiver) : null;
+        $isCurrent = $receiver instanceof Expr\Variable && $receiver->name === 'this';
+        $class = $isCurrent ? self::enclosingClass($receiver) : null;
 
         if (! $class instanceof Class_ || ! $class->isFinal() || $class->namespacedName === null) {
             return null;

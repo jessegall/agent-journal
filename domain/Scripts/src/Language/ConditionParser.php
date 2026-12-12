@@ -11,7 +11,7 @@ use Domain\Scripts\Language\Nodes\Comparison;
 use Domain\Scripts\Language\Nodes\Condition;
 use Domain\Scripts\Language\Nodes\Negation;
 use Domain\Scripts\Language\Nodes\Operand;
-use Domain\Scripts\Language\Nodes\TruthyCheck;
+use Domain\Scripts\Language\Nodes\TruthyValidate;
 
 /**
  * Parses a condition: comparisons with == and !=, an operand alone, joined with AND and OR, negated with Negation and
@@ -125,7 +125,7 @@ final class ConditionParser
         $operator = $this->current();
 
         if ($this->isNotComparison($operator)) {
-            return new TruthyCheck($left);
+            return new TruthyValidate($left);
         }
 
         $this->position++;

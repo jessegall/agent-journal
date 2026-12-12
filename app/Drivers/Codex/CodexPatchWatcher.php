@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\HookPayload;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -56,13 +56,13 @@ final readonly class CodexPatchWatcher implements FileWatcher
      */
     private static function changesOfPatch(string $patch): array
     {
-        $parts = [];
+        $segments = [];
 
         foreach (explode("\n", $patch) as $line) {
             $header = self::headerOf($line);
 
             foreach ($header as [$type, $path]) {
-                $parts[] = [
+                $segments[] = [
                     'path' => $path,
                     'type' => $type,
                     'movedTo' => '',
@@ -70,14 +70,14 @@ final readonly class CodexPatchWatcher implements FileWatcher
                 ];
             }
 
-            $isPartLine = $header->isEmpty() && $parts !== [];
+            $isSegmentLine = $header->isEmpty() && $segments !== [];
 
-            if ($isPartLine) {
-                $parts[count($parts) - 1] = self::withLine($parts[count($parts) - 1], $line);
+            if ($isSegmentLine) {
+                $segments[count($segments) - 1] = self::withLine($segments[count($segments) - 1], $line);
             }
         }
 
-        return array_map(self::changeOfPart(...), $parts);
+        return array_map(self::changeOfSegment(...), $segments);
     }
 
     /**
@@ -99,41 +99,41 @@ final readonly class CodexPatchWatcher implements FileWatcher
     /**
      * The file's part with one more line: the path it moves to, or a changed or kept line.
      *
-     * @param  array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}  $part
+     * @param  array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}  $segment
      * @return array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}
      */
-    private static function withLine(array $part, string $line): array
+    private static function withLine(array $segment, string $line): array
     {
         if (str_starts_with($line, self::MOVE_HEADER)) {
-            $part['movedTo'] = substr($line, strlen(self::MOVE_HEADER));
+            $segment['movedTo'] = substr($line, strlen(self::MOVE_HEADER));
 
-            return $part;
+            return $segment;
         }
 
-        $isRow = in_array(substr($line, 0, 1), ['+', '-', ' '], true);
+        $isItem = in_array(substr($line, 0, 1), ['+', '-', ' '], true);
 
-        if ($isRow) {
-            $part['lines'][] = $line;
+        if ($isItem) {
+            $segment['lines'][] = $line;
         }
 
-        return $part;
+        return $segment;
     }
 
     /**
      * The change one file's part of the patch makes.
      *
-     * @param  array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}  $part
+     * @param  array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}  $segment
      * @return FileChangeData
      */
-    private static function changeOfPart(array $part): FileChangeData
+    private static function changeOfSegment(array $segment): FileChangeData
     {
-        $rows = array_values(FileChangeRowData::collect($part['lines']));
-        $isMoved = $part['movedTo'] !== '';
+        $items = array_values(FileChangeItemData::collect($segment['lines']));
+        $isMoved = $segment['movedTo'] !== '';
 
         if ($isMoved) {
-            return FileChangeData::ofRows($part['movedTo'], FileChangeType::Move, $rows, $part['path']);
+            return FileChangeData::ofItems($segment['movedTo'], FileChangeType::Move, $items, $segment['path']);
         }
 
-        return FileChangeData::ofRows($part['path'], $part['type'], $rows);
+        return FileChangeData::ofItems($segment['path'], $segment['type'], $items);
     }
 }

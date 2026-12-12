@@ -15,7 +15,7 @@ use PhpOption\None;
 #[Tests(CodexPatchWatcher::class)]
 final class CodexPatchWatcherTest extends EngineTestCase
 {
-    public function test_each_file_of_the_patch_is_reported_with_its_rows(): void
+    public function test_each_file_of_the_patch_is_reported_with_its_items(): void
     {
         $patch = implode("\n", [
             '*** Begin Patch',

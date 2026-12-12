@@ -24,10 +24,10 @@ final class CommandBusTest extends TestDomainTestCase
     {
         $this->recordEvents();
 
-        $shelf = $this->dispatch(new StockShelfCommand('Fiction'));
+        $collection = $this->dispatch(new StockShelfCommand('Fiction'));
 
-        $this->assertInstanceOf(ShelfResource::class, $shelf);
-        $this->assertDatabaseHas('engine_shelves', ['id' => $shelf->id, 'label' => 'Fiction']);
+        $this->assertInstanceOf(ShelfResource::class, $collection);
+        $this->assertDatabaseHas('engine_shelves', ['id' => $collection->id, 'label' => 'Fiction']);
         $this->assertRaised(ShelfStocked::class);
     }
 
@@ -56,7 +56,7 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertDatabaseCount('engine_shelves', 0);
     }
 
-    public function test_atomic_steps_run_their_commands_at_once_and_get_each_answer_back(): void
+    public function test_atomic_steps_run_their_commands_at_once_and_get_each_response_back(): void
     {
         $second = $this->dispatch(new StockShelvesTogetherCommand($this->actor()->getKey()));
 

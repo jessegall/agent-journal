@@ -168,10 +168,10 @@ final readonly class ChatEntryFactory
 
         foreach (Reaction::cases() as $reaction) {
             $givers = array_filter($given, static fn (MessageReaction $one): bool => $one->reaction === $reaction);
-            $isMine = array_any($givers, fn (MessageReaction $one): bool => $one->actor_id === $this->viewerId);
+            $isViewers = array_any($givers, fn (MessageReaction $one): bool => $one->actor_id === $this->viewerId);
 
             if ($givers !== []) {
-                $reactions[] = new ChatReactionData($reaction->value, count($givers), $isMine);
+                $reactions[] = new ChatReactionData($reaction->value, count($givers), $isViewers);
             }
         }
 

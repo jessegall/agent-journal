@@ -37,8 +37,8 @@ const openPanel = ref<ChatPanelData | null>(null);
 const openMark = ref<ChatEntryData | null>(null);
 
 // The agent menu's Recent activity and Terminal open their panel beside the chat.
-function openPanelOf(prop: string): void {
-    openPanel.value = props.layout.panels.find((panel) => panel.prop === prop) ?? null;
+function openPanelOf(property: string): void {
+    openPanel.value = props.layout.panels.find((panel) => panel.property === property) ?? null;
 }
 
 // The text of the message on its way, shown as pending until the chat holds it.
@@ -92,7 +92,7 @@ const turns = computed(() => {
     props.entries.forEach((entry, index) => {
         const last = folded.at(-1);
 
-        if (last !== undefined && isSameKindMark(last.entry, entry)) {
+        if (last !== undefined && isSameTypeMark(last.entry, entry)) {
             last.marks.push(entry);
 
             return;
@@ -110,7 +110,7 @@ const turns = computed(() => {
 });
 
 // Two marks are of one kind when they say the same with the same icon.
-function isSameKindMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
+function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
     return (
         previous.type === "mark" &&
         entry.type === "mark" &&
@@ -130,9 +130,9 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
 
 // A reply to the message just before it, marks between them aside, needs no line saying what it answers.
 function isReplyToPreviousMessage(index: number, entry: ChatEntryData): boolean {
-    const earlier = props.entries.slice(0, index).filter((candidate) => candidate.type === "message");
+    const previous = props.entries.slice(0, index).filter((candidate) => candidate.type === "message");
 
-    return entry.replyTo !== null && earlier.at(-1)?.id === entry.replyTo.id;
+    return entry.replyTo !== null && previous.at(-1)?.id === entry.replyTo.id;
 }
 
 function isContinuedAt(index: number): boolean {
@@ -142,7 +142,7 @@ function isContinuedAt(index: number): boolean {
 function readPanel(): void {
     if (openPanel.value === null) return;
 
-    router.reload({ only: [openPanel.value.prop], preserveErrors: true });
+    router.reload({ only: [openPanel.value.property], preserveErrors: true });
 }
 
 function linesOf(panel: ChatPanelData): ChatShowPage["activity"] | undefined {
@@ -152,7 +152,7 @@ function linesOf(panel: ChatPanelData): ChatShowPage["activity"] | undefined {
         terminal: props.terminal,
     };
 
-    return linesByPanel[panel.prop];
+    return linesByPanel[panel.property];
 }
 
 // Showing the chat reads its messages, so its tab's unread count clears as new ones arrive.
@@ -276,7 +276,7 @@ watch(() => props.entries, markRead, { immediate: true });
             <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel" @close="openMark = null" />
         </template>
         <template #panel="{ panel }">
-            <template v-if="panel.prop === 'edits'">
+            <template v-if="panel.property === 'edits'">
                 <ChatFileEditList
                     :edits="edits"
                     :empty-text="panel.emptyText"

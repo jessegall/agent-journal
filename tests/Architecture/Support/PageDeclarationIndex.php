@@ -391,7 +391,7 @@ final class PageDeclarationIndex
         }
 
         $this->sharedClasses[$name] = true;
-        $resolvers = self::resolverParamsOf($class);
+        $resolvers = self::resolverParametersOf($class);
 
         foreach (NodeIndex::findInstanceOf(self::reachedMethods($class, $method), Return_::class) as $return) {
             foreach ($return->expr instanceof Array_ ? $return->expr->items : [] as $item) {
@@ -489,7 +489,7 @@ final class PageDeclarationIndex
      *
      * @return array<string, class-string>
      */
-    private static function resolverParamsOf(Class_|Trait_ $class): array
+    private static function resolverParametersOf(Class_|Trait_ $class): array
     {
         $resolvers = [];
 

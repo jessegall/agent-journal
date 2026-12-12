@@ -40,12 +40,12 @@ abstract class OneShotRun implements RunningDriver
         $program = new ProgramStartOptions(
             $this->program(),
             $arguments,
-            $this->start->workingDirectory,
+            $this->start->workingFolder,
             $this->start->accountId,
             $this->start->environment,
         );
 
-        $connection = $this->launcher->launch($program);
+        $connection = $this->launcher->start($program);
         $connection->write($prompt);
         $connection->endInput();
         $this->readTurn($connection);

@@ -20,7 +20,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 {
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
-    public function test_a_saved_script_answers_an_agent_s_hook(): void
+    public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
         $user = $this->actor();
         $agent = $this->domain(ActorsStore::class)->create();
@@ -28,8 +28,8 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(ScriptsStore::class)->create($user, new CreateScriptData('Review', $source));
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
 
-        $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $answer->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
 }

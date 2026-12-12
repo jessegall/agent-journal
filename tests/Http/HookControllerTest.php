@@ -21,7 +21,7 @@ final class HookControllerTest extends EngineTestCase
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
-    public function test_a_recorded_tool_call_is_handled_and_answered_neutrally(): void
+    public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
         $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
         $this->recordEvents();
@@ -49,7 +49,7 @@ final class HookControllerTest extends EngineTestCase
 ', 'state' => 'finished']);
     }
 
-    public function test_a_hook_call_skips_the_forgery_check_tests_never_run(): void
+    public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void
     {
         $route = $this->app->make(Router::class)->getRoutes()->getByName('hooks');
 

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -59,7 +59,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.2.text', 'Done')
             ->where('agentBar.isWorking', true)
-            ->has('agentBar.doing'));
+            ->has('agentBar.active'));
     }
 
     public function test_the_bar_offers_to_stop_the_agent_only_while_it_works(): void
@@ -76,16 +76,16 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.stop.url', $stopUrl));
     }
 
-    public function test_your_message_is_read_once_every_other_member_reads_it(): void
+    public function test_your_message_is_read_once_every_different_member_reads_it(): void
     {
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $other = $actors->findOrFail($actors->create()->id);
+        $different = $actors->findOrFail($actors->create()->id);
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor, $other]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor, $different]);
         $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
         $unread = $this->get("/chats/{$chat->id}");
-        $inboxes->readMessage($other, $chat->id, $message->id);
+        $inboxes->readMessage($different, $chat->id, $message->id);
 
         $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', false));
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', true));
@@ -166,12 +166,12 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
     {
-        $other = $this->actor();
+        $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$other, $viewer]);
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$different, $viewer]);
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('One'));
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('Two'));
         $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
         $this->travel(1)->seconds();
         $quiet = $inboxes->create(new CreateInboxData('Quiet'), [$viewer]);
@@ -228,12 +228,12 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), StreamJsonDriver::class))->id;
-        $rows = [
-            new FileChangeRowData(FileChangeRowData::KEPT, 'kept'),
-            new FileChangeRowData(FileChangeRowData::REMOVED, 'old line'),
-            new FileChangeRowData(FileChangeRowData::ADDED, 'new line'),
+        $items = [
+            new FileChangeItemData(FileChangeItemData::KEPT, 'kept'),
+            new FileChangeItemData(FileChangeItemData::REMOVED, 'old line'),
+            new FileChangeItemData(FileChangeItemData::ADDED, 'new line'),
         ];
-        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $rows)];
+        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $items)];
         $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -243,7 +243,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('edits.0.change.path', 'notes.md')
                 ->where('edits.0.change.added', 1)
                 ->where('edits.0.change.removed', 1)
-                ->where('edits.0.change.rows.1.type', FileChangeRowData::REMOVED)));
+                ->where('edits.0.change.items.1.type', FileChangeItemData::REMOVED)));
     }
 
     /**

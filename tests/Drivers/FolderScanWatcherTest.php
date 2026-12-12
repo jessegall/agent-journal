@@ -43,7 +43,7 @@ final class FolderScanWatcherTest extends EngineTestCase
         $this->assertSame([], new FolderScanWatcher()->changesOf($call));
     }
 
-    public function test_the_scan_reports_a_change_a_shell_command_made_with_its_rows(): void
+    public function test_the_scan_reports_a_change_a_shell_command_made_with_its_items(): void
     {
         File::put("{$this->root}/work/src/notes.md", "one\ntwo\nthree\n");
         $this->scan(time() + 60);

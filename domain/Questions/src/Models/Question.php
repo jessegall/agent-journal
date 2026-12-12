@@ -124,7 +124,7 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -176,9 +176,9 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the question has ended.
      */
-    private function assertMayChangeTo(QuestionStatus $status): void
+    private function assertCanChangeTo(QuestionStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => QuestionRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => QuestionRefused::ended($this->number, $status->value));
     }
 
     /**

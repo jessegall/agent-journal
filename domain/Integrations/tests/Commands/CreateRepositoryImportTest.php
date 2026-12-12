@@ -53,7 +53,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         Bus::assertNotDispatched(CloneRepository::class);
     }
 
-    public function test_a_repository_that_climbs_out_of_the_folder_is_refused(): void
+    public function test_a_repository_that_escapes_out_of_the_folder_is_refused(): void
     {
         Bus::fake();
         $this->fakeSecrets();

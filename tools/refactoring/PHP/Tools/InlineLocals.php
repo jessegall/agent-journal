@@ -58,7 +58,7 @@ final class InlineLocals extends RefactorTool
     }
 
     /**
-     * Puts the value set at the position into the next statement in place of the variable, and drops the setting.
+     * Puts the value set at the position into the next statement in location of the variable, and drops the setting.
      */
     private function inline(TreeFile $file, FunctionLike $function, int $position, string $name): void
     {
@@ -79,7 +79,7 @@ final class InlineLocals extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * Each local the next return or yield hands on is written in place, and nothing else changes.
+     * Each local the next return or yield hands on is written in location, and nothing else changes.
      */
     public static function tests(): RefactorToolTestCase
     {

@@ -73,14 +73,14 @@ final readonly class HttpRequestCallScan
         }
 
         if ($link instanceof PropertyFetch) {
-            return self::isThis($link->var) && in_array(self::nameOf($link->name), $clientProperties, true);
+            return self::isCurrent($link->var) && in_array(self::nameOf($link->name), $clientProperties, true);
         }
 
         if (! $link instanceof MethodCall) {
             return false;
         }
 
-        if (self::isThis($link->var)) {
+        if (self::isCurrent($link->var)) {
             return in_array(self::nameOf($link->name), $requestMakers, true);
         }
 
@@ -130,7 +130,7 @@ final readonly class HttpRequestCallScan
         return $type instanceof Node\Name && in_array($type->getLast(), self::CLIENT_TYPES, true);
     }
 
-    private static function isThis(Node\Expr $value): bool
+    private static function isCurrent(Node\Expr $value): bool
     {
         return $value instanceof Variable && $value->name === 'this';
     }

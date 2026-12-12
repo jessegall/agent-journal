@@ -22,7 +22,7 @@ final readonly class StackWalk
      * @param  list<ActorState>  $states  the stack, top first
      * @return WalkResult
      */
-    public function askStates(array $states, string|HookType $handler, object $input): WalkResult
+    public function requestStates(array $states, string|HookType $handler, object $input): WalkResult
     {
         $result = new WalkResult();
 

@@ -36,7 +36,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     ];
 
     /**
-     * The inverse of each relation kind this tool writes.
+     * The inverse of each relation type this tool writes.
      */
     private const array INVERSE_OF = [
         'belongsTo' => 'hasMany',
@@ -73,7 +73,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The relations the class declares, as [owner class, method, kind, related class, arguments as written].
+     * The relations the class declares, as [owner class, method, type, related class, arguments as written].
      *
      * @return list<array{string, string, string, string, list<string>}>
      */
@@ -103,16 +103,16 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
 
         $missing = [];
 
-        foreach ($relations as [$owner, $method, $kind, $related, $arguments]) {
+        foreach ($relations as [$owner, $method, $type, $related, $arguments]) {
             $declaration = $tree->classDeclaration($related);
             $file = $tree->declaringFileOf($related);
-            $name = self::inverseNameOf($kind, $owner, $method, $related, $arguments);
+            $name = self::inverseNameOf($type, $owner, $method, $related, $arguments);
 
             if ($declaration === null || $file === null || isset($relatedPairs["{$related}|{$owner}"])) {
                 continue;
             }
 
-            if (! self::mayName($related, $owner)) {
+            if (! self::canName($related, $owner)) {
                 fwrite(STDERR, "{$related} may not name {$owner}: no inverse of {$owner}::{$method}\n");
 
                 continue;
@@ -127,8 +127,8 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
             $relatedPairs["{$related}|{$owner}"] = true;
             $missing[$file->path][] = [
                 $name,
-                self::inverseText($kind, $owner, $method, $name, $arguments),
-                ucfirst(self::INVERSE_OF[$kind]),
+                self::inverseText($type, $owner, $method, $name, $arguments),
+                ucfirst(self::INVERSE_OF[$type]),
                 $owner,
             ];
         }
@@ -139,7 +139,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     /**
      * Whether a class may name another: core names core, a domain names itself and core, never core a domain.
      */
-    private static function mayName(string $namer, string $named): bool
+    private static function canName(string $namer, string $named): bool
     {
         $namerDomain = self::domainOf($namer);
         $namedDomain = self::domainOf($named);
@@ -163,10 +163,10 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
      * @param  list<string>  $keys  the relation's string arguments after its model
      * @return string
      */
-    private static function inverseNameOf(string $kind, string $owner, string $method, string $related, array $keys): string
+    private static function inverseNameOf(string $type, string $owner, string $method, string $related, array $keys): string
     {
         $short = Str::camel(ClassNameText::shortName($owner));
-        $name = self::INVERSE_OF[$kind] === 'belongsTo' ? $short : Str::plural($short);
+        $name = self::INVERSE_OF[$type] === 'belongsTo' ? $short : Str::plural($short);
         $plainNames = [
             Str::camel(ClassNameText::shortName($related)),
             Str::plural(Str::camel(ClassNameText::shortName($related))),
@@ -176,11 +176,11 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
         // owner's plain name.
         // A relation named by the end of its model's name (a run of a ScriptTestRun) is not a role either.
         $isShortName = str_ends_with(ClassNameText::shortName($related), ucfirst($method));
-        $isRole = $kind === 'belongsTo' && ! in_array($method, $plainNames, true) && ! $isShortName;
+        $isRole = $type === 'belongsTo' && ! in_array($method, $plainNames, true) && ! $isShortName;
 
         // A key that names the role the other model plays (dependent_task_id) names the belongsTo after it.
         $keyName = Str::beforeLast($keys[0] ?? '', '_id');
-        $isKeyRole = $kind !== 'belongsTo' && $keyName !== Str::snake($short) && str_ends_with($keyName, Str::snake($short));
+        $isKeyRole = $type !== 'belongsTo' && $keyName !== Str::snake($short) && str_ends_with($keyName, Str::snake($short));
         $keyed = $isKeyRole ? Str::camel($keyName) : $name;
 
         if ($isRole) {
@@ -196,12 +196,12 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
      * @param  list<string>  $arguments
      * @return string
      */
-    private static function inverseText(string $kind, string $owner, string $method, string $name, array $arguments): string
+    private static function inverseText(string $type, string $owner, string $method, string $name, array $arguments): string
     {
-        $inverse = self::INVERSE_OF[$kind];
+        $inverse = self::INVERSE_OF[$type];
         $short = ClassNameText::shortName($owner);
         $type = ucfirst($inverse);
-        $keys = match ($kind) {
+        $keys = match ($type) {
             'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
             // model may name its foreign key differently.

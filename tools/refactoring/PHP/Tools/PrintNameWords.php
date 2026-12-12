@@ -15,7 +15,7 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
 /**
  * Prints every distinct word the project's names use, most used first, as "count<TAB>word<TAB>example names", to find
  * a word for tools/refactoring/naming/forbidden-words.txt. Since=<commit> keeps only the words that commit's code
- * did not use, and type=<kind> only the names of one kind.
+ * did not use, and type=<type> only the names of one type.
  *
  *   php tools/refactor name-words
  *   php tools/refactor name-words since=<commit> type=method

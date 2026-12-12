@@ -35,7 +35,7 @@ async function until(condition: () => boolean, label: string): Promise<void> {
     assert.fail(`Waited too long for ${label}.`);
 }
 
-/** Holds every Inertia partial reload or visit whose selection names a prop that starts with the prefix. */
+/** Holds every Inertia partial reload or visit whose selection names a property that starts with the prefix. */
 async function holdPartials(page: Page, prefix: string, held: Held, keys: string[]): Promise<void> {
     await page.route("**/*", async (route) => {
         const only = route.request().headers()["x-inertia-partial-data"] ?? "";
@@ -97,7 +97,7 @@ async function closedBeforeLoadScenario(browser: Browser, errors: string[]): Pro
     await page.locator("[data-agents-at-work-button]").click();
     await page.locator("[data-agents-at-work]").waitFor();
 
-    const children = page.locator("[data-agent-row]");
+    const children = page.locator("[data-agent-item]");
     const before = await children.count();
     const expander = page.getByRole("button", { name: /^Children of / }).first();
     const label = await expander.getAttribute("aria-label");
@@ -127,7 +127,7 @@ async function reversedToolCallsScenario(browser: Browser, errors: string[]): Pr
     const page = await ownerPage(browser, errors);
     await page.goto(agentsUrl);
     await page.locator("[data-agents-at-work-button]").click();
-    await page.locator("[data-agent-row] button").filter({ hasText: /\S/ }).last().click();
+    await page.locator("[data-agent-item] button").filter({ hasText: /\S/ }).last().click();
     await page.getByRole("tab", { name: "Activity" }).click();
 
     const lines = page.locator("[data-tool-call]");

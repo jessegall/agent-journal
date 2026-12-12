@@ -369,9 +369,9 @@ final class RelationApiWriter
     private function createOf(Class_ $model, ClassMethod $method, array &$taken): array|null
     {
         $call = $this->relationCallOf($method);
-        $kind = $call?->name instanceof Identifier ? $call->name->toString() : '';
+        $type = $call?->name instanceof Identifier ? $call->name->toString() : '';
         $related = $call === null ? null : $this->classArgumentOf($call);
-        $isOwning = $related !== null && in_array($kind, self::OWNING_CALLS, true) && $call->var instanceof Variable;
+        $isOwning = $related !== null && in_array($type, self::OWNING_CALLS, true) && $call->var instanceof Variable;
         $constructor = $isOwning ? $this->childConstructorOf($related, $model) : null;
 
         if ($constructor === null) {
@@ -379,7 +379,7 @@ final class RelationApiWriter
         }
 
         $relation = $method->name->toString();
-        $record = $kind === 'hasOne' ? Str::studly($relation) : Str::studly(Str::singular($relation));
+        $record = $type === 'hasOne' ? Str::studly($relation) : Str::studly(Str::singular($relation));
         $name = "create{$record}";
         $key = strtolower($name);
 
@@ -441,7 +441,7 @@ final class RelationApiWriter
     }
 
     /**
-     * The @param lines of the constructor's doc comment for the given parameters.
+     * The @param lines of the constructor's document comment for the given parameters.
      *
      * @param  list<Param>  $parameters
      * @return list<string>
@@ -554,13 +554,13 @@ final class RelationApiWriter
             return null;
         }
 
-        $kind = $call->name instanceof Identifier ? $call->name->toString() : '';
+        $type = $call->name instanceof Identifier ? $call->name->toString() : '';
 
-        if (in_array($kind, self::RELATION_CALLS, true)) {
+        if (in_array($type, self::RELATION_CALLS, true)) {
             return $this->classArgumentOf($call);
         }
 
-        $base = $model->getMethod($kind);
+        $base = $model->getMethod($type);
 
         if ($base === null) {
             return null;
@@ -577,7 +577,7 @@ final class RelationApiWriter
         $statements = $method->stmts ?? [];
         $returned = count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
 
-        while ($returned instanceof MethodCall && ! $this->isCallOnThis($returned)) {
+        while ($returned instanceof MethodCall && ! $this->isCallOnCurrent($returned)) {
             $returned = $returned->var;
         }
 
@@ -591,7 +591,7 @@ final class RelationApiWriter
     /**
      * Whether the call is made on $this.
      */
-    private function isCallOnThis(MethodCall $call): bool
+    private function isCallOnCurrent(MethodCall $call): bool
     {
         return $call->var instanceof Variable && $call->var->name === 'this';
     }

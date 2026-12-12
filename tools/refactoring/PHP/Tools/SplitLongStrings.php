@@ -12,7 +12,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Splits a plain string literal that makes its line wider than 120 characters into concatenated parts at spaces, each
+ * Splits a plain string literal that makes its line wider than 120 characters into concatenated segments at spaces, each
  * continuation on its own line one indent deeper, so every line fits. Strings with interpolation are left for a user.
  */
 final class SplitLongStrings extends RefactorTool
@@ -69,7 +69,7 @@ final class SplitLongStrings extends RefactorTool
     }
 
     /**
-     * The text of a double-quoted string part cut at its last space that fits, the rest on a continuation line.
+     * The text of a double-quoted string segment cut at its last space that fits, the rest on a continuation line.
      */
     private static function splitInterpolated(string $text, string $line, int $column): string
     {
@@ -84,8 +84,8 @@ final class SplitLongStrings extends RefactorTool
     }
 
     /**
-     * The literal split into quoted parts joined by a dot, each continuation on a new line at the given indent, so
-     * that no part starts past the first part's column and every line stays within the limit.
+     * The literal split into quoted segments joined by a dot, each continuation on a new line at the given indent, so
+     * that no segment starts past the first segment's column and every line stays within the limit.
      */
     private static function splitLiteral(string $literal, int $firstColumn, string $indent): string
     {

@@ -14,7 +14,7 @@ use SplFileInfo;
 /**
  * No return hands back a ternary: a choice is an if with an early return and a plain return after it (user messages
  * 21961 to 21966). A short ternary (?:) stays, as its condition would run twice, and so does a return whose value
- * holds a closure, whose own colons and question marks are no part of the choice.
+ * holds a closure, whose own colons and question marks are no segment of the choice.
  */
 final class TernaryReturnFixer implements FixerInterface
 {

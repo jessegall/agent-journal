@@ -20,7 +20,7 @@ use PhpOption\Some;
 #[EngineTest(ShowAccountLoginChallengeCommand::class)]
 final class ShowAccountLoginChallengeTest extends EngineTestCase
 {
-    public function test_the_login_waits_with_what_it_asks(): void
+    public function test_the_login_waits_with_what_it_requests(): void
     {
         $login = $this->startedLogin(new CodexAccountProvider());
         $challenge = new LoginChallengeData('https://auth.openai.com/codex/device', new Some('FAKE-CODE1'));

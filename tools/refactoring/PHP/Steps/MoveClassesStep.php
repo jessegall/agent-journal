@@ -22,7 +22,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings and
- * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map. Built
+ * comments that write it, the declaration's name and namespace, and its file's location by the project's PSR-4 map. Built
  * with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
  */
 final readonly class MoveClassesStep implements RefactorStep
@@ -50,7 +50,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Each moved class's file, relative to the root, to its new place.
+     * Each moved class's file, relative to the root, to its new location.
      *
      * @param  array<string, string>  $moves
      * @return array<string, string>
@@ -199,17 +199,17 @@ final readonly class MoveClassesStep implements RefactorStep
 
     private static function commentLike(Comment $comment, string $text): Comment
     {
-        $place = [
+        $location = [
             $comment->getStartLine(),
             $comment->getStartFilePos(),
             $comment->getStartTokenPos(),
         ];
 
         if ($comment instanceof Doc) {
-            return new Doc($text, ...$place);
+            return new Doc($text, ...$location);
         }
 
-        return new Comment($text, ...$place);
+        return new Comment($text, ...$location);
     }
 
     /**
@@ -265,13 +265,13 @@ final readonly class MoveClassesStep implements RefactorStep
             foreach ($loader->getPrefixesPsr4() as $prefix => $folders) {
                 if (str_starts_with($class, $prefix) && strlen($prefix) > strlen($found)) {
                     $found = $prefix;
-                    $folder = self::normalized($folders[0]);
+                    $folder = self::normalised($folders[0]);
                 }
             }
         }
 
         if ($found === '') {
-            throw ClassMoveRefused::noPlace($class);
+            throw ClassMoveRefused::noLocation($class);
         }
 
         $rest = str_replace('\\', '/', substr($class, strlen($found)));
@@ -280,21 +280,21 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * The path with its . and .. parts worked out, also for a folder that does not exist yet.
+     * The path with its . and .. segments worked out, also for a folder that does not exist yet.
      */
-    private static function normalized(string $path): string
+    private static function normalised(string $path): string
     {
-        $parts = [];
+        $segments = [];
 
-        foreach (explode('/', $path) as $part) {
-            if ($part === '..') {
-                array_pop($parts);
-            } elseif ($part !== '.' && $part !== '') {
-                $parts[] = $part;
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '..') {
+                array_pop($segments);
+            } elseif ($segment !== '.' && $segment !== '') {
+                $segments[] = $segment;
             }
         }
 
-        return '/'.implode('/', $parts);
+        return '/'.implode('/', $segments);
     }
 
     private function relative(string $path): string

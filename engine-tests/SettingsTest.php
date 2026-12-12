@@ -13,7 +13,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 #[EngineTest(Settings::class)]
 final class SettingsTest extends TestDomainTestCase
 {
-    public function test_a_setting_answers_its_default_its_value_and_its_default_again(): void
+    public function test_a_setting_returns_its_default_its_value_and_its_default_again(): void
     {
         $settings = $this->app->make(Settings::class);
         $actor = $this->actor()->getKey();

@@ -282,7 +282,7 @@ final class Message extends ChildModel
      */
     private function assertWriter(Actor $actor): void
     {
-        if ($this->isOtherActor($actor)) {
+        if ($this->isDifferentActor($actor)) {
             throw MessageRefused::notWriter($this->id, $actor->getKey());
         }
     }
@@ -328,7 +328,7 @@ final class Message extends ChildModel
     /**
      * Whether the actor is not the one who wrote it.
      */
-    private function isOtherActor(Actor $actor): bool
+    private function isDifferentActor(Actor $actor): bool
     {
         return $this->actor_id !== $actor->getKey();
     }

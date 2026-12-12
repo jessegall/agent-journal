@@ -195,7 +195,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
         foreach ($constructor->params as $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
-            $kind = self::kindOf($parameter);
+            $kind = self::typeOf($parameter);
             $flag = $implements ? '1' : '0';
             $facts[] = "property\t{$class->name}\t{$name}\t{$kind}\t{$type}\t{$flag}";
         }
@@ -206,7 +206,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
     /**
      * What binds a command property: the actor, a target, a child, or nothing but its type.
      */
-    private static function kindOf(Param $parameter): string
+    private static function typeOf(Param $parameter): string
     {
         foreach ($parameter->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {

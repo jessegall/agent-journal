@@ -117,7 +117,7 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayChangeTo($data->status);
+            $this->assertCanChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -168,9 +168,9 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the reminder has ended.
      */
-    private function assertMayChangeTo(ReminderStatus $status): void
+    private function assertCanChangeTo(ReminderStatus $status): void
     {
-        $this->status->assertMayChangeTo($status, fn () => ReminderRefused::ended($this->number, $status->value));
+        $this->status->assertCanChangeTo($status, fn () => ReminderRefused::ended($this->number, $status->value));
     }
 
     /**

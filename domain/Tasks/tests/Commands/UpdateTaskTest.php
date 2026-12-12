@@ -20,7 +20,7 @@ final class UpdateTaskTest extends EngineTestCase
 {
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
 
-    public function test_the_parts_given_change_and_the_rest_stays(): void
+    public function test_the_segments_given_change_and_the_rest_stays(): void
     {
         $task = $this->task();
         $this->recordEvents();

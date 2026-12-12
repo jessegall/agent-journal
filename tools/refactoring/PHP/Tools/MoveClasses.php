@@ -115,7 +115,7 @@ final class MoveClasses extends RefactorTool implements TakesArguments
 
     /**
      * The tool on a class and the class that uses it: a rename in the same namespace changes the declaration, the file's
-     * place and the user's references, a move to another namespace adds the import, and the arguments read as pairs;
+     * location and the user's references, a move to another namespace adds the import, and the arguments read as pairs;
      * nothing is written.
      */
     public static function tests(): RefactorToolTestCase

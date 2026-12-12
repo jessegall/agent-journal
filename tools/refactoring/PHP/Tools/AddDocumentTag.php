@@ -15,14 +15,14 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Puts a doc comment tag, such as `@deprecated`, on every class, interface, trait and enum of the tree that does not
- * carry it yet: as the last line of its doc comment, or in a doc comment of its own. Limit the tree with --in:
+ * Puts a document comment tag, such as `@deprecated`, on every class, interface, trait and enum of the tree that does not
+ * carry it yet: as the last line of its document comment, or in a document comment of its own. Limit the tree with --in:
  *
- *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
+ *   php tools/refactor add-document-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
  *
  * --skip leaves out every file whose path matches the expression, such as '~/Http/.+/Resolvers/~'.
  */
-final class AddDocTag extends RefactorTool implements TakesArguments
+final class AddDocumentTag extends RefactorTool implements TakesArguments
 {
     // ----------[ Steps ]----------
 
@@ -87,21 +87,21 @@ final class AddDocTag extends RefactorTool implements TakesArguments
                 continue;
             }
 
-            $doc = $type->getDocComment();
+            $document = $type->getDocComment();
 
-            if ($doc === null) {
+            if ($document === null) {
                 $start = $type->getStartFilePos();
                 $insertions[$start] = "/**\n * {$this->tag}\n */\n";
 
                 continue;
             }
 
-            if (str_contains($doc->getText(), $this->tag)) {
+            if (str_contains($document->getText(), $this->tag)) {
                 continue;
             }
 
-            $closing = $doc->getEndFilePos() - 1;
-            $isOneLine = ! str_contains($doc->getText(), "\n");
+            $closing = $document->getEndFilePos() - 1;
+            $isOneLine = ! str_contains($document->getText(), "\n");
             $insertions[$closing] = $isOneLine ? "\n * {$this->tag}\n " : "*\n * {$this->tag}\n ";
         }
 
@@ -139,9 +139,9 @@ final class AddDocTag extends RefactorTool implements TakesArguments
             {
                 return [
                     new ToolFixtureCase(
-                        'each named type gets the tag in its doc comment, and an anonymous class none',
-                        AddDocTag::fromArguments(['@deprecated']),
-                        ['tests/Fixtures/RefactorTools/AddDocTag/Shelf.php'],
+                        'each named type gets the tag in its document comment, and an anonymous class none',
+                        AddDocumentTag::fromArguments(['@deprecated']),
+                        ['tests/Fixtures/RefactorTools/AddDocumentTag/Shelf.php'],
                     ),
                 ];
             }

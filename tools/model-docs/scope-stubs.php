@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Writes _ide_helper_scopes.php, an IDE-only file that lists every model's query scopes on Eloquent's builder.
  *
- *   php -d memory_limit=1G tools/model-docs/scope-stubs.php
+ *   php -d memory_limit=1G tools/model-documents/scope-stubs.php
  */
 
 use Illuminate\Contracts\Console\Kernel;

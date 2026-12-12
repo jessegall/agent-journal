@@ -69,7 +69,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * The attributes of a node that say how the printer writes it; every other attribute belongs to the test's file.
      */
     private const array KEPT_ATTRIBUTES = [
-        'kind',
+        'type',
         'rawValue',
         'docLabel',
         'docIndentation',
@@ -403,7 +403,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $name = $assertion->name instanceof Identifier ? $assertion->name->toString() : '';
         $arguments = [];
 
-        foreach (self::argsOf($assertion) as $argument) {
+        foreach (self::argumentsOf($assertion) as $argument) {
             $arguments[] = $this->copy($argument->value, $environment, $class);
         }
 
@@ -465,12 +465,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $text = '';
         $isOwn = false;
 
-        foreach (self::concatenated($message) as $part) {
-            if ($part instanceof String_) {
-                $text .= $part->value;
-            } elseif ($part instanceof StaticCall && $this->isTesterCall($part, 'messageOf')) {
+        foreach (self::concatenated($message) as $segment) {
+            if ($segment instanceof String_) {
+                $text .= $segment->value;
+            } elseif ($segment instanceof StaticCall && $this->isTesterCall($segment, 'messageOf')) {
                 $isOwn = true;
-            } elseif (! self::isJoinOf($part, $findings)) {
+            } elseif (! self::isJoinOf($segment, $findings)) {
                 throw new UnexpectedValueException('its message is built from other values');
             }
         }
@@ -483,7 +483,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The parts a chain of concatenations joins, left to right.
+     * The segments a chain of concatenations joins, left to right.
      *
      * @return list<Expr>
      */
@@ -500,12 +500,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Whether the part is implode(separator, the very findings the test asserts on).
+     * Whether the segment is implode(separator, the very findings the test asserts on).
      */
-    private static function isJoinOf(Expr $part, StaticCall $findings): bool
+    private static function isJoinOf(Expr $segment, StaticCall $findings): bool
     {
-        $isImplode = $part instanceof FuncCall && self::isFunction($part, 'implode');
-        $arguments = $isImplode ? self::argsOf($part) : [];
+        $isImplode = $segment instanceof FuncCall && self::isFunction($segment, 'implode');
+        $arguments = $isImplode ? self::argumentsOf($segment) : [];
 
         return count($arguments) === 2 && serialize($arguments[1]->value) === serialize($findings);
     }
@@ -523,7 +523,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         self::assertInTree($tree, $validator);
         self::assertPure($expected);
 
-        if ($seen['kind'] === 'proof') {
+        if ($seen['type'] === 'proof') {
             return [
                 'type' => 'proof',
                 'validator' => $validator,
@@ -539,7 +539,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             'type' => 'case',
             'validator' => $validator,
             'paths' => $seen['paths'],
-            'expected' => $seen['kind'] === 'faults' ? self::faultList($expected) : self::listOf($expected),
+            'expected' => $seen['type'] === 'faults' ? self::faultList($expected) : self::listOf($expected),
             'judge' => $seen['judge'],
         ];
     }
@@ -547,7 +547,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     /**
      * What the asserted call asks of which rule on which files.
      *
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{type: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observe(CodebaseTree $tree, Expr $actual): array
     {
@@ -570,11 +570,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{type: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeValidate(MethodCall $call): array
     {
-        $getter = self::argsOf($call)[0]->value ?? null;
+        $getter = self::argumentsOf($call)[0]->value ?? null;
         $isFound = $getter instanceof StaticCall
             && ($this->isTesterCall($getter, 'findingsByFile') || $this->isTesterCall($getter, 'findingsInFolders'));
 
@@ -595,16 +595,16 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{type: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
-    private function observeFindings(StaticCall $call, string $kind): array
+    private function observeFindings(StaticCall $call, string $type): array
     {
         $arguments = self::flatArguments($call);
 
         [$validator, $judge] = self::scanOf($arguments[0] ?? $call);
 
         return [
-            'kind' => $kind,
+            'type' => $type,
             'validator' => $validator,
             'judge' => $judge,
             'paths' => self::pathsOf($arguments[1] ?? $call),
@@ -615,7 +615,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     /**
      * The test case's own support methods: the faults of a rule as lines, and what a rule finds once its tool ran.
      *
-     * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
+     * @return array{type: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeLocalHelper(CodebaseTree $tree, StaticCall $call): array
     {
@@ -627,7 +627,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             $this->assertDefaultValidate($tree, $validator);
 
             return [
-                'kind' => 'faults',
+                'type' => 'faults',
                 'validator' => $validator,
                 'judge' => $judge,
                 'paths' => array_map(self::pathOf(...), array_slice($arguments, 1)),
@@ -646,7 +646,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             self::assertPure($tool);
 
             return [
-                'kind' => 'proof',
+                'type' => 'proof',
                 'validator' => $validator,
                 'judge' => null,
                 'paths' => self::pathsOf($arguments[2] ?? $call),
@@ -669,7 +669,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      *
      * @return list<Arg>
      */
-    private static function argsOf(FuncCall|MethodCall|StaticCall $call): array
+    private static function argumentsOf(FuncCall|MethodCall|StaticCall $call): array
     {
         if ($call->isFirstClassCallable()) {
             throw new UnexpectedValueException('it holds a callable of a method');
@@ -785,7 +785,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     private static function literalOfCall(FuncCall $call): string
     {
         $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
-        $arguments = self::argsOf($call);
+        $arguments = self::argumentsOf($call);
 
         if ($function === 'base_path') {
             if ($arguments === []) {
@@ -798,9 +798,9 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $list = $arguments[1]->value ?? null;
 
         if ($function === 'implode' && $list instanceof Array_) {
-            $parts = array_map(static fn (ArrayItem $item) => self::literalOf($item->value), $list->items);
+            $segments = array_map(static fn (ArrayItem $item) => self::literalOf($item->value), $list->items);
 
-            return implode(self::literalOf($arguments[0]->value), $parts);
+            return implode(self::literalOf($arguments[0]->value), $segments);
         }
 
         throw new UnexpectedValueException("{$function}() is not a call it can read");
@@ -852,7 +852,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      */
     private static function flatArguments(StaticCall|MethodCall $call): array
     {
-        return self::flatten(self::argsOf($call));
+        return self::flatten(self::argumentsOf($call));
     }
 
     /**
@@ -1034,7 +1034,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
         $arguments = [];
 
-        foreach (self::argsOf($call) as $argument) {
+        foreach (self::argumentsOf($call) as $argument) {
             $arguments[] = $this->copy($argument, $environment, $class, $depth + 1);
         }
 
@@ -1323,7 +1323,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $method = new ClassMethod('fixtures', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('array'),
-            'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
+            'stmts' => [new Return_(new Array_([$item], ['type' => Array_::KIND_SHORT]))],
         ]);
         $method->setDocComment(new Doc("/**\n * @return list<FixtureCase>\n */"));
 
@@ -1338,7 +1338,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     {
         $paths = new Array_(
             array_map(static fn (string $path) => new ArrayItem(new String_($path)), $action['paths']),
-            ['kind' => Array_::KIND_SHORT],
+            ['type' => Array_::KIND_SHORT],
         );
         $arguments = [
             new Arg(new String_($action['name'])),
@@ -1645,7 +1645,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The fixture folders and files the nodes spell out: every string that names a place under Fixtures, from there on.
+     * The fixture folders and files the nodes spell out: every string that names a location under Fixtures, from there on.
      *
      * @param  list<Node>  $nodes
      * @return list<string>
@@ -1661,9 +1661,9 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                 continue;
             }
 
-            $place = substr($string->value, $at);
-            $colon = strpos($place, ':');
-            $path = 'tests/'.rtrim($colon === false ? $place : substr($place, 0, $colon), '/');
+            $location = substr($string->value, $at);
+            $colon = strpos($location, ':');
+            $path = 'tests/'.rtrim($colon === false ? $location : substr($location, 0, $colon), '/');
             $paths[$path] = $path;
         }
 
@@ -1741,7 +1741,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                 $items[] = new ArrayItem(self::valueNode($item), $keyNode);
             }
 
-            return new Array_($items, ['kind' => Array_::KIND_SHORT]);
+            return new Array_($items, ['type' => Array_::KIND_SHORT]);
         }
 
         return match (true) {
@@ -1834,7 +1834,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         $evaluator = new ConstExprEvaluator(
-            static fn (Expr $part) => self::evaluatedPart($part, $locals, $root, $test, $depth + 1),
+            static fn (Expr $segment) => self::evaluatedSegment($segment, $locals, $root, $test, $depth + 1),
         );
 
         return $evaluator->evaluateDirectly($expression);
@@ -1844,32 +1844,32 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * @param  array<string, Expr>  $locals
      * @return mixed
      */
-    private static function evaluatedPart(Expr $part, array $locals, string $root, Class_ $test, int $depth): mixed
+    private static function evaluatedSegment(Expr $segment, array $locals, string $root, Class_ $test, int $depth): mixed
     {
-        if ($part instanceof Variable && is_string($part->name) && isset($locals[$part->name])) {
-            return self::evaluated($locals[$part->name], $locals, $root, $test, $depth);
+        if ($segment instanceof Variable && is_string($segment->name) && isset($locals[$segment->name])) {
+            return self::evaluated($locals[$segment->name], $locals, $root, $test, $depth);
         }
 
-        if ($part instanceof Node\Scalar\MagicConst\Dir) {
+        if ($segment instanceof Node\Scalar\MagicConst\Dir) {
             return "{$root}/tests/Architecture";
         }
 
-        $isClassConstant = $part instanceof ClassConstFetch && $part->class instanceof Name
-            && in_array($part->class->toLowerString(), ['self', 'static'], true) && $part->name instanceof Identifier;
+        $isClassConstant = $segment instanceof ClassConstFetch && $segment->class instanceof Name
+            && in_array($segment->class->toLowerString(), ['self', 'static'], true) && $segment->name instanceof Identifier;
 
         if ($isClassConstant) {
             foreach ($test->getConstants() as $constants) {
                 foreach ($constants->consts as $constant) {
-                    if ($constant->name->toString() === $part->name->toString()) {
+                    if ($constant->name->toString() === $segment->name->toString()) {
                         return self::evaluated($constant->value, $locals, $root, $test, $depth);
                     }
                 }
             }
         }
 
-        if ($part instanceof ClassConstFetch && $part->class instanceof Name && $part->name instanceof Identifier) {
-            $class = CodebaseTree::resolvedNameOf($part->class);
-            $name = $part->name->toString();
+        if ($segment instanceof ClassConstFetch && $segment->class instanceof Name && $segment->name instanceof Identifier) {
+            $class = CodebaseTree::resolvedNameOf($segment->class);
+            $name = $segment->name->toString();
 
             if ($name === 'class') {
                 return $class;
@@ -1878,11 +1878,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return constant("{$class}::{$name}");
         }
 
-        if ($part instanceof FuncCall && $part->name instanceof Name) {
-            $function = $part->name->toLowerString();
+        if ($segment instanceof FuncCall && $segment->name instanceof Name) {
+            $function = $segment->name->toLowerString();
             $arguments = array_map(
                 static fn (Arg $argument) => self::evaluated($argument->value, $locals, $root, $test, $depth),
-                array_filter($part->args, static fn ($argument) => $argument instanceof Arg),
+                array_filter($segment->args, static fn ($argument) => $argument instanceof Arg),
             );
 
             return match ($function) {
@@ -1896,7 +1896,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The code that spells a setting out, a path inside the project written as base_path() of its relative part.
+     * The code that spells a setting out, a path inside the project written as base_path() of its relative segment.
      */
     private static function settingNode(mixed $value, string $root): Expr
     {
@@ -1913,7 +1913,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                 $items[] = new ArrayItem(self::settingNode($item, $root), $keyNode);
             }
 
-            return new Array_($items, ['kind' => Array_::KIND_SHORT]);
+            return new Array_($items, ['type' => Array_::KIND_SHORT]);
         }
 
         return self::valueNode($value);

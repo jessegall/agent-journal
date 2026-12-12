@@ -201,7 +201,7 @@ use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\CoreDomainWordValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
-use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
+use Tests\Architecture\Validators\Wording\DocumentCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
 use Tests\Architecture\Validators\Wording\LocalArgumentNameValidator;
@@ -319,7 +319,7 @@ final class ArchitectureTester
         DeprecatedUseValidator::class,
         TestedSubjectsValidator::class,
         MethodDescriptionValidator::class,
-        DocCommentWordsValidator::class,
+        DocumentCommentWordsValidator::class,
         CoreNamesDomainValidator::class,
         ClassTermValidator::class,
         OptionalInputReadScan::class,
@@ -658,7 +658,7 @@ final class ArchitectureTester
      */
     private static function warmAll(): void
     {
-        $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isAskedFor(...)));
+        $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isRequestedFor(...)));
         $validators = array_map(self::validatorOf(...), $classes);
         $filesByValidator = array_map(self::filesOf(...), $validators);
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));
@@ -720,7 +720,7 @@ final class ArchitectureTester
      * Whether a run asks for the rule: every rule, unless the run names a test filter, then the rules one of whose
      * tests the filter matches. Another rule's facts that a rule reads are collected when it reads them.
      */
-    private static function isAskedFor(string $rule): bool
+    private static function isRequestedFor(string $rule): bool
     {
         $filter = (string) getenv(self::WALK_FILTER);
 

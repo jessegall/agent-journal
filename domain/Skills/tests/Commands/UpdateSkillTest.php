@@ -20,7 +20,7 @@ final class UpdateSkillTest extends EngineTestCase
 
     private const string REVISED_BODY = '# Messages, revised';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $skill = $this->skill();
         $this->recordEvents();

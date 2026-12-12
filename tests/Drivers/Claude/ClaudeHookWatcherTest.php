@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\ClaudeHookWatcher;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -16,7 +16,7 @@ use PhpOption\None;
 #[Tests(ClaudeHookWatcher::class)]
 final class ClaudeHookWatcherTest extends EngineTestCase
 {
-    public function test_a_finished_edit_reports_its_file_with_the_patch_rows(): void
+    public function test_a_finished_edit_reports_its_file_with_the_patch_items(): void
     {
         $payload = ['tool_response' => ['filePath' => '/work/notes.md', 'structuredPatch' => [['lines' => [' kept', '-old', '+new']]]]];
         $call = new HookCall('PostToolUse', 'Edit', None::create(), $payload, ToolType::Write, None::create());
@@ -27,7 +27,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
         $this->assertSame('/work/notes.md', $changes[0]->path);
         $this->assertSame(FileChangeType::Update, $changes[0]->type);
         $this->assertSame([1, 1], [$changes[0]->added, $changes[0]->removed]);
-        $this->assertSame(FileChangeRowData::REMOVED, $changes[0]->rows[1]->type);
+        $this->assertSame(FileChangeItemData::REMOVED, $changes[0]->rows[1]->type);
     }
 
     public function test_a_created_file_reports_every_line_as_added(): void

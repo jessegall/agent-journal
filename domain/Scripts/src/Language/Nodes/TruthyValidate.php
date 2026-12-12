@@ -7,7 +7,7 @@ namespace Domain\Scripts\Language\Nodes;
 /**
  * An operand alone: true when its value is truthy.
  */
-final readonly class TruthyCheck implements Condition
+final readonly class TruthyValidate implements Condition
 {
     public function __construct(public Operand $operand) {}
 

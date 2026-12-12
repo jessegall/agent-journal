@@ -24,7 +24,7 @@ final readonly class SessionSettings
         public Option $accountId,
         public DriverModel $model,
         public Option $effort,
-        public string $workingDirectory,
+        public string $workingFolder,
         public string $subject = '',
     ) {}
 }

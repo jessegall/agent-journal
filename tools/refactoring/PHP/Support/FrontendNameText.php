@@ -50,11 +50,11 @@ final class FrontendNameText
         $edited = [];
 
         foreach ($renames as $line) {
-            if (preg_match('/^(\S+):\d+ (\S+) (\S+)$/', $line, $parts) !== 1) {
+            if (preg_match('/^(\S+):\d+ (\S+) (\S+)$/', $line, $segments) !== 1) {
                 continue;
             }
 
-            [, $file, $old, $new] = $parts;
+            [, $file, $old, $new] = $segments;
             $declaring = str_starts_with($file, '/') ? $file : "{$this->root}/{$file}";
             $text = $edited[$declaring] ?? $this->tree->textFile($declaring)->committedCode();
 
@@ -363,7 +363,7 @@ final class FrontendNameText
     }
 
     /**
-     * Masks the HTML comments of a template from a place to its end; returns the place where the scan goes on.
+     * Masks the HTML comments of a template from a location to its end; returns the location where the scan goes on.
      */
     private static function maskedHtml(string $text, string &$masked, int $at, int $end): int
     {
@@ -390,7 +390,7 @@ final class FrontendNameText
     }
 
     /**
-     * Masks a quoted string that ends at its closing quote or at the end of its line; returns the next place.
+     * Masks a quoted string that ends at its closing quote or at the end of its line; returns the next location.
      */
     private static function maskedString(string $text, string &$masked, int $at): int
     {
@@ -410,9 +410,9 @@ final class FrontendNameText
 
     private static function blank(string &$masked, int $at, int $length): void
     {
-        for ($place = $at; $place < $at + $length && $place < strlen($masked); $place++) {
-            if ($masked[$place] !== "\n") {
-                $masked[$place] = ' ';
+        for ($location = $at; $location < $at + $length && $location < strlen($masked); $location++) {
+            if ($masked[$location] !== "\n") {
+                $masked[$location] = ' ';
             }
         }
     }

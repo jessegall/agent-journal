@@ -110,7 +110,7 @@ final readonly class ClassRenames
     }
 
     /**
-     * Where a path starting here may end: before each character that is not part of a name, and at the run's end.
+     * Where a path starting here may end: before each character that is not segment of a name, and at the run's end.
      *
      * @return list<int>
      */
@@ -120,7 +120,7 @@ final readonly class ClassRenames
         $length = strlen($run);
 
         for ($at = $start + 1; $at < $length; $at++) {
-            if (! ClassNameText::isNamePart($run[$at])) {
+            if (! ClassNameText::isNameSegment($run[$at])) {
                 $ends[] = $at;
             }
         }

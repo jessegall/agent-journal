@@ -68,12 +68,12 @@ final class SkillsRootStateTest extends EngineTestCase
         $skills->read($agent, $skill->id);
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
 
-        $answer = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $named = "Skill {$skill->number} (Messages)";
-        $this->assertStringContainsString($named, $answer->context);
-        $this->assertStringContainsString($skill->id, $answer->context);
-        $this->assertStringNotContainsString('Tasks', $answer->context);
+        $this->assertStringContainsString($named, $response->context);
+        $this->assertStringContainsString($skill->id, $response->context);
+        $this->assertStringNotContainsString('Tasks', $response->context);
     }
 
     /**

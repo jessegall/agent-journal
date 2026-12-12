@@ -36,7 +36,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * The prop types a property may be declared with; each defers the read until Inertia needs it.
      */
-    private const array PROP_TYPES = [
+    private const array PROPERTY_TYPES = [
         ClosureLazy::class,
         OptionalProp::class,
         DeferProp::class,
@@ -72,13 +72,13 @@ final readonly class DataResolver implements InjectsPropertyValue
     ): mixed {
         $read = $this->read(...);
 
-        return match ($this->propTypeOf($dataProperty)) {
+        return match ($this->propertyTypeOf($dataProperty)) {
             ClosureLazy::class => Lazy::closure($read),
             OptionalProp::class => new OptionalProp($read),
             DeferProp::class => new DeferProp($read),
             OnceProp::class => new OnceProp($read),
             AlwaysProp::class => new AlwaysProp($read),
-            LiveProp::class => $this->liveProp($read),
+            LiveProp::class => $this->liveProperty($read),
             ScrollProp::class => new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...)),
             default => $read(),
         };
@@ -95,7 +95,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * A prop reloaded whenever one of its event groups changes, received on the viewer's channel.
      */
-    private function liveProp(Closure $read): LiveProp
+    private function liveProperty(Closure $read): LiveProp
     {
         $guard = Container::getInstance()->make(Guard::class);
         $channel = ViewerChannel::of((string) $guard->id());
@@ -134,9 +134,9 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * The prop type the property is declared with, or none for a value sent at once.
      */
-    private function propTypeOf(DataProperty $property): string|null
+    private function propertyTypeOf(DataProperty $property): string|null
     {
-        foreach (self::PROP_TYPES as $type) {
+        foreach (self::PROPERTY_TYPES as $type) {
             if ($property->type->type->acceptsType($type)) {
                 return $type;
             }

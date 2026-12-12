@@ -15,7 +15,7 @@ use Symfony\Component\Process\Process;
  */
 final class UpdateScriptTest extends TestCase
 {
-    private const string SAMPLE_INFO_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+    private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     private const string SAMPLE_COMPOSE_BUILD_WEB = 'compose build web';
 
@@ -29,9 +29,9 @@ final class UpdateScriptTest extends TestCase
 
     private const string SAMPLE_ANOTHER_UPDATE_IS = 'Another update is running';
 
-    private const string SAMPLE_AN_EARLIER_UPDATE = 'An earlier update stopped at: migrate abc';
+    private const string SAMPLE_AN_PREVIOUS_UPDATE = 'An earlier update stopped at: migrate abc';
 
-    private const string SAMPLE_DOES_NOT_ANSWER = 'does not answer';
+    private const string SAMPLE_DOES_NOT_RESPONSE = 'does not answer';
 
     private const string SAMPLE_TAG_JOURNAL_FAKE = 'tag journal-fake-web:previous journal-fake-web';
 
@@ -56,11 +56,11 @@ final class UpdateScriptTest extends TestCase
 
         $this->assertTrue($run->succeeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
-        $this->assertSame([self::SAMPLE_INFO_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
 
-    public function test_only_the_image_whose_inputs_changed_is_built_and_the_commit_moves_after_the_journal_answers(): void
+    public function test_only_the_image_whose_inputs_changed_is_built_and_the_commit_moves_after_the_journal_returns(): void
     {
         $this->installation();
         $before = count($this->docker()->calls());
@@ -143,7 +143,7 @@ final class UpdateScriptTest extends TestCase
         $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), 3));
     }
 
-    public function test_an_update_started_while_another_runs_answers_busy_and_does_nothing(): void
+    public function test_an_update_started_while_another_runs_returns_busy_and_does_nothing(): void
     {
         $this->installation();
         $calls = count($this->docker()->calls());
@@ -156,7 +156,7 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame(3, $run->exitCode);
         $this->assertStringContainsString(self::SAMPLE_ANOTHER_UPDATE_IS, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
-        $this->assertSame([self::SAMPLE_INFO_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
         $this->assertFileExists($this->folder().'/.update/lock/pid');
     }
 
@@ -171,7 +171,7 @@ final class UpdateScriptTest extends TestCase
         $run = $this->update();
 
         $this->assertTrue($run->succeeded(), $run->errorOutput);
-        $this->assertStringContainsString(self::SAMPLE_AN_EARLIER_UPDATE, $run->output);
+        $this->assertStringContainsString(self::SAMPLE_AN_PREVIOUS_UPDATE, $run->output);
         $this->assertNotSame($this->installedCommit, $this->commitFile());
     }
 
@@ -186,11 +186,11 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('Retry', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
-        $this->assertSame([self::SAMPLE_INFO_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 
-    public function test_a_journal_that_does_not_answer_after_the_update_gets_its_old_release_back(): void
+    public function test_a_journal_that_does_not_response_after_the_update_gets_its_old_release_back(): void
     {
         $this->installation('update-unhealthy');
         $this->publishWebChange();
@@ -198,7 +198,7 @@ final class UpdateScriptTest extends TestCase
         $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_DOES_NOT_ANSWER, $run->errorOutput);
+        $this->assertStringContainsString(self::SAMPLE_DOES_NOT_RESPONSE, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());

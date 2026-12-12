@@ -29,7 +29,7 @@ final readonly class DriverStartOptions
         public Option $accountId,
         public DriverModel $model,
         public Option $effort,
-        public string $workingDirectory,
+        public string $workingFolder,
         public Option $resumedSessionId,
         public string $newSessionId,
         public array $environment = [],

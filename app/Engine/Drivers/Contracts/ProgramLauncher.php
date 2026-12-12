@@ -15,10 +15,10 @@ interface ProgramLauncher
     /**
      * Starts the program and connects to it.
      */
-    public function launch(ProgramStartOptions $start): ProgramConnection;
+    public function start(ProgramStartOptions $start): ProgramConnection;
 
     /**
      * Starts the program in a terminal of its own and connects to that terminal.
      */
-    public function launchTerminal(ProgramStartOptions $start): TerminalConnection;
+    public function startTerminal(ProgramStartOptions $start): TerminalConnection;
 }

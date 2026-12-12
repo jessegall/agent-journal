@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One line of a file change: added, removed or kept as context, with its text.
  */
 #[TypeScript]
-final class FileChangeRowData extends Data
+final class FileChangeItemData extends Data
 {
     public const string ADDED = 'add';
 
@@ -27,15 +27,15 @@ final class FileChangeRowData extends Data
     /**
      * How many of the rows are of the type.
      *
-     * @param  list<self>  $rows
+     * @param  list<self>  $items
      * @return int
      */
-    public static function countOf(array $rows, string $type): int
+    public static function countOf(array $items, string $type): int
     {
         $count = 0;
 
-        foreach ($rows as $row) {
-            $count += $row->type === $type ? 1 : 0;
+        foreach ($items as $item) {
+            $count += $item->type === $type ? 1 : 0;
         }
 
         return $count;

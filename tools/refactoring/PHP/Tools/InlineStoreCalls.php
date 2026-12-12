@@ -38,7 +38,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Replaces a domain class's call of its own domain's store with the store method's one statement, the arguments in
- * place of its parameters and the caller's command bus in place of the store's; a store left unused goes or becomes
+ * location of its parameters and the caller's command bus in location of the store's; a store left unused goes or becomes
  * that bus. A call it cannot inline is left for a user. Takes no arguments.
  */
 final class InlineStoreCalls extends RefactorTool
@@ -298,10 +298,10 @@ final class InlineStoreCalls extends RefactorTool
         $bus = self::storeBusOf($store);
         $finder = new NodeFinder();
         $selfNames = $finder->find($body, static fn (Node $node): bool => $node instanceof Name && in_array(strtolower($node->toString()), ['self', 'static', 'parent'], true));
-        $thisUses = $finder->find($body, static fn (Node $node): bool => $node instanceof Variable && $node->name === 'this');
+        $currentUses = $finder->find($body, static fn (Node $node): bool => $node instanceof Variable && $node->name === 'this');
         $busUses = $finder->find($body, static fn (Node $node): bool => $node instanceof PropertyFetch && $node->var instanceof Variable && $node->var->name === 'this' && $node->name instanceof Identifier && $node->name->toString() === $bus);
 
-        return $selfNames === [] && count($thisUses) === count($busUses);
+        return $selfNames === [] && count($currentUses) === count($busUses);
     }
 
     /**

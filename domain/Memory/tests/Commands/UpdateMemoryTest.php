@@ -18,7 +18,7 @@ final class UpdateMemoryTest extends EngineTestCase
 {
     private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $memory = $this->memory();
         $this->recordEvents();

@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class WireTestsValidator extends ArchitectureValidator
 {
-    public const string PLACEMENT = 'placement';
+    public const string POSITION = 'placement';
 
     public const string OLD_NAME_RULE = 'old-name';
 
@@ -71,11 +71,11 @@ final readonly class WireTestsValidator extends ArchitectureValidator
         $faults = [];
 
         if ($isMarked && ! $isInWire) {
-            $faults[] = self::PLACEMENT."\t{$path}\tis marked outside tests/Wire";
+            $faults[] = self::POSITION."\t{$path}\tis marked outside tests/Wire";
         }
 
         if ($isInWire && str_ends_with($path, 'Test.php') && ! $isMarked) {
-            $faults[] = self::PLACEMENT."\t{$path}\tis in tests/Wire without the mark";
+            $faults[] = self::POSITION."\t{$path}\tis in tests/Wire without the mark";
         }
 
         if (self::regexMatch(self::OLD_NAME, $file->code) === 1) {
@@ -107,7 +107,7 @@ final readonly class WireTestsValidator extends ArchitectureValidator
 
             public function test_every_test_over_the_wire_lives_in_tests_wire_and_every_test_there_says_so(): void
             {
-                $this->assertNoResults(self::faultsOf(WireTestsValidator::PLACEMENT), self::HOW_TO_MOVE);
+                $this->assertNoResults(self::faultsOf(WireTestsValidator::POSITION), self::HOW_TO_MOVE);
             }
 
             public function test_no_test_file_calls_a_mock_by_its_old_name(): void

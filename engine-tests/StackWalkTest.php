@@ -46,41 +46,41 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame(['shelves.check', 'shelves.root'], $this->stackTypes());
     }
 
-    public function test_a_denying_frame_answers_with_its_reason_and_the_context_gathered(): void
+    public function test_a_denying_frame_returns_with_its_reason_and_the_context_gathered(): void
     {
-        $this->pushShelfCheck();
+        $this->pushCollectionValidate();
 
-        $answer = $this->listen('PreToolUse', 'Rm');
+        $response = $this->listen('PreToolUse', 'Rm');
 
-        $this->assertSame(HookDecision::Deny, $answer->decision);
-        $this->assertSame('No Rm', $answer->reason->get());
-        $this->assertSame('Tool use 1', $answer->context);
+        $this->assertSame(HookDecision::Deny, $response->decision);
+        $this->assertSame('No Rm', $response->reason->get());
+        $this->assertSame('Tool use 1', $response->context);
     }
 
-    public function test_a_behaviour_answers_on_its_state_s_frame(): void
+    public function test_a_behaviour_returns_on_its_state_s_frame(): void
     {
-        $this->pushShelfCheck();
+        $this->pushCollectionValidate();
 
-        $answer = $this->listen('Stop');
+        $response = $this->listen('Stop');
 
-        $this->assertSame(HookDecision::Deny, $answer->decision);
-        $this->assertSame('Check the shelf first', $answer->reason->get());
+        $this->assertSame(HookDecision::Deny, $response->decision);
+        $this->assertSame('Check the shelf first', $response->reason->get());
     }
 
     public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
     {
-        $this->pushShelfCheck();
+        $this->pushCollectionValidate();
         $this->listen('UserPromptSubmit');
 
-        $answer = $this->listen('PreToolUse', 'Rm');
+        $response = $this->listen('PreToolUse', 'Rm');
 
-        $this->assertSame(HookDecision::Allow, $answer->decision);
+        $this->assertSame(HookDecision::Allow, $response->decision);
         $this->assertSame(['shelves.note', 'shelves.check', 'shelves.root'], $this->stackTypes());
     }
 
     public function test_a_finished_state_goes_and_what_it_yields_is_sent_after_the_commit(): void
     {
-        $this->pushShelfCheck();
+        $this->pushCollectionValidate();
 
         $this->listen('PostToolUse');
 
@@ -95,7 +95,7 @@ final class StackWalkTest extends TestDomainTestCase
         return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }
 
-    private function pushShelfCheck(): void
+    private function pushCollectionValidate(): void
     {
         $this->listen('SessionStart');
         $values = ['actorId' => $this->someone->getKey()];

@@ -8,7 +8,7 @@ readonly input: string,
 readonly output: string | null,
 };
 export type ChatAgentBarData = {
-readonly doing: string,
+readonly active: string,
 readonly isWorking: boolean,
 readonly agent: ChatAgentData | null,
 readonly menuLabel: string,
@@ -119,7 +119,7 @@ export type ChatPageLayout = {
 layout?: ChatLayoutData,
 };
 export type ChatPanelData = {
-readonly prop: string,
+readonly property: string,
 readonly label: string,
 readonly icon: Icon,
 readonly emptyText: string,
@@ -136,7 +136,7 @@ readonly answerUrl: string,
 export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,
-readonly isMine: boolean,
+readonly isViewers: boolean,
 };
 export type ChatReplyData = {
 readonly id: string,

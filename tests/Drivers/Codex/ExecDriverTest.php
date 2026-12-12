@@ -35,7 +35,7 @@ final class ExecDriverTest extends EngineTestCase
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
-        $this->assertSame('resume', $launcher->launches[1]->arguments[1]);
+        $this->assertSame('resume', $launcher->starts[1]->arguments[1]);
         $this->assertNotSame('', $run->sessionId());
     }
 
@@ -48,6 +48,6 @@ final class ExecDriverTest extends EngineTestCase
         $run->send('Reply with exactly the word: apple');
         $run->stop();
 
-        $this->assertContains('model_reasoning_effort="high"', $launcher->launches[0]->arguments);
+        $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
     }
 }

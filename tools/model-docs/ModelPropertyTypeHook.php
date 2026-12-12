@@ -18,7 +18,7 @@ use Spatie\LaravelData\DataCollection;
 
 /**
  * Types the model properties the IDE generator reads too loosely: Option and Data collection columns, count aliases
- * the casts name, accessors by their Attribute doc, and columns a "@column <name> <type>" line in casts() states.
+ * the casts name, accessors by their Attribute document, and columns a "@column <name> <type>" line in casts() states.
  */
 final class ModelPropertyTypeHook implements ModelHookInterface
 {
@@ -111,7 +111,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     }
 
     /**
-     * Types an accessor's property as the value its Attribute doc states.
+     * Types an accessor's property as the value its Attribute document states.
      */
     private function typeAccessor(ModelsCommand $command, ReflectedMethod $method): void
     {

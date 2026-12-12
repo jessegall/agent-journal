@@ -72,7 +72,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
-     * The constructors of the tree's model files that may make no row, as "Class::method" => the relation API method.
+     * The constructors of the tree's model files that may make no item, as "Class::method" => the relation API method.
      *
      * @return array<string, string>
      */
@@ -150,7 +150,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $names = self::typeNamesOf($method->returnType);
 
         if (in_array('bool', $names, true)) {
-            self::note($file, "line {$method->getStartLine()}: {$method->name} answers yes or no; make it give the row");
+            self::note($file, "line {$method->getStartLine()}: {$method->name} answers yes or no; make it give the item");
 
             return;
         }
@@ -178,7 +178,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
-     * The statements that take the place of one holding insertIfAbsent: the call alone, an if that gives back nothing
+     * The statements that take the location of one holding insertIfAbsent: the call alone, an if that gives back nothing
      * when the key is taken, or an if whose body runs only on an insert. Null for any other shape.
      *
      * @return list<Stmt>|null
@@ -285,7 +285,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
             $isApiCall = $call instanceof Expr\MethodCall && isset($apiNames[$method]);
 
             if ($isConstructor || $isApiCall) {
-                self::note($file, "line {$call->getStartLine()}: {$method}() now always makes the row; ask has... first where it may be there");
+                self::note($file, "line {$call->getStartLine()}: {$method}() now always makes the item; ask has... first where it may be there");
             }
         }
     }
@@ -390,7 +390,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The constructors tool on a model with one constructor that may give back no row; nothing is written.
+     * The constructors tool on a model with one constructor that may give back no item; nothing is written.
      */
     public static function tests(): RefactorToolTestCase
     {
@@ -403,7 +403,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'a constructor that could give back null saves plainly and a constructor that always makes its row keeps its body',
+                        'a constructor that could give back null saves plainly and a constructor that always makes its item keeps its body',
                         new ConstructorsAlwaysMake(),
                         ['tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php'],
                     ),

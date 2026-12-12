@@ -113,7 +113,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
         $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
         if ($class === 'ParsedFile') {
-            return $method === 'fromPath' || ($method === 'fromCode' && ! self::isSnippet($call));
+            return $method === 'fromPath' || ($method === 'fromCode' && ! self::isExcerpt($call));
         }
 
         return in_array($class, self::JUDGING_STATIC_CLASSES, true);
@@ -122,7 +122,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
     /**
      * Whether the code handed to fromCode is a literal text, the excerpt a fixture test parses.
      */
-    private static function isSnippet(StaticCall $call): bool
+    private static function isExcerpt(StaticCall $call): bool
     {
         $code = $call->args[1]->value ?? null;
 

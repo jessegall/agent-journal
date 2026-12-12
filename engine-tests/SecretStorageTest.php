@@ -78,7 +78,7 @@ final class SecretStorageTest extends EngineTestCase
         $this->assertThrows(fn () => $store->seal(self::FAKE_SECRET, self::OWNER), SecretKeyMissing::class);
     }
 
-    public function test_the_container_answers_the_three_operations(): void
+    public function test_the_container_returns_the_three_operations(): void
     {
         $sealed = $this->postJson('credentials/seal', ['secret' => self::FAKE_SECRET, 'owner' => self::OWNER])->assertOk();
         $reference = $sealed->json('reference');
@@ -99,7 +99,7 @@ final class SecretStorageTest extends EngineTestCase
         $this->postJson('credentials/erase', ['reference' => '../../etc/passwd'])->assertUnprocessable();
     }
 
-    public function test_the_client_posts_to_the_container_socket_and_reads_its_answers(): void
+    public function test_the_client_posts_to_the_container_socket_and_reads_its_returns(): void
     {
         Http::fake([
             'credentials/seal' => Http::response(['reference' => 'k2-00000000000000000000000001']),

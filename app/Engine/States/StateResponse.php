@@ -32,9 +32,9 @@ final readonly class StateResponse
      */
     public static function deny(string $reason): self
     {
-        $deniedWith = Some::create($reason);
+        $refusedWith = Some::create($reason);
 
-        return new self(HookDecision::Deny, $deniedWith);
+        return new self(HookDecision::Deny, $refusedWith);
     }
 
     /**

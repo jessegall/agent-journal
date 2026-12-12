@@ -30,12 +30,12 @@ final class ChatsIndexPageTest extends EngineTestCase
 
     public function test_each_chat_carries_how_many_messages_the_viewer_has_not_read(): void
     {
-        $other = $this->actor();
+        $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$other, $viewer]);
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
-        $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$different, $viewer]);
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('One'));
+        $inboxes->createMessage($different, $chat->id, new CreateMessageData('Two'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $chat->id)

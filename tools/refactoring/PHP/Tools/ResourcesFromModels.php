@@ -148,7 +148,7 @@ final class ResourcesFromModels extends RefactorTool
     }
 
     /**
-     * Whether each argument is the model's own column whose camel case name is the parameter's at its place.
+     * Whether each argument is the model's own column whose camel case name is the parameter's at its location.
      *
      * @param  list<string>  $parameters
      * @return bool

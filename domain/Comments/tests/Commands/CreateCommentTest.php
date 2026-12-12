@@ -15,17 +15,17 @@ use PhpOption\None;
 #[Tests(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
-    private const string SAMPLE_THIS_NEEDS_A = 'This needs a test.';
+    private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
 
     public function test_a_comment_gets_the_next_number(): void
     {
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
-        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
 
-        $this->assertSame(self::SAMPLE_THIS_NEEDS_A, $first->text);
+        $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
     }

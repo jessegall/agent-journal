@@ -20,7 +20,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Rewrites each aliased class import (use A\B\C as D) as a namespace import: it imports A\B and writes B\C wherever D
- * stood, in code and in doc comments, or names it from the file's own namespace when it lies inside it. An import whose
+ * stood, in code and in document comments, or names it from the file's own namespace when it lies inside it. An import whose
  * namespace's short name is already taken in the file is left for a hand fix. Takes no arguments.
  */
 final class NamespaceImports extends RefactorTool
@@ -51,13 +51,13 @@ final class NamespaceImports extends RefactorTool
      */
     private function rewrite(TreeFile $file, UseItem $item): void
     {
-        $parts = $item->name->getParts();
+        $segments = $item->name->getParts();
 
-        if (count($parts) < 2) {
+        if (count($segments) < 2) {
             return;
         }
 
-        $parent = implode('\\', array_slice($parts, 0, -1));
+        $parent = implode('\\', array_slice($segments, 0, -1));
         $prefix = $this->prefixOf($file, $parent);
 
         if ($prefix === null) {
@@ -69,7 +69,7 @@ final class NamespaceImports extends RefactorTool
         $alias = (string) $item->alias;
         $written = $prefix === '' ? $item->name->getLast() : "{$prefix}\\{$item->name->getLast()}";
         $this->renameNames($file, $alias, $written);
-        $this->renameInDocComments($file, $alias, $written);
+        $this->renameInDocumentComments($file, $alias, $written);
         $this->removeImport($file, $item);
 
         if ($isImported) {
@@ -96,11 +96,11 @@ final class NamespaceImports extends RefactorTool
             return substr($parent, strlen($namespace) + 1);
         }
 
-        $parts = explode('\\', $parent);
+        $segments = explode('\\', $parent);
 
-        for ($length = 1; $length < count($parts); $length++) {
-            $ending = array_slice($parts, -$length);
-            $imported = implode('\\', array_slice($parts, 0, count($parts) - $length + 1));
+        for ($length = 1; $length < count($segments); $length++) {
+            $ending = array_slice($segments, -$length);
+            $imported = implode('\\', array_slice($segments, 0, count($segments) - $length + 1));
 
             if ($this->isFreeFor($file, $ending[0], $imported)) {
                 return implode('\\', $ending);
@@ -156,7 +156,7 @@ final class NamespaceImports extends RefactorTool
     }
 
     /**
-     * Whether the node is a name in the code, not a fully qualified one, whose first part is the alias.
+     * Whether the node is a name in the code, not a fully qualified one, whose first segment is the alias.
      */
     private static function isAliasName(Node $node, string $alias): bool
     {
@@ -166,9 +166,9 @@ final class NamespaceImports extends RefactorTool
     }
 
     /**
-     * Writes the new name for the alias in every doc comment of the file.
+     * Writes the new name for the alias in every document comment of the file.
      */
-    private function renameInDocComments(TreeFile $file, string $alias, string $written): void
+    private function renameInDocumentComments(TreeFile $file, string $alias, string $written): void
     {
         $pattern = '/(?<![\\\\\\w$])'.preg_quote($alias, '/').'\\b/';
 
@@ -232,7 +232,7 @@ final class NamespaceImports extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * Each aliased import becomes a namespace import, and its uses in code and doc comments follow.
+     * Each aliased import becomes a namespace import, and its uses in code and document comments follow.
      */
     public static function tests(): RefactorToolTestCase
     {
@@ -245,7 +245,7 @@ final class NamespaceImports extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'Each alias becomes its namespace and class, in code and in doc comments.',
+                        'Each alias becomes its namespace and class, in code and in document comments.',
                         new NamespaceImports(),
                         [
                             'tests/Fixtures/RefactorTools/NamespaceImports/Aliased.php',

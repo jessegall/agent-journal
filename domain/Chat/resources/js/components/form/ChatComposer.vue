@@ -40,7 +40,7 @@ function addPicked(picked: File[]): void {
 }
 
 function removeFile(index: number): void {
-    files.value = files.value.filter((_, place) => place !== index);
+    files.value = files.value.filter((_, location) => location !== index);
 }
 
 const field = useTemplateRef<InstanceType<typeof Textarea>>("field");

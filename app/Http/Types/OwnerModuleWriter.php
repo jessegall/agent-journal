@@ -37,7 +37,7 @@ final class OwnerModuleWriter extends ModuleWriter
      */
     public function output(array $transformed, TransformedCollection $transformedCollection): array
     {
-        $owners = self::placeByOwner($transformed);
+        $owners = self::locationByOwner($transformed);
         $allText = self::allIndexOf($owners);
 
         return [
@@ -52,7 +52,7 @@ final class OwnerModuleWriter extends ModuleWriter
      * @param  array<Transformed>  $transformed
      * @return list<string>
      */
-    private static function placeByOwner(array $transformed): array
+    private static function locationByOwner(array $transformed): array
     {
         $owners = [];
 

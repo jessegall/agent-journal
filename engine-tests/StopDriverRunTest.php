@@ -17,7 +17,7 @@ use App\Engine\Testing\EngineTestCase;
 #[EngineTest(StopDriverRunCommand::class)]
 final class StopDriverRunTest extends EngineTestCase
 {
-    public function test_an_open_run_is_asked_to_stop(): void
+    public function test_an_open_run_is_requested_to_stop(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
         $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));

@@ -3,10 +3,10 @@ import { parse } from "@vue/compiler-sfc";
 import ts from "typescript";
 
 // Reads a page makes outside Inertia's visits: each useHttp GET must reach a declared shared lookup route. A GET of
-// any other generated route, or of a hand-written address, reads what a page owns as a prop and is reported.
+// any other generated route, or of a hand-written address, reads what a page owns as a property and is reported.
 type Finding = { line: number; fault: string };
 
-const SHARED_LOOKUPS = new Set([
+const SHARED_RESOLVERS = new Set([
     "documents.panel",
     "documents.reportPanel",
     "records.menu",
@@ -69,9 +69,9 @@ function scanScript(path: string, code: string, offset: number): Finding[] {
     function inspect(node: ts.Node): void {
         if (isClientGet(node)) {
             const target = targetOf(node.arguments[0], new Set());
-            if (target === "address") record(node, "a page read names a hand-written address: select the page's prop");
-            if (target !== "address" && target !== "given" && !SHARED_LOOKUPS.has(target)) {
-                record(node, `a page read GETs ${target}, a page's own route: select its prop or declare a lookup`);
+            if (target === "address") record(node, "a page read names a hand-written address: select the page's property");
+            if (target !== "address" && target !== "given" && !SHARED_RESOLVERS.has(target)) {
+                record(node, `a page read GETs ${target}, a page's own route: select its property or declare a lookup`);
             }
         }
         ts.forEachChild(node, inspect);

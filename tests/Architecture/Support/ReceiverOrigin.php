@@ -15,8 +15,8 @@ enum ReceiverOrigin
     case Relation;
     case Property;
     case SameClass;
-    case OtherClass;
-    case OtherQuery;
+    case DifferentClass;
+    case DifferentQuery;
     case Unknown;
 
     /**
@@ -40,7 +40,7 @@ enum ReceiverOrigin
      */
     public function isQuery(): bool
     {
-        return $this === self::SelfQuery || $this === self::OtherQuery || $this === self::Relation;
+        return $this === self::SelfQuery || $this === self::DifferentQuery || $this === self::Relation;
     }
 
     /**
@@ -50,7 +50,7 @@ enum ReceiverOrigin
     {
         return match ($this) {
             self::SelfQuery => self::SameClass,
-            self::OtherQuery => self::OtherClass,
+            self::DifferentQuery => self::DifferentClass,
             default => self::Unknown,
         };
     }

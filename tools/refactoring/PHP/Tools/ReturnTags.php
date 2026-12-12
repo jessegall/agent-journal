@@ -16,7 +16,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Fixes what ReturnTagValidator finds: adds an @return line, written from the method's declared return type, to each
- * doc comment that carries tags but no @return, after its @param lines. Takes no arguments.
+ * document comment that carries tags but no @return, after its @param lines. Takes no arguments.
  */
 final class ReturnTags extends RefactorTool
 {
@@ -44,7 +44,7 @@ final class ReturnTags extends RefactorTool
     }
 
     /**
-     * Puts the method's @return line into its doc comment.
+     * Puts the method's @return line into its document comment.
      */
     private function addReturnTag(TreeFile $file, ClassMethod $method): void
     {
@@ -54,7 +54,7 @@ final class ReturnTags extends RefactorTool
             return;
         }
 
-        $type = $this->docTypeOf($file, $method->returnType);
+        $type = $this->documentTypeOf($file, $method->returnType);
         $lines = explode("\n", $comment->getText());
         $position = $this->returnLinePosition($lines);
         $indent = $this->indentOf($lines[count($lines) - 1]);
@@ -64,9 +64,9 @@ final class ReturnTags extends RefactorTool
     }
 
     /**
-     * The return type as a doc comment writes it: its own text, with a leading ? written as |null.
+     * The return type as a document comment writes it: its own text, with a leading ? written as |null.
      */
-    private function docTypeOf(TreeFile $file, Node $returnType): string
+    private function documentTypeOf(TreeFile $file, Node $returnType): string
     {
         $start = $returnType->getStartFilePos();
         $length = $returnType->getEndFilePos() - $start + 1;
@@ -121,7 +121,7 @@ final class ReturnTags extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * A tagged doc comment gets its method's @return line after its @param lines.
+     * A tagged document comment gets its method's @return line after its @param lines.
      */
     public static function tests(): RefactorToolTestCase
     {
@@ -134,7 +134,7 @@ final class ReturnTags extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'Each tagged doc comment without a return line gets one from the return type.',
+                        'Each tagged document comment without a return line gets one from the return type.',
                         new ReturnTags(),
                         ['tests/Fixtures/RefactorTools/ReturnTags/Shelf.php'],
                     ),

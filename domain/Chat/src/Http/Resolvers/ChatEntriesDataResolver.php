@@ -76,7 +76,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
             ...$marks,
         ];
 
-        usort($entries, self::earlierFirst(...));
+        usort($entries, self::previousFirst(...));
 
         return $entries;
     }
@@ -129,10 +129,10 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function messageIdsUnreadByOthers(Inbox $inbox, Actor $viewer): array
     {
-        $otherIds = array_diff($inbox->memberActorIds(), [$viewer->getKey()]);
+        $differentIds = array_diff($inbox->memberActorIds(), [$viewer->getKey()]);
         $unreadIds = [];
 
-        foreach ($otherIds as $memberId) {
+        foreach ($differentIds as $memberId) {
             $memberUnreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $this->actors->actorOf($memberId));
             array_push($unreadIds, ...$memberUnreadIds);
         }
@@ -178,14 +178,14 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     /**
      * Compares two entries by time, then by id, the earlier first.
      */
-    private static function earlierFirst(ChatEntryData $one, ChatEntryData $other): int
+    private static function previousFirst(ChatEntryData $one, ChatEntryData $different): int
     {
         return [
             $one->at,
             $one->id,
         ] <=> [
-            $other->at,
-            $other->id,
+            $different->at,
+            $different->id,
         ];
     }
 }

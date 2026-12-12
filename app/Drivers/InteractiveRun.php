@@ -113,25 +113,25 @@ abstract class InteractiveRun implements RunningDriver
             return $this->typePrompt($this->terminal->get(), $prompt);
         }
 
-        return $this->launchWith($prompt);
+        return $this->startWith($prompt);
     }
 
     /**
      * Starts the program in a terminal with the prompt as its argument.
      */
-    private function launchWith(string $prompt): TerminalConnection
+    private function startWith(string $prompt): TerminalConnection
     {
         $arguments = $this->argumentsFor($prompt);
 
         $program = new ProgramStartOptions(
             $this->program(),
             $arguments,
-            $this->start->workingDirectory,
+            $this->start->workingFolder,
             $this->start->accountId,
             $this->start->environment,
         );
 
-        return $this->launcher->launchTerminal($program);
+        return $this->launcher->startTerminal($program);
     }
 
     /**

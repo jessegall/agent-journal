@@ -47,6 +47,6 @@ final class PrintDriverTest extends EngineTestCase
 
         $run->send('Reply with exactly the word: apple');
 
-        $this->assertContains('--effort', $launcher->launches[0]->arguments);
+        $this->assertContains('--effort', $launcher->starts[0]->arguments);
     }
 }

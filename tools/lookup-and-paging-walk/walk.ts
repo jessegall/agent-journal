@@ -66,7 +66,7 @@ const bystanderUrl = required("BYSTANDER_URL");
 const secondEmail = required("SECOND_EMAIL");
 const secondPassword = required("SECOND_PASSWORD");
 
-async function walkPanelLookup(browser: Browser, errors: string[], panel: PanelCase): Promise<void> {
+async function walkPanelResolver(browser: Browser, errors: string[], panel: PanelCase): Promise<void> {
     const page = await ownerPage(browser, errors);
     await page.goto(panel.openerUrl);
     assert.ok(!new URL(page.url()).pathname.startsWith(panel.recordPagePrefix), `${panel.name}: opened from another page.`);
@@ -102,14 +102,14 @@ async function until(isDone: () => boolean, message: string): Promise<void> {
     }
 }
 
-/** What a results prop holds that the page must draw: its items and its total. */
+/** What a results property holds that the page must draw: its items and its total. */
 type ResultsShape = { items: number; total: number };
 
 function resultsOf(body: unknown): ResultsShape {
     assert.ok(typeof body === "object" && body !== null && "props" in body, "The reply is an Inertia page.");
     const props: unknown = body.props;
     assert.ok(typeof props === "object" && props !== null, "The reply holds props.");
-    assert.deepEqual(Object.keys(props), ["results"], "Only the results prop came back.");
+    assert.deepEqual(Object.keys(props), ["results"], "Only the results property came back.");
     assert.ok("results" in props);
     const results = props.results;
     assert.ok(typeof results === "object" && results !== null && "items" in results && "total" in results);
@@ -137,9 +137,9 @@ async function pagePosition(page: Page): Promise<{ page: number; last: number }>
 async function stepPager(page: Page, direction: "Next" | "Previous", expectedPage: number, filters: URLSearchParams): Promise<void> {
     const headerBefore = await page.locator("header").first().innerText();
     const searchBefore = await page.locator("[data-list-search]").count();
-    const answered = partialResponseFor(page, "results");
+    const replied = partialResponseFor(page, "results");
     await page.getByRole("navigation", { name: "Pages" }).first().getByRole("link", { name: direction }).click();
-    const response = await answered;
+    const response = await replied;
 
     assert.equal(response.request().headers()["x-inertia-partial-data"], "results", `${direction}: only results was requested.`);
     const { items, total } = resultsOf(await response.json());
@@ -256,7 +256,7 @@ async function walk(): Promise<void> {
 
     try {
         for (const panel of panelCases) {
-            await walkPanelLookup(browser, errors, panel);
+            await walkPanelResolver(browser, errors, panel);
         }
         await walkPager(browser, errors);
         await walkFocusAfterBack(browser, errors);

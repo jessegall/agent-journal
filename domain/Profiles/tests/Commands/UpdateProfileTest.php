@@ -16,7 +16,7 @@ use Domain\Profiles\Resources\ProfileResource;
 #[Tests(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase
 {
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $profile = $this->profile();
         $this->recordEvents();

@@ -45,14 +45,14 @@ final class PhaseTask extends ChildModel
      */
     public static function create(Phase $phase, string $taskId, int $position): self
     {
-        $place = new self();
-        $place->plan_id = $phase->plan_id;
-        $place->phase_id = $phase->id;
-        $place->task_id = $taskId;
-        $place->position = $position;
-        $place->save();
+        $location = new self();
+        $location->plan_id = $phase->plan_id;
+        $location->phase_id = $phase->id;
+        $location->task_id = $taskId;
+        $location->position = $position;
+        $location->save();
 
-        return $place;
+        return $location;
     }
 
     // ----------[ Getters ]----------

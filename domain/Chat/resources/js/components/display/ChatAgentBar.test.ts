@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: ChatAgentBar } = await import("./ChatAgentBar.vue");
 
 const bar = {
-    doing: "npm test",
+    active: "npm test",
     isWorking: true,
     agent: {
         name: "Ada",

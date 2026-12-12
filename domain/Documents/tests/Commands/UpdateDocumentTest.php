@@ -19,7 +19,7 @@ final class UpdateDocumentTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $document = $this->document();
         $this->recordEvents();

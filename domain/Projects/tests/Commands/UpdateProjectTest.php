@@ -18,7 +18,7 @@ final class UpdateProjectTest extends EngineTestCase
 {
     private const string SAMPLE_AGENT_JOURNAL_6 = 'Agent journal 6';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $project = $this->project();
         $this->recordEvents();

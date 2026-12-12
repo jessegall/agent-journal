@@ -56,11 +56,11 @@ final class YieldSpacing
             $previous = $statements[$index - 1] ?? null;
             $next = $statements[$index + 1] ?? null;
 
-            if ($previous !== null && ! self::mayStandTogether($previous, $statement) && ! self::isBlankBetween($previous, $statement)) {
+            if ($previous !== null && ! self::canStandTogether($previous, $statement) && ! self::isBlankBetween($previous, $statement)) {
                 $lines[] = $previous->getEndLine();
             }
 
-            if ($next !== null && ! self::mayStandTogether($statement, $next) && ! self::isBlankBetween($statement, $next)) {
+            if ($next !== null && ! self::canStandTogether($statement, $next) && ! self::isBlankBetween($statement, $next)) {
                 $lines[] = $statement->getEndLine();
             }
         }
@@ -71,7 +71,7 @@ final class YieldSpacing
     /**
      * Whether the two statements are one-line yields, which may stand together.
      */
-    private static function mayStandTogether(Stmt $first, Stmt $second): bool
+    private static function canStandTogether(Stmt $first, Stmt $second): bool
     {
         return self::yields($first) && self::yields($second) && self::isOneLine($first) && self::isOneLine($second);
     }

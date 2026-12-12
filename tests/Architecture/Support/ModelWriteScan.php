@@ -370,8 +370,8 @@ final readonly class ModelWriteScan extends ArchitectureValidator
             ReceiverOrigin::Relation => ['writes through a relation'],
             ReceiverOrigin::Property => ['writes the row of a related model'],
             ReceiverOrigin::SameClass => $anotherRecord,
-            ReceiverOrigin::OtherClass => ["writes a row of {$class}"],
-            ReceiverOrigin::OtherQuery => $isFacade ? [] : ["writes rows of {$class} by query"],
+            ReceiverOrigin::DifferentClass => ["writes a row of {$class}"],
+            ReceiverOrigin::DifferentQuery => $isFacade ? [] : ["writes rows of {$class} by query"],
             ReceiverOrigin::Unknown => ['writes another row'],
         };
     }

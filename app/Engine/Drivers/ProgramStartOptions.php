@@ -19,7 +19,7 @@ final readonly class ProgramStartOptions
     public function __construct(
         public string $program,
         public array $arguments,
-        public string $workingDirectory,
+        public string $workingFolder,
         public Option $accountId,
         public array $environment = [],
     ) {}

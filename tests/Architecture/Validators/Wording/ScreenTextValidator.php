@@ -36,7 +36,7 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
         'messages',
     ];
 
-    private const array SKIPPED_PATH_PARTS = ['/generated/', '.test.', '/node_modules/'];
+    private const array SKIPPED_PATH_SEGMENTS = ['/generated/', '.test.', '/node_modules/'];
 
     // ----------[ Rule ]----------
 
@@ -62,7 +62,7 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        if (array_any(self::SKIPPED_PATH_PARTS, fn (string $part) => str_contains($file->path, $part))) {
+        if (array_any(self::SKIPPED_PATH_SEGMENTS, fn (string $part) => str_contains($file->path, $part))) {
             return [];
         }
 

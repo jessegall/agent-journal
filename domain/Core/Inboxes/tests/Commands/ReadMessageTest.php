@@ -37,8 +37,8 @@ final class ReadMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $other = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $other->id, new CreateMessageData('Elsewhere'));
+        $different = $this->inboxWith($writer);
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $different->id, new CreateMessageData('Elsewhere'));
 
         $this->assertThrows(
             fn () => $this->dispatch(new ReadMessageCommand($writer->getKey(), $inbox->id, $message->id)),

@@ -109,7 +109,7 @@ final class InlineIfConditions extends RefactorTool
     }
 
     /**
-     * The condition the if holds in place of the variable, or none when the assignment cannot fold into it.
+     * The condition the if holds in location of the variable, or none when the assignment cannot fold into it.
      */
     private static function foldedCondition(FunctionLike $function, Node $statement, Stmt\If_ $if): Expr|null
     {

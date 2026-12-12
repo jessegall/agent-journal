@@ -52,10 +52,10 @@ final readonly class ScopeStubWriter
      */
     public function file(): string
     {
-        $lines = implode("\n", array_map(self::docLine(...), $this->scopes));
+        $lines = implode("\n", array_map(self::documentLine(...), $this->scopes));
         $builder = Reflector::of(Builder::class);
 
-        return "<?php\n\n// Written by composer models:docs (tools/model-docs/scope-stubs.php) for the IDE only; never loaded.\n\n"
+        return "<?php\n\n// Written by composer models:documents (tools/model-documents/scope-stubs.php) for the IDE only; never loaded.\n\n"
             ."namespace {$builder->namespaceName()} {\n    /**\n{$lines}\n     */\n"
             ."    class {$builder->shortName()} {}\n}\n";
     }
@@ -103,15 +103,15 @@ final readonly class ScopeStubWriter
     }
 
     /**
-     * The line as it stands in the doc block.
+     * The line as it stands in the document block.
      */
-    private static function docLine(string $line): string
+    private static function documentLine(string $line): string
     {
         return "     * {$line}";
     }
 
     /**
-     * The parameter as a doc block writes it.
+     * The parameter as a document block writes it.
      */
     private static function parameter(ReflectedParameter $parameter): string
     {
@@ -122,7 +122,7 @@ final readonly class ScopeStubWriter
     }
 
     /**
-     * The type as a doc block writes it from any namespace: a class fully qualified, a union as mixed.
+     * The type as a document block writes it from any namespace: a class fully qualified, a union as mixed.
      */
     private static function typeName(DeclaredType $type): string
     {

@@ -276,7 +276,7 @@ abstract class ListPageLayout extends PageObject
      */
     private function readResults(): ListResultsData
     {
-        $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->narrow(...))->withQueryString();
+        $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
         $items = array_values(array_map($this->itemOf(...), $paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
@@ -292,7 +292,7 @@ abstract class ListPageLayout extends PageObject
      *
      * @param  Builder<TModel>  $query
      */
-    private function narrow(Builder $query): void
+    private function filter(Builder $query): void
     {
         foreach ($this->scopes() as $scoped) {
             $scoped->applyTo($query, $this->layoutRequest);

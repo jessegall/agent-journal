@@ -34,8 +34,8 @@ function scanScript(path: string, code: string, offset: number, perInstance = fa
     const allowedFetch =
         path.endsWith("/resources/js/echo.ts") || path.endsWith("/resources/js/composables/usePresenceHeartbeat.ts");
     const allowedKey = path.endsWith("/resources/js/framework/keyedPost.ts");
-    // The repository lookup pages through GitHub's own continuation: a bounded cross-page lookup, not a page prop.
-    const allowedLookupPages = path.endsWith("/resources/js/components/projects/RepositoryPicker.vue");
+    // The repository lookup pages through GitHub's own continuation: a bounded cross-page lookup, not a page property.
+    const allowedResolverPages = path.endsWith("/resources/js/components/projects/RepositoryPicker.vue");
 
     for (const statement of source.statements) {
         if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
@@ -81,7 +81,7 @@ function scanScript(path: string, code: string, offset: number, perInstance = fa
         if (isRouterReplacement(node, routerNames)) {
             record(node, "pass visit options to createInertiaApp instead of replacing a router function");
         }
-        if (!allowedLookupPages && (ts.isCallExpression(node) || ts.isBinaryExpression(node)) && growsFromReply(node)) {
+        if (!allowedResolverPages && (ts.isCallExpression(node) || ts.isBinaryExpression(node)) && growsFromReply(node)) {
             record(node, "show the server's rows with Inertia's InfiniteScroll or a computed list, not a grown array");
         }
         if (ts.isBinaryExpression(node) && stepsPage(node)) {
@@ -113,7 +113,7 @@ function scanScript(path: string, code: string, offset: number, perInstance = fa
 
 /** An assignment to a router property or Object.assign / Object.defineProperty on the router itself. */
 function isRouterReplacement(node: ts.Node, routerNames: Set<string>): boolean {
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    if (ts.isBinaryExpression(node) && node.operatorToken.type === ts.SyntaxKind.EqualsToken) {
         const target = node.left;
         return (
             (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) &&
@@ -167,13 +167,13 @@ function growsFromReply(node: ts.CallExpression | ts.BinaryExpression): boolean 
     }
 
     return (
-        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        node.operatorToken.type === ts.SyntaxKind.EqualsToken &&
         ts.isArrayLiteralExpression(node.right) &&
         node.right.elements.some(spreadsReply)
     );
 }
 
-/** A string or template part that spells a ?page= or ?cursor= query. */
+/** A string or template segment that spells a ?page= or ?cursor= query. */
 function isPageAddress(node: ts.Node): boolean {
     return (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && /[?&](page|cursor)=/.test(node.text);
 }
@@ -188,7 +188,7 @@ function nameOf(expression: ts.Expression): string | null {
 
 /** page + 1, cursor + 1: the next page worked out by arithmetic. */
 function stepsPage(node: ts.BinaryExpression): boolean {
-    if (node.operatorToken.kind !== ts.SyntaxKind.PlusToken) return false;
+    if (node.operatorToken.type !== ts.SyntaxKind.PlusToken) return false;
     if (!ts.isNumericLiteral(node.right) || node.right.text !== "1") return false;
     const name = nameOf(node.left);
 

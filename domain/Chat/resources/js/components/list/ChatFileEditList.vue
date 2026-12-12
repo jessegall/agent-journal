@@ -18,7 +18,7 @@ defineProps<{
 }>();
 
 // The lines a card shows until it is opened.
-const SHOWN_ROWS = 5;
+const SHOWN_ITEMS = 5;
 const openKeys = ref(new Set<string>());
 
 function toggle(key: string): void {
@@ -31,18 +31,18 @@ function toggle(key: string): void {
     openKeys.value = keys;
 }
 
-function rowsOf(edit: ChatFileEditData): ChatFileEditData["change"]["rows"] {
-    return openKeys.value.has(edit.key) ? edit.change.rows : edit.change.rows.slice(0, SHOWN_ROWS);
+function itemsOf(edit: ChatFileEditData): ChatFileEditData["change"]["items"] {
+    return openKeys.value.has(edit.key) ? edit.change.items : edit.change.items.slice(0, SHOWN_ITEMS);
 }
 
-function rowClass(type: string): string {
+function itemClass(type: string): string {
     if (type === "add") return "bg-tone-good/10 text-tone-good";
     if (type === "del") return "bg-danger/10 text-danger";
 
     return "text-text-3";
 }
 
-function rowSign(type: string): string {
+function itemSign(type: string): string {
     if (type === "add") return "+";
     if (type === "del") return "-";
 
@@ -73,10 +73,10 @@ function rowSign(type: string): string {
                         >
                     </div>
                     <pre class="overflow-x-auto py-1 font-mono text-[11.5px] leading-[1.6]"><template
-                        v-for="(row, index) in rowsOf(edit)"
+                        v-for="(row, index) in itemsOf(edit)"
                         :key="index"
-                    ><span class="block px-3 whitespace-pre" :class="rowClass(row.type)" data-chat-diff-row>{{ rowSign(row.type) }} {{ row.text }}</span></template></pre>
-                    <template v-if="edit.change.rows.length > SHOWN_ROWS">
+                    ><span class="block px-3 whitespace-pre" :class="itemClass(row.type)" data-chat-diff-row>{{ itemSign(row.type) }} {{ row.text }}</span></template></pre>
+                    <template v-if="edit.change.items.length > SHOWN_ITEMS">
                         <Button
                             variant="bare"
                             class="w-full border-t border-line px-3 py-1 text-left text-badge text-text-3 hover:text-text-2"
@@ -86,7 +86,7 @@ function rowSign(type: string): string {
                             {{
                                 openKeys.has(edit.key)
                                     ? "Show fewer lines"
-                                    : `Show all ${edit.change.rows.length} lines`
+                                    : `Show all ${edit.change.items.length} lines`
                             }}
                         </Button>
                     </template>

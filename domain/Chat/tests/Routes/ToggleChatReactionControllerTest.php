@@ -29,7 +29,7 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.0.reactions.0.reaction', Reaction::Party->value)
             ->where('entries.0.reactions.0.count', 1)
-            ->where('entries.0.reactions.0.isMine', true));
+            ->where('entries.0.reactions.0.isViewers', true));
 
         $this->from("/chats/{$chat->id}")->post($address, $reaction);
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.0.reactions', 0));

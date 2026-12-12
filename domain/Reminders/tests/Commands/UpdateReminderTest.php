@@ -19,16 +19,16 @@ use Domain\Reminders\Resources\ReminderResource;
 #[Tests(UpdateReminderCommand::class)]
 final class UpdateReminderTest extends EngineTestCase
 {
-    private const string SAMPLE_CHECK_THE_RELEASE = 'Check the release notes';
+    private const string SAMPLE_VALIDATE_THE_RELEASE = 'Check the release notes';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $reminder = $this->reminder();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(title: self::SAMPLE_CHECK_THE_RELEASE)));
+        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(title: self::SAMPLE_VALIDATE_THE_RELEASE)));
 
-        $this->assertSame(self::SAMPLE_CHECK_THE_RELEASE, $updated->title);
+        $this->assertSame(self::SAMPLE_VALIDATE_THE_RELEASE, $updated->title);
         $this->assertRaised(ReminderUpdated::class);
     }
 

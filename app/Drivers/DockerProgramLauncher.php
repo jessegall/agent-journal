@@ -72,7 +72,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a Docker container and gives the line connection to it.
      */
-    public function launch(ProgramStartOptions $start): ProgramConnection
+    public function start(ProgramStartOptions $start): ProgramConnection
     {
         $socket = $this->startContainer($start, self::COMMAND);
 
@@ -82,7 +82,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a terminal in a Docker container and gives the terminal connection to it.
      */
-    public function launchTerminal(ProgramStartOptions $start): TerminalConnection
+    public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $socket = $this->startContainer($start, self::TERMINAL_COMMAND);
 
@@ -100,8 +100,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $image = $this->images->imageFor($start->program);
         $this->docker->buildImage($image);
 
-        $launchId = strtolower((string) Str::ulid());
-        $source = "{$this->stdioRoot}/{$launchId}";
+        $startId = strtolower((string) Str::ulid());
+        $source = "{$this->stdioRoot}/{$startId}";
         $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $this->files->ensureDirectoryExists($source);
         // The program runs as the agent image's own user, which must be able to make its socket in the folder.
@@ -112,12 +112,12 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $containerStart = new ContainerStart(
             image: $image->name(),
-            name: self::CONTAINER_PREFIX.$launchId,
+            name: self::CONTAINER_PREFIX.$startId,
             command: $command,
             environment: $start->environment,
             hosts: [self::JOURNAL_HOST => $this->journalAddress],
             mounts: [$stdio, ...$this->loginMountsOf($start)],
-            workingFolder: $start->workingDirectory,
+            workingFolder: $start->workingFolder,
         );
 
         $container = $this->docker->startContainer($containerStart);

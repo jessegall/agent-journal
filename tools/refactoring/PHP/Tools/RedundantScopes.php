@@ -96,7 +96,7 @@ final class RedundantScopes extends RefactorTool
     }
 
     /**
-     * Calls the builder method in the scope call's place, folded into find() or findOrFail() when a read follows.
+     * Calls the builder method in the scope call's location, folded into find() or findOrFail() when a read follows.
      *
      * @param  array<string, string>  $scopes
      */
@@ -125,7 +125,7 @@ final class RedundantScopes extends RefactorTool
     }
 
     /**
-     * Calls the builder method in a static scope call's place.
+     * Calls the builder method in a static scope call's location.
      *
      * @param  array<string, string>  $scopes
      */

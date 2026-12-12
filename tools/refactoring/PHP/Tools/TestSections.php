@@ -334,7 +334,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Whether the class is one of the home's kind: it extends the home's base, at any depth.
+     * Whether the class is one of the home's type: it extends the home's base, at any depth.
      */
     private function isOwner(CodebaseTree $tree, Class_ $class): bool
     {
@@ -537,7 +537,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         $member = ($node instanceof MethodCall || $node instanceof PropertyFetch || $node instanceof StaticCall)
             && $node->name instanceof Identifier ? $node->name->toString() : null;
 
-        $isIndentedText = in_array($node->getAttribute('kind'), [String_::KIND_HEREDOC, String_::KIND_NOWDOC], true);
+        $isIndentedText = in_array($node->getAttribute('type'), [String_::KIND_HEREDOC, String_::KIND_NOWDOC], true);
 
         if ($node instanceof String_ && $node->getStartLine() !== $node->getEndLine() && ! $isIndentedText) {
             throw TestMoveRefused::multiLineString($node->getStartLine());
@@ -682,7 +682,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The text under its divider; a divider the method's own comments carried from its last place is dropped.
+     * The text under its divider; a divider the method's own comments carried from its last location is dropped.
      */
     private static function section(string $divider, string $text): string
     {
@@ -783,7 +783,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Whether the word stands in the text as a whole name, not as part of a longer one.
+     * Whether the word stands in the text as a whole name, not as segment of a longer one.
      */
     private static function mentions(string $text, string $word): bool
     {
@@ -794,7 +794,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             $afterAt = $at + strlen($word);
             $after = $afterAt >= strlen($text) ? ' ' : $text[$afterAt];
 
-            if (! self::isNamePart($before) && $before !== '\\' && ! self::isNamePart($after)) {
+            if (! self::isNameSegment($before) && $before !== '\\' && ! self::isNameSegment($after)) {
                 return true;
             }
 
@@ -804,7 +804,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         return false;
     }
 
-    private static function isNamePart(string $character): bool
+    private static function isNameSegment(string $character): bool
     {
         return ctype_alnum($character) || $character === '_' || $character === '$';
     }

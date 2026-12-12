@@ -87,7 +87,7 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
     }
 
     /**
-     * Whether the call already passes the parameter: by name, by its place, or through unpacking.
+     * Whether the call already passes the parameter: by name, by its location, or through unpacking.
      */
     private static function passes(Expr\New_ $new, string $class, string $parameter): bool
     {
@@ -101,13 +101,13 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
             $positional += $argument->name === null ? 1 : 0;
         }
 
-        return $positional > self::placeOf($class, $parameter);
+        return $positional > self::locationOf($class, $parameter);
     }
 
     /**
-     * The place of the parameter in the class's constructor, counted from 0.
+     * The location of the parameter in the class's constructor, counted from 0.
      */
-    private static function placeOf(string $class, string $parameter): int
+    private static function locationOf(string $class, string $parameter): int
     {
         foreach (new ReflectionMethod($class, '__construct')->getParameters() as $declared) {
             if ($declared->getName() === $parameter) {

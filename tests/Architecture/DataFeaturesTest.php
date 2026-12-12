@@ -80,7 +80,7 @@ final class DataFeaturesTest extends TestCase
         );
     }
 
-    public function test_the_cases_other_scans_report_are_not_reported_here_too(): void
+    public function test_the_cases_different_scans_report_are_not_reported_here_too(): void
     {
         $folders = array_map(
             static fn (string $case) => base_path(self::FIXTURES."/{$case}"),

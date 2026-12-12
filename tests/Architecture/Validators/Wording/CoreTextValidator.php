@@ -23,7 +23,7 @@ final readonly class CoreTextValidator extends ArchitectureValidator
 
     public const string NAMES_DOMAIN = 'names a domain from Core';
 
-    private const string ACTOR_DESK = '/^final (readonly )?class \w*Desk\w* .*implements .*\bActor\b/';
+    private const string ACTOR_LIBRARY = '/^final (readonly )?class \w*Desk\w* .*implements .*\bActor\b/';
 
     private const string BIND_ATTRIBUTE = '/^#\[Bind\(/';
 
@@ -74,7 +74,7 @@ final readonly class CoreTextValidator extends ArchitectureValidator
     {
         $broken = [];
 
-        if (self::regexMatch(self::ACTOR_DESK, $line) === 1) {
+        if (self::regexMatch(self::ACTOR_LIBRARY, $line) === 1) {
             $broken[] = self::IMPLEMENTS_ACTOR;
         }
 

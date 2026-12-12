@@ -106,7 +106,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * @param  list<array{kind: string, file: string, text: string, domain: string}>  $findings
      * @return list<array{kind: string, file: string, text: string, domain: string}>
      */
-    public static function ofKind(array $findings, string $kind): array
+    public static function ofType(array $findings, string $kind): array
     {
         return array_values(array_filter($findings, fn (array $finding) => $finding['kind'] === $kind));
     }
@@ -625,7 +625,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
             #[TimeLimit(seconds: 10, reason: 'It reads every script file of the shell and the domains.')]
             public function test_every_import_of_the_project_keeps_the_domain_boundary(): void
             {
-                $found = FrontendImportValidator::ofKind(
+                $found = FrontendImportValidator::ofType(
                     ArchitectureTester::findingsOf(FrontendImportValidator::class),
                     FrontendImportValidator::BOUNDARY,
                 );
@@ -640,7 +640,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
                     'importing-domain' => 'domain/ImportingDomain/resources/js',
                     'imported-domain' => 'domain/ImportedDomain/resources/js',
                 ]);
-                $found = FrontendImportValidator::ofKind(
+                $found = FrontendImportValidator::ofType(
                     $validator->validate(ArchitectureTester::findingsByFile($validator, [$project])),
                     FrontendImportValidator::BOUNDARY,
                 );

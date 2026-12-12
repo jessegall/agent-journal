@@ -44,7 +44,7 @@ function copyText(): void {
 
 const time = computed(() => new Date(props.message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
-const OTHER_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
+const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
 
 const look = computed(() => {
@@ -52,7 +52,7 @@ const look = computed(() => {
         return BRAND_LOOK;
     }
 
-    return props.continuesRun ? [OTHER_LOOK, RUN_LOOK] : OTHER_LOOK;
+    return props.continuesRun ? [DIFFERENT_LOOK, RUN_LOOK] : DIFFERENT_LOOK;
 });
 </script>
 
@@ -149,8 +149,8 @@ const look = computed(() => {
                         variant="bare"
                         size="small"
                         class="rounded-full border px-2 text-small"
-                        :class="given.isMine ? 'border-brand text-text' : 'border-line text-text-2'"
-                        :aria-pressed="given.isMine"
+                        :class="given.isViewers ? 'border-brand text-text' : 'border-line text-text-2'"
+                        :aria-pressed="given.isViewers"
                         :data-chat-reaction="given.reaction"
                         @click="react(given.reaction)"
                     >

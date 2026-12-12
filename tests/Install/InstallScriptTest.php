@@ -18,7 +18,7 @@ final class InstallScriptTest extends TestCase
 
     private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
 
-    private const string SAMPLE_INFO_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+    private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     private RecordedDocker|null $docker = null;
 
@@ -136,7 +136,7 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertSame([self::SAMPLE_INFO_FORMAT_SERVERVERSION], $docker->calls());
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], $docker->calls());
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 

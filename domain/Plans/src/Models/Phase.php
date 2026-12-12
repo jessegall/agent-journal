@@ -89,10 +89,10 @@ final class Phase extends ChildModel
     {
         $this->assertNotPlanned($plan, $taskId);
         $position = (int) $this->phaseTasks()->max('position') + 1;
-        $place = $this->createPhaseTask($taskId, $position);
+        $location = $this->createPhaseTask($taskId, $position);
         $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $taskId));
 
-        return $place;
+        return $location;
     }
 
     // ----------[ Getters ]----------
@@ -120,8 +120,8 @@ final class Phase extends ChildModel
     public function readerLines(): array
     {
         $goal = new ReaderLineData($this->goal, Optional::create());
-        $places = $this->phaseTasks->sortBy('position')->all();
-        $tasks = array_map(self::taskLineOf(...), $places);
+        $locations = $this->phaseTasks->sortBy('position')->all();
+        $tasks = array_map(self::taskLineOf(...), $locations);
 
         return [
             $goal,
@@ -166,9 +166,9 @@ final class Phase extends ChildModel
     /**
      * One task of the phase as a line: its number and title, with its standing.
      */
-    private static function taskLineOf(PhaseTask $place): ReaderLineData
+    private static function taskLineOf(PhaseTask $location): ReaderLineData
     {
-        $task = $place->task;
+        $task = $location->task;
         $note = $task->status->label();
 
         return new ReaderLineData("Task {$task->number} · {$task->title}", $note);

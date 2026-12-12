@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -28,7 +28,7 @@ use Spatie\LaravelData\DataCollection;
  * @property FileChangeType $type
  * @property int $added
  * @property int $removed
- * @property DataCollection<int, FileChangeRowData> $rows
+ * @property DataCollection<int, FileChangeItemData> $items
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read DriverRun $root
@@ -48,7 +48,7 @@ final class DriverRunFileChange extends ChildModel
         return [
             'moved_from' => OptionCast::class,
             'type' => FileChangeType::class,
-            'rows' => DataCollection::class.':'.FileChangeRowData::class,
+            'items' => DataCollection::class.':'.FileChangeItemData::class,
         ];
     }
 
@@ -66,7 +66,7 @@ final class DriverRunFileChange extends ChildModel
         $fileChange->type = $change->type;
         $fileChange->added = $change->added;
         $fileChange->removed = $change->removed;
-        $fileChange->rows = FileChangeRowData::collect($change->rows, DataCollection::class);
+        $fileChange->items = FileChangeItemData::collect($change->items, DataCollection::class);
         $fileChange->save();
 
         return $fileChange;

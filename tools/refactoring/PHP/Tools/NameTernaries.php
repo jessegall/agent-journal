@@ -30,7 +30,7 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
 
 /**
  * Fixes what TernaryWorkTest finds: turns each ternary on the listed lines into a private method named for its value,
- * where an if returns the plain branch early and the work is then returned. A place the tree cannot name or type is
+ * where an if returns the plain branch early and the work is then returned. A location the tree cannot name or type is
  * listed on stderr. Given as lines `<file>:<line> [<name>]` of a --list file, the name being optional.
  */
 final class NameTernaries extends RefactorTool implements TakesArguments
@@ -152,7 +152,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
 
             $used[$name] = true;
             $sites[] = [
-                'place' => $location,
+                'location' => $location,
                 'ternary' => $ternary,
                 'name' => $name,
                 'variables' => MethodExtraction::variablesIn($ternary),
@@ -199,11 +199,11 @@ final class NameTernaries extends RefactorTool implements TakesArguments
         foreach ($this->sitesIn($file, true) as $site) {
             $siteTypes = self::typesOf($site);
             $count = count($site['variables']);
-            $missing = array_filter(range(0, $count), static fn (int $place) => ! isset($siteTypes[$place]));
+            $missing = array_filter(range(0, $count), static fn (int $location) => ! isset($siteTypes[$location]));
 
             if ($missing !== []) {
-                $unknown = TreeTypes::unknownPartOf($site, array_key_first($missing));
-                fwrite(STDERR, "{$site['place']}\ttyped: the type of {$unknown} cannot be told from the tree\n");
+                $unknown = TreeTypes::unknownSegmentOf($site, array_key_first($missing));
+                fwrite(STDERR, "{$site['location']}\ttyped: the type of {$unknown} cannot be told from the tree\n");
 
                 continue;
             }
@@ -213,7 +213,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The types of the variables the ternary reads by place, and its value's last; a place the tree cannot type is left out.
+     * The types of the variables the ternary reads by location, and its value's last; a location the tree cannot type is left out.
      *
      * @param  array<string, mixed>  $site
      * @return array<int, string>
@@ -222,11 +222,11 @@ final class NameTernaries extends RefactorTool implements TakesArguments
     {
         $types = [];
 
-        foreach ($site['variables'] as $place => $variable) {
+        foreach ($site['variables'] as $location => $variable) {
             $type = TreeTypes::variableTypeOf($variable, $site['ternary'], $site['class']);
 
             if ($type !== null) {
-                $types[$place] = $type;
+                $types[$location] = $type;
             }
         }
 
@@ -249,8 +249,8 @@ final class NameTernaries extends RefactorTool implements TakesArguments
         $parameters = [];
         $tags = [];
 
-        foreach ($site['variables'] as $place => $variable) {
-            [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($siteTypes[$place]);
+        foreach ($site['variables'] as $location => $variable) {
+            [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($siteTypes[$location]);
             $file->importAll($classes);
             $parameters[] = new Param(new Expr\Variable($variable), null, new Identifier($native));
 

@@ -56,7 +56,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertSame(2, substr_count($lines, 'Memory '));
     }
 
-    public function test_a_stop_after_enough_work_is_denied_once_and_the_next_passes(): void
+    public function test_a_stop_after_enough_work_is_refused_once_and_the_next_passes(): void
     {
         $agent = $this->agent();
         $this->useTools($agent, 10);
@@ -125,20 +125,20 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
     }
 
-    public function test_a_context_mark_asks_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
+    public function test_a_context_mark_requests_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
     {
         $agent = $this->agent();
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
 
-        $asked = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
-        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
+        $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
+        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
         $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 4])));
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $asked);
-        $this->assertSame('', $askedAgain);
+        $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
+        $this->assertSame('', $requestedAgain);
         $this->assertSame(HookDecision::Deny, $held);
         $this->assertNotSame(HookDecision::Deny, $passedOnce);
         $this->assertNotSame(HookDecision::Deny, $afterWeighing);

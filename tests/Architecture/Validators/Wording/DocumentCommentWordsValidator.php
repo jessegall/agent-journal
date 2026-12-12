@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @extends ArchitectureValidator<array{path: string, line: int, fault: string}>
  */
-final readonly class DocCommentWordsValidator extends ArchitectureValidator
+final readonly class DocumentCommentWordsValidator extends ArchitectureValidator
 {
     /**
      * The folders whose doc comments are judged: the live code and this rule's fixtures.
@@ -68,7 +68,7 @@ final readonly class DocCommentWordsValidator extends ArchitectureValidator
 
         $facts = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::hasDocComment(...)) as $node) {
+        foreach (new NodeFinder()->find($file->statements, self::hasDocumentComment(...)) as $node) {
             $description = self::descriptionOf((string) $node->getDocComment()?->getText());
 
             foreach (self::faultsOf($description) as $fault) {
@@ -107,7 +107,7 @@ final readonly class DocCommentWordsValidator extends ArchitectureValidator
     /**
      * Whether the node carries a doc comment.
      */
-    private static function hasDocComment(Node $node): bool
+    private static function hasDocumentComment(Node $node): bool
     {
         return $node->getDocComment() !== null;
     }

@@ -38,9 +38,9 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
         $agent = $this->domain(ActorsStore::class)->create();
 
-        $answer = $this->dispatch(new ListenHookCommand($agent->id, $this->stopCall(false)));
+        $response = $this->dispatch(new ListenHookCommand($agent->id, $this->stopCall(false)));
 
-        $this->assertNotSame(HookDecision::Deny, $answer->decision);
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
 
     /**

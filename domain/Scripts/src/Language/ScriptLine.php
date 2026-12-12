@@ -16,9 +16,9 @@ final readonly class ScriptLine
      */
     public static function of(int $number, string $text): self
     {
-        $parts = preg_split('/\s+/', $text, 2) ?: [''];
-        $operand = $parts[1] ?? null;
+        $segments = preg_split('/\s+/', $text, 2) ?: [''];
+        $operand = $segments[1] ?? null;
 
-        return new self($number, $parts[0], trim((string) $operand));
+        return new self($number, $segments[0], trim((string) $operand));
     }
 }

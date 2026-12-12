@@ -25,7 +25,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     /**
      * The Inertia prop types a page property may be declared with, each sent only when Inertia asks for it.
      */
-    private const array INERTIA_PROP_TYPES = [
+    private const array INERTIA_PROPERTY_TYPES = [
         OptionalProp::class,
         DeferProp::class,
         OnceProp::class,
@@ -36,7 +36,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 
     public function __construct()
     {
-        parent::__construct(self::INERTIA_PROP_TYPES);
+        parent::__construct(self::INERTIA_PROPERTY_TYPES);
     }
 
     /**

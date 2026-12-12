@@ -25,11 +25,11 @@ const share = ref(DEFAULT_SHARE);
 const page = useTemplateRef<HTMLElement>("page");
 
 const panelTabs = computed(() =>
-    props.layout.panels.map((panel) => ({ key: panel.prop, label: panel.label, icon: panel.icon })),
+    props.layout.panels.map((panel) => ({ key: panel.property, label: panel.label, icon: panel.icon })),
 );
 const openTab = computed({
-    get: () => openPanel.value?.prop ?? "",
-    set: (prop: string) => (openPanel.value = props.layout.panels.find((panel) => panel.prop === prop) ?? null),
+    get: () => openPanel.value?.property ?? "",
+    set: (property: string) => (openPanel.value = props.layout.panels.find((panel) => panel.property === property) ?? null),
 });
 
 // The inspector opens on its first tab and shuts again from the same button.

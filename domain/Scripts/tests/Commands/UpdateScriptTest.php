@@ -19,7 +19,7 @@ final class UpdateScriptTest extends EngineTestCase
 {
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
-    public function test_the_parts_given_change(): void
+    public function test_the_segments_given_change(): void
     {
         $script = $this->script();
         $this->recordEvents();

@@ -242,7 +242,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Names the argument left in place on the error output, with why.
+     * Names the argument left in location on the error output, with why.
      *
      * @param  array{argument: Arg, call: CallLike, fault: string}  $each
      */
@@ -277,7 +277,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Puts the argument's value in a variable assigned just before the statement, and the variable in its place.
+     * Puts the argument's value in a variable assigned just before the statement, and the variable in its location.
      */
     private static function hoistArgument(Stmt $statement, Arg $argument, string $name): void
     {
@@ -375,7 +375,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The parts of the node that run before its child does.
+     * The segments of the node that run before its child does.
      *
      * @return list<Node>
      */
@@ -632,11 +632,11 @@ final class HoistArguments extends RefactorTool implements TakesArguments
             return null;
         }
 
-        if (self::isThis($receiver)) {
+        if (self::isCurrent($receiver)) {
             return new ReflectionMethod(self::enclosingClassOf($call), $method);
         }
 
-        if (! $receiver instanceof Expr\PropertyFetch || ! self::isThis($receiver->var) || ! $receiver->name instanceof Node\Identifier) {
+        if (! $receiver instanceof Expr\PropertyFetch || ! self::isCurrent($receiver->var) || ! $receiver->name instanceof Node\Identifier) {
             return null;
         }
 
@@ -650,7 +650,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
         return null;
     }
 
-    private static function isThis(Expr $value): bool
+    private static function isCurrent(Expr $value): bool
     {
         return $value instanceof Expr\Variable && $value->name === 'this';
     }

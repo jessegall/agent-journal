@@ -133,7 +133,7 @@ final class UnreadLoads extends RefactorTool implements TakesArguments
             }
 
             /**
-             * The tool reading the fixture folder in place of the project's usage folder.
+             * The tool reading the fixture folder in location of the project's usage folder.
              */
             private function toolOn(bool $isClearing): UnreadLoads
             {

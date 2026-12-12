@@ -19,7 +19,7 @@ final class HookProtocolTest extends EngineTestCase
 
     private const string SAMPLE_READ_THE_NOTE = 'Read the note';
 
-    public function test_a_denied_tool_ends_with_two_and_its_reason(): void
+    public function test_a_refused_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);

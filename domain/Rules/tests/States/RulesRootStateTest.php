@@ -32,9 +32,9 @@ final class RulesRootStateTest extends EngineTestCase
         $agent = $this->domain(ActorsStore::class)->create();
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact'], ToolType::Other, None::create());
 
-        $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
 
         $expected = "Rule {$first->number}: Run the judge before a commit.\nRule {$second->number}: Name things plainly.";
-        $this->assertSame($expected, $answer->context);
+        $this->assertSame($expected, $response->context);
     }
 }

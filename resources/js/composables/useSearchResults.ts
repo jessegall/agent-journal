@@ -25,7 +25,7 @@ const NO_RESULTS: SearchResultData[] = [];
 export function useSearchResults() {
     const page = usePage<{ searchResults?: SearchResultData[] }>();
     const words = ref("");
-    const answered = ref("");
+    const replied = ref("");
     const isLoading = ref(false);
     let current = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -33,7 +33,7 @@ export function useSearchResults() {
     const typed = computed(() => words.value.trim());
     const isTooShort = computed(() => typed.value.length < MINIMUM_CHARACTERS);
     const results = computed(() =>
-        answered.value === typed.value ? (page.props.searchResults ?? NO_RESULTS) : NO_RESULTS,
+        replied.value === typed.value ? (page.props.searchResults ?? NO_RESULTS) : NO_RESULTS,
     );
 
     function stopWaiting(): void {
@@ -54,7 +54,7 @@ export function useSearchResults() {
             showProgress: false,
             onSuccess: () => {
                 if (requested === current) {
-                    answered.value = searched;
+                    replied.value = searched;
                 }
             },
             onFinish: () => {
@@ -72,7 +72,7 @@ export function useSearchResults() {
         stopWaiting();
         current += 1;
         words.value = "";
-        answered.value = "";
+        replied.value = "";
         isLoading.value = false;
     }
 

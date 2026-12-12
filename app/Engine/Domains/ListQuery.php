@@ -26,17 +26,17 @@ final readonly class ListQuery
     /**
      * One page of the records: the query narrowed by the page and paged, or the store's page as it is.
      *
-     * @param  callable(Builder<TModel>): void  $narrow
+     * @param  callable(Builder<TModel>): void  $filter
      * @return LengthAwarePaginator<int, TModel>
      */
-    public function paginate(int $size, callable $narrow): LengthAwarePaginator
+    public function paginate(int $size, callable $filter): LengthAwarePaginator
     {
         if ($this->records instanceof LengthAwarePaginator) {
             return $this->records;
         }
 
         $query = clone $this->records;
-        $narrow($query);
+        $filter($query);
 
         return $query->paginate($size);
     }

@@ -164,7 +164,7 @@ final class UnusedCommandProperties extends RefactorTool
     }
 
     /**
-     * Removes the argument for the property: the named one, or the one at its place.
+     * Removes the argument for the property: the named one, or the one at its location.
      */
     private static function dropArgument(New_ $new, int $position, string $property): bool
     {
@@ -186,17 +186,17 @@ final class UnusedCommandProperties extends RefactorTool
     }
 
     /**
-     * Removes the property's @param line from the constructor's doc comment, and the comment when nothing is left.
+     * Removes the property's @param line from the constructor's document comment, and the comment when nothing is left.
      */
     private static function dropParameterTag(object $constructor, string $property): void
     {
-        $doc = $constructor->getDocComment();
+        $document = $constructor->getDocComment();
 
-        if ($doc === null) {
+        if ($document === null) {
             return;
         }
 
-        $lines = array_filter(explode("\n", $doc->getText()), static fn (string $line): bool => ! str_contains($line, "\${$property} ") && ! str_ends_with(rtrim($line), "\${$property}"));
+        $lines = array_filter(explode("\n", $document->getText()), static fn (string $line): bool => ! str_contains($line, "\${$property} ") && ! str_ends_with(rtrim($line), "\${$property}"));
         $isEmpty = array_filter($lines, static fn (string $line): bool => preg_match('/^\s*\/?\*+\/?\s*$/', $line) !== 1) === [];
         $constructor->setDocComment(new Doc($isEmpty ? '' : implode("\n", $lines)));
     }

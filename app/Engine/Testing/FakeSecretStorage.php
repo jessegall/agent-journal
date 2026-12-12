@@ -33,7 +33,7 @@ final class FakeSecretStorage implements SecretStorage
     {
         $entry = $this->kept[$reference] ?? null;
 
-        if ($this->isMissingOrOtherOwner($entry, $owner)) {
+        if ($this->isMissingOrDifferentOwner($entry, $owner)) {
             throw SecretUnreadable::at($reference);
         }
 
@@ -69,7 +69,7 @@ final class FakeSecretStorage implements SecretStorage
      *
      * @phpstan-assert-if-false !=null $entry
      */
-    private function isMissingOrOtherOwner(array|null $entry, string $owner): bool
+    private function isMissingOrDifferentOwner(array|null $entry, string $owner): bool
     {
         return $entry === null || $entry['owner'] !== $owner;
     }

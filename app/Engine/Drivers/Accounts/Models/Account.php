@@ -114,7 +114,7 @@ final class Account extends RootModel
      */
     public function assertProvider(AccountProvider $provider): void
     {
-        if ($this->isOtherProvider($provider)) {
+        if ($this->isDifferentProvider($provider)) {
             throw AccountRefused::providerMismatch($this->id, $provider->key());
         }
     }
@@ -134,7 +134,7 @@ final class Account extends RootModel
     /**
      * Whether the account belongs to another provider.
      */
-    private function isOtherProvider(AccountProvider $provider): bool
+    private function isDifferentProvider(AccountProvider $provider): bool
     {
         return $this->provider->key() !== $provider->key();
     }

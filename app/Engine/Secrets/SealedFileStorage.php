@@ -73,11 +73,11 @@ final readonly class SealedFileStorage implements SecretStorage
      */
     private function sealedBytesOf(#[SensitiveParameter] string $secret, string $reference, string $owner): string
     {
-        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $token = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $boundTo = self::boundTo($reference, $owner);
-        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, $boundTo, $nonce, $this->keyBytes());
+        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, $boundTo, $token, $this->keyBytes());
 
-        return $nonce.$sealed;
+        return $token.$sealed;
     }
 
     /**
@@ -96,10 +96,10 @@ final readonly class SealedFileStorage implements SecretStorage
      */
     private function openedSecretOf(string $bytes, string $reference, string $owner): string
     {
-        $nonce = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $token = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $sealed = substr($bytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $boundTo = self::boundTo($reference, $owner);
-        $secret = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $nonce, $this->keyBytes());
+        $secret = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $token, $this->keyBytes());
 
         if ($secret === false) {
             throw SecretUnreadable::at($reference);

@@ -7,7 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\HookPayload;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Data\FileChangeItemData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -39,8 +39,8 @@ final readonly class ClaudeHookWatcher implements FileWatcher
     private static function changesOfPayload(HookPayload $payload): array
     {
         $path = $payload->editedFilePath();
-        $rows = array_values(FileChangeRowData::collect($payload->patchLines()));
-        $isChange = $path !== '' && $rows !== [];
+        $items = array_values(FileChangeItemData::collect($payload->patchLines()));
+        $isChange = $path !== '' && $items !== [];
 
         if (! $isChange) {
             return [];
@@ -48,6 +48,6 @@ final readonly class ClaudeHookWatcher implements FileWatcher
 
         $type = $payload->isCreatedFile() ? FileChangeType::Create : FileChangeType::Update;
 
-        return [FileChangeData::ofRows($path, $type, $rows)];
+        return [FileChangeData::ofItems($path, $type, $items)];
     }
 }

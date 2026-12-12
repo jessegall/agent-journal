@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatPanelData extends Data
 {
     public function __construct(
-        public readonly string $prop,
+        public readonly string $property,
         public readonly string $label,
         public readonly Icon $icon,
         public readonly string $emptyText,
