@@ -273,8 +273,8 @@ watch([() => props.conversation.key, newestMessageId], markRead);
                 <ChatAgentBar
                     :bar="agentBar"
                     :activity="agentActivity"
-                    @activity="openPanelOf('activity')"
-                    @terminal="openPanelOf('terminal')"
+                    :panels="conversation.panels"
+                    @panel="openPanelOf"
                 />
             </template>
         </div>

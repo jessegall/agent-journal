@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
+import type { ChatAgentActivityData, ChatAgentBarData, ChatConversationData } from "@generated/types/chat";
 import ChatAgentMenu from "./ChatAgentMenu.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
@@ -10,10 +10,17 @@ import { useActivityQueue } from "../../composables/useActivityQueue";
  * the same place, the command it runs, each rolling up into place, or what it waits for; on the right the agent and its
  * menu. Nothing in it but the menu takes a click.
  */
-const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData[] }>(), {
-    activity: () => [],
-});
-const emit = defineEmits<{ activity: []; terminal: [] }>();
+const props = withDefaults(
+    defineProps<{
+        bar: ChatAgentBarData;
+        panels: ChatConversationData["panels"];
+        activity?: ChatAgentActivityData[];
+    }>(),
+    {
+        activity: () => [],
+    },
+);
+const emit = defineEmits<{ panel: [key: string] }>();
 
 const queue = useActivityQueue();
 const isStopping = computed(() => props.bar.isWorking && props.bar.stop?.isRequested === true);
@@ -86,7 +93,7 @@ watch(
             </Transition>
         </div>
         <template v-if="bar.agent">
-            <ChatAgentMenu :agent="bar.agent" :bar="bar" @activity="emit('activity')" @terminal="emit('terminal')" />
+            <ChatAgentMenu :agent="bar.agent" :bar="bar" :panels="panels" @panel="(key) => emit('panel', key)" />
         </template>
     </div>
 </template>

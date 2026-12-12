@@ -28,7 +28,10 @@ const mark = {
 
 describe("ChatMarkDialog", () => {
     it("shows the mark as its title with when it happened and each detail under its label", () => {
-        const dialog = mount(ChatMarkDialog, { props: { mark, whenLabel: "When", segmentsLabel: "Each part" }, attachTo: document.body });
+        const dialog = mount(ChatMarkDialog, {
+            props: { mark, whenLabel: "When", segmentsLabel: "Each part" },
+            attachTo: document.body,
+        });
 
         expect(document.body.textContent).toContain("Saved memory 7");
         expect(document.querySelector("[data-chat-mark-dialog]")?.textContent).toContain("When");

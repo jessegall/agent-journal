@@ -38,10 +38,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     private const string OPEN_AGENT_LABEL = 'Open the agent';
 
-    private const string ACTIVITY_LABEL = 'Recent activity';
-
-    private const string TERMINAL_LABEL = 'Terminal';
-
     private const string WORKING_LABEL = 'Working';
 
     private const string THINKING_LABEL = 'Thinking';
@@ -83,8 +79,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             $agent,
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
-            self::ACTIVITY_LABEL,
-            self::TERMINAL_LABEL,
             self::WORKING_LABEL,
             self::THINKING_LABEL,
             $stop,

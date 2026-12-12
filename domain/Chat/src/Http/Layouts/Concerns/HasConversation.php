@@ -9,6 +9,7 @@ use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\ChildPages\Data\ChildPageTabData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Events\ChatEvent;
@@ -61,6 +62,17 @@ trait HasConversation
     }
 
     /**
+     * The panels this page opens beside the conversation, which the menu of the chat's agent lists; a page without room for
+     * them gives none.
+     *
+     * @return list<ChildPageTabData>
+     */
+    protected function panels(): array
+    {
+        return $this->childPages->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
+    }
+
+    /**
      * Builds the conversation of the chat the address names.
      */
     private function conversationOf(): ChatConversationData
@@ -72,7 +84,7 @@ trait HasConversation
             ->key($inbox->id)
             ->title($inbox->label)
             ->firstUnreadKey(Option::fromArraysValue($unreadIds, 0))
-            ->panels($this->childPages->tabsOf(ChatPanelPageLayout::class, ['inbox' => $inbox->id]))
+            ->panels($this->panels())
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->emptyText('No messages yet. Write the first one below.')
             ->composerPlaceholder('Write a message')

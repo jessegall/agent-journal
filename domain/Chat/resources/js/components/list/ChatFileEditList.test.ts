@@ -28,7 +28,9 @@ describe("ChatFileEditList", () => {
     });
 
     it("shows every line with no way to open when every line shows, and a flush row instead of a card", () => {
-        const view = mount(ChatFileEditList, { props: { edits: [edit], ...empty, showsEveryLine: true, isFlush: true } });
+        const view = mount(ChatFileEditList, {
+            props: { edits: [edit], ...empty, showsEveryLine: true, isFlush: true },
+        });
 
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
         expect(view.find("[data-chat-file-edit-toggle]").exists()).toBe(false);

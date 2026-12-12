@@ -7,32 +7,26 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import ChatChoiceSelect from "../form/ChatChoiceSelect.vue";
-import type { ChatAgentBarData, ChatAgentData } from "@generated/types/chat";
+import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@generated/types/chat";
 
 /**
  * The chat's agent at the right of the bar under the composer, whose menu opens above it: the agent with its driver
- * and model and a link to its page, dropdowns of its model and effort, and its recent activity and terminal.
+ * and model and a link to its page, dropdowns of its model and effort, and the panels the page opens beside the chat.
  */
 defineProps<{
     agent: ChatAgentData;
     bar: ChatAgentBarData;
+    panels: ChatConversationData["panels"];
 }>();
-const emit = defineEmits<{ activity: []; terminal: [] }>();
+const emit = defineEmits<{ panel: [key: string] }>();
 
 const isOpen = ref(false);
 const trigger = ref<InstanceType<typeof Button> | null>(null);
 const anchor = computed(() => (trigger.value?.$el as HTMLElement | undefined) ?? null);
 
-function showPanel(panel: "activity" | "terminal"): void {
+function showPanel(key: string): void {
     isOpen.value = false;
-
-    if (panel === "terminal") {
-        emit("terminal");
-
-        return;
-    }
-
-    emit("activity");
+    emit("panel", key);
 }
 </script>
 
@@ -66,20 +60,18 @@ function showPanel(panel: "activity" | "terminal"): void {
                     </template>
                 </div>
             </template>
-            <div class="flex flex-col p-1">
-                <MenuItem data-agent-activity @click="showPanel('activity')">
-                    <span class="flex items-center gap-2">
-                        <Icon name="activity" size="sm" />
-                        <span>{{ bar.activityLabel }}</span>
-                    </span>
-                </MenuItem>
-                <MenuItem data-agent-terminal @click="showPanel('terminal')">
-                    <span class="flex items-center gap-2">
-                        <Icon name="term" size="sm" />
-                        <span>{{ bar.terminalLabel }}</span>
-                    </span>
-                </MenuItem>
-            </div>
+            <template v-if="panels.length > 0">
+                <div class="flex flex-col p-1" data-agent-panels>
+                    <template v-for="panel in panels" :key="panel.key">
+                        <MenuItem :data-agent-panel="panel.key" @click="showPanel(panel.key)">
+                            <span class="flex items-center gap-2">
+                                <Icon :name="panel.icon" size="sm" />
+                                <span>{{ panel.label }}</span>
+                            </span>
+                        </MenuItem>
+                    </template>
+                </div>
+            </template>
         </div>
     </Popover>
 </template>

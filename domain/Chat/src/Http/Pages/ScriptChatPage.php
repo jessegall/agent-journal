@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\Data\PageComponentData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -78,5 +79,15 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/conversation/ChatConversation');
+    }
+
+    /**
+     * The conversation is itself the panel beside the script, so nothing opens beside it.
+     *
+     * @return list<ChildPageTabData>
+     */
+    protected function panels(): array
+    {
+        return [];
     }
 }

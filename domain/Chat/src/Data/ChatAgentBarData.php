@@ -28,8 +28,6 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $agent,
         public readonly string $menuLabel,
         public readonly string $openAgentLabel,
-        public readonly string $activityLabel,
-        public readonly string $terminalLabel,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
         #[WithCastAndTransformer(OptionCast::class)]

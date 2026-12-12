@@ -26,7 +26,9 @@ const agentMessage: ChatEntryData = {
 describe("ChatMessage", () => {
     it("draws another's message under its author's head from its Markdown, and your own as typed without a head", () => {
         const theirs = mount(ChatMessage, { props: { message: agentMessage, continuesRun: false } });
-        const yours = mount(ChatMessage, { props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false } });
+        const yours = mount(ChatMessage, {
+            props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false },
+        });
 
         expect(theirs.text()).toContain("Ada");
         expect(theirs.find("strong").text()).toBe("Done");
