@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -58,7 +59,13 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
 
-        yield new CreateDriverRunCommand($participant->id, $subject, $command->tokenHash, $command->data->driver);
+        yield new CreateDriverRunCommand(
+            $participant->id,
+            $subject,
+            $command->tokenHash,
+            $command->data->driver,
+            DriverRunType::Terminal,
+        );
     }
 
     /**

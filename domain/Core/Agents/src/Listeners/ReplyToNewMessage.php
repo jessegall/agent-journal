@@ -42,6 +42,6 @@ final readonly class ReplyToNewMessage
      */
     private function queueReply(Agent $agent, MessageCreated $event): void
     {
-        $this->jobs->dispatch(new ReplyToMessage($agent->id, $event->inboxId, $event->messageId));
+        $this->jobs->dispatch(new ReplyToMessage($agent->actor_id, $event->inboxId, $event->messageId));
     }
 }

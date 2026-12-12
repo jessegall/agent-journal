@@ -68,6 +68,17 @@ return [
             'after_commit' => true,
         ],
 
+        // The turns of agents, which their own workers run as long as they last. A turn is never given to a second worker:
+        // the week is only there because Redis needs a time.
+        'turns' => [
+            'driver' => env('TURN_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'turns',
+            'retry_after' => 604800,
+            'block_for' => null,
+            'after_commit' => true,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

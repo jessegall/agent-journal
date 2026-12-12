@@ -12,14 +12,19 @@ use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 
 #[Tests(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
 {
+    private const string QUESTION = 'Reply with exactly the word: apple';
+
     public function test_an_agent_in_the_inbox_replies_a_message(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
@@ -38,7 +43,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
 
-        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Reply with exactly the word: apple']));
+        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,
@@ -53,6 +58,45 @@ final class ReplyToNewMessageTest extends EngineTestCase
         ]);
 
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
+    }
+
+    public function test_a_message_the_agent_read_already_starts_no_turn(): void
+    {
+        Queue::fake();
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $this->app->instance(ProgramLauncher::class, $launcher);
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->newActor();
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $this->asActor($agent, fn () => $inboxes->readMessage($inbox->id, $message->id));
+
+        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+
+        $this->assertSame([], $launcher->starts);
+    }
+
+    public function test_one_turn_replies_to_every_message_that_waits(): void
+    {
+        Queue::fake();
+        $launcher = $this->programForTwoMessages();
+        $this->app->instance(ProgramLauncher::class, $launcher);
+        $user = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+        $data = CreateAgentData::from(['name' => 'Ada', 'driver' => StreamJsonDriver::class, 'model' => 'haiku', 'effort' => 'low']);
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), $data);
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
+        $first = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $second = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
+
+        foreach ([$first, $second] as $message) {
+            $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+        }
+
+        $this->assertCount(1, $launcher->starts);
+        $this->assertDatabaseHas('messages', ['actor_id' => $agent->getKey(), 'replies_to_message_id' => $second->id]);
     }
 
     public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
@@ -75,7 +119,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
         $inboxes->addMember($inbox->id, $agentActor);
 
-        $reply = CreateMessageData::from(['body' => 'Reply with exactly the word: apple']);
+        $reply = CreateMessageData::from(['body' => self::QUESTION]);
         $inboxes->createReply($inbox->id, $replied->id, $reply);
 
         $this->assertDatabaseHas('messages', [
@@ -83,5 +127,19 @@ final class ReplyToNewMessageTest extends EngineTestCase
             'actor_id' => $agentActor->getKey(),
             'body' => 'apple',
         ]);
+    }
+
+    /**
+     * The recorded program that writes apple, given a greeting before its question.
+     */
+    private function programForTwoMessages(): RecordedProgram
+    {
+        $recording = File::get(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $recorded = str_replace(self::QUESTION, 'Hello\\\\n\\\\n'.self::QUESTION, $recording);
+        $path = storage_path('framework/testing/recording-'.uniqid());
+        File::put($path, $recorded);
+        $this->beforeApplicationDestroyed(static fn () => File::delete($path));
+
+        return RecordedProgram::fromFile($path);
     }
 }

@@ -5,19 +5,22 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\SessionRunner;
+use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * Starts a new turn for an agent whose awaited command ended: in the inbox it last worked in, its reply posted there.
  */
+#[Connection(TurnQueue::CONNECTION), Tries(1)]
 final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
 {
     /**
@@ -36,16 +39,13 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
-        CurrentActor $current,
+        TurnQueue $turns,
     ): void {
         $subject = $runs->lastSubjectOf($this->actorId, self::INBOX_SUBJECT_PREFIX);
         $inboxId = $subject->map(self::inboxIdOf(...));
 
         foreach ($inboxId as $id) {
-            $current->actingAs(
-                $this->actorId,
-                fn () => $this->replyIn($id, $inboxes, $sessions, $actors, $uploads),
-            );
+            $turns->run($this->actorId, $this, fn () => $this->replyIn($id, $inboxes, $sessions, $actors, $uploads));
         }
     }
 

@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Sessions\SessionReply;
 use App\Engine\Sessions\SessionRunner;
+use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -16,77 +14,108 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
- * Sends a message to the agent's program and writes its answer to the inbox as the agent. A turn that does not
- * complete writes no answer.
+ * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
  */
+#[Connection(TurnQueue::CONNECTION), Tries(1)]
 final readonly class ReplyToMessage implements ShouldQueue
 {
-    public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
+    public function __construct(public string $actorId, public string $inboxId, public string $messageId) {}
 
     /**
-     * Answers the message as the agent, in a new session of it.
+     * Runs the agent's turn once it has no other; nothing when the agent read the message in an earlier turn, whose
+     * reply covered it.
      */
     public function handle(
         InboxesApi $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
-        CurrentActor $current,
+        TurnQueue $turns,
     ): void {
-        $agent = Agent::query()->findOrFail($this->agentId);
-        $actor = $actors->actorOf($agent->actor_id);
-
-        $current->actingAs(
-            $agent->actor_id,
-            fn () => $this->replyAs($agent, $actor, $inboxes, $sessions, $uploads),
-        );
+        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $sessions, $actors, $uploads));
     }
 
     /**
-     * Runs the agent's turn on the message and posts its answer once the turn completes.
+     * Runs the turn on the waiting messages and posts its reply once the turn completes.
      */
-    private function replyAs(
-        Agent $agent,
-        Actor $actor,
+    private function reply(
         InboxesApi $inboxes,
         SessionRunner $sessions,
+        ActorResolver $actors,
         UploadMountResolver $uploads,
     ): void {
-        $sessionReply = $this->replyOf($agent, $actor, $inboxes, $sessions, $uploads);
+        $actor = $actors->actorOf($this->actorId);
+        $waitingIds = $inboxes->unreadMessageIdsOf($this->inboxId, $actor);
+
+        if (! in_array($this->messageId, $waitingIds, true)) {
+            return;
+        }
+
+        $messages = $this->readMessages($waitingIds, $inboxes);
+        $prompt = $this->promptOf($messages, $inboxes, $uploads);
+        $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
+        $settings = $agent->sessionSettingsFor($this->inboxId, $uploads->mountsFor($actor));
+        $sessionReply = $sessions->request($actor, $settings, $prompt);
 
         if (! $sessionReply->isCompleted) {
             return;
         }
 
-        $reply = CreateMessageData::from(['body' => $sessionReply->text]);
-        $inboxes->createReply($this->inboxId, $this->messageId, $reply);
+        $data = CreateMessageData::from(['body' => $sessionReply->text]);
+        $inboxes->createReply($this->inboxId, $waitingIds[array_key_last($waitingIds)], $data);
     }
 
     /**
-     * The agent's answer to the message, after it has read every message waiting for it in the inbox.
+     * The message and the waiting ones after it, oldest first. The agent is recorded as the reader of every waiting
+     * message, also of those from before it joined the inbox, so nothing holds its tools for them.
+     *
+     * @param  list<string>  $messageIds
+     * @return list<Message>
      */
-    private function replyOf(
-        Agent $agent,
-        Actor $actor,
-        InboxesApi $inboxes,
-        SessionRunner $sessions,
-        UploadMountResolver $uploads,
-    ): SessionReply {
-        $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $this->markWaitingMessagesRead($inboxes, $actor);
-        $mounts = $uploads->mountsFor($actor);
-        $settings = $agent->sessionSettingsFor($this->inboxId, $mounts);
-        $prompt = $this->promptOf($message, $inboxes, $uploads);
+    private function readMessages(array $messageIds, InboxesApi $inboxes): array
+    {
+        $messages = [];
 
-        return $sessions->request($actor, $settings, $prompt);
+        foreach ($messageIds as $messageId) {
+            $inboxes->readMessage($this->inboxId, $messageId);
+
+            if ($this->belongsToTurn($messageId)) {
+                $messages[] = $inboxes->messageOf($this->inboxId, $messageId);
+            }
+        }
+
+        return $messages;
     }
 
     /**
-     * What the agent is asked: the message, after the message it answers as Markdown quote lines when it answers one.
+     * Whether the turn is about the waiting message: its own, or one written after it.
      */
-    private function promptOf(Message $message, InboxesApi $inboxes, UploadMountResolver $uploads): string
+    private function belongsToTurn(string $messageId): bool
+    {
+        return $messageId >= $this->messageId;
+    }
+
+    /**
+     * What the agent is asked: each message, oldest first.
+     *
+     * @param  list<Message>  $messages
+     * @return string
+     */
+    private function promptOf(array $messages, InboxesApi $inboxes, UploadMountResolver $uploads): string
+    {
+        $texts = array_map(fn (Message $message): string => $this->textOf($message, $inboxes, $uploads), $messages);
+
+        return implode("\n\n", $texts);
+    }
+
+    /**
+     * A message as the agent reads it, after the message it answers as Markdown quote lines when it answers one.
+     */
+    private function textOf(Message $message, InboxesApi $inboxes, UploadMountResolver $uploads): string
     {
         $replied = $message->replies_to_message_id->map(
             fn (string $repliedId): Message => $inboxes->messageOf($this->inboxId, $repliedId),
@@ -129,16 +158,5 @@ final readonly class ReplyToMessage implements ShouldQueue
         $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
 
         return implode("\n", $quotedLines);
-    }
-
-    /**
-     * Records the agent as a reader of every message waiting for it in the inbox: the prompt and any before it, which
-     * its turn answers, so nothing holds its tools for them.
-     */
-    private function markWaitingMessagesRead(InboxesApi $inboxes, Actor $agent): void
-    {
-        foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
-            $inboxes->readMessage($this->inboxId, $messageId);
-        }
     }
 }

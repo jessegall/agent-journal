@@ -24,6 +24,7 @@ use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\HookCalled;
@@ -131,6 +132,7 @@ final class EngineServiceProvider extends ServiceProvider
     private function scheduleEngineJobs(Schedule $schedule): void
     {
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
+        $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
     }
 
     /**

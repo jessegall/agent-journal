@@ -15,6 +15,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The string literals of a file that hold transaction or advisory lock SQL, each with its line and the words it holds.
+ * The lock of an agent's turn is left out.
  *
  * @extends CodeValidator<array{line: int, words: string}>
  */
@@ -22,16 +23,25 @@ final readonly class TransactionSqlScan extends CodeValidator
 {
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
+    /**
+     * The one lock that is no part of a transaction: an agent's, which its worker holds for a whole turn.
+     */
+    private const string TURN_LOCK = 'app/Engine/Sessions/TurnLock.php';
+
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'transaction-sql-1';
+        return 'transaction-sql-2';
     }
 
     public function collect(ParsedFile $file): array
     {
         $found = [];
+
+        if (str_ends_with($file->path, self::TURN_LOCK)) {
+            return $found;
+        }
 
         foreach (NodeIndex::find($file->statements, self::isText(...)) as $text) {
             if (self::regexMatchAll(self::WORDS, self::textOf($text), $words) > 0) {

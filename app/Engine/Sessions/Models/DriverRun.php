@@ -13,6 +13,7 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -23,6 +24,7 @@ use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +45,7 @@ use PhpOption\Option;
  * @property Carbon|null $updated_at
  * @property bool $is_ended
  * @property class-string<Driver> $driver
+ * @property DriverRunType $type
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
@@ -54,6 +57,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
@@ -79,6 +83,7 @@ final class DriverRun extends RootModel
     protected function casts(): array
     {
         return [
+            'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
         ];
@@ -92,13 +97,19 @@ final class DriverRun extends RootModel
      * @param  class-string<Driver>  $driver
      * @return self
      */
-    public static function create(Actor $actor, string $subject, string $tokenHash, string $driver): self
-    {
+    public static function create(
+        Actor $actor,
+        string $subject,
+        string $tokenHash,
+        string $driver,
+        DriverRunType $type,
+    ): self {
         $run = new self();
         $run->actor_id = $actor->getKey();
         $run->subject = $subject;
         $run->token_hash = $tokenHash;
         $run->driver = $driver;
+        $run->type = $type;
         $run->save();
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject));
 
@@ -362,6 +373,17 @@ final class DriverRun extends RootModel
     protected function withSubjects(Builder $query, array $subjects): void
     {
         $query->whereIn('subject', $subjects);
+    }
+
+    /**
+     * Limits the runs to the turns that have not ended and started before the time.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
+    {
+        $query->where('type', DriverRunType::Turn)->where('is_ended', false)->where('created_at', '<', $started);
     }
 
     /**

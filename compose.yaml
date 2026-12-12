@@ -154,7 +154,7 @@ services:
                 condition: service_healthy
 
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
-    queue:
+    queue: &queue
         labels:
             journal.role: Job worker
         restart: unless-stopped
@@ -187,10 +187,22 @@ services:
             redis:
                 condition: service_healthy
 
-
-
-
-
+    # Runs the turns of agents, each as long as it lasts, on workers of their own: as many agents work at the same time
+    # as there are workers, and no short job waits for a turn. A worker finishes its turn before it stops.
+    turns:
+        <<: *queue
+        labels:
+            journal.role: Turn worker
+        command: ["php", "artisan", "queue:work", "turns", "--timeout=0", "--sleep=1"]
+        deploy:
+            replicas: ${JOURNAL_TURN_WORKERS:-6}
+        stop_grace_period: 60s
+        # A worker in a turn writes no heartbeat, so being there is what counts.
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
 
     # The one holder of GitHub credentials (doc 245): only it gets the credentials key (.credentials.env) and the sealed
     # credentials' volume. The app and queue reach it on its Unix socket and never see a token.
