@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Comments\Data\CreateCommentData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
-use PhpOption\None;
 
 #[Description('Creates a comment with the next comment number.')]
 final class CreateCommentTool extends CommandTool
 {
     protected string $name = 'comments_create';
+
+    protected string $command = CreateCommentCommand::class;
 
     /**
      * The arguments of the tool.
@@ -27,15 +25,5 @@ final class CreateCommentTool extends CommandTool
             'text' => $schema->string()->description('The remark, in plain words.')->required(),
             'record' => $schema->string()->description('The record it is written on, as type:id.')->required(),
         ];
-    }
-
-    /**
-     * Makes the command that creates the comment.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = CreateCommentData::from($request);
-
-        return new CreateCommentCommand($data, None::create());
     }
 }

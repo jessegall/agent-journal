@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a rule.')]
 final class DeleteRuleTool extends CommandTool
 {
     protected string $name = 'rules_delete';
+
+    protected string $command = DeleteRuleCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -24,13 +24,5 @@ final class DeleteRuleTool extends CommandTool
         return [
             'rule' => $schema->string()->description('The id of the rule.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that deletes the rule.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteRuleCommand($request->string('rule')->toString());
     }
 }

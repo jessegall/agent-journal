@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
-use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a reminder; what is left out stays.')]
 final class UpdateReminderTool extends CommandTool
 {
     protected string $name = 'reminders_update';
+
+    protected string $command = UpdateReminderCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -29,15 +28,5 @@ final class UpdateReminderTool extends CommandTool
             'due_at' => $schema->string()->description('When it is due, as an ISO 8601 time.'),
             'status' => $schema->string()->enum(ReminderStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the reminder.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateReminderData::from($request);
-
-        return new UpdateReminderCommand($request->string('reminder')->toString(), $data);
     }
 }

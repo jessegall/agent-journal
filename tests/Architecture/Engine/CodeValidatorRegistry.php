@@ -120,6 +120,7 @@ use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
+use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\WritesOutsideHandlersValidator;
@@ -405,6 +406,7 @@ final class CodeValidatorRegistry
         CoreDomainRequirementValidator::class,
         CommandHandlerPairValidator::class,
         DomainEventListenerValidator::class,
+        ToolCommandValidator::class,
         ToolDataValidator::class,
         AuthenticatedActorValidator::class,
         DomainListValidator::class,

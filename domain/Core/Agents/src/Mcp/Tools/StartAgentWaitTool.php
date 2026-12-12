@@ -20,6 +20,8 @@ final class StartAgentWaitTool extends CommandTool
 
     protected string $name = self::NAME;
 
+    protected string $command = StartAgentWaitCommand::class;
+
     public function __construct(private readonly CurrentInbox $inbox) {}
 
     /**

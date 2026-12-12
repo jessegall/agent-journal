@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Adds an actor to an inbox.')]
 final class AddInboxMemberTool extends CommandTool
 {
     protected string $name = 'inboxes_add_member';
+
+    protected string $command = AddInboxMemberCommand::class;
 
     /**
      * The input the tool takes.
@@ -26,13 +25,5 @@ final class AddInboxMemberTool extends CommandTool
             'inbox' => $schema->string()->description('The id of the inbox.')->required(),
             'member' => $schema->string()->description('The id of the actor.')->required(),
         ];
-    }
-
-    /**
-     * The command to run: adds the actor to the inbox.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new AddInboxMemberCommand($request->string('inbox')->toString(), $request->string('member')->toString());
     }
 }

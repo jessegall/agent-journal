@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
-use Domain\Reminders\Data\CreateReminderData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Creates a reminder with the next reminder number.')]
 final class CreateReminderTool extends CommandTool
 {
     protected string $name = 'reminders_create';
+
+    protected string $command = CreateReminderCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -26,15 +25,5 @@ final class CreateReminderTool extends CommandTool
             'title' => $schema->string()->description('What to do, in one line.')->required(),
             'due_at' => $schema->string()->description('When it is due, as an ISO 8601 time.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that creates the reminder.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = CreateReminderData::from($request);
-
-        return new CreateReminderCommand($data);
     }
 }

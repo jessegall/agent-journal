@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
-use Domain\Skills\Data\UpdateSkillData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a skill; what is left out stays.')]
 final class UpdateSkillTool extends CommandTool
 {
     protected string $name = 'skills_update';
+
+    protected string $command = UpdateSkillCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -29,15 +28,5 @@ final class UpdateSkillTool extends CommandTool
             'body' => $schema->string()->description('The instructions, in Markdown.'),
             'required' => $schema->boolean()->description('Whether every agent must read it before it uses its writing tools.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the skill.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateSkillData::from($request);
-
-        return new UpdateSkillCommand($request->string('skill')->toString(), $data);
     }
 }

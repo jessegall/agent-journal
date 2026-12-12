@@ -20,7 +20,7 @@ final class DeleteIntegrationAccountToolTest extends EngineTestCase
         $this->fakeSecrets();
         $account = $this->waitingAccount($this->actor());
 
-        JournalServer::tool(DeleteIntegrationAccountTool::class, ['integration' => $account->id])->assertHasNoErrors();
+        JournalServer::tool(DeleteIntegrationAccountTool::class, ['account' => $account->id])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('integration_accounts', ['id' => $account->id]);
     }

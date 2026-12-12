@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
-use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a document; what is left out stays.')]
 final class UpdateDocumentTool extends CommandTool
 {
     protected string $name = 'documents_update';
+
+    protected string $command = UpdateDocumentCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -30,15 +29,5 @@ final class UpdateDocumentTool extends CommandTool
             'body' => $schema->string()->description('The whole text, in Markdown.'),
             'status' => $schema->string()->enum(DocumentStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the document.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateDocumentData::from($request);
-
-        return new UpdateDocumentCommand($request->string('document')->toString(), $data);
     }
 }

@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
-use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description("Tests a script's working copy on hooks you make up, each with what the script must do with it. Nothing the script does is carried out. The user sees the run beside the script.")]
 final class CreateScriptTestRunTool extends CommandTool
 {
     protected string $name = 'script_test_runs_create';
+
+    protected string $command = CreateScriptTestRunCommand::class;
 
     /**
      * The input the tool takes.
@@ -43,15 +42,5 @@ final class CreateScriptTestRunTool extends CommandTool
             'script' => $schema->string()->description('The id of the script.')->required(),
             'cases' => $schema->array()->items($case)->description('The cases, 1 to 50, in their order.')->required(),
         ];
-    }
-
-    /**
-     * The command to run: tests the script.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = CreateScriptTestRunData::from($request);
-
-        return new CreateScriptTestRunCommand($request->string('script')->toString(), $data);
     }
 }

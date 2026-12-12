@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a notification.')]
 final class DeleteNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_delete';
+
+    protected string $command = DeleteNotificationCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -24,13 +24,5 @@ final class DeleteNotificationTool extends CommandTool
         return [
             'notification' => $schema->string()->description('The id of the notification.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that deletes the notification.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteNotificationCommand($request->string('notification')->toString());
     }
 }

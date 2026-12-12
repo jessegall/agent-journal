@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a script.')]
 final class DeleteScriptTool extends CommandTool
 {
     protected string $name = 'scripts_delete';
+
+    protected string $command = DeleteScriptCommand::class;
 
     /**
      * The input the tool takes.
@@ -24,13 +24,5 @@ final class DeleteScriptTool extends CommandTool
         return [
             'script' => $schema->string()->description('The id of the script.')->required(),
         ];
-    }
-
-    /**
-     * The command to run: deletes the script.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteScriptCommand($request->string('script')->toString());
     }
 }

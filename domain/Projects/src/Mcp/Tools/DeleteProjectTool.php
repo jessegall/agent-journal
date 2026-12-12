@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a project.')]
 final class DeleteProjectTool extends CommandTool
 {
     protected string $name = 'projects_delete';
+
+    protected string $command = DeleteProjectCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -24,13 +24,5 @@ final class DeleteProjectTool extends CommandTool
         return [
             'project' => $schema->string()->description('The id of the project.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that deletes the project.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteProjectCommand($request->string('project')->toString());
     }
 }

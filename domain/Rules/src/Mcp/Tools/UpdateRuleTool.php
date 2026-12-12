@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
-use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a rule; what is left out stays.')]
 final class UpdateRuleTool extends CommandTool
 {
     protected string $name = 'rules_update';
+
+    protected string $command = UpdateRuleCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -28,15 +27,5 @@ final class UpdateRuleTool extends CommandTool
             'text' => $schema->string()->description('The instruction, in plain words.'),
             'status' => $schema->string()->enum(RuleStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the rule.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateRuleData::from($request);
-
-        return new UpdateRuleCommand($request->string('rule')->toString(), $data);
     }
 }

@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
-use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a plan\'s title, brief or status; what is left out stays.')]
 final class UpdatePlanTool extends CommandTool
 {
     protected string $name = 'plans_update';
+
+    protected string $command = UpdatePlanCommand::class;
 
     /**
      * The input the tool takes.
@@ -29,15 +28,5 @@ final class UpdatePlanTool extends CommandTool
             'brief' => $schema->string()->description('The new brief.'),
             'status' => $schema->string()->enum(PlanStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * The command to run: updates the plan.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdatePlanData::from($request);
-
-        return new UpdatePlanCommand($request->string('plan')->toString(), $data);
     }
 }

@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Bus;
+
+use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Bus\Exceptions\CommandValueMissing;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
+use PhpOption\Option;
+use Spatie\LaravelData\Data;
+
+/**
+ * Builds a command from what a caller sent: a Data is filled by its class, every other constructor value is taken by its
+ * name.
+ */
+final readonly class CommandBuilder
+{
+    /**
+     * The command with every constructor value; refused when one it needs was not sent.
+     *
+     * @param  class-string<Command>  $command
+     * @return Command
+     *
+     * @throws CommandValueMissing
+     */
+    public function build(string $command, CommandInput $input): Command
+    {
+        $parameters = Reflector::of($command)->constructor()->map(self::parametersOf(...))->getOrElse([]);
+        $values = [];
+
+        foreach ($parameters as $parameter) {
+            $values[] = self::valueOf($command, $parameter, $input);
+        }
+
+        return new $command(...$values);
+    }
+
+    /**
+     * The value of one constructor parameter: its Data, an Option of what was sent, or what was sent itself.
+     */
+    private static function valueOf(string $command, ReflectedParameter $parameter, CommandInput $input): mixed
+    {
+        foreach ($parameter->typeAssignableTo(Data::class) as $class) {
+            return $input->dataOf($class);
+        }
+
+        $value = $input->valueFor($parameter);
+
+        if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
+            return Option::fromValue($value)->filterNot(static fn (mixed $sent): bool => $sent === '');
+        }
+
+        $isLeftOut = $value === null && $parameter->hasDefaultValue();
+
+        if ($isLeftOut) {
+            return $parameter->defaultValue();
+        }
+
+        return $value ?? throw CommandValueMissing::named($command, $parameter->name());
+    }
+
+    /**
+     * The parameters of a constructor.
+     *
+     * @return list<ReflectedParameter>
+     */
+    private static function parametersOf(ReflectedMethod $constructor): array
+    {
+        return $constructor->parameters();
+    }
+}

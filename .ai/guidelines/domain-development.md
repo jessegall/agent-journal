@@ -176,7 +176,11 @@ code. Read it before writing or changing a domain.
 - A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their
   scopes and another domain through that domain's API; it changes things only by dispatching commands. Each record a page addresses has its own form request on `RecordRequest`
   (see "Pages are configured by the backend").
-- MCP tools are named `<subject>_<verb>`, each running one command.
+- MCP tools are named `<subject>_<verb>`, each running one command, which the tool names in `$command`. `CommandTool` fills
+  it from the arguments: `taskId` from `task`, `memberIds` from `members`, an `Option` from one that may be left out, and
+  a Data with `::from($request)`. A tool writes a `commandFor()` of its own only when it has to look something up first
+  (`ToolCommandValidator`, `php tools/refactor tool-commands --apply`). The actions of a page are filled by the same
+  `CommandBuilder`, each caller with its own `CommandInput`.
 - Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in
   `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
   names its subject with the engine's `#[Tests(<Class>::class)]` and seeds through the engine's test helper; an

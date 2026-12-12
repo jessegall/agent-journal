@@ -19,7 +19,7 @@ final class CreateAgentToolTest extends EngineTestCase
         $participant = $this->domain(ActorsApi::class)->create();
 
         JournalServer::tool(CreateAgentTool::class, [
-            'actor' => $participant->id,
+            'participant' => $participant->id,
             'name' => 'Ada',
             'account' => $this->accountId(),
             'driver' => StreamJsonDriver::key(),

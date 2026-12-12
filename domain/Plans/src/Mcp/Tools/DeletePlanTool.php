@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a plan with its phases.')]
 final class DeletePlanTool extends CommandTool
 {
     protected string $name = 'plans_delete';
+
+    protected string $command = DeletePlanCommand::class;
 
     /**
      * The input the tool takes.
@@ -24,13 +24,5 @@ final class DeletePlanTool extends CommandTool
         return [
             'plan' => $schema->string()->description('The id of the plan.')->required(),
         ];
-    }
-
-    /**
-     * The command to run: deletes the plan.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeletePlanCommand($request->string('plan')->toString());
     }
 }

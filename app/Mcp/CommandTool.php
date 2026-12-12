@@ -6,6 +6,7 @@ namespace App\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use JsonException;
@@ -14,11 +15,18 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 
 /**
- * An MCP tool of a rebuilt domain: it runs one command as the current actor and answers with what the command gave
- * back. A tool names itself <subject>_<verb> and builds its command from the request.
+ * An MCP tool that runs one command as the current actor and gives back what the command gave. A tool names itself
+ * <subject>_<verb> and names its command, which is filled from the tool's arguments.
  */
 abstract class CommandTool extends Tool
 {
+    /**
+     * The command a call of the tool runs.
+     *
+     * @var class-string<Command>
+     */
+    abstract protected string $command { get; }
+
     /**
      * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused.
      *
@@ -50,7 +58,10 @@ abstract class CommandTool extends Tool
     }
 
     /**
-     * The command a call of the tool runs, built from its input.
+     * The command filled from the tool's arguments; a tool that has to look something up for it builds it itself.
      */
-    abstract protected function commandFor(Request $request): Command;
+    protected function commandFor(Request $request): Command
+    {
+        return new CommandBuilder()->build($this->command, new ToolCommandInput($request));
+    }
 }

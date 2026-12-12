@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes an agent; its actor stays.')]
 final class DeleteAgentTool extends CommandTool
 {
     protected string $name = 'agents_delete';
+
+    protected string $command = DeleteAgentCommand::class;
 
     /**
      * The arguments of the tool.
@@ -24,13 +24,5 @@ final class DeleteAgentTool extends CommandTool
         return [
             'agent' => $schema->string()->description('The id of the agent.')->required(),
         ];
-    }
-
-    /**
-     * Makes the command that deletes the agent.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteAgentCommand($request->string('agent')->toString());
     }
 }

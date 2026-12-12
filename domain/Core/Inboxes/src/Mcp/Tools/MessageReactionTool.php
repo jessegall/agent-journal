@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 
 /**
  * A tool about one reaction to one message: its input names the inbox, the message and the emoji.
@@ -26,21 +25,5 @@ abstract class MessageReactionTool extends CommandTool
             'message' => $schema->string()->description('The id of the message.')->required(),
             'reaction' => $schema->string()->enum($reactions)->description('The emoji.')->required(),
         ];
-    }
-
-    /**
-     * The id of the inbox the request names.
-     */
-    protected static function inboxIdOf(Request $request): string
-    {
-        return $request->string('inbox')->toString();
-    }
-
-    /**
-     * The id of the message the request names.
-     */
-    protected static function messageIdOf(Request $request): string
-    {
-        return $request->string('message')->toString();
     }
 }

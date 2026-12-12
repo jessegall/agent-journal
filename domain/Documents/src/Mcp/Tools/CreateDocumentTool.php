@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Creates a document with the next document number.')]
 final class CreateDocumentTool extends CommandTool
 {
     protected string $name = 'documents_create';
+
+    protected string $command = CreateDocumentCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -27,15 +26,5 @@ final class CreateDocumentTool extends CommandTool
             'abstract' => $schema->string()->description('What it says, in one line.')->required(),
             'body' => $schema->string()->description('The whole text, in Markdown.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that creates the document.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = CreateDocumentData::from($request);
-
-        return new CreateDocumentCommand($data);
     }
 }

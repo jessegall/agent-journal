@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
-use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a memory; what is left out stays.')]
 final class UpdateMemoryTool extends CommandTool
 {
     protected string $name = 'memories_update';
+
+    protected string $command = UpdateMemoryCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -29,15 +28,5 @@ final class UpdateMemoryTool extends CommandTool
             'weight' => $schema->integer()->description('How long it lasts, from 0 to 9.'),
             'status' => $schema->string()->enum(MemoryStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the memory.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateMemoryData::from($request);
-
-        return new UpdateMemoryCommand($request->string('memory')->toString(), $data);
     }
 }

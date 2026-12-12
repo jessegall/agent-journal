@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
-use App\Http\Actions\ReaderCommandBuilder;
+use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use App\Http\Responses\PageActionResponder;
@@ -37,7 +38,7 @@ final readonly class RunReaderActionController
 
     public function __construct(
         private HandlerRegistry $handlers,
-        private ReaderCommandBuilder $builder,
+        private CommandBuilder $builder,
         private CommandBus $commands,
         private PageActionResponder $responder,
     ) {}
@@ -48,7 +49,7 @@ final readonly class RunReaderActionController
     public function __invoke(Request $request, string $command): RedirectResponse
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
-        $built = $this->builder->build($class, $request);
+        $built = $this->builder->build($class, new PageCommandInput($request));
         $result = $this->commands->dispatch($built);
         $notice = $this->noticeOf($command, $result, $request);
 

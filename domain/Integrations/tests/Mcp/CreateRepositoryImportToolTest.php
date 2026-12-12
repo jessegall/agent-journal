@@ -25,7 +25,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         JournalServer::tool(CreateRepositoryImportTool::class, [
-            'integration' => $account->id,
+            'account' => $account->id,
             'repository' => self::READABLE_REPOSITORY,
         ])->assertHasNoErrors();
 

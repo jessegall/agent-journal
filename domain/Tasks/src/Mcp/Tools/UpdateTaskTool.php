@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a task\'s title, brief, status or outcome; what is left out stays.')]
 final class UpdateTaskTool extends CommandTool
 {
     protected string $name = 'tasks_update';
+
+    protected string $command = UpdateTaskCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -30,15 +29,5 @@ final class UpdateTaskTool extends CommandTool
             'status' => $schema->string()->enum(TaskStatus::class)->description('The new status.'),
             'outcome' => $schema->string()->description('What was done, when the status ends the task.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the task.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateTaskData::from($request);
-
-        return new UpdateTaskCommand($request->string('task')->toString(), $data);
     }
 }

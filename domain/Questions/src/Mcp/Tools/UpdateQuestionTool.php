@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
-use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a question; what is left out stays.')]
 final class UpdateQuestionTool extends CommandTool
 {
     protected string $name = 'questions_update';
+
+    protected string $command = UpdateQuestionCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -29,15 +28,5 @@ final class UpdateQuestionTool extends CommandTool
             'context' => $schema->string()->description('What is decided, why it came up and what each option means.'),
             'status' => $schema->string()->enum(QuestionStatus::class)->description('The new status.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the question.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateQuestionData::from($request);
-
-        return new UpdateQuestionCommand($request->string('question')->toString(), $data);
     }
 }

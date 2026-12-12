@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Data\UpdateProjectData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Changes a project; what is left out stays.')]
 final class UpdateProjectTool extends CommandTool
 {
     protected string $name = 'projects_update';
+
+    protected string $command = UpdateProjectCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -27,15 +26,5 @@ final class UpdateProjectTool extends CommandTool
             'name' => $schema->string()->description('The project\'s name.'),
             'folder' => $schema->string()->description('The full path of its folder on the host.'),
         ];
-    }
-
-    /**
-     * Builds the command that updates the project.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        $data = UpdateProjectData::from($request);
-
-        return new UpdateProjectCommand($request->string('project')->toString(), $data);
     }
 }

@@ -19,6 +19,8 @@ final class WeighMemoriesTool extends CommandTool
 {
     protected string $name = 'memory_weigh';
 
+    protected string $command = WeighMemoriesCommand::class;
+
     /**
      * The arguments the tool takes.
      */

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Deletes a document.')]
 final class DeleteDocumentTool extends CommandTool
 {
     protected string $name = 'documents_delete';
+
+    protected string $command = DeleteDocumentCommand::class;
 
     /**
      * The arguments the tool takes.
@@ -24,13 +24,5 @@ final class DeleteDocumentTool extends CommandTool
         return [
             'document' => $schema->string()->description('The id of the document.')->required(),
         ];
-    }
-
-    /**
-     * Builds the command that deletes the document.
-     */
-    protected function commandFor(Request $request): Command
-    {
-        return new DeleteDocumentCommand($request->string('document')->toString());
     }
 }
