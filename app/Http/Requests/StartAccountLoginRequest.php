@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,12 +19,12 @@ final class StartAccountLoginRequest extends FormRequest
      *
      * @return array<string, list<mixed>>
      */
-    public function rules(): array
+    public function rules(AccountProviderRegistry $providers): array
     {
         return [
             'provider' => [
                 'required',
-                Rule::enum(AccountProvider::class),
+                Rule::in($providers->keys()),
             ],
             'label' => [
                 'required',
@@ -39,9 +39,6 @@ final class StartAccountLoginRequest extends FormRequest
      */
     public function login(): StartAccountLoginData
     {
-        $provider = $this->enum('provider', AccountProvider::class);
-        $label = $this->string('label')->toString();
-
-        return new StartAccountLoginData($provider, $label);
+        return StartAccountLoginData::from($this->validated());
     }
 }

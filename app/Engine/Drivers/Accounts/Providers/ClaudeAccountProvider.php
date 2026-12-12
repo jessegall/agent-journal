@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Providers;
+
+use App\Engine\Drivers\Accounts\Data\AccountSignInData;
+use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Data\DriverMarkData;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Claude's logins: a pasted setup token, or its own login, whose authorize address gives a code to paste back.
+ */
+final readonly class ClaudeAccountProvider extends AccountProvider
+{
+    /**
+     * The value Claude accounts are stored under.
+     */
+    public const string KEY = 'claude';
+
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    public function label(): string
+    {
+        return 'Claude';
+    }
+
+    public function mark(): DriverMarkData
+    {
+        return DriverMarkData::inOwnColours($this->label(), '/images/drivers/claude-code.svg');
+    }
+
+    public function agentDriver(): string
+    {
+        return 'claude.stream-json';
+    }
+
+    public function models(): array
+    {
+        return [
+            'sonnet',
+            'haiku',
+            'opus',
+            'fable',
+        ];
+    }
+
+    public function efforts(): array
+    {
+        return [
+            'medium',
+            'low',
+            'high',
+        ];
+    }
+
+    public function signIns(): array
+    {
+        return [
+            AccountSignInData::byLogin('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
+            AccountSignInData::bySecret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
+        ];
+    }
+
+    /**
+     * Claude's login reads the pasted code from its terminal, so the code, then Enter, is fed to it once the reply file
+     * holds it.
+     */
+    public function loginCommand(): array
+    {
+        $reply = self::LOGIN_CODE_FILE;
+        $input = '/tmp/journal-sign-in-input';
+        $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
+
+        return [
+            'sh',
+            '-c',
+            "mkfifo {$input}; { {$feed}; } > {$input} & exec script -qfec 'claude auth login --claudeai' /dev/null < {$input}",
+        ];
+    }
+
+    public function takesLoginCode(): bool
+    {
+        return true;
+    }
+
+    public function loginChallengeIn(string $output): Option
+    {
+        $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
+        $isFound = preg_match('~https://claude\.ai/oauth/authorize\?[^\s\x07]+~', $plain, $match) === 1;
+
+        if (! $isFound) {
+            return None::create();
+        }
+
+        return new Some(new LoginChallengeData($match[0], None::create()));
+    }
+
+    public function loginFile(): string
+    {
+        return '.credentials.json';
+    }
+
+    public function loginFileContentsFor(string $secret): string
+    {
+        return json_encode([
+            'claudeAiOauth' => [
+                'accessToken' => $secret,
+                'refreshToken' => null,
+                'scopes' => ['user:inference'],
+            ],
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    public function sessionsPathInContainer(): string
+    {
+        return '/home/agent/.claude/projects';
+    }
+
+    public function loginFilePathInContainer(): string
+    {
+        return '/home/agent/.claude/.credentials.json';
+    }
+}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Resources;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

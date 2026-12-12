@@ -27,7 +27,7 @@ final class YieldSpacing
         $lines = [];
 
         foreach (NodeIndex::find($statements, self::holdsStatements(...)) as $holder) {
-            if (property_exists($holder, 'stmts') && is_array($holder->stmts)) {
+            if (isset($holder->stmts) && is_array($holder->stmts)) {
                 array_push($lines, ...self::missingIn(array_values($holder->stmts)));
             }
         }
@@ -100,7 +100,7 @@ final class YieldSpacing
      */
     private static function holdsStatements(Node $node): bool
     {
-        return property_exists($node, 'stmts') && is_array($node->stmts) && $node->stmts !== [];
+        return isset($node->stmts) && is_array($node->stmts) && $node->stmts !== [];
     }
 
     /**

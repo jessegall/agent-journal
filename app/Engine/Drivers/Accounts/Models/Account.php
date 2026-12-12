@@ -8,8 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -28,7 +28,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
  *
- * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Enums\AccountProvider $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -88,7 +88,7 @@ final class Account extends RootModel
     public static function createForLogin(AccountLogin $login, bool $isLoginHeld): self
     {
         if (! $isLoginHeld) {
-            throw AccountRefused::loginMissing($login->id, $login->provider->value);
+            throw AccountRefused::loginMissing($login->id, $login->provider->key());
         }
 
         $account = new self();
@@ -115,7 +115,7 @@ final class Account extends RootModel
     public function assertProvider(AccountProvider $provider): void
     {
         if ($this->isOtherProvider($provider)) {
-            throw AccountRefused::providerMismatch($this->id, $provider->value);
+            throw AccountRefused::providerMismatch($this->id, $provider->key());
         }
     }
 
@@ -125,7 +125,7 @@ final class Account extends RootModel
     private static function assertLoginHeld(string $id, CreateAccountData $data, bool $isLoginHeld): void
     {
         if (! $isLoginHeld) {
-            throw AccountRefused::loginMissing($id, $data->provider->value);
+            throw AccountRefused::loginMissing($id, $data->provider->key());
         }
     }
 
@@ -136,7 +136,7 @@ final class Account extends RootModel
      */
     private function isOtherProvider(AccountProvider $provider): bool
     {
-        return $this->provider !== $provider;
+        return $this->provider->key() !== $provider->key();
     }
 
     // ----------[ Scopes ]----------
@@ -149,7 +149,7 @@ final class Account extends RootModel
     #[Scope]
     protected function localOf(Builder $query, string $actorId, AccountProvider $provider): void
     {
-        $query->where('actor_id', $actorId)->where('provider', $provider->value);
+        $query->where('actor_id', $actorId)->where('provider', $provider->key());
     }
 
     /**

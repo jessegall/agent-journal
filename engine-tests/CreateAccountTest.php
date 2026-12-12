@@ -6,7 +6,8 @@ namespace EngineTests;
 
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 
@@ -18,11 +19,11 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_setup_token_becomes_a_claude_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(AccountProvider::Claude, 'Main', 'a-setup-token');
+        $data = new CreateAccountData(new ClaudeAccountProvider(), 'Main', 'a-setup-token');
 
         $account = $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
-        $this->assertSame([self::FOLDER, AccountProvider::Claude], [$account->id, $account->provider]);
+        $this->assertEquals([self::FOLDER, new ClaudeAccountProvider()], [$account->id, $account->provider]);
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/.credentials.json'), true);
         $this->assertSame('a-setup-token', $login['claudeAiOauth']['accessToken']);
     }
@@ -30,7 +31,7 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_api_key_becomes_a_codex_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
+        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
 
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 

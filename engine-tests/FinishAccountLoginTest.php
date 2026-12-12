@@ -8,9 +8,10 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
@@ -20,7 +21,7 @@ final class FinishAccountLoginTest extends EngineTestCase
 {
     public function test_a_login_without_its_file_fails_and_an_ended_login_takes_no_more(): void
     {
-        $login = $this->startedLogin(AccountProvider::Codex);
+        $login = $this->startedLogin(new CodexAccountProvider());
 
         $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.'));
 

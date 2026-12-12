@@ -8,8 +8,8 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -46,7 +46,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function start(string $loginId, AccountProvider $provider): string
     {
-        $image = $this->images->imageFor($provider->value);
+        $image = $this->images->imageFor($provider->key());
         $this->docker->buildImage($image);
         $start = $this->containerStartOf($loginId, $provider, $image->name());
 

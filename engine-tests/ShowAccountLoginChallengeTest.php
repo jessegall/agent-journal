@@ -9,8 +9,9 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
@@ -21,7 +22,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
 {
     public function test_the_login_waits_with_what_it_asks(): void
     {
-        $login = $this->startedLogin(AccountProvider::Codex);
+        $login = $this->startedLogin(new CodexAccountProvider());
         $challenge = new LoginChallengeData('https://auth.openai.com/codex/device', new Some('FAKE-CODE1'));
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));

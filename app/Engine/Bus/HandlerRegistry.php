@@ -142,8 +142,25 @@ final class HandlerRegistry
     private static function handlerBeside(string $command): string
     {
         $handler = substr($command, 0, -strlen('Command')).'Handler';
-        $isBeside = is_subclass_of($handler, CommandHandler::class) && Reflector::of($handler)->attribute(Handles::class)->command === $command;
 
-        return $isBeside ? $handler : throw HandlerMissing::for($command);
+        if (! self::isHandlerOf($handler, $command)) {
+            throw HandlerMissing::for($command);
+        }
+
+        return $handler;
+    }
+
+    /**
+     * Whether the class is a command handler marked as handling the command.
+     *
+     * @phpstan-assert-if-true class-string<CommandHandler> $handler
+     *
+     * @return bool
+     */
+    private static function isHandlerOf(string $handler, string $command): bool
+    {
+        $isHandler = Reflector::isExistingClass($handler) && Reflector::isTypeAssignableTo($handler, CommandHandler::class);
+
+        return $isHandler && Reflector::of($handler)->attribute(Handles::class)->command === $command;
     }
 }

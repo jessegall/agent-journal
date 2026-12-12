@@ -1,16 +1,8 @@
-import { DriverMarkData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
+import { DriverMarkData, AccountSignInData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
 readonly signIns: AccountSignInData[],
-};
-export type AccountSignInData = {
-readonly value: string,
-readonly isLogin: boolean,
-readonly title: string,
-readonly line: string,
-readonly aside: string,
-readonly secretLabel: string | null,
 };
 export type AccountsIndexPage = {
 accountLogins: AccountLoginResource[],
@@ -83,7 +75,7 @@ export type CreateAgentData = {
 readonly name?: string,
 readonly driver: string,
 readonly model: string,
-readonly effort?: string,
+readonly effort: string,
 };
 export type UpdateAgentData = {
 readonly name?: string,

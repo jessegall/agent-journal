@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -33,7 +33,7 @@ final readonly class TerminalDriver implements Driver
 
     public function mark(): DriverMarkData
     {
-        return AccountProvider::Claude->mark();
+        return new ClaudeAccountProvider()->mark();
     }
 
     public function fileWatcher(): FileWatcher

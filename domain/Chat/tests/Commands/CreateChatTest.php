@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -35,7 +35,7 @@ final class CreateChatTest extends EngineTestCase
         $agent = Agent::query()->firstOrFail();
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
-        $this->assertSame([AccountProvider::Codex->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
+        $this->assertSame([new CodexAccountProvider()->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void
@@ -51,7 +51,7 @@ final class CreateChatTest extends EngineTestCase
     private function account(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-        $data = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
+        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
     }
 }

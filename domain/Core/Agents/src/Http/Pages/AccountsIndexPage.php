@@ -16,13 +16,12 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
+use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use PhpOption\None;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -46,10 +45,8 @@ final class AccountsIndexPage extends ListPageLayout
     /**
      * The add account dialog the header's Add account action opens.
      */
-    #[Computed]
-    public ClosureLazy|AddAccountDialogData $addAccount {
-        get => Lazy::closure(AddAccountDialogData::ofProviders(...));
-    }
+    #[DataResolver(AddAccountDialogDataResolver::class)]
+    public ClosureLazy|AddAccountDialogData $addAccount;
 
     /**
      * The page's Inertia component, the agents page's, which draws any list page with the Add account action.

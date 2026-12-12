@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
@@ -33,13 +34,13 @@ final readonly class AccountsSetupLayoutDataResolver implements PageResolver
             'primary' => ['label' => self::PRIMARY_LABEL],
             'options' => [
                 [
-                    'choice' => AccountProvider::Claude->value,
+                    'choice' => ClaudeAccountProvider::KEY,
                     'icon' => Icon::Model,
                     'title' => 'Claude',
                     'line' => 'With a setup token from claude setup-token.',
                 ],
                 [
-                    'choice' => AccountProvider::Codex->value,
+                    'choice' => CodexAccountProvider::KEY,
                     'icon' => Icon::Terminal,
                     'title' => 'Codex',
                     'line' => 'With an OpenAI API key.',

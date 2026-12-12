@@ -14,11 +14,10 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
+use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Models\Agent;
 use Inertia\LiveProp;
-use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -40,10 +39,8 @@ abstract class AgentsPageLayout extends ListPageLayout
     /**
      * The add account dialog the header's Add account action opens.
      */
-    #[Computed]
-    public ClosureLazy|AddAccountDialogData $addAccount {
-        get => Lazy::closure(AddAccountDialogData::ofProviders(...));
-    }
+    #[DataResolver(AddAccountDialogDataResolver::class)]
+    public ClosureLazy|AddAccountDialogData $addAccount;
 
     /**
      * The page's Inertia component.

@@ -12,3 +12,14 @@
   is the user's own setting, up to the model's maximum. Claude reports it only to its status line, whose script in the
   agent image keeps the percent and the window per session for the hook relay; Codex reports its window in its token
   counts. A run where the program reports nothing has no context percent, and a state then skips its context marks.
+
+## Providers and drivers are classes, keys only in the database
+
+- Each account provider is a class extending `App\Engine\Drivers\Accounts\Providers\AccountProvider` (`ClaudeAccountProvider`,
+  `CodexAccountProvider`), never a case of an enum: the set stays open. A provider declares its key, label, mark, agent
+  driver, models, efforts, sign-ins, login command and paths.
+- Providers are listed by class in the drivers' service provider (`PROVIDERS`, keyed by each class's `KEY`) and read
+  through `AccountProviderRegistry` (`of`, `all`, `keys`, `ofAgentDriver`).
+- In code a provider is its object; only the database and the wire hold its key (`claude`, `codex`). The model column
+  casts through the provider itself (`'provider' => AccountProvider::class`), a Data property through the global
+  `AccountProviderCast`, and the frontend sees a string. A request validates the key with `Rule::in($providers->keys())`.

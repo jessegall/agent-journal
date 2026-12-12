@@ -6,7 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\AccountsSetupPage;
@@ -22,7 +22,7 @@ final class AccountsSetupPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $user = User::createFirst('Ada', 'ada@example.com', 'secret-words');
-        $data = new CreateAccountData(AccountProvider::Claude, 'Work', 'a-setup-token');
+        $data = new CreateAccountData(new ClaudeAccountProvider(), 'Work', 'a-setup-token');
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page

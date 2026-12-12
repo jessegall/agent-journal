@@ -11,7 +11,7 @@ use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
@@ -59,7 +59,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function accountId(): string
     {
-        $data = new CreateLocalAccountData(AccountProvider::Claude);
+        $data = new CreateLocalAccountData(new ClaudeAccountProvider());
         $command = new CreateLocalAccountCommand($this->actor()->getKey(), (string) Str::ulid(), $data);
 
         return $this->dispatch($command)->id;

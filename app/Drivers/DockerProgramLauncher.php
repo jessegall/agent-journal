@@ -7,10 +7,10 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -62,6 +62,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private AgentImageBuilder $images,
         private Filesystem $files,
         private LoginFileWriter $logins,
+        private AccountProviderRegistry $providers,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -137,7 +138,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         }
 
         $accountId = $start->accountId->get();
-        $provider = AccountProvider::from($start->program);
+        $provider = $this->providers->of($start->program);
         $missing = AccountRefused::loginMissing($accountId, $start->program);
         $account = Account::findById($accountId)->getOrThrow($missing);
         $account->assertProvider($provider);

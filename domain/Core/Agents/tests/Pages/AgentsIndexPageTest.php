@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsStore;
@@ -48,8 +49,8 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'accounts.add')
             ->where('addAccount.dialog', 'accounts.add')
-            ->where('addAccount.providers.0.value', AccountProvider::Claude->value)
-            ->where('addAccount.providers.1.mark.label', AccountProvider::Codex->label())
+            ->where('addAccount.providers.0.value', ClaudeAccountProvider::KEY)
+            ->where('addAccount.providers.1.mark.label', new CodexAccountProvider()->label())
             ->where('addAccount.url', route('setup.accounts.store'))
             ->where('addAccount.loginUrl', route('accounts.logins.store'))
             ->where('addAccount.providers.0.signIns.0.isLogin', true)

@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\NodeIndex;
 /**
  * Locals named otherwise than the constructor parameter they fill: a local assigned once and handed to new X(...) takes
  * that parameter's name when every such call agrees on it and no other variable holds it; when two locals would take
- * the same name, each keeps the fewest leading words that tell it apart in front ($loginSource, $sessionsSource).
+ * the same name, each keeps the fewest leading words that set it apart in front ($loginSource, $sessionsSource).
  */
 final class LocalArgumentNames
 {
@@ -72,7 +72,7 @@ final class LocalArgumentNames
 
     /**
      * The name of a local when other locals fill a parameter of the same name: the fewest leading words of its own name
-     * that tell it apart from them, then the parameter's name ($loginPath and $sessionsPath filling $source become
+     * that set it apart from them, then the parameter's name ($loginPath and $sessionsPath filling $source become
      * $loginSource and $sessionsSource).
      *
      * @param  list<string>  $group  every local filling a parameter of that name

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\CreateTerminalSessionRequest;
@@ -17,6 +18,7 @@ final readonly class CreateTerminalSessionController
 {
     public function __construct(
         private CommandBus $commands,
+        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -26,13 +28,14 @@ final readonly class CreateTerminalSessionController
     {
         $authenticatedActorId = $request->owner()->getKey();
         $projectId = $request->project()->id;
+        $provider = $this->providers->of($request->providerKey());
 
         $command = new CreateTerminalSessionCommand(
             $authenticatedActorId,
             $projectId,
             $request->agent(),
             $request->tokenHash(),
-            $request->provider(),
+            $provider,
             $request->newLocalAccountId(),
         );
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Commands;
 
 use App\Engine\Actors\KeyedActor;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -28,7 +28,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
         $project = $this->domain(ProjectsStore::class)->create($owner, new CreateProjectData('Journal', '/projects/journal'));
         $data = new CreateAgentData('Grace', 'codex.terminal', 'gpt-5.5', effort: 'low');
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new CreateTerminalSessionCommand($owner->getKey(), $project->id, $data, $tokenHash, AccountProvider::Codex, self::LOCAL_ACCOUNT);
+        $command = new CreateTerminalSessionCommand($owner->getKey(), $project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT);
 
         $run = $this->dispatch($command);
 

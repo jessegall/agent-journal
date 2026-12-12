@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeRowData;
 use App\Engine\Drivers\Enums\FileChangeType;
@@ -97,7 +97,7 @@ final class ChatShowPageTest extends EngineTestCase
         $participant = $actors->findOrFail($actors->create()->id);
         $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor, $participant]);
-        $modelCount = count(AccountProvider::Claude->models());
+        $modelCount = count(new ClaudeAccountProvider()->models());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('agentBar.agent.settings', 2)

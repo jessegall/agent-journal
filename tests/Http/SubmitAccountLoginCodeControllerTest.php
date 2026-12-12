@@ -8,7 +8,7 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
@@ -24,7 +24,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         $root = storage_path('framework/testing/accounts-'.uniqid());
         config(['journal.accounts.root' => $root]);
         $authenticatedActorId = $this->actor()->getKey();
-        $login = $this->dispatch(new StartAccountLoginCommand($authenticatedActorId, new StartAccountLoginData(AccountProvider::Claude, 'Main')));
+        $login = $this->dispatch(new StartAccountLoginCommand($authenticatedActorId, new StartAccountLoginData(new ClaudeAccountProvider(), 'Main')));
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 

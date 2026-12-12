@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
@@ -19,13 +19,13 @@ final class AccountsIndexPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $actorId = $this->actor()->getKey();
-        $data = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
+        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
         $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.title', 'Accounts')
             ->where('results.items.0.label', 'Work')
-            ->where('results.items.0.line', AccountProvider::Codex->label())
+            ->where('results.items.0.line', new CodexAccountProvider()->label())
             ->where('frame.actions.primary.dialog', 'accounts.add')
             ->has('addAccount.providers', 2));
     }

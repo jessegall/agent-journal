@@ -10,11 +10,13 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Jobs\WatchAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts\Queue\Queue as JobQueue;
@@ -28,7 +30,7 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         $root = $this->accountsRoot();
         $docker = $this->dockerPlaying('codex-login.txt');
-        $login = $this->startedLogin(AccountProvider::Codex);
+        $login = $this->startedLogin(new CodexAccountProvider());
         mkdir("{$root}/logins/{$login->id}/config", 0777, true);
         file_put_contents("{$root}/logins/{$login->id}/config/auth.json", '{"tokens":{"access_token":"fake"}}');
 
@@ -37,7 +39,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $login->refresh();
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
         $this->assertSame(['https://auth.openai.com/codex/device', 'FAKE-CODE1'], [$login->challenge_url->get(), $login->challenge_code->get()]);
-        $this->assertSame(AccountProvider::Codex, Account::query()->findOrFail($login->id)->provider);
+        $this->assertEquals(new CodexAccountProvider(), Account::query()->findOrFail($login->id)->provider);
         $this->assertFileExists("{$root}/{$login->id}/auth.json");
         $this->assertSame(['codex', 'login', '--device-auth'], $docker->startedContainers[0]->command);
     }
@@ -46,7 +48,7 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         $this->accountsRoot();
         $this->dockerPlaying('claude-login.txt');
-        $login = $this->startedLogin(AccountProvider::Claude);
+        $login = $this->startedLogin(new ClaudeAccountProvider());
 
         $this->runLogin($login);
 

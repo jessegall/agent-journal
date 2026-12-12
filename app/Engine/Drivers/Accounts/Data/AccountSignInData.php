@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Data;
+namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Casts\OptionCast;
 use PhpOption\None;

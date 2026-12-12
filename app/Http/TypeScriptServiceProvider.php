@@ -6,6 +6,7 @@ namespace App\Http;
 
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Types\HiddenAwareDataTransformer;
 use App\Http\Types\OwnerModuleWriter;
 use PhpOption\Option;
@@ -56,6 +57,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             )
             ->replaceType(Option::class, self::OPTION_TYPE)
             ->replaceType(stdClass::class, self::OBJECT_TYPE)
+            ->replaceType(AccountProvider::class, 'string')
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$sources)
             ->outputDirectory(resource_path('js'))

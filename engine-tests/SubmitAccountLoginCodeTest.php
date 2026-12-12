@@ -9,9 +9,11 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
@@ -24,7 +26,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
         config(['journal.accounts.root' => $root]);
-        $login = $this->startedLogin(AccountProvider::Claude);
+        $login = $this->startedLogin(new ClaudeAccountProvider());
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
@@ -35,7 +37,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
 
     public function test_a_login_that_waits_for_no_code_refuses_one(): void
     {
-        $login = $this->startedLogin(AccountProvider::Codex);
+        $login = $this->startedLogin(new CodexAccountProvider());
 
         $this->expectException(AccountRefused::class);
         $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, 'fake-code'));

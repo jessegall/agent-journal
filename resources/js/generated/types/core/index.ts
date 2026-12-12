@@ -1,6 +1,6 @@
 export type AccountLoginResource = {
 readonly id: string,
-readonly provider: AccountProvider,
+readonly provider: string,
 readonly label: string,
 readonly status: AccountLoginStatus,
 readonly challengeUrl: string | null,
@@ -8,11 +8,18 @@ readonly challengeCode: string | null,
 readonly failure: string | null,
 };
 export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed';
-export type AccountProvider = 'claude' | 'codex';
 export type AccountResource = {
 readonly id: string,
-readonly provider: AccountProvider,
+readonly provider: string,
 readonly label: string,
+};
+export type AccountSignInData = {
+readonly value: string,
+readonly isLogin: boolean,
+readonly title: string,
+readonly line: string,
+readonly aside: string,
+readonly secretLabel: string | null,
 };
 export type AccountsSetupPage = {
 header?: SetupHeaderData,
@@ -111,12 +118,12 @@ readonly memoryBytes: number,
 readonly memoryLimitBytes: number,
 };
 export type CreateAccountData = {
-readonly provider: AccountProvider,
+readonly provider: string,
 readonly label: string,
 readonly secret: string,
 };
 export type CreateLocalAccountData = {
-readonly provider: AccountProvider,
+readonly provider: string,
 };
 export type CreationFieldData = {
 readonly name: string,
@@ -550,7 +557,7 @@ readonly retry: string,
 readonly signOut: PageActionData,
 };
 export type StartAccountLoginData = {
-readonly provider: AccountProvider,
+readonly provider: string,
 readonly label: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';

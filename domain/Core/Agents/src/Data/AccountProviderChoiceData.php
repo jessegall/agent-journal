@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Data\AccountSignInData;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -31,17 +32,6 @@ final class AccountProviderChoiceData extends Data
      */
     public static function fromProvider(AccountProvider $provider): self
     {
-        $signIns = match ($provider) {
-            AccountProvider::Claude => [
-                AccountSignInData::byLogin('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
-                AccountSignInData::bySecret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
-            ],
-            AccountProvider::Codex => [
-                AccountSignInData::byLogin('Sign in with ChatGPT', "Enter a short code on OpenAI's site. The rest happens by itself."),
-                AccountSignInData::bySecret('API key', 'Paste an OpenAI API key; the agent bills it per token.', 'API', 'API key'),
-            ],
-        };
-
-        return new self($provider->value, $provider->mark(), $signIns);
+        return new self($provider->key(), $provider->mark(), $provider->signIns());
     }
 }

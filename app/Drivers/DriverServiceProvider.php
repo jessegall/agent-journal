@@ -15,6 +15,9 @@ use App\Drivers\Codex\TerminalDriver as CodexTerminalDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
@@ -36,6 +39,14 @@ final class DriverServiceProvider extends ServiceProvider
     ];
 
     /**
+     * Each account provider, by the key it is stored under.
+     */
+    private const array PROVIDERS = [
+        ClaudeAccountProvider::KEY => ClaudeAccountProvider::class,
+        CodexAccountProvider::KEY => CodexAccountProvider::class,
+    ];
+
+    /**
      * Each provider's hooks, by the word its relay names it with.
      */
     private const array HOOKS = [
@@ -47,6 +58,7 @@ final class DriverServiceProvider extends ServiceProvider
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
         $this->app->singleton(ProviderHooksRegistry::class, $this->hooksRegistry(...));
+        $this->app->singleton(AccountProviderRegistry::class, static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS));
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);

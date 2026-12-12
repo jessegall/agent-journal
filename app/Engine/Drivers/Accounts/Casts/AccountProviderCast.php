@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Casts;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Casts\Cast;
+use Spatie\LaravelData\Support\Creation\CreationContext;
+use Spatie\LaravelData\Support\DataProperty;
+use Spatie\LaravelData\Support\Transformation\TransformationContext;
+use Spatie\LaravelData\Transformers\Transformer;
+
+/**
+ * Turns a stored provider key into its account provider and back, for a model column and for a Data property.
+ *
+ * @implements CastsAttributes<AccountProvider, AccountProvider|string>
+ */
+final readonly class AccountProviderCast implements Cast, CastsAttributes, Transformer
+{
+    public function __construct(private AccountProviderRegistry $providers) {}
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return AccountProvider
+     */
+    public function get(Model $model, string $key, mixed $value, array $attributes): AccountProvider
+    {
+        return $this->providerOf($value);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return string
+     */
+    public function set(Model $model, string $key, mixed $value, array $attributes): string
+    {
+        return $this->providerOf($value)->key();
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @param  CreationContext<*>  $context
+     * @return AccountProvider
+     */
+    public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): AccountProvider
+    {
+        return $this->providerOf($value);
+    }
+
+    /**
+     * Gives the key a provider is stored under, for output.
+     */
+    public function transform(DataProperty $property, mixed $value, TransformationContext $context): string
+    {
+        return $this->providerOf($value)->key();
+    }
+
+    /**
+     * The provider a value names: the provider itself, or the key it is stored under.
+     */
+    private function providerOf(mixed $value): AccountProvider
+    {
+        if ($value instanceof AccountProvider) {
+            return $value;
+        }
+
+        return $this->providers->of((string) $value);
+    }
+}

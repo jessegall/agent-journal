@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -47,6 +48,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private AgentsStore $agents,
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
+        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -112,7 +114,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $provider = AccountProvider::ofAgentDriver($agent->driver);
+        $provider = $this->providers->ofAgentDriver($agent->driver);
         $settings = $provider->map(
             static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
         )->getOrElse([]);

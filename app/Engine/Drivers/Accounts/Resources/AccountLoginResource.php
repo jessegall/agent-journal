@@ -6,7 +6,7 @@ namespace App\Engine\Drivers\Accounts\Resources;
 
 use App\Casts\OptionCast;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

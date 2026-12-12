@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Validation\Rule;
 
 /**
  * A new chat started in a linked folder: the program, the chat's name, its model and the hash of the token its hooks
@@ -18,14 +18,14 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     /**
      * The program and the token's hash are required; the model names what the program runs.
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<mixed>>
      */
-    public function rules(): array
+    public function rules(AccountProviderRegistry $providers): array
     {
         return [
             'command' => [
                 'required',
-                'in:claude,codex',
+                Rule::in($providers->keys()),
             ],
             'name' => [
                 'required',
@@ -50,11 +50,11 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The program the terminal runs, whose local account the agent runs on.
+     * The key of the provider whose program the terminal runs, and whose local account the agent runs on.
      */
-    public function provider(): AccountProvider
+    public function providerKey(): string
     {
-        return $this->enum('command', AccountProvider::class) ?? throw new NotFoundHttpException();
+        return $this->string('command')->toString();
     }
 
     /**

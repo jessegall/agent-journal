@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -66,9 +66,9 @@ final class AddAccountDialogData extends Data
     /**
      * The dialog with every provider, each with how its login is given.
      */
-    public static function ofProviders(): self
+    public static function ofProviders(AccountProviderRegistry $registry): self
     {
-        $providers = AccountProvider::cases();
+        $providers = $registry->all();
         $url = route('setup.accounts.store');
 
         return self::from([

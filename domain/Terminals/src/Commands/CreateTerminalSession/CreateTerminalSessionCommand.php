@@ -7,7 +7,7 @@ namespace Domain\Terminals\Commands\CreateTerminalSession;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\TerminalCommand;
