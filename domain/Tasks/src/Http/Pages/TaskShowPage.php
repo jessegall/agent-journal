@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskShowPage extends TasksPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(TaskRequest::class)]
     public TaskRequest $request;

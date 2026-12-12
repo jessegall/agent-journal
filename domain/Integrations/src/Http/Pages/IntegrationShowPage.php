@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -21,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class IntegrationShowPage extends IntegrationsPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(IntegrationRequest::class)]
     public IntegrationRequest $request;

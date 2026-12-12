@@ -6,7 +6,7 @@ namespace Domain\Skills\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Skills\Http\Layouts\SkillsPageLayout;
 use Domain\Skills\Http\Requests\SkillRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillShowPage extends SkillsPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(SkillRequest::class)]
     public SkillRequest $request;

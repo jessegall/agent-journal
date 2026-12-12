@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Profiles\Http\Layouts\ProfilesPageLayout;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileShowPage extends ProfilesPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(ProfileRequest::class)]
     public ProfileRequest $request;

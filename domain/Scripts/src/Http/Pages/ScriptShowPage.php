@@ -8,7 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Http\Layouts\ScriptsPageLayout;
 use Domain\Scripts\Http\Requests\ScriptRequest;
@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptShowPage extends ScriptsPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(ScriptRequest::class)]
     public ScriptRequest $request;

@@ -8,7 +8,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectShowPage extends ProjectsPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     private const string LINK_DIALOG = 'projects.link';
 

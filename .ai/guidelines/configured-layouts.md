@@ -146,7 +146,7 @@ final class ProjectRequest extends RecordRequest
 ```
 - A record that shows in the library's record reader implements `ReadableRecord` (`toRecordReader()`, built with
   `RecordReaderData`'s builder); a show page fills its reader with `#[RecordReader(<Model>Request::class)]`, uses
-  `ShowsRecordReader`, and needs no resolver of its own.
+  `HasRecordReader`, and needs no resolver of its own.
 - The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
   as `relativeComponent('<path>')` from its owner's `resources/js` folder.
 

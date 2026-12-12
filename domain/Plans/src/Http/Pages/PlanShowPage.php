@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Plans\Http\Layouts\PlansPageLayout;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanShowPage extends PlansPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(PlanRequest::class)]
     public PlanRequest $request;

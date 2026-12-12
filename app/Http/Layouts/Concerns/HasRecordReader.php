@@ -11,7 +11,7 @@ use PhpOption\Option;
  * A list page that shows the record its request names beside the list, drawn by the library's record reader from the
  * page's `reader` property.
  */
-trait ShowsRecordReader
+trait HasRecordReader
 {
     use SelectsRecord;
 

@@ -6,7 +6,7 @@ namespace Domain\Rules\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Rules\Http\Layouts\RulesPageLayout;
 use Domain\Rules\Http\Requests\RuleRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleShowPage extends RulesPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(RuleRequest::class)]
     public RuleRequest $request;

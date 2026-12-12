@@ -10,7 +10,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrolledLinesData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
@@ -28,7 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class InboxShowPage extends InboxesPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(InboxRequest::class)]
     public InboxRequest $request;

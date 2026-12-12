@@ -6,7 +6,7 @@ namespace Domain\Memory\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Memory\Http\Layouts\MemoryPageLayout;
 use Domain\Memory\Http\Requests\MemoryRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MemoryShowPage extends MemoryPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(MemoryRequest::class)]
     public MemoryRequest $request;

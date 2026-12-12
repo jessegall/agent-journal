@@ -6,7 +6,7 @@ namespace Domain\Reminders\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\ShowsRecordReader;
+use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Reminders\Http\Layouts\RemindersPageLayout;
 use Domain\Reminders\Http\Requests\ReminderRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReminderShowPage extends RemindersPageLayout
 {
-    use ShowsRecordReader;
+    use HasRecordReader;
 
     #[Hidden, FromContainer(ReminderRequest::class)]
     public ReminderRequest $request;
