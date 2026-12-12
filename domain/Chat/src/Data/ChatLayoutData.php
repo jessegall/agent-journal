@@ -47,6 +47,7 @@ final class ChatLayoutData extends Data
         public readonly string $outputLabel,
         public readonly string $noOutputText,
         public readonly string $markWhenLabel,
+        public readonly string $markSegmentsLabel,
         public readonly array $reactions,
         public readonly string $widthLabel,
         public readonly string $newChatLabel,

@@ -10,6 +10,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatQuestionData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
+use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -31,6 +32,7 @@ final readonly class ChatEntryFactory
      * @param  array<string, list<Upload>>  $uploadsByMessage
      * @param  array<string, Question>  $questionsById  the questions the chat's question marks name
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
+     * @param  array<string, list<ChatShellSegmentData>>  $segmentsByToolCall  the timed segments of the marks' shell calls
      */
     public function __construct(
         private array $authorsByActorId,
@@ -40,6 +42,7 @@ final readonly class ChatEntryFactory
         private array $uploadsByMessage,
         private array $questionsById,
         private array $reactionsByMessage,
+        private array $segmentsByToolCall,
     ) {}
 
     /**
@@ -152,8 +155,29 @@ final readonly class ChatEntryFactory
         $text = $mark->text();
         $icon = $mark->shownIcon();
         $details = $mark->shownDetails();
+        $segments = $mark->tool_call_id->flatMap($this->segmentsOf(...))->getOrElse([]);
 
-        return ChatEntryData::ofMark($mark->id, $author, $isByViewer, $mark->actor_id, $text, $at, $icon, $details);
+        return ChatEntryData::ofMark(
+            $mark->id,
+            $author,
+            $isByViewer,
+            $mark->actor_id,
+            $text,
+            $at,
+            $icon,
+            $details,
+            $segments,
+        );
+    }
+
+    /**
+     * The timed segments of a shell call, or none when it has none.
+     *
+     * @return Option<list<ChatShellSegmentData>>
+     */
+    private function segmentsOf(string $toolCallId): Option
+    {
+        return Option::fromArraysValue($this->segmentsByToolCall, $toolCallId);
     }
 
     /**

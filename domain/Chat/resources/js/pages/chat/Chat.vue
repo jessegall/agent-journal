@@ -273,7 +273,9 @@ watch(() => props.entries, markRead, { immediate: true });
             </div>
         </div>
         <template v-if="openMark !== null">
-            <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel" @close="openMark = null" />
+            <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel"
+                :segments-label="layout.markSegmentsLabel"
+                @close="openMark = null" />
         </template>
         <template #panel="{ panel }">
             <template v-if="panel.property === 'edits'">

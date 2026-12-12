@@ -138,6 +138,7 @@ abstract class ChatPageLayout extends PageObject
             'outputLabel' => 'Output',
             'noOutputText' => 'No output yet.',
             'markWhenLabel' => 'When',
+            'markSegmentsLabel' => 'Each part and how long it ran',
             'reactions' => array_column(Reaction::cases(), 'value'),
             'widthLabel' => 'Width of the chat',
             'newChatLabel' => 'New chat',

@@ -34,6 +34,7 @@ connectedTitle: string,
 doneLabel: string,
 connectingLabel: string,
 };
+export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
 export type ActorFrameResource = {
 readonly id: string,
 readonly actorId: string,
@@ -46,6 +47,9 @@ readonly actorId: string,
 readonly driver: string,
 readonly providerSessionId: string,
 };
+export type AndOrNode = {
+readonly items: NodeSequence,
+};
 export type AppContextData = {
 installation?: InstallationData,
 viewer?: ViewerData,
@@ -57,12 +61,63 @@ startAccounts: Record<string, any>[],
 projects: Record<string, any>[],
 selectedProject: string | null,
 };
+export type Argument = {
+readonly span: undefined,
+readonly values: ArgumentValue[],
+};
+export type ArgumentToken = {
+readonly argument: Argument,
+};
+export type ArgumentValue = {
+readonly type: ArgumentValueType,
+readonly span: undefined,
+readonly text: string,
+readonly values: ArgumentValue[],
+readonly tokens: undefined[],
+};
+export type ArgumentValueType = 'literal' | 'escape' | 'single_quoted' | 'double_quoted' | 'parameter' | 'arithmetic' | 'command_substitution' | 'process_substitution';
+export type ArithmeticCommandToken = {
+readonly sourceSpan: undefined,
+};
 export type AttributeMatch = 'exact' | 'implementing';
 export type BindOptionData = {
 readonly NonRecursive: boolean,
 };
 export type BuildStep = {
 readonly error: string | null,
+};
+export type ClassificationRuleData = {
+readonly subcommands: string[],
+readonly actions: Action[],
+readonly options: KnownOptionData[],
+readonly operands: OperandRuleData,
+readonly endsOptionsAtDoubleDash: boolean,
+readonly acceptsNumericOptions: boolean,
+readonly tools: string[],
+readonly acceptsUnlistedOptions: boolean,
+};
+export type ClassificationRuleSetData = {
+readonly programs: Record<string, ProgramRuleSetData>,
+readonly wrappers: Record<string, WrapperRuleData>,
+};
+export type CommandListNode = {
+readonly items: NodeSequence,
+};
+export type CommandSegment = {
+readonly span: undefined,
+readonly assignments: Argument[],
+readonly program: Argument | null,
+readonly arguments: Argument[],
+readonly redirects: undefined[],
+readonly join: Join,
+};
+export type CommentToken = {
+readonly sourceSpan: undefined,
+};
+export type CompoundNode = {
+readonly body: CommandListNode,
+readonly isSubshell: boolean,
+readonly redirects: undefined[],
 };
 export type Container = {
 readonly id: string,
@@ -163,6 +218,10 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type Diagnostic = {
+readonly position: number,
+readonly reason: string,
+};
 export type DockerImage = object;
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
@@ -232,6 +291,17 @@ readonly text: string,
 };
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
 export type GroupSignal = 'TERM' | 'KILL';
+export type HereDocument = {
+readonly delimiter: string,
+readonly isQuoted: boolean,
+readonly stripsTabs: boolean,
+readonly body: undefined | null,
+readonly bodyArgument: Argument | null,
+};
+export type HereDocumentBodyToken = {
+readonly hereDocument: HereDocument,
+readonly body: undefined,
+};
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
 export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
 export type HostConfigData = {
@@ -248,6 +318,14 @@ readonly version: string,
 readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
+};
+export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
+export type KnownOptionData = {
+readonly names: string[],
+readonly takesValue: boolean,
+readonly isRequired: boolean,
+readonly actions: Action[],
+readonly isUncertain: boolean,
 };
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -271,6 +349,16 @@ to: number | null,
 },
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type LexedSource = {
+readonly source: string,
+readonly dialect: ShellDialect,
+readonly tokens: undefined[],
+};
+export type LineClassification = {
+readonly segments: SegmentClassification[],
+readonly syntaxActions: Action[],
+};
+export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
 export type LinkResource = {
 readonly id: string,
 readonly source: string,
@@ -387,6 +475,26 @@ readonly icon: Icon,
 readonly url: string,
 readonly group: string,
 };
+export type NearestShape = {
+readonly shape: string,
+readonly program: string,
+readonly actions: Action[],
+readonly similarity: number,
+};
+export type NodeSequence = {
+readonly nodes: unknown[],
+readonly joins: Join[],
+};
+export type OperandRuleData = {
+readonly slots: number,
+readonly isLastRepeating: boolean,
+readonly minimum: number,
+};
+export type Operator = ';;' | '&&' | '||' | '|&' | ';' | '&' | '|' | '(' | ')' | '\n';
+export type OperatorToken = {
+readonly operator: Operator,
+readonly sourceSpan: undefined,
+};
 export type PageActionData = {
 readonly label: string,
 readonly icon: Icon | null,
@@ -422,6 +530,10 @@ readonly text: string,
 };
 export type PageObject = object;
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PipelineNode = {
+readonly items: NodeSequence,
+readonly isNegated: boolean,
+};
 export type ProcessResource = {
 readonly id: string,
 readonly actorId: string,
@@ -430,6 +542,10 @@ readonly output: string | null,
 readonly status: ProcessStatus,
 };
 export type ProcessStatus = 'running' | 'finished';
+export type ProgramRuleSetData = {
+readonly spellings: string[],
+readonly rules: ClassificationRuleData[],
+};
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
@@ -462,6 +578,21 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly sections: ReaderSectionData[],
 };
+export type Redirect = {
+readonly type: RedirectType,
+readonly descriptor: number | null,
+readonly target: Argument,
+readonly span: undefined,
+readonly hereDocument: HereDocument | null,
+};
+export type RedirectTarget = 'here_text' | 'dynamic' | 'harmless' | 'network_device' | 'unknown_device' | 'file';
+export type RedirectToken = {
+readonly type: RedirectType,
+readonly descriptor: number | null,
+readonly sourceSpan: undefined,
+readonly hereDocument: HereDocument | null,
+};
+export type RedirectType = '&>>' | '<<<' | '<<-' | '&>' | '>>' | '>|' | '<&' | '>&' | '<>' | '<<' | '<' | '>';
 export type ReportedConfig = {
 readonly image: string,
 readonly command: string[],
@@ -477,6 +608,12 @@ readonly key: string,
 readonly title: string,
 readonly line: string | null,
 readonly address: string,
+};
+export type SegmentClassification = {
+readonly program: string | null,
+readonly actions: Action[],
+readonly unresolved: UnresolvedReason[],
+readonly tools: string[],
 };
 export type SettingData = {
 readonly key: string,
@@ -559,6 +696,28 @@ readonly reconnecting: string,
 readonly retry: string,
 readonly signOut: PageActionData,
 };
+export type ShellDialect = 'bash' | 'zsh' | 'sh';
+export type ShellLimit = 65536 | 1024 | 32;
+export type ShellLine = {
+readonly source: string,
+readonly dialect: ShellDialect,
+readonly outcome: LineOutcome,
+readonly segments: CommandSegment[],
+readonly diagnostic: Diagnostic | null,
+readonly compoundRedirects: undefined[],
+};
+export type ShellSegmentSignal = 'started' | 'stopped';
+export type ShellSegmentTime = {
+readonly id: string,
+readonly text: string,
+readonly startedAt: number | null,
+readonly stoppedAt: number | null,
+readonly exitCode: number | null,
+};
+export type SimpleCommandNode = {
+readonly segment: CommandSegment,
+readonly substitutions: CommandListNode[],
+};
 export type StartAccountLoginData = {
 readonly provider: string,
 readonly label: string,
@@ -567,9 +726,39 @@ export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
+export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
+export type UnsupportedConstructNode = {
+readonly type: UnsupportedConstructType,
+readonly span: undefined,
+};
+export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
+export type UpdateShellSegmentData = {
+readonly signal: ShellSegmentSignal,
+readonly at: number,
+readonly exitCode: number,
+};
 export type ViewerData = {
 readonly type: string,
 readonly id: string,
 readonly name: string,
 readonly canShare: boolean,
+};
+export type WaitingHereDocument = {
+readonly hereDocument: HereDocument,
+readonly redirectPosition: number,
+};
+export type WrappedLine = {
+readonly source: string,
+readonly segments: WrappedSegmentData[],
+};
+export type WrappedSegmentData = {
+readonly id: string,
+readonly text: string,
+};
+export type WrapperRuleData = {
+readonly actions: Action[],
+readonly options: KnownOptionData[],
+readonly takesAssignments: boolean,
+readonly leadingOperands: number,
+readonly runsEchoWithoutCommand: boolean,
 };

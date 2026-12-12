@@ -26,4 +26,22 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $shell,
         public Option $detail,
     ) {}
+
+    /**
+     * The id of the shell call the hook carries, or none for any other tool.
+     *
+     * @return Option<string>
+     */
+    public function toolCallId(): Option
+    {
+        return $this->shell->map(self::idOf(...));
+    }
+
+    /**
+     * The id of a shell call.
+     */
+    private static function idOf(ShellCall $shell): string
+    {
+        return $shell->toolCallId;
+    }
 }

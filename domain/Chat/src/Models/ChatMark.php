@@ -38,6 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $updated_at
  * @property Option<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
+ * @property Option<string> $tool_call_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOldestFirst(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -55,6 +56,7 @@ final class ChatMark extends RootModel
         return [
             'type' => ChatMarkType::class,
             'icon' => OptionCast::class,
+            'tool_call_id' => OptionCast::class,
             'details' => DataCollection::class.':'.ChatMarkDetailData::class,
         ];
     }
@@ -62,9 +64,12 @@ final class ChatMark extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the chat mark of the actor in an inbox.
+     * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
+     *
+     * @param  Option<string>  $toolCallId
+     * @return self
      */
-    public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data): self
+    public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data, Option $toolCallId): self
     {
         $mark = new self();
         $mark->inbox_id = $inboxId;
@@ -72,6 +77,7 @@ final class ChatMark extends RootModel
         $mark->type = $data->type;
         $mark->subject = trim($data->subject);
         $mark->icon = self::iconValueOf($data);
+        $mark->tool_call_id = $toolCallId;
         $mark->details = ChatMarkDetailData::collect(self::detailsOf($data), DataCollection::class);
         $mark->save();
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));

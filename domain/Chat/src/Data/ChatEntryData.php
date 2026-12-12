@@ -33,6 +33,7 @@ final class ChatEntryData extends Data
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      * @param  Option<ChatQuestionData>  $question  the question a question entry shows; none for any other entry
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
+     * @param  list<ChatShellSegmentData>  $segments  the timed segments of a shell call's mark; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -58,6 +59,8 @@ final class ChatEntryData extends Data
         public readonly Option $question,
         #[DataCollectionOf(ChatReactionData::class)]
         public readonly array $reactions = [],
+        #[DataCollectionOf(ChatShellSegmentData::class)]
+        public readonly array $segments = [],
     ) {}
 
     /**
@@ -106,9 +109,10 @@ final class ChatEntryData extends Data
     }
 
     /**
-     * The chat entry of a mark: its line, icon and details.
+     * The chat entry of a mark: its line, icon and details, and the timed segments of a shell call's mark.
      *
      * @param  list<ChatMarkDetailData>  $details
+     * @param  list<ChatShellSegmentData>  $segments
      * @return self
      */
     public static function ofMark(
@@ -120,6 +124,7 @@ final class ChatEntryData extends Data
         string $at,
         Icon $icon,
         array $details,
+        array $segments,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -143,6 +148,8 @@ final class ChatEntryData extends Data
             true,
             [],
             None::create(),
+            [],
+            $segments,
         );
     }
 

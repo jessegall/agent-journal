@@ -16,6 +16,11 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
+use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
+use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\Icon;
@@ -35,6 +40,7 @@ use Domain\Core\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 #[Tests(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
@@ -45,7 +51,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Fix it'));
         $this->travel(1)->seconds();
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working), None::create()));
         $this->travel(1)->seconds();
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Done'));
 
@@ -68,7 +74,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
         $idle = $this->get("/chats/{$chat->id}");
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working), None::create()));
         $stopUrl = ChatStopData::ofRun($runId)->url;
 
         $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
@@ -118,6 +124,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString('.MessageEvent', $listeners);
         $this->assertStringContainsString('.ChatEvent', $listeners);
+        $this->assertStringContainsString('.ProcessEvent', $listeners);
     }
 
     public function test_the_tabs_show_the_viewers_chats_oldest_first_so_a_new_chat_is_last(): void
@@ -154,7 +161,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
 
         foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
-            $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool)));
+            $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool), None::create()));
         }
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -162,6 +169,24 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.1.text', ToolUseLabel::of('mcp__journal__search'))
             ->where('entries.2.text', ToolUseLabel::of('Bash'))
             ->where('entries.3.text', ToolUseLabel::of('Frobnicate')));
+    }
+
+    public function test_a_shell_calls_mark_shows_each_segment_with_how_long_it_ran(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci'), new WrappedSegmentData('01JSEGMENTBBBBBBBBBBBBBBBB', 'npm test')];
+        $this->dispatch(new CreateShellSegmentsCommand($actor->getKey(), 'toolu_9', $segments));
+        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Started, 10.0)));
+        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Stopped, 12.5, 0)));
+        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTBBBBBBBBBBBBBBBB', new UpdateShellSegmentData(ShellSegmentSignal::Started, 12.5)));
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, 'Bash'), new Some('toolu_9')));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.0.segments.0.milliseconds', 2500)
+            ->where('entries.0.segments.0.isRunning', false)
+            ->where('entries.0.segments.1.isRunning', true)
+            ->where('entries.0.segments.1.milliseconds', null));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void

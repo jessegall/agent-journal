@@ -20,6 +20,7 @@ const agentMessage: ChatEntryData = {
     attachments: [],
     question: null,
     reactions: [],
+    segments: [],
 };
 
 describe("ChatMessage", () => {

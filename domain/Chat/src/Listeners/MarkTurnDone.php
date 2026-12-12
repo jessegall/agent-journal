@@ -11,6 +11,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use PhpOption\None;
 
 /**
  * Marks an agent's turn done once it writes its reply in a chat, so the mark follows the reply.
@@ -31,7 +32,9 @@ final readonly class MarkTurnDone
 
         if ($endsTurn) {
             $data = new CreateChatMarkData(ChatMarkType::Done);
-            $this->commands->dispatch(new CreateChatMarkCommand($created->writerId, $created->inboxId, $data));
+            $this->commands->dispatch(
+                new CreateChatMarkCommand($created->writerId, $created->inboxId, $data, None::create()),
+            );
         }
     }
 }

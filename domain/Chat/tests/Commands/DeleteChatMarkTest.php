@@ -14,6 +14,7 @@ use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use PhpOption\None;
 
 #[Tests(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
@@ -21,7 +22,7 @@ final class DeleteChatMarkTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
-        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working), None::create()));
         $this->recordEvents();
 
         $this->dispatch(new DeleteChatMarkCommand($mark->id));

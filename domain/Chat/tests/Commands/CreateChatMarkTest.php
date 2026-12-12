@@ -13,6 +13,7 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use PhpOption\None;
 
 #[Tests(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
@@ -22,7 +23,7 @@ final class CreateChatMarkTest extends EngineTestCase
         $chat = $this->chat();
         $this->recordEvents();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, ' Bash ')));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, ' Bash '), None::create()));
 
         $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
         $this->assertRaised(ChatMarkCreated::class);

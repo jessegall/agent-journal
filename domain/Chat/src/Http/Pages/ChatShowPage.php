@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -40,6 +41,7 @@ final class ChatShowPage extends ChatPageLayout
         InboxEvent::class,
         MessageEvent::class,
         ChatEvent::class,
+        ProcessEvent::class,
     ])]
     public LiveProp|array $entries;
 

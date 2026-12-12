@@ -11,6 +11,7 @@ use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use PhpOption\None;
 
 /**
  * Writes what an actor did, such as saving a memory, as a mark in the chat the actor's newest run works for.
@@ -36,7 +37,9 @@ final readonly class MarkActorActivity
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();
             $data = new CreateChatMarkData(ChatMarkType::Activity, $subject, $icon, $details);
-            $this->commands->dispatch(new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data));
+            $this->commands->dispatch(
+                new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),
+            );
         }
     }
 }

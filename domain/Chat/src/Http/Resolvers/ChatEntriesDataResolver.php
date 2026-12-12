@@ -8,11 +8,13 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Models\User;
 use Domain\Chat\ChatEntryFactory;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
@@ -39,6 +41,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private QuestionsStore $questions,
         private DriverRegistry $drivers,
         private ActorResolver $actors,
+        private ShellSegmentCache $segments,
     ) {}
 
     /**
@@ -109,6 +112,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $uploadsByMessage = $inbox->uploadsByMessage();
         $questionsById = $this->questionsOfMarks($marks);
         $reactionsByMessage = $inbox->reactionsByMessage();
+        $segmentsByToolCall = $this->segmentsOfMarks($marks);
         $viewerId = $viewer->getKey();
 
         return new ChatEntryFactory(
@@ -119,7 +123,29 @@ final readonly class ChatEntriesDataResolver implements PageResolver
             $uploadsByMessage,
             $questionsById,
             $reactionsByMessage,
+            $segmentsByToolCall,
         );
+    }
+
+    /**
+     * The timed segments of the shell calls the chat's marks show, by tool call.
+     *
+     * @param  Collection<int, ChatMark>  $marks
+     * @return array<string, list<ChatShellSegmentData>>
+     */
+    private function segmentsOfMarks(Collection $marks): array
+    {
+        $segments = [];
+
+        foreach ($marks as $mark) {
+            foreach ($mark->tool_call_id as $toolCallId) {
+                $times = $this->segments->segmentsOf($toolCallId);
+                $collected = ChatShellSegmentData::collect($times);
+                $segments[$toolCallId] = array_values($collected);
+            }
+        }
+
+        return $segments;
     }
 
     /**

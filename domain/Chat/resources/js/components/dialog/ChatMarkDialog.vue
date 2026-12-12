@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import Dialog from "@components/dialog/Dialog.vue";
+import ChatShellSegments from "../list/ChatShellSegments.vue";
 import { dateTime } from "@shared/format";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**
- * A chat mark opened: what happened as its title, when it happened, and each of its details under its label.
+ * A chat mark opened: what happened as its title, when it happened, each of its details under its label, and how long
+ * each segment of a shell call ran.
  */
-defineProps<{ mark: ChatEntryData; whenLabel: string }>();
+defineProps<{ mark: ChatEntryData; whenLabel: string; segmentsLabel: string }>();
 const emit = defineEmits<{ close: [] }>();
 </script>
 
@@ -21,6 +23,12 @@ const emit = defineEmits<{ close: [] }>();
                 <div class="flex flex-col gap-0.5" data-chat-mark-detail>
                     <dt class="text-small text-text-3">{{ detail.label }}</dt>
                     <dd class="wrap-anywhere whitespace-pre-wrap text-text">{{ detail.value }}</dd>
+                </div>
+            </template>
+            <template v-if="mark.segments.length > 0">
+                <div class="flex flex-col gap-1">
+                    <dt class="text-small text-text-3">{{ segmentsLabel }}</dt>
+                    <dd><ChatShellSegments :segments="mark.segments" /></dd>
                 </div>
             </template>
         </dl>

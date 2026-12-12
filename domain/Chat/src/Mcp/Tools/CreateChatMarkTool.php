@@ -13,6 +13,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\None;
 
 #[Description('Draws a mark in a chat about what you are doing.')]
 final class CreateChatMarkTool extends CommandTool
@@ -41,6 +42,6 @@ final class CreateChatMarkTool extends CommandTool
         $subject = $request->string('subject')->toString();
         $data = CreateChatMarkData::validateAndCreate(['type' => $type, 'subject' => $subject]);
 
-        return new CreateChatMarkCommand($actor->getKey(), $inboxId, $data);
+        return new CreateChatMarkCommand($actor->getKey(), $inboxId, $data, None::create());
     }
 }

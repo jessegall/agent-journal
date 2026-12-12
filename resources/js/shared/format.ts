@@ -6,3 +6,20 @@
 export function dateTime(at: string): string {
     return new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
+
+/**
+ * How long something ran, in the largest unit that keeps it short: 850 ms, 2.1 s or 3 min 5 s.
+ */
+export function duration(milliseconds: number): string {
+    if (milliseconds < 1000) {
+        return `${milliseconds} ms`;
+    }
+
+    if (milliseconds < 60_000) {
+        return `${(milliseconds / 1000).toFixed(1)} s`;
+    }
+
+    const seconds = Math.round(milliseconds / 1000);
+
+    return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}

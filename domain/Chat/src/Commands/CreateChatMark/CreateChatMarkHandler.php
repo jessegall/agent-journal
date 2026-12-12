@@ -18,6 +18,6 @@ final readonly class CreateChatMarkHandler extends CommandHandler
      */
     public function handle(CreateChatMarkCommand $command, Actor $actor, CreateChatMarkData $data): ChatMark
     {
-        return ChatMark::create($actor, $command->inboxId, $data);
+        return ChatMark::create($actor, $command->inboxId, $data, $command->toolCallId);
     }
 }

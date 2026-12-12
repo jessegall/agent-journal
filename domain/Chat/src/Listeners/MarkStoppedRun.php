@@ -10,6 +10,7 @@ use Domain\Chat\ChatSubject;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use PhpOption\None;
 
 /**
  * Marks a chat's agent as stopped as soon as someone asks its run to stop.
@@ -25,7 +26,7 @@ final readonly class MarkStoppedRun
     {
         foreach (ChatSubject::chatIdOf($stop->subject) as $inboxId) {
             $data = new CreateChatMarkData(ChatMarkType::Stopped);
-            $this->commands->dispatch(new CreateChatMarkCommand($stop->actorId, $inboxId, $data));
+            $this->commands->dispatch(new CreateChatMarkCommand($stop->actorId, $inboxId, $data, None::create()));
         }
     }
 }

@@ -60,6 +60,7 @@ readonly isRead: boolean,
 readonly attachments: ChatAttachmentData[],
 readonly question: ChatQuestionData | null,
 readonly reactions: ChatReactionData[],
+readonly segments: ChatShellSegmentData[],
 };
 export type ChatEntryType = 'message' | 'mark' | 'question';
 export type ChatFileEditData = {
@@ -84,6 +85,7 @@ readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
 readonly markWhenLabel: string,
+readonly markSegmentsLabel: string,
 readonly reactions: string[],
 readonly widthLabel: string,
 readonly newChatLabel: string,
@@ -143,6 +145,12 @@ readonly id: string,
 readonly authorName: string,
 readonly text: string,
 };
+export type ChatShellSegmentData = {
+readonly text: string,
+readonly isRunning: boolean,
+readonly milliseconds: number | null,
+readonly exitCode: number | null,
+};
 export type ChatShowPage = {
 entries: ChatEntryData[],
 agentBar?: ChatAgentBarData,
@@ -191,6 +199,7 @@ readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
+readonly toolCallId?: string,
 };
 export type CreateChatMessageData = {
 readonly body: string,

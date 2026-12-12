@@ -12,6 +12,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsStore;
+use PhpOption\None;
 
 /**
  * Puts a question an agent asked in the chat the agent works in, where it is drawn as a card to answer.
@@ -38,7 +39,9 @@ final readonly class MarkCreatedQuestion
 
         foreach ($chat as $inboxId) {
             $data = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
-            $this->commands->dispatch(new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data));
+            $this->commands->dispatch(
+                new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),
+            );
         }
     }
 }

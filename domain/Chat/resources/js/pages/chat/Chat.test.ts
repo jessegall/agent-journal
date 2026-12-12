@@ -32,6 +32,7 @@ const layout = {
     outputLabel: "Output",
     noOutputText: "No output yet.",
     markWhenLabel: "When",
+    markSegmentsLabel: "Each part and how long it ran",
     reactions: ["👍"],
     widthLabel: "Width of the chat",
     newChatLabel: "New chat",
