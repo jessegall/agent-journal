@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\HookPayload;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeItemData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -127,13 +127,13 @@ final readonly class CodexPatchWatcher implements FileWatcher
      */
     private static function changeOfSegment(array $segment): FileChangeData
     {
-        $items = array_values(FileChangeItemData::collect($segment['lines']));
+        $items = array_values(FileChangeEntryData::collect($segment['lines']));
         $isMoved = $segment['movedTo'] !== '';
 
         if ($isMoved) {
-            return FileChangeData::ofItems($segment['movedTo'], FileChangeType::Move, $items, $segment['path']);
+            return FileChangeData::ofEntries($segment['movedTo'], FileChangeType::Move, $items, $segment['path']);
         }
 
-        return FileChangeData::ofItems($segment['path'], $segment['type'], $items);
+        return FileChangeData::ofEntries($segment['path'], $segment['type'], $items);
     }
 }

@@ -178,7 +178,7 @@ readonly movedFrom: string | null,
 readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
-readonly items: FileChangeItemData[],
+readonly entries: FileChangeEntryData[],
 };
 export type DriverRunHookCallResource = {
 readonly id: string,
@@ -223,10 +223,10 @@ readonly path: string,
 readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
-readonly items: FileChangeItemData[],
+readonly entries: FileChangeEntryData[],
 readonly movedFrom?: string,
 };
-export type FileChangeItemData = {
+export type FileChangeEntryData = {
 readonly type: string,
 readonly text: string,
 };

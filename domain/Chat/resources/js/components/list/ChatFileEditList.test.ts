@@ -10,7 +10,7 @@ const rows = Array.from({ length: 8 }, (_, index) => ({
 }));
 const edit: ChatFileEditData = {
     key: "c1",
-    change: { id: "c1", path: "/app/notes.md", movedFrom: null, type: "update", added: 4, removed: 4, items: rows },
+    change: { id: "c1", path: "/app/notes.md", movedFrom: null, type: "update", added: 4, removed: 4, entries: rows },
 };
 const empty = { emptyText: "No files changed yet", emptyLine: "Files show here", emptyIcon: "file" as const };
 

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeItemData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -229,9 +229,9 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), StreamJsonDriver::class))->id;
         $items = [
-            new FileChangeItemData(FileChangeItemData::KEPT, 'kept'),
-            new FileChangeItemData(FileChangeItemData::REMOVED, 'old line'),
-            new FileChangeItemData(FileChangeItemData::ADDED, 'new line'),
+            new FileChangeEntryData(FileChangeEntryData::KEPT, 'kept'),
+            new FileChangeEntryData(FileChangeEntryData::REMOVED, 'old line'),
+            new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line'),
         ];
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $items)];
         $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
@@ -243,7 +243,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('edits.0.change.path', 'notes.md')
                 ->where('edits.0.change.added', 1)
                 ->where('edits.0.change.removed', 1)
-                ->where('edits.0.change.items.1.type', FileChangeItemData::REMOVED)));
+                ->where('edits.0.change.entries.1.type', FileChangeEntryData::REMOVED)));
     }
 
     /**

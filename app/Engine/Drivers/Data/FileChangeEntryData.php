@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One line of a file change: added, removed or kept as context, with its text.
  */
 #[TypeScript]
-final class FileChangeItemData extends Data
+final class FileChangeEntryData extends Data
 {
     public const string ADDED = 'add';
 

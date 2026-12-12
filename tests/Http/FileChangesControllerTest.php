@@ -26,7 +26,7 @@ final class FileChangesControllerTest extends EngineTestCase
                 'type' => 'update',
                 'added' => 1,
                 'removed' => 1,
-                'rows' => [['type' => 'del', 'text' => 'old'], ['type' => 'add', 'text' => 'new']],
+                'entries' => [['type' => 'del', 'text' => 'old'], ['type' => 'add', 'text' => 'new']],
             ]],
         ];
 

@@ -22,7 +22,7 @@ use Spatie\LaravelData\Optional;
 final class FileChangeData extends Data
 {
     /**
-     * @param  list<FileChangeItemData>  $items
+     * @param  list<FileChangeEntryData>  $entries
      * @param  string|Optional  $movedFrom  the path the file moved from; left out for a file that did not move
      */
     public function __construct(
@@ -30,8 +30,8 @@ final class FileChangeData extends Data
         public readonly FileChangeType $type,
         public readonly int $added,
         public readonly int $removed,
-        #[DataCollectionOf(FileChangeItemData::class)]
-        public readonly array $items,
+        #[DataCollectionOf(FileChangeEntryData::class)]
+        public readonly array $entries,
         public readonly string|Optional $movedFrom = new Optional(),
     ) {}
 
@@ -52,18 +52,18 @@ final class FileChangeData extends Data
     /**
      * The change of a file with its rows, counting the lines they add and remove.
      *
-     * @param  list<FileChangeItemData>  $items
+     * @param  list<FileChangeEntryData>  $entries
      * @return self
      */
-    public static function ofItems(
+    public static function ofEntries(
         string $path,
         FileChangeType $type,
-        array $items,
+        array $entries,
         string|Optional $movedFrom = new Optional(),
     ): self {
-        $added = FileChangeItemData::countOf($items, FileChangeItemData::ADDED);
-        $removed = FileChangeItemData::countOf($items, FileChangeItemData::REMOVED);
+        $added = FileChangeEntryData::countOf($entries, FileChangeEntryData::ADDED);
+        $removed = FileChangeEntryData::countOf($entries, FileChangeEntryData::REMOVED);
 
-        return new self($path, $type, $added, $removed, $items, $movedFrom);
+        return new self($path, $type, $added, $removed, $entries, $movedFrom);
     }
 }

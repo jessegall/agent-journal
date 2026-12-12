@@ -31,8 +31,8 @@ function toggle(key: string): void {
     openKeys.value = keys;
 }
 
-function itemsOf(edit: ChatFileEditData): ChatFileEditData["change"]["items"] {
-    return openKeys.value.has(edit.key) ? edit.change.items : edit.change.items.slice(0, SHOWN_ITEMS);
+function itemsOf(edit: ChatFileEditData): ChatFileEditData["change"]["entries"] {
+    return openKeys.value.has(edit.key) ? edit.change.entries : edit.change.entries.slice(0, SHOWN_ITEMS);
 }
 
 function itemClass(type: string): string {
@@ -76,7 +76,7 @@ function itemSign(type: string): string {
                         v-for="(row, index) in itemsOf(edit)"
                         :key="index"
                     ><span class="block px-3 whitespace-pre" :class="itemClass(row.type)" data-chat-diff-row>{{ itemSign(row.type) }} {{ row.text }}</span></template></pre>
-                    <template v-if="edit.change.items.length > SHOWN_ITEMS">
+                    <template v-if="edit.change.entries.length > SHOWN_ITEMS">
                         <Button
                             variant="bare"
                             class="w-full border-t border-line px-3 py-1 text-left text-badge text-text-3 hover:text-text-2"
@@ -86,7 +86,7 @@ function itemSign(type: string): string {
                             {{
                                 openKeys.has(edit.key)
                                     ? "Show fewer lines"
-                                    : `Show all ${edit.change.items.length} lines`
+                                    : `Show all ${edit.change.entries.length} lines`
                             }}
                         </Button>
                     </template>

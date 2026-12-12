@@ -123,7 +123,7 @@ report_changes() {
     post_report "$state/report.json"
 }
 
-# One change as a JSON line: what happened to the file, its counted lines and its rows, from the text it had before.
+# One change as a JSON line: what happened to the file, its counted lines and its entries, from the text it had before.
 describe_change() {
     local folder state path before after type
     folder=$1
@@ -133,9 +133,9 @@ describe_change() {
     after="$folder/$path"
     type=$(change_type "$before" "$after")
     [ -n "$type" ] || return 0
-    diff_rows "$before" "$after" | jq -s -c --arg path "$path" --arg type "$type" \
+    diff_entries "$before" "$after" | jq -s -c --arg path "$path" --arg type "$type" \
         '{path: $path, type: $type, added: map(select(.type == "add")) | length,
-          removed: map(select(.type == "del")) | length, rows: .[:600]}'
+          removed: map(select(.type == "del")) | length, entries: .[:600]}'
 }
 
 change_type() {
@@ -150,7 +150,7 @@ change_type() {
 }
 
 # The changed lines with three lines of context, each a JSON object; a binary or too large file has none.
-diff_rows() {
+diff_entries() {
     local before after
     before=$1
     after=$2

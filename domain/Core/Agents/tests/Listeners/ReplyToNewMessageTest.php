@@ -22,7 +22,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
 {
     public function test_an_agent_in_the_inbox_replies_a_message(): void
     {
-        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl');
+        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);

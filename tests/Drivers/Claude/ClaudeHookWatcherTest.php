@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\ClaudeHookWatcher;
-use App\Engine\Drivers\Data\FileChangeItemData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -27,7 +27,7 @@ final class ClaudeHookWatcherTest extends EngineTestCase
         $this->assertSame('/work/notes.md', $changes[0]->path);
         $this->assertSame(FileChangeType::Update, $changes[0]->type);
         $this->assertSame([1, 1], [$changes[0]->added, $changes[0]->removed]);
-        $this->assertSame(FileChangeItemData::REMOVED, $changes[0]->rows[1]->type);
+        $this->assertSame(FileChangeEntryData::REMOVED, $changes[0]->entries[1]->type);
     }
 
     public function test_a_created_file_reports_every_line_as_added(): void
