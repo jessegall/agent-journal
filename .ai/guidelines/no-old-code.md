@@ -15,5 +15,7 @@
 - Code from a `@deprecated` class, a deleted file or any commit in Git history is never copied, moved or adapted into
   the codebase, not even in part. Read it to learn what it knew (the cases it handled, the
   rules it followed, the texts it showed), then write the new code from scratch, in the project's own shape and words.
-- What may be carried over is knowledge that is not code: the expected results of a corpus, the wording of a screen,
-  the list of programs a rule covers.
+- What may be carried over is knowledge that is not code: the expected results of a corpus, what a removed test checked
+  and the results it expected, the wording of a screen, the list of programs a rule covers.
+- The new code is better than what it replaces: think its design through first, and never settle for a weaker copy of the
+  old idea.

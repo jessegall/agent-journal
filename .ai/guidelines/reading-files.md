@@ -11,6 +11,10 @@ that needs it, so a test can swap it and no class touches the disk behind the co
 - A path the app builds from a setting comes from the config through `#[Config]`, never from a path written in the
   class.
 
+- A JSON file the code ships is read straight into a Data class, never walked as an array.
+- A value read from a shipped file never changes while the app runs, so it is bound as a singleton and built once per
+  worker, not once per request.
+
 ## In the architecture walk and the refactor tools
 
 - The walk, the validators and the refactor tools list files through `Tests\Support\ScanCache\DomainFileReader`,

@@ -166,6 +166,9 @@
         "types:generate": [
             "@php -d memory_limit=512M artisan typescript:transform"
         ],
+        "guidelines": [
+            "@php artisan boost:update --no-discover --ignore-skills --no-interaction"
+        ],
         "models:docs": [
             "@php -d memory_limit=1G artisan ide-helper:models --write --reset --no-interaction",
             "@php -r \"is_file('_ide_helper_models.php') && unlink('_ide_helper_models.php');\"",

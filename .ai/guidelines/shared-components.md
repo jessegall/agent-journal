@@ -6,5 +6,7 @@ Shared Vue components live in `resources/js/components/<type>` and are imported 
 - A page never restyles a library part to make it look right, such as adding a cursor, padding or colours to one tab bar. When a part looks wrong in one place, fix it in the library so every use gets the fix, or add a variant to the part.
 - A missing piece is added to the library, small and on its own, in the same change that needs it. It takes props for what varies and slots for what it holds, so it can be combined with other parts, never a large component that does several jobs.
 - Two pieces of markup that draw the same thing are one library part. When you find a local copy while working, move it into the library and point every copy at it.
+- An action shown as an icon alone is the library's `IconButton`: only the icon, without a border, with a background on
+  hover. A button that changes its action, such as from send to stop, stays in the same place with the same size.
 - A domain shows another domain's UI only through that domain's `exports` folder, never by importing its pages or generated types.
 - Every library part keeps its own test beside it, and a new variant or slot comes with its test.

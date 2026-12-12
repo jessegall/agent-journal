@@ -26,7 +26,7 @@ code. Read it before writing or changing a domain.
   `create<Child>`), has the model use its `<Model>RelationApi` trait, and rewrites stray child creations; run it after
   changing a relation or a child's `create`.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
-  `update`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
+  `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
 - An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_id`.
 - Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
@@ -97,8 +97,10 @@ code. Read it before writing or changing a domain.
 ## The domain class and the API
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
-  domain: the domains it `requires()`, its commands (`commands()`; the bus finds each one's handler beside it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search
-  provider, settings, states and its `navigation()` (a `Navigation` of `NavigationItem`s and `NavigationGroup`s).
+  domain: the domains it `requires()`, its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
+  it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search provider, settings,
+  states, the child pages it adds to a page (`childPages()`) and its `navigation()` (a `Navigation` of
+  `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
 - Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
   in `api()` (`DomainApiValidator`). It is for access from outside the domain only:
@@ -107,8 +109,8 @@ code. Read it before writing or changing a domain.
 - The domain is the only place that queries its own models: code outside it (core, another domain, a
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
   domain only through its API.
-- Every API implements `DomainApi`, which is a `ResourceStore` like the engine's own stores, and every method of one either reads the domain's own models through a
-  query or dispatches one of its own commands; a method that does neither (a helper, a text, a constant, a pass-through)
+- Every API implements `DomainApi`, which is a `ResourceStore` like the engine's own stores. Every method of one either
+  reads the domain's own models through a query or dispatches one of its own commands; a method that does neither (a helper, a text, a constant, a pass-through)
   is a fault, and every mutation goes through a command.
 - Nothing inside a domain uses its own API: the domain's pages, resolvers, listeners, states, tools and handlers read
   its models through their scopes and dispatch its commands themselves.
