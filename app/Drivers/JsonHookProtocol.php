@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\States\Enums\HookType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -157,15 +158,37 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * Gives the reply to a hook call that lets the program go on: the context lines it reads. A program that cannot
-     * run a rewritten shell line runs the line it asked for.
+     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a finished
+     * tool. A program that cannot run a rewritten shell line runs the line it asked for.
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
+        $isToolFinished = HookType::tryFrom($call->event) === HookType::ToolFinished;
+
+        if ($isToolFinished && $response->context !== '') {
+            return $this->toolFinishedReplyOf($response);
+        }
+
         return [
             'stdout' => $response->context,
+            'stderr' => '',
+            'exitCode' => 0,
+        ];
+    }
+
+    /**
+     * The reply to a finished tool with context lines, which a program reads only from the hook's JSON output.
+     *
+     * @return array{stdout: string, stderr: string, exitCode: int}
+     */
+    private function toolFinishedReplyOf(HookResponse $response): array
+    {
+        $output = ['hookEventName' => HookType::ToolFinished->value, 'additionalContext' => $response->context];
+
+        return [
+            'stdout' => json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR),
             'stderr' => '',
             'exitCode' => 0,
         ];

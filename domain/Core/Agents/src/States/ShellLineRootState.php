@@ -55,6 +55,13 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
      */
     public int $toolUses = 0;
 
+    /**
+     * The segments of the running tool call the agent is told about once it finishes.
+     *
+     * @var list<string>
+     */
+    public array $unannounced = [];
+
     public function __construct(
         private readonly LineWrapper $wrapper,
         private readonly ShellLineReader $reader,
@@ -103,17 +110,35 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
 
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
-     * segments, and asks the agent to classify each segment the journal could not.
+     * segments, and keeps each segment the journal could not classify.
      *
-     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand|ContextLine>
+     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($call->shellCall as $shell) {
             yield from $this->wrapped($shell);
-            yield from $this->classificationRequests($shell);
+            $this->keepUnclassified($shell);
         }
+    }
+
+    /**
+     * Asks the agent to classify each segment of the finished command the journal could not classify.
+     *
+     * @return iterable<ContextLine>
+     */
+    #[Hook(HookType::ToolFinished)]
+    public function onToolFinished(HookCall $call): iterable
+    {
+        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
+        $tool = CreateShellClassificationTool::NAME;
+
+        foreach ($this->unannounced as $text) {
+            yield new ContextLine("The journal could not classify the command `{$text}`. Classify it with {$tool} (the command as shown here and every action it takes) within your next {$limit} tool uses.");
+        }
+
+        $this->unannounced = [];
     }
 
     // ----------[ Events ]----------
@@ -161,26 +186,23 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * Keeps each segment of the line the journal could not classify, and asks the agent to classify it.
-     *
-     * @return iterable<ContextLine>
+     * Keeps each segment of the line the journal could not classify.
      */
-    private function classificationRequests(ShellCall $shell): iterable
+    private function keepUnclassified(ShellCall $shell): void
     {
         $line = $this->reader->read($shell->command, ShellDialect::Bash);
         $classification = $this->classifier->classify($line);
 
         foreach ($line->segments as $index => $segment) {
-            yield from $this->requestFor($line, $segment, $classification->segments[$index]);
+            $this->keepWhenUnknown($line, $segment, $classification->segments[$index]);
         }
     }
 
     /**
-     * Asks the agent to classify one segment the journal could not, unless it already waits for that.
-     *
-     * @return iterable<ContextLine>
+     * Keeps one segment the journal could not classify, to be announced when the tool finishes, unless it already
+     * waits for its classification.
      */
-    private function requestFor(ShellLine $line, CommandSegment $segment, SegmentClassification $classified): iterable
+    private function keepWhenUnknown(ShellLine $line, CommandSegment $segment, SegmentClassification $classified): void
     {
         $isUnknownToRules = ! $classified->isKnown() && array_all($classified->unresolved, self::isUnknownToRules(...));
         $text = $line->textOf($segment);
@@ -191,11 +213,7 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
         }
 
         $this->unclassified[$shape] = $text;
-        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
-
-        $tool = CreateShellClassificationTool::NAME;
-
-        yield new ContextLine("The journal could not classify the command `{$text}`. Classify it with {$tool} (the command as shown here and every action it takes) within your next {$limit} tool uses.");
+        $this->unannounced[] = $text;
     }
 
     /**

@@ -76,6 +76,17 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertArrayNotHasKey('permissionDecision', $output);
     }
 
+    public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
+    {
+        $hooks = new HookProtocol();
+        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash']);
+
+        $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
+
+        $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
+        $this->assertSame(['hookEventName' => 'PostToolUse', 'additionalContext' => self::SAMPLE_READ_THE_NOTE], $output);
+    }
+
     public function test_context_lines_go_to_standard_output(): void
     {
         $hooks = new HookProtocol();

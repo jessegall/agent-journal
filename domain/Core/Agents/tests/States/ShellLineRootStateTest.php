@@ -84,8 +84,10 @@ final class ShellLineRootStateTest extends EngineTestCase
         $actorId = $this->domain(ActorsStore::class)->create()->id;
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
-        $first = $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out');
-        $again = $this->shellRequestOf($actorId, 'toolu_5', 'zork --fast other/out');
+        $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out');
+        $first = $this->shellFinishOf($actorId, 'toolu_4', 'zork --fast build/out');
+        $this->shellRequestOf($actorId, 'toolu_5', 'zork --fast other/out');
+        $again = $this->shellFinishOf($actorId, 'toolu_5', 'zork --fast other/out');
 
         $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context);
         $this->assertStringContainsString(CreateShellClassificationTool::NAME, $first->context);
@@ -122,6 +124,17 @@ final class ShellLineRootStateTest extends EngineTestCase
         $this->dispatch(new CreateShellClassificationCommand($actorId, $data));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    /**
+     * The answer to the actor's program telling that a shell line finished.
+     */
+    private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
+    {
+        $shell = new ShellCall($toolCallId, $command, '');
+        $call = new HookCall('PostToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+
+        return $this->dispatch(new ListenHookCommand($actorId, $call));
     }
 
     /**

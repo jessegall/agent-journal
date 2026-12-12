@@ -18,6 +18,8 @@ use App\Engine\Testing\EngineTestCase;
 #[EngineTest(CreateShellClassificationCommand::class)]
 final class CreateShellClassificationTest extends EngineTestCase
 {
+    private const string SAMPLE_SHAPE = 'zork --fast <path>';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,7 +46,7 @@ final class CreateShellClassificationTest extends EngineTestCase
         $this->classify('zork --fast other/out', [Action::Write]);
 
         $this->assertDatabaseCount('shell_dynamic_learned_classifications', 1);
-        $this->assertDatabaseHas('shell_dynamic_learned_classifications', ['shape' => 'zork --fast <path>', 'actions' => 'write']);
+        $this->assertDatabaseHas('shell_dynamic_learned_classifications', ['shape' => self::SAMPLE_SHAPE, 'actions' => 'write']);
     }
 
     public function test_a_rebuild_keeps_what_agents_classified(): void
