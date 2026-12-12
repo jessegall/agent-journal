@@ -100,8 +100,6 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
      */
     private function namesOfProjects(): array
     {
-        $projects = Project::query()->newestNumberFirst()->get()->reverse();
-
-        return $projects->pluck('name')->values()->all();
+        return Project::query()->newestNumberFirst()->get()->reverse()->pluck('name')->values()->all();
     }
 }

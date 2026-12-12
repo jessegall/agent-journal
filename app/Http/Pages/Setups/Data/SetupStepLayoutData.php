@@ -29,4 +29,12 @@ final class SetupStepLayoutData extends Data
         public readonly bool $isCentred,
         public readonly bool $isWide,
     ) {}
+
+    /**
+     * A step with its heading and line alone: no cards and no buttons.
+     */
+    public static function ofHeading(string $title, string $line, bool $isCentred): self
+    {
+        return new self($title, $line, Optional::create(), Optional::create(), [], $isCentred, false);
+    }
 }

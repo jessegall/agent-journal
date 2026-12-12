@@ -99,9 +99,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $project->save();
         $project->raise(new ProjectCreated($project->id, $project->number));
 
-        if ($project->folder === '') {
-            $project->issueLinkCode();
-        }
+        $project->awaitFirstLink();
 
         return $project;
     }
@@ -183,9 +181,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     public function isLinked(): bool
     {
-        $linked = $this->linkStatus()->filter(self::isLinkedStatus(...));
-
-        return $linked->isDefined();
+        return $this->linkStatus()->filter(self::isLinkedStatus(...))->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -321,6 +317,16 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     private function linkedFolder(): Option
     {
         return $this->currentLink()->flatMap(self::folderOf(...));
+    }
+
+    /**
+     * Gives a project made without a folder a link code, so its folder can be linked at once.
+     */
+    private function awaitFirstLink(): void
+    {
+        if ($this->folder === '') {
+            $this->issueLinkCode();
+        }
     }
 
     /**
