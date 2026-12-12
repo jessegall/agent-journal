@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\Enums\Action;
-use Spatie\LaravelData\Data;
 
 /**
  * An option a program accepts, by its names, and whether it takes a value or must be given.
  */
-final class KnownOptionData extends Data
+final class KnownOptionData extends JournalData
 {
     /**
      * @param  list<string>  $names

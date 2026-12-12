@@ -160,7 +160,13 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
         $dueAt = $this->due_at->toIso8601String();
         $state = $this->status->label();
 
-        return new ReminderListItemData($this->id, $this->title, $href, $dueAt, $state);
+        return ReminderListItemData::from([
+            'key' => $this->id,
+            'label' => $this->title,
+            'href' => $href,
+            'dueAt' => $dueAt,
+            'state' => $state,
+        ]);
     }
 
     // ----------[ Asserts ]----------

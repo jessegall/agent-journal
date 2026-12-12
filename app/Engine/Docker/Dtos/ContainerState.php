@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Dto;
 
 /**
  * A container's state as Docker inspects it: whether it runs, and the code it exited with once it stopped.
  */
-final class ContainerState extends Dto
+final class ContainerState extends JournalDto
 {
     public function __construct(
         #[MapInputName('Running')]

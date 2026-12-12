@@ -30,7 +30,7 @@ final readonly class UnsupportedConstructParser implements CommandTypeParser
         $this->skipConstruct($cursor, $first, $type);
         $span = new SourceSpan($first->span()->start, $cursor->lastEnd());
 
-        return new UnsupportedConstructNode($type, $span);
+        return UnsupportedConstructNode::from(['type' => $type, 'span' => $span]);
     }
 
     /**

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\Enums\Action;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 
 /**
  * A program that runs another program after its own options, such as sudo, env or timeout: what it does itself and
  * how its own arguments are read.
  */
-final class WrapperRuleData extends Data
+final class WrapperRuleData extends JournalData
 {
     /**
      * @param  list<Action>  $actions

@@ -35,7 +35,7 @@ final readonly class CreateRuleController
      */
     public function __invoke(CreateRuleRequest $request): RedirectResponse
     {
-        $data = new CreateRuleData($request->text());
+        $data = CreateRuleData::from(['text' => $request->text()]);
         $created = $this->commands->dispatch(new CreateRuleCommand($this->current->actor()->getKey(), $data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 

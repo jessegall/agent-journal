@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Wrapping\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 
 /**
  * One segment of a shell line that runs inside the segment wrapper: its id and its text as the agent wrote it.
  */
-final class WrappedSegmentData extends Data
+final class WrappedSegmentData extends JournalData
 {
     public function __construct(
         #[Ulid]

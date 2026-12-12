@@ -89,7 +89,11 @@ final class SetupsIndexPage extends ListPageLayout
 
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Settings, 'Setups', 'Each setup walks you through a part of the journal.');
+        return PageNoticeData::from([
+            'icon' => Icon::Settings,
+            'title' => 'Setups',
+            'text' => 'Each setup walks you through a part of the journal.',
+        ]);
     }
 
     protected function note(): Option

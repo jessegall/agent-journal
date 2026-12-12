@@ -33,9 +33,9 @@ final class ChatsIndexPageTest extends EngineTestCase
         $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$different, $viewer]);
-        $inboxes->createMessage($different, $chat->id, new CreateMessageData('One'));
-        $inboxes->createMessage($different, $chat->id, new CreateMessageData('Two'));
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
+        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'One']));
+        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'Two']));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $chat->id)
@@ -47,6 +47,6 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
     }
 }

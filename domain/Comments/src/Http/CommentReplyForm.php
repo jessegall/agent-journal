@@ -32,8 +32,12 @@ final readonly class CommentReplyForm
         ];
 
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);
-        $fields = [new CreationFieldData('text', self::LABEL, CreationFieldType::Multiline, 'Your answer')];
 
-        return CreationFormData::of('comments.reply', self::LABEL, $fields, self::LABEL, $url);
+        return CreationFormData::of('comments.reply', self::LABEL, [CreationFieldData::from([
+            'name' => 'text',
+            'label' => self::LABEL,
+            'type' => CreationFieldType::Multiline,
+            'placeholder' => 'Your answer',
+        ])], self::LABEL, $url);
     }
 }

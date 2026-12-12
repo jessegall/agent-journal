@@ -97,15 +97,23 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         $target = dirname(AccountProvider::LOGIN_CODE_FILE);
         $name = self::CONTAINER_PREFIX.strtolower($loginId);
         $command = $provider->loginCommand();
-        $configMount = new Mount($configSource, $provider->loginFolder(), false);
 
-        return new ContainerStart(
-            image: $image,
-            name: $name,
-            command: $command,
-            mounts: [$configMount, new Mount($replySource, $target, true)],
-            labels: [self::LABEL => $loginId],
-        );
+        $configMount = Mount::from([
+            'source' => $configSource,
+            'target' => $provider->loginFolder(),
+            'isReadOnly' => false,
+        ]);
+
+        return ContainerStart::from([
+            'image' => $image,
+            'name' => $name,
+            'command' => $command,
+            'mounts' => [
+                $configMount,
+                Mount::from(['source' => $replySource, 'target' => $target, 'isReadOnly' => true]),
+            ],
+            'labels' => [self::LABEL => $loginId],
+        ]);
     }
 
     /**

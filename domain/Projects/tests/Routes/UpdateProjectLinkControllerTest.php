@@ -47,7 +47,12 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
         $projects = $this->domain(ProjectsStore::class);
-        $created = $projects->create($actor, new CreateProjectData('Journal', '/projects/journal'));
+
+        $created = $projects->create($actor, CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 

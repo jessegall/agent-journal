@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * a list not started, and the components it names for its items and for the record beside the list.
  */
 #[TypeScript]
-final class ListFrameData extends Data
+final class ListFrameData extends JournalData
 {
     /**
      * @param  list<PageLinkData>  $views

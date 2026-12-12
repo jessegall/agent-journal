@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Profiles\Models\Profile;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A profile a new chat may start from: its name, and the program and model it names.
  */
 #[TypeScript]
-final class NewChatProfileData extends Data
+final class NewChatProfileData extends JournalData
 {
     public function __construct(
         public readonly string $value,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Enums\StateTone;
 use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
@@ -18,7 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * with the `with` methods, each giving a new reader.
  */
 #[TypeScript]
-final class RecordReaderData extends Data
+final class RecordReaderData extends JournalData
 {
     /**
      * @param  list<ReaderFieldData>  $fields

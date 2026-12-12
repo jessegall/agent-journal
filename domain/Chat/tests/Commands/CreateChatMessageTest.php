@@ -23,9 +23,9 @@ final class CreateChatMessageTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
-        $data = new CreateChatMessageData(self::BODY, [$file]);
+        $data = CreateChatMessageData::from(['body' => self::BODY, 'files' => [$file]]);
 
         $message = $this->dispatch(new CreateChatMessageCommand($actor->getKey(), $chat->id, $data, None::create()));
 

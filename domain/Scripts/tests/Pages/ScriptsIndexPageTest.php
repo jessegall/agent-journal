@@ -29,7 +29,10 @@ final class ScriptsIndexPageTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), CreateScriptData::from([
+            'name' => 'Review',
+            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+        ]));
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

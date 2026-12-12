@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a project; a field left out is not changed.
  */
-final class UpdateProjectData extends Data
+final class UpdateProjectData extends JournalData
 {
     public function __construct(
         #[Max(120)]

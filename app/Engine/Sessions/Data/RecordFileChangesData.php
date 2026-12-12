@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\FileChangeData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 
 /**
  * The files a run's file watcher found changed, in one report.
  */
-final class RecordFileChangesData extends Data
+final class RecordFileChangesData extends JournalData
 {
     /**
      * @param  list<FileChangeData>  $changes

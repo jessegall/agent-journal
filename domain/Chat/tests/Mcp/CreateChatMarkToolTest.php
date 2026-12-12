@@ -32,6 +32,6 @@ final class CreateChatMarkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
     }
 }

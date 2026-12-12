@@ -74,7 +74,7 @@ final class DocumentRevision extends ChildModel
     {
         $note = $this->created_at->toDayDateTimeString();
 
-        return new ReaderLineData("Revision {$this->number}", $note);
+        return ReaderLineData::from(['text' => "Revision {$this->number}", 'note' => $note]);
     }
 
     // ----------[ Relations ]----------

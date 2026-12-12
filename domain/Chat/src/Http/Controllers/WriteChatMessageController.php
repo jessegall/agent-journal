@@ -29,7 +29,7 @@ final readonly class WriteChatMessageController
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
         $authenticatedActorId = $this->current->actor()->getKey();
-        $data = new CreateChatMessageData($request->body(), $request->files());
+        $data = CreateChatMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
         $repliesToMessageId = $request->repliesToMessageId();
 
         $this->commands->dispatch(

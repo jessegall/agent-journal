@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The message a chat message answers, as the line above it shows it: its author and the start of its text.
  */
 #[TypeScript]
-final class ChatReplyData extends Data
+final class ChatReplyData extends JournalData
 {
     private const int SHOWN_CHARACTERS = 140;
 

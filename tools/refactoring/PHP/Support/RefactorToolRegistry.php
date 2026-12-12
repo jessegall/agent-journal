@@ -38,6 +38,8 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\UnusedParameterRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\YieldBlankLineWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
@@ -49,6 +51,7 @@ use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StoreCallInliner;
 use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
+use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
@@ -145,6 +148,7 @@ final class RefactorToolRegistry
         'handler-command-first' => HandlerCommandFirst::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'handler-steps' => HandlerStepSpacer::class,
+        'tool-data' => ToolDataWriter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,
@@ -158,6 +162,8 @@ final class RefactorToolRegistry
         'constructors-always-make' => ConstructorsAlwaysMake::class,
 
         'data-bases' => DataBaseSwitcher::class,
+        'journal-bases' => JournalBaseSwitcher::class,
+        'value-from' => ValueFromWriter::class,
 
         'tests-into-validators' => TestValidatorMover::class,
         'rule-test-sections' => RuleTestSectionWriter::class,

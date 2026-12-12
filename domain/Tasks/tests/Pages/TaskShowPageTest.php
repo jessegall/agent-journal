@@ -22,7 +22,7 @@ final class TaskShowPageTest extends EngineTestCase
     public function test_the_task_shows_beside_the_list_with_its_log(): void
     {
         $task = $this->task();
-        $this->domain(TasksStore::class)->createLog($this->actor(), $task->id, new CreateTaskLogData('Started.'));
+        $this->domain(TasksStore::class)->createLog($this->actor(), $task->id, CreateTaskLogData::from(['text' => 'Started.']));
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('tasks/Index')
@@ -47,6 +47,9 @@ final class TaskShowPageTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 }

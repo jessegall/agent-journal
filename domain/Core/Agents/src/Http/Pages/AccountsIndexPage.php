@@ -80,7 +80,13 @@ final class AccountsIndexPage extends ListPageLayout
         $href = route('accounts.index');
         $line = $record->provider->label();
 
-        return new ListPageItemData($record->id, $record->label, $line, $href, Icon::Accounts);
+        return ListPageItemData::from([
+            'key' => $record->id,
+            'label' => $record->label,
+            'line' => $line,
+            'href' => $href,
+            'icon' => Icon::Accounts,
+        ]);
     }
 
     /**
@@ -88,7 +94,11 @@ final class AccountsIndexPage extends ListPageLayout
      */
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Accounts, 'No accounts yet', 'An account is the Claude or Codex login agents run on.');
+        return PageNoticeData::from([
+            'icon' => Icon::Accounts,
+            'title' => 'No accounts yet',
+            'text' => 'An account is the Claude or Codex login agents run on.',
+        ]);
     }
 
     /**

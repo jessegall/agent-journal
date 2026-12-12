@@ -26,6 +26,6 @@ final class DeleteRuleToolTest extends EngineTestCase
 
     private function rule(): RuleResource
     {
-        return $this->domain(RulesStore::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
+        return $this->domain(RulesStore::class)->create($this->actor(), CreateRuleData::from(['text' => 'Write plain English.']));
     }
 }

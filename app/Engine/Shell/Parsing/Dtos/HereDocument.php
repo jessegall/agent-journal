@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Data\JournalDto;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
 
 /**
  * A here document a redirect opens: its delimiter, how it is read and, once read, its body.
  */
-final class HereDocument extends Dto
+final class HereDocument extends JournalDto
 {
     /**
      * @param  Option<SourceSpan>  $body

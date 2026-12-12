@@ -26,7 +26,7 @@ final readonly class ToggleChatReactionController
     public function __invoke(ToggleChatReactionRequest $request): RedirectResponse
     {
         $authenticatedActorId = $this->current->actor()->getKey();
-        $data = new MessageReactionData($request->reaction());
+        $data = MessageReactionData::from(['reaction' => $request->reaction()]);
 
         $this->commands->dispatch(
             new UpdateChatReactionCommand($authenticatedActorId, $request->inboxId(), $request->messageId(), $data),

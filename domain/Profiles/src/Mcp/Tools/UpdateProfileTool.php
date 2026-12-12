@@ -37,8 +37,7 @@ final class UpdateProfileTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['name', 'program', 'model', 'brief']);
-        $data = UpdateProfileData::validateAndCreate($changes);
+        $data = UpdateProfileData::from($request);
 
         return new UpdateProfileCommand($request->string('profile')->toString(), $data);
     }

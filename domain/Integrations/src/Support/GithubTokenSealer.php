@@ -23,6 +23,6 @@ final readonly class GithubTokenSealer
         $identity = $this->github->identityOf($token);
         $reference = $this->secrets->seal($token, $owner);
 
-        return new SealedGithubToken($identity, $reference);
+        return SealedGithubToken::from(['identity' => $identity, 'reference' => $reference]);
     }
 }

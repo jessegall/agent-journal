@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\Redirect;
 use App\Engine\Shell\Parsing\Enums\Join;
-use Spatie\LaravelData\Dto;
 
 /**
  * Nodes in a row with the join after each; the last one's join is End when it takes the join from outside.
  */
-final class NodeSequence extends Dto
+final class NodeSequence extends JournalDto
 {
     /**
      * @param  list<Node>  $nodes

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Wrapping\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use Spatie\LaravelData\Dto;
 
 /**
  * A shell line rewritten so each segment that runs a program runs inside the segment wrapper, with those segments.
  */
-final class WrappedLine extends Dto
+final class WrappedLine extends JournalDto
 {
     /**
      * @param  list<WrappedSegmentData>  $segments

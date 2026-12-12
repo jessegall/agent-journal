@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One line of a file change: added, removed or kept as context, with its text.
  */
 #[TypeScript]
-final class FileChangeEntryData extends Data
+final class FileChangeEntryData extends JournalData
 {
     public const string ADDED = 'add';
 

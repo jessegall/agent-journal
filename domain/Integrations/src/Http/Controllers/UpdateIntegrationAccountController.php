@@ -31,7 +31,7 @@ final readonly class UpdateIntegrationAccountController
             $account = IntegrationAccount::findWaitingOnCode($request->code())
                 ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
-            $data = new UpdateIntegrationAccountData($request->code(), $request->token());
+            $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);
 
             $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
         } catch (IntegrationAccountRefused $refused) {

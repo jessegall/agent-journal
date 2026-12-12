@@ -43,7 +43,11 @@ final readonly class DockerService implements Contracts\DockerService
 
     public function startContainer(ContainerStart $start): Container
     {
-        $container = new Container($this->client->createContainer($start->withDigestLabel()), $start->name);
+        $container = Container::from([
+            'id' => $this->client->createContainer($start->withDigestLabel()),
+            'name' => $start->name,
+        ]);
+
         $this->assertMountsAsRequested($container, $start->mounts);
         $this->client->startContainer($container->id);
 

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
-use Spatie\LaravelData\Data;
 
 /**
  * What an agent says it waits for: one command it started, as it wrote it, and a short title for the chat.
  */
-final class CreateAgentWaitData extends Data
+final class CreateAgentWaitData extends JournalData
 {
     public function __construct(
         #[Min(1), Max(4000)]

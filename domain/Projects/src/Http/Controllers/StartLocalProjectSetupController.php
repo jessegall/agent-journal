@@ -32,7 +32,7 @@ final readonly class StartLocalProjectSetupController
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $data = new CreateProjectData(self::NEW_PROJECT_NAME, '');
+        $data = CreateProjectData::from(['name' => self::NEW_PROJECT_NAME, 'folder' => '']);
         $project = $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
         $setupProject = SetupProjectData::from(['projectId' => $project->id]);
         $setupProject->keepIn($request->session());

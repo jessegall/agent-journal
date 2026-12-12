@@ -48,7 +48,11 @@ abstract class MemoryPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Bulb, 'No memories yet', 'A memory keeps what matters past the context window.');
+        return PageNoticeData::from([
+            'icon' => Icon::Bulb,
+            'title' => 'No memories yet',
+            'text' => 'A memory keeps what matters past the context window.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData
@@ -61,7 +65,12 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('text', 'Memory', CreationFieldType::Multiline, 'What to keep in mind'),
+            CreationFieldData::from([
+                'name' => 'text',
+                'label' => 'Memory',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What to keep in mind',
+            ]),
         ];
 
         $form = CreationFormData::of('memories.create', 'New memory', $fields, 'Create memory', route('memories.store'));

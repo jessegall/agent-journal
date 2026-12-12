@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * texts and the panels.
  */
 #[TypeScript]
-final class ChatLayoutData extends Data
+final class ChatLayoutData extends JournalData
 {
     /**
      * @param  list<ChatTabData>  $tabs

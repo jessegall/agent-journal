@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
+use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it posts to.
  */
 #[TypeScript]
-final class CreationFormData extends Data
+final class CreationFormData extends JournalData
 {
     private const string CANCEL = 'Cancel';
 
@@ -79,9 +79,13 @@ final class CreationFormData extends Data
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        $fields = [new CreationFieldData($field, self::NAME_LABEL, CreationFieldType::Text, $name, $name)];
-
-        return self::of($dialog, "Rename {$name}", $fields, self::SAVE, $url);
+        return self::of($dialog, "Rename {$name}", [CreationFieldData::from([
+            'name' => $field,
+            'label' => self::NAME_LABEL,
+            'type' => CreationFieldType::Text,
+            'placeholder' => $name,
+            'value' => $name,
+        ])], self::SAVE, $url);
     }
 
     /**

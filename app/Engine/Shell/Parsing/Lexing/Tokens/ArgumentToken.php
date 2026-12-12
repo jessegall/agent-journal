@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\SourceSpan;
-use Spatie\LaravelData\Dto;
 
 /**
  * An argument of a shell line.
  */
-final class ArgumentToken extends Dto implements Token
+final class ArgumentToken extends JournalDto implements Token
 {
     public function __construct(
         public readonly Argument $argument,

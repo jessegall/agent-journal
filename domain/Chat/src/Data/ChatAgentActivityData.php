@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What an agent started doing, as a chat's status line shows it: the program it runs and the arguments after it.
  */
 #[TypeScript]
-final class ChatAgentActivityData extends Data
+final class ChatAgentActivityData extends JournalData
 {
     /**
      * @param  Option<string>  $arguments  none for a program run without arguments

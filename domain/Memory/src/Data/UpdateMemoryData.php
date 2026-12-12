@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Memory\Enums\MemoryStatus;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a memory; a field left out is not changed.
  */
-final class UpdateMemoryData extends Data
+final class UpdateMemoryData extends JournalData
 {
     public function __construct(
         #[Max(400)]

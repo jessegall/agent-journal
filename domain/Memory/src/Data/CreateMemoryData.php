@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Data\JournalData;
+use Laravel\Mcp\Request;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new memory is made with.
  */
-final class CreateMemoryData extends Data
+final class CreateMemoryData extends JournalData
 {
     public function __construct(
         #[Max(400)]
@@ -19,4 +20,15 @@ final class CreateMemoryData extends Data
         #[Between(0, 9)]
         public readonly int $weight,
     ) {}
+
+    /**
+     * The value class built from the tool's arguments, read its own way and checked by its rules.
+     */
+    public static function fromTool(Request $request): static
+    {
+        return self::validateAndCreate([
+            'text' => $request->string('text')->toString(),
+            'weight' => $request->integer('weight'),
+        ]);
+    }
 }

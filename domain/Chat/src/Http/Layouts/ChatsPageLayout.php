@@ -86,7 +86,11 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Speech, 'No chats yet', 'A chat is a conversation with an agent.');
+        return PageNoticeData::from([
+            'icon' => Icon::Speech,
+            'title' => 'No chats yet',
+            'text' => 'A chat is a conversation with an agent.',
+        ]);
     }
 
     final protected function listHref(): string

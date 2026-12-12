@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new question is made with.
  */
-final class CreateQuestionData extends Data
+final class CreateQuestionData extends JournalData
 {
     public function __construct(
         #[Max(60)]

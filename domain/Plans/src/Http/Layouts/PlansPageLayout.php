@@ -43,7 +43,11 @@ abstract class PlansPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Flag, 'No plans yet', 'A plan orders tasks into phases toward one goal.');
+        return PageNoticeData::from([
+            'icon' => Icon::Flag,
+            'title' => 'No plans yet',
+            'text' => 'A plan orders tasks into phases toward one goal.',
+        ]);
     }
 
     final protected function listHref(): string

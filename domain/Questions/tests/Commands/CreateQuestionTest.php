@@ -21,8 +21,15 @@ final class CreateQuestionTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
-        $second = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
+        $first = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, CreateQuestionData::from([
+            'title' => self::SAMPLE_WHICH_DATABASE,
+            'context' => 'Postgres or SQLite.',
+        ])));
+
+        $second = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, CreateQuestionData::from([
+            'title' => self::SAMPLE_WHICH_DATABASE,
+            'context' => 'Postgres or SQLite.',
+        ])));
 
         $this->assertSame(self::SAMPLE_WHICH_DATABASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +38,10 @@ final class CreateQuestionTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateQuestionCommand($this->actor()->getKey(), new CreateQuestionData('  ', 'Postgres or SQLite.'));
+        $command = new CreateQuestionCommand($this->actor()->getKey(), CreateQuestionData::from([
+            'title' => '  ',
+            'context' => 'Postgres or SQLite.',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), QuestionRefused::class);
         $this->assertDatabaseCount('questions', 0);

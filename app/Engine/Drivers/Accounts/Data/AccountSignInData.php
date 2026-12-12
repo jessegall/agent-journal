@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * with its title, its line, what it bills and the label of what is pasted.
  */
 #[TypeScript]
-final class AccountSignInData extends Data
+final class AccountSignInData extends JournalData
 {
     /**
      * @param  Option<string>  $secretLabel  the label of what is pasted; none for a login

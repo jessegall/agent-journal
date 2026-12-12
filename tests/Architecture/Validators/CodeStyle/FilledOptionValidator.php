@@ -40,7 +40,14 @@ final readonly class FilledOptionValidator extends CodeValidator
     /**
      * The base classes whose objects are also built from arrays, so not every construction is a call in the code.
      */
-    private const array BUILT_FROM_ARRAYS = ['Spatie\\LaravelData\\Data', 'Spatie\\LaravelData\\Dto', 'Spatie\\LaravelData\\Resource'];
+    private const array BUILT_FROM_ARRAYS = [
+        'Spatie\\LaravelData\\Data',
+        'Spatie\\LaravelData\\Dto',
+        'Spatie\\LaravelData\\Resource',
+        'App\\Engine\\Data\\JournalData',
+        'App\\Engine\\Data\\JournalDto',
+        'App\\Engine\\Data\\JournalResource',
+    ];
 
     // ----------[ Rule ]----------
 

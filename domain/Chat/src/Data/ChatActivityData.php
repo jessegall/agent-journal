@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Drivers\HookPayload;
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -14,7 +15,6 @@ use Domain\Chat\Support\ToolUseLabel;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * icon, and its whole input and output as JSON text, the output none while the tool has not finished.
  */
 #[TypeScript]
-final class ChatActivityData extends Data
+final class ChatActivityData extends JournalData
 {
     /**
      * @param  Option<string>  $line

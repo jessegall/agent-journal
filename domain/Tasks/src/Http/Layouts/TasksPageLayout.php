@@ -56,7 +56,11 @@ abstract class TasksPageLayout extends ListPageLayout
 
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Todos, 'No tasks yet', 'A task is one unit of work, logged as it goes.');
+        return PageNoticeData::from([
+            'icon' => Icon::Todos,
+            'title' => 'No tasks yet',
+            'text' => 'A task is one unit of work, logged as it goes.',
+        ]);
     }
 
     /**
@@ -75,8 +79,18 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('title', 'Title', CreationFieldType::Text, 'What needs doing'),
-            new CreationFieldData('brief', 'Brief', CreationFieldType::Multiline, 'What done looks like'),
+            CreationFieldData::from([
+                'name' => 'title',
+                'label' => 'Title',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What needs doing',
+            ]),
+            CreationFieldData::from([
+                'name' => 'brief',
+                'label' => 'Brief',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What done looks like',
+            ]),
         ];
 
         $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', route('tasks.store'));

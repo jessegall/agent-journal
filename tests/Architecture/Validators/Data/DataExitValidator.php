@@ -37,7 +37,7 @@ final readonly class DataExitValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'data-exits:2';
+        return 'data-exits:3';
     }
 
     public function collect(ParsedFile $file): array

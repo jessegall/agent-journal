@@ -101,7 +101,14 @@ final class Phase extends ChildModel
     {
         $taskIds = $this->phaseTasks()->inOrder()->pluck('task_id')->values()->all();
 
-        return new PhaseResource($this->id, $this->plan_id, $this->position, $this->title, $this->goal, $taskIds);
+        return PhaseResource::from([
+            'id' => $this->id,
+            'planId' => $this->plan_id,
+            'position' => $this->position,
+            'title' => $this->title,
+            'goal' => $this->goal,
+            'taskIds' => $taskIds,
+        ]);
     }
 
     /**
@@ -119,7 +126,7 @@ final class Phase extends ChildModel
      */
     public function readerLines(): array
     {
-        $goal = new ReaderLineData($this->goal, Optional::create());
+        $goal = ReaderLineData::from(['text' => $this->goal, 'note' => Optional::create()]);
         $locations = $this->phaseTasks->sortBy('position')->all();
         $tasks = array_map(self::taskLineOf(...), $locations);
 
@@ -171,7 +178,7 @@ final class Phase extends ChildModel
         $task = $location->task;
         $note = $task->status->label();
 
-        return new ReaderLineData("Task {$task->number} · {$task->title}", $note);
+        return ReaderLineData::from(['text' => "Task {$task->number} · {$task->title}", 'note' => $note]);
     }
 
     // ----------[ Scopes ]----------

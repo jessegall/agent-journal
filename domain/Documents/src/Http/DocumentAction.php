@@ -100,9 +100,27 @@ enum DocumentAction: string
     private static function fieldsOf(DocumentResource $document): array
     {
         return [
-            new CreationFieldData('title', 'Title', CreationFieldType::Text, 'What it is about', $document->title),
-            new CreationFieldData('abstract', 'Abstract', CreationFieldType::Text, 'One line', $document->abstract),
-            new CreationFieldData('body', 'Text', CreationFieldType::Multiline, 'Markdown', $document->body),
+            CreationFieldData::from([
+                'name' => 'title',
+                'label' => 'Title',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What it is about',
+                'value' => $document->title,
+            ]),
+            CreationFieldData::from([
+                'name' => 'abstract',
+                'label' => 'Abstract',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'One line',
+                'value' => $document->abstract,
+            ]),
+            CreationFieldData::from([
+                'name' => 'body',
+                'label' => 'Text',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'Markdown',
+                'value' => $document->body,
+            ]),
         ];
     }
 }

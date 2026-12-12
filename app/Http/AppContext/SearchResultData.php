@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Engine\Search\SearchHit;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One record the search palette lists: its reference, its title, a line about it when it has one and its address.
  */
 #[TypeScript]
-final class SearchResultData extends Data
+final class SearchResultData extends JournalData
 {
     /**
      * @param  Option<string>  $line

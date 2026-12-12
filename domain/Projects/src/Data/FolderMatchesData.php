@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * when none matches, or why the system bridge could not search.
  */
 #[TypeScript]
-final class FolderMatchesData extends Data
+final class FolderMatchesData extends JournalData
 {
     /**
      * @param  list<string>  $folders

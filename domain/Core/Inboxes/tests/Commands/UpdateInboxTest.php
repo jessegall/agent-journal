@@ -22,7 +22,7 @@ final class UpdateInboxTest extends EngineTestCase
         $inbox = $this->inboxWith();
         $this->recordEvents();
 
-        $this->dispatch(new UpdateInboxCommand($inbox->id, new UpdateInboxData('Renamed')));
+        $this->dispatch(new UpdateInboxCommand($inbox->id, UpdateInboxData::from(['label' => 'Renamed'])));
 
         $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Renamed']);
         $this->assertRaised(InboxUpdated::class);
@@ -30,6 +30,6 @@ final class UpdateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

@@ -23,7 +23,7 @@ final class UpdateQuestionTest extends EngineTestCase
         $question = $this->question();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateQuestionCommand($question->id, new UpdateQuestionData(answer: 'Postgres.')));
+        $updated = $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['answer' => 'Postgres.'])));
 
         $this->assertSame('Postgres.', $updated->answer->get());
         $this->assertRaised(QuestionUpdated::class);
@@ -33,14 +33,17 @@ final class UpdateQuestionTest extends EngineTestCase
     {
         $question = $this->question();
         $actor = $this->actor()->getKey();
-        $this->dispatch(new UpdateQuestionCommand($question->id, new UpdateQuestionData(status: QuestionStatus::Answered)));
-        $moved = new UpdateQuestionCommand($question->id, new UpdateQuestionData(status: QuestionStatus::Open));
+        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Answered])));
+        $moved = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Open]));
 
         $this->assertThrows(fn () => $this->dispatch($moved), QuestionRefused::class);
     }
 
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsStore::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
+        return $this->domain(QuestionsStore::class)->create($this->actor(), CreateQuestionData::from([
+            'title' => 'Which database?',
+            'context' => 'Postgres or SQLite.',
+        ]));
     }
 }

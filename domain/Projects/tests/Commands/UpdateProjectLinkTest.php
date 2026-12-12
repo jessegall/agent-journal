@@ -24,7 +24,12 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $actor = $this->actor();
         [$project, $code] = $this->waitingProject($actor);
         $this->recordEvents();
-        $data = new UpdateProjectLinkData($code, '/Users/someone/journal', 'git@example.com:someone/journal.git');
+
+        $data = UpdateProjectLinkData::from([
+            'code' => $code,
+            'folder' => '/Users/someone/journal',
+            'remote' => 'git@example.com:someone/journal.git',
+        ]);
 
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
 
@@ -45,7 +50,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
 
         $this->expectException(ProjectRefused::class);
 
-        $data = new UpdateProjectLinkData(str_repeat('0', 64), '/Users/someone/journal');
+        $data = UpdateProjectLinkData::from(['code' => str_repeat('0', 64), 'folder' => '/Users/someone/journal']);
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
@@ -57,7 +62,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
 
         $this->expectException(ProjectRefused::class);
 
-        $data = new UpdateProjectLinkData($code, '/Users/someone/journal');
+        $data = UpdateProjectLinkData::from(['code' => $code, 'folder' => '/Users/someone/journal']);
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
@@ -69,7 +74,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
         $projects = $this->domain(ProjectsStore::class);
-        $created = $projects->create($actor, new CreateProjectData('Journal', $folder));
+        $created = $projects->create($actor, CreateProjectData::from(['name' => 'Journal', 'folder' => $folder]));
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 
@@ -83,7 +88,10 @@ final class UpdateProjectLinkTest extends EngineTestCase
     {
         [$project, $code] = $this->waitingProject($this->actor(), '');
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, new UpdateProjectLinkData($code, '/Users/someone/site')));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from([
+            'code' => $code,
+            'folder' => '/Users/someone/site',
+        ])));
 
         $linked = Project::query()->findOrFail($project->id);
         $this->assertSame(['site', '/Users/someone/site'], [$linked->name, $linked->folder]);

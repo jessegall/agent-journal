@@ -20,7 +20,13 @@ final class UpdateActorNameTest extends EngineTestCase
     public function test_an_agents_actor_goes_by_the_agents_name(): void
     {
         $participant = $this->domain(ActorsStore::class)->create();
-        $data = new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low');
+
+        $data = CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]);
 
         $this->dispatch(new CreateAgentCommand($participant->id, $this->accountId(), $data, None::create()));
 

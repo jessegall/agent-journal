@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * options behind its caret.
  */
 #[TypeScript]
-final class PageActionData extends Data
+final class PageActionData extends JournalData
 {
     /**
      * @param  list<PageActionData>  $options

@@ -27,6 +27,6 @@ final readonly class SubshellParser implements CommandTypeParser
         $cursor->expect(Operator::CloseParenthesis);
         $cursor->leave();
 
-        return new CompoundNode($body, true, $cursor->redirects());
+        return CompoundNode::from(['body' => $body, 'isSubshell' => true, 'redirects' => $cursor->redirects()]);
     }
 }

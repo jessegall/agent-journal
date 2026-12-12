@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a chat message is written with: its body and the files sent with it.
  */
-final class CreateChatMessageData extends Data
+final class CreateChatMessageData extends JournalData
 {
     /**
      * @param  list<UploadedFile>  $files

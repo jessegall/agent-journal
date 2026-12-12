@@ -22,7 +22,7 @@ final class RemoveMessageReaderTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $inboxes = $this->domain(InboxesStore::class);
-        $message = $inboxes->createMessage($writer, $inbox->id, new CreateMessageData('Seen'));
+        $message = $inboxes->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Seen']));
         $inboxes->readMessage($writer, $inbox->id, $message->id);
         $this->recordEvents();
 
@@ -34,6 +34,6 @@ final class RemoveMessageReaderTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

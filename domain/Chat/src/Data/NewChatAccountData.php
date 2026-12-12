@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * defaults first.
  */
 #[TypeScript]
-final class NewChatAccountData extends Data
+final class NewChatAccountData extends JournalData
 {
     /**
      * @param  list<string>  $models

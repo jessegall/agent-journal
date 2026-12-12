@@ -25,7 +25,13 @@ final class SkillsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $skills = $this->domain(SkillsStore::class);
-        $skill = $skills->create($user, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages', true));
+
+        $skill = $skills->create($user, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+            'isRequired' => true,
+        ]));
 
         $allowed = [
             $this->tool($agent, ToolType::Write),
@@ -48,7 +54,12 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $this->domain(SkillsStore::class)->create($user, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+
+        $this->domain(SkillsStore::class)->create($user, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ]));
 
         $decisions = [];
 
@@ -64,8 +75,20 @@ final class SkillsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $skills = $this->domain(SkillsStore::class);
-        $skill = $skills->create($user, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages', true));
-        $skills->create($user, new CreateSkillData('Tasks', 'Read before declaring a task.', '# Tasks'));
+
+        $skill = $skills->create($user, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+            'isRequired' => true,
+        ]));
+
+        $skills->create($user, CreateSkillData::from([
+            'name' => 'Tasks',
+            'description' => 'Read before declaring a task.',
+            'body' => '# Tasks',
+        ]));
+
         $skills->read($agent, $skill->id);
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
 

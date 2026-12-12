@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
 
 /**
  * A shell line as the journal read it: how far it could be read and the segments it is made of, in order.
  */
-final class ShellLine extends Dto
+final class ShellLine extends JournalDto
 {
     /**
      * @param  list<CommandSegment>  $segments

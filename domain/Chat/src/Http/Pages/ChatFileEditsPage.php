@@ -55,7 +55,11 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
 
     public static function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::File, 'No files changed yet', 'Each file the agent changes shows here with the lines it added and removed.');
+        return PageNoticeData::from([
+            'icon' => Icon::File,
+            'title' => 'No files changed yet',
+            'text' => 'Each file the agent changes shows here with the lines it added and removed.',
+        ]);
     }
 
     public static function panelComponent(): PageComponentData

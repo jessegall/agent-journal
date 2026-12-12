@@ -45,7 +45,7 @@ final class WelcomeSetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Get started'));
+        return new Some(SetupActionData::from(['label' => 'Get started']));
     }
 
     protected function isCentred(): bool

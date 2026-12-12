@@ -24,8 +24,8 @@ final class UpdateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $member = $this->actor();
-        $inbox = $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2))));
+        $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
+        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $chatPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
         $this->recordEvents();
 
@@ -43,8 +43,8 @@ final class UpdateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
         $member = $this->actor();
-        $inbox = $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2))));
+        $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
+        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $this->dispatch(new UpdateUploadCommand($member->getKey(), $inbox->id, $upload->id));
 
         $this->expectExceptionObject(InboxRefused::uploadShared($upload->id));

@@ -134,7 +134,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
 
         Queue::fake();
-        $data = new CreateRepositoryImportData(self::READABLE_REPOSITORY);
+        $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
         $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
 
@@ -149,7 +149,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $docker->shouldReceive('withTemporaryContainer')->andReturnUsing(function (ContainerStart $start, Closure $work) {
             $this->started[] = $start;
 
-            return $work(new Container('container-1', $start->name));
+            return $work(Container::from(['id' => 'container-1', 'name' => $start->name]));
         });
 
         $docker->shouldReceive('waitForExit')->andReturn($exitCode);

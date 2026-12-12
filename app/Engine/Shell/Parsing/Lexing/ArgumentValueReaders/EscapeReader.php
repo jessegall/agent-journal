@@ -25,7 +25,11 @@ final readonly class EscapeReader implements ArgumentValueReader
         $cursor->advance(2);
         $text = $this->textOf($escaped);
 
-        return new ArgumentValue(ArgumentValueType::Escape, $cursor->spanFrom($start), $text);
+        return ArgumentValue::from([
+            'type' => ArgumentValueType::Escape,
+            'span' => $cursor->spanFrom($start),
+            'text' => $text,
+        ]);
     }
 
     /**

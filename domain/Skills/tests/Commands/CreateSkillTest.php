@@ -19,8 +19,17 @@ final class CreateSkillTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateSkillCommand($authenticatedActorId, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
-        $second = $this->dispatch(new CreateSkillCommand($authenticatedActorId, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
+        $first = $this->dispatch(new CreateSkillCommand($authenticatedActorId, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ])));
+
+        $second = $this->dispatch(new CreateSkillCommand($authenticatedActorId, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ])));
 
         $this->assertSame('Messages', $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -29,7 +38,11 @@ final class CreateSkillTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateSkillCommand($this->actor()->getKey(), new CreateSkillData('  ', 'Read before answering messages.', '# Messages'));
+        $command = new CreateSkillCommand($this->actor()->getKey(), CreateSkillData::from([
+            'name' => '  ',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), SkillRefused::class);
         $this->assertDatabaseCount('skills', 0);

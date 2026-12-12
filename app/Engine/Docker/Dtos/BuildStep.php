@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use Spatie\LaravelData\Dto;
 
 /**
  * One line of Docker's response to a build: a step's output, or the error that failed the build.
  *
  * @method static array<int, static> collect(list<array<string, mixed>> $steps)
  */
-final class BuildStep extends Dto
+final class BuildStep extends JournalDto
 {
     public function __construct(public readonly string|null $error = null) {}
 

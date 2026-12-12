@@ -35,7 +35,7 @@ final readonly class CreateTaskController
      */
     public function __invoke(CreateTaskRequest $request): RedirectResponse
     {
-        $data = new CreateTaskData($request->title(), $request->brief());
+        $data = CreateTaskData::from(['title' => $request->title(), 'brief' => $request->brief()]);
         $created = $this->commands->dispatch(new CreateTaskCommand($this->current->actor()->getKey(), $data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 

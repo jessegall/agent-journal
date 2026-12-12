@@ -35,7 +35,7 @@ final readonly class CreateProjectController
      */
     public function __invoke(CreateProjectRequest $request): RedirectResponse
     {
-        $data = new CreateProjectData($request->name(), $request->folder());
+        $data = CreateProjectData::from(['name' => $request->name(), 'folder' => $request->folder()]);
         $created = $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 

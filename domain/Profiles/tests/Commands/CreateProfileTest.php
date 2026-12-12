@@ -19,8 +19,19 @@ final class CreateProfileTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProfileCommand($authenticatedActorId, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
-        $second = $this->dispatch(new CreateProfileCommand($authenticatedActorId, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
+        $first = $this->dispatch(new CreateProfileCommand($authenticatedActorId, CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ])));
+
+        $second = $this->dispatch(new CreateProfileCommand($authenticatedActorId, CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ])));
 
         $this->assertSame('Worker', $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -29,7 +40,12 @@ final class CreateProfileTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateProfileCommand($this->actor()->getKey(), new CreateProfileData('  ', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        $command = new CreateProfileCommand($this->actor()->getKey(), CreateProfileData::from([
+            'name' => '  ',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
         $this->assertDatabaseCount('profiles', 0);

@@ -21,8 +21,17 @@ final class CreateNotificationTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
-        $second = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $first = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, CreateNotificationData::from([
+            'title' => self::SAMPLE_TASK_12_IS,
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ])));
+
+        $second = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, CreateNotificationData::from([
+            'title' => self::SAMPLE_TASK_12_IS,
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ])));
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +40,11 @@ final class CreateNotificationTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateNotificationCommand($this->actor()->getKey(), new CreateNotificationData('  ', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        $command = new CreateNotificationCommand($this->actor()->getKey(), CreateNotificationData::from([
+            'title' => '  ',
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), NotificationRefused::class);
         $this->assertDatabaseCount('notifications', 0);

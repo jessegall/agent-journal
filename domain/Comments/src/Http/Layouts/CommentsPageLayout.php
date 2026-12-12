@@ -43,7 +43,11 @@ abstract class CommentsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Speech, 'No comments yet', 'A comment is written on a record, such as a task or a document.');
+        return PageNoticeData::from([
+            'icon' => Icon::Speech,
+            'title' => 'No comments yet',
+            'text' => 'A comment is written on a record, such as a task or a document.',
+        ]);
     }
 
     final protected function listHref(): string

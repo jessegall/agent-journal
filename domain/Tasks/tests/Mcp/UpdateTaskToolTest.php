@@ -38,6 +38,9 @@ final class UpdateTaskToolTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData(self::SAMPLE_FIX_THE_SOCKET, 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => self::SAMPLE_FIX_THE_SOCKET,
+            'brief' => 'It drops.',
+        ]));
     }
 }

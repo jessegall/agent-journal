@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a list page is in its pages, and the addresses of the pages around it.
  */
 #[TypeScript]
-final class ListPagePagerData extends Data
+final class ListPagePagerData extends JournalData
 {
     public function __construct(
         public readonly int $page,

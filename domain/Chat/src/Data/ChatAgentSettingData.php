@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One setting of the chat's agent its menu offers, such as its model: the setting's title and the values to choose.
  */
 #[TypeScript]
-final class ChatAgentSettingData extends Data
+final class ChatAgentSettingData extends JournalData
 {
     /**
      * @param  list<ChatChoiceData>  $choices

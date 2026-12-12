@@ -76,7 +76,7 @@ final class CreateTerminalSessionRequest extends TerminalRequest
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();
 
-        return new CreateAgentData($name, $driver, $model, $effort);
+        return CreateAgentData::from(['name' => $name, 'driver' => $driver, 'model' => $model, 'effort' => $effort]);
     }
 
     /**

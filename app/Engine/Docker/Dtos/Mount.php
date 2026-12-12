@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\MountType;
-use Spatie\LaravelData\Dto;
 
 /**
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
  * named volume (any other source), or an empty folder that hides what lies beneath it. A bind never includes the mounts
  * under its source, so a container sees exactly the folder it was given.
  */
-final class Mount extends Dto
+final class Mount extends JournalDto
 {
     /**
      * The temporary folder of every agent image.

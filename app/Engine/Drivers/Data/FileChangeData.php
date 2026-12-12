@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
 
@@ -19,7 +19,7 @@ use Spatie\LaravelData\Optional;
  * how many lines it added and removed, and its changed lines with their context.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class FileChangeData extends Data
+final class FileChangeData extends JournalData
 {
     /**
      * @param  list<FileChangeEntryData>  $entries

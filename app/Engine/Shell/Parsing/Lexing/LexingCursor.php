@@ -202,7 +202,13 @@ final class LexingCursor
         $span = $this->spanFrom($start);
         $text = $span->slice($this->source);
 
-        return new ArgumentValue($type, $span, $text, $values, $tokens);
+        return ArgumentValue::from([
+            'type' => $type,
+            'span' => $span,
+            'text' => $text,
+            'values' => $values,
+            'tokens' => $tokens,
+        ]);
     }
 
     /**
@@ -322,7 +328,10 @@ final class LexingCursor
      */
     private function awaitBody(HereDocument $hereDocument, int $redirectPosition): void
     {
-        $this->waitingBodies[] = new WaitingHereDocument($hereDocument, $redirectPosition);
+        $this->waitingBodies[] = WaitingHereDocument::from([
+            'hereDocument' => $hereDocument,
+            'redirectPosition' => $redirectPosition,
+        ]);
     }
 
     /**
@@ -409,7 +418,15 @@ final class LexingCursor
         $delimiter = $delimiterArgument->literal()->getOrElse($text);
         $stripsTabs = $redirect->type === RedirectType::HereDocumentStrippingTabs;
         $isQuoted = $delimiterArgument->isQuoted();
-        $hereDocument = new HereDocument($delimiter, $isQuoted, $stripsTabs, None::create(), None::create());
+
+        $hereDocument = HereDocument::from([
+            'delimiter' => $delimiter,
+            'isQuoted' => $isQuoted,
+            'stripsTabs' => $stripsTabs,
+            'body' => None::create(),
+            'bodyArgument' => None::create(),
+        ]);
+
         $redirectSpan = $redirect->span();
         $this->awaitBody($hereDocument, $redirectSpan->start);
     }

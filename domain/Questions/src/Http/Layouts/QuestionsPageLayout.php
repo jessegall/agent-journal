@@ -43,7 +43,11 @@ abstract class QuestionsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Speech, 'No questions yet', 'A question waits here until it is answered.');
+        return PageNoticeData::from([
+            'icon' => Icon::Speech,
+            'title' => 'No questions yet',
+            'text' => 'A question waits here until it is answered.',
+        ]);
     }
 
     final protected function listHref(): string

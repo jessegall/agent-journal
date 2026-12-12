@@ -42,6 +42,6 @@ final class AddInboxMemberTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

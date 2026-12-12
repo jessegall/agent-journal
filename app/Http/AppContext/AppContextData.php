@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Engine\Data\JournalData;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
@@ -15,7 +16,6 @@ use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * once per client, and the side navigation of the page.
  */
 #[TypeScript]
-final class AppContextData extends Data implements ProvidesInertiaProperties
+final class AppContextData extends JournalData implements ProvidesInertiaProperties
 {
     #[DataResolver(InstallationDataResolver::class)]
     public OnceProp|InstallationData $installation;

@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Who wrote an entry of a chat, as its head shows them: their name, their initials and, for an agent, its driver's mark.
  */
 #[TypeScript]
-final class ChatAuthorData extends Data
+final class ChatAuthorData extends JournalData
 {
     private const string JOURNAL_NAME = 'Journal';
 

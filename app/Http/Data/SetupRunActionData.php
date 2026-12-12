@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One action of a setup in the setups list: visit a stage, or post a change to the run.
  */
 #[TypeScript]
-final class SetupRunActionData extends Data
+final class SetupRunActionData extends JournalData
 {
     public function __construct(
         public readonly string $label,

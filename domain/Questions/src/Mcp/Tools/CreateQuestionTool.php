@@ -35,9 +35,7 @@ final class CreateQuestionTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $title = $request->string('title')->toString();
-        $context = $request->string('context')->toString();
-        $data = CreateQuestionData::validateAndCreate(['title' => $title, 'context' => $context]);
+        $data = CreateQuestionData::from($request);
 
         return new CreateQuestionCommand($actor->getKey(), $data);
     }

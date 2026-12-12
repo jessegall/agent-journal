@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 
 /**
  * The body of an exec start request: attached, the response carries the command's output; detached, Docker runs it on
  * its own. Neither gives the command a terminal.
  */
-final class ExecStartConfigData extends Data
+final class ExecStartConfigData extends JournalData
 {
     private function __construct(
         #[MapOutputName('Detach')]

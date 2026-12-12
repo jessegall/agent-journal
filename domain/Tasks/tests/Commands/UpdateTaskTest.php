@@ -25,7 +25,7 @@ final class UpdateTaskTest extends EngineTestCase
         $task = $this->task();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateTaskCommand($task->id, new UpdateTaskData(status: TaskStatus::Started)));
+        $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started])));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status === 'started');
@@ -35,14 +35,14 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $task = $this->task();
         $actor = $this->actor()->getKey();
-        $data = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
+        $data = UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']);
         $ended = $this->dispatch(new UpdateTaskCommand($task->id, $data));
-        $restarted = new UpdateTaskCommand($task->id, new UpdateTaskData(status: TaskStatus::Started));
+        $restarted = new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
 
         $this->assertSame('Fixed.', $ended->outcome->get());
         $this->assertThrows(fn () => $this->dispatch($restarted), TaskRefused::class);
 
-        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, new UpdateTaskData(status: TaskStatus::Open)));
+        $reopened = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Open])));
 
         $this->assertSame(TaskStatus::Open, $reopened->status);
         $this->assertTrue($reopened->outcome->isEmpty());
@@ -50,6 +50,9 @@ final class UpdateTaskTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData(self::SAMPLE_FIX_THE_SOCKET, 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => self::SAMPLE_FIX_THE_SOCKET,
+            'brief' => 'It drops.',
+        ]));
     }
 }

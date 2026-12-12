@@ -55,7 +55,11 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
 
     public static function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Agents, 'No subagents started yet', 'A subagent the agent starts for a side job shows here with its brief and its answer.');
+        return PageNoticeData::from([
+            'icon' => Icon::Agents,
+            'title' => 'No subagents started yet',
+            'text' => 'A subagent the agent starts for a side job shows here with its brief and its answer.',
+        ]);
     }
 
     public static function panelComponent(): PageComponentData

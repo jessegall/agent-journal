@@ -21,7 +21,7 @@ final class DeleteMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Gone soon'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Gone soon']));
         $this->recordEvents();
 
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
@@ -32,6 +32,6 @@ final class DeleteMessageTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

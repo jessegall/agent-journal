@@ -33,16 +33,25 @@ final class UpdatePlanToolTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData(self::SAMPLE_SHIP_IT, 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), CreatePlanData::from([
+            'title' => self::SAMPLE_SHIP_IT,
+            'brief' => 'Release 6.',
+        ]));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+            'title' => 'Build',
+            'goal' => 'It runs.',
+        ]));
     }
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 }

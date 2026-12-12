@@ -295,7 +295,11 @@ final class DriverRun extends RootModel
 
         foreach ($requests as $request) {
             $callId = HookPayload::fromArray($request->payload)->toolCallId();
-            $calls[] = new DriverRunToolCall($request, Option::fromArraysValue($finishesById, $callId));
+
+            $calls[] = DriverRunToolCall::from([
+                'request' => $request,
+                'finish' => Option::fromArraysValue($finishesById, $callId),
+            ]);
         }
 
         return $calls;

@@ -94,6 +94,6 @@ final class ChatNewPage extends PageObject
      */
     private static function projectOption(Project $project): CreationOptionData
     {
-        return new CreationOptionData($project->id, $project->name);
+        return CreationOptionData::from(['value' => $project->id, 'label' => $project->name]);
     }
 }

@@ -20,10 +20,10 @@ final class ReadChatControllerTest extends EngineTestCase
         $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$different, $viewer]);
-        $inboxes->createMessage($different, $chat->id, new CreateMessageData('First'));
-        $inboxes->createMessage($different, $chat->id, new CreateMessageData('Second'));
-        $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
+        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'First']));
+        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'Second']));
+        $inboxes->createMessage($viewer, $chat->id, CreateMessageData::from(['body' => 'Mine']));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read")->assertRedirect("/chats/{$chat->id}");
 
@@ -34,8 +34,8 @@ final class ReadChatControllerTest extends EngineTestCase
     public function test_reading_a_chat_opens_its_closed_tab_again(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$viewer]);
-        $this->domain(InboxesStore::class)->updateMember($viewer, $chat->id, new UpdateInboxMemberData(isHidden: true));
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $this->domain(InboxesStore::class)->updateMember($viewer, $chat->id, UpdateInboxMemberData::from(['isHidden' => true]));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");
 

@@ -26,8 +26,8 @@ final class InboxesRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Team'), [$user, $agent]);
-        $message = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Please look at the socket.'));
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
+        $message = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
         $allowed = [
             $this->tool($agent, ToolType::Write),
@@ -51,8 +51,8 @@ final class InboxesRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Team'), [$user, $agent]);
-        $message = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Please look at the socket.'));
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
+        $message = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
         foreach (range(1, 3) as $use) {
             $this->tool($agent, ToolType::Write);
@@ -70,8 +70,8 @@ final class InboxesRootStateTest extends EngineTestCase
         $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Notes'), [$agent]);
-        $inboxes->createMessage($agent, $inbox->id, new CreateMessageData('A note to myself.'));
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Notes']), [$agent]);
+        $inboxes->createMessage($agent, $inbox->id, CreateMessageData::from(['body' => 'A note to myself.']));
 
         $decisions = [];
 

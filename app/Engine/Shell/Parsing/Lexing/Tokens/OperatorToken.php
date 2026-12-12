@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\Operator;
-use Spatie\LaravelData\Dto;
 
 /**
  * A control operator of a shell line.
  */
-final class OperatorToken extends Dto implements Token
+final class OperatorToken extends JournalDto implements Token
 {
     public function __construct(
         public readonly Operator $operator,

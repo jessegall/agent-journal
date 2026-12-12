@@ -46,6 +46,10 @@ final class DocumentShowPageTest extends EngineTestCase
 
     private function document(): DocumentResource
     {
-        return $this->domain(DocumentsStore::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
+        return $this->domain(DocumentsStore::class)->create($this->actor(), CreateDocumentData::from([
+            'title' => 'Domain blueprint',
+            'abstract' => 'How every domain is built.',
+            'body' => '# Domain blueprint',
+        ]));
     }
 }

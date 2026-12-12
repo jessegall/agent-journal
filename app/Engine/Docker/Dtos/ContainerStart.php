@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Support\ContainerDescriptor;
-use Spatie\LaravelData\Dto;
 
 /**
  * What a new container is started from: its image, the name it runs under, the command it runs, its environment, the
  * extra host names it resolves and what is mounted into it.
  */
-final class ContainerStart extends Dto
+final class ContainerStart extends JournalDto
 {
     /**
      * @param  list<string>  $command

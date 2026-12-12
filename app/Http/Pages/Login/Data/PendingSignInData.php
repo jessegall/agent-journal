@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Login\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Contracts\Session\Session;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 
 /**
  * A sign-in whose password matched and that waits for its two-step code, kept in the session between the two steps.
  */
-final class PendingSignInData extends Data
+final class PendingSignInData extends JournalData
 {
     private const string SESSION_KEY = 'login.pending';
 

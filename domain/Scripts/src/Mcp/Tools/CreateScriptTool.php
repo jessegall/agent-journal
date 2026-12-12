@@ -34,8 +34,7 @@ final class CreateScriptTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $values = $request->only(['name', 'source']);
-        $data = CreateScriptData::validateAndCreate($values);
+        $data = CreateScriptData::from($request);
 
         return new CreateScriptCommand($actor->getKey(), $data);
     }

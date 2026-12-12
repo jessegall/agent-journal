@@ -161,12 +161,17 @@ final class FolderSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     protected function options(): array
     {
-        $command = new SetupOptionData(self::COMMAND, Icon::Terminal, 'Run one command', "Run one command in your project's folder.");
+        $command = SetupOptionData::from([
+            'choice' => self::COMMAND,
+            'icon' => Icon::Terminal,
+            'title' => 'Run one command',
+            'line' => "Run one command in your project's folder.",
+        ]);
 
         if (! $this->bridge->isOn()) {
             return [
@@ -174,7 +179,12 @@ final class FolderSetupPage extends SetupStepPageLayout
             ];
         }
 
-        $picker = new SetupOptionData(self::PICKER, Icon::Project, 'Choose a folder', "Pick your project's folder on this machine.");
+        $picker = SetupOptionData::from([
+            'choice' => self::PICKER,
+            'icon' => Icon::Project,
+            'title' => 'Choose a folder',
+            'line' => "Pick your project's folder on this machine.",
+        ]);
 
         return [
             $picker,

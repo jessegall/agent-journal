@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * centred or wide.
  */
 #[TypeScript]
-final class SetupStepLayoutData extends Data
+final class SetupStepLayoutData extends JournalData
 {
     /**
      * @param  list<SetupOptionData>  $options

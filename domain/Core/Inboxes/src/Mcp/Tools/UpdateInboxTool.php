@@ -34,7 +34,7 @@ final class UpdateInboxTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $data = UpdateInboxData::validateAndCreate(['label' => $request->string('label')->toString()]);
+        $data = UpdateInboxData::from($request);
 
         return new UpdateInboxCommand($request->string('inbox')->toString(), $data);
     }

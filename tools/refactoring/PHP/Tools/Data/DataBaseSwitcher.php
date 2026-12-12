@@ -24,7 +24,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class DataBaseSwitcher extends RefactorTool
 {
-    private const string SPATIE = 'Spatie\\LaravelData\\';
+    private const string BASE = 'App\\Engine\\Data\\Journal';
+
+    /**
+     * Spatie's own bases, which a class not yet on the journal's base still extends.
+     */
+    private const string SPATIE_BASE = 'Spatie\\LaravelData\\';
 
     /**
      * The folder of each base inside a subject.
@@ -122,16 +127,18 @@ final class DataBaseSwitcher extends RefactorTool
 
         $extends = $declaration->extends;
 
-        if (CodebaseTree::resolvedNameOf($extends) !== self::SPATIE.$from) {
+        $current = CodebaseTree::resolvedNameOf($extends);
+
+        if ($current !== self::BASE.$from && $current !== self::SPATIE_BASE.$from) {
             fwrite(STDERR, "{$class}: does not extend {$from} directly; switch it by hand\n");
 
             return;
         }
 
-        $declaration->extends = $extends instanceof FullyQualified ? new FullyQualified(self::SPATIE.$to) : new Name($to);
+        $declaration->extends = $extends instanceof FullyQualified ? new FullyQualified(self::BASE.$to) : new Name('Journal'.$to);
 
         if (! $extends instanceof FullyQualified) {
-            $file->import(self::SPATIE.$to);
+            $file->import(self::BASE.$to);
         }
 
         $file->markChanged();

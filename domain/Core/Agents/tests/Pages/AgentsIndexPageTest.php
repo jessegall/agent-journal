@@ -25,8 +25,20 @@ final class AgentsIndexPageTest extends EngineTestCase
         $agents = $this->domain(AgentsStore::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
-        $agents->create($first, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
-        $newest = $agents->create($second, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+
+        $agents->create($first, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $newest = $agents->create($second, $this->accountId(), CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('agents/Index')

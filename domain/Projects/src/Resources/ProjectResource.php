@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Resources;
 
+use App\Engine\Data\JournalResource;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A project as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ProjectResource extends Resource
+final class ProjectResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

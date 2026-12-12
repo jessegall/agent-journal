@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new rule is made with.
  */
-final class CreateRuleData extends Data
+final class CreateRuleData extends JournalData
 {
     public function __construct(
         #[Max(2000)]

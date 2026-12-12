@@ -23,7 +23,7 @@ final class UpdateMemoryTest extends EngineTestCase
         $memory = $this->memory();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateMemoryCommand($memory->id, new UpdateMemoryData(text: self::SAMPLE_RUN_ONLY_THE)));
+        $updated = $this->dispatch(new UpdateMemoryCommand($memory->id, UpdateMemoryData::from(['text' => self::SAMPLE_RUN_ONLY_THE])));
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $updated->text);
         $this->assertRaised(MemoryUpdated::class);
@@ -31,6 +31,9 @@ final class UpdateMemoryTest extends EngineTestCase
 
     private function memory(): MemoryResource
     {
-        return $this->domain(MemoryStore::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
+        return $this->domain(MemoryStore::class)->create($this->actor(), CreateMemoryData::from([
+            'text' => 'Run only the domain tests.',
+            'weight' => 9,
+        ]));
     }
 }

@@ -50,9 +50,25 @@ final readonly class ShippedProfileCreator
     private static function shipped(): array
     {
         return [
-            new CreateProfileData(Profile::DEFAULT_NAME, 'claude', 'opus', self::MAIN_AGENT_BRIEF, isMainAgent: true),
-            new CreateProfileData('Reviewer', 'claude', 'opus', 'Review the change you are given and report what is wrong, with the file and the line.'),
-            new CreateProfileData('Researcher', 'claude', 'sonnet', 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.'),
+            CreateProfileData::from([
+                'name' => Profile::DEFAULT_NAME,
+                'program' => 'claude',
+                'model' => 'opus',
+                'brief' => self::MAIN_AGENT_BRIEF,
+                'isMainAgent' => true,
+            ]),
+            CreateProfileData::from([
+                'name' => 'Reviewer',
+                'program' => 'claude',
+                'model' => 'opus',
+                'brief' => 'Review the change you are given and report what is wrong, with the file and the line.',
+            ]),
+            CreateProfileData::from([
+                'name' => 'Researcher',
+                'program' => 'claude',
+                'model' => 'sonnet',
+                'brief' => 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.',
+            ]),
         ];
     }
 }

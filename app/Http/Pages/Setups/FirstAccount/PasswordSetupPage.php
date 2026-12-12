@@ -64,11 +64,11 @@ final class PasswordSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Create account'));
+        return new Some(SetupActionData::from(['label' => 'Create account']));
     }
 }

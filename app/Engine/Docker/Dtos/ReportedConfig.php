@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Dto;
 
 /**
  * What a container was created with, as Docker reports it: its image, command, working folder and labels.
  */
-final class ReportedConfig extends Dto
+final class ReportedConfig extends JournalDto
 {
     /**
      * @param  list<string>  $command

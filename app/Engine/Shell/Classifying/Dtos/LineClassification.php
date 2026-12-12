@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Classifying\Enums\Action;
-use Spatie\LaravelData\Dto;
 
 /**
  * What a shell line does: each segment's classification and the actions of the line's own syntax, such as a redirect
  * that writes a file or a job left in the background.
  */
-final class LineClassification extends Dto
+final class LineClassification extends JournalDto
 {
     /**
      * @param  list<SegmentClassification>  $segments

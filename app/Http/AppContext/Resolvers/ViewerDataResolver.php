@@ -30,6 +30,11 @@ final readonly class ViewerDataResolver implements PageResolver
          */
         $user = $this->guard->user();
 
-        return new ViewerData(self::ROLE, $user->getKey(), $user->name, false);
+        return ViewerData::from([
+            'type' => self::ROLE,
+            'id' => $user->getKey(),
+            'name' => $user->name,
+            'canShare' => false,
+        ]);
     }
 }

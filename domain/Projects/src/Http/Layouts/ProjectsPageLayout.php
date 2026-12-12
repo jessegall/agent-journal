@@ -48,7 +48,11 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Project, 'No projects yet', 'A project names a folder on the host the agents work in.');
+        return PageNoticeData::from([
+            'icon' => Icon::Project,
+            'title' => 'No projects yet',
+            'text' => 'A project names a folder on the host the agents work in.',
+        ]);
     }
 
     /**
@@ -87,8 +91,18 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Project name'),
-            new CreationFieldData('folder', 'Folder', CreationFieldType::Text, '/path/to/the/project'),
+            CreationFieldData::from([
+                'name' => 'name',
+                'label' => 'Name',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'Project name',
+            ]),
+            CreationFieldData::from([
+                'name' => 'folder',
+                'label' => 'Folder',
+                'type' => CreationFieldType::Text,
+                'placeholder' => '/path/to/the/project',
+            ]),
         ];
 
         $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', route('projects.store'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Resources;
 
+use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -12,13 +13,12 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * An agent as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class AgentResource extends Resource implements ActionNotice
+final class AgentResource extends JournalResource implements ActionNotice
 {
     /**
      * @param  class-string<Driver>  $driver

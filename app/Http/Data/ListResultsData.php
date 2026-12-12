@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The items of one page of a list, its pager and how many items the whole list holds.
  */
 #[TypeScript]
-final class ListResultsData extends Data
+final class ListResultsData extends JournalData
 {
     /**
      * @param  list<ListPageItemData>  $items

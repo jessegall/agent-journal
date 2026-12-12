@@ -35,7 +35,7 @@ final class CreateMessageTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $data = CreateMessageData::validateAndCreate(['body' => $request->string('body')->toString()]);
+        $data = CreateMessageData::from($request);
 
         $inboxId = $request->string('inbox')->toString();
 

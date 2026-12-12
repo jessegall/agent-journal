@@ -53,6 +53,9 @@ final class FadeMemoriesTest extends EngineTestCase
 
     private function memory(Actor $actor, int $weight): MemoryResource
     {
-        return $this->domain(MemoryStore::class)->create($actor, new CreateMemoryData('Run only the domain tests.', $weight));
+        return $this->domain(MemoryStore::class)->create($actor, CreateMemoryData::from([
+            'text' => 'Run only the domain tests.',
+            'weight' => $weight,
+        ]));
     }
 }

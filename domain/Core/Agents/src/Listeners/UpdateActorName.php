@@ -21,6 +21,6 @@ final readonly class UpdateActorName
      */
     public function handle(AgentCreated|AgentUpdated $event): void
     {
-        $this->actors->update($event->actorId, new UpdateActorData($event->name));
+        $this->actors->update($event->actorId, UpdateActorData::from(['name' => $event->name]));
     }
 }

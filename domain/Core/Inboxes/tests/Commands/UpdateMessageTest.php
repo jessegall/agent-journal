@@ -23,10 +23,10 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Draft'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Draft']));
         $this->recordEvents();
 
-        $this->dispatch(new UpdateMessageCommand($writer->getKey(), $inbox->id, $message->id, new UpdateMessageData('Final')));
+        $this->dispatch(new UpdateMessageCommand($writer->getKey(), $inbox->id, $message->id, UpdateMessageData::from(['body' => 'Final'])));
 
         $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Final']);
         $this->assertRaised(MessageUpdated::class);
@@ -36,14 +36,14 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Mine'));
-        $command = new UpdateMessageCommand($this->newActor()->getKey(), $inbox->id, $message->id, new UpdateMessageData('Theirs'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Mine']));
+        $command = new UpdateMessageCommand($this->newActor()->getKey(), $inbox->id, $message->id, UpdateMessageData::from(['body' => 'Theirs']));
 
         $this->assertThrows(fn () => $this->dispatch($command), MessageRefused::class);
     }
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What an inbox is changed to.
  */
-final class UpdateInboxData extends Data
+final class UpdateInboxData extends JournalData
 {
     public function __construct(
         #[Max(120)]

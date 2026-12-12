@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * and its agent's mark and state.
  */
 #[TypeScript]
-final class ChatTabData extends Data
+final class ChatTabData extends JournalData
 {
     /**
      * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read

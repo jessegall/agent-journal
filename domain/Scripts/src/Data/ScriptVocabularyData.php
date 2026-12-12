@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\States\Enums\HookType;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * names after ON.
  */
 #[TypeScript]
-final class ScriptVocabularyData extends Data
+final class ScriptVocabularyData extends JournalData
 {
     /**
      * The statements and parts of a handler the parser reads.

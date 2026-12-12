@@ -59,14 +59,14 @@ final readonly class NavigationDataResolver implements PageResolver
 
         $appPages = new NavigationItem('settings', 'Settings', Icon::Settings);
         $items = [];
-        $groups = [new NavigationGroupData(self::GROUP, 'Journal')];
+        $groups = [NavigationGroupData::from(['key' => self::GROUP, 'label' => 'Journal'])];
 
         foreach ([
             ...$entries,
             $appPages,
         ] as $entry) {
             if ($entry instanceof NavigationGroup) {
-                $groups[] = new NavigationGroupData($entry->key, $entry->label);
+                $groups[] = NavigationGroupData::from(['key' => $entry->key, 'label' => $entry->label]);
 
                 $items = [
                     ...$items,

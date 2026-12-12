@@ -24,7 +24,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->notificationFor($actor, $actor->getKey());
         $this->notificationFor($actor, $actor->getKey());
         $read = $this->notificationFor($actor, $actor->getKey());
-        $markRead = new UpdateNotificationData(status: NotificationStatus::Read);
+        $markRead = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
         $this->domain(NotificationsStore::class)->update($read->id, $markRead);
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
@@ -52,7 +52,11 @@ final class NotificationBellPropsDataTest extends EngineTestCase
 
     private function notificationFor(Actor $creator, string $recipient): NotificationResource
     {
-        $data = new CreateNotificationData('Task 12 is done', 'The worker finished it.', $recipient);
+        $data = CreateNotificationData::from([
+            'title' => 'Task 12 is done',
+            'text' => 'The worker finished it.',
+            'recipient' => $recipient,
+        ]);
 
         return $this->domain(NotificationsStore::class)->create($creator, $data);
     }

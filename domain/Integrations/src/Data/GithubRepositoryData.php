@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Support\Carbon;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A repository the connected GitHub account can read, as the repository picker shows it.
  */
 #[TypeScript]
-final class GithubRepositoryData extends Data
+final class GithubRepositoryData extends JournalData
 {
     public function __construct(
         public readonly string $fullName,

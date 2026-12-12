@@ -31,7 +31,7 @@ final readonly class MarkTurnDone
         $endsTurn = $isAgentReply && ! $isStopped;
 
         if ($endsTurn) {
-            $data = new CreateChatMarkData(ChatMarkType::Done);
+            $data = CreateChatMarkData::from(['type' => ChatMarkType::Done]);
 
             $this->commands->dispatch(
                 new CreateChatMarkCommand($created->writerId, $created->inboxId, $data, None::create()),

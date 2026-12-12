@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 
 /**
  * How many operands a program takes: its slots, whether the last slot repeats, and the fewest it needs.
  */
-final class OperandRuleData extends Data
+final class OperandRuleData extends JournalData
 {
     public function __construct(
         public readonly int $slots,

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * The name an actor goes by.
  */
-final class UpdateActorData extends Data
+final class UpdateActorData extends JournalData
 {
     public function __construct(
         #[Max(120)]

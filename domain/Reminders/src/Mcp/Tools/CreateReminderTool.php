@@ -34,9 +34,7 @@ final class CreateReminderTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $title = $request->string('title')->toString();
-        $dueAt = $request->string('due_at')->toString();
-        $data = CreateReminderData::validateAndCreate(['title' => $title, 'dueAt' => $dueAt]);
+        $data = CreateReminderData::from($request);
 
         return new CreateReminderCommand($actor->getKey(), $data);
     }

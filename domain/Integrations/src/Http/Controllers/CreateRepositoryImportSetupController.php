@@ -52,7 +52,7 @@ final readonly class CreateRepositoryImportSetupController
     private function createImport(string $accountId, string $repository): RepositoryImportResource
     {
         $authenticatedActorId = $this->current->actor()->getKey();
-        $data = new CreateRepositoryImportData($repository);
+        $data = CreateRepositoryImportData::from(['repository' => $repository]);
 
         $command = new CreateRepositoryImportCommand($authenticatedActorId, $accountId, $data);
 

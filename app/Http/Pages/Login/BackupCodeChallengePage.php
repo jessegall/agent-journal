@@ -69,6 +69,6 @@ final class BackupCodeChallengePage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Sign in'));
+        return new Some(SetupActionData::from(['label' => 'Sign in']));
     }
 }

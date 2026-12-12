@@ -43,7 +43,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $done = $this->task();
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
-        $finished = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
+        $finished = UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']);
         $this->domain(TasksStore::class)->update($done->id, $finished);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
@@ -53,16 +53,25 @@ final class PlansIndexPageTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), CreatePlanData::from([
+            'title' => 'Ship it',
+            'brief' => 'Release 6.',
+        ]));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+            'title' => 'Build',
+            'goal' => 'It runs.',
+        ]));
     }
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 }

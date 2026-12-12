@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * an answer is sent.
  */
 #[TypeScript]
-final class ChatQuestionData extends Data
+final class ChatQuestionData extends JournalData
 {
     /**
      * @param  Option<string>  $answer

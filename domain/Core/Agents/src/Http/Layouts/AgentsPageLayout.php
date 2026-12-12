@@ -68,7 +68,11 @@ abstract class AgentsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Agents, 'No agents yet', 'An agent is the named, numbered profile of an actor.');
+        return PageNoticeData::from([
+            'icon' => Icon::Agents,
+            'title' => 'No agents yet',
+            'text' => 'An agent is the named, numbered profile of an actor.',
+        ]);
     }
 
     final protected function listHref(): string

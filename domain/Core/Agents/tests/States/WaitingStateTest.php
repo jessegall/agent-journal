@@ -94,10 +94,18 @@ final class WaitingStateTest extends EngineTestCase
     private function waitingActor(): string
     {
         $actorId = $this->domain(ActorsStore::class)->create()->id;
-        $segments = [new WrappedSegmentData(self::SEGMENT, self::COMMAND)];
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
-        $this->dispatch(new CreateAgentWaitCommand($actorId, new CreateAgentWaitData(self::COMMAND, self::TITLE)));
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
+
+        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ])));
 
         return $actorId;
     }
@@ -107,7 +115,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function stopCommand(): void
     {
-        $data = new UpdateShellSegmentData(ShellSegmentSignal::Stopped, 2.0, 3);
+        $data = UpdateShellSegmentData::from(['signal' => ShellSegmentSignal::Stopped, 'at' => 2.0, 'exitCode' => 3]);
         $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, $data));
     }
 

@@ -21,11 +21,20 @@ trait LinksFolders
     private function linkedFolderKey(Actor $actor): string
     {
         $projects = $this->domain(ProjectsStore::class);
-        $created = $projects->create($actor, new CreateProjectData('Journal', '/projects/journal'));
+
+        $created = $projects->create($actor, CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
         $code = $project->currentLink()->get()->oneTimeCode()->get();
-        $projects->linkFolder($project->id, new UpdateProjectLinkData($code, '/Users/someone/journal'));
+
+        $projects->linkFolder($project->id, UpdateProjectLinkData::from([
+            'code' => $code,
+            'folder' => '/Users/someone/journal',
+        ]));
 
         return $project->currentLink()->get()->key()->get();
     }

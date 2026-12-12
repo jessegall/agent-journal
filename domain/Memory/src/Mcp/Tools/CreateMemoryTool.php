@@ -34,9 +34,7 @@ final class CreateMemoryTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $text = $request->string('text')->toString();
-        $weight = $request->integer('weight');
-        $data = CreateMemoryData::validateAndCreate(['text' => $text, 'weight' => $weight]);
+        $data = CreateMemoryData::from($request);
 
         return new CreateMemoryCommand($actor->getKey(), $data);
     }

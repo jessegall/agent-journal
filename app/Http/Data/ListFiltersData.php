@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Casts\OptionCast;
-use PhpOption\None;
+use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The address of a list page without a record chosen, and the filters it offers.
  */
 #[TypeScript]
-final class ListFiltersData extends Data
+final class ListFiltersData extends JournalData
 {
     /**
      * @param  list<PageLinkData>  $choices

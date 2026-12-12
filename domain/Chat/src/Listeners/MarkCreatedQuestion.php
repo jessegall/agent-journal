@@ -38,7 +38,7 @@ final readonly class MarkCreatedQuestion
         )->flatMap(ChatSubject::chatIdOf(...));
 
         foreach ($chat as $inboxId) {
-            $data = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
+            $data = CreateChatMarkData::from(['type' => ChatMarkType::Question, 'subject' => $created->questionId]);
 
             $this->commands->dispatch(
                 new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),

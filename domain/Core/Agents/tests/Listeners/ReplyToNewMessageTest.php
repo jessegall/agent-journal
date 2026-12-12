@@ -27,11 +27,18 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
-        $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user, $agentActor]);
 
-        $question = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Reply with exactly the word: apple'));
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $inboxes = $this->domain(InboxesStore::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+
+        $question = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Reply with exactly the word: apple']));
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,
@@ -55,13 +62,20 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user]);
-        $replied = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
+        $replied = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
         $inboxes->addMember($inbox->id, $agentActor);
 
-        $reply = new CreateMessageData('Reply with exactly the word: apple');
+        $reply = CreateMessageData::from(['body' => 'Reply with exactly the word: apple']);
         $inboxes->createReply($user, $inbox->id, $replied->id, $reply);
 
         $this->assertDatabaseHas('messages', [

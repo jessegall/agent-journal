@@ -26,7 +26,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateAgentCommand($agent->id, new UpdateAgentData('Grace')));
+        $updated = $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
 
         $this->assertSame([
             $agent->number,
@@ -44,7 +44,7 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_the_model_and_effort_change_for_the_next_run(): void
     {
         $agent = $this->agent();
-        $data = new UpdateAgentData(model: 'opus', effort: 'high');
+        $data = UpdateAgentData::from(['model' => 'opus', 'effort' => 'high']);
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
@@ -57,7 +57,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $this->recordEvents();
 
-        $this->dispatch(new UpdateAgentCommand($agent->id, new UpdateAgentData('Ada')));
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Ada'])));
 
         $this->assertNotRaised(AgentUpdated::class);
     }
@@ -65,7 +65,7 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $agent = $this->agent();
-        $command = new UpdateAgentCommand($agent->id, new UpdateAgentData(''));
+        $command = new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => '']));
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
         $this->assertDatabaseHas('agents', ['id' => $agent->id, 'name' => 'Ada']);
@@ -76,6 +76,11 @@ final class UpdateAgentTest extends EngineTestCase
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+        return $this->domain(AgentsStore::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
     }
 }

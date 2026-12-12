@@ -64,7 +64,7 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
             return;
         }
 
-        $reply = new CreateMessageData($sessionReply->text);
+        $reply = CreateMessageData::from(['body' => $sessionReply->text]);
         $inboxes->createMessage($actor, $inboxId, $reply);
     }
 

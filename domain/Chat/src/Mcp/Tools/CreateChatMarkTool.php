@@ -38,9 +38,7 @@ final class CreateChatMarkTool extends CommandTool
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $inboxId = $request->string('inbox')->toString();
-        $type = $request->string('type')->toString();
-        $subject = $request->string('subject')->toString();
-        $data = CreateChatMarkData::validateAndCreate(['type' => $type, 'subject' => $subject]);
+        $data = CreateChatMarkData::from($request);
 
         return new CreateChatMarkCommand($actor->getKey(), $inboxId, $data, None::create());
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
-use Spatie\LaravelData\Dto;
+use App\Engine\Data\JournalDto;
 
-final class ContainerLimit extends Dto
+final class ContainerLimit extends JournalDto
 {
     private const int UNITS = 1_000_000_000;
 

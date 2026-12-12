@@ -83,7 +83,11 @@ abstract class FilesPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::File, 'No files yet', 'A file you give in a chat shows here.');
+        return PageNoticeData::from([
+            'icon' => Icon::File,
+            'title' => 'No files yet',
+            'text' => 'A file you give in a chat shows here.',
+        ]);
     }
 
     final protected function itemComponent(): Option

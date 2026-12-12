@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the query value it sends and the address it visits, the list as it is without its search and its page.
  */
 #[TypeScript]
-final class ListSearchData extends Data
+final class ListSearchData extends JournalData
 {
     public function __construct(
         public readonly string $label,

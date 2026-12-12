@@ -34,8 +34,7 @@ final class CreateRepositoryImportTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $repository = $request->string('repository')->toString();
-        $data = CreateRepositoryImportData::validateAndCreate(['repository' => $repository]);
+        $data = CreateRepositoryImportData::from($request);
         $accountId = $request->string('integration')->toString();
 
         return new CreateRepositoryImportCommand($actor->getKey(), $accountId, $data);

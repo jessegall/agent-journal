@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use App\Engine\Data\JournalResource;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A task's log line as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class TaskLogResource extends Resource
+final class TaskLogResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

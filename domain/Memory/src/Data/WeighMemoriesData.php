@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Records\Attributes\IntegerValuesBetween;
 use Spatie\LaravelData\Attributes\Validation\Min;
-use Spatie\LaravelData\Data;
 
 /**
  * The weight each memory is given, by the memory's id.
  */
-final class WeighMemoriesData extends Data
+final class WeighMemoriesData extends JournalData
 {
     /**
      * @param  array<string, int>  $weights

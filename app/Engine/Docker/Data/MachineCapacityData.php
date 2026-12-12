@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class MachineCapacityData extends Data
+final class MachineCapacityData extends JournalData
 {
     public function __construct(
         #[MapInputName('NCPU')]

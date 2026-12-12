@@ -23,10 +23,15 @@ final class CreateChatQuestionAnswerTest extends EngineTestCase
     public function test_the_question_is_answered_and_the_answer_is_written_in_the_chat(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $questions = $this->domain(QuestionsStore::class);
-        $question = $questions->create($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
-        $data = new CreateChatQuestionAnswerData(self::ANSWER);
+
+        $question = $questions->create($actor, CreateQuestionData::from([
+            'title' => 'Which database?',
+            'context' => 'Postgres or SQLite.',
+        ]));
+
+        $data = CreateChatQuestionAnswerData::from(['answer' => self::ANSWER]);
 
         $message = $this->dispatch(new CreateChatQuestionAnswerCommand($actor->getKey(), $chat->id, $question->id, $data));
 

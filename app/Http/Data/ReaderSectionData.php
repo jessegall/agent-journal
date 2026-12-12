@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A titled part of a record a reader shows, made of lines, such as a record's log.
  */
 #[TypeScript]
-final class ReaderSectionData extends Data
+final class ReaderSectionData extends JournalData
 {
     /**
      * @param  list<ReaderLineData>  $lines

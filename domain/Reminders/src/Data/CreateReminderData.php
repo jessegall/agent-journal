@@ -4,18 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
+use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Laravel\Mcp\Request;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new reminder is made with.
  */
-final class CreateReminderData extends Data
+final class CreateReminderData extends JournalData
 {
     public function __construct(
         #[Max(400)]
         public readonly string $title,
         public readonly CarbonImmutable $dueAt,
     ) {}
+
+    /**
+     * The value class built from the tool's arguments, read its own way and checked by its rules.
+     */
+    public static function fromTool(Request $request): static
+    {
+        return self::validateAndCreate([
+            'title' => $request->string('title')->toString(),
+            'dueAt' => $request->string('due_at')->toString(),
+        ]);
+    }
 }

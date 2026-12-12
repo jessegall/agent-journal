@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Resources;
 
+use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AccountResource extends Resource
+final class AccountResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

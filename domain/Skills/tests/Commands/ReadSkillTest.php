@@ -18,7 +18,12 @@ final class ReadSkillTest extends EngineTestCase
 
     public function test_opening_a_skill_records_its_reader_once_and_gives_its_body(): void
     {
-        $skill = $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', self::BODY));
+        $skill = $this->domain(SkillsStore::class)->create($this->actor(), CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => self::BODY,
+        ]));
+
         $reader = $this->newActor();
         $this->recordEvents();
 

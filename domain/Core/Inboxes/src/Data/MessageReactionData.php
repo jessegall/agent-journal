@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Spatie\LaravelData\Data;
 
 /**
  * The reaction to add to a message or take from it.
  */
-final class MessageReactionData extends Data
+final class MessageReactionData extends JournalData
 {
     public function __construct(
         public readonly Reaction $reaction,

@@ -87,8 +87,18 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
     protected function options(): array
     {
         return [
-            new SetupOptionData('github', Icon::Github, 'GitHub repository', 'Cloned to this machine.'),
-            new SetupOptionData('local', Icon::Project, 'Folder on this machine', 'Use a folder that is already here.'),
+            SetupOptionData::from([
+                'choice' => 'github',
+                'icon' => Icon::Github,
+                'title' => 'GitHub repository',
+                'line' => 'Cloned to this machine.',
+            ]),
+            SetupOptionData::from([
+                'choice' => 'local',
+                'icon' => Icon::Project,
+                'title' => 'Folder on this machine',
+                'line' => 'Use a folder that is already here.',
+            ]),
         ];
     }
 

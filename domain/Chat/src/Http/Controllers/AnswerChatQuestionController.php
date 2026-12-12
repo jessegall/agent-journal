@@ -26,7 +26,7 @@ final readonly class AnswerChatQuestionController
     public function __invoke(AnswerChatQuestionRequest $request): RedirectResponse
     {
         $authenticatedActorId = $this->current->actor()->getKey();
-        $data = new CreateChatQuestionAnswerData($request->answer());
+        $data = CreateChatQuestionAnswerData::from(['answer' => $request->answer()]);
 
         $this->commands->dispatch(
             new CreateChatQuestionAnswerCommand(

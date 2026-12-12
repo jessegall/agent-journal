@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Contracts\Session\Session;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 
 /**
  * The GitHub account the setup is connecting and, once a repository is chosen, its import.
  */
-final class SetupGithubData extends Data
+final class SetupGithubData extends JournalData
 {
     private const string SESSION_KEY = 'setup.github';
 

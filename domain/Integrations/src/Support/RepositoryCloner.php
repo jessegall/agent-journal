@@ -44,8 +44,15 @@ final readonly class RepositoryCloner
             'REPOSITORY' => $repository,
         ];
 
-        $mounts = [new Mount($folder, self::CONTAINER_CLONE_FOLDER, false)];
-        $start = new ContainerStart(self::CLONE_IMAGE, $name, [self::CLONE_SCRIPT_PATH], $environment, mounts: $mounts);
+        $mounts = [Mount::from(['source' => $folder, 'target' => self::CONTAINER_CLONE_FOLDER, 'isReadOnly' => false])];
+
+        $start = ContainerStart::from([
+            'image' => self::CLONE_IMAGE,
+            'name' => $name,
+            'command' => [self::CLONE_SCRIPT_PATH],
+            'environment' => $environment,
+            'mounts' => $mounts,
+        ]);
 
         $exitCode = $this->docker->withTemporaryContainer($start, $this->waitForExit(...));
 

@@ -26,7 +26,13 @@ final class CreateChatControllerTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $viewer = $this->actor();
-        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
+
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
 
         $response = $this->post('/chats', [

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 
 /**
  * The classification rules the journal ships, as its JSON file holds them: each program's rules by name, and the wrappers.
  */
-final class ClassificationRuleSetData extends Data
+final class ClassificationRuleSetData extends JournalData
 {
     /**
      * @param  array<string, ProgramRuleSetData>  $programs

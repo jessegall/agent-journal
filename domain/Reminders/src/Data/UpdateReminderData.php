@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
+use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a reminder; a field left out is not changed.
  */
-final class UpdateReminderData extends Data
+final class UpdateReminderData extends JournalData
 {
     public function __construct(
         #[Max(400)]

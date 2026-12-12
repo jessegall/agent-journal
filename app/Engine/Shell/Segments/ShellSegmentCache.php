@@ -196,7 +196,13 @@ final readonly class ShellSegmentCache
         $stoppedAt = Option::fromValue($record['stoppedAt'] ?? null);
         $exitCode = Option::fromValue($record['exitCode'] ?? null);
 
-        return new ShellSegmentTime($segmentId, $record['text'], $startedAt, $stoppedAt, $exitCode);
+        return ShellSegmentTime::from([
+            'id' => $segmentId,
+            'text' => $record['text'],
+            'startedAt' => $startedAt,
+            'stoppedAt' => $stoppedAt,
+            'exitCode' => $exitCode,
+        ]);
     }
 
     /**

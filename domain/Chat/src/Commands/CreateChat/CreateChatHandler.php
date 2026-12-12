@@ -42,16 +42,18 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $participant = yield new CreateActorCommand();
 
-        $data = self::agentDataOf($command->data, $account);
+        $agentData = self::agentDataOf($command->data, $account);
 
         yield new CreateAgentCommand(
             $participant->id,
             $command->accountId,
-            $data,
+            $agentData,
             $command->projectId
         );
 
-        yield new CreateInboxCommand(new CreateInboxData($command->data->label), [$actorId, $participant->id]);
+        $inboxData = CreateInboxData::from(['label' => $command->data->label]);
+
+        yield new CreateInboxCommand($inboxData, [$actorId, $participant->id]);
     }
 
     /**

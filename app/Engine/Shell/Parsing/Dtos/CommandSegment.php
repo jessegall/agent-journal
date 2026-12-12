@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
 
 /**
  * One segment of a shell line, a simple command: where it stands in the line, its program, arguments, assignments and redirects and how it joins the next segment.
  */
-final class CommandSegment extends Dto
+final class CommandSegment extends JournalDto
 {
     /**
      * @param  list<Argument>  $assignments

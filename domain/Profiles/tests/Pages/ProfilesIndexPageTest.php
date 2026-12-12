@@ -29,7 +29,12 @@ final class ProfilesIndexPageTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ]));
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

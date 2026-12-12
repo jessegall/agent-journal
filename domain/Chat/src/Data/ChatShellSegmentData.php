@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One segment of a shell call as the chat shows it: its text, how long it ran and the code it ended with.
  */
 #[TypeScript]
-final class ChatShellSegmentData extends Data
+final class ChatShellSegmentData extends JournalData
 {
     private const int MILLISECONDS_PER_SECOND = 1000;
 

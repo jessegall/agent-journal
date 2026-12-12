@@ -31,6 +31,12 @@ final readonly class InstallationDataResolver implements PageResolver
     {
         $host = $this->request->getHost();
 
-        return new InstallationData($this->installationName, self::VERSION, $host, false, true);
+        return InstallationData::from([
+            'name' => $this->installationName,
+            'version' => self::VERSION,
+            'host' => $host,
+            'isHosted' => false,
+            'isDevelopment' => true,
+        ]);
     }
 }

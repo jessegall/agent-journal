@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex\Dtos;
 
-use Spatie\LaravelData\Dto;
+use App\Engine\Data\JournalDto;
 
 /**
  * Codex's login file as it is read: its tokens, among them the identity token that names whoever signed in.
  */
-final class CodexLogin extends Dto
+final class CodexLogin extends JournalDto
 {
     /**
      * @param  array<string, mixed>  $tokens

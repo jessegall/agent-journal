@@ -54,6 +54,10 @@ final readonly class UploadMountResolver
     {
         $this->files->ensureDirectoryExists("{$this->root}/{$folder}");
 
-        return new Mount("{$this->root}/{$folder}", "{$this->containerRoot}/{$folder}", false);
+        return Mount::from([
+            'source' => "{$this->root}/{$folder}",
+            'target' => "{$this->containerRoot}/{$folder}",
+            'isReadOnly' => false,
+        ]);
     }
 }

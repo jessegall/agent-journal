@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A setting as it is sent out: its declaration, its value and whether a user changed it.
  */
 #[TypeScript]
-final class SettingData extends Data
+final class SettingData extends JournalData
 {
     public function __construct(
         public readonly string $key,

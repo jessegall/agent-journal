@@ -320,7 +320,7 @@ final readonly class InboxesStore implements ResourceStore
         string $messageId,
         Reaction $reaction,
     ): MessageResource {
-        $data = new MessageReactionData($reaction);
+        $data = MessageReactionData::from(['reaction' => $reaction]);
 
         $command = new AddMessageReactionCommand(
             $actor->getKey(),
@@ -341,7 +341,7 @@ final readonly class InboxesStore implements ResourceStore
         string $messageId,
         Reaction $reaction,
     ): MessageResource {
-        $data = new MessageReactionData($reaction);
+        $data = MessageReactionData::from(['reaction' => $reaction]);
 
         $command = new RemoveMessageReactionCommand(
             $actor->getKey(),

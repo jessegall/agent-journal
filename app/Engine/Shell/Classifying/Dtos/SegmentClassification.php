@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Dto;
 
 /**
  * What one segment of a shell line does: the program it runs, its actions, the tools it is, and why it is not known
  * when it is not.
  */
-final class SegmentClassification extends Dto
+final class SegmentClassification extends JournalDto
 {
     /**
      * @param  Option<string>  $program

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Dto;
 
 /**
  * One container as Docker lists it: its id, its first name, the image it runs, its state and Docker's own line about
  * it, such as Up 5 minutes.
  */
-final class ContainerSummary extends Dto
+final class ContainerSummary extends JournalDto
 {
     /**
      * @param  list<string>  $names

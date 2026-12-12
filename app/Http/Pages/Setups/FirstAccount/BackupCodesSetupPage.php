@@ -77,7 +77,7 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData("I've saved them"));
+        return new Some(SetupActionData::from(['label' => "I've saved them"]));
     }
 
     // ----------[ Internals ]----------

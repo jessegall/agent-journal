@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dtos\ContainerStart;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 use stdClass;
 
 /**
  * The body of a container create request, in the Engine API's names.
  */
-final class ContainerConfigData extends Data
+final class ContainerConfigData extends JournalData
 {
     /**
      * @param  list<string>  $command

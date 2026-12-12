@@ -44,7 +44,11 @@ abstract class RemindersPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Reminder, 'No reminders yet', 'A reminder tells you what to do when its time comes.');
+        return PageNoticeData::from([
+            'icon' => Icon::Reminder,
+            'title' => 'No reminders yet',
+            'text' => 'A reminder tells you what to do when its time comes.',
+        ]);
     }
 
     final protected function listHref(): string

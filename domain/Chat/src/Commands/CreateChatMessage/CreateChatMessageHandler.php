@@ -38,16 +38,14 @@ final readonly class CreateChatMessageHandler extends CommandHandler
         $uploadIds = [];
 
         foreach ($command->data->files as $file) {
-            $upload = yield new CreateUploadCommand(
-                $command->authenticatedActorId,
-                $command->inboxId,
-                new CreateUploadData($file),
-            );
+            $data = CreateUploadData::from(['file' => $file]);
+
+            $upload = yield new CreateUploadCommand($command->authenticatedActorId, $command->inboxId, $data);
 
             $uploadIds[] = $upload->id;
         }
 
-        $data = new CreateMessageData($command->data->body);
+        $data = CreateMessageData::from(['body' => $command->data->body]);
 
         $repliesToMessageId = $command->repliesToMessageId;
 

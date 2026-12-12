@@ -52,7 +52,7 @@ final class DoneSetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Connect a project'));
+        return new Some(SetupActionData::from(['label' => 'Connect a project']));
     }
 
     protected function isCentred(): bool

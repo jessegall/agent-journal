@@ -21,7 +21,7 @@ final class ChatTerminalPageTest extends EngineTestCase
     public function test_the_terminal_panel_lists_only_the_shell_commands_the_agent_ran(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');

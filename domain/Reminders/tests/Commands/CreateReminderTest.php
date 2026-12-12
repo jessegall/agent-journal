@@ -22,8 +22,15 @@ final class CreateReminderTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateReminderCommand($authenticatedActorId, new CreateReminderData(self::SAMPLE_VALIDATE_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
-        $second = $this->dispatch(new CreateReminderCommand($authenticatedActorId, new CreateReminderData(self::SAMPLE_VALIDATE_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
+        $first = $this->dispatch(new CreateReminderCommand($authenticatedActorId, CreateReminderData::from([
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+            'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        ])));
+
+        $second = $this->dispatch(new CreateReminderCommand($authenticatedActorId, CreateReminderData::from([
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+            'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        ])));
 
         $this->assertSame(self::SAMPLE_VALIDATE_THE_RELEASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -32,7 +39,10 @@ final class CreateReminderTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateReminderCommand($this->actor()->getKey(), new CreateReminderData('  ', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
+        $command = new CreateReminderCommand($this->actor()->getKey(), CreateReminderData::from([
+            'title' => '  ',
+            'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ReminderRefused::class);
         $this->assertDatabaseCount('reminders', 0);

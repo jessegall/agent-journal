@@ -37,8 +37,7 @@ final class UpdateReminderTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['title', 'due_at', 'status']);
-        $data = UpdateReminderData::validateAndCreate($changes);
+        $data = UpdateReminderData::from($request);
 
         return new UpdateReminderCommand($request->string('reminder')->toString(), $data);
     }

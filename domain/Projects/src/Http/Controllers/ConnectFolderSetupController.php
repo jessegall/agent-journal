@@ -43,7 +43,7 @@ final readonly class ConnectFolderSetupController
             return $this->responder->backWithError('folder', $refusal->getMessage());
         }
 
-        $data = new CreateProjectData(basename($folder), $folder);
+        $data = CreateProjectData::from(['name' => basename($folder), 'folder' => $folder]);
         $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
 
         return $this->redirect->route('setup.connected');

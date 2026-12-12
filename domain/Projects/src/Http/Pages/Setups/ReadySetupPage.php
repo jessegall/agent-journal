@@ -46,7 +46,7 @@ final class ReadySetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Finish setup'));
+        return new Some(SetupActionData::from(['label' => 'Finish setup']));
     }
 
     protected function isCentred(): bool

@@ -41,7 +41,7 @@ final readonly class RecordSetupStep
         }
 
         $authenticatedActorId = (string) $this->current->actor()->getKey();
-        $data = new UpdateSetupRunData(SetupRunChange::Step, (int) $stage);
+        $data = UpdateSetupRunData::from(['change' => SetupRunChange::Step, 'stage' => (int) $stage]);
         $this->commands->dispatch(new UpdateSetupRunCommand($authenticatedActorId, $setup, $data));
 
         return $response;

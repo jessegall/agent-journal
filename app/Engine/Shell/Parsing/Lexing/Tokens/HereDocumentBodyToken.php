@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\HereDocument;
 use App\Engine\Shell\Parsing\Dtos\SourceSpan;
-use Spatie\LaravelData\Dto;
 
 /**
  * The body of a here document, the lines after its redirect up to its delimiter.
  */
-final class HereDocumentBodyToken extends Dto implements Token
+final class HereDocumentBodyToken extends JournalDto implements Token
 {
     public function __construct(
         public readonly HereDocument $hereDocument,

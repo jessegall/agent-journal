@@ -23,7 +23,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_the_activity_panel_lists_every_tool_the_agent_used_newest_first(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
@@ -39,7 +39,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
         $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');

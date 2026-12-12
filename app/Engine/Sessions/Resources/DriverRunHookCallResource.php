@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\ToolType;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A hook call of a driver run as it is read back: its number in the run, its event, its payload and the tool it is about.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class DriverRunHookCallResource extends Resource
+final class DriverRunHookCallResource extends JournalResource
 {
     private const string CLOSING_WORDS_KEY = 'last_assistant_message';
 

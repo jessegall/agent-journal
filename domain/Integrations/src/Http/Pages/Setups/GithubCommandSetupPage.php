@@ -114,7 +114,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     // ----------[ Internals ]----------

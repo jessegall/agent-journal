@@ -174,7 +174,14 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
         $line = "{$mark->label} · {$agent->model->key()}";
 
-        return new ChatAgentData($agent->actor_id, $agent->name, $mark, $line, $href, $settings);
+        return ChatAgentData::from([
+            'actorId' => $agent->actor_id,
+            'name' => $agent->name,
+            'mark' => $mark,
+            'line' => $line,
+            'href' => $href,
+            'settings' => $settings,
+        ]);
     }
 
     /**

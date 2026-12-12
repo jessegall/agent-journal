@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The texts of the shell every signed-in page sits in: its sidebar, top bar, search, project choice and menus.
  */
 #[TypeScript]
-final class ShellData extends Data
+final class ShellData extends JournalData
 {
     /**
      * @param  array<string, string>  $schemes

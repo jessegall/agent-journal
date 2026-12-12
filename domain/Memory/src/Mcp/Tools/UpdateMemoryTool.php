@@ -37,8 +37,7 @@ final class UpdateMemoryTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['text', 'weight', 'status']);
-        $data = UpdateMemoryData::validateAndCreate($changes);
+        $data = UpdateMemoryData::from($request);
 
         return new UpdateMemoryCommand($request->string('memory')->toString(), $data);
     }

@@ -35,7 +35,7 @@ final class UpdateMessageTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $data = UpdateMessageData::validateAndCreate(['body' => $request->string('body')->toString()]);
+        $data = UpdateMessageData::from($request);
 
         return new UpdateMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString(), $data);
     }

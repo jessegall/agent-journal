@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new document is made with.
  */
-final class CreateDocumentData extends Data
+final class CreateDocumentData extends JournalData
 {
     public function __construct(
         #[Max(200)]

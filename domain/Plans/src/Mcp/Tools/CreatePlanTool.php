@@ -34,9 +34,7 @@ final class CreatePlanTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $title = $request->string('title')->toString();
-        $brief = $request->string('brief')->toString();
-        $data = CreatePlanData::validateAndCreate(['title' => $title, 'brief' => $brief]);
+        $data = CreatePlanData::from($request);
 
         return new CreatePlanCommand($actor->getKey(), $data);
     }

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\Tokens;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\HereDocument;
 use App\Engine\Shell\Parsing\Dtos\SourceSpan;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
 
 /**
  * A redirect operator, with the descriptor written before it and the here document it opens.
  */
-final class RedirectToken extends Dto implements Token
+final class RedirectToken extends JournalDto implements Token
 {
     /**
      * @param  Option<int>  $descriptor

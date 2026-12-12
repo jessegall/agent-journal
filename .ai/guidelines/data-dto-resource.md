@@ -15,6 +15,14 @@ A Spatie value class takes its base only from where its values go. Choose it whe
 - Properties: a Dto has every property readonly. A Data or Resource never has a readonly property outside its constructor, because Spatie fills body properties after construction and a readonly one silently stays empty. Promoted constructor parameters may be readonly in both.
 - A collection is typed `array` or `Collection` with `#[DataCollectionOf(X::class)]`, never `DataCollection`.
 
+Every value class extends the journal's own base: `App\Engine\Data\JournalData`, `JournalDto` or `JournalResource`,
+never Spatie's directly (`JournalBaseValidator`, `php tools/refactor journal-bases --apply`). A value class is built
+with `::from()`, never by hand with `new` outside its own class (`HandBuiltValueValidator`, `php tools/refactor
+value-from --apply`); a class whose constructor values are not public, or that carries a cast or an input name mapper,
+keeps `new`. An MCP tool builds its Data with `XData::from($request)`: `JournalData` and `JournalDto` read the tool's
+arguments through `fromTool()`, which a Data overrides when it reads them its own way (`php tools/refactor tool-data
+--apply`).
+
 `tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactor data-bases` shows the diff of the same faults, and `--apply` switches the bases and moves the classes with every reference.
 
 

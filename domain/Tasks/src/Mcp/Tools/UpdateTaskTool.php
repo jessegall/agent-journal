@@ -38,8 +38,7 @@ final class UpdateTaskTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['title', 'brief', 'status', 'outcome']);
-        $data = UpdateTaskData::validateAndCreate($changes);
+        $data = UpdateTaskData::from($request);
 
         return new UpdateTaskCommand($request->string('task')->toString(), $data);
     }

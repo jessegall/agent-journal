@@ -45,11 +45,11 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(
-            Icon::Github,
-            'No integrations yet',
-            'An account connects the journal to GitHub, so a repository can be cloned into a project.',
-        );
+        return PageNoticeData::from([
+            'icon' => Icon::Github,
+            'title' => 'No integrations yet',
+            'text' => 'An account connects the journal to GitHub, so a repository can be cloned into a project.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData

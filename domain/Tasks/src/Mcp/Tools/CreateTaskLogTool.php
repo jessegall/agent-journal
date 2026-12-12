@@ -35,9 +35,7 @@ final class CreateTaskLogTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $text = $request->string('text')->toString();
-        $isImportant = $request->boolean('important');
-        $data = CreateTaskLogData::validateAndCreate(['text' => $text, 'isImportant' => $isImportant]);
+        $data = CreateTaskLogData::from($request);
 
         return new CreateTaskLogCommand($actor->getKey(), $request->string('task')->toString(), $data);
     }

@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a provider's login asks the user to do: open its address, and for a device login enter its code there.
  */
 #[TypeScript]
-final class LoginChallengeData extends Data
+final class LoginChallengeData extends JournalData
 {
     /**
      * @param  Option<string>  $code  the code to enter at the address; none for a login that gives a code back instead

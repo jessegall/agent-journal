@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * or takes the text colour.
  */
 #[TypeScript]
-final class DriverMarkData extends Data
+final class DriverMarkData extends JournalData
 {
     public function __construct(
         public readonly string $label,

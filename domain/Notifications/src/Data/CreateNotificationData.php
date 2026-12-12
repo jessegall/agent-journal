@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new notification is made with.
  */
-final class CreateNotificationData extends Data
+final class CreateNotificationData extends JournalData
 {
     public function __construct(
         #[Max(200)]

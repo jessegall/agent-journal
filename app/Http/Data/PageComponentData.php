@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Domains\DomainFolder;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * for the app's own, and its path under that owner's resources/js.
  */
 #[TypeScript]
-final class PageComponentData extends Data
+final class PageComponentData extends JournalData
 {
     private const string DOMAIN_NAMESPACE = 'Domain';
 

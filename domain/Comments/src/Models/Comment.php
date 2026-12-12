@@ -172,7 +172,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
         $replied = Option::fromArraysValue($numbers, $replyKey);
         $replies = $replied->map(self::repliesNote(...))->getOrElse('');
 
-        return new ReaderLineData($this->text, "Comment {$this->number}{$replies}");
+        return ReaderLineData::from(['text' => $this->text, 'note' => "Comment {$this->number}{$replies}"]);
     }
 
     // ----------[ Asserts ]----------

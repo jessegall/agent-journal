@@ -25,17 +25,17 @@ final class ChatFileEditsPageTest extends EngineTestCase
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [
-            new FileChangeEntryData(FileChangeEntryData::KEPT, 'kept'),
-            new FileChangeEntryData(FileChangeEntryData::REMOVED, 'old line'),
-            new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line'),
+            FileChangeEntryData::from(['type' => FileChangeEntryData::KEPT, 'text' => 'kept']),
+            FileChangeEntryData::from(['type' => FileChangeEntryData::REMOVED, 'text' => 'old line']),
+            FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line']),
         ];
 
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];
-        $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.openPanelKey', ChatFileEditsPage::key())

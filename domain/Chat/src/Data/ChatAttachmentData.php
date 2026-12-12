@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A file given with a chat message: its name, how big it is and where to download it.
  */
 #[TypeScript]
-final class ChatAttachmentData extends Data
+final class ChatAttachmentData extends JournalData
 {
     public function __construct(
         #[Ulid]

@@ -18,8 +18,8 @@ final class InboxesIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $viewers = $inboxes->create(new CreateInboxData('Mine'), [$actor]);
-        $inboxes->create(new CreateInboxData('Not mine'));
+        $viewers = $inboxes->create(CreateInboxData::from(['label' => 'Mine']), [$actor]);
+        $inboxes->create(CreateInboxData::from(['label' => 'Not mine']));
 
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')

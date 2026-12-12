@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\Tokens\Token;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Dto;
 
 /**
  * One value of a shell argument: plain text, an escape, a quoted range, a parameter or a substitution.
  */
-final class ArgumentValue extends Dto
+final class ArgumentValue extends JournalDto
 {
     /**
      * @param  list<self>  $values  the values inside a double quoted range

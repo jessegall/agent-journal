@@ -43,6 +43,9 @@ final class UpdateScriptControllerTest extends EngineTestCase
     {
         $source = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
 
-        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', $source));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ]));
     }
 }

@@ -38,8 +38,7 @@ final class UpdateDocumentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['title', 'abstract', 'body', 'status']);
-        $data = UpdateDocumentData::validateAndCreate($changes);
+        $data = UpdateDocumentData::from($request);
 
         return new UpdateDocumentCommand($actor->getKey(), $request->string('document')->toString(), $data);
     }

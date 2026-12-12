@@ -54,7 +54,11 @@ abstract class NotificationsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Activity, 'No notifications yet', 'A notification tells an actor what happened while they were away.');
+        return PageNoticeData::from([
+            'icon' => Icon::Activity,
+            'title' => 'No notifications yet',
+            'text' => 'A notification tells an actor what happened while they were away.',
+        ]);
     }
 
     final protected function filterType(): Option

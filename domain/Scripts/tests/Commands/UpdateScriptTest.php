@@ -23,7 +23,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $this->recordEvents();
-        $data = new UpdateScriptData(name: self::SAMPLE_CAREFUL_REVIEW);
+        $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
 
         $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
 
@@ -35,7 +35,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_source_that_does_not_read_is_refused(): void
     {
         $script = $this->script();
-        $data = new UpdateScriptData(source: "ON Nowhere\nEND\n");
+        $data = UpdateScriptData::from(['source' => "ON Nowhere\nEND\n"]);
         $command = new UpdateScriptCommand($script->id, $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
@@ -45,6 +45,9 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $source = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
 
-        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', $source));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ]));
     }
 }

@@ -39,7 +39,13 @@ final readonly class InboxFormFactory
     public static function writeForm(InboxResource $inbox): CreationFormData
     {
         $url = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
-        $fields = [new CreationFieldData('body', 'Message', CreationFieldType::Multiline, 'Write to the inbox')];
+
+        $fields = [CreationFieldData::from([
+            'name' => 'body',
+            'label' => 'Message',
+            'type' => CreationFieldType::Multiline,
+            'placeholder' => 'Write to the inbox',
+        ])];
 
         return CreationFormData::of('inboxes.write', "Write to {$inbox->label}", $fields, 'Send', $url);
     }

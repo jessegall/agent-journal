@@ -38,8 +38,7 @@ final class UpdateQuestionTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['title', 'context', 'answer', 'status']);
-        $data = UpdateQuestionData::validateAndCreate($changes);
+        $data = UpdateQuestionData::from($request);
 
         return new UpdateQuestionCommand($request->string('question')->toString(), $data);
     }

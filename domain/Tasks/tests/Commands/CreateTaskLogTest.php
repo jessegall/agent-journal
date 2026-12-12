@@ -23,9 +23,14 @@ final class CreateTaskLogTest extends EngineTestCase
         $actor = $this->actor();
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, new CreateTaskLogData('Started.')));
-        $second = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, new CreateTaskLogData('Changed the plan.', true)));
-        $elsewhere = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $different->id, new CreateTaskLogData('Started.')));
+        $first = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, CreateTaskLogData::from(['text' => 'Started.'])));
+
+        $second = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $task->id, CreateTaskLogData::from([
+            'text' => 'Changed the plan.',
+            'isImportant' => true,
+        ])));
+
+        $elsewhere = $this->dispatch(new CreateTaskLogCommand($actor->getKey(), $different->id, CreateTaskLogData::from(['text' => 'Started.'])));
 
         $this->assertSame([1, 2, 1], [$first->number, $second->number, $elsewhere->number]);
         $this->assertSame([true, $actor->getKey()], [$second->isImportant, $second->actorId]);
@@ -34,6 +39,9 @@ final class CreateTaskLogTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 }

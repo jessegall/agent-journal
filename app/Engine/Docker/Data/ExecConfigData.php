@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dtos\ExecStart;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 
 /**
  * The body of an exec create request, in the Engine API's names: the command, its user and folder, with its output
  * and errors attached.
  */
-final class ExecConfigData extends Data
+final class ExecConfigData extends JournalData
 {
     /**
      * @param  list<string>  $command

@@ -41,7 +41,7 @@ final readonly class ReplyToMessage implements ShouldQueue
             return;
         }
 
-        $reply = new CreateMessageData($sessionReply->text);
+        $reply = CreateMessageData::from(['body' => $sessionReply->text]);
         $inboxes->createReply($actor, $this->inboxId, $this->messageId, $reply);
     }
 

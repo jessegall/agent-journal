@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Resources;
 
+use App\Engine\Data\JournalResource;
 use Domain\Memory\Enums\MemoryStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A memory as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class MemoryResource extends Resource
+final class MemoryResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

@@ -20,9 +20,9 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Team'), [$actor]);
-        $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('First'));
-        $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Second'));
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'First']));
+        $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'Second']));
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
@@ -46,10 +46,10 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create(new CreateInboxData('Team'), [$actor]);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
 
         foreach (range(1, 51) as $number) {
-            $inboxes->createMessage($actor, $inbox->id, new CreateMessageData("Message text {$number}"));
+            $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => "Message text {$number}"]));
         }
 
         $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page

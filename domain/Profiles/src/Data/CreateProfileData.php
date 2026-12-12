@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new profile is made with.
  */
-final class CreateProfileData extends Data
+final class CreateProfileData extends JournalData
 {
     public function __construct(
         #[Max(120)]

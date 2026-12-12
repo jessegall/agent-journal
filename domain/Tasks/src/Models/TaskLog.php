@@ -79,7 +79,7 @@ final class TaskLog extends ChildModel
     {
         $note = $this->is_important ? self::IMPORTANT_NOTE : Optional::create();
 
-        return new ReaderLineData($this->text, $note);
+        return ReaderLineData::from(['text' => $this->text, 'note' => $note]);
     }
 
     public function asResource(): TaskLogResource

@@ -23,6 +23,6 @@ final readonly class ArithmeticCommandReader implements TokenReader
         $start = $cursor->position();
         $cursor->skipBracketed('(', ')', $start, 'The arithmetic command opened here is never closed.');
 
-        return new ArithmeticCommandToken($cursor->spanFrom($start));
+        return ArithmeticCommandToken::from(['sourceSpan' => $cursor->spanFrom($start)]);
     }
 }

@@ -21,8 +21,17 @@ final class CreateDocumentTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
-        $second = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
+        $first = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, CreateDocumentData::from([
+            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
+            'abstract' => 'How every domain is built.',
+            'body' => '# Domain blueprint',
+        ])));
+
+        $second = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, CreateDocumentData::from([
+            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
+            'abstract' => 'How every domain is built.',
+            'body' => '# Domain blueprint',
+        ])));
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT, $first->title);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +40,11 @@ final class CreateDocumentTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateDocumentCommand($this->actor()->getKey(), new CreateDocumentData('  ', 'How every domain is built.', '# Domain blueprint'));
+        $command = new CreateDocumentCommand($this->actor()->getKey(), CreateDocumentData::from([
+            'title' => '  ',
+            'abstract' => 'How every domain is built.',
+            'body' => '# Domain blueprint',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), DocumentRefused::class);
         $this->assertDatabaseCount('documents', 0);

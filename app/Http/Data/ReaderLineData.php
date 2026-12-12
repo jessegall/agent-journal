@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One line of a reader's section, such as a record's log line, with an optional note beside it, such as its time.
  */
 #[TypeScript]
-final class ReaderLineData extends Data
+final class ReaderLineData extends JournalData
 {
     public function __construct(
         public readonly string $text,

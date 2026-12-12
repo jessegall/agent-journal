@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Enums\Icon;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it, such as busy or done.
  */
 #[TypeScript]
-class ListPageItemData extends Data
+class ListPageItemData extends JournalData
 {
     public function __construct(
         public readonly string $key,

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One choice of the agent menu, such as a model: its word, the address that makes it, and whether it is the agent's now.
  */
 #[TypeScript]
-final class ChatChoiceData extends Data
+final class ChatChoiceData extends JournalData
 {
     public function __construct(
         public readonly string $label,

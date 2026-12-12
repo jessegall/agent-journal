@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resources;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalResource;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use PhpOption\Option;
@@ -12,14 +13,13 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * An integration account as it is sent out; the sealed token's reference is never part of it. While the account waits
  * it carries the line that connects it.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class IntegrationAccountResource extends Resource
+final class IntegrationAccountResource extends JournalResource
 {
     /**
      * @param  Option<string>  $login

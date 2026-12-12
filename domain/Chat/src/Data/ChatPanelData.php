@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * shows while it is empty.
  */
 #[TypeScript]
-final class ChatPanelData extends Data
+final class ChatPanelData extends JournalData
 {
     public function __construct(
         public readonly string $key,

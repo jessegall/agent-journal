@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new comment is made with.
  */
-final class CreateCommentData extends Data
+final class CreateCommentData extends JournalData
 {
     public function __construct(
         #[Max(4000)]

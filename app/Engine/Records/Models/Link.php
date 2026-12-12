@@ -75,7 +75,11 @@ final class Link extends RootModel
 
     public function asResource(): LinkResource
     {
-        return new LinkResource($this->id, $this->source()->toText(), $this->target()->toText());
+        return LinkResource::from([
+            'id' => $this->id,
+            'source' => $this->source()->toText(),
+            'target' => $this->target()->toText(),
+        ]);
     }
 
     /**

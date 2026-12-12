@@ -46,7 +46,7 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
     private static function stepsOf(CreateTerminalSessionCommand $command, Option $local): Generator
     {
         if ($local->isEmpty()) {
-            $data = new CreateLocalAccountData($command->provider);
+            $data = CreateLocalAccountData::from(['provider' => $command->provider]);
 
             yield new CreateLocalAccountCommand($command->authenticatedActorId, $command->localAccountId, $data);
         }

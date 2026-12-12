@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Enums\MountType;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * One mount as the Engine API's HostConfigData.Mounts takes it: an empty folder has no source, and a bind never takes
  * along the mounts under its source.
  */
-final class MountConfigData extends Data
+final class MountConfigData extends JournalData
 {
     public function __construct(
         #[MapOutputName('Type')]
@@ -57,7 +57,7 @@ final class MountConfigData extends Data
     private static function bindOptionsOf(Mount $mount): BindOptionData|Optional
     {
         return match ($mount->type) {
-            MountType::Bind => new BindOptionData(true),
+            MountType::Bind => BindOptionData::from(['isNonRecursive' => true]),
             MountType::Volume, MountType::Tmpfs => Optional::create(),
         };
     }

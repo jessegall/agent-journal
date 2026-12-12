@@ -31,8 +31,8 @@ final class UpdatePlanTest extends EngineTestCase
         $actor = $this->actor()->getKey();
         $this->recordEvents();
 
-        $done = $this->dispatch(new UpdatePlanCommand($plan->id, new UpdatePlanData(status: PlanStatus::Completed)));
-        $restart = new UpdatePlanCommand($plan->id, new UpdatePlanData(status: PlanStatus::Started));
+        $done = $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::from(['status' => PlanStatus::Completed])));
+        $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::from(['status' => PlanStatus::Started]));
 
         $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);
         $this->assertRaised(PlanUpdated::class);
@@ -41,16 +41,25 @@ final class UpdatePlanTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData(self::SAMPLE_SHIP_IT, 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), CreatePlanData::from([
+            'title' => self::SAMPLE_SHIP_IT,
+            'brief' => 'Release 6.',
+        ]));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, CreatePhaseData::from([
+            'title' => 'Build',
+            'goal' => 'It runs.',
+        ]));
     }
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 }

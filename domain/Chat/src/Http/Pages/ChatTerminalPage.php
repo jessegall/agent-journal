@@ -55,7 +55,11 @@ final class ChatTerminalPage extends ChatPanelPageLayout
 
     public static function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Terminal, 'No commands run yet', 'Each command the agent runs in its shell shows here with what it printed.');
+        return PageNoticeData::from([
+            'icon' => Icon::Terminal,
+            'title' => 'No commands run yet',
+            'text' => 'Each command the agent runs in its shell shows here with what it printed.',
+        ]);
     }
 
     public static function panelComponent(): PageComponentData

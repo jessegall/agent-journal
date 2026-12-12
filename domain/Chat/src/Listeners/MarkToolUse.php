@@ -44,7 +44,12 @@ final readonly class MarkToolUse
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
                 $details = self::detailsOf($call);
-                $data = new CreateChatMarkData($type, $call->toolName, details: $details);
+
+                $data = CreateChatMarkData::from([
+                    'type' => $type,
+                    'subject' => $call->toolName,
+                    'details' => $details,
+                ]);
 
                 $this->commands->dispatch(
                     new CreateChatMarkCommand($call->actorId, $inboxId, $data, self::toolCallIdOf($call)),
@@ -98,7 +103,7 @@ final readonly class MarkToolUse
 
         foreach ($mark as $found) {
             foreach ($count as $results) {
-                $data = new UpdateChatMarkData(self::RESULTS_LABEL, (string) $results);
+                $data = UpdateChatMarkData::from(['label' => self::RESULTS_LABEL, 'value' => (string) $results]);
                 $this->commands->dispatch(new UpdateChatMarkCommand($found->id, $data));
             }
         }

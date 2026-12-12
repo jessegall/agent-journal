@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Rules\Enums\RuleStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a rule; a field left out is not changed.
  */
-final class UpdateRuleData extends Data
+final class UpdateRuleData extends JournalData
 {
     public function __construct(
         #[Max(2000)]

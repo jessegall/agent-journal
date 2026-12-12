@@ -27,15 +27,22 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
-        $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$user]);
 
-        $inboxes->createMessage($user, $chat->id, new CreateMessageData('Hello'));
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
+
+        $inboxes->createMessage($user, $chat->id, CreateMessageData::from(['body' => 'Hello']));
         $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
 
         $inboxes->addMember($chat->id, $agent);
-        $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Hi'));
+        $inboxes->createMessage($agent, $chat->id, CreateMessageData::from(['body' => 'Hi']));
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chat->id,
@@ -49,12 +56,19 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
-        $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$user, $agent]);
-        $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped), None::create()));
 
-        $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Partly done'));
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
+        $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create()));
+
+        $inboxes->createMessage($agent, $chat->id, CreateMessageData::from(['body' => 'Partly done']));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done']);
     }

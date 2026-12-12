@@ -34,7 +34,7 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
     {
         $segments = array_map($this->classifySegment(...), $line->segments);
 
-        return new LineClassification($segments, $this->syntax->actionsOf($line));
+        return LineClassification::from(['segments' => $segments, 'syntaxActions' => $this->syntax->actionsOf($line)]);
     }
 
     /**

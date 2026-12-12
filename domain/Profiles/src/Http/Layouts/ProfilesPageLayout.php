@@ -48,7 +48,11 @@ abstract class ProfilesPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Profiles, 'No profiles yet', 'A profile names the program, the model and the brief an agent starts with.');
+        return PageNoticeData::from([
+            'icon' => Icon::Profiles,
+            'title' => 'No profiles yet',
+            'text' => 'A profile names the program, the model and the brief an agent starts with.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData
@@ -61,10 +65,32 @@ abstract class ProfilesPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'What the profile is called'),
-            new CreationFieldData('program', 'Program', CreationFieldType::Text, 'claude or codex', 'claude'),
-            new CreationFieldData('model', 'Model', CreationFieldType::Text, 'The model it runs on', 'sonnet'),
-            new CreationFieldData('brief', 'Brief', CreationFieldType::Multiline, 'What an agent of this profile does'),
+            CreationFieldData::from([
+                'name' => 'name',
+                'label' => 'Name',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What the profile is called',
+            ]),
+            CreationFieldData::from([
+                'name' => 'program',
+                'label' => 'Program',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'claude or codex',
+                'value' => 'claude',
+            ]),
+            CreationFieldData::from([
+                'name' => 'model',
+                'label' => 'Model',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'The model it runs on',
+                'value' => 'sonnet',
+            ]),
+            CreationFieldData::from([
+                'name' => 'brief',
+                'label' => 'Brief',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What an agent of this profile does',
+            ]),
         ];
 
         $form = CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));

@@ -168,7 +168,7 @@ final class ParseCursor
 
         $joins[] = Join::End;
 
-        return new NodeSequence($nodes, $joins);
+        return NodeSequence::from(['nodes' => $nodes, 'joins' => $joins]);
     }
 
     /**

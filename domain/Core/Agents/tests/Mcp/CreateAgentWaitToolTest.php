@@ -25,9 +25,14 @@ final class CreateAgentWaitToolTest extends EngineTestCase
     public function test_the_acting_agent_waits_for_its_running_command(): void
     {
         $actorId = $this->actor()->getKey();
-        $segments = [new WrappedSegmentData(self::SEGMENT, self::COMMAND)];
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
+
         $this->recordEvents();
 
         JournalServer::tool(CreateAgentWaitTool::class, [

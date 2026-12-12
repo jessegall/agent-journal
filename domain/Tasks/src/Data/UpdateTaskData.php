@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a task; a field left out is not changed.
  */
-final class UpdateTaskData extends Data
+final class UpdateTaskData extends JournalData
 {
     public function __construct(
         #[Max(200)]

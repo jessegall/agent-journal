@@ -33,9 +33,13 @@ final readonly class IntegrationFormFactory
     public static function cloneForm(IntegrationAccountResource $account): CreationFormData
     {
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
-        $fields = [new CreationFieldData('repository', 'Repository', CreationFieldType::Text, 'owner/name')];
 
-        return CreationFormData::of('integrations.clone', self::CLONE, $fields, 'Clone', $url);
+        return CreationFormData::of('integrations.clone', self::CLONE, [CreationFieldData::from([
+            'name' => 'repository',
+            'label' => 'Repository',
+            'type' => CreationFieldType::Text,
+            'placeholder' => 'owner/name',
+        ])], 'Clone', $url);
     }
 
     /**

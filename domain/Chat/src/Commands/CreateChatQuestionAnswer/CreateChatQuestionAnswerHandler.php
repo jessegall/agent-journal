@@ -48,17 +48,16 @@ final readonly class CreateChatQuestionAnswerHandler extends CommandHandler
      */
     private static function stepsOf(CreateChatQuestionAnswerCommand $command): Generator
     {
-        $data = new UpdateQuestionData(answer: $command->data->answer, status: QuestionStatus::Answered);
+        $questionData = UpdateQuestionData::from([
+            'answer' => $command->data->answer,
+            'status' => QuestionStatus::Answered,
+        ]);
 
-        $question = yield new UpdateQuestionCommand($command->questionId, $data);
+        $question = yield new UpdateQuestionCommand($command->questionId, $questionData);
 
         $body = self::answerTextOf($question->number, $command->data->answer);
+        $messageData = CreateMessageData::from(['body' => $body]);
 
-        yield new CreateMessageCommand(
-            $command->authenticatedActorId,
-            $command->inboxId,
-            new CreateMessageData($body),
-            None::create(),
-        );
+        yield new CreateMessageCommand($command->authenticatedActorId, $command->inboxId, $messageData, None::create());
     }
 }

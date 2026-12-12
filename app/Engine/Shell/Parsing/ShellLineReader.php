@@ -35,7 +35,13 @@ final readonly class ShellLineReader
         } catch (LineRefused $refused) {
             $diagnostic = Option::fromValue($refused->diagnostic());
 
-            return new ShellLine($line, $dialect, $refused->outcome, [], $diagnostic);
+            return ShellLine::from([
+                'source' => $line,
+                'dialect' => $dialect,
+                'outcome' => $refused->outcome,
+                'segments' => [],
+                'diagnostic' => $diagnostic,
+            ]);
         }
     }
 
@@ -57,6 +63,13 @@ final readonly class ShellLineReader
 
         $compoundRedirects = $tree->compoundRedirects();
 
-        return new ShellLine($line, $dialect, $outcome, $segments, None::create(), $compoundRedirects);
+        return ShellLine::from([
+            'source' => $line,
+            'dialect' => $dialect,
+            'outcome' => $outcome,
+            'segments' => $segments,
+            'diagnostic' => None::create(),
+            'compoundRedirects' => $compoundRedirects,
+        ]);
     }
 }

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Plans\Enums\PlanStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A plan as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class PlanResource extends Resource implements ActionNotice
+final class PlanResource extends JournalResource implements ActionNotice
 {
     public function __construct(
         #[Ulid]

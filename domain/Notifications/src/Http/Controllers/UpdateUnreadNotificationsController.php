@@ -31,7 +31,7 @@ final readonly class UpdateUnreadNotificationsController
     {
         $actorId = $this->current->actor()->getKey();
         $unreadIds = Notification::query()->unreadFor($actorId)->pluck('id')->all();
-        $data = new UpdateNotificationData(status: NotificationStatus::Read);
+        $data = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
 
         foreach ($unreadIds as $notificationId) {
             $this->commands->dispatch(new UpdateNotificationCommand($notificationId, $data));

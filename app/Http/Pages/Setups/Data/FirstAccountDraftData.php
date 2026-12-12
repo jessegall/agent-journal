@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Contracts\Session\Session;
-use Spatie\LaravelData\Data;
 
 /**
  * What the first account's setup has been given so far, kept in the session between its steps.
  */
-final class FirstAccountDraftData extends Data
+final class FirstAccountDraftData extends JournalData
 {
     private const string SESSION_KEY = 'setup.first_account';
 

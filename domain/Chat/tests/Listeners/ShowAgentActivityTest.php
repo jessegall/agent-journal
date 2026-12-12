@@ -25,11 +25,14 @@ final class ShowAgentActivityTest extends EngineTestCase
     public function test_a_started_segment_reaches_every_user_split_into_its_program_and_arguments(): void
     {
         $actorId = $this->actor()->getKey();
-        $segments = [new WrappedSegmentData(self::SEGMENT, 'npm test --filter=Login')];
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login'])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->key === self::SEGMENT
             && $shown->recent[0]->actorId === $actorId
@@ -44,15 +47,23 @@ final class ShowAgentActivityTest extends EngineTestCase
         $first = '01JSEGMENTBBBBBBBBBBBBBBBB';
 
         $segments = [
-            new WrappedSegmentData($first, 'ls'),
-            new WrappedSegmentData(self::SEGMENT, 'npm test --filter=Login'),
+            WrappedSegmentData::from(['id' => $first, 'text' => 'ls']),
+            WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login']),
         ];
 
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
-        $this->dispatch(new UpdateShellSegmentCommand($first, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+
+        $this->dispatch(new UpdateShellSegmentCommand($first, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
+
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [
             $first,
@@ -65,7 +76,10 @@ final class ShowAgentActivityTest extends EngineTestCase
         $this->actor();
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
 
         Event::assertNotDispatched(ChatAgentActivityShown::class);
     }

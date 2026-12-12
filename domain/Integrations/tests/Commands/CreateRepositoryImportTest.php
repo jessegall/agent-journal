@@ -31,7 +31,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, new CreateRepositoryImportData(self::READABLE_REPOSITORY)));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
 
         $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
         $this->assertSame('/srv/test/projects/octo-test/hello', $import->folder);
@@ -46,7 +46,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->fakeGithub();
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, new CreateRepositoryImportData('someone/private'));
+        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => 'someone/private']));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
         $this->assertDatabaseCount('repository_imports', 0);
@@ -60,7 +60,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->fakeGithub();
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, new CreateRepositoryImportData('../..'));
+        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => '../..']));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
     }
@@ -71,7 +71,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->fakeSecrets();
         $actor = $this->actor();
         $account = $this->waitingAccount($actor);
-        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, new CreateRepositoryImportData(self::READABLE_REPOSITORY));
+        $command = new CreateRepositoryImportCommand($actor->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
     }

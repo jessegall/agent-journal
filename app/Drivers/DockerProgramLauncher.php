@@ -126,15 +126,18 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $source = "{$this->stdioRoot}/{$startId}";
         $this->writeArgv($source, $start);
 
-        $containerStart = new ContainerStart(
-            image: $image->name(),
-            name: self::CONTAINER_PREFIX.$startId,
-            command: self::TERMINAL_COMMAND,
-            environment: $start->environment,
-            hosts: [self::JOURNAL_HOST => $this->journalAddress],
-            mounts: [new Mount($source, Mount::DRIVER_STDIO_FOLDER, false), ...$this->loginMountsOf($start)],
-            workingFolder: $start->workingFolder,
-        );
+        $containerStart = ContainerStart::from([
+            'image' => $image->name(),
+            'name' => self::CONTAINER_PREFIX.$startId,
+            'command' => self::TERMINAL_COMMAND,
+            'environment' => $start->environment,
+            'hosts' => [self::JOURNAL_HOST => $this->journalAddress],
+            'mounts' => [
+                Mount::from(['source' => $source, 'target' => Mount::DRIVER_STDIO_FOLDER, 'isReadOnly' => false]),
+                ...$this->loginMountsOf($start),
+            ],
+            'workingFolder' => $start->workingFolder,
+        ]);
 
         $container = $this->docker->startContainer($containerStart);
 
@@ -151,19 +154,25 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     {
         $image = $this->images->imageFor($start->program);
         $this->docker->buildImage($image);
-        $stdio = new Mount($this->agentFolderOf($start->actorId), Mount::DRIVER_STDIO_FOLDER, false);
+
+        $stdio = Mount::from([
+            'source' => $this->agentFolderOf($start->actorId),
+            'target' => Mount::DRIVER_STDIO_FOLDER,
+            'isReadOnly' => false,
+        ]);
+
         $this->files->ensureDirectoryExists($stdio->source);
         $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
         $name = self::agentContainerName($start->actorId);
 
-        $wanted = new ContainerStart(
-            image: $image->name(),
-            name: $name,
-            command: self::IDLE_COMMAND,
-            hosts: [self::JOURNAL_HOST => $this->journalAddress],
-            mounts: [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
-            workingFolder: $start->workingFolder,
-        )->withDigestLabel();
+        $wanted = ContainerStart::from([
+            'image' => $image->name(),
+            'name' => $name,
+            'command' => self::IDLE_COMMAND,
+            'hosts' => [self::JOURNAL_HOST => $this->journalAddress],
+            'mounts' => [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
+            'workingFolder' => $start->workingFolder,
+        ])->withDigestLabel();
 
         $existing = Option::fromValue($this->docker->inspectNamed($name));
 
@@ -254,8 +263,16 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $sessionsSource = $this->logins->sessionsPathOf($account->id);
 
         return [
-            new Mount($loginSource, $provider->loginFilePathInContainer(), true),
-            new Mount($sessionsSource, $provider->sessionsPathInContainer(), false),
+            Mount::from([
+                'source' => $loginSource,
+                'target' => $provider->loginFilePathInContainer(),
+                'isReadOnly' => true,
+            ]),
+            Mount::from([
+                'source' => $sessionsSource,
+                'target' => $provider->sessionsPathInContainer(),
+                'isReadOnly' => false,
+            ]),
         ];
     }
 }

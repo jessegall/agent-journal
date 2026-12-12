@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new chat is: its name, and the model and effort its agent runs on.
  */
-final class CreateChatData extends Data
+final class CreateChatData extends JournalData
 {
     public function __construct(
         #[Max(120)]

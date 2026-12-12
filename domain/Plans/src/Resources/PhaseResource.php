@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Engine\Data\JournalResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Resource;
 
 /**
  * A phase as it is sent out, with the ids of its tasks in order.
  */
-final class PhaseResource extends Resource
+final class PhaseResource extends JournalResource
 {
     /**
      * @param  list<string>  $taskIds

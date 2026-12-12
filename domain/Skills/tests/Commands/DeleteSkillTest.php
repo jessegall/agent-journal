@@ -28,6 +28,10 @@ final class DeleteSkillTest extends EngineTestCase
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        return $this->domain(SkillsStore::class)->create($this->actor(), CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ]));
     }
 }

@@ -35,9 +35,7 @@ final class CreateCommentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $text = $request->string('text')->toString();
-        $record = $request->string('record')->toString();
-        $data = CreateCommentData::validateAndCreate(['text' => $text, 'record' => $record]);
+        $data = CreateCommentData::from($request);
 
         return new CreateCommentCommand($actor->getKey(), $data, None::create());
     }

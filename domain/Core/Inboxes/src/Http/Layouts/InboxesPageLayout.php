@@ -51,7 +51,11 @@ abstract class InboxesPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Speech, 'No inboxes yet', 'An inbox holds the messages its members write.');
+        return PageNoticeData::from([
+            'icon' => Icon::Speech,
+            'title' => 'No inboxes yet',
+            'text' => 'An inbox holds the messages its members write.',
+        ]);
     }
 
     final protected function listHref(): string

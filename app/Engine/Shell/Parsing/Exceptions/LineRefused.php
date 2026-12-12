@@ -48,6 +48,6 @@ final class LineRefused extends RuntimeException
      */
     public function diagnostic(): Diagnostic
     {
-        return new Diagnostic($this->position, $this->getMessage());
+        return Diagnostic::from(['position' => $this->position, 'reason' => $this->getMessage()]);
     }
 }

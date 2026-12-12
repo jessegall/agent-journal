@@ -48,7 +48,11 @@ abstract class RulesPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Lines, 'No rules yet', 'A rule holds for every agent once it is active.');
+        return PageNoticeData::from([
+            'icon' => Icon::Lines,
+            'title' => 'No rules yet',
+            'text' => 'A rule holds for every agent once it is active.',
+        ]);
     }
 
     /**
@@ -67,7 +71,12 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('text', 'Rule', CreationFieldType::Multiline, 'What every agent must keep to'),
+            CreationFieldData::from([
+                'name' => 'text',
+                'label' => 'Rule',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What every agent must keep to',
+            ]),
         ];
 
         $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', route('rules.store'));

@@ -25,7 +25,7 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
         $text = $this->readQuotedText($cursor, $hasEscapes, $start);
         $span = $cursor->spanFrom($start);
 
-        return new ArgumentValue(ArgumentValueType::SingleQuoted, $span, $text);
+        return ArgumentValue::from(['type' => ArgumentValueType::SingleQuoted, 'span' => $span, 'text' => $text]);
     }
 
     /**

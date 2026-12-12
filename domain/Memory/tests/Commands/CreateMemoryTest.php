@@ -21,8 +21,15 @@ final class CreateMemoryTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
-        $second = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
+        $first = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, CreateMemoryData::from([
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'weight' => 9,
+        ])));
+
+        $second = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, CreateMemoryData::from([
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'weight' => 9,
+        ])));
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +38,10 @@ final class CreateMemoryTest extends EngineTestCase
 
     public function test_a_blank_text_is_refused(): void
     {
-        $command = new CreateMemoryCommand($this->actor()->getKey(), new CreateMemoryData('  ', 9));
+        $command = new CreateMemoryCommand($this->actor()->getKey(), CreateMemoryData::from([
+            'text' => '  ',
+            'weight' => 9,
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
         $this->assertDatabaseCount('memories', 0);

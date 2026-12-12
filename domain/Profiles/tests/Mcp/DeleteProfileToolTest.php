@@ -26,6 +26,11 @@ final class DeleteProfileToolTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ]));
     }
 }

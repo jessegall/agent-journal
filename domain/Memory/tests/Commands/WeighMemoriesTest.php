@@ -28,10 +28,7 @@ final class WeighMemoriesTest extends EngineTestCase
         $this->dispatch(new WeighMemoriesCommand($actor->getKey(), [
             $first->id,
             $second->id,
-        ], new WeighMemoriesData([
-            $first->id => 9,
-            $second->id => 0,
-        ])));
+        ], WeighMemoriesData::from(['weights' => [$first->id => 9, $second->id => 0]])));
 
         $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 9]);
         $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
@@ -46,7 +43,7 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $actor = $this->actor();
         $memory = $this->memory($actor, 5);
-        $command = new WeighMemoriesCommand($actor->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 10]));
+        $command = new WeighMemoriesCommand($actor->getKey(), [$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 10]]));
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
@@ -56,13 +53,16 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
-        $command = new WeighMemoriesCommand($this->newActor()->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 1]));
+        $command = new WeighMemoriesCommand($this->newActor()->getKey(), [$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 1]]));
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource
     {
-        return $this->domain(MemoryStore::class)->create($actor, new CreateMemoryData('Run only the domain tests.', $weight));
+        return $this->domain(MemoryStore::class)->create($actor, CreateMemoryData::from([
+            'text' => 'Run only the domain tests.',
+            'weight' => $weight,
+        ]));
     }
 }

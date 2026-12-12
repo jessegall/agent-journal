@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Contracts\Driver;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * What a new agent is made with.
  */
-final class CreateAgentData extends Data
+final class CreateAgentData extends JournalData
 {
     /**
      * @param  class-string<Driver>  $driver

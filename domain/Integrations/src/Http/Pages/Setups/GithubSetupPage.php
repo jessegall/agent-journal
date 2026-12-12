@@ -95,14 +95,24 @@ final class GithubSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     protected function options(): array
     {
         return [
-            new SetupOptionData(self::COMMAND, Icon::Terminal, 'GitHub CLI on your machine', 'Run one command on your machine.'),
-            new SetupOptionData(self::TOKEN, Icon::Github, 'Personal access token', 'Paste a token from GitHub.'),
+            SetupOptionData::from([
+                'choice' => self::COMMAND,
+                'icon' => Icon::Terminal,
+                'title' => 'GitHub CLI on your machine',
+                'line' => 'Run one command on your machine.',
+            ]),
+            SetupOptionData::from([
+                'choice' => self::TOKEN,
+                'icon' => Icon::Github,
+                'title' => 'Personal access token',
+                'line' => 'Paste a token from GitHub.',
+            ]),
         ];
     }
 }

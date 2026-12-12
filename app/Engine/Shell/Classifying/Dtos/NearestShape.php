@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Classifying\Enums\Action;
-use Spatie\LaravelData\Dto;
 
 /**
  * The labelled shape nearest to a segment's shape, with its program, its actions and how similar it is.
  */
-final class NearestShape extends Dto
+final class NearestShape extends JournalDto
 {
     /**
      * @param  list<Action>  $actions

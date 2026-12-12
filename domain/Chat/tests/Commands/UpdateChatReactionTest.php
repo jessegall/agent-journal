@@ -20,9 +20,9 @@ final class UpdateChatReactionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor]);
-        $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
-        $command = new UpdateChatReactionCommand($actor->getKey(), $chat->id, $message->id, new MessageReactionData(Reaction::Party));
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $message = $inboxes->createMessage($actor, $chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $command = new UpdateChatReactionCommand($actor->getKey(), $chat->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Party]));
 
         $this->dispatch($command);
         $isGiven = $inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party);

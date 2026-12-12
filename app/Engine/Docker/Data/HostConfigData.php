@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dtos\ContainerStart;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * How Docker hosts a container it creates: its init process, the extra host names it resolves and its mounts.
  */
-final class HostConfigData extends Data
+final class HostConfigData extends JournalData
 {
     /**
      * @param  list<string>  $extraHosts  each as name:address

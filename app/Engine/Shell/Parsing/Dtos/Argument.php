@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Dto;
 
 /**
  * One argument of a shell line, the program or what it is given, made of the values it is written with.
  */
-final class Argument extends Dto
+final class Argument extends JournalDto
 {
     /**
      * @param  list<ArgumentValue>  $values
@@ -31,7 +31,11 @@ final class Argument extends Dto
     {
         $span = new SourceSpan(0, 0);
 
-        return new self($span, [new ArgumentValue(ArgumentValueType::Literal, $span, $text)]);
+        return new self($span, [ArgumentValue::from([
+            'type' => ArgumentValueType::Literal,
+            'span' => $span,
+            'text' => $text,
+        ])]);
     }
 
     /**

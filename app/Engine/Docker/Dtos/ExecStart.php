@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\GroupSignal;
-use Spatie\LaravelData\Dto;
 
 /**
  * A command to run inside a running container: its arguments, the user it runs as and the folder it starts in.
  */
-final class ExecStart extends Dto
+final class ExecStart extends JournalDto
 {
     /**
      * The fixed start of a watched command: it runs the command in a process group of its own, prints that group's id

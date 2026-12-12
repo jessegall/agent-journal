@@ -23,7 +23,7 @@ final class UpdateProjectTest extends EngineTestCase
         $project = $this->project();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProjectCommand($project->id, new UpdateProjectData(name: self::SAMPLE_AGENT_JOURNAL_6)));
+        $updated = $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
         $this->assertRaised(ProjectUpdated::class);
@@ -31,6 +31,9 @@ final class UpdateProjectTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
-        return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
+        return $this->domain(ProjectsStore::class)->create($this->actor(), CreateProjectData::from([
+            'name' => 'Agent journal',
+            'folder' => '/Users/someone/projects/agent-journal',
+        ]));
     }
 }

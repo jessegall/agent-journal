@@ -25,7 +25,12 @@ final class ScriptsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->domain(ActorsStore::class)->create();
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
-        $this->domain(ScriptsStore::class)->create($user, new CreateScriptData('Review', $source));
+
+        $this->domain(ScriptsStore::class)->create($user, CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ]));
+
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->id, $call));

@@ -38,6 +38,9 @@ final class CommentShowPageTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsStore::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(CommentsStore::class)->create($this->actor(), CreateCommentData::from([
+            'text' => 'This needs a test.',
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]));
     }
 }

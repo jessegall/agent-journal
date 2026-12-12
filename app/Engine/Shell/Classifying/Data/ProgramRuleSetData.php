@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\RuleMatch;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 
 /**
  * The rules of one program and the other names it goes by; its rules are tried longest subcommand list first.
  */
-final class ProgramRuleSetData extends Data
+final class ProgramRuleSetData extends JournalData
 {
     /**
      * @param  list<string>  $spellings

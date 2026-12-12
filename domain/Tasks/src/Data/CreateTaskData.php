@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new task is made with.
  */
-final class CreateTaskData extends Data
+final class CreateTaskData extends JournalData
 {
     public function __construct(
         #[Max(200)]

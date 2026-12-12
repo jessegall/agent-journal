@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Data\JournalData;
 use Domain\Documents\Enums\DocumentStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a document; a field left out is not changed.
  */
-final class UpdateDocumentData extends Data
+final class UpdateDocumentData extends JournalData
 {
     public function __construct(
         #[Max(200)]

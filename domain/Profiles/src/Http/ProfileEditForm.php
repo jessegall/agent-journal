@@ -30,10 +30,34 @@ final readonly class ProfileEditForm
         $url = ReaderActionAddress::of(UpdateProfileCommand::class, $profile->id);
 
         return CreationFormData::of('profiles.edit', $title, [
-            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Reviewer', $profile->name),
-            new CreationFieldData('program', 'Program', CreationFieldType::Text, 'claude', $profile->program),
-            new CreationFieldData('model', 'Model', CreationFieldType::Text, 'sonnet', $profile->model),
-            new CreationFieldData('brief', 'Brief', CreationFieldType::Multiline, 'How an agent of this profile works', $profile->brief),
+            CreationFieldData::from([
+                'name' => 'name',
+                'label' => 'Name',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'Reviewer',
+                'value' => $profile->name,
+            ]),
+            CreationFieldData::from([
+                'name' => 'program',
+                'label' => 'Program',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'claude',
+                'value' => $profile->program,
+            ]),
+            CreationFieldData::from([
+                'name' => 'model',
+                'label' => 'Model',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'sonnet',
+                'value' => $profile->model,
+            ]),
+            CreationFieldData::from([
+                'name' => 'brief',
+                'label' => 'Brief',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'How an agent of this profile works',
+                'value' => $profile->brief,
+            ]),
         ], 'Save', $url);
     }
 }

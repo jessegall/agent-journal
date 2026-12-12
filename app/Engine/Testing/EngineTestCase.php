@@ -59,7 +59,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function accountId(): string
     {
-        $data = new CreateLocalAccountData(new ClaudeAccountProvider());
+        $data = CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()]);
         $command = new CreateLocalAccountCommand($this->actor()->getKey(), (string) Str::ulid(), $data);
 
         return $this->dispatch($command)->id;

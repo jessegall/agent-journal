@@ -21,7 +21,7 @@ final class UpdateProfileTest extends EngineTestCase
         $profile = $this->profile();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProfileCommand($profile->id, new UpdateProfileData(model: 'opus')));
+        $updated = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['model' => 'opus'])));
 
         $this->assertSame('opus', $updated->model);
         $this->assertRaised(ProfileUpdated::class);
@@ -29,6 +29,11 @@ final class UpdateProfileTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+        ]));
     }
 }

@@ -22,8 +22,15 @@ final class CreateCommentTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
-        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, CreateCommentData::from([
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]), None::create()));
+
+        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, CreateCommentData::from([
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]), None::create()));
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -32,7 +39,10 @@ final class CreateCommentTest extends EngineTestCase
 
     public function test_a_blank_text_is_refused(): void
     {
-        $command = new CreateCommentCommand($this->actor()->getKey(), new CreateCommentData('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create());
+        $command = new CreateCommentCommand($this->actor()->getKey(), CreateCommentData::from([
+            'text' => '  ',
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), CommentRefused::class);
         $this->assertDatabaseCount('comments', 0);

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
-use Spatie\LaravelData\Dto;
 
 /**
  * Pipelines joined by && and ||.
  */
-final class AndOrNode extends Dto implements Node
+final class AndOrNode extends JournalDto implements Node
 {
     public function __construct(
         public readonly NodeSequence $items,

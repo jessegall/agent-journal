@@ -128,7 +128,11 @@ final class ShellLineStateTest extends EngineTestCase
             $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
         }
 
-        $data = new CreateShellClassificationData('zork --fast build/out', [Action::Read]);
+        $data = CreateShellClassificationData::from([
+            'segment' => 'zork --fast build/out',
+            'actions' => [Action::Read],
+        ]);
+
         $this->dispatch(new CreateShellClassificationCommand($actorId, $data));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);

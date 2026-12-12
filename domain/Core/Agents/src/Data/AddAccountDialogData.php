@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The add account dialog: its texts, the providers it offers and the address it posts the new account to.
  */
 #[TypeScript]
-final class AddAccountDialogData extends Data
+final class AddAccountDialogData extends JournalData
 {
     /**
      * The name of the dialog the Add account action opens.

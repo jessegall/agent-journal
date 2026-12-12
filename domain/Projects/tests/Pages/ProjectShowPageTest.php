@@ -50,6 +50,9 @@ final class ProjectShowPageTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
-        return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
+        return $this->domain(ProjectsStore::class)->create($this->actor(), CreateProjectData::from([
+            'name' => 'Agent journal',
+            'folder' => '/Users/someone/projects/agent-journal',
+        ]));
     }
 }

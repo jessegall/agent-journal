@@ -27,8 +27,19 @@ final class CreateTerminalSessionTest extends EngineTestCase
     public function test_the_terminal_gets_an_agent_and_a_run_that_works_in_the_project(): void
     {
         $owner = $this->actor();
-        $project = $this->domain(ProjectsStore::class)->create($owner, new CreateProjectData('Journal', '/projects/journal'));
-        $data = new CreateAgentData('Grace', TerminalDriver::class, 'gpt-6-luna', effort: 'low');
+
+        $project = $this->domain(ProjectsStore::class)->create($owner, CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
         $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new CreateTerminalSessionCommand($owner->getKey(), $project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT);
 

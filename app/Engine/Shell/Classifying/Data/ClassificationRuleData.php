@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\ArgumentReading;
 use App\Engine\Shell\Classifying\Enums\Action;
@@ -12,12 +13,11 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 
 /**
  * One rule of a program: the subcommands it covers, what they do, and the options and operands they accept.
  */
-final class ClassificationRuleData extends Data
+final class ClassificationRuleData extends JournalData
 {
     private const string OPTION_BUNDLE = '/^-[A-Za-z0-9]{2,}$/';
 
@@ -93,7 +93,7 @@ final class ClassificationRuleData extends Data
 
         if ($this->isNumericOption($text)) {
             return [
-                new KnownOptionData([$text]),
+                KnownOptionData::from(['names' => [$text]]),
             ];
         }
 

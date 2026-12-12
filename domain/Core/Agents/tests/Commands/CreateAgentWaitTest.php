@@ -31,7 +31,10 @@ final class CreateAgentWaitTest extends EngineTestCase
         $actorId = $this->runningCommandOf();
         $this->recordEvents();
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, new CreateAgentWaitData(' npm test ', self::TITLE)));
+        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+            'command' => ' npm test ',
+            'title' => self::TITLE,
+        ])));
 
         $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->actorId === $actorId
             && $created->segmentId === self::SEGMENT
@@ -44,7 +47,10 @@ final class CreateAgentWaitTest extends EngineTestCase
         $actorId = $this->runningCommandOf('npm test > /tmp/test.log');
         $this->recordEvents();
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, new CreateAgentWaitData(self::COMMAND, self::TITLE)));
+        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ])));
 
         $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->segmentId === self::SEGMENT);
     }
@@ -52,11 +58,18 @@ final class CreateAgentWaitTest extends EngineTestCase
     public function test_a_command_that_ended_is_refused(): void
     {
         $actorId = $this->runningCommandOf();
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Stopped, 2.0)));
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Stopped,
+            'at' => 2.0,
+        ])));
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, new CreateAgentWaitData(self::COMMAND, self::TITLE)));
+        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ])));
     }
 
     public function test_another_agents_command_is_refused(): void
@@ -66,7 +79,10 @@ final class CreateAgentWaitTest extends EngineTestCase
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
 
-        $this->dispatch(new CreateAgentWaitCommand($secondActorId, new CreateAgentWaitData(self::COMMAND, self::TITLE)));
+        $this->dispatch(new CreateAgentWaitCommand($secondActorId, CreateAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ])));
     }
 
     /**
@@ -75,9 +91,13 @@ final class CreateAgentWaitTest extends EngineTestCase
     private function runningCommandOf(string $text = self::COMMAND): string
     {
         $actorId = $this->domain(ActorsStore::class)->create()->id;
-        $segments = [new WrappedSegmentData(self::SEGMENT, $text)];
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $text])];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', $text, $text, $segments));
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
 
         return $actorId;
     }

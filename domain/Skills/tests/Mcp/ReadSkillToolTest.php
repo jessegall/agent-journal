@@ -19,7 +19,12 @@ final class ReadSkillToolTest extends EngineTestCase
     public function test_opening_records_the_reader_and_gives_the_body(): void
     {
         $actor = $this->actor();
-        $skill = $this->domain(SkillsStore::class)->create($actor, new CreateSkillData('Messages', 'Read before answering messages.', self::BODY));
+
+        $skill = $this->domain(SkillsStore::class)->create($actor, CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => self::BODY,
+        ]));
 
         JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee(self::BODY);
 

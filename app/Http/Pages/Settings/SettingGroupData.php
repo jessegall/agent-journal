@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Settings\Data\SettingData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One group of the settings page: the settings of one part of the journal under its name.
  */
 #[TypeScript]
-final class SettingGroupData extends Data
+final class SettingGroupData extends JournalData
 {
     /**
      * @param  list<SettingData>  $settings

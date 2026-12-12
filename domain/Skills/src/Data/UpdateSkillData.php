@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * The changes to a skill; a field left out is not changed.
  */
-final class UpdateSkillData extends Data
+final class UpdateSkillData extends JournalData
 {
     public function __construct(
         #[Max(120)]

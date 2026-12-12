@@ -36,17 +36,7 @@ final class CreateProfileTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $name = $request->string('name')->toString();
-        $program = $request->string('program')->toString();
-        $model = $request->string('model')->toString();
-        $brief = $request->string('brief')->toString();
-
-        $data = CreateProfileData::validateAndCreate([
-            'name' => $name,
-            'program' => $program,
-            'model' => $model,
-            'brief' => $brief,
-        ]);
+        $data = CreateProfileData::from($request);
 
         return new CreateProfileCommand($actor->getKey(), $data);
     }

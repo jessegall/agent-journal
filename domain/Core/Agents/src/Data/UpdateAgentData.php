@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * An agent's new name.
  */
-final class UpdateAgentData extends Data
+final class UpdateAgentData extends JournalData
 {
     public function __construct(
         #[Max(120)]

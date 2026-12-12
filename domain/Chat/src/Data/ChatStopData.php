@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Http\Actions\ReaderActionAddress;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the question that confirms it.
  */
 #[TypeScript]
-final class ChatStopData extends Data
+final class ChatStopData extends JournalData
 {
     private const string LABEL = 'Stop';
 

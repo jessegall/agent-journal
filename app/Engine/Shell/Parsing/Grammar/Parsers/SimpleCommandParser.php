@@ -70,6 +70,6 @@ final readonly class SimpleCommandParser implements CommandTypeParser
         $cursor->command();
         $span = new SourceSpan($draft->start(), $cursor->lastEnd());
 
-        return new UnsupportedConstructNode(UnsupportedConstructType::Function, $span);
+        return UnsupportedConstructNode::from(['type' => UnsupportedConstructType::Function, 'span' => $span]);
     }
 }

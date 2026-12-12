@@ -53,15 +53,23 @@ final class TasksIndexPageTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
     }
 
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksStore::class);
-        $socket = $tasks->create($actor, new CreateTaskData('Fix the socket', 'The socket drops.'));
-        $tasks->create($actor, new CreateTaskData('Write the docs', 'Explain the setup.'));
+
+        $socket = $tasks->create($actor, CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'The socket drops.',
+        ]));
+
+        $tasks->create($actor, CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
@@ -74,9 +82,17 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksStore::class);
-        $tasks->create($actor, new CreateTaskData('Fix the socket', 'The socket drops.'));
-        $written = $tasks->create($actor, new CreateTaskData('Write the docs', 'Explain the setup.'));
-        $tasks->update($written->id, new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Written.'));
+        $tasks->create($actor, CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
+
+        $written = $tasks->create($actor, CreateTaskData::from([
+            'title' => 'Write the docs',
+            'brief' => 'Explain the setup.',
+        ]));
+
+        $tasks->update($written->id, UpdateTaskData::from([
+            'status' => TaskStatus::Completed,
+            'outcome' => 'Written.',
+        ]));
 
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)

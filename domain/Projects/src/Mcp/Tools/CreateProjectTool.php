@@ -34,9 +34,7 @@ final class CreateProjectTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $name = $request->string('name')->toString();
-        $folder = $request->string('folder')->toString();
-        $data = CreateProjectData::validateAndCreate(['name' => $name, 'folder' => $folder]);
+        $data = CreateProjectData::from($request);
 
         return new CreateProjectCommand($actor->getKey(), $data);
     }

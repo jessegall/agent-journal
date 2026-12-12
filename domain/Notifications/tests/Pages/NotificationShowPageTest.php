@@ -41,6 +41,10 @@ final class NotificationShowPageTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsStore::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(NotificationsStore::class)->create($this->actor(), CreateNotificationData::from([
+            'title' => 'Task 12 is done',
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]));
     }
 }

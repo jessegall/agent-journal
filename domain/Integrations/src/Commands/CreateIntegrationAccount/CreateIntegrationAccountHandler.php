@@ -27,7 +27,7 @@ final readonly class CreateIntegrationAccountHandler extends CommandHandler
         foreach ($data->token as $token) {
             $sealed = $this->sealer->seal($token, $account->secretOwner());
             $code = $account->oneTimeCode()->getOrElse('');
-            $update = new UpdateIntegrationAccountData($code, $token);
+            $update = UpdateIntegrationAccountData::from(['code' => $code, 'token' => $token]);
 
             $account->updateWith($update, $sealed->identity, $sealed->reference);
         }

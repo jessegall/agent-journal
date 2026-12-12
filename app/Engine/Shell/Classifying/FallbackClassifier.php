@@ -25,7 +25,7 @@ final readonly class FallbackClassifier implements Contracts\CommandClassifier
         $ruled = $this->rules->classify($line);
         $segments = array_map($this->withFallback(...), $line->segments, $ruled->segments);
 
-        return new LineClassification($segments, $ruled->syntaxActions);
+        return LineClassification::from(['segments' => $segments, 'syntaxActions' => $ruled->syntaxActions]);
     }
 
     /**

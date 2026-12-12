@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Contracts\Session\Session;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 
 /**
  * The project the setup is connecting, kept in the session from the step that makes it to the step that sees it linked.
  */
-final class SetupProjectData extends Data
+final class SetupProjectData extends JournalData
 {
     private const string SESSION_KEY = 'setup.project';
 

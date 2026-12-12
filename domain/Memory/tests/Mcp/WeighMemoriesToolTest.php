@@ -18,8 +18,13 @@ final class WeighMemoriesToolTest extends EngineTestCase
     {
         $store = $this->domain(MemoryStore::class);
         $actor = $this->actor();
-        $first = $store->create($actor, new CreateMemoryData('Run only the domain tests.', 5));
-        $second = $store->create($actor, new CreateMemoryData('Keep the diff small.', 5));
+
+        $first = $store->create($actor, CreateMemoryData::from([
+            'text' => 'Run only the domain tests.',
+            'weight' => 5,
+        ]));
+
+        $second = $store->create($actor, CreateMemoryData::from(['text' => 'Keep the diff small.', 'weight' => 5]));
 
         JournalServer::tool(WeighMemoriesTool::class, ['memories' => [
             ['number' => $first->number, 'weight' => 8],

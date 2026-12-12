@@ -23,7 +23,10 @@ final class CreateChatMarkTest extends EngineTestCase
         $chat = $this->chat();
         $this->recordEvents();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, ' Bash '), None::create()));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => ' Bash ',
+        ]), None::create()));
 
         $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
         $this->assertRaised(ChatMarkCreated::class);
@@ -33,6 +36,6 @@ final class CreateChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
     }
 }

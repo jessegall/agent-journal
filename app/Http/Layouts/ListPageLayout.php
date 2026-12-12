@@ -143,7 +143,7 @@ abstract class ListPageLayout extends PageObject
         $empty = $this->emptyNotice();
         $text = "{$empty->text} ".self::CHOOSE_ONE;
 
-        return new Some(new PageNoticeData($empty->icon, $this->title(), $text));
+        return new Some(PageNoticeData::from(['icon' => $empty->icon, 'title' => $this->title(), 'text' => $text]));
     }
 
     /**
@@ -228,7 +228,7 @@ abstract class ListPageLayout extends PageObject
      */
     final protected static function recordReader(): Option
     {
-        $component = new PageComponentData(null, self::RECORD_READER_PATH);
+        $component = PageComponentData::from(['owner' => null, 'path' => self::RECORD_READER_PATH]);
 
         return Some::create($component);
     }
@@ -269,7 +269,7 @@ abstract class ListPageLayout extends PageObject
         $isNarrowed = $this->searchWords() !== '' || $this->filterValue() !== '';
         $isBlank = $total === 0 && ! $isNarrowed;
 
-        return new ListResultsData($items, $pager, $total, $isBlank);
+        return ListResultsData::from(['items' => $items, 'pager' => $pager, 'total' => $total, 'isBlank' => $isBlank]);
     }
 
     /**
@@ -317,17 +317,17 @@ abstract class ListPageLayout extends PageObject
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
 
-        return new ListFrameData(
-            $this->title(),
-            $this->actions(),
-            $this->views(),
-            $this->note()->getOrElse(null),
-            $this->emptyNotice(),
-            $start,
-            $itemComponent,
-            $slotComponent,
-            $this->creationForms(),
-        );
+        return ListFrameData::from([
+            'title' => $this->title(),
+            'actions' => $this->actions(),
+            'views' => $this->views(),
+            'note' => $this->note()->getOrElse(null),
+            'empty' => $this->emptyNotice(),
+            'start' => $start,
+            'itemComponent' => $itemComponent,
+            'slotComponent' => $slotComponent,
+            'forms' => $this->creationForms(),
+        ]);
     }
 
     /**
@@ -355,14 +355,14 @@ abstract class ListPageLayout extends PageObject
 
         $href = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
 
-        $search = new ListSearchData(
-            label: "Search {$this->lowerTitle()}",
-            words: $this->searchWords(),
-            noMatch: "No {$this->lowerTitle()} match",
-            clearLabel: 'Clear search',
-            parameter: self::SEARCH_PARAMETER,
-            href: $href,
-        );
+        $search = ListSearchData::from([
+            'label' => "Search {$this->lowerTitle()}",
+            'words' => $this->searchWords(),
+            'noMatch' => "No {$this->lowerTitle()} match",
+            'clearLabel' => 'Clear search',
+            'parameter' => self::SEARCH_PARAMETER,
+            'href' => $href,
+        ]);
 
         return new Some($search);
     }
@@ -404,7 +404,7 @@ abstract class ListPageLayout extends PageObject
 
         $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
 
-        return new PageLinkData($filter->label(), $href, $isCurrent);
+        return PageLinkData::from(['label' => $filter->label(), 'href' => $href, 'isCurrent' => $isCurrent]);
     }
 
     /**

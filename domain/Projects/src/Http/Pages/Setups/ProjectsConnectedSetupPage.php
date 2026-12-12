@@ -89,7 +89,7 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Continue'));
+        return new Some(SetupActionData::from(['label' => 'Continue']));
     }
 
     // ----------[ Internals ]----------

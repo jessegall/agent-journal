@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use PhpOption\Option;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 
 /**
  * What a new integration account is made with.
  */
-final class CreateIntegrationAccountData extends Data
+final class CreateIntegrationAccountData extends JournalData
 {
     /**
      * @param  Option<string>  $token

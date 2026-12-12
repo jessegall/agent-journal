@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Http\Data\CreationOptionData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The new chat form: its texts, the profiles, projects and accounts to choose from, and the address it posts to.
  */
 #[TypeScript]
-final class NewChatFormData extends Data
+final class NewChatFormData extends JournalData
 {
     /**
      * @param  list<NewChatProfileData>  $profiles

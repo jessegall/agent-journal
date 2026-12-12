@@ -17,7 +17,11 @@ final class CreateProjectLinkControllerTest extends EngineTestCase
     public function test_a_post_makes_the_link_line_and_goes_back_with_a_notice(): void
     {
         $actor = $this->actor();
-        $created = $this->domain(ProjectsStore::class)->create($actor, new CreateProjectData('Journal', '/projects/journal'));
+
+        $created = $this->domain(ProjectsStore::class)->create($actor, CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
 
         $response = $this->from("/projects/{$created->id}")->post("/projects/{$created->id}/link");
 

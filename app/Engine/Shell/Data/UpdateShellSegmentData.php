@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use Spatie\LaravelData\Data;
 
 /**
  * What the segment wrapper reported about a segment, and when the journal received it.
  */
-final class UpdateShellSegmentData extends Data
+final class UpdateShellSegmentData extends JournalData
 {
     public function __construct(
         public readonly ShellSegmentSignal $signal,

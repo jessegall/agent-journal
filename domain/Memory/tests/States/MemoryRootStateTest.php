@@ -93,7 +93,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
         $this->useTools($agent, 10);
 
-        $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 6])));
+        $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 6]])));
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
@@ -134,7 +134,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
-        $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 4])));
+        $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 4]])));
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
@@ -154,7 +154,10 @@ final class MemoryRootStateTest extends EngineTestCase
 
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
-        return $this->domain(MemoryStore::class)->create($agent, new CreateMemoryData($text, $weight));
+        return $this->domain(MemoryStore::class)->create($agent, CreateMemoryData::from([
+            'text' => $text,
+            'weight' => $weight,
+        ]));
     }
 
     private function useTools(Actor $agent, int $count): void

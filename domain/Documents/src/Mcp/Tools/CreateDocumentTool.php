@@ -35,10 +35,7 @@ final class CreateDocumentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $title = $request->string('title')->toString();
-        $abstract = $request->string('abstract')->toString();
-        $body = $request->string('body')->toString();
-        $data = CreateDocumentData::validateAndCreate(['title' => $title, 'abstract' => $abstract, 'body' => $body]);
+        $data = CreateDocumentData::from($request);
 
         return new CreateDocumentCommand($actor->getKey(), $data);
     }

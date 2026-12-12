@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\Join;
-use Spatie\LaravelData\Dto;
 
 /**
  * One simple command: the segment it is, and the command lists its substitutions run.
  */
-final class SimpleCommandNode extends Dto implements Node
+final class SimpleCommandNode extends JournalDto implements Node
 {
     /**
      * @param  CommandSegment  $segment  the segment, its join taken from where the command stands

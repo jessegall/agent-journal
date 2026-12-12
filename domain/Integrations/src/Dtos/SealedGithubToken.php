@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dtos;
 
-use Spatie\LaravelData\Dto;
+use App\Engine\Data\JournalDto;
 
 /**
  * Who a GitHub token belongs to and where it lies sealed.
  */
-final class SealedGithubToken extends Dto
+final class SealedGithubToken extends JournalDto
 {
     public function __construct(
         public readonly GithubIdentity $identity,

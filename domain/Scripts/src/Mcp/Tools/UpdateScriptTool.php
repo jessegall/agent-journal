@@ -35,8 +35,7 @@ final class UpdateScriptTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['name', 'source']);
-        $data = UpdateScriptData::validateAndCreate($changes);
+        $data = UpdateScriptData::from($request);
 
         return new UpdateScriptCommand($request->string('script')->toString(), $data);
     }

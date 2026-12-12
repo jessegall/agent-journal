@@ -26,7 +26,7 @@ final class UpdateReminderTest extends EngineTestCase
         $reminder = $this->reminder();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(title: self::SAMPLE_VALIDATE_THE_RELEASE)));
+        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['title' => self::SAMPLE_VALIDATE_THE_RELEASE])));
 
         $this->assertSame(self::SAMPLE_VALIDATE_THE_RELEASE, $updated->title);
         $this->assertRaised(ReminderUpdated::class);
@@ -36,14 +36,17 @@ final class UpdateReminderTest extends EngineTestCase
     {
         $reminder = $this->reminder();
         $actor = $this->actor()->getKey();
-        $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(status: ReminderStatus::Done)));
-        $moved = new UpdateReminderCommand($reminder->id, new UpdateReminderData(status: ReminderStatus::Waiting));
+        $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['status' => ReminderStatus::Done])));
+        $moved = new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['status' => ReminderStatus::Waiting]));
 
         $this->assertThrows(fn () => $this->dispatch($moved), ReminderRefused::class);
     }
 
     private function reminder(): ReminderResource
     {
-        return $this->domain(RemindersStore::class)->create($this->actor(), new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
+        return $this->domain(RemindersStore::class)->create($this->actor(), CreateReminderData::from([
+            'title' => 'Check the release',
+            'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
+        ]));
     }
 }

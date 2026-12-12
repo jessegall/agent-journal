@@ -23,13 +23,26 @@ final class UpdateChatMarkTest extends EngineTestCase
     public function test_a_mark_takes_a_new_detail_and_a_new_value_for_a_detail_it_has(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $data = new CreateChatMarkData(ChatMarkType::Using, 'mcp__journal__search', details: ['About' => 'setup']);
+        $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => 'mcp__journal__search',
+            'details' => ['About' => 'setup'],
+        ]);
+
         $mark = $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, $data, None::create()));
         $this->recordEvents();
 
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, new UpdateChatMarkData('Results', '3')));
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, new UpdateChatMarkData('Results', '4')));
+        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([
+            'label' => 'Results',
+            'value' => '3',
+        ])));
+
+        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([
+            'label' => 'Results',
+            'value' => '4',
+        ])));
 
         $details = ChatMark::query()->findOrFail($mark->id)->details->toArray();
         $this->assertSame([['label' => 'About', 'value' => 'setup'], ['label' => 'Results', 'value' => '4']], $details);

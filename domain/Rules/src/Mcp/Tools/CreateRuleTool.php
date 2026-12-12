@@ -33,8 +33,7 @@ final class CreateRuleTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $text = $request->string('text')->toString();
-        $data = CreateRuleData::validateAndCreate(['text' => $text]);
+        $data = CreateRuleData::from($request);
 
         return new CreateRuleCommand($actor->getKey(), $data);
     }

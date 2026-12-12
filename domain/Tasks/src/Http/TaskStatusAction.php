@@ -103,8 +103,18 @@ enum TaskStatusAction: string
     {
         return match ($this) {
             self::Start, self::Block => [],
-            self::Finish => [new CreationFieldData('outcome', 'Result', CreationFieldType::Multiline, 'What was done')],
-            self::Cancel => [new CreationFieldData('outcome', 'Reason', CreationFieldType::Multiline, 'Why it is cancelled')],
+            self::Finish => [CreationFieldData::from([
+                'name' => 'outcome',
+                'label' => 'Result',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What was done',
+            ])],
+            self::Cancel => [CreationFieldData::from([
+                'name' => 'outcome',
+                'label' => 'Reason',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'Why it is cancelled',
+            ])],
         };
     }
 

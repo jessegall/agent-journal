@@ -19,7 +19,10 @@ final class CreateScriptTest extends EngineTestCase
         $this->recordEvents();
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
-        $script = $this->dispatch(new CreateScriptCommand($this->actor()->getKey(), new CreateScriptData('Review', $source)));
+        $script = $this->dispatch(new CreateScriptCommand($this->actor()->getKey(), CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ])));
 
         $this->assertSame('Review', $script->name);
         $this->assertRaised(ScriptCreated::class);
@@ -27,7 +30,11 @@ final class CreateScriptTest extends EngineTestCase
 
     public function test_a_script_that_does_not_read_is_refused_with_its_line(): void
     {
-        $data = new CreateScriptData('Broken', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\n");
+        $data = CreateScriptData::from([
+            'name' => 'Broken',
+            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\n",
+        ]);
+
         $command = new CreateScriptCommand($this->actor()->getKey(), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
@@ -37,8 +44,13 @@ final class CreateScriptTest extends EngineTestCase
     public function test_a_script_naming_what_the_journal_does_not_have_is_refused(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
-        $unknownData = new CreateScriptData('Dirty', "ON STOP\n  REQUIRE NOT workspace.dirty\nEND\n");
-        $runData = new CreateScriptData('Run', "ON STOP\n  RUN tests\nEND\n");
+
+        $unknownData = CreateScriptData::from([
+            'name' => 'Dirty',
+            'source' => "ON STOP\n  REQUIRE NOT workspace.dirty\nEND\n",
+        ]);
+
+        $runData = CreateScriptData::from(['name' => 'Run', 'source' => "ON STOP\n  RUN tests\nEND\n"]);
 
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $unknownData)), ScriptRefused::class);
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $runData)), ScriptRefused::class);
@@ -46,7 +58,10 @@ final class CreateScriptTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateScriptCommand($this->actor()->getKey(), new CreateScriptData('  ', "ON STOP\nEND\n"));
+        $command = new CreateScriptCommand($this->actor()->getKey(), CreateScriptData::from([
+            'name' => '  ',
+            'source' => "ON STOP\nEND\n",
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
     }

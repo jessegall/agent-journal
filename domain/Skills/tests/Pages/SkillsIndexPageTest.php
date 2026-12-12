@@ -29,7 +29,11 @@ final class SkillsIndexPageTest extends EngineTestCase
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        return $this->domain(SkillsStore::class)->create($this->actor(), CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+        ]));
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

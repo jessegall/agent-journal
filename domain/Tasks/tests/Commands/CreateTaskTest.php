@@ -22,8 +22,15 @@ final class CreateTaskTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateTaskCommand($authenticatedActorId, new CreateTaskData(' Fix the socket ', 'It drops.')));
-        $second = $this->dispatch(new CreateTaskCommand($authenticatedActorId, new CreateTaskData('Write the docs', '')));
+        $first = $this->dispatch(new CreateTaskCommand($authenticatedActorId, CreateTaskData::from([
+            'title' => ' Fix the socket ',
+            'brief' => 'It drops.',
+        ])));
+
+        $second = $this->dispatch(new CreateTaskCommand($authenticatedActorId, CreateTaskData::from([
+            'title' => 'Write the docs',
+            'brief' => '',
+        ])));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Open], [$first->title, $first->status]);
         $this->assertTrue($first->outcome->isEmpty());
@@ -33,7 +40,10 @@ final class CreateTaskTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateTaskCommand($this->actor()->getKey(), new CreateTaskData('  ', 'No title'));
+        $command = new CreateTaskCommand($this->actor()->getKey(), CreateTaskData::from([
+            'title' => '  ',
+            'brief' => 'No title',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), TaskRefused::class);
         $this->assertDatabaseCount('tasks', 0);

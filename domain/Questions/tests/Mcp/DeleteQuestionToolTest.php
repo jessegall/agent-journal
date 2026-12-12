@@ -26,6 +26,9 @@ final class DeleteQuestionToolTest extends EngineTestCase
 
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsStore::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
+        return $this->domain(QuestionsStore::class)->create($this->actor(), CreateQuestionData::from([
+            'title' => 'Which database?',
+            'context' => 'Postgres or SQLite.',
+        ]));
     }
 }

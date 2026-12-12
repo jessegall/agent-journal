@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
-use Spatie\LaravelData\Dto;
 
 /**
  * Commands separated by ;, & or newlines.
  */
-final class CommandListNode extends Dto implements Node
+final class CommandListNode extends JournalDto implements Node
 {
     public function __construct(
         public readonly NodeSequence $items,

@@ -36,8 +36,7 @@ final class UpdateRuleTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['text', 'status']);
-        $data = UpdateRuleData::validateAndCreate($changes);
+        $data = UpdateRuleData::from($request);
 
         return new UpdateRuleCommand($request->string('rule')->toString(), $data);
     }

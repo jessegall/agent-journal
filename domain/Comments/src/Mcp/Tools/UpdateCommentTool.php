@@ -35,8 +35,7 @@ final class UpdateCommentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['text', 'record']);
-        $data = UpdateCommentData::validateAndCreate($changes);
+        $data = UpdateCommentData::from($request);
 
         return new UpdateCommentCommand($request->string('comment')->toString(), $data);
     }

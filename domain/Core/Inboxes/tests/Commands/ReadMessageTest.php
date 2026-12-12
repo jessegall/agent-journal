@@ -23,7 +23,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $this->recordEvents();
 
         $this->dispatch(new ReadMessageCommand($reader->getKey(), $inbox->id, $message->id));
@@ -38,7 +38,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $different = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $different->id, new CreateMessageData('Elsewhere'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $different->id, CreateMessageData::from(['body' => 'Elsewhere']));
 
         $this->assertThrows(
             fn () => $this->dispatch(new ReadMessageCommand($writer->getKey(), $inbox->id, $message->id)),
@@ -48,6 +48,6 @@ final class ReadMessageTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

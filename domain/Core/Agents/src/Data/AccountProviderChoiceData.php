@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One provider the add account dialog offers: its value, its mark and its ways to sign in.
  */
 #[TypeScript]
-final class AccountProviderChoiceData extends Data
+final class AccountProviderChoiceData extends JournalData
 {
     /**
      * @param  list<AccountSignInData>  $signIns

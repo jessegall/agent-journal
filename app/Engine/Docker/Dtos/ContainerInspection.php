@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Dto;
 
 /**
  * A container as the Engine API inspects it: its id, its state and the mounts Docker made for it.
  */
-final class ContainerInspection extends Dto
+final class ContainerInspection extends JournalDto
 {
     /**
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it

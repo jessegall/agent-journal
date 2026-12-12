@@ -23,7 +23,7 @@ final class UpdateCommentTest extends EngineTestCase
         $comment = $this->comment();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateCommentCommand($comment->id, new UpdateCommentData(text: self::SAMPLE_CURRENT_NEEDS_TWO)));
+        $updated = $this->dispatch(new UpdateCommentCommand($comment->id, UpdateCommentData::from(['text' => self::SAMPLE_CURRENT_NEEDS_TWO])));
 
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_TWO, $updated->text);
         $this->assertRaised(CommentUpdated::class);
@@ -31,6 +31,9 @@ final class UpdateCommentTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsStore::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(CommentsStore::class)->create($this->actor(), CreateCommentData::from([
+            'text' => 'This needs a test.',
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]));
     }
 }

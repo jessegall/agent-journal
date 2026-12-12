@@ -76,7 +76,13 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     private static function formFor(string $record): CreationFormData
     {
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
-        $fields = [new CreationFieldData('text', self::COMMENT_LABEL, CreationFieldType::Multiline, 'What you want to say')];
+
+        $fields = [CreationFieldData::from([
+            'name' => 'text',
+            'label' => self::COMMENT_LABEL,
+            'type' => CreationFieldType::Multiline,
+            'placeholder' => 'What you want to say',
+        ])];
 
         return CreationFormData::of('comments.create', self::COMMENT_LABEL, $fields, self::COMMENT_LABEL, $url);
     }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Data;
 
 /**
  * A detail a chat mark learns after it was drawn, such as how many results a search returned.
  */
-final class UpdateChatMarkData extends Data
+final class UpdateChatMarkData extends JournalData
 {
     public function __construct(
         #[Max(60)]

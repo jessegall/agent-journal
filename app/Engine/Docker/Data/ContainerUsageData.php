@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Data\JournalData;
 use Illuminate\Support\Fluent;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ContainerUsageData extends Data
+final class ContainerUsageData extends JournalData
 {
     public function __construct(
         public readonly float|null $cpuPercent,

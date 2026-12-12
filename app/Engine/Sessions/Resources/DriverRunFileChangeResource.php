@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use PhpOption\Option;
@@ -13,7 +14,6 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]
-final class DriverRunFileChangeResource extends Resource
+final class DriverRunFileChangeResource extends JournalResource
 {
     /**
      * @param  Option<string>  $movedFrom

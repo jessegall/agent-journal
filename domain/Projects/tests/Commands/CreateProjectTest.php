@@ -21,8 +21,15 @@ final class CreateProjectTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProjectCommand($authenticatedActorId, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
-        $second = $this->dispatch(new CreateProjectCommand($authenticatedActorId, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
+        $first = $this->dispatch(new CreateProjectCommand($authenticatedActorId, CreateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '/Users/someone/projects/agent-journal',
+        ])));
+
+        $second = $this->dispatch(new CreateProjectCommand($authenticatedActorId, CreateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '/Users/someone/projects/agent-journal',
+        ])));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $first->name);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +38,10 @@ final class CreateProjectTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateProjectCommand($this->actor()->getKey(), new CreateProjectData('  ', '/Users/someone/projects/agent-journal'));
+        $command = new CreateProjectCommand($this->actor()->getKey(), CreateProjectData::from([
+            'name' => '  ',
+            'folder' => '/Users/someone/projects/agent-journal',
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
         $this->assertDatabaseCount('projects', 0);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -11,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One detail of a chat mark its dialog shows: a value under its label.
  */
 #[TypeScript]
-final class ChatMarkDetailData extends Data
+final class ChatMarkDetailData extends JournalData
 {
     public function __construct(
         public readonly string $label,

@@ -85,7 +85,7 @@ final class ScanSetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Turn on'));
+        return new Some(SetupActionData::from(['label' => 'Turn on']));
     }
 
     // ----------[ Internals ]----------

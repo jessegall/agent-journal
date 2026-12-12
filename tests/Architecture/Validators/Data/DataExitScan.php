@@ -45,6 +45,9 @@ final readonly class DataExitScan extends CodeValidator
         'Spatie\\LaravelData\\Data' => 'Data',
         'Spatie\\LaravelData\\Resource' => 'Resource',
         'Spatie\\LaravelData\\Dto' => 'Dto',
+        'App\\Engine\\Data\\JournalData' => 'Data',
+        'App\\Engine\\Data\\JournalResource' => 'Resource',
+        'App\\Engine\\Data\\JournalDto' => 'Dto',
     ];
 
     /**
@@ -76,7 +79,7 @@ final readonly class DataExitScan extends CodeValidator
 
     public function key(): string
     {
-        return 'data-exits-31';
+        return 'data-exits-32';
     }
 
     public function collect(ParsedFile $file): array
@@ -84,7 +87,7 @@ final readonly class DataExitScan extends CodeValidator
         $results = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->namespacedName === null) {
+            if ($class->namespacedName === null || $class->isAbstract()) {
                 continue;
             }
 

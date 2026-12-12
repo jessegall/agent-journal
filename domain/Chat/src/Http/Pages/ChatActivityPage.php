@@ -55,7 +55,11 @@ final class ChatActivityPage extends ChatPanelPageLayout
 
     public static function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Activity, 'No tools used yet', 'Each tool the agent uses shows here as it works, with what it was given and what it gave back.');
+        return PageNoticeData::from([
+            'icon' => Icon::Activity,
+            'title' => 'No tools used yet',
+            'text' => 'Each tool the agent uses shows here as it works, with what it was given and what it gave back.',
+        ]);
     }
 
     public static function panelComponent(): PageComponentData

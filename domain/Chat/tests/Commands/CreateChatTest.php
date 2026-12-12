@@ -29,7 +29,7 @@ final class CreateChatTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $this->account();
-        $data = new CreateChatData(self::LABEL, 'gpt-6-luna', 'high');
+        $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $created = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
 
@@ -51,7 +51,7 @@ final class CreateChatTest extends EngineTestCase
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void
     {
-        $data = new CreateChatData(self::LABEL, 'gpt-6-luna', 'high');
+        $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand($this->actor()->getKey(), self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
 
@@ -62,7 +62,13 @@ final class CreateChatTest extends EngineTestCase
     private function account(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
+
         $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
     }
 }

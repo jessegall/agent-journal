@@ -21,8 +21,8 @@ final class CreateRuleTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateRuleCommand($authenticatedActorId, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
-        $second = $this->dispatch(new CreateRuleCommand($authenticatedActorId, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
+        $first = $this->dispatch(new CreateRuleCommand($authenticatedActorId, CreateRuleData::from(['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])));
+        $second = $this->dispatch(new CreateRuleCommand($authenticatedActorId, CreateRuleData::from(['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])));
 
         $this->assertSame(self::SAMPLE_WRITE_PLAIN_ENGLISH, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +31,7 @@ final class CreateRuleTest extends EngineTestCase
 
     public function test_a_blank_text_is_refused(): void
     {
-        $command = new CreateRuleCommand($this->actor()->getKey(), new CreateRuleData('  '));
+        $command = new CreateRuleCommand($this->actor()->getKey(), CreateRuleData::from(['text' => '  ']));
 
         $this->assertThrows(fn () => $this->dispatch($command), RuleRefused::class);
         $this->assertDatabaseCount('rules', 0);

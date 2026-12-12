@@ -18,8 +18,18 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
         $notifications = $this->domain(NotificationsStore::class);
-        $notifications->create($actor, new CreateNotificationData('Task done', 'Task 7 is done.', $actor->getKey()));
-        $notifications->create($actor, new CreateNotificationData('Plan done', 'Plan 2 is done.', $actor->getKey()));
+
+        $notifications->create($actor, CreateNotificationData::from([
+            'title' => 'Task done',
+            'text' => 'Task 7 is done.',
+            'recipient' => $actor->getKey(),
+        ]));
+
+        $notifications->create($actor, CreateNotificationData::from([
+            'title' => 'Plan done',
+            'text' => 'Plan 2 is done.',
+            'recipient' => $actor->getKey(),
+        ]));
 
         $this->from('/notifications')->post('/notifications/unread')->assertRedirect('/notifications');
 

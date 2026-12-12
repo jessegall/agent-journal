@@ -23,7 +23,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $notification = $this->notification();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateNotificationCommand($notification->id, new UpdateNotificationData(title: self::SAMPLE_TASK_12_IS)));
+        $updated = $this->dispatch(new UpdateNotificationCommand($notification->id, UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS])));
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $updated->title);
         $this->assertRaised(NotificationUpdated::class);
@@ -31,6 +31,10 @@ final class UpdateNotificationTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsStore::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(NotificationsStore::class)->create($this->actor(), CreateNotificationData::from([
+            'title' => 'Task 12 is done',
+            'text' => 'The worker finished it.',
+            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]));
     }
 }

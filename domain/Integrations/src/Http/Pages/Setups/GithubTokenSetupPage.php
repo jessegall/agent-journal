@@ -69,11 +69,11 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Connect'));
+        return new Some(SetupActionData::from(['label' => 'Connect']));
     }
 }

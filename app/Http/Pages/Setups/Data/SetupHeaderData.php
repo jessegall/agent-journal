@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Data;
 
-use Spatie\LaravelData\Data;
+use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the stages.
  */
 #[TypeScript]
-final class SetupHeaderData extends Data
+final class SetupHeaderData extends JournalData
 {
     public function __construct(
         public readonly string $title,

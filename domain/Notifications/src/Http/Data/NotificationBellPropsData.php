@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http\Data;
 
+use App\Engine\Data\JournalData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use Domain\Notifications\Events\NotificationEvent;
@@ -15,7 +16,6 @@ use Inertia\OnceProp;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * count, read again whenever a notification changes.
  */
 #[TypeScript]
-final class NotificationBellPropsData extends Data implements ProvidesInertiaProperties
+final class NotificationBellPropsData extends JournalData implements ProvidesInertiaProperties
 {
     #[DataResolver(NotificationBellDataResolver::class)]
     public OnceProp|NotificationBellData $notificationBell;

@@ -195,7 +195,11 @@ final readonly class ChatEntryFactory
             $isViewers = array_any($givers, fn (MessageReaction $one): bool => $one->actor_id === $this->viewerId);
 
             if ($givers !== []) {
-                $reactions[] = new ChatReactionData($reaction->value, count($givers), $isViewers);
+                $reactions[] = ChatReactionData::from([
+                    'reaction' => $reaction->value,
+                    'count' => count($givers),
+                    'isViewers' => $isViewers,
+                ]);
             }
         }
 

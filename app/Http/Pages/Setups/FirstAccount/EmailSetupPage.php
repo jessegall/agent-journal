@@ -75,12 +75,12 @@ final class EmailSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(new SetupActionData('Back'));
+        return new Some(SetupActionData::from(['label' => 'Back']));
     }
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Continue'));
+        return new Some(SetupActionData::from(['label' => 'Continue']));
     }
 
     // ----------[ Internals ]----------

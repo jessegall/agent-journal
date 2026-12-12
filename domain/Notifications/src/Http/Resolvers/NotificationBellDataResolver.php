@@ -24,6 +24,12 @@ final readonly class NotificationBellDataResolver implements PageResolver
     {
         $href = $this->urls->route('notifications.index', absolute: false);
 
-        return new NotificationBellData('Notifications', 'unread', $href, 'See all notifications', 'No notifications yet');
+        return NotificationBellData::from([
+            'label' => 'Notifications',
+            'unreadLabel' => 'unread',
+            'href' => $href,
+            'seeAllLabel' => 'See all notifications',
+            'emptyLabel' => 'No notifications yet',
+        ]);
     }
 }

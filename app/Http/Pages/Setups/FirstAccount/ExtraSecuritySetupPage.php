@@ -60,6 +60,6 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
 
     protected function primary(): Option
     {
-        return new Some(new SetupActionData('Turn it on'));
+        return new Some(SetupActionData::from(['label' => 'Turn it on']));
     }
 }

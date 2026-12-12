@@ -48,7 +48,11 @@ abstract class ScriptsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Command, 'No scripts yet', 'A script runs for every agent: ON a trigger, its statements, END.');
+        return PageNoticeData::from([
+            'icon' => Icon::Command,
+            'title' => 'No scripts yet',
+            'text' => 'A script runs for every agent: ON a trigger, its statements, END.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData
@@ -61,8 +65,18 @@ abstract class ScriptsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'What the script is called'),
-            new CreationFieldData('source', 'Script', CreationFieldType::Multiline, 'What every agent runs'),
+            CreationFieldData::from([
+                'name' => 'name',
+                'label' => 'Name',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What the script is called',
+            ]),
+            CreationFieldData::from([
+                'name' => 'source',
+                'label' => 'Script',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What every agent runs',
+            ]),
         ];
 
         $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', route('scripts.store'));

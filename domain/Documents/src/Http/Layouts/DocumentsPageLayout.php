@@ -48,7 +48,11 @@ abstract class DocumentsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Documents, 'No documents yet', 'A document holds a design, a spec or any knowledge worth keeping.');
+        return PageNoticeData::from([
+            'icon' => Icon::Documents,
+            'title' => 'No documents yet',
+            'text' => 'A document holds a design, a spec or any knowledge worth keeping.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData
@@ -61,9 +65,24 @@ abstract class DocumentsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('title', 'Title', CreationFieldType::Text, 'What the document is about'),
-            new CreationFieldData('abstract', 'Abstract', CreationFieldType::Text, 'One line on what it holds'),
-            new CreationFieldData('body', 'Document', CreationFieldType::Multiline, 'The document itself'),
+            CreationFieldData::from([
+                'name' => 'title',
+                'label' => 'Title',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What the document is about',
+            ]),
+            CreationFieldData::from([
+                'name' => 'abstract',
+                'label' => 'Abstract',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'One line on what it holds',
+            ]),
+            CreationFieldData::from([
+                'name' => 'body',
+                'label' => 'Document',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'The document itself',
+            ]),
         ];
 
         $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', route('documents.store'));

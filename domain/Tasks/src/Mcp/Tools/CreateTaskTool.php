@@ -34,9 +34,7 @@ final class CreateTaskTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $title = $request->string('title')->toString();
-        $brief = $request->string('brief')->toString();
-        $data = CreateTaskData::validateAndCreate(['title' => $title, 'brief' => $brief]);
+        $data = CreateTaskData::from($request);
 
         return new CreateTaskCommand($actor->getKey(), $data);
     }

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Enums\Icon;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One way on that a setup step offers as a card: the choice it makes, its icon, its title and the line under it.
  */
 #[TypeScript]
-final class SetupOptionData extends Data
+final class SetupOptionData extends JournalData
 {
     public function __construct(
         public readonly string $choice,

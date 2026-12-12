@@ -48,7 +48,11 @@ abstract class SkillsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Book, 'No skills yet', 'A skill tells an agent how to do one kind of work.');
+        return PageNoticeData::from([
+            'icon' => Icon::Book,
+            'title' => 'No skills yet',
+            'text' => 'A skill tells an agent how to do one kind of work.',
+        ]);
     }
 
     final protected function actions(): PageActionSetData
@@ -61,9 +65,24 @@ abstract class SkillsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'What the skill is called'),
-            new CreationFieldData('description', 'Description', CreationFieldType::Text, 'When an agent should read it'),
-            new CreationFieldData('body', 'Skill', CreationFieldType::Multiline, 'What the agent does'),
+            CreationFieldData::from([
+                'name' => 'name',
+                'label' => 'Name',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'What the skill is called',
+            ]),
+            CreationFieldData::from([
+                'name' => 'description',
+                'label' => 'Description',
+                'type' => CreationFieldType::Text,
+                'placeholder' => 'When an agent should read it',
+            ]),
+            CreationFieldData::from([
+                'name' => 'body',
+                'label' => 'Skill',
+                'type' => CreationFieldType::Multiline,
+                'placeholder' => 'What the agent does',
+            ]),
         ];
 
         $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', route('skills.store'));

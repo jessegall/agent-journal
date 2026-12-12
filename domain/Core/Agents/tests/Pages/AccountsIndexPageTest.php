@@ -19,7 +19,13 @@ final class AccountsIndexPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $actorId = $this->actor()->getKey();
-        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
+
         $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page

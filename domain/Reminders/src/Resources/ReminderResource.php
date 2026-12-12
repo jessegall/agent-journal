@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Resources;
 
+use App\Engine\Data\JournalResource;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A reminder as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ReminderResource extends Resource
+final class ReminderResource extends JournalResource
 {
     public function __construct(
         #[Ulid]
