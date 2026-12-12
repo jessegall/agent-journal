@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
@@ -44,6 +49,25 @@ abstract class ScriptsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Command, 'No scripts yet', 'A script runs for every agent: ON a trigger, its statements, END.');
+    }
+
+    final protected function actions(): PageActionSetData
+    {
+        $primary = PageActionData::dialog('New script', 'scripts.create');
+
+        return PageActionSetData::withPrimary($primary);
+    }
+
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'What the script is called'),
+            new CreationFieldData('source', 'Script', CreationFieldType::Multiline, 'What every agent runs'),
+        ];
+
+        $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', route('scripts.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

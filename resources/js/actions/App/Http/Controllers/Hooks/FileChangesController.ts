@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
 * @see Http/Controllers/Hooks/FileChangesController.php:24
@@ -32,27 +32,5 @@ FileChangesController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
     url: FileChangesController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
-* @see Http/Controllers/Hooks/FileChangesController.php:24
-* @route '/file-changes'
-*/
-const FileChangesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: FileChangesController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
-* @see Http/Controllers/Hooks/FileChangesController.php:24
-* @route '/file-changes'
-*/
-FileChangesControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: FileChangesController.url(options),
-    method: 'post',
-})
-
-FileChangesController.form = FileChangesControllerForm
 
 export default FileChangesController

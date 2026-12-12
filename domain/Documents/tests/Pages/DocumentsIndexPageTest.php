@@ -31,4 +31,13 @@ final class DocumentsIndexPageTest extends EngineTestCase
     {
         return $this->domain(DocumentsStore::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
     }
+
+    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    {
+        $this->actor();
+
+        $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'documents.create')
+            ->where('frame.forms.0.url', route('documents.store')));
+    }
 }

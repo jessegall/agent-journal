@@ -31,4 +31,13 @@ final class SkillsIndexPageTest extends EngineTestCase
     {
         return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
     }
+
+    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    {
+        $this->actor();
+
+        $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'skills.create')
+            ->where('frame.forms.0.url', route('skills.store')));
+    }
 }

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -42,43 +42,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents'
-*/
-const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents'
-*/
-indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents'
-*/
-indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -143,45 +106,43 @@ show.head = (args: { document: string | number } | [document: string | number ] 
 })
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents/{document}'
+* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @route '/documents'
 */
-const showForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, options),
-    method: 'get',
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
 })
+
+store.definition = {
+    methods: ["post"],
+    url: '/documents',
+} satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents/{document}'
+* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @route '/documents'
 */
-showForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, options),
-    method: 'get',
-})
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/documents/{document}'
+* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @route '/documents'
 */
-showForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
 })
-
-show.form = showForm
 
 const documents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    store: Object.assign(store, store),
 }
 
 export default documents

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
 * @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:36
@@ -33,24 +33,3 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-/**
-* @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:36
-* @route '/setup/folder'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:36
-* @route '/setup/folder'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm

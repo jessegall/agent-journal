@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
 * @see Http/Controllers/Setup/SaveSetupEmailController.php:19
@@ -32,27 +32,5 @@ SaveSetupEmailController.post = (options?: RouteQueryOptions): RouteDefinition<'
     url: SaveSetupEmailController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
-* @see Http/Controllers/Setup/SaveSetupEmailController.php:19
-* @route '/setup/email'
-*/
-const SaveSetupEmailControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SaveSetupEmailController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
-* @see Http/Controllers/Setup/SaveSetupEmailController.php:19
-* @route '/setup/email'
-*/
-SaveSetupEmailControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SaveSetupEmailController.url(options),
-    method: 'post',
-})
-
-SaveSetupEmailController.form = SaveSetupEmailControllerForm
 
 export default SaveSetupEmailController

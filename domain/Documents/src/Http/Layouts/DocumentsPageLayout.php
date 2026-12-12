@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Documents\Models\Document;
@@ -44,6 +49,26 @@ abstract class DocumentsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Documents, 'No documents yet', 'A document holds a design, a spec or any knowledge worth keeping.');
+    }
+
+    final protected function actions(): PageActionSetData
+    {
+        $primary = PageActionData::dialog('New document', 'documents.create');
+
+        return PageActionSetData::withPrimary($primary);
+    }
+
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('title', 'Title', CreationFieldType::Text, 'What the document is about'),
+            new CreationFieldData('abstract', 'Abstract', CreationFieldType::Text, 'One line on what it holds'),
+            new CreationFieldData('body', 'Document', CreationFieldType::Multiline, 'The document itself'),
+        ];
+
+        $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', route('documents.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

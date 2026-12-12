@@ -31,4 +31,13 @@ final class ScriptsIndexPageTest extends EngineTestCase
     {
         return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
     }
+
+    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    {
+        $this->actor();
+
+        $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'scripts.create')
+            ->where('frame.forms.0.url', route('scripts.store')));
+    }
 }

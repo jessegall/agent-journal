@@ -31,4 +31,13 @@ final class MemoryIndexPageTest extends EngineTestCase
     {
         return $this->domain(MemoryStore::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
     }
+
+    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    {
+        $this->actor();
+
+        $this->get(route('memories.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'memories.create')
+            ->where('frame.forms.0.url', route('memories.store')));
+    }
 }

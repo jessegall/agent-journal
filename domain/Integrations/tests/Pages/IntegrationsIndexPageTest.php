@@ -36,4 +36,12 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.isBlank', true));
     }
+
+    public function test_the_page_and_its_empty_state_offer_connecting_github(): void
+    {
+        $this->actor();
+
+        $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.href', route('setup.github')));
+    }
 }

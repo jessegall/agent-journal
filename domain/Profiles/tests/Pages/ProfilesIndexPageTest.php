@@ -31,4 +31,13 @@ final class ProfilesIndexPageTest extends EngineTestCase
     {
         return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
     }
+
+    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    {
+        $this->actor();
+
+        $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'profiles.create')
+            ->where('frame.forms.0.url', route('profiles.store')));
+    }
 }

@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Domain\Skills\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Skills\Models\Skill;
@@ -44,6 +49,26 @@ abstract class SkillsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Book, 'No skills yet', 'A skill tells an agent how to do one kind of work.');
+    }
+
+    final protected function actions(): PageActionSetData
+    {
+        $primary = PageActionData::dialog('New skill', 'skills.create');
+
+        return PageActionSetData::withPrimary($primary);
+    }
+
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'What the skill is called'),
+            new CreationFieldData('description', 'Description', CreationFieldType::Text, 'When an agent should read it'),
+            new CreationFieldData('body', 'Skill', CreationFieldType::Multiline, 'What the agent does'),
+        ];
+
+        $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', route('skills.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

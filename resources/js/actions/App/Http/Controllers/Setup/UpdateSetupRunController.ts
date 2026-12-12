@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
 * @see Http/Controllers/Setup/UpdateSetupRunController.php:32
@@ -50,27 +50,5 @@ UpdateSetupRunController.post = (args: { setup: string | number } | [setup: stri
     url: UpdateSetupRunController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
-* @route '/setups/{setup}'
-*/
-const UpdateSetupRunControllerForm = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: UpdateSetupRunController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
-* @route '/setups/{setup}'
-*/
-UpdateSetupRunControllerForm.post = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: UpdateSetupRunController.url(args, options),
-    method: 'post',
-})
-
-UpdateSetupRunController.form = UpdateSetupRunControllerForm
 
 export default UpdateSetupRunController

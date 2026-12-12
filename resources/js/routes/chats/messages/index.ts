@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
 * @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
@@ -52,28 +52,6 @@ store.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
-* @route '/chats/{inbox}/messages'
-*/
-const storeForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
-* @route '/chats/{inbox}/messages'
-*/
-storeForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(args, options),
-    method: 'post',
-})
-
-store.form = storeForm
-
-/**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
 * @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
@@ -123,28 +101,6 @@ reactions.post = (args: { inbox: string | number, message: string | number } | [
     url: reactions.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
-* @route '/chats/{inbox}/messages/{message}/reactions'
-*/
-const reactionsForm = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reactions.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
-* @route '/chats/{inbox}/messages/{message}/reactions'
-*/
-reactionsForm.post = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reactions.url(args, options),
-    method: 'post',
-})
-
-reactions.form = reactionsForm
 
 const messages = {
     store: Object.assign(store, store),

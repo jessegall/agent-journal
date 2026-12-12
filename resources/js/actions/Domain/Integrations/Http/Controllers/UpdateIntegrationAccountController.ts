@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
 * @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
@@ -32,27 +32,5 @@ UpdateIntegrationAccountController.post = (options?: RouteQueryOptions): RouteDe
     url: UpdateIntegrationAccountController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
-* @route '/integrations/github/connect'
-*/
-const UpdateIntegrationAccountControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: UpdateIntegrationAccountController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
-* @route '/integrations/github/connect'
-*/
-UpdateIntegrationAccountControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: UpdateIntegrationAccountController.url(options),
-    method: 'post',
-})
-
-UpdateIntegrationAccountController.form = UpdateIntegrationAccountControllerForm
 
 export default UpdateIntegrationAccountController

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
@@ -48,6 +50,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
             'No integrations yet',
             'An account connects the journal to GitHub, so a repository can be cloned into a project.',
         );
+    }
+
+    final protected function actions(): PageActionSetData
+    {
+        $primary = PageActionData::visit('Connect GitHub', route('setup.github'));
+
+        return PageActionSetData::withPrimary($primary);
     }
 
     final protected function listHref(): string
