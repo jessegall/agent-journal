@@ -149,6 +149,14 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         ],
                     ),
                     new ToolFixtureCase(
+                        'a class moved into a folder names itself by its short name and imports a neighbour its doc comments name',
+                        new ClassMover([self::SPACE.'\Lamp' => self::SPACE.'\Lights\Lamp'], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Lamp.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Bulb.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
                         'two moved classes that take one short name are written through their namespaces, never imported twice',
                         new ClassMover([
                             self::SPACE.'\Drivers\ClaudeDriver' => self::SPACE.'\Claude\Driver',

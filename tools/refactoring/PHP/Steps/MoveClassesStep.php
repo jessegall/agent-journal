@@ -12,6 +12,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\UseItem;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\ClassRenamer;
@@ -72,7 +73,7 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     private function rewrite(TreeFile $file, array $moves, ClassRenamer $renames): void
     {
-        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+        $namespace = self::namespaceAfterMoves($file, $moves);
         $shortRenames = $this->renameImports($file, $moves);
         $imported = $file->imports();
 
@@ -93,6 +94,25 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
             $this->renameComments($file, $node, $moves, $renames, $shortRenames, $namespace, $imported);
         }
+    }
+
+    /**
+     * The namespace the file stands in once the classes move: the new namespace of a moved class it declares, else the
+     * one it has.
+     *
+     * @param  array<string, string>  $moves
+     */
+    private static function namespaceAfterMoves(TreeFile $file, array $moves): string
+    {
+        foreach ($file->nodesOf(ClassLike::class) as $declared) {
+            $new = $moves[$declared->namespacedName?->toString() ?? ''] ?? null;
+
+            if ($new !== null) {
+                return ClassNameText::namespaceOf($new);
+            }
+        }
+
+        return $file->namespaceNode()?->name?->toString() ?? '';
     }
 
     /**
@@ -283,6 +303,7 @@ final readonly class MoveClassesStep implements RefactorStep
 
         if ($namespace !== null && $namespace->name?->toString() !== $newNamespace) {
             $this->importOldNeighbours($file, $namespace->name?->toString() ?? '', $old);
+            self::importDocumentNeighbours($tree, $file, $namespace->name?->toString() ?? '', $old);
             $namespace->name = new Name($newNamespace);
         }
 
@@ -302,6 +323,33 @@ final readonly class MoveClassesStep implements RefactorStep
 
             if ($isNeighbour && ! $name->getAttribute('parent') instanceof UseItem) {
                 $file->import($resolved);
+            }
+        }
+    }
+
+    /**
+     * Imports each class of the old namespace the moved file names only in a doc comment, such as a type in @extends or
+     *
+     * @return, as it no longer sits beside them.
+     */
+    private static function importDocumentNeighbours(CodebaseTree $tree, TreeFile $file, string $oldNamespace, string $moved): void
+    {
+        $words = [];
+
+        foreach ($file->find(static fn (Node $node): bool => $node->getDocComment() !== null) as $node) {
+            preg_match_all('/@[\w-]+\s+([^\n]*)/', (string) $node->getDocComment()?->getText(), $tags);
+
+            foreach ($tags[1] as $tag) {
+                preg_match_all('/(?<![\\\w$])([A-Z][A-Za-z0-9_]*)\b/', $tag, $names);
+                array_push($words, ...$names[1]);
+            }
+        }
+
+        foreach (array_unique($words) as $word) {
+            $class = "{$oldNamespace}\\{$word}";
+
+            if ($class !== $moved && $tree->classDeclaration($class) !== null) {
+                $file->import($class);
             }
         }
     }
