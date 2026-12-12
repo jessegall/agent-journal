@@ -4,15 +4,27 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds nothing: the journal's first user is made on the setup page, and every other record through the app.
+ * Seeds the owner's sign-in for a development journal, from journal.owner; every other record is made through the app.
  */
 final class DatabaseSeeder extends Seeder
 {
     /**
-     * Leaves the database as the migrations made it.
+     * Creates the owner, the journal's first user, unless a user exists already.
      */
-    public function run(): void {}
+    public function run(): void
+    {
+        if (User::query()->exists()) {
+            return;
+        }
+
+        $name = (string) config('journal.owner.name');
+        $email = (string) config('journal.owner.email');
+        $password = (string) config('journal.owner.password');
+
+        User::createFirst($name, $email, $password);
+    }
 }

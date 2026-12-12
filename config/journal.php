@@ -116,6 +116,15 @@ return [
 
     'worker_heartbeat' => env('JOURNAL_WORKER_HEARTBEAT'),
 
+    /*
+     * The owner's sign-in the database seeder makes for a development journal; the setup page makes it otherwise.
+     */
+    'owner' => [
+        'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
+        'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),
+        'password' => env('JOURNAL_OWNER_PASSWORD', 'journal-owner'),
+    ],
+
     'secrets' => [
 
         /*
