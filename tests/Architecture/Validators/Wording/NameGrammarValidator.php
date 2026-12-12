@@ -13,6 +13,7 @@ use Tests\Architecture\Support\NameGrammar;
 use Tests\Architecture\Support\NameVocabulary;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\Support\ShellNamesScan;
+use Tests\Architecture\Support\SqlNameReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -34,7 +35,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'name-grammar:1';
+        return 'name-grammar:2';
     }
 
     public function fileNames(): array
@@ -52,6 +53,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
         return [
             base_path('tests/Architecture/Support/NameGrammar.php'),
             base_path('tests/Architecture/Support/NameVocabulary.php'),
+            base_path('tests/Architecture/Support/SqlNameReader.php'),
             base_path(self::FORBIDDEN_WORDS),
         ];
     }
@@ -59,7 +61,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         return match (pathinfo($file->path, PATHINFO_EXTENSION)) {
-            'php' => self::phpFactsOf($file),
+            'php' => [...self::phpFactsOf($file), ...self::sqlFactsOf($file)],
             'ts', 'vue' => self::namesOf(new FrontendNamesValidator()->collect($file)),
             default => self::namesOf(new ShellNamesScan(base_path())->collect($file)),
         };
@@ -105,6 +107,18 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
     }
 
     /**
+     * The names the file's SQL strings and heredocs declare, each as a fact.
+     *
+     * @return list<Fact>
+     */
+    private static function sqlFactsOf(ParsedFile $file): array
+    {
+        $path = ProjectNameReader::projectPath($file->path, base_path());
+
+        return self::namesOf(SqlNameReader::namesIn($path, $file->statements));
+    }
+
+    /**
      * The declared names, each as a fact.
      *
      * @param  list<DeclaredName>  $names
@@ -136,6 +150,24 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
                         [
                             'variable $otherGreeting (Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
                                 .'new, wrong, outside, second) as part of a longer name',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'an alias, a function and its parameters, and a binding in SQL are names',
+                        ['tests/Fixtures/NameGrammar/ShapeQuery.php'],
+                        [
+                            'function other_nearest (tests/Fixtures/NameGrammar/ShapeQuery.php:17): '
+                                .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',
+                            'parameter other_shape (tests/Fixtures/NameGrammar/ShapeQuery.php:17): '
+                                .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',
+                            'parameter other_shape (tests/Fixtures/NameGrammar/ShapeQuery.php:29): '
+                                .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',
+                            'variable asked (tests/Fixtures/NameGrammar/ShapeQuery.php:17): '
+                                .'holds the forbidden asked (vague: say what was requested)',
+                            'variable other_count (tests/Fixtures/NameGrammar/ShapeQuery.php:29): '
+                                .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',
+                            'variable other_total (tests/Fixtures/NameGrammar/ShapeQuery.php:37): '
+                                .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',
                         ],
                     ),
                 ];
