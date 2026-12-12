@@ -24,7 +24,7 @@ final readonly class ProgramCall
         public string $program,
         public array $arguments,
         private int $depth,
-        private CommandClassifier $classifier,
+        private RuleBasedClassifier $classifier,
     ) {}
 
     /**

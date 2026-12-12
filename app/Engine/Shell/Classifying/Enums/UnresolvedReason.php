@@ -17,4 +17,16 @@ enum UnresolvedReason: string
     case DynamicArgument = 'dynamic_argument';
     case UnresolvedExecutable = 'unresolved_executable';
     case UnsupportedSyntax = 'unsupported_syntax';
+
+    /**
+     * Whether the reason is only that the rules lack this program, subcommand or option, so a similar known
+     * command may answer for it; the other reasons leave too little written out to judge by similarity.
+     */
+    public function isUnknownToRules(): bool
+    {
+        return match ($this) {
+            self::UnknownProgram, self::UnknownSubcommand, self::UnknownOption => true,
+            default => false,
+        };
+    }
 }

@@ -16,12 +16,10 @@ use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
 use App\Engine\Shell\Classifying\Dtos\LineClassification;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
-use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
-use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
@@ -32,11 +30,12 @@ use PhpOption\None;
  * Classifies a shell line by the classification rules the journal ships: each segment's program is classified by the first
  * call classifier that reads it, and the line's redirects and background jobs add their own actions.
  */
-final readonly class CommandClassifier implements Contracts\CommandClassifier
+final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
 {
     public function __construct(
         private ClassificationRuleSetData $rules,
         private RedirectClassifier $redirects,
+        private LineSyntax $syntax,
         private AssignmentClassifier $assignments,
         private ShellLineReader $reader,
         private JournalCallClassifier $journal,
@@ -100,18 +99,12 @@ final readonly class CommandClassifier implements Contracts\CommandClassifier
     private function classifyLineAt(ShellLine $line, int $depth): LineClassification
     {
         $segments = [];
-        $syntaxActions = [];
 
         foreach ($line->segments as $segment) {
             $segments[] = $this->classifySegment($segment, $depth);
-            array_push($syntaxActions, ...$this->syntaxActionsOf($segment));
         }
 
-        foreach ($line->compoundRedirects as $redirect) {
-            array_push($syntaxActions, ...$this->redirects->actionsOf($redirect));
-        }
-
-        return new LineClassification($segments, $syntaxActions);
+        return new LineClassification($segments, $this->syntax->actionsOf($line));
     }
 
     /**
@@ -152,23 +145,6 @@ final readonly class CommandClassifier implements Contracts\CommandClassifier
         }
 
         return $unresolved;
-    }
-
-    /**
-     * The actions a segment's syntax adds to its line: its redirects, and process control for a job left in the
-     * background.
-     *
-     * @return list<Action>
-     */
-    private function syntaxActionsOf(CommandSegment $segment): array
-    {
-        $actions = $segment->join === Join::Background ? [Action::ProcessControl] : [];
-
-        foreach ($segment->redirects as $redirect) {
-            array_push($actions, ...$this->redirects->actionsOf($redirect));
-        }
-
-        return $actions;
     }
 
     /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Shell\Classifying\CommandClassifier;
 use App\Engine\Shell\Classifying\Contracts;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
+use App\Engine\Shell\Classifying\FallbackClassifier;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,7 +23,7 @@ final class ShellServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ClassificationRuleSetData::class, $this->programRules(...));
-        $this->app->bind(Contracts\CommandClassifier::class, CommandClassifier::class);
+        $this->app->bind(Contracts\CommandClassifier::class, FallbackClassifier::class);
     }
 
     /**

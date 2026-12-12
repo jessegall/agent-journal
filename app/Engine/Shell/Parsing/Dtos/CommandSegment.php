@@ -35,4 +35,24 @@ final class CommandSegment extends Dto
     {
         return clone ($this, ['join' => $join]);
     }
+
+    /**
+     * The name of the program this segment runs, when it is written out in the line.
+     *
+     * @return Option<string>
+     */
+    public function programName(): Option
+    {
+        return $this->program->flatMap(self::literalOf(...));
+    }
+
+    /**
+     * The text an argument stands for, when it is written out.
+     *
+     * @return Option<string>
+     */
+    private static function literalOf(Argument $argument): Option
+    {
+        return $argument->literal();
+    }
 }

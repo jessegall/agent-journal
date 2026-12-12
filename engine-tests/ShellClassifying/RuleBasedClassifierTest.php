@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace EngineTests\ShellClassifying;
 
-use App\Engine\Shell\Classifying\CommandClassifier;
-use App\Engine\Shell\Classifying\Contracts;
 use App\Engine\Shell\Classifying\Dtos\LineClassification;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Classifying\RuleBasedClassifier;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
@@ -18,8 +17,8 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[EngineTest(CommandClassifier::class)]
-final class CommandClassifierTest extends EngineTestCase
+#[EngineTest(RuleBasedClassifier::class)]
+final class RuleBasedClassifierTest extends EngineTestCase
 {
     private const string CASES = __DIR__.'/../Fixtures/ShellCorpus/cases.jsonl';
 
@@ -33,7 +32,7 @@ final class CommandClassifierTest extends EngineTestCase
     public function test_every_complete_case_classifies_as_its_frozen_expectation(): void
     {
         $reader = $this->app->make(ShellLineReader::class);
-        $classifier = $this->app->make(Contracts\CommandClassifier::class);
+        $classifier = $this->app->make(RuleBasedClassifier::class);
         $differences = [];
 
         foreach ($this->completeCases() as $case) {
@@ -242,7 +241,7 @@ final class CommandClassifierTest extends EngineTestCase
     {
         $line = $this->app->make(ShellLineReader::class)->read($source, ShellDialect::Bash);
 
-        return $this->app->make(Contracts\CommandClassifier::class)->classify($line);
+        return $this->app->make(RuleBasedClassifier::class)->classify($line);
     }
 
     /**
