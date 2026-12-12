@@ -22,7 +22,7 @@
    "y": 1149,
    "w": 2068,
    "h": 849,
-   "title": "What grows: the last lines, opened at 120 \u00d7 40"
+   "title": "What grows: the details, opened at 120 \u00d7 40"
   },
   "NoColour60.dc.html": {
    "x": 2148,
@@ -36,7 +36,7 @@
    "y": 2418,
    "w": 1428,
    "h": 561,
-   "title": "Start in a linked folder"
+   "title": "Start in your project"
   },
   "Programs.dc.html": {
    "x": 1508,
@@ -57,7 +57,7 @@
    "y": 3099,
    "w": 1428,
    "h": 561,
-   "title": "Continue a session"
+   "title": "Continue a conversation"
   },
   "Settings.dc.html": {
    "x": 1508,
@@ -71,7 +71,7 @@
    "y": 3099,
    "w": 1428,
    "h": 561,
-   "title": "Project tools as a tab"
+   "title": "Project files as a tab"
   },
   "Offline.dc.html": {
    "x": 0,
@@ -106,24 +106,31 @@
    "y": 5442,
    "w": 1428,
    "h": 561,
-   "title": "Installer: folder and port"
+   "title": "Installer: folder and web address"
   },
   "Progress.dc.html": {
    "x": 1508,
    "y": 5442,
    "w": 1428,
    "h": 561,
-   "title": "Installer: progress"
+   "title": "Installer: progress, the step has its own bar"
   },
-  "Failure.dc.html": {
+  "ProgressOpen.dc.html": {
    "x": 3016,
    "y": 5442,
+   "w": 1428,
+   "h": 561,
+   "title": "Installer: progress, a step without a known end"
+  },
+  "Failure.dc.html": {
+   "x": 0,
+   "y": 6123,
    "w": 1428,
    "h": 561,
    "title": "Installer: a failed step"
   },
   "Finish.dc.html": {
-   "x": 0,
+   "x": 1508,
    "y": 6123,
    "w": 1428,
    "h": 561,
@@ -189,7 +196,7 @@
    "x": 3420,
    "y": 9594,
    "w": 1660,
-   "h": 1150,
+   "h": 1210,
    "title": "What is drawn better than document 338"
   }
  },
@@ -209,6 +216,7 @@
   "Docker.dc.html",
   "Folder.dc.html",
   "Progress.dc.html",
+  "ProgressOpen.dc.html",
   "Failure.dc.html",
   "Finish.dc.html",
   "PartsLists.dc.html",
