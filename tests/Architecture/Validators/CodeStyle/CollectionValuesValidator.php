@@ -15,7 +15,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\CollectionValueRewriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
 
 /**
  * A collection turned into a list with array_values() around its all(), where ->values()->all() says the same in one

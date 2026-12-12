@@ -21,7 +21,7 @@ use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\CommandIdReadWriter;
+use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 
 /**
  * A command handler reads an id its command already carries from the record the bus bound for it: getKey() or ->id on

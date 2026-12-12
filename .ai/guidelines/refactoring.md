@@ -21,7 +21,7 @@ and nothing else.
 
 ## How a tool is built
 
-- A tool is a `final` class in `tools/refactoring/PHP/Tools` that extends `RefactorTool` and lists its work in
+- A tool is a `final` class in its category folder under `tools/refactoring/PHP/Tools` (such as `CodeStyle` or `Models`) that extends `RefactorTool` and lists its work in
   `steps()`, registered by its kebab name in `RefactorToolRegistry::ALL`. A tool that takes arguments implements
   `ArgumentReceiver`.
 - A step is a closure (a method of the tool), a `RefactorStep` object, or a step's class. A tree operation more than

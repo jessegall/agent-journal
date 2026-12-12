@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\TernaryNamer;
+use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryNamer;
 
 /**
  * The ternaries of a file that do work in a branch: a branch holds a call with arguments, such as a query chain, while

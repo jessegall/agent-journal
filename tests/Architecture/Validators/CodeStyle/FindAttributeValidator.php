@@ -14,7 +14,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\FindAttribute;
+use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
 
 /**
  * The one attribute of a class read as attributes(X)->first(), where findAttribute(X) gives the same Option in one call.

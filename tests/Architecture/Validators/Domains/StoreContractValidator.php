@@ -18,7 +18,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\StoreInterfaceWriter;
+use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
 
 /**
  * A store is a class named Store that implements ResourceStore, and each of its methods reads records through a query

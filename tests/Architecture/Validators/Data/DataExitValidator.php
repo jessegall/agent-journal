@@ -23,7 +23,7 @@ use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\DataBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 
 /**
  * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out, a Data goes

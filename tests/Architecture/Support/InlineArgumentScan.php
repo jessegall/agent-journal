@@ -23,7 +23,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\ArgumentHoister;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ArgumentHoister;
 
 /**
  * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or

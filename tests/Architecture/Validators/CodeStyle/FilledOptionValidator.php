@@ -20,7 +20,7 @@ use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\FilledOptionWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 
 /**
  * An Option parameter of a constructor or static method that every call fills with new Some(...) or Some::create(...)

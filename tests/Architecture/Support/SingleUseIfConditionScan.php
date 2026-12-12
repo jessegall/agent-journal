@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
-use Tools\Refactoring\PHP\Tools\IfConditionInliner;
+use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
 
 /**
  * Finds a variable that holds one condition and is read only by the if right below it, which can hold it itself:

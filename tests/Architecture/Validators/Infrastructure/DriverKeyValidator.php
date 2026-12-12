@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DriverKeyReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\DriverClassWriter;
+use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 
 /**
  * Code names a driver by its class: a driver's key is written only in its own key() method, never as a string or a

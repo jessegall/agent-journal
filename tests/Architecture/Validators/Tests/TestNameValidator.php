@@ -17,7 +17,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Tools\TestNameRenamer;
+use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 
 /**
  * A test class that names its subject with #[Tests] or #[EngineTest] is called after it: the subject's short name and

@@ -18,7 +18,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\RedundantScopeRemover;
+use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 
 /**
  * A model scope whose body only calls a method Eloquent's builder already has: whereKey, a where or whereIn on the

@@ -1,0 +1,257 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools\Domains;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+
+/**
+ * Fixes what CommandIdReadValidator finds: an id read on a bound record in handle() reads the command's property, the
+ * command joining handle()'s parameters when it is missing; a private method handed the record only for its id takes
+ * the id instead; and a handle() parameter left unused is dropped.
+ */
+final class CommandIdReadWriter extends RefactorTool
+{
+    // ----------[ Steps ]----------
+
+    protected function steps(): array
+    {
+        return [
+            $this->readIdsFromCommands(...),
+            UnusedImportDropper::class,
+        ];
+    }
+
+    private function readIdsFromCommands(CodebaseTree $tree): void
+    {
+        $bound = [];
+
+        foreach ($tree->files() as $file) {
+            foreach ($file->nodesOf(Class_::class) as $class) {
+                $bound[(string) $class->name] = CommandIdReadValidator::boundPropertiesOf($class);
+            }
+        }
+
+        foreach ($tree->files() as $file) {
+            foreach ($file->nodesOf(Class_::class) as $class) {
+                $command = CommandIdReadValidator::handledCommandOf($class);
+                $properties = array_flip($bound[$command ?? ''] ?? []);
+
+                if ($command !== null && $properties !== [] && self::rewriteHandler($class, $command, $properties)) {
+                    $file->markChanged();
+                }
+            }
+        }
+    }
+
+    /**
+     * Rewrites one handler's id reads, by the property each handle() parameter is bound from.
+     *
+     * @param  array<string, string>  $properties  the command property, by the handle() parameter it binds
+     */
+    private static function rewriteHandler(Class_ $class, string $command, array $properties): bool
+    {
+        $handle = $class->getMethod('handle');
+        $reads = array_filter(CommandIdReadValidator::idReadsIn($class), static fn (array $read): bool => isset($properties[$read['parameter']]));
+
+        if ($handle === null || $reads === []) {
+            return false;
+        }
+
+        $commandVariable = self::commandVariableOf($handle, $command);
+
+        foreach ($reads as $read) {
+            $property = $properties[$read['parameter']];
+
+            if ($read['method'] === $handle) {
+                self::replace($read['node'], new PropertyFetch(new Variable($commandVariable), $property));
+            }
+        }
+
+        foreach ($properties as $parameter => $property) {
+            self::handIdsTo($class, $handle, $parameter, $commandVariable, $property);
+        }
+
+        self::dropUnusedParameters($handle);
+
+        return true;
+    }
+
+    /**
+     * The name handle() reads its command by, adding the command as its first parameter when it takes none.
+     */
+    private static function commandVariableOf(ClassMethod $handle, string $command): string
+    {
+        foreach ($handle->params as $parameter) {
+            if ($parameter->type instanceof Name && $parameter->type->getLast() === $command) {
+                return CommandIdReadValidator::nameOf($parameter);
+            }
+        }
+
+        array_unshift($handle->params, new Param(new Variable('command'), null, new Name($command)));
+
+        return 'command';
+    }
+
+    /**
+     * Has each private method handed the record only for its id take the id: its parameter becomes the property's
+     * string, its reads the parameter, and handle() passes the command's property.
+     */
+    private static function handIdsTo(Class_ $class, ClassMethod $handle, string $parameter, string $commandVariable, string $property): void
+    {
+        foreach (CommandIdReadValidator::handedTo($class, $handle, $parameter) as [$method, $position]) {
+            $inner = $method->params[$position];
+            $innerName = CommandIdReadValidator::nameOf($inner);
+            $uses = self::usesOf($method, $innerName);
+            $idReads = array_filter($uses, self::isIdReadOf(...));
+
+            if ($uses === [] || count($idReads) !== count($uses)) {
+                continue;
+            }
+
+            foreach ($idReads as $use) {
+                self::replace($use->getAttribute('parent'), new Variable($property));
+            }
+
+            $inner->var = new Variable($property);
+            $inner->type = new Identifier('string');
+            self::passPropertyIn($handle, $method, $position, $parameter, $commandVariable, $property);
+        }
+    }
+
+    /**
+     * Has handle() pass the command's property where it passed the record to the method.
+     */
+    private static function passPropertyIn(ClassMethod $handle, ClassMethod $method, int $position, string $parameter, string $commandVariable, string $property): void
+    {
+        $finder = new NodeFinder();
+        $calls = $finder->find($handle->stmts ?? [], static fn (Node $node): bool => ($node instanceof MethodCall || $node instanceof StaticCall)
+            && $node->name instanceof Identifier && $node->name->toString() === $method->name->toString());
+
+        foreach ($calls as $call) {
+            $argument = $call->getArgs()[$position] ?? null;
+
+            if ($argument instanceof Arg && $argument->value instanceof Variable && $argument->value->name === $parameter) {
+                $argument->value = new PropertyFetch(new Variable($commandVariable), $property);
+            }
+        }
+    }
+
+    /**
+     * Every read of the variable in the method.
+     *
+     * @return list<Variable>
+     */
+    private static function usesOf(ClassMethod $method, string $name): array
+    {
+        $finder = new NodeFinder();
+
+        /** @var list<Variable> $uses */
+        $uses = $finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+
+        return $uses;
+    }
+
+    /**
+     * Whether the variable is read only for its id: getKey() or ->id on it.
+     */
+    private static function isIdReadOf(Variable $variable): bool
+    {
+        $parent = $variable->getAttribute('parent');
+        $isGetKey = $parent instanceof MethodCall && $parent->var === $variable && $parent->name instanceof Identifier
+            && $parent->name->toString() === 'getKey';
+        $isId = $parent instanceof PropertyFetch && $parent->var === $variable && $parent->name instanceof Identifier
+            && $parent->name->toString() === 'id';
+
+        return $isGetKey || $isId;
+    }
+
+    /**
+     * Drops each handle() parameter its body no longer reads.
+     */
+    private static function dropUnusedParameters(ClassMethod $handle): void
+    {
+        $kept = [];
+
+        foreach ($handle->params as $parameter) {
+            $name = CommandIdReadValidator::nameOf($parameter);
+
+            if (self::usesOf($handle, $name) !== []) {
+                $kept[] = $parameter;
+            }
+        }
+
+        $handle->params = $kept;
+    }
+
+    /**
+     * Puts the new node where the old one stood in its parent, and has the parent printed afresh.
+     */
+    private static function replace(Node $old, Node $new): void
+    {
+        $parent = $old->getAttribute('parent');
+
+        foreach ($parent->getSubNodeNames() as $name) {
+            if ($old === $parent->$name) {
+                $parent->$name = $new;
+            }
+
+            if (is_array($parent->$name)) {
+                foreach ($parent->$name as $key => $child) {
+                    if ($child === $old) {
+                        $parent->$name[$key] = $new;
+                    }
+                }
+            }
+        }
+
+        $new->setAttribute('parent', $parent);
+        $parent->setAttribute('origNode', null);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool's fixtures: ids read from bound records are read from the command.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'an id read from a bound record reads the command, and the record parameter goes',
+                        new CommandIdReadWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/CommandIdReads/SendNoteCommand.php',
+                            'tests/Fixtures/RefactorTools/CommandIdReads/SendNoteHandler.php',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

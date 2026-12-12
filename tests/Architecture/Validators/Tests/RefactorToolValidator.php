@@ -44,7 +44,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     /**
      * The tool that records what every tool does to its fixtures: it runs each tool on a tree of its own.
      */
-    private const string FIXTURE_RECORDER = 'PHP/Tools/ToolFixtureRecorder.php';
+    private const string FIXTURE_RECORDER = 'PHP/Tools/Tests/ToolFixtureRecorder.php';
 
     private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
 

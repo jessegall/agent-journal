@@ -20,7 +20,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\ObjectParameterWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 
 /**
  * A private method that every call hands two or more properties of one object, each a parameter of one declared type,

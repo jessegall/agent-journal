@@ -15,7 +15,7 @@ use Tests\Architecture\Support\LocalArgumentNamer;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\LocalArgumentRenamer;
+use Tools\Refactoring\PHP\Tools\CodeStyle\LocalArgumentRenamer;
 
 /**
  * A local handed to one of the project's constructors takes the name of the parameter it fills, never an invented one.

@@ -13,7 +13,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\ReturnTagWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 
 /**
  * A method whose doc comment carries tags, such as @param or @template, but no @return, while it returns a value.

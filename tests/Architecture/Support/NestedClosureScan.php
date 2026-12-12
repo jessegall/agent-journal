@@ -24,7 +24,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\ClosureNamer;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ClosureNamer;
 
 /**
  * The closures of a file that read inside out: one kept in a local variable to be called or passed on later, one that

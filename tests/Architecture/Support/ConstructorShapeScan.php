@@ -14,7 +14,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
+use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 
 /**
  * The named constructors of a file's classes that may make no row: one that can give back null, an option or a yes or

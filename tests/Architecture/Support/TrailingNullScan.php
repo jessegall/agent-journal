@@ -22,7 +22,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\TrailingNullRemover;
+use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 
 /**
  * Locates nullable parameter declarations and calls with a literal null suffix.

@@ -33,7 +33,7 @@ walked once and every rule's facts are kept per file and shared by every worker 
 
 - When every finding of a rule has one mechanical fix (a rename, a move, a reorder, a hoist), the rule has a refactor
   tool, and the rule's test names it in its message, such as `php tools/refactor trailing-nulls --apply`.
-- Every tool extends `Tools\Refactoring\PHP\Support\RefactorTool`, lives in `tools/refactoring/PHP/Tools`, is listed by its name in
+- Every tool extends `Tools\Refactoring\PHP\Support\RefactorTool`, lives in its category folder under `tools/refactoring/PHP/Tools` (CodeStyle, Names, Moves, Domains, Models, Data, Tests, Edits, DeadCode), is listed by its name, in its category's group, in
   `RefactorToolRegistry::ALL`, and runs through the one entry `php tools/refactor <tool> [--apply]`. Without `--apply` it shows
   a diff.
 - A tool proves itself like a rule: its steps stand under `// ----------[ Steps ]----------`, and its static `tests()`

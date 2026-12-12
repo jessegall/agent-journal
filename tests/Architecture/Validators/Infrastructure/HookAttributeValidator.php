@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\HookHandlerReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\HookAttributeWriter;
+use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 
 /**
  * A state or behavior answers a hook through a method marked #[Hook(HookType::X)] and named onX; the stack walk finds

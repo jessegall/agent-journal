@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
-use Tools\Refactoring\PHP\Tools\RelationApi;
+use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 
 /**
  * A child model created anywhere but its parent's generated create method: a Child::create(...) call outside the

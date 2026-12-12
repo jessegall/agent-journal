@@ -34,7 +34,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\LocalInliner;
+use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 
 /**
  * A local only the next return or yield hands on (as its value, the start of its chain, or an array argument), written

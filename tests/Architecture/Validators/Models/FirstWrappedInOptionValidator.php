@@ -22,7 +22,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\QueryOptionCallWriter;
+use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 
 /**
  * A model query read with first() and then wrapped in Option::fromValue, in one expression or through a local used

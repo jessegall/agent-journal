@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ImportAliasReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\NamespaceImporter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 
 /**
  * A class is imported under its own name: two classes of one name are told apart by importing their namespaces

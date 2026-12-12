@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\SectionDividerSyntax;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\SectionDividerWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 
 /**
  * A comment that divides a class into sections is written // ----------[ Name ]----------, its name one word, two at
