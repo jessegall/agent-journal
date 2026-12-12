@@ -138,6 +138,8 @@ values.
   with a tab per child page, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
   as `PagePanelData`, with the tabs from `ChildPageRegistry::tabsOf()`; each child page brings its `icon()`. No page or
   component draws tabs that open pages (`PageTabsValidator`).
+- A page that shows a chat says with `panels()` which child pages open beside it, and the menu of the chat's agent lists
+  exactly those. A page without room for them gives none. Nothing asks which page it is.
 - A panel beside an editor works the same way: `ScriptPanelPageLayout` sends what every panel needs and the open page's
   component, and its child pages are the Check and Test panels of Scripts and the Chat panel, which the Chat domain adds.
   Scripts names no chat.

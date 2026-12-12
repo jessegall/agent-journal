@@ -23,8 +23,9 @@ code. Read it before writing or changing a domain.
 
 ## Models
 
-- A domain has one root (`RootModel`); every other model is a child (`ChildModel`) with `root(): BelongsTo`. A child is
-  reached only through its root; its static reads throw `ChildModelReadRefused`.
+- A domain has one root (`RootModel`); every other model is a child (`ChildModel`) with `root(): BelongsTo`. A record that
+  has a life of its own beside it, such as a card in a chat that other domains add and close by its own id, is a second
+  root and never a child reached around its parent. A child is reached only through its root; its static reads throw `ChildModelReadRefused`.
 - A child is created only through its parent's generated `create<Child>` (`$inbox->createMessage(...)`), never with
   `Child::create(...)` elsewhere (`ChildCreationValidator`). `php tools/refactor relation-api --apply` writes each model's
   relation API from its relations (get, has and count reads per relation, scoped relations included, and the public
@@ -147,13 +148,16 @@ code. Read it before writing or changing a domain.
 ## What a domain adds to others
 
 - Everything a domain adds to a page, a menu, a chat or a script follows one pattern: a class says one thing, and the
-  domain class only names it. The interface of the class is the thing (`ReaderAddition`, `RecordCard`, `DockCard`,
+  domain class only names it. The interface of the class is the thing (`ReaderAddition`, `RecordCard`,
   `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
 - A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.
+- A name a script uses is `Journal.<Domain>.<Events or Commands>.<key>`. A domain gives only the key, the last part, which
+  may have dots of its own to make groups; the journal puts the rest in front. Nothing that is not registered has a name.
+- One record has one card: the same `RecordCard` shows in a chat and beside it. No place makes a card class of its own.
 - The chat an agent works in comes from its run. The newest chat of an actor is never taken for it.
 - A domain that only has something extra for another one names it in `optionalDomains()`, and each class that needs it is
   marked `#[RequiresOptionalDomain(...)]`. The class stands in the ordinary list of its kind, and the engine leaves it out
