@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
+use Override;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,6 +28,7 @@ final class InstallScriptTest extends TestCase
      */
     private array $listeners = [];
 
+    #[Override]
     protected function tearDown(): void
     {
         $this->docker?->stop();

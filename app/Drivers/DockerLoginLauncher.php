@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -45,6 +46,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         private string $root,
     ) {}
 
+    #[Override]
     public function start(string $loginId, AccountProvider $provider): string
     {
         $image = $this->images->imageFor($provider);
@@ -54,16 +56,19 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         return $this->docker->startContainer($start)->id;
     }
 
+    #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->docker->outputOf($containerId);
     }
 
+    #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->docker->isRunning($containerId);
     }
 
+    #[Override]
     public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void
     {
         $folder = $this->makeSharedFolder($this->replyFolderOf($loginId));
@@ -72,6 +77,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         $this->files->put($path, trim($code));
     }
 
+    #[Override]
     public function finish(string $loginId, AccountProvider $provider, string $containerId): Option
     {
         $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();

@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -84,6 +85,7 @@ final class DriverRun extends RootModel
      *
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -220,6 +222,7 @@ final class DriverRun extends RootModel
             ->all();
     }
 
+    #[Override]
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);

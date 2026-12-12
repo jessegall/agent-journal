@@ -7,12 +7,14 @@ namespace Domain\Projects;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Projects\Models\Project;
+use Override;
 
 /**
  * Finds the project records whose name holds the words.
  */
 final readonly class ProjectSearch implements SearchProvider
 {
+    #[Override]
     public function search(string $words, int $limit): array
     {
         return Project::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();

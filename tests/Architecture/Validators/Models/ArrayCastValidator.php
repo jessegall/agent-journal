@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -31,11 +32,13 @@ final readonly class ArrayCastValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'array-casts:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $source = $file->code;
@@ -62,6 +65,7 @@ final readonly class ArrayCastValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Cast each structured array column to a Data class or a collection of one.';
@@ -85,6 +89,7 @@ final readonly class ArrayCastValidator extends CodeValidator
      * A model column whose items are not plain scalars is cast to Laravel Data, the Data class or a collection of one,
      * never to an array of shapes. tools/refactoring/array-casts.php lists every other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -92,6 +97,7 @@ final readonly class ArrayCastValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];

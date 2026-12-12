@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\FollowedAccountLoginRequest;
+use Override;
 
 /**
  * Reads the sign-in this tab follows: the one its address names, when the viewer started it. Two tabs each follow their
@@ -25,6 +26,7 @@ final readonly class AccountLoginsResolver implements PageResolver
      *
      * @return list<AccountLoginResource>
      */
+    #[Override]
     public function resolve(): array
     {
         return $this->request->loginId()->map($this->loginsWith(...))->getOrElse([]);

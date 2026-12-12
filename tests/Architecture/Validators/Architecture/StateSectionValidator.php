@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -24,11 +25,13 @@ final readonly class StateSectionValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'state-sections:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -42,11 +45,13 @@ final readonly class StateSectionValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Sort the state\'s methods into their sections. Fix them all with php tools/refactor state-sections --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new StateSectionSorter();
@@ -57,6 +62,7 @@ final readonly class StateSectionValidator extends CodeValidator
     /**
      * A hook among the internals and an event handler above the hooks are found; a state in order passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -64,6 +70,7 @@ final readonly class StateSectionValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -33,16 +34,19 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'environment-variables:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.php', '*.ts', '*.sh', 'Dockerfile', 'compose.yaml', '.env.example'];
     }
 
+    #[Override]
     public function paths(): array
     {
         $paths = ['.env.example', 'compose.yaml', 'config', 'vendor/laravel/framework/config'];
@@ -51,6 +55,7 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
         return array_map(base_path(...), [...$paths, ...$folders]);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -71,6 +76,7 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Read each variable the setup writes in the config, compose.yaml, the frontend or a script, '
@@ -84,6 +90,7 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
      * compose.yaml, the frontend or a script. A variable written and read by nothing, such as the address
      * a session container reaches the journal at once the host stopped reading it, fails here.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

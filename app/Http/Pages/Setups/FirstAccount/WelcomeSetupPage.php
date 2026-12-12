@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -28,26 +29,31 @@ final class WelcomeSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Welcome';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Welcome to your journal';
     }
 
+    #[Override]
     protected function line(): string
     {
         return "Let's set up your account.";
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Get started']));
     }
 
+    #[Override]
     protected function isCentred(): bool
     {
         return true;

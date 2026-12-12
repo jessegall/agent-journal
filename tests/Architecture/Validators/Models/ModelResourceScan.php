@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -21,11 +22,13 @@ final readonly class ModelResourceScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-resource-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $classes = [];
@@ -56,6 +59,7 @@ final readonly class ModelResourceScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

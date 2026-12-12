@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Rebuild;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -36,11 +37,13 @@ final readonly class DeprecatedUseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'deprecated-use:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $types = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);
@@ -71,6 +74,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
      * @param  array<string, list<RebuiltDomain|NameUse>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -100,6 +104,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
         return $found;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A rebuilt domain uses no @deprecated code: build what it needs on the engine instead.';
@@ -144,6 +149,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
     /**
      * A rebuilt domain's file that names a class marked `@deprecated` is found; the same use outside a rebuilt domain is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -151,6 +157,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

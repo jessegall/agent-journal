@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Validators\Wording\WordLineValidator;
@@ -26,16 +27,19 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
         parent::__construct(self::BROAD_YIELD, ['*.php']);
     }
 
+    #[Override]
     public function paths(): array
     {
         return [app_path(), ...self::domainFolders('src')];
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Validators/Wording/WordLineValidator.php')];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Declare the lists the fact changes with ListSubjectFact, or its live value with LiveValueChanged.';
@@ -46,6 +50,7 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -53,6 +58,7 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

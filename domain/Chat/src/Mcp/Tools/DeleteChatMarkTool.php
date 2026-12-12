@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Takes a mark away from its chat.')]
 final class DeleteChatMarkTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteChatMarkTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

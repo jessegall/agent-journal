@@ -12,6 +12,7 @@ use Domain\Core\Agents\Data\StartAgentWaitData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own program.')]
 final class StartAgentWaitTool extends CommandTool
@@ -27,6 +28,7 @@ final class StartAgentWaitTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -40,6 +42,7 @@ final class StartAgentWaitTool extends CommandTool
     /**
      * Makes the command that records the wait.
      */
+    #[Override]
     protected function commandFor(Request $request): Command
     {
         $data = StartAgentWaitData::from($request);

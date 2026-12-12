@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -21,11 +22,13 @@ final readonly class ModelConstructorValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-constructors:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -47,6 +50,7 @@ final readonly class ModelConstructorValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name each model constructor create.';
@@ -57,6 +61,7 @@ final readonly class ModelConstructorValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -64,6 +69,7 @@ final readonly class ModelConstructorValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -85,11 +86,13 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'scope-indexes:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_contains($file->path, '/migrations/')) {
@@ -106,6 +109,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
         return [...$this->traitFacts($file), ...$this->modelFacts($file), ...$this->queryFacts($file)];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Add the index the query wants to its table\'s create migration.';
@@ -741,6 +745,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -748,6 +753,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a query no index serves gets its index and a served one is left out', ['tests/Fixtures/ScopeIndexes'], [['model', 'Tests\Fixtures\ScopeIndexes\Package', 'packages', [], ['ofCarrier' => ['equal' => ['carrier_id'], 'ranged' => [], 'scopes' => []], 'ofOwner' => ['equal' => ['owner_id'], 'ranged' => [], 'scopes' => []], 'undelivered' => ['equal' => ['delivered_at'], 'ranged' => [], 'scopes' => []], 'newestFirst' => ['equal' => [], 'ranged' => ['created_at'], 'scopes' => []]]], ['query', 19, 'Tests\Fixtures\ScopeIndexes\Package', [['ofCarrier', ['equal' => [], 'ranged' => [], 'scopes' => ['ofCarrier']]], ['undelivered', ['equal' => [], 'ranged' => [], 'scopes' => ['undelivered', 'ofCarrier']]], ['newestFirst', ['equal' => [], 'ranged' => [], 'scopes' => ['newestFirst', 'undelivered', 'ofCarrier']]], ['get', ['equal' => [], 'ranged' => [], 'scopes' => ['get', 'newestFirst', 'undelivered', 'ofCarrier']]]]], ['query', 27, 'Tests\Fixtures\ScopeIndexes\Package', [['ofOwner', ['equal' => [], 'ranged' => [], 'scopes' => ['ofOwner']]], ['newestFirst', ['equal' => [], 'ranged' => [], 'scopes' => ['newestFirst', 'ofOwner']]], ['get', ['equal' => [], 'ranged' => [], 'scopes' => ['get', 'newestFirst', 'ofOwner']]]]], ['index', 'packages', ['id']], ['index', 'packages', ['owner_id']]])];

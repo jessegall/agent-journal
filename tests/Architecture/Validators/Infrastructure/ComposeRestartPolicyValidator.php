@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -26,6 +27,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'compose-restart-policy:1';
@@ -34,6 +36,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     /**
      * @return non-empty-list<string>
      */
+    #[Override]
     public function fileNames(): array
     {
         return ['compose.yaml', 'compose.override.yaml'];
@@ -42,11 +45,13 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('compose.yaml'), base_path('compose.override.yaml')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         /** @var array{services: array<string, array<string, mixed>>} $compose */
@@ -68,6 +73,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $services = array_map(self::splitService(...), array_merge([], ...array_values($facts)));
@@ -85,6 +91,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give every service restart: unless-stopped.';
@@ -115,6 +122,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
      * Every service of the journal comes back by itself after a crash or a reboot, unless someone stopped it on purpose:
      * each one says restart: unless-stopped, in compose.yaml or, for a development service, in compose.override.yaml.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -122,6 +130,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a service without the policy is caught', ['tests/Fixtures/Architecture/Compose/missing-restart.yaml'], ['queue', 'vite'])];

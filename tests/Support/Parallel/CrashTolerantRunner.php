@@ -6,6 +6,7 @@ namespace Tests\Support\Parallel;
 
 use Closure;
 use Composer\InstalledVersions;
+use Override;
 use ParaTest\Options;
 use ParaTest\RunnerInterface;
 use ParaTest\WrapperRunner\SuiteLoader;
@@ -36,6 +37,7 @@ final class CrashTolerantRunner implements RunnerInterface
         $this->runner = new WrapperRunner($options, $output);
     }
 
+    #[Override]
     public function run(): int
     {
         $suite = $this->suiteRun();

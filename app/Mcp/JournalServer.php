@@ -19,6 +19,7 @@ use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -52,6 +53,7 @@ final class JournalServer extends Server
     /**
      * Gives the server's context with the tools of every domain.
      */
+    #[Override]
     public function createContext(): ServerContext
     {
         $this->tools = self::toolClasses();

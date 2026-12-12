@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
@@ -33,11 +34,13 @@ final readonly class ColumnJsonValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'column-json:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file->path) === 1) {
@@ -55,6 +58,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Cast each JSON column to its Data class and let Laravel Data read and write it.';
@@ -162,6 +166,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
      * them is cast to its Laravel Data class, and Laravel Data reads and writes it.
      * ColumnJsonValidator lists every other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -169,6 +174,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];

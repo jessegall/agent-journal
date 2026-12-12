@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -98,11 +99,13 @@ final readonly class ModelReadValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-read:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -126,11 +129,13 @@ final readonly class ModelReadValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return array_merge([], ...array_values($facts));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Declare the records as a relation, with values when it needs them, and read them through the relation API: '
@@ -259,6 +264,7 @@ final readonly class ModelReadValidator extends CodeValidator
         return $type instanceof Name && in_array($type->getLast(), self::RELATION_TYPES, true);
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new RelationReadMover();
@@ -269,6 +275,7 @@ final readonly class ModelReadValidator extends CodeValidator
     /**
      * A model that reads a relation or its own records is found; one that declares relations or changes them is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -276,6 +283,7 @@ final readonly class ModelReadValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

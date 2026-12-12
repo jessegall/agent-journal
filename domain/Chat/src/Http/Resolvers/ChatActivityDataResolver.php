@@ -9,6 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatActivityReader;
+use Override;
 
 /**
  * Reads the activity panel of the chat the address names.
@@ -24,6 +25,7 @@ final readonly class ChatActivityDataResolver implements PageResolver
      *
      * @return list<ChatActivityData>
      */
+    #[Override]
     public function resolve(): array
     {
         return $this->activity->callsOf($this->request->runSubject(), ToolType::Journal);

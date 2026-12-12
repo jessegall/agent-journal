@@ -8,6 +8,7 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Override;
 
 /**
  * Reads the file edits panel of the chat the address names.
@@ -23,6 +24,7 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
      *
      * @return list<ChatFileEditData>
      */
+    #[Override]
     public function resolve(): array
     {
         $subject = $this->request->runSubject();

@@ -9,6 +9,7 @@ use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use Override;
 
 /**
  * Classifies a line by the rules first, and each segment the rules do not know by its nearest labelled shape.
@@ -20,6 +21,7 @@ final readonly class FallbackClassifier implements Contracts\CommandClassifier
         private EmbeddingClassifier $embeddings,
     ) {}
 
+    #[Override]
     public function classify(ShellLine $line): LineClassification
     {
         $ruled = $this->rules->classify($line);

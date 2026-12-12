@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Steps;
 
 use Closure;
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
@@ -53,6 +54,7 @@ final readonly class RenameMembersStep implements RefactorStep
         private string $root,
     ) {}
 
+    #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
         $names = $this->renamedNames();

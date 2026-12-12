@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -88,6 +89,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
      */
     public function __construct(private string $root = '') {}
 
+    #[Override]
     public function key(): string
     {
         if ($this->root === '') {
@@ -97,11 +99,13 @@ final readonly class LibraryReuseValidator extends CodeValidator
         return 'library-reuse:1:'.hash('sha1', $this->root);
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), ...ParsedFile::filesMatching(base_path('domain/*/resources/js'))];
@@ -113,11 +117,13 @@ final readonly class LibraryReuseValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return array_keys($this->offendersOf($facts));
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen(rtrim($this->rootFolder(), '/')) + 1);
@@ -147,6 +153,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
         return array_values($found);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Use the library component named on each line instead.';
@@ -258,6 +265,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     /**
      * Vue code outside the kit reuses the library's controls instead of drawing its own. It fails on every place it finds.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -265,6 +273,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], configuredValidator: new LibraryReuseValidator(base_path())), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], configuredValidator: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];

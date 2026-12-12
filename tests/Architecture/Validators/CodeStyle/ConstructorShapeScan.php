@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -44,6 +45,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'constructor-shapes-2';
@@ -52,6 +54,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     /**
      * @return list<ConstructorFault>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -181,6 +184,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
      * no, never inserts only when its key is free and never reads its table first. Whether the row is there already is
      * asked by the caller, under its parent's lock.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new /** @phpstan-import-type ConstructorFault from ConstructorShapeScan */
@@ -189,6 +193,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('each constructor that does not always make its record is found', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']]), new FixtureCase('the tool leaves only the read for a user', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']]), new FixtureCase('every model constructor makes its record', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']])];

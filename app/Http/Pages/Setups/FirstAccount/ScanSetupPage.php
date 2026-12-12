@@ -9,6 +9,7 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -63,21 +64,25 @@ final class ScanSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Scan';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Scan this code with your phone';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Use an authenticator app, then type the six-digit code it shows.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Turn on']));

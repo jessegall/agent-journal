@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -71,6 +72,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         'status' => ReminderStatus::Waiting->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -125,6 +127,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new ReminderUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -135,6 +138,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ReminderResource
     {
         return ReminderResource::from($this);
@@ -143,6 +147,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The reminder with its status and the time it is due.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return ReminderReaderData::from($this);
@@ -151,6 +156,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The reminder as an item of the reminders list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return ReminderListItemData::from($this);
@@ -190,6 +196,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The reminder's actions: deleting it.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return ReminderActionsData::from($this);

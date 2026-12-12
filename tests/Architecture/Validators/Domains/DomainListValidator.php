@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -30,11 +31,13 @@ final readonly class DomainListValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'domain-list:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -43,6 +46,7 @@ final readonly class DomainListValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '/journal.php')) {
@@ -66,6 +70,7 @@ final readonly class DomainListValidator extends CodeValidator
      * @param  array<string, list<Fact>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $listed = [];
@@ -101,6 +106,7 @@ final readonly class DomainListValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'List every domain outside domain/Core in config/journal.php, and no core domain.';
@@ -146,6 +152,7 @@ final readonly class DomainListValidator extends CodeValidator
     /**
      * A domain left out of the list is found, and so is a core domain in it.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -153,6 +160,7 @@ final readonly class DomainListValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

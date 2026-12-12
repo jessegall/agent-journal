@@ -15,6 +15,7 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use Closure;
 use Illuminate\Log\LogManager;
+use Override;
 
 /**
  * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
@@ -26,91 +27,109 @@ final readonly class LoggingDockerService implements Contracts\DockerService
 
     public function __construct(private DockerService $docker, private LogManager $logs) {}
 
+    #[Override]
     public function buildImage(DockerImage $image): void
     {
         $this->logged('build image', $image->name(), fn () => $this->docker->buildImage($image));
     }
 
+    #[Override]
     public function hasImage(string $name): bool
     {
         return $this->logged('find image', $name, fn () => $this->docker->hasImage($name));
     }
 
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
     }
 
+    #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->logged('find container', $name, fn () => $this->docker->inspectNamed($name));
     }
 
+    #[Override]
     public function startCreated(string $containerId): void
     {
         $this->logged('start created container', $containerId, fn () => $this->docker->startCreated($containerId));
     }
 
+    #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->logged('read whether running', $containerId, fn () => $this->docker->isRunning($containerId));
     }
 
+    #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void
     {
         $this->logged('stop container', $containerId, $this->stopOf($containerId, $graceSeconds));
     }
 
+    #[Override]
     public function killContainer(string $containerId): void
     {
         $this->logged('kill container', $containerId, fn () => $this->docker->killContainer($containerId));
     }
 
+    #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));
     }
 
+    #[Override]
     public function containers(): array
     {
         return $this->logged('list containers', 'daemon', fn () => $this->docker->containers());
     }
 
+    #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->logged('read logs', $containerId, fn () => $this->docker->recentLogsOf($containerId, $lineLimit));
     }
 
+    #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));
     }
 
+    #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
         return $this->logged('read exit code', $containerId, fn () => $this->docker->exitCodeOf($containerId));
     }
 
+    #[Override]
     public function removeContainer(string $containerId): void
     {
         $this->logged('remove container', $containerId, fn () => $this->docker->removeContainer($containerId));
     }
 
+    #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
         return $this->logged('create exec', $containerId, fn () => $this->docker->createExec($containerId, $start));
     }
 
+    #[Override]
     public function streamExec(string $execId): ExecOutput
     {
         return $this->logged('stream exec', $execId, fn () => $this->docker->streamExec($execId));
     }
 
+    #[Override]
     public function runDetachedExec(string $execId): void
     {
         $this->logged('run detached exec', $execId, fn () => $this->docker->runDetachedExec($execId));
     }
 
+    #[Override]
     public function execState(string $execId): ExecState
     {
         return $this->logged('inspect exec', $execId, fn () => $this->docker->execState($execId));
@@ -149,11 +168,13 @@ final readonly class LoggingDockerService implements Contracts\DockerService
         return $returned;
     }
 
+    #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         return $this->docker->containerUsage($containerId);
     }
 
+    #[Override]
     public function machineCapacity(): MachineCapacityData
     {
         return $this->docker->machineCapacity();

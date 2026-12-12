@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Enums\HookType;
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
@@ -26,6 +27,7 @@ final class HookAttributeWriter extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -69,6 +71,7 @@ final class HookAttributeWriter extends RefactorTool
     /**
      * An unmarked handler gains its attribute; a marked one stays as it is.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -76,6 +79,7 @@ final class HookAttributeWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

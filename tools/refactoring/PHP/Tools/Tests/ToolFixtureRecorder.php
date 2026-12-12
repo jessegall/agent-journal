@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
 use Illuminate\Container\Container;
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -19,6 +20,7 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  */
 final class ToolFixtureRecorder extends RefactorTool
 {
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -51,6 +53,7 @@ final class ToolFixtureRecorder extends RefactorTool
     /**
      * The run records every registered tool's fixtures, so only where a copy is kept is proven here.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

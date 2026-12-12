@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
@@ -27,6 +28,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
 
     private const string ACTOR_INTERFACE = 'App\Engine\Bus\Contracts\AuthenticatedCommand';
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -120,6 +122,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     /**
      * An unused property goes with its arguments, and a command whose handler uses its actor gets the interface.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -127,6 +130,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

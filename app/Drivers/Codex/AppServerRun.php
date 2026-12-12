@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Override;
 use PhpOption\Some;
 
 /**
@@ -29,6 +30,7 @@ final class AppServerRun extends JsonLinesRun
         $this->sessionId = Some::create($threadId);
     }
 
+    #[Override]
     public function send(string $prompt): void
     {
         $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt));

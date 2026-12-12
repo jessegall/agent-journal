@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Error;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -147,6 +148,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $selectedNames = []) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $names = [];
@@ -159,6 +161,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return new self($names);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -836,6 +839,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      * The hoister on a class with three calls: an argument that builds a string moves into a variable named after its
      * parameter, one with no good name stays, and a call that works nothing out is left alone; nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -843,6 +847,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

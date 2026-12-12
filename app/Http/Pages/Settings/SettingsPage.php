@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
+use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -48,6 +49,7 @@ final class SettingsPage extends PageObject
     /**
      * The settings page under the app's pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'settings/Index';

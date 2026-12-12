@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a project with the next project number.')]
 final class CreateProjectTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateProjectTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

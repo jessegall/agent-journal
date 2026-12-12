@@ -9,6 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptTestPanelData;
 use Domain\Scripts\Http\Requests\ScriptTestRunRequest;
 use Domain\Scripts\Models\ScriptTestRun;
+use Override;
 
 /**
  * The test run the editor shows, with the runs to choose from; null while the script has none.
@@ -27,6 +28,7 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     /**
      * The Test tab's content.
      */
+    #[Override]
     public function resolve(): ScriptTestPanelData|null
     {
         return $this->request->testRun()->map($this->panelOf(...))->getOrElse(null);

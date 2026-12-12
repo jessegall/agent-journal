@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -33,21 +34,25 @@ final readonly class PagePollValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-polls:2';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.js', '*.jsx', '*.ts', '*.tsx', '*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '.test.ts') || str_ends_with($file->path, '.test.js')) {
@@ -65,6 +70,7 @@ final readonly class PagePollValidator extends CodeValidator
         return $lines;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Let the server tell the page what changed instead of polling for it.';
@@ -247,6 +253,7 @@ final readonly class PagePollValidator extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -254,6 +261,7 @@ final readonly class PagePollValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

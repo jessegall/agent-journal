@@ -9,6 +9,7 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Enums\NotificationStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a notification; what is left out stays.')]
 final class UpdateNotificationTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateNotificationTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

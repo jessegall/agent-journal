@@ -6,6 +6,7 @@ namespace Domain\Comments\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,6 +30,7 @@ final class CommentResource extends JournalResource implements ActionNotice
     /**
      * The notice that says the comment is added.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Comment {$this->number} added.";

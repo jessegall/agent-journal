@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpOption\None;
 use PhpOption\Some;
 use PhpParser\Node\Expr;
@@ -29,11 +30,13 @@ final readonly class NullableOptionScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return self::class;
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -155,6 +158,7 @@ final readonly class NullableOptionScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -162,6 +166,7 @@ final readonly class NullableOptionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('null conditionals for the same value are found', ['tests/Fixtures/NamedSteps/Options.php'], [13, 18, 27])];

@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates an open task with the next task number.')]
 final class CreateTaskTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateTaskTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

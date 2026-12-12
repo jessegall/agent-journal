@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Models\Project;
+use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,11 +24,13 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
     /**
      * The step under the domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Connect';
     }
 
+    #[Override]
     protected function title(): string
     {
         if (Project::query()->exists()) {
@@ -37,11 +40,13 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
         return 'Connect a project';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Where is your project?';
     }
 
+    #[Override]
     protected function options(): array
     {
         return $this->ways->options();

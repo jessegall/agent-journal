@@ -9,6 +9,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
+use Override;
 
 /**
  * An action of a plan's reader that moves the plan to another status: Start, Finish or Cancel.
@@ -41,6 +42,7 @@ enum PlanStatusAction: string implements RecordAction
         };
     }
 
+    #[Override]
     public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
         $values = ['status' => $this->status()];

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -27,16 +28,19 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'local-argument-name:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/LocalArgumentNamer.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $parametersOf = static fn (string $class): array|null => ! self::isProjectClass($class) ? null : $file->reflectorOf($class)
@@ -62,11 +66,13 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
         return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Tests\\');
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name a local after the parameter it fills: php tools/refactor local-argument-renames --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new LocalArgumentRenamer();
@@ -77,6 +83,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
     /**
      * A local named otherwise than the parameter it fills is found, and one already named so is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -84,6 +91,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

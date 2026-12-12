@@ -11,6 +11,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a script; what is left out stays.')]
 final class UpdateScriptTool extends CommandTool
@@ -22,6 +23,7 @@ final class UpdateScriptTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -34,6 +36,7 @@ final class UpdateScriptTool extends CommandTool
     /**
      * The script as it is now, with the problems in its working copy.
      */
+    #[Override]
     protected function outputOf(mixed $result): mixed
     {
         assert($result instanceof ScriptResource);

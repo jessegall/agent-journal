@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BooleanNot;
 use Tests\Architecture\Engine\CodeValidator;
@@ -39,11 +40,13 @@ final readonly class NegatedConditionScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'negated-condition-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -69,6 +72,7 @@ final readonly class NegatedConditionScan extends CodeValidator
      * No condition is negated where it can be written plainly: a comparison takes its opposite operator, and an && or
      * || has the negation moved inside, each side negated and the operator swapped.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -76,6 +80,7 @@ final readonly class NegatedConditionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no comparison or and or is negated', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']]), new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']])];

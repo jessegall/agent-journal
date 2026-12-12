@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
@@ -67,11 +68,13 @@ final readonly class CodeReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'code-reads-8';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $reads = NodeIndex::find($file->statements, self::readsCode(...));
@@ -236,6 +239,7 @@ final readonly class CodeReadScan extends CodeValidator
      * An architecture test reads the project's code only through ScanCache and a FileScan, so a run parses each changed
      * file once and every unchanged file comes from the cache: it never parses, opens or lists files, or runs a program.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -243,6 +247,7 @@ final readonly class CodeReadScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']]), new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']])];

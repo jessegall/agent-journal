@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\InterpolatedStringPart;
@@ -31,11 +32,13 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'literal-sentence-assertions-7';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $calls = [
@@ -196,6 +199,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      * A test never compares a literal sentence, so rewording a text never breaks a
      * test. It asserts the exception class and its fields, or compares against what the code builds.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -203,6 +207,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];

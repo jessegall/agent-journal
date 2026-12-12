@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
@@ -38,11 +39,13 @@ final readonly class RelationQueryScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'relation-queries-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = str_contains($file->path, '/Models/') ? self::relationsIn($file) : self::queriesIn($file);
@@ -106,6 +109,7 @@ final readonly class RelationQueryScan extends CodeValidator
      * Only a model queries its relations: other code reads a loaded relation as a property or calls a method of the model,
      * such as one of its generated relation traits ($chat->getMessage($id)). It fails on every place it finds.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -113,6 +117,7 @@ final readonly class RelationQueryScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no class queries a relation outside its model', ['tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines'])];

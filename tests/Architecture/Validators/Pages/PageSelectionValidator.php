@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\ComplexType;
@@ -77,16 +78,19 @@ final readonly class PageSelectionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-selections:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.php', '*.vue', '*.ts'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -97,12 +101,14 @@ final readonly class PageSelectionValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Select only the props a page sends and the data a step needs: name a prop of the page object, select its '
             .'root rather than a dotted key, and load beside it only what the same files read.';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -120,6 +126,7 @@ final readonly class PageSelectionValidator extends CodeValidator
      * @param  array<string, list<array<string, mixed>>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -711,6 +718,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * Each fault is found at its selection, and a selection that reads what it loads is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -720,6 +728,7 @@ final readonly class PageSelectionValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $dotted = self::FIXTURES.'/DottedObject/resources/js/pages/lists';

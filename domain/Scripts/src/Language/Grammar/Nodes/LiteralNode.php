@@ -9,6 +9,7 @@ use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptValidator;
+use Override;
 
 /**
  * An operand that is the value itself: a text, a number, true, false or null.
@@ -26,10 +27,12 @@ final readonly class LiteralNode extends OperandNode
         return new self(json_decode($token->text, true), $position);
     }
 
+    #[Override]
     public function valueIn(ScriptEvaluation $evaluation): mixed
     {
         return $this->value;
     }
 
+    #[Override]
     public function validate(ScriptValidator $validator): void {}
 }

@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -74,6 +75,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         'status' => NotificationStatus::Unread->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -132,6 +134,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         $this->raise(new NotificationUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -142,6 +145,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): NotificationResource
     {
         return NotificationResource::from($this);
@@ -150,6 +154,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     /**
      * The notification with its status, its recipient and its text.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return NotificationReaderData::from($this);
@@ -158,6 +163,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     /**
      * A notification as an item of the notifications list, with its number, title and status.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return NotificationListItemData::from($this);
@@ -232,6 +238,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     /**
      * The notification's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return NotificationActionsData::from($this);

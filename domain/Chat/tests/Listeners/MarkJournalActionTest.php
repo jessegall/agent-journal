@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
+use Override;
 
 #[Tests(MarkJournalAction::class)]
 final class MarkJournalActionTest extends EngineTestCase
@@ -64,16 +65,19 @@ final class MarkJournalActionTest extends EngineTestCase
         {
             public function __construct(private string $actorId) {}
 
+            #[Override]
             public function actorId(): string
             {
                 return $this->actorId;
             }
 
+            #[Override]
             public function activityLine(): string
             {
                 return 'Saved a memory';
             }
 
+            #[Override]
             public function activityIcon(): Icon
             {
                 return Icon::Bulb;
@@ -82,6 +86,7 @@ final class MarkJournalActionTest extends EngineTestCase
             /**
              * @return array<string, string>
              */
+            #[Override]
             public function activityDetails(): array
             {
                 return [

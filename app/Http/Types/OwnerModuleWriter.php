@@ -6,6 +6,7 @@ namespace App\Http\Types;
 
 use App\Engine\Domains\DomainFolder;
 use Illuminate\Support\Str;
+use Override;
 use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
 use Spatie\TypeScriptTransformer\Data\WriteableFile;
 use Spatie\TypeScriptTransformer\References\ClassStringReference;
@@ -35,6 +36,7 @@ final class OwnerModuleWriter extends ModuleWriter
      * @param  array<Transformed>  $transformed
      * @return array<WriteableFile>
      */
+    #[Override]
     public function output(array $transformed, TransformedCollection $transformedCollection): array
     {
         $owners = self::locationByOwner($transformed);

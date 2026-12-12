@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\FunctionLike;
@@ -38,11 +39,13 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-create-then-read';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->code, '::')) {
@@ -129,6 +132,7 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -136,6 +140,7 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:'.class_basename(Track::class)])];

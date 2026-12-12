@@ -7,6 +7,7 @@ namespace Domain\Memory\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Memory\Enums\MemoryStatus;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -31,6 +32,7 @@ final class MemoryResource extends JournalResource implements CreatedNotice
     /**
      * What the user reads once the memory is created.
      */
+    #[Override]
     public function createdNotice(): string
     {
         return 'Memory created.';

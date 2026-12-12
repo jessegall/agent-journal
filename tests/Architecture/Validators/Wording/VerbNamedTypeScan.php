@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
@@ -42,11 +43,13 @@ final readonly class VerbNamedTypeScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'verb-named-types-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findInstance = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
@@ -98,6 +101,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
      * A class, interface or enum is named with a noun for what it is or the role it plays, never with a verb
      * phrase about what its implementer does; a trait or an attribute may say what the class using it does.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -105,6 +109,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a type opening with a verb is named and a noun a trait and an attribute pass', ['tests/Fixtures/TypeNames'], ['Tests\Fixtures\TypeNames\RunsLap'])];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\PHPStan;
 
 use Illuminate\Support\Collection;
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
@@ -26,6 +27,7 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
      *
      * @return class-string
      */
+    #[Override]
     public function getClass(): string
     {
         return Collection::class;
@@ -36,6 +38,7 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
      *
      * @return bool
      */
+    #[Override]
     public function isMethodSupported(MethodReflection $methodReflection): bool
     {
         return $methodReflection->getName() === 'all';
@@ -46,6 +49,7 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
      *
      * @return Type|null
      */
+    #[Override]
     public function getTypeFromMethodCall(MethodReflection $methodReflection, MethodCall $methodCall, Scope $scope): Type|null
     {
         $values = $methodCall->var;

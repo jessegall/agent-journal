@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Marks a message unread again for you.')]
 final class RemoveMessageReaderTool extends CommandTool
@@ -19,6 +20,7 @@ final class RemoveMessageReaderTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

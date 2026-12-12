@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Projects\Models\Project;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -51,21 +52,25 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
     /**
      * The step under the domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Connected';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Project connected';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Agents can now work on it.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));

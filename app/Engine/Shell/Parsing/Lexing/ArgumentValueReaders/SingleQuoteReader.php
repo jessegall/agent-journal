@@ -7,17 +7,20 @@ namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+use Override;
 
 /**
  * Reads a single quoted range, '...', where nothing expands, or $'...', where backslashes escape.
  */
 final readonly class SingleQuoteReader implements ArgumentValueReader
 {
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === "'" || $cursor->startsWith("\$'");
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();

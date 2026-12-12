@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
@@ -33,6 +34,7 @@ final class BuildableValueWriter extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -138,6 +140,7 @@ final class BuildableValueWriter extends RefactorTool
     /**
      * A build of ten values marks its class and goes through the builder.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -145,6 +148,7 @@ final class BuildableValueWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

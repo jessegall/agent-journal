@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Normalizers;
 
+use Override;
 use Spatie\LaravelData\Normalizers\Normalizer;
 use UnitEnum;
 
@@ -16,6 +17,7 @@ final class PublicPropertiesNormalizer implements Normalizer
     /**
      * @return array<string, mixed>|null
      */
+    #[Override]
     public function normalize(mixed $value): array|null
     {
         if ($this->hasNoPublicPropertiesToRead($value)) {

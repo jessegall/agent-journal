@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Override;
 
 /**
  * A root of the engine's test domain.
@@ -31,6 +32,7 @@ final class Box extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): BoxResource
     {
         return new BoxResource($this->id, $this->label);

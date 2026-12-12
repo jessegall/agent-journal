@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
@@ -32,6 +33,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $interfaces) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $interfaces = array_map(static fn (string $argument) => ltrim(trim($argument), '\\'), $arguments);
@@ -39,6 +41,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
         return new self(array_values(array_filter($interfaces)));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -117,6 +120,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a class implementing the interface beside another one.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -124,6 +128,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

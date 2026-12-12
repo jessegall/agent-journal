@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Architecture;
 
 use Illuminate\Contracts\Config\Repository;
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -22,11 +23,13 @@ final readonly class ConfigKeyScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'config-keys-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         self::regexMatchAll(self::NAMED_KEY, $file->code, $found);
@@ -40,6 +43,7 @@ final readonly class ConfigKeyScan extends CodeValidator
      * Every configuration key the code names exists: each #[Config('...')] attribute and each config('...') read under
      * app and the domains names a key the loaded configuration holds, so a key moved or misspelt fails here, not at boot.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

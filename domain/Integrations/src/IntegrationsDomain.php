@@ -23,6 +23,7 @@ use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\ProjectsDomain;
+use Override;
 
 /**
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
@@ -32,6 +33,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -40,11 +42,13 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return IntegrationsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -57,6 +61,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -66,16 +71,19 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -83,6 +91,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -90,16 +99,19 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new IntegrationSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -108,16 +120,19 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('integrations.index', 'Integrations', Icon::Connections));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];
     }
 
+    #[Override]
     public function setupOptions(): array
     {
         return [

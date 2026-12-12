@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -37,11 +38,13 @@ final readonly class ServiceNamesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'service-names:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $name = basename($file->path, '.php');
@@ -54,6 +57,7 @@ final readonly class ServiceNamesValidator extends CodeValidator
         return ["{$name}\tis named with a gerund alone; name it <Subject>Service"];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name a class that carries out the operations of one subject <Subject>Service.';
@@ -64,6 +68,7 @@ final readonly class ServiceNamesValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -71,6 +76,7 @@ final readonly class ServiceNamesValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

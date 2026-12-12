@@ -11,6 +11,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Integrations\Models\IntegrationAccount;
+use Override;
 
 /**
  * Every integration account, newest number first: the list every integrations page shows.
@@ -22,6 +23,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'integrations/Index';
@@ -30,11 +32,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * The heading of the integrations page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Integrations';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(IntegrationAccount::query()->newestNumberFirst());
@@ -43,6 +47,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no accounts.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -52,6 +57,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::visit('Connect GitHub', route('setup.connect.github'));
@@ -59,6 +65,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('integrations.index');

@@ -11,6 +11,7 @@ use Domain\Profiles\Resources\AgentProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * The profile an agent works by. An agent has one at most.
@@ -51,6 +52,7 @@ final class AgentProfile extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): AgentProfileResource
     {
         return AgentProfileResource::from($this);
@@ -61,6 +63,7 @@ final class AgentProfile extends ChildModel
     /**
      * @return BelongsTo<Profile, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'profile_id');

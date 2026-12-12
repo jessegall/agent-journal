@@ -11,6 +11,7 @@ use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -31,6 +32,7 @@ abstract class JsonLinesRun implements RunningDriver
         $this->sessionId = None::create();
     }
 
+    #[Override]
     final public function stop(): void
     {
         if ($this->hasEnded) {

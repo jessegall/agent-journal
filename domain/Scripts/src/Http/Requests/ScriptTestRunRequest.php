@@ -8,6 +8,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -22,6 +23,7 @@ final class ScriptTestRunRequest extends RecordRequest
     /**
      * The script the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Script
     {
         return Script::query()->findOrFail($this->recordId());
@@ -44,6 +46,7 @@ final class ScriptTestRunRequest extends RecordRequest
     /**
      * The route value that holds the script's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'script';

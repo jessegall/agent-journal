@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
 use Illuminate\Container\Container;
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -36,6 +37,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $root = dirname(__DIR__, 5);
@@ -55,6 +57,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         return new self($moves, $root);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -267,6 +270,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * The frontend file mover: a component moved with its test is imported by its new folder everywhere, relatively when
      * near and through an alias when far, and nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -277,6 +281,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
             private string $tree;
 
+            #[Override]
             protected function setUp(): void
             {
                 $this->tree = sys_get_temp_dir().'/move-frontend-'.bin2hex(random_bytes(4));
@@ -287,6 +292,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $this->write('resources/js/pages/account/Name.vue', "<script setup lang=\"ts\">\nimport Pair from \"@components/form/Pair.vue\";\n</script>\n");
             }
 
+            #[Override]
             protected function tearDown(): void
             {
                 exec('rm -rf '.escapeshellarg($this->tree));

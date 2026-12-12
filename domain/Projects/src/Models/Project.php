@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -152,6 +153,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -172,6 +174,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ProjectResource
     {
         return ProjectResource::from($this);
@@ -181,6 +184,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
      * folder it is linked to.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return ProjectReaderData::from($this);
@@ -209,6 +213,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The project's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return ProjectActionsData::from($this);
@@ -217,6 +222,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The project as an item of the projects list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return ProjectListItemData::from($this);

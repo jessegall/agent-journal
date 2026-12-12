@@ -8,6 +8,7 @@ use App\Engine\Search\Search;
 use App\Http\AppContext\SearchResultData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Http\Request;
+use Override;
 
 /**
  * The records of every domain that hold the words the request searches for.
@@ -27,6 +28,7 @@ final readonly class SearchResultsResolver implements PageResolver
      *
      * @return list<SearchResultData>
      */
+    #[Override]
     public function resolve(): array
     {
         $words = $this->request->string(self::WORDS)->toString();

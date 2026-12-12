@@ -12,6 +12,7 @@ use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dtos\Argument;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -36,11 +37,13 @@ final readonly class WrapperCallClassifier implements CallClassifier
         private AssignmentClassifier $assignments,
     ) {}
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $this->rules->wrapperOf($call->program)->isDefined();
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         $wrapper = $this->rules->wrapperOf($call->program)->get();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -23,16 +24,19 @@ final readonly class ValueRulesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'value-rules:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Validators/Pages/RulesMethodScan.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $declared = new RulesMethodScan()->collect($file);
@@ -49,6 +53,7 @@ final readonly class ValueRulesValidator extends CodeValidator
         return $locations;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Say the rule with a validation attribute; a rule no attribute says yet gets a new one.';
@@ -59,6 +64,7 @@ final readonly class ValueRulesValidator extends CodeValidator
     /**
      * A Data, Dto or Resource checks its fields with validation attributes; a rule no attribute says yet gets a new one.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -66,6 +72,7 @@ final readonly class ValueRulesValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a value class with a rules method is listed and another class is not', ['tests/Fixtures/ValueRules/RuledValue.php', 'tests/Fixtures/ValueRules'], ['tests/Fixtures/ValueRules/RuledValue.php:16'])];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -32,6 +33,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly string $tag, private readonly string $skip = '') {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $tag = '';
@@ -48,6 +50,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
         return new self($tag, $skip);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -128,6 +131,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a file with a documented class, an undocumented interface and a trait that has the tag already.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -135,6 +139,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

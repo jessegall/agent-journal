@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -30,6 +31,7 @@ final class ArchitectureTest extends TestCase
      */
     private float $startedAt = 0.0;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->startedAt = microtime(true);
@@ -40,6 +42,7 @@ final class ArchitectureTest extends TestCase
     /**
      * Writes one line per finished test into the run's progress file, so a run shows every test as it goes.
      */
+    #[Override]
     protected function tearDown(): void
     {
         $seconds = number_format(microtime(true) - $this->startedAt, 2);

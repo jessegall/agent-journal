@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -50,11 +51,13 @@ final readonly class InlineLocalValidator extends CodeValidator
 
     private const string RECORD_READ = '/^(find|first|option)/';
 
+    #[Override]
     public function key(): string
     {
         return 'inline-local:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -70,12 +73,14 @@ final readonly class InlineLocalValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Write the value in the return or yield that hands it on. Fix them all with php tools/refactor '
             .'inline-locals --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new LocalInliner();
@@ -265,6 +270,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     /**
      * A local only the next return or yield hands on is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -272,6 +278,7 @@ final readonly class InlineLocalValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

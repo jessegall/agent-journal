@@ -10,6 +10,7 @@ use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use Override;
 
 /**
  * Reads sh, dash, bash or zsh -c: the source it runs is classified as a line of its own in that shell, and becomes
@@ -37,11 +38,13 @@ final readonly class ShellCallClassifier implements CallClassifier
         '-o',
     ];
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return array_key_exists($call->program, self::DIALECTS);
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         $cursor = $this->cursorAfterPlainOptions($call);

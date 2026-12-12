@@ -10,6 +10,7 @@ use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 use SensitiveParameter;
 
 /**
@@ -38,6 +39,7 @@ final readonly class SealedFileStorage implements SecretStorage
      *
      * @throws SecretKeyMissing
      */
+    #[Override]
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
     {
         $reference = self::KEY_ID.'-'.Str::lower((string) Str::ulid());
@@ -55,6 +57,7 @@ final readonly class SealedFileStorage implements SecretStorage
      * @throws SecretUnreadable
      * @throws SecretKeyMissing
      */
+    #[Override]
     public function open(string $reference, string $owner): string
     {
         $path = $this->pathOf($reference);
@@ -111,6 +114,7 @@ final readonly class SealedFileStorage implements SecretStorage
     /**
      * Deletes the secret's file; a reference already gone is fine.
      */
+    #[Override]
     public function erase(string $reference): void
     {
         $this->files->delete($this->pathOf($reference));

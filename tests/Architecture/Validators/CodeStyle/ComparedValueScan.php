@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -40,11 +41,13 @@ final readonly class ComparedValueScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'compared-values-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -111,6 +114,7 @@ final readonly class ComparedValueScan extends CodeValidator
      * class of a driver's own folder, is compared with a value, matched or tested with instanceof. What differs between
      * drivers is declared by each driver and asked of it.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -118,6 +122,7 @@ final readonly class ComparedValueScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']])];

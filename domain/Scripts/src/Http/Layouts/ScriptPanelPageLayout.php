@@ -21,6 +21,7 @@ use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\LiveProp;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -71,6 +72,7 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
     /**
      * The editor takes the whole page.
      */
+    #[Override]
     final protected function isListHidden(): bool
     {
         return true;
@@ -81,6 +83,7 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
      *
      * @return Option<PageComponentData>
      */
+    #[Override]
     final protected function slotComponent(): Option
     {
         return new Some(PageComponentData::ofPage(self::class, 'components/reader/ScriptReader'));

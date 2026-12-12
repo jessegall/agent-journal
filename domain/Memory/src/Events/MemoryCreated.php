@@ -6,6 +6,7 @@ namespace Domain\Memory\Events;
 
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Enums\Icon;
+use Override;
 
 /**
  * An actor saved a memory.
@@ -21,21 +22,25 @@ final readonly class MemoryCreated implements ActorActivity, MemoryEvent
         public string $text,
     ) {}
 
+    #[Override]
     public function actorId(): string
     {
         return $this->actorId;
     }
 
+    #[Override]
     public function activityLine(): string
     {
         return "Saved memory {$this->number}";
     }
 
+    #[Override]
     public function activityIcon(): Icon
     {
         return Icon::Bulb;
     }
 
+    #[Override]
     public function activityDetails(): array
     {
         return [

@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -63,6 +64,7 @@ final class ChatMark extends RootModel
      */
     public const string REFUSAL_LABEL = 'Refused';
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -123,6 +125,7 @@ final class ChatMark extends RootModel
         return in_array(self::REFUSAL_LABEL, $labels, true);
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -133,6 +136,7 @@ final class ChatMark extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ChatMarkResource
     {
         return ChatMarkResource::from($this);

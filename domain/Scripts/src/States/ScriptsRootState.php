@@ -17,6 +17,7 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\HookObject;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
+use Override;
 
 /**
  * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
@@ -100,6 +101,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      *
      * @return iterable<mixed>
      */
+    #[Override]
     public function onEvent(BusMessage $event): iterable
     {
         return $this->runScripts($event::class, ['event' => EventObject::of($event)]);

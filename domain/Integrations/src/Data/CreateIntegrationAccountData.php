@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Laravel\Mcp\Request;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use SensitiveParameter;
@@ -30,6 +31,7 @@ final class CreateIntegrationAccountData extends JournalData
     /**
      * An account without a token yet, at the provider the tool names, or GitHub when it names none.
      */
+    #[Override]
     public static function fromTool(Request $request): static
     {
         $provider = $request->string('provider', IntegrationProvider::Github->value)->toString();

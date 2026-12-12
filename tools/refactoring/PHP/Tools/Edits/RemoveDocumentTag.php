@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -30,6 +31,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly string $tag) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $named = array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--'));
@@ -37,6 +39,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
         return new self(trim(array_values($named)[0] ?? ''));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -109,6 +112,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a class whose comment keeps its text and an interface whose comment held only the tag.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -116,6 +120,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

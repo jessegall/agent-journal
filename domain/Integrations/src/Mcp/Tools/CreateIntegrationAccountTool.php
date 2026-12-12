@@ -9,6 +9,7 @@ use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccou
 use Domain\Integrations\Enums\IntegrationProvider;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates an account that waits for its token; the answer holds the line that connects it.')]
 final class CreateIntegrationAccountTool extends CommandTool
@@ -20,6 +21,7 @@ final class CreateIntegrationAccountTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         $providers = array_column(IntegrationProvider::cases(), 'value');

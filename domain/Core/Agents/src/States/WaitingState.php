@@ -15,6 +15,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -64,6 +65,7 @@ final class WaitingState extends ActorState
      */
     public bool $isDone = false;
 
+    #[Override]
     public function isFinished(): bool
     {
         return $this->isDone;
@@ -73,6 +75,7 @@ final class WaitingState extends ActorState
     /**
      * @return iterable<AgentWaitEnded>
      */
+    #[Override]
     public function onExit(): iterable
     {
         yield new AgentWaitEnded($this->actorId);

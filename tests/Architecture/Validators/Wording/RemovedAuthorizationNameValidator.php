@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -25,16 +26,19 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'removed-authorization-names:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('app'), base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch(self::REMOVED, $file->code, $match) !== 1) {
@@ -44,6 +48,7 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
         return [substr($file->path, strlen(base_path()) + 1).': '.$match[0]];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Remove each name of the removed authorization excerpt.';
@@ -54,6 +59,7 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -61,6 +67,7 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

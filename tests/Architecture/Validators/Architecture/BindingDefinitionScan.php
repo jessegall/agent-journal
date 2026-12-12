@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\BindingDefinition;
@@ -19,11 +20,13 @@ final readonly class BindingDefinitionScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'binding-definitions-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return BindingRuleValidator::definitionsIn($file);
@@ -34,6 +37,7 @@ final readonly class BindingDefinitionScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

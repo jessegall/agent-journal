@@ -9,6 +9,7 @@ use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\FolderMatchesData;
 use Illuminate\Http\Request;
+use Override;
 
 /**
  * The folders under the shared folder whose names hold the words a partial reload sends.
@@ -24,6 +25,7 @@ final readonly class FolderMatchesResolver implements PageResolver
     /**
      * The matching folders with the lines the picker shows, or why the bridge could not search.
      */
+    #[Override]
     public function resolve(): FolderMatchesData
     {
         $words = trim($this->request->string(self::WORDS)->toString());

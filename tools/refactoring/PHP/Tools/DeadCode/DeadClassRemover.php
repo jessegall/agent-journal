@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\DeadCode;
 
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeadCode;
@@ -26,6 +27,7 @@ final class DeadClassRemover extends RefactorTool
         $this->root = dirname(__DIR__, 5);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -64,6 +66,7 @@ final class DeadClassRemover extends RefactorTool
      * The tool reads the dead classes of the whole project but deletes only files of the tree it is given, so a tree
      * of an unused class outside app and the domains keeps its file; nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -71,6 +74,7 @@ final class DeadClassRemover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

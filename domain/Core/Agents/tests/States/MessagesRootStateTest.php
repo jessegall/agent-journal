@@ -22,6 +22,7 @@ use Domain\Core\Agents\States\MessagesRootState;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Override;
 use PhpOption\None;
 
 #[Tests(MessagesRootState::class)]
@@ -33,6 +34,7 @@ final class MessagesRootStateTest extends EngineTestCase
 
     private string $inboxId;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

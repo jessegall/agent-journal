@@ -13,6 +13,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Override;
 
 /**
  * A run made of one program call per prompt: each call reads the prompt, answers and exits, and the next call
@@ -32,6 +33,7 @@ abstract class OneShotRun implements RunningDriver
         $this->sessionId = $start->resumedSessionId;
     }
 
+    #[Override]
     final public function send(string $prompt): void
     {
         $program = $this->start->programStart($this->program(), $this->argumentsFor());
@@ -43,6 +45,7 @@ abstract class OneShotRun implements RunningDriver
         $connection->close();
     }
 
+    #[Override]
     final public function stop(): void
     {
         if ($this->hasEnded) {

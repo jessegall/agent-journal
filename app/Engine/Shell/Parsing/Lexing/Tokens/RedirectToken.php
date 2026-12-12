@@ -9,6 +9,7 @@ use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dtos\HereDocument;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -27,11 +28,13 @@ final class RedirectToken extends JournalDto implements Token
         public readonly Option $hereDocument,
     ) {}
 
+    #[Override]
     public function span(): SourceSpan
     {
         return $this->sourceSpan;
     }
 
+    #[Override]
     public function isSyntax(): bool
     {
         return true;

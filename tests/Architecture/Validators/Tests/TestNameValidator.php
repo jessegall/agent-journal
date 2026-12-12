@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Tests;
 
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\Attributes\Tests;
+use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -45,6 +46,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * The key of the rule's cached facts.
      */
+    #[Override]
     public function key(): string
     {
         return 'test-names:2';
@@ -53,6 +55,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * The folders that hold tests.
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('tests'), base_path('domain')];
@@ -61,6 +64,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * Each test class of the file with the short name of the class its attribute names, or none.
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_ends_with($file->path, self::TEST_SUFFIX.'.php')) {
@@ -115,6 +119,7 @@ final readonly class TestNameValidator extends CodeValidator
      * @param  array<string, list<TestFact>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $lines = [];
@@ -129,6 +134,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * How to fix the findings.
      */
+    #[Override]
     public function message(): string
     {
         return 'Rename each after what it tests: php tools/refactor test-names-after-subjects --apply';
@@ -244,6 +250,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * A test is called after the class it names, or the class with its own words when that name is taken.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -253,6 +260,7 @@ final readonly class TestNameValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $expected = [

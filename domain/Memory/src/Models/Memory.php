@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -82,6 +83,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         'status' => MemoryStatus::Active->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -175,6 +177,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         self::announceFaded($actorId, $memoryIds, $fadedIds);
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -185,6 +188,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): MemoryResource
     {
         return MemoryResource::from($this);
@@ -193,6 +197,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * The memory with its status, its weight and its text.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return MemoryReaderData::from($this);
@@ -201,6 +206,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * A memory as an item of the memories list, with its number, text and status.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return MemoryListItemData::from($this);
@@ -382,6 +388,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * The memory's actions: deleting it.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return MemoryActionsData::from($this);

@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Resources;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -38,6 +39,7 @@ final class MessageResource extends JournalResource implements ActionNotice
     /**
      * The notice that says the message is sent.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Message {$this->number} sent.";

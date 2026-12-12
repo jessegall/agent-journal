@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use JsonException;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -27,11 +28,13 @@ final readonly class SwallowedFailureScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'swallowed-failures-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (stripos($file->code, 'catch') === false) {
@@ -112,6 +115,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -119,6 +123,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence'])];

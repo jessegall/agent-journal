@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use Domain\Scripts\Language\ScriptValidator;
+use Override;
 
 /**
  * Conditions joined together, with AND or OR.
@@ -42,6 +43,7 @@ abstract readonly class ConditionGroupNode implements ConditionNode
         return count($conditions) === 1;
     }
 
+    #[Override]
     final public function validate(ScriptValidator $validator): void
     {
         foreach ($this->conditions as $condition) {

@@ -31,6 +31,7 @@ use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
+use Override;
 
 /**
  * The Agents domain: the named, numbered profiles of actors.
@@ -39,6 +40,7 @@ final readonly class AgentsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -47,11 +49,13 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return AgentsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -63,6 +67,7 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -73,6 +78,7 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [
@@ -85,11 +91,13 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -97,6 +105,7 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -104,11 +113,13 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new AgentSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [
@@ -121,6 +132,7 @@ final readonly class AgentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -134,6 +146,7 @@ final readonly class AgentsDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
@@ -150,6 +163,7 @@ final readonly class AgentsDomain implements Domain
         );
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

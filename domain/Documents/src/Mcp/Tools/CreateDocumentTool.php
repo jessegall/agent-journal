@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a document with the next document number.')]
 final class CreateDocumentTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateDocumentTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

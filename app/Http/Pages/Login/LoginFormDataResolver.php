@@ -7,6 +7,7 @@ namespace App\Http\Pages\Login;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
+use Override;
 
 /**
  * The sign-in form's starting values: the local sign-in in the local environment, so a developer signs in with Enter,
@@ -27,6 +28,7 @@ final readonly class LoginFormDataResolver implements PageResolver
     /**
      * The form filled for the local environment, empty otherwise, never keeping the user signed in.
      */
+    #[Override]
     public function resolve(): LoginFormData
     {
         $isLocal = $this->app->isLocal();

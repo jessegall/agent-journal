@@ -11,6 +11,7 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -23,6 +24,7 @@ final class ChatRequest extends RecordRequest
     /**
      * The inbox the chat is; not found when it does not exist.
      */
+    #[Override]
     public function record(): Inbox
     {
         return $this->makeApi(InboxesApi::class)->findOrFail($this->recordId());
@@ -41,6 +43,7 @@ final class ChatRequest extends RecordRequest
     /**
      * A cursor that is not whole is refused.
      */
+    #[Override]
     public function rules(): array
     {
         return [
@@ -54,6 +57,7 @@ final class ChatRequest extends RecordRequest
     /**
      * The route value that holds the inbox's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'inbox';

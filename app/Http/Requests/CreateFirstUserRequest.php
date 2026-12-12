@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
+use Override;
 
 /**
  * The password of the first account, the last value its setup is given.
@@ -35,6 +36,7 @@ final class CreateFirstUserRequest extends FormRequest
      *
      * @return array<string, string>
      */
+    #[Override]
     public function messages(): array
     {
         $tooEasy = 'That one is too easy to guess. Use at least 12 characters, with a capital letter, a number and a symbol.';

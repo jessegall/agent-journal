@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -21,11 +22,13 @@ final readonly class ModelAccessorValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-accessors:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -39,6 +42,7 @@ final readonly class ModelAccessorValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Make an accessor with a side effect, a read of rows or a yes or no answer a plain method.';
@@ -50,6 +54,7 @@ final readonly class ModelAccessorValidator extends CodeValidator
      * A model's accessor has no side effect, reads no rows and gives a plain value; ModelAccessorValidator lists every
      * accessor that does otherwise.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -57,6 +62,7 @@ final readonly class ModelAccessorValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an accessor with a side effect is flagged', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method'])];

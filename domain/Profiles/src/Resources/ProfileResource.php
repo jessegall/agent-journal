@@ -8,6 +8,7 @@ use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -41,6 +42,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
     /**
      * The notice that says the profile is saved.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Profile {$this->number} saved.";

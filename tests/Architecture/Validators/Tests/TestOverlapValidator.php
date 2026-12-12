@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
@@ -45,11 +46,13 @@ final readonly class TestOverlapValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'test-doesOverlap:7';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_ends_with($file->path, 'Test.php')) {
@@ -73,6 +76,7 @@ final readonly class TestOverlapValidator extends CodeValidator
         return $tests;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Merge or remove the tests that doesOverlap.';
@@ -319,6 +323,7 @@ final readonly class TestOverlapValidator extends CodeValidator
      * TestOverlapValidator lists tests that rest on near-identical facts and tests a command test already
      * covers, each with its score, so a removal is a calculated choice.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -326,6 +331,7 @@ final readonly class TestOverlapValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('two tests on the same facts doesOverlap and a test inside a command test is covered', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]]), new FixtureCase('no two machinery or unit tests doesOverlap', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]])];

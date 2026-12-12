@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -23,21 +24,25 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'compose-agent-daemon-subnets:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['compose.yaml'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('compose.yaml')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         /** @var array{services: array<string, array{command?: list<string>}>} $compose */
@@ -48,6 +53,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
         return $ranges === [] ? ['agent-docker names no address range of its own'] : [];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give the agent daemon its own --default-address-pool in compose.yaml.';
@@ -58,6 +64,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -65,6 +72,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], ['agent-docker names no address range of its own'])];

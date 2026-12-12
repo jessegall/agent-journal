@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Override;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
@@ -40,6 +41,7 @@ final class ModelResourceWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -224,6 +226,7 @@ final class ModelResourceWriter extends RefactorTool
     /**
      * The tool on a model handing its resource its own columns, and one handing it something else.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -231,6 +234,7 @@ final class ModelResourceWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

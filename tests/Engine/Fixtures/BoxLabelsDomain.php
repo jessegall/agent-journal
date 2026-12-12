@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use Override;
 
 /**
  * A test domain that requires the test domain and offers names of actors, of which it has none.
@@ -18,6 +19,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * The labels need the boxes they name.
      */
+    #[Override]
     public function requires(): array
     {
         return [
@@ -25,6 +27,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return TestDomainApi::class;
@@ -33,6 +36,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No handlers.
      */
+    #[Override]
     public function commands(): array
     {
         return [];
@@ -41,6 +45,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No tools.
      */
+    #[Override]
     public function mcpTools(): array
     {
         return [];
@@ -49,6 +54,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No listeners.
      */
+    #[Override]
     public function listeners(): array
     {
         return [];
@@ -57,6 +63,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * The test domain's migrations folder.
      */
+    #[Override]
     public function migrations(): string
     {
         return __DIR__.'/migrations';
@@ -65,6 +72,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No routes.
      */
+    #[Override]
     public function routes(): array
     {
         return [];
@@ -73,6 +81,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No record types.
      */
+    #[Override]
     public function recordTypes(): array
     {
         return [];
@@ -81,6 +90,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * Nothing to search.
      */
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
@@ -89,6 +99,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No settings.
      */
+    #[Override]
     public function settings(): array
     {
         return [];
@@ -97,6 +108,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No states.
      */
+    #[Override]
     public function states(): array
     {
         return [];
@@ -105,11 +117,13 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No page in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];
@@ -118,6 +132,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     /**
      * No names.
      */
+    #[Override]
     public function actorNameSources(): array
     {
         return [];

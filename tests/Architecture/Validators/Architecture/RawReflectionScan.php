@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr;
@@ -124,11 +125,13 @@ final readonly class RawReflectionScan extends CodeValidator
             : (isset(self::NATIVE_REPLIES[$method]) ? [self::NATIVE_REPLIES[$method]] : []));
     }
 
+    #[Override]
     public function key(): string
     {
         return 'raw-reflection-3-'.md5(implode(',', $this->wrapperFiles));
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen($this->root === '' ? base_path() : $this->root)), '/');
@@ -349,6 +352,7 @@ final readonly class RawReflectionScan extends CodeValidator
      * that asks about a type by its name, is found with the wrapper call to use; inside those files a public signature
      * naming a native reflector is found, so native handles never leave the wrapper.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -356,6 +360,7 @@ final readonly class RawReflectionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Fixtures/RawReflection'], [['line' => 18, 'message' => 'new ReflectionClass

@@ -22,6 +22,7 @@ use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\States\SkillsRootState;
+use Override;
 
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
@@ -30,6 +31,7 @@ final readonly class SkillsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -37,11 +39,13 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return SkillsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -52,6 +56,7 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -62,16 +67,19 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -79,6 +87,7 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -86,11 +95,13 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new SkillSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [
@@ -103,6 +114,7 @@ final readonly class SkillsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -113,11 +125,13 @@ final readonly class SkillsDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('skills.index', 'Skills', Icon::Book));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

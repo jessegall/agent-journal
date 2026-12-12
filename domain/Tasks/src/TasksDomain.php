@@ -20,6 +20,7 @@ use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
+use Override;
 
 /**
  * The Tasks domain: units of work and their logs.
@@ -28,6 +29,7 @@ final readonly class TasksDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -35,11 +37,13 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return TasksApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -50,6 +54,7 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -60,16 +65,19 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -77,6 +85,7 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -84,16 +93,19 @@ final readonly class TasksDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new TaskSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -104,11 +116,13 @@ final readonly class TasksDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('tasks.index', 'Tasks', Icon::Todos));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

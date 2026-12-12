@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -33,6 +34,7 @@ final class ObjectParameterWriter extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -284,6 +286,7 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * The tool's fixtures: a private method handed properties of one object takes the object.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -291,6 +294,7 @@ final class ObjectParameterWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

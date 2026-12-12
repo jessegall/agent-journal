@@ -7,12 +7,14 @@ namespace Domain\Skills;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Skills\Models\Skill;
+use Override;
 
 /**
  * Finds the skill records whose name holds the words.
  */
 final readonly class SkillSearch implements SearchProvider
 {
+    #[Override]
     public function search(string $words, int $limit): array
     {
         return Skill::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();

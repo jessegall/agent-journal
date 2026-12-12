@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -34,26 +35,31 @@ final class PasswordSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Password';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Choose a password';
     }
 
+    #[Override]
     protected function line(): string
     {
         return "You'll sign in with it and your email.";
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Create account']));

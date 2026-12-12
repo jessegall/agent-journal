@@ -7,12 +7,14 @@ namespace Domain\Integrations\Http\Setups;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Contracts\SetupOption;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use Override;
 
 /**
  * Connecting a project by cloning its GitHub repository.
  */
 final readonly class GithubSetupOption implements SetupOption
 {
+    #[Override]
     public function option(): SetupOptionData
     {
         $href = route('setup.connect.github');

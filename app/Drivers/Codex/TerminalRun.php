@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\InteractiveRun;
+use Override;
 
 /**
  * A Codex session in its own terminal: the thread is Codex's own, learnt from the program's first hook call, and
@@ -19,11 +20,13 @@ final class TerminalRun extends InteractiveRun
         '--dangerously-bypass-approvals-and-sandbox',
     ];
 
+    #[Override]
     protected function program(): string
     {
         return CodexAccountProvider::KEY;
     }
 
+    #[Override]
     protected function argumentsFor(string $prompt): array
     {
         $options = [

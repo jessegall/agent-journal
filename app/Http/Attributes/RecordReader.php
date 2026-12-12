@@ -10,6 +10,7 @@ use App\Http\Requests\RecordRequest;
 use App\Http\Support\ReaderDecorator;
 use Attribute;
 use Illuminate\Container\Container;
+use Override;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
@@ -32,6 +33,7 @@ final readonly class RecordReader implements InjectsPropertyValue
      * @param  CreationContext<*>  $creationContext
      * @return mixed
      */
+    #[Override]
     public function resolve(
         DataProperty $dataProperty,
         mixed $payload,
@@ -52,6 +54,7 @@ final readonly class RecordReader implements InjectsPropertyValue
     /**
      * A value in the payload never replaces the record's reader.
      */
+    #[Override]
     public function shouldBeReplacedWhenPresentInPayload(): bool
     {
         return true;

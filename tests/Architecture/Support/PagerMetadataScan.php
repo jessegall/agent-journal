@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\BinaryOp\Minus;
 use PhpParser\Node\Expr\BinaryOp\Plus;
@@ -31,11 +32,13 @@ final readonly class PagerMetadataScan implements FileScan
         'next_page_url', 'prev_page_url', 'first_page_url', 'last_page_url', 'last_page', 'current_page',
     ];
 
+    #[Override]
     public function key(): string
     {
         return 'pager-metadata-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, self::OWNER)) {

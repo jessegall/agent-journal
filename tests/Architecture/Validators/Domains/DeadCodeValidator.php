@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Closure;
@@ -38,11 +39,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DeadCodeValidator extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'dead-code:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $statements = $file->writtenStatements;
@@ -349,6 +352,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

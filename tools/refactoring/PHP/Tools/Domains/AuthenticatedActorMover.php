@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -28,6 +29,7 @@ final class AuthenticatedActorMover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -105,6 +107,7 @@ final class AuthenticatedActorMover extends RefactorTool
     /**
      * A command that takes its actor loses it from its constructor and its callers, and gets the trait.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -112,6 +115,7 @@ final class AuthenticatedActorMover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

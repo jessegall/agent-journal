@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\CallLike;
@@ -29,11 +30,13 @@ final readonly class TernaryWorkScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'ternary-work-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -89,6 +92,7 @@ final readonly class TernaryWorkScan extends CodeValidator
      * No ternary does work in a branch: a private method named for the value returns one branch early from an if and
      * then returns the other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -96,6 +100,7 @@ final readonly class TernaryWorkScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no ternary does work in a branch', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']]), new FixtureCase('a ternary with a call in one branch is listed and plain ones and a named method are not', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']]), new FixtureCase('the tool leaves the ternary whose value type the tree cannot tell', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']])];

@@ -8,6 +8,7 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with agents_await and stop it with processes_stop.')]
 final class StartProcessTool extends CommandTool
@@ -19,6 +20,7 @@ final class StartProcessTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

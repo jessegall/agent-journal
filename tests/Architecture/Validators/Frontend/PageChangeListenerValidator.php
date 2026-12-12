@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -25,21 +26,25 @@ final readonly class PageChangeListenerValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-change-listener:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return WordLineValidator::CODE_FILES;
     }
 
+    #[Override]
     public function paths(): array
     {
         return [resource_path('js'), ...self::domainFolders('resources/js')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $isGenerated = array_any(WordLineValidator::GENERATED, fn (string $piece) => str_contains($file->path, $piece));
@@ -59,11 +64,13 @@ final readonly class PageChangeListenerValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         return WordLineValidator::locationsOf($facts);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Mark the props live on the server; Inertia\'s Echo transport hears their events and reads them.';
@@ -74,6 +81,7 @@ final readonly class PageChangeListenerValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -81,6 +89,7 @@ final readonly class PageChangeListenerValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Enums\HookType;
+use Override;
 
 /**
  * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
@@ -60,6 +61,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
+    #[Override]
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
         $isToolRequest = $call->isOf(HookType::ToolRequested);
@@ -116,6 +118,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         return $value !== '';
     }
 
+    #[Override]
     protected function outputOf(HookPayload $hook): string
     {
         return $hook->responseStdout().$hook->responseStderr();

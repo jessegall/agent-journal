@@ -18,6 +18,7 @@ use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
+use Override;
 
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
@@ -26,16 +27,19 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return CommentsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -45,6 +49,7 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -54,16 +59,19 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -71,6 +79,7 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -78,16 +87,19 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new CommentSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -96,11 +108,13 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('comments.index', 'Comments', Icon::Records));
     }
 
+    #[Override]
     public function readerAdditions(): array
     {
         return [
@@ -108,6 +122,7 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

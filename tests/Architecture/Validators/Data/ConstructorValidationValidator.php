@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -23,16 +24,19 @@ final readonly class ConstructorValidationValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'constructor-validation:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $throwing = new ConstructorThrowScan()->collect($file);
@@ -49,6 +53,7 @@ final readonly class ConstructorValidationValidator extends CodeValidator
         return $locations;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Check the field with a validation attribute on it, not in the constructor.';
@@ -60,6 +65,7 @@ final readonly class ConstructorValidationValidator extends CodeValidator
      * A Data, Dto or Resource never checks its fields in its constructor: each check is a validation attribute, run where
      * the value is read.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -67,6 +73,7 @@ final readonly class ConstructorValidationValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];

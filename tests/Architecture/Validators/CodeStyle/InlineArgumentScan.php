@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp\Concat;
@@ -37,11 +38,13 @@ final readonly class InlineArgumentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'inline-arguments-4';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $inlineArgumentsIn = self::inlineArgumentsIn($file->statements);
@@ -285,6 +288,7 @@ final readonly class InlineArgumentScan extends CodeValidator
      * No call takes an argument that works something out inline, a call over several lines or a call that builds a string
      * from several values: a private method named for what it answers takes its place.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -292,6 +296,7 @@ final readonly class InlineArgumentScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string and a call in a spread call are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool moves every inline argument of the fixture', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];

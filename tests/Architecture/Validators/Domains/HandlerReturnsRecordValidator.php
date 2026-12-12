@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -29,11 +30,13 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
 
     private const string ID_NAME = '/^id$|Id$/';
 
+    #[Override]
     public function key(): string
     {
         return 'handler-returns-record:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -51,6 +54,7 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A handler gives back the record it has, never its id: return the model or resource, and let the caller '
@@ -82,6 +86,7 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
     /**
      * A handler giving back an id is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -89,6 +94,7 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -7,6 +7,7 @@ namespace Domain\Notifications\Http\Filters;
 use App\Http\Filters\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * The filters of the notifications list: every notification, or only those not read yet.
@@ -16,6 +17,7 @@ enum NotificationListFilter: string implements ListFilter
     case All = '';
     case Unread = 'unread';
 
+    #[Override]
     public function label(): string
     {
         return match ($this) {
@@ -27,6 +29,7 @@ enum NotificationListFilter: string implements ListFilter
     /**
      * @param  Builder<covariant Model>  $query
      */
+    #[Override]
     public function filter(Builder $query): void
     {
         match ($this) {

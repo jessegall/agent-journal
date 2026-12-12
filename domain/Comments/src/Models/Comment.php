@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -69,6 +70,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -121,6 +123,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new CommentUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -131,6 +134,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): CommentResource
     {
         return CommentResource::from($this);
@@ -139,6 +143,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The comment with the record it is on, its author and its text.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return CommentReaderData::from($this);
@@ -147,6 +152,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * A comment as an item of the comments list, with its number and text.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return CommentListItemData::from($this);
@@ -225,6 +231,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The comment's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return CommentActionsData::from($this);

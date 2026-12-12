@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -32,11 +33,13 @@ final readonly class HookMethodNameScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'hook-method-names-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -112,6 +115,7 @@ final readonly class HookMethodNameScan extends CodeValidator
      * Every hook method of a state is named on and the exact name of the input it takes, onSessionStarted for
      * SessionStarted, and every input names and calls that same method.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -119,6 +123,7 @@ final readonly class HookMethodNameScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];

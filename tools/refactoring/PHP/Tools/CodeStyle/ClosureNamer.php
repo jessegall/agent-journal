@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
@@ -48,6 +49,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $locations = [];
@@ -66,6 +68,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         return new self($locations, $names, dirname(__DIR__, 5));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -505,6 +508,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * A closure that holds another closure and a loop given a closure as one side of a condition each become a private
      * method; a line with neither is left alone. Nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -512,6 +516,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

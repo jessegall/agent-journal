@@ -13,6 +13,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatActivityDataResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -33,31 +34,37 @@ final class ChatActivityPage extends ChatPanelPageLayout
     #[DataResolver(ChatActivityDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
+    #[Override]
     public static function key(): string
     {
         return 'activity';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Activity';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Activity;
     }
 
+    #[Override]
     public static function route(): string
     {
         return 'chats.activity';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 10;
     }
 
+    #[Override]
     public static function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -67,6 +74,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
         ]);
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/display/ChatActivityPanel');

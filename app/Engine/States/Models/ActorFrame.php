@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * One frame of an actor's stack: the state's stored name and its own values, the lowest depth at the bottom.
@@ -38,6 +39,7 @@ final class ActorFrame extends RootModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -60,6 +62,7 @@ final class ActorFrame extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ActorFrameResource
     {
         return ActorFrameResource::from($this);

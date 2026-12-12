@@ -4,6 +4,9 @@
   that implements a project contract inherits the contract's line, and one that implements a vendor's method needs only
   its doc comment, tags included. Test methods and constructors are left out. `MethodDescriptionValidator` lists each
   method that lacks one.
+- A method that overrides a method of a parent class, or fills in one of an interface, carries `#[Override]`, so PHP
+  refuses the class once that method is gone or renamed. Constructors and private methods are left out
+  (`OverrideAttributeValidator`, `php tools/refactor override-attributes --apply`).
 - A statement that yields has a blank line above and below it; one-line yields that follow each other may stand together (`YieldSpacingValidator`, `php tools/refactor yield-blank-lines --apply`).
 - A method parameter its body never reads goes, with its argument at every call; an inherited signature, a listener's handle and a state's hook keep theirs (`UnusedParameterValidator`, `php tools/refactor remove-unused-parameters --apply`).
 - A returned or yielded array opens one item per line at every level, even with one item; any other array of two or

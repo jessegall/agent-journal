@@ -8,6 +8,7 @@ use App\Http\AppContext\InstallationData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Request;
+use Override;
 
 /**
  * The journal installation the page is served from: its name, version and host.
@@ -27,6 +28,7 @@ final readonly class InstallationDataResolver implements PageResolver
     /**
      * The installation's name, version and host.
      */
+    #[Override]
     public function resolve(): InstallationData
     {
         $host = $this->request->getHost();

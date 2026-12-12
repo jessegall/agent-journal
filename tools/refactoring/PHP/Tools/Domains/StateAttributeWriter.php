@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
@@ -36,6 +37,7 @@ final class StateAttributeWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -129,6 +131,7 @@ final class StateAttributeWriter extends RefactorTool
     /**
      * A root state and a state that is not a root move onto the one attribute.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -136,6 +139,7 @@ final class StateAttributeWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

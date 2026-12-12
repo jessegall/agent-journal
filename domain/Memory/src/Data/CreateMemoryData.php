@@ -6,6 +6,7 @@ namespace Domain\Memory\Data;
 
 use App\Engine\Data\JournalData;
 use Laravel\Mcp\Request;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
@@ -24,6 +25,7 @@ final class CreateMemoryData extends JournalData
     /**
      * The value class built from the tool's arguments, read its own way and checked by its rules.
      */
+    #[Override]
     public static function fromTool(Request $request): static
     {
         return self::validateAndCreate([

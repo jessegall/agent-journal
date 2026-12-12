@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use Override;
 
 /**
  * Claude as its own program in a terminal: its hooks report what it does, and its Stop hook ends each turn.
@@ -23,26 +24,31 @@ final readonly class TerminalDriver implements Driver
     /**
      * Starts a run of Claude Code in a terminal.
      */
+    #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new TerminalRun($this->launcher, $this->hookLog, $start, $events);
     }
 
+    #[Override]
     public static function key(): string
     {
         return 'claude.terminal';
     }
 
+    #[Override]
     public static function provider(): string
     {
         return ClaudeAccountProvider::class;
     }
 
+    #[Override]
     public function mark(): DriverMarkData
     {
         return new ClaudeAccountProvider()->mark();
     }
 
+    #[Override]
     public function fileWatcher(): FileWatcher
     {
         return new ClaudeHookWatcher();

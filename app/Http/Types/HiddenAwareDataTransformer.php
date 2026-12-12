@@ -10,6 +10,7 @@ use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
+use Override;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
@@ -42,6 +43,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     /**
      * Whether the property stays out of the type: hidden by the transformer's own attribute or by Spatie's.
      */
+    #[Override]
     protected function isPropertyHidden(
         PhpPropertyNode $phpPropertyNode,
         PhpClassNode $phpClassNode,

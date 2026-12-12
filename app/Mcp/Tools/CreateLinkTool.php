@@ -8,6 +8,7 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Links two records of any kind, each written as its type and id, such as note:01J... and doc:01J....')]
 final class CreateLinkTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateLinkTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

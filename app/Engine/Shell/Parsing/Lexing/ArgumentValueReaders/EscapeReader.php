@@ -7,17 +7,20 @@ namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+use Override;
 
 /**
  * Reads a backslash and the character it makes plain; a backslash before a newline joins the lines.
  */
 final readonly class EscapeReader implements ArgumentValueReader
 {
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === '\\';
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -45,11 +46,13 @@ final readonly class HttpRequestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'http-requests-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $requests = [];
@@ -246,6 +249,7 @@ final readonly class HttpRequestScan extends CodeValidator
      * only that request, or a method of a client class (such as the DockerClient) that holds one endpoint each. What the
      * HTTP client returned is a response, so a variable holding it is named $response, never $answer.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -253,6 +257,7 @@ final readonly class HttpRequestScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an inline request and a response named otherwise are caught', ['tests/Fixtures/Architecture/HttpRequests/SendsRequest.php'], [['line' => 22, 'class' => 'SendsRequest', 'method' => 'inlineRequest', 'isPrivate' => false, 'requestCount' => 1, 'variable' => null], ['line' => 27, 'class' => 'SendsRequest', 'method' => 'heldAsReply', 'isPrivate' => false, 'requestCount' => 1, 'variable' => 'reply'], ['line' => 41, 'class' => 'SendsRequest', 'method' => 'fetchStatus', 'isPrivate' => true, 'requestCount' => 1, 'variable' => 'response'], ['line' => 48, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null], ['line' => 49, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null]])];

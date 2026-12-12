@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
@@ -56,6 +57,7 @@ final class DataBaseSwitcher extends RefactorTool
         $this->root = dirname(__DIR__, 5);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -215,6 +217,7 @@ final class DataBaseSwitcher extends RefactorTool
     /**
      * The data-bases tool on a class that needs the Dto base and one that already has it; nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -222,6 +225,7 @@ final class DataBaseSwitcher extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

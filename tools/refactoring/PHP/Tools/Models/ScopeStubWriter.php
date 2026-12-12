@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Illuminate\Container\Container;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -34,11 +35,13 @@ final class ScopeStubWriter extends CodeGenerator
 
     private const string SCOPE = 'Illuminate\Database\Eloquent\Attributes\Scope';
 
+    #[Override]
     public static function key(): string
     {
         return 'scope-stubs';
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -49,6 +52,7 @@ final class ScopeStubWriter extends CodeGenerator
     /**
      * Gives the stubs file with the scopes of every model.
      */
+    #[Override]
     protected function generate(CodebaseTree $tree): array
     {
         $scopes = [];
@@ -169,6 +173,7 @@ final class ScopeStubWriter extends CodeGenerator
     /**
      * The stubs list a fixture model's scope with its parameters after the query.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

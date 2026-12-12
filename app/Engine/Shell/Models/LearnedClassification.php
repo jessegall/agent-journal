@@ -13,6 +13,7 @@ use App\Engine\Shell\Resources\LearnedClassificationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * The actions an agent gave for a segment shape the journal could not classify, kept in the shell's classification
@@ -77,11 +78,13 @@ final class LearnedClassification extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function getConnectionName(): string
     {
         return (string) config('journal.shell.connection');
     }
 
+    #[Override]
     public function asResource(): LearnedClassificationResource
     {
         return LearnedClassificationResource::from($this);

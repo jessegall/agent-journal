@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -37,11 +38,13 @@ final readonly class NestedCallScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'nested-calls-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = NodeIndex::find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
@@ -159,6 +162,7 @@ final readonly class NestedCallScan extends CodeValidator
      * No row read is passed straight into another call or acted on in the same expression, and no null-safe call hangs on
      * another call's result: the inner result is bound first, or the read and its action are one named method.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -166,6 +170,7 @@ final readonly class NestedCallScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no call nests a record read or hangs on a call', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']]), new FixtureCase('a nested read a chained read and a call on a record read are listed and bound ones and subqueries are not', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']])];

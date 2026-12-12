@@ -13,6 +13,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\States\Enums\HookType;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -48,6 +49,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * Makes the hook call out of a hook payload.
      */
+    #[Override]
     public function callOf(array $payload, Option $projectFolder): HookCall
     {
         $hook = HookPayload::fromArray($payload);
@@ -73,6 +75,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * What the payload says about the tool it is about.
      */
+    #[Override]
     public function toolUseOf(array $payload): HookToolUse
     {
         $hook = HookPayload::fromArray($payload);
@@ -179,6 +182,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
+    #[Override]
     public function replyOf(HookCall $call, HookResponse $response): array
     {
         if ($response->decision === HookDecision::Stop) {

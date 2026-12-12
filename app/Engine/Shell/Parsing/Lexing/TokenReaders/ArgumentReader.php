@@ -19,6 +19,7 @@ use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\ProcessSubstitutionRead
 use App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders\SingleQuoteReader;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
+use Override;
 
 /**
  * Reads one argument, value after value, up to a blank, a newline or an operator.
@@ -37,11 +38,13 @@ final readonly class ArgumentReader implements TokenReader
         private LiteralReader $literals,
     ) {}
 
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->isAtBoundary() || $cursor->startsProcessSubstitution();
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): Token
     {
         $start = $cursor->position();

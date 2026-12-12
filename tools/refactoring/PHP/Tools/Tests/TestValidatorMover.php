@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
 use Closure;
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\ConstExprEvaluator;
 use PhpParser\Modifiers;
@@ -103,6 +104,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         private readonly string $testsNamespace = 'Tests\\Architecture',
     ) {}
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -1465,6 +1467,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         {
             public function __construct(private readonly Closure $name) {}
 
+            #[Override]
             public function leaveNode(Node $node): Node|null
             {
                 if ($node instanceof FullyQualified) {
@@ -1939,6 +1942,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * registers the rule, a test that asserts what a rule finds on fixtures becomes a fixture case, a tool proof hangs on
      * that case, a class with no test left is deleted, and a test the tool cannot read stays. Nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -1946,6 +1950,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

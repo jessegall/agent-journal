@@ -11,6 +11,7 @@ use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Domain\Scripts\Language\Lexing\SourcePosition;
+use Override;
 
 /**
  * Parses DISPATCH with a command and its named values in parentheses, which may take several lines.
@@ -21,6 +22,7 @@ final readonly class DispatchParser implements StatementTypeParser
 
     private const string TAKES_NAMED_VALUE = 'A value is written as name: value.';
 
+    #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $command = $this->name($cursor, self::TAKES_COMMAND);

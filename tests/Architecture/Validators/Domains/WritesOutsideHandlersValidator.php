@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -31,11 +32,13 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
 
     private const string STORE_WRITE = '/^(create|update|delete|add|remove|record)/';
 
+    #[Override]
     public function key(): string
     {
         return 'writes-outside-handlers:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -57,6 +60,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Run several writes as one command: give it a handler that yields them in $this->atomic(...), and '
@@ -150,6 +154,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
     /**
      * Several writes outside a command handler are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -157,6 +162,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

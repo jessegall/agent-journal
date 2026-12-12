@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Pages\PageObject;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Support\ScanCache\FileScan;
@@ -19,11 +20,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageResponseOverrideScan implements FileScan
 {
+    #[Override]
     public function key(): string
     {
         return 'page-response-override-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -26,11 +27,13 @@ final readonly class ClosedHookPointScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'closed-hook-points-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -67,6 +70,7 @@ final readonly class ClosedHookPointScan extends CodeValidator
      * An abstract method never returns an enum: an abstract class is there to be extended by any domain or plugin, and a
      * subclass that says what it is by picking an enum case picks from a closed list nobody can add to.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -74,6 +78,7 @@ final readonly class ClosedHookPointScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Fixtures/ClosedHookPoints', 'tests/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];

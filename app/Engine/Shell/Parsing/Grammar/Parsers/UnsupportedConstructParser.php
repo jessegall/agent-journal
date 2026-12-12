@@ -11,6 +11,7 @@ use App\Engine\Shell\Parsing\Enums\UnsupportedConstructType;
 use App\Engine\Shell\Parsing\Grammar\Nodes\Node;
 use App\Engine\Shell\Parsing\Grammar\Nodes\UnsupportedConstructNode;
 use App\Engine\Shell\Parsing\Grammar\ParseCursor;
+use Override;
 
 /**
  * Reads past a construct the journal does not split, such as a loop, a conditional, a case or a function, so the line
@@ -18,11 +19,13 @@ use App\Engine\Shell\Parsing\Grammar\ParseCursor;
  */
 final readonly class UnsupportedConstructParser implements CommandTypeParser
 {
+    #[Override]
     public function starts(ParseCursor $cursor): bool
     {
         return $cursor->unsupportedConstruct()->isDefined();
     }
 
+    #[Override]
     public function parse(ParseCursor $cursor): Node
     {
         $first = $cursor->next();

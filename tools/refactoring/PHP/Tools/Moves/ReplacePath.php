@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
@@ -27,6 +28,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
 
     public function __construct(private readonly string $old, private readonly string $new) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $named = array_values(array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--')));
@@ -34,6 +36,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         return new self($named[0] ?? '', $named[1] ?? '');
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -96,6 +99,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a file naming a moved folder in a string and in a comment: only the string changes.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -103,6 +107,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

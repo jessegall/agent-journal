@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
+use Override;
 
 /**
  * A test state that pushes a note and then a validation as it enters.
@@ -19,6 +20,7 @@ final class BoxPackingState extends ActorState
     /**
      * @return iterable<ActorState>
      */
+    #[Override]
     public function onEnter(): iterable
     {
         yield new BoxNoteState();

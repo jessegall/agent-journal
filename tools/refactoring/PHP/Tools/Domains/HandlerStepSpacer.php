@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\HandlerStepSpacing;
@@ -18,6 +19,7 @@ final class HandlerStepSpacer extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -39,6 +41,7 @@ final class HandlerStepSpacer extends RefactorTool
     /**
      * The tool's fixtures: a handler's steps are grouped by blank lines.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -46,6 +49,7 @@ final class HandlerStepSpacer extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use Override;
 use Tests\Support\ScanCache\CodeDependentScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
@@ -108,6 +109,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
         return '';
     }
 
+    #[Override]
     public function key(): string
     {
         return static::class;
@@ -118,6 +120,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      *
      * @return list<string>
      */
+    #[Override]
     public function codeFiles(): array
     {
         return [];

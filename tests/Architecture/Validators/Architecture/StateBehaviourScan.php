@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Architecture;
 
 use App\Engine\States\ActorState;
 use App\Engine\States\Behaviour;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
@@ -31,11 +32,13 @@ final readonly class StateBehaviourScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'state-behaviours-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -199,6 +202,7 @@ final readonly class StateBehaviourScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -206,6 +210,7 @@ final readonly class StateBehaviourScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];

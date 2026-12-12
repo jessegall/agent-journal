@@ -10,6 +10,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\Data\AccountReaderData;
 use Domain\Core\Agents\Http\Requests\AccountRequest;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -24,6 +25,7 @@ final readonly class AccountReaderResolver implements PageResolver
     /**
      * The account as the reader beside the list shows it.
      */
+    #[Override]
     public function resolve(): RecordReaderData
     {
         $account = $this->request->record();

@@ -8,6 +8,7 @@ use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Settings;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Every setting with its value, grouped by the part of the journal its key names before its first dot.
@@ -23,6 +24,7 @@ final readonly class SettingsDataResolver implements PageResolver
      *
      * @return list<SettingGroupData>
      */
+    #[Override]
     public function resolve(): array
     {
         $grouped = collect($this->settings->all())->groupBy(self::groupOf(...));

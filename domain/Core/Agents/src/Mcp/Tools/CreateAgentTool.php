@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Makes an existing actor an agent, with a name and the next agent number.')]
 final class CreateAgentTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateAgentTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

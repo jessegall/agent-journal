@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Domains;
 use App\Engine\Bus\Command;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -34,6 +35,7 @@ final readonly class CommandIdScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'command-ids-3';
@@ -42,6 +44,7 @@ final readonly class CommandIdScan extends CodeValidator
     /**
      * @return list<CommandIds|ModelClass|ScopeIds>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -146,6 +149,7 @@ final readonly class CommandIdScan extends CodeValidator
     /**
      * The scan only gathers the facts the model index and the core naming rule read.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -153,6 +157,7 @@ final readonly class CommandIdScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('core writes no domain model name (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [])];

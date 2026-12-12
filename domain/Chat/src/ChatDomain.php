@@ -51,6 +51,7 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsDomain;
 use Domain\Scripts\ScriptsDomain;
+use Override;
 
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
@@ -59,6 +60,7 @@ final readonly class ChatDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -72,11 +74,13 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return ChatApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -89,6 +93,7 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -97,6 +102,7 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [
@@ -134,11 +140,13 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -146,21 +154,25 @@ final readonly class ChatDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -169,6 +181,7 @@ final readonly class ChatDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
@@ -185,6 +198,7 @@ final readonly class ChatDomain implements Domain
         );
     }
 
+    #[Override]
     public function pages(): array
     {
         return [

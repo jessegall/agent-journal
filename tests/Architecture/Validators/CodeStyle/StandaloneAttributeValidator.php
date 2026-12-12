@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Property;
@@ -26,11 +27,13 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'standalone-attribute:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -42,11 +45,13 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Put the attribute on its own line. Fix them all with php tools/refactor standalone-attributes --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new StandaloneAttributeWriter();
@@ -95,6 +100,7 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
     /**
      * An attribute that shares its line with a property or promoted parameter is found; one on its own line passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -102,6 +108,7 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

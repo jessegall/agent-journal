@@ -15,6 +15,7 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -32,6 +33,7 @@ abstract readonly class AccountProvider implements Castable
      * @param  array<int, mixed>  $arguments
      * @return AccountProviderCast
      */
+    #[Override]
     public static function castUsing(array $arguments): AccountProviderCast
     {
         return Container::getInstance()->make(AccountProviderCast::class);

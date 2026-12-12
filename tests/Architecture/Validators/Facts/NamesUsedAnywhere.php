@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Facts;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -34,11 +35,13 @@ final readonly class NamesUsedAnywhere extends CodeValidator
         return CodeValidatorRegistry::findings(new self($roots), $files);
     }
 
+    #[Override]
     public function key(): string
     {
         return 'names-used-anywhere-4-'.sha1(serialize($this->roots->namespaces));
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return [...NameScan::of($file), ...$file->docblockNames(), ...StringScan::of($file, $this->roots)];
@@ -49,6 +52,7 @@ final readonly class NamesUsedAnywhere extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

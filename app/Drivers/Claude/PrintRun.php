@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Override;
 use PhpOption\Some;
 
 /**
@@ -15,11 +16,13 @@ use PhpOption\Some;
  */
 final class PrintRun extends OneShotRun
 {
+    #[Override]
     protected function program(): string
     {
         return ClaudeAccountProvider::KEY;
     }
 
+    #[Override]
     protected function argumentsFor(): array
     {
         if ($this->sessionId->isEmpty()) {
@@ -40,6 +43,7 @@ final class PrintRun extends OneShotRun
     /**
      * The whole printed answer is the turn's text; a call that printed nothing failed.
      */
+    #[Override]
     protected function readTurn(ProgramConnection $connection): void
     {
         $lines = [...self::linesOf($connection)];

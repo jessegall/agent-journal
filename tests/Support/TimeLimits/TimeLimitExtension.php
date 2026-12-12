@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\TimeLimits;
 
+use Override;
 use PHPUnit\Event\Code\TestMethod;
 use PHPUnit\Event\Test\Finished;
 use PHPUnit\Event\Test\FinishedSubscriber;
@@ -21,6 +22,7 @@ use PHPUnit\TextUI\Configuration\Configuration;
  */
 final class TimeLimitExtension implements Extension
 {
+    #[Override]
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
     {
         if (! TestAlarm::isAvailable()) {
@@ -30,6 +32,7 @@ final class TimeLimitExtension implements Extension
         $facade->registerSubscribers(
             new class implements PreparationStartedSubscriber
             {
+                #[Override]
                 public function notify(PreparationStarted $event): void
                 {
                     TestAlarm::armForPreparation($event->test()->id());
@@ -37,6 +40,7 @@ final class TimeLimitExtension implements Extension
             },
             new class implements PreparedSubscriber
             {
+                #[Override]
                 public function notify(Prepared $event): void
                 {
                     $test = $event->test();
@@ -48,6 +52,7 @@ final class TimeLimitExtension implements Extension
             },
             new class implements FinishedSubscriber
             {
+                #[Override]
                 public function notify(Finished $event): void
                 {
                     TestAlarm::disarm();

@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Http\Types\HiddenAwareDataTransformer;
 use App\Http\Types\OwnerModuleWriter;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
@@ -43,6 +44,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     /**
      * Transforms the app and every domain's source, writing each owner's types to its own module.
      */
+    #[Override]
     protected function configure(TypeScriptTransformerConfigFactory $config): void
     {
         $sources = [

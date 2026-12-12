@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -21,11 +22,13 @@ final readonly class RulesMethodScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'rules-methods-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -54,6 +57,7 @@ final readonly class RulesMethodScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

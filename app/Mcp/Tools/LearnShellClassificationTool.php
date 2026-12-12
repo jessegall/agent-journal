@@ -9,6 +9,7 @@ use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationC
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Classifies a shell command the journal could not classify: give the command as the journal showed it and every action it takes. The journal then knows every command of its shape.')]
 final class LearnShellClassificationTool extends CommandTool
@@ -22,6 +23,7 @@ final class LearnShellClassificationTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         $actions = array_column(Action::cases(), 'value');

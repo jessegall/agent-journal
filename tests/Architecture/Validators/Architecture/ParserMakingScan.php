@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
@@ -23,11 +24,13 @@ final readonly class ParserMakingScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'parser-making-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $makings = NodeIndex::find(
@@ -44,6 +47,7 @@ final readonly class ParserMakingScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -51,6 +55,7 @@ final readonly class ParserMakingScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no test or refactoring tool makes a parser alone', ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php'], ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php:17'])];

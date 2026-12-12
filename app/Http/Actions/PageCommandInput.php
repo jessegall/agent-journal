@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Reflection\ReflectedParameter;
 use Illuminate\Http\Request;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,6 +24,7 @@ final readonly class PageCommandInput implements CommandInput
      * The record for the command's target, or the value an Option takes; a command that needs any other is not found, as
      * no action fills it.
      */
+    #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
     {
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
@@ -36,6 +38,7 @@ final readonly class PageCommandInput implements CommandInput
         return $this->request->route('target') ?? throw new NotFoundHttpException();
     }
 
+    #[Override]
     public function dataOf(string $class): Data
     {
         return $class::validateAndCreate($this->request->all());

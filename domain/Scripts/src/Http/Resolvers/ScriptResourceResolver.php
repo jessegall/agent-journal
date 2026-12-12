@@ -7,6 +7,7 @@ namespace Domain\Scripts\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Resources\ScriptResource;
+use Override;
 
 /**
  * The script the address names, for the editor of its source.
@@ -20,6 +21,7 @@ final readonly class ScriptResourceResolver implements PageResolver
     /**
      * The script with its source.
      */
+    #[Override]
     public function resolve(): ScriptResource
     {
         return $this->request->record()->asResource();

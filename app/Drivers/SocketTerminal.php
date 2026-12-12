@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -25,11 +26,13 @@ final readonly class SocketTerminal implements TerminalConnection
     /**
      * Types the text into the terminal.
      */
+    #[Override]
     public function type(string $text): void
     {
         fwrite($this->socket->stream(), $text);
     }
 
+    #[Override]
     public function readScreen(float $seconds): Option
     {
         $stream = $this->socket->stream();
@@ -79,6 +82,7 @@ final readonly class SocketTerminal implements TerminalConnection
     /**
      * Closes the terminal and ends the program's container.
      */
+    #[Override]
     public function close(): void
     {
         $this->socket->close();

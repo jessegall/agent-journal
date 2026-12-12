@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -33,6 +34,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'journal-references:2';
@@ -41,6 +43,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
     /**
      * @return non-empty-list<string>
      */
+    #[Override]
     public function fileNames(): array
     {
         return ['*.php', '*.sh', '*.ts', '*.vue', '*.js', '*.py', '*.css', '*Dockerfile', '*.conf', '*.md'];
@@ -49,11 +52,13 @@ final readonly class JournalReferenceValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), self::FOLDERS);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen(base_path()) + 1);
@@ -65,6 +70,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $judged = array_filter($facts, self::isJudged(...), ARRAY_FILTER_USE_KEY);
@@ -72,6 +78,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
         return array_merge([], ...array_values($judged));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Say the reason in plain words instead of pointing at a journal record by number: the journal is not shipped with the project. Remove those in brackets of a Markdown file with php tools/refactor journal-references --apply.';
@@ -87,6 +94,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -94,6 +102,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Fixtures/JournalReferences/ReferringComment.php'], [])];

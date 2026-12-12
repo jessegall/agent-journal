@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\New_;
@@ -35,11 +36,13 @@ final readonly class ModelFieldScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-field-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
@@ -221,6 +224,7 @@ final readonly class ModelFieldScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

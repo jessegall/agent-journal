@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -23,16 +24,19 @@ final readonly class FormattedDatesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'formatted-dates:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Validators/Pages/FormattedDateArgumentScan.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $formatted = new FormattedDateArgumentScan()->collect($file);
@@ -49,6 +53,7 @@ final readonly class FormattedDatesValidator extends CodeValidator
         return $locations;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Pass the date itself; the configured transformer writes its ISO text.';
@@ -59,6 +64,7 @@ final readonly class FormattedDatesValidator extends CodeValidator
     /**
      * A Data, Dto or Resource is built with its dates as dates; the configured transformer writes their ISO text.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -66,6 +72,7 @@ final readonly class FormattedDatesValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];

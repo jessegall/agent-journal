@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Resources\MessageReaderResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * An actor who has read a message.
@@ -52,6 +53,7 @@ final class MessageReader extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): MessageReaderResource
     {
         return MessageReaderResource::from($this);
@@ -62,6 +64,7 @@ final class MessageReader extends ChildModel
     /**
      * @return BelongsTo<Message, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Message::class, 'message_id');

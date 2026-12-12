@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -74,6 +75,7 @@ final class Phase extends ChildModel
     /**
      * Removes the phase; its tasks leave the plan with it.
      */
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -98,6 +100,7 @@ final class Phase extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): PhaseResource
     {
         $taskIds = $this->allPhaseTasksInOrder()->pluck('task_id')->values()->all();
@@ -142,6 +145,7 @@ final class Phase extends ChildModel
     /**
      * @return BelongsTo<Plan, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plan::class, 'plan_id');

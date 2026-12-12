@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -31,11 +32,13 @@ final readonly class ForeignCommandValidator extends CodeValidator
      */
     private const string CREATING_HANDLER = '/^(Create|Start)/';
 
+    #[Override]
     public function key(): string
     {
         return 'foreign-command:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -63,6 +66,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Pass the request on as one command of the domain that owns it, and let what follows from it be a listener '
@@ -135,6 +139,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
     /**
      * A handler that writes in another domain beside its own work is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -142,6 +147,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

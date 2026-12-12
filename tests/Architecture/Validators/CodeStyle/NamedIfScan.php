@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -26,11 +27,13 @@ final readonly class NamedIfScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'named-if-v4';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -129,6 +132,7 @@ final readonly class NamedIfScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -136,6 +140,7 @@ final readonly class NamedIfScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']]), new FixtureCase('the fixer applies reviewed names with the needed parameters', ['tests/Fixtures/NamedIfApplied', 'tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']])];

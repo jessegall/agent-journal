@@ -9,6 +9,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a task\'s title, brief, status or outcome; what is left out stays.')]
 final class UpdateTaskTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateTaskTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

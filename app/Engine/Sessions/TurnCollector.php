@@ -10,6 +10,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -33,6 +34,7 @@ final class TurnCollector implements DriverListener
     /**
      * Stores the text of the last output that ends the turn, and whether the turn completed.
      */
+    #[Override]
     public function output(DriverOutput $output): void
     {
         if ($output->type === DriverOutputType::Text) {
@@ -46,6 +48,7 @@ final class TurnCollector implements DriverListener
     /**
      * Answers a hook call with no decision.
      */
+    #[Override]
     public function hook(HookCall $call): HookResponse
     {
         return HookResponse::neutral();
@@ -54,6 +57,7 @@ final class TurnCollector implements DriverListener
     /**
      * Does nothing when the driver ends.
      */
+    #[Override]
     public function ended(DriverExit $exit): void {}
 
     /**

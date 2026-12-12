@@ -13,6 +13,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -33,31 +34,37 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
+    #[Override]
     public static function key(): string
     {
         return 'subagents';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Subagents';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Agents;
     }
 
+    #[Override]
     public static function route(): string
     {
         return 'chats.subagents';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 40;
     }
 
+    #[Override]
     public static function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -67,6 +74,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
         ]);
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/display/ChatActivityPanel');

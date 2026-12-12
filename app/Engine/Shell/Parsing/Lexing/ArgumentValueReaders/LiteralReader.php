@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+use Override;
 
 /**
  * Reads plain text up to the end of the argument or the next character that may start another value. It is tried
@@ -16,11 +17,13 @@ final readonly class LiteralReader implements ArgumentValueReader
 {
     private const string STOPS = "\\'\"\$`";
 
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->isAtEnd();
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {
         return $this->readUntil($cursor, LexingCursor::BOUNDARIES.self::STOPS);

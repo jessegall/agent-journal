@@ -6,6 +6,7 @@ namespace App\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Casts\Cast;
 use Spatie\LaravelData\Support\Creation\CreationContext;
@@ -26,6 +27,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      * @param  array<string, mixed>  $attributes
      * @return Option<mixed>
      */
+    #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): Option
     {
         return Option::fromValue($value);
@@ -35,6 +37,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      * @param  array<string, mixed>  $attributes
      * @return mixed
      */
+    #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): mixed
     {
         return self::plainValueOf($value);
@@ -45,6 +48,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      * @param  CreationContext<*>  $context
      * @return Option<mixed>
      */
+    #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): Option
     {
         if ($value instanceof Option) {
@@ -57,6 +61,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     /**
      * Gives the plain value of an Option for output.
      */
+    #[Override]
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): mixed
     {
         return self::plainValueOf($value);

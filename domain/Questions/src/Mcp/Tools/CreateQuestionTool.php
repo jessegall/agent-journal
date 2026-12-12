@@ -9,6 +9,7 @@ use App\Mcp\Contracts\LabelledTool;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a question with the next question number.')]
 final class CreateQuestionTool extends CommandTool implements LabelledTool
@@ -17,6 +18,7 @@ final class CreateQuestionTool extends CommandTool implements LabelledTool
 
     protected string $command = CreateQuestionCommand::class;
 
+    #[Override]
     public function label(): string
     {
         return 'Asked a question';
@@ -25,6 +27,7 @@ final class CreateQuestionTool extends CommandTool implements LabelledTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

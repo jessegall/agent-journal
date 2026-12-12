@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a skill; what is left out stays.')]
 final class UpdateSkillTool extends CommandTool
@@ -19,6 +20,7 @@ final class UpdateSkillTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

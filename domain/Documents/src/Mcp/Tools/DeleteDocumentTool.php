@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a document.')]
 final class DeleteDocumentTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteDocumentTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

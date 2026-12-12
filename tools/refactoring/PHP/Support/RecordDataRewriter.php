@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -43,6 +44,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
     /**
      * The node with its calls and constants pointed at the Data class or the model.
      */
+    #[Override]
     public function enterNode(Node $node): Node|null
     {
         return match (true) {
@@ -56,6 +58,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
     /**
      * The variable named for the model in place of $this, and a clashing local renamed.
      */
+    #[Override]
     public function leaveNode(Node $node): Variable|null
     {
         if (! $node instanceof Variable || $node->getAttribute(self::WRITTEN) === true) {

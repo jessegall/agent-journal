@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * Two records of any domains joined, in either direction: the engine's own root.
@@ -64,6 +65,7 @@ final class Link extends RootModel
 
     // ----------[ Mutations ]----------
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -74,6 +76,7 @@ final class Link extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): LinkResource
     {
         return LinkResource::from([

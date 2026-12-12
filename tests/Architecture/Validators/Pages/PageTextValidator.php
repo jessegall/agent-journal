@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -29,21 +30,25 @@ final readonly class PageTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-texts:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! self::isJudged($file)) {
@@ -55,6 +60,7 @@ final readonly class PageTextValidator extends CodeValidator
         return array_map(fn (array $text) => "{$text[1]}\twrites \"{$text[0]}\"", $texts);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Take every text of a layout or list page from the page object the server sends.';
@@ -158,6 +164,7 @@ final readonly class PageTextValidator extends CodeValidator
      * A layout and a page drawn on the list page layout take every text they show from the page object the server sends:
      * the frontend writes no wording of its own there (Pages are configured by the backend).
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -165,6 +172,7 @@ final readonly class PageTextValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Fixtures/PageTexts'], ['7	writes "Nothing chosen yet"', '2	writes "Every card"'])];

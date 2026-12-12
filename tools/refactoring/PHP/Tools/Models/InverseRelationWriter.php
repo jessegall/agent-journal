@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use App\Engine\Domains\DomainFolder;
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -47,6 +48,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -294,6 +296,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     /**
      * Its own tests, for what its fixtures cannot say.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -301,6 +304,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

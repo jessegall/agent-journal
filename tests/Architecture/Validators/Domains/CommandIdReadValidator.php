@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
@@ -35,11 +36,13 @@ final readonly class CommandIdReadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'command-id-read:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = ProjectNameReader::projectPath($file->path, base_path());
@@ -64,6 +67,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $bound = [];
@@ -94,12 +98,14 @@ final readonly class CommandIdReadValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Read the id from the command, which carries it. Fix them all with php tools/refactor command-id-reads '
             .'--apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new CommandIdReadWriter();
@@ -278,6 +284,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
      * A handler that reads the actor's or a target's id from its record, in handle() or a private method, is found;
      * one that reads it from the command passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -285,6 +292,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

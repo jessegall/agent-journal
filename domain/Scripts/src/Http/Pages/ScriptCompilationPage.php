@@ -7,6 +7,7 @@ namespace Domain\Scripts\Http\Pages;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,31 +19,37 @@ final class ScriptCompilationPage extends ScriptPanelPageLayout
 {
     public const string ROUTE = '/scripts/{script}';
 
+    #[Override]
     public static function key(): string
     {
         return 'check';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Check';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Todos;
     }
 
+    #[Override]
     public static function route(): string
     {
         return 'scripts.show';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 10;
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/reader/ScriptCompilationPanel');

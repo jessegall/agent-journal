@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
+use Override;
 
 /**
  * Commands joined by | or |&, negated by a ! before them.
@@ -31,16 +32,19 @@ final class PipelineNode extends JournalDto implements Node
         return new self($items, $isNegated);
     }
 
+    #[Override]
     public function segments(Join $after): array
     {
         return $this->items->segments($after);
     }
 
+    #[Override]
     public function compoundRedirects(): array
     {
         return $this->items->compoundRedirects();
     }
 
+    #[Override]
     public function isSupported(): bool
     {
         return $this->items->isSupported();

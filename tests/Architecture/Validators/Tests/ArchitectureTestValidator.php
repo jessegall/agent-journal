@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\New_;
@@ -50,21 +51,25 @@ final readonly class ArchitectureTestValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'architecture-test:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*Test.php'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('tests/Architecture')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $isInFixtures = str_contains($file->path, 'tests/Architecture/Fixtures/');
@@ -78,6 +83,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
         return array_map(self::findingOf(...), $judging);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'An architecture test only asks a validator for its findings: move the judging into a validator.';
@@ -156,6 +162,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -163,6 +170,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];

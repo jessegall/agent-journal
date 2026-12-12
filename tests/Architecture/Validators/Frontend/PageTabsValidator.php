@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -23,21 +24,25 @@ final readonly class PageTabsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-tabs:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_contains($file->path, self::LAYOUT_FOLDER)) {
@@ -55,6 +60,7 @@ final readonly class PageTabsValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Show the child pages with PagePanelLayout from @layouts, as the chat and the script editor do.';
@@ -65,6 +71,7 @@ final readonly class PageTabsValidator extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -72,6 +79,7 @@ final readonly class PageTabsValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

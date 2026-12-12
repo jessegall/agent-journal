@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -37,6 +38,7 @@ final readonly class EventGroupValidator extends CodeValidator
      */
     public function __construct(private array $eventFolders = [], private array $domainEventFolders = []) {}
 
+    #[Override]
     public function key(): string
     {
         if ($this->eventFolders === [] && $this->domainEventFolders === []) {
@@ -46,6 +48,7 @@ final readonly class EventGroupValidator extends CodeValidator
         return 'event-groups:1-'.sha1(serialize([$this->eventFolders, $this->domainEventFolders]));
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $folder = dirname($file->path);
@@ -75,6 +78,7 @@ final readonly class EventGroupValidator extends CodeValidator
      * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $events = $this->eventsIn($facts);
@@ -87,6 +91,7 @@ final readonly class EventGroupValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give every event the one base event of its domain, and let events that belong together join a group.';
@@ -387,6 +392,7 @@ final readonly class EventGroupValidator extends CodeValidator
      * Every event extends the one base event of its domain, or of its subject in Core, and smaller groups are interfaces
      * events join, so a listener typed on a base or a group receives every event of it and no list of events is kept.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

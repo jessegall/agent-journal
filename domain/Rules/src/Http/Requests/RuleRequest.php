@@ -6,6 +6,7 @@ namespace Domain\Rules\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Rules\Models\Rule;
+use Override;
 
 /**
  * The request of a page about one rule.
@@ -15,6 +16,7 @@ final class RuleRequest extends RecordRequest
     /**
      * The rule the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Rule
     {
         return Rule::query()->findOrFail($this->recordId());
@@ -23,6 +25,7 @@ final class RuleRequest extends RecordRequest
     /**
      * The route value that holds the rule's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'rule';

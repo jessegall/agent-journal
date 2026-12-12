@@ -12,22 +12,26 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use Override;
 
 /**
  * The engine's own test domain: boxes and their books.
  */
 final readonly class TestDomain implements Domain
 {
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return TestDomainApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -44,26 +48,31 @@ final readonly class TestDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return __DIR__.'/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -71,11 +80,13 @@ final readonly class TestDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [
@@ -83,6 +94,7 @@ final readonly class TestDomain implements Domain
         ];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -96,11 +108,13 @@ final readonly class TestDomain implements Domain
     /**
      * A page without a route in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

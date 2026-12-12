@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Closure;
+use Override;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -60,6 +61,7 @@ final class StoreCallInliner extends RefactorTool
      */
     private const string BUS_PROPERTY = 'commands';
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -199,6 +201,7 @@ final class StoreCallInliner extends RefactorTool
                 private readonly Closure $nameFor,
             ) {}
 
+            #[Override]
             public function enterNode(Node $node): Node|null
             {
                 $resolved = $node->getAttribute('resolvedName');
@@ -207,6 +210,7 @@ final class StoreCallInliner extends RefactorTool
                 return null;
             }
 
+            #[Override]
             public function leaveNode(Node $node): Node|null
             {
                 if ($node instanceof Variable && is_string($node->name) && isset($this->arguments[$node->name])) {
@@ -627,6 +631,7 @@ final class StoreCallInliner extends RefactorTool
     /**
      * A domain's own store calls are inlined, and the store gives way to the command bus where a write was inlined.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -634,6 +639,7 @@ final class StoreCallInliner extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Data;
 
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
@@ -41,11 +42,13 @@ final readonly class ValueConstructorScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'value-constructors-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -208,6 +211,7 @@ final readonly class ValueConstructorScan extends CodeValidator
      * A Data, Dto or Resource is built only by its own named constructors: a method outside the value class that builds
      * one from its parameters alone moves onto the value class.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -215,6 +219,7 @@ final readonly class ValueConstructorScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];

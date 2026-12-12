@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -22,11 +23,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ChildCreationScan extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'child-constructions-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -61,6 +64,7 @@ final readonly class ChildCreationScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -68,6 +72,7 @@ final readonly class ChildCreationScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a child made outside its parents api is found and a constructor the api never calls is not', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook']), new FixtureCase('no code makes a child outside its parents api', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook'])];

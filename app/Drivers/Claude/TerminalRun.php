@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\InteractiveRun;
+use Override;
 use PhpOption\Some;
 
 /**
@@ -12,11 +13,13 @@ use PhpOption\Some;
  */
 final class TerminalRun extends InteractiveRun
 {
+    #[Override]
     protected function program(): string
     {
         return ClaudeAccountProvider::KEY;
     }
 
+    #[Override]
     protected function argumentsFor(string $prompt): array
     {
         if ($this->sessionId->isEmpty()) {

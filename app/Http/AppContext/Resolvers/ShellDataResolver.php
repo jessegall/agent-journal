@@ -7,6 +7,7 @@ namespace App\Http\AppContext\Resolvers;
 use App\Http\AppContext\ShellData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Routing\UrlGenerator;
+use Override;
 
 /**
  * The texts and addresses of the frame around every page.
@@ -20,6 +21,7 @@ final readonly class ShellDataResolver implements PageResolver
     /**
      * The frame's texts, with the sign-out address.
      */
+    #[Override]
     public function resolve(): ShellData
     {
         $signOut = $this->urls->route('logout', absolute: false);

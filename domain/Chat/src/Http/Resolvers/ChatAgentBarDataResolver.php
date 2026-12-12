@@ -21,6 +21,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -63,6 +64,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The chat's agent bar.
      */
+    #[Override]
     public function resolve(): ChatAgentBarData
     {
         $inbox = $this->request->record();

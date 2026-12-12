@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -57,6 +58,7 @@ final class RepositoryImport extends RootModel
     /**
      * @return array<string, mixed>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -139,6 +141,7 @@ final class RepositoryImport extends RootModel
         return CreateProjectData::from(['name' => $name, 'folder' => $this->folder]);
     }
 
+    #[Override]
     public function asResource(): RepositoryImportResource
     {
         return RepositoryImportResource::from($this);

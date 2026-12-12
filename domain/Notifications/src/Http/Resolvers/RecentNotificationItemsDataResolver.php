@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Notifications\Models\Notification;
+use Override;
 
 /**
  * The signed-in actor's newest notifications, as the bell's list shows them.
@@ -28,6 +29,7 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
      *
      * @return list<ListPageItemData>
      */
+    #[Override]
     public function resolve(): array
     {
         $actorId = $this->current->actor()->getKey();

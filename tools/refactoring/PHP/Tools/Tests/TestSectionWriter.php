@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
 use Generator;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -83,6 +84,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     abstract protected function home(): TestHome;
 
+    #[Override]
     protected function steps(): array
     {
         return [

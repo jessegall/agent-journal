@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Facts;
 
+use Override;
 use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -20,11 +21,13 @@ final readonly class InterfacesDeclared extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'interfaces-declared-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_values(array_filter(array_map(
@@ -38,6 +41,7 @@ final readonly class InterfacesDeclared extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -45,6 +49,7 @@ final readonly class InterfacesDeclared extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every method of an interface or abstract class is described (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract']), new FixtureCase('a method without a description is found (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract'])];

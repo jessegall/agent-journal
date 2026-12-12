@@ -7,6 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -39,26 +40,31 @@ final class EmailSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Email';
     }
 
+    #[Override]
     protected function title(): string
     {
         return "Nice to meet you, {$this->draft()->firstName}";
     }
 
+    #[Override]
     protected function line(): string
     {
         return "What's your email address? You'll use it to sign in.";
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));

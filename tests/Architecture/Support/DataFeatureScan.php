@@ -12,6 +12,7 @@ use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -66,11 +67,13 @@ final readonly class DataFeatureScan implements FileScan
 
     private const array DATE_CONVERSIONS = ['parse', 'createFromFormat', 'make', 'instance', 'createFromInterface'];
 
+    #[Override]
     public function key(): string
     {
         return 'data-features-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $lines = [];

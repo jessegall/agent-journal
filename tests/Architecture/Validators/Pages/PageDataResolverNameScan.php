@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -27,6 +28,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-data-resolver-names-1';
@@ -35,6 +37,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -72,6 +75,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
      * Every page data resolver is named for the data it gives: a class that extends PageDataResolver ends in DataResolver,
      * such as ProjectsDataResolver.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -79,6 +83,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']), new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver'])];

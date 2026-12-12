@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Names;
 
 use Illuminate\Container\Container;
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeclaredName;
@@ -60,6 +61,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $pairs = [];
@@ -91,6 +93,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         );
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -407,6 +410,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * The one rename tool: one dry run over the fixture of names lists every PHP and frontend name the pairs of its map
      * change, and writes nothing.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -418,6 +422,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

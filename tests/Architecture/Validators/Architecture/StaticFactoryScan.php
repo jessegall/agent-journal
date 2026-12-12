@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Architecture;
 
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
@@ -39,11 +40,13 @@ final readonly class StaticFactoryScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'static-factories-5';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $printer = new Standard();
@@ -201,6 +204,7 @@ final readonly class StaticFactoryScan extends CodeValidator
      * the container builds takes the ReflectorFactory in its constructor instead of calling the Reflector statically
      *.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -208,6 +212,7 @@ final readonly class StaticFactoryScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];

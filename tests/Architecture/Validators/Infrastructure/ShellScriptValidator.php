@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -21,16 +22,19 @@ final readonly class ShellScriptValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'shell-scripts:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.sh'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -45,6 +49,7 @@ final readonly class ShellScriptValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $script = ShellScript::inCode($file->path, $file->code);
@@ -53,6 +58,7 @@ final readonly class ShellScriptValidator extends CodeValidator
         return array_map(fn (string $fault) => "{$path}:{$fault}", $script?->faults() ?? []);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Make each shell script follow the shell standard.';
@@ -63,6 +69,7 @@ final readonly class ShellScriptValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -70,6 +77,7 @@ final readonly class ShellScriptValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';

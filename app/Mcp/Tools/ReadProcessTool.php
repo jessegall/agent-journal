@@ -10,6 +10,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
+use Override;
 
 #[Description('Reads a process that was started with processes_start: whether it still runs, the code it ended with and the last lines it printed.')]
 final class ReadProcessTool extends Tool
@@ -34,6 +35,7 @@ final class ReadProcessTool extends Tool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

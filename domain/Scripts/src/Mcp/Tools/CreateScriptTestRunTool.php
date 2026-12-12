@@ -10,6 +10,7 @@ use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Enums\ScriptTestOutcome;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description("Tests a script's working copy on hooks you make up, each with what the script must do with it. Nothing the script does is carried out. The user sees the run beside the script.")]
 final class CreateScriptTestRunTool extends CommandTool
@@ -21,6 +22,7 @@ final class CreateScriptTestRunTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         $triggers = array_column(HookType::cases(), 'name');

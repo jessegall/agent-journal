@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -126,11 +127,13 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'outside-queries:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::isDomainTest($file->path)) {
@@ -185,6 +188,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Filter and order through a scope of the model, then read.';
@@ -478,6 +482,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
      * Outside its own model, a query chains only the model's scopes and then a read, so every way a model is filtered or
      * ordered is named on the model. OutsideQueryValidator lists every other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -485,6 +490,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];

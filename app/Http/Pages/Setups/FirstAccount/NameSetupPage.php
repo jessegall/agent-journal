@@ -7,6 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -49,26 +50,31 @@ final class NameSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Name';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Hi, who are you?';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'What should we call you?';
     }
 
+    #[Override]
     protected function back(): Option
     {
         return new Some(route('setup'));
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));

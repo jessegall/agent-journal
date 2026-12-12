@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
@@ -34,6 +35,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $attributes, private readonly string $folder = '') {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $folder = '';
@@ -50,6 +52,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
         return new self($attributes, $folder);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -113,6 +116,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a class carrying the attribute beside another one.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -120,6 +124,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

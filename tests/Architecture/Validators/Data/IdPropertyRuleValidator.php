@@ -8,6 +8,7 @@ use App\Engine\Records\Attributes\ExternalId;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Contracts\BaseData;
@@ -30,11 +31,13 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'id-property-rule:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $missing = [];
@@ -48,6 +51,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         return $missing;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $missing = array_merge([], ...array_values($facts));
@@ -57,6 +61,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         return $missing;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give each id the rule of what it holds (#[Ulid], #[Uuid] or #[ExternalId]), or name the text for what '
@@ -105,6 +110,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -112,6 +118,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Fixtures/IdProperties'], ['Tests\Fixtures\IdProperties\IdWithoutRule::agentId', 'Tests\Fixtures\IdProperties\IdWithoutRule::id'])];

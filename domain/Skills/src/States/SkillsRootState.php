@@ -16,6 +16,7 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
+use Override;
 
 /**
  * Names the skills an agent must read when a session starts, and holds its tools that may change something, after a
@@ -47,6 +48,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      *
      * @return list<ToolUseCountdown>
      */
+    #[Override]
     public function behaviours(): array
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
@@ -59,6 +61,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     /**
      * Whether a skill the agent must read is still unread in this session.
      */
+    #[Override]
     public function isCounting(): bool
     {
         return $this->unreadSkills() !== [];
@@ -67,6 +70,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     /**
      * The tools the agent used while a skill it must read was unread.
      */
+    #[Override]
     public function countedToolUses(): int
     {
         return $this->toolUses;
@@ -75,6 +79,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     /**
      * Counts one more tool use while a skill is unread.
      */
+    #[Override]
     public function countToolUse(): void
     {
         $this->toolUses++;

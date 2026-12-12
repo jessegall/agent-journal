@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Lexing\TokenReaders;
 use Domain\Scripts\Language\Lexing\ScriptCursor;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use Override;
 
 /**
  * Reads a word up to a blank or a symbol: a name, or anything else.
@@ -29,11 +30,13 @@ final readonly class WordReader implements TokenReader
         'null',
     ];
 
+    #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
         return ! str_contains(self::BOUNDARIES, $cursor->peek());
     }
 
+    #[Override]
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();

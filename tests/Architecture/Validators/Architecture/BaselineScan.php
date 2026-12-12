@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -29,11 +30,13 @@ final readonly class BaselineScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'baselines-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '/BaselineScan.php')) {
@@ -58,6 +61,7 @@ final readonly class BaselineScan extends CodeValidator
      * No architecture test keeps a baseline: a list of known faults written down as allowed is wrong code kept, so every
      * test fails on every place it finds. It fails on any test code that names a baseline file.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -65,6 +69,7 @@ final readonly class BaselineScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no architecture test keeps a baseline', ['tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]), new FixtureCase('a string that names a baseline is found and another string is not', ['tests/Fixtures/Baselines/BaselineReadingValidator.php', 'tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']])];

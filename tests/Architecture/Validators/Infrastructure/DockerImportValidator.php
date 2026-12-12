@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -24,16 +25,19 @@ final readonly class DockerImportValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'docker-imports:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('app/Agents'), base_path('app/Sessions')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -55,6 +59,7 @@ final readonly class DockerImportValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A turn runs and stops through its driver: import nothing from App\Docker in Agents or Sessions.';
@@ -65,6 +70,7 @@ final readonly class DockerImportValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -72,6 +78,7 @@ final readonly class DockerImportValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a class that imports docker is caught', ['tests/Fixtures/Architecture/DockerImports', 'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], ['7	imports App\Docker\Contracts\DockerApi'])];

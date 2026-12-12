@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a comment.')]
 final class DeleteCommentTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteCommentTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

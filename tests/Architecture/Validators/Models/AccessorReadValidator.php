@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -33,11 +34,13 @@ final readonly class AccessorReadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'accessor-reads:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file->path) === 1) {
@@ -59,6 +62,7 @@ final readonly class AccessorReadValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Read each accessor by its snake case column name.';
@@ -204,6 +208,7 @@ final readonly class AccessorReadValidator extends CodeValidator
      * camel case method name, though Laravel resolves both.
      * AccessorReadValidator lists every other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -211,6 +216,7 @@ final readonly class AccessorReadValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];

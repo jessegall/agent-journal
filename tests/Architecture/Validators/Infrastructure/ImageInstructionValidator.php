@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -47,21 +48,25 @@ final readonly class ImageInstructionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'image-instructions:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['Dockerfile', '*.sh'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['.docker', 'app/Drivers']);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -94,6 +99,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Keep instructions, skills and configuration out of every image but a driver\'s own.';
@@ -141,6 +147,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
      * own folder under .docker/drivers: every other image holds programs and packages only. Every Dockerfile and
      * build script under .docker is read, so a new one is judged without being listed.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\Identical;
@@ -40,11 +41,13 @@ final readonly class OptionalInputReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'optional-input-reads-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Requests/') || str_ends_with($file->path, '/ParsesOptionalInput.php')) {
@@ -183,6 +186,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
      * A request reads an optional field through ParsesOptionalInput, never with its own filled() guard or empty-string check
      * that gives null.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -190,6 +194,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];

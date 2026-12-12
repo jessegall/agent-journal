@@ -7,6 +7,7 @@ namespace App\Engine\Reflection;
 use Countable;
 use Generator;
 use IteratorAggregate;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -43,6 +44,7 @@ final class AttributeCollection implements Countable, IteratorAggregate
     /**
      * The number of entries.
      */
+    #[Override]
     public function count(): int
     {
         return count($this->entries);
@@ -61,6 +63,7 @@ final class AttributeCollection implements Countable, IteratorAggregate
     /**
      * @return Generator<int, A>
      */
+    #[Override]
     public function getIterator(): Generator
     {
         foreach ($this->entries as $entry) {

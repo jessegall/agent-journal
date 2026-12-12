@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -87,6 +88,7 @@ final class Upload extends ChildModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -182,6 +184,7 @@ final class Upload extends ChildModel
         return Storage::disk(self::DISK)->download($this->stored_path, $this->name);
     }
 
+    #[Override]
     public function asResource(): UploadResource
     {
         return UploadResource::from($this);
@@ -192,6 +195,7 @@ final class Upload extends ChildModel
     /**
      * @return BelongsTo<Inbox, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');

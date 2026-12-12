@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
@@ -50,11 +51,13 @@ final readonly class ManualDataMappingValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'manual-data-mapping:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file->path) === 1) {
@@ -71,6 +74,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Hand the items to the Data class: give it a from<Type> factory, then pass them to XData::collect() or '
@@ -302,6 +306,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * Code never maps items into a Data class one at a time where Laravel Data makes them itself from the items.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -309,6 +314,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $tail = ': give it a from<Type> factory and hand the items to its collect() or a #[DataCollectionOf] property';

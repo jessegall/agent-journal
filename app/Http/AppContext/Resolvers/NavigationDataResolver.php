@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
+use Override;
 
 /**
  * The side navigation: the pages each enabled domain declares, then the app's own, the one the request is on marked
@@ -37,6 +38,7 @@ final readonly class NavigationDataResolver implements PageResolver
     /**
      * The navigation of the request's page.
      */
+    #[Override]
     public function resolve(): NavigationData
     {
         return $this->navigationOf($this->request);

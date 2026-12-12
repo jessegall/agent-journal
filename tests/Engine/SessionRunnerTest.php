@@ -27,6 +27,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use RuntimeException;
@@ -106,6 +107,7 @@ final class SessionRunnerTest extends EngineTestCase
         {
             public function __construct(private RecordedProgram $recording, private Closure $work) {}
 
+            #[Override]
             public function start(ProgramStartOptions $start): ProgramConnection
             {
                 ($this->work)();
@@ -113,16 +115,19 @@ final class SessionRunnerTest extends EngineTestCase
                 return $this->recording->start($start);
             }
 
+            #[Override]
             public function startTerminal(ProgramStartOptions $start): TerminalConnection
             {
                 return $this->recording->startTerminal($start);
             }
 
+            #[Override]
             public function agentContainerStartedAt(string $actorId): Option
             {
                 return None::create();
             }
 
+            #[Override]
             public function stopAgentContainer(string $actorId): void {}
         };
     }
@@ -142,21 +147,25 @@ final class SessionRunnerTest extends EngineTestCase
         {
             public function __construct(private RuntimeException $failure) {}
 
+            #[Override]
             public function start(ProgramStartOptions $start): ProgramConnection
             {
                 throw $this->failure;
             }
 
+            #[Override]
             public function startTerminal(ProgramStartOptions $start): TerminalConnection
             {
                 throw $this->failure;
             }
 
+            #[Override]
             public function agentContainerStartedAt(string $actorId): Option
             {
                 return None::create();
             }
 
+            #[Override]
             public function stopAgentContainer(string $actorId): void {}
         };
     }

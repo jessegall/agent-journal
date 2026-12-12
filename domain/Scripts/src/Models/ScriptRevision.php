@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * One revision of a script: its number and the source it had then.
@@ -56,6 +57,7 @@ final class ScriptRevision extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ScriptRevisionResource
     {
         return ScriptRevisionResource::from($this);
@@ -66,6 +68,7 @@ final class ScriptRevision extends ChildModel
     /**
      * @return BelongsTo<Script, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Script::class, 'script_id');

@@ -12,6 +12,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
+use Override;
 
 /**
  * An action of a task's reader that moves the task to another status: Start, Finish, Block or Cancel.
@@ -44,6 +45,7 @@ enum TaskStatusAction: string implements RecordAction
         };
     }
 
+    #[Override]
     public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $recordId, ['status' => $this->status()]);

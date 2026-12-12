@@ -22,6 +22,7 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArithmeticCommandToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -410,6 +411,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Refuses the line as invalid at the next token.
      */
+    #[Override]
     public function refuse(string $reason): never
     {
         throw LineRefused::invalid($this->position(), $reason);

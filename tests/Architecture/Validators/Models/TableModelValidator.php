@@ -9,6 +9,7 @@ use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Schema;
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -26,16 +27,19 @@ final readonly class TableModelValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'table-models:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain']);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $isMigration = self::regexMatch('#/(?:Database/Migrations|database/migrations)/#', $file->path) === 1;
@@ -58,6 +62,7 @@ final readonly class TableModelValidator extends CodeValidator
         return $isConcreteModel ? [['kind' => 'model', 'value' => $names[0]]] : [];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give each migrated table an Eloquent model, a Pivot for a pivot table.';
@@ -95,6 +100,7 @@ final readonly class TableModelValidator extends CodeValidator
      * Every table a create migration makes has a model,
      * and a pivot table's model is a Pivot, judged by the columns of the migrated test database.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

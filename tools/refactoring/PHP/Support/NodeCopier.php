@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use Override;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -39,6 +40,7 @@ final class NodeCopier extends NodeVisitorAbstract
     /**
      * The node copied without its places, a class name written whole.
      */
+    #[Override]
     public function enterNode(Node $node): Node
     {
         $parent = $node->getAttribute('parent');

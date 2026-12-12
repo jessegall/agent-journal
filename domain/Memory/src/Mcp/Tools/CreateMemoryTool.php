@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a memory with the next memory number.')]
 final class CreateMemoryTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateMemoryTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

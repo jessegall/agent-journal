@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -21,6 +22,7 @@ final class LongStringSplitter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -124,6 +126,7 @@ final class LongStringSplitter extends RefactorTool
     /**
      * A literal that makes its line too wide is cut at a space into two lines; a short line stays as it is.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -131,6 +134,7 @@ final class LongStringSplitter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

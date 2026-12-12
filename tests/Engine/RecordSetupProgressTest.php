@@ -13,6 +13,7 @@ use App\Engine\Setups\Events\SetupRunUpdated;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Override;
 
 #[EngineTest(RecordSetupProgressCommand::class)]
 final class RecordSetupProgressTest extends EngineTestCase
@@ -21,6 +22,7 @@ final class RecordSetupProgressTest extends EngineTestCase
 
     private Actor $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

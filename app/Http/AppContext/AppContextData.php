@@ -15,6 +15,7 @@ use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -74,6 +75,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function toInertiaProperties(RenderContext $context): array
     {
         return $this->toArray();

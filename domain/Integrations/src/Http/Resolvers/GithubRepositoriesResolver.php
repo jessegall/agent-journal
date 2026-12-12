@@ -11,6 +11,7 @@ use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Support\GithubClient;
 use Illuminate\Http\Request;
+use Override;
 
 /**
  * The repositories the setup's account reads whose names hold the words a partial reload sends.
@@ -33,6 +34,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
      *
      * @return array{repositories: list<GithubRepositoryData>, failure: string|null}
      */
+    #[Override]
     public function resolve(): array
     {
         $account = $this->setup->account();

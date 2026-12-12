@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -25,11 +26,13 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'command-handler-pair:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -56,6 +59,7 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
      * @param  array<string, list<Fact>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $handlers = [];
@@ -92,6 +96,7 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Put each command\'s handler beside it as <Verb><Model>Handler, handling that command.';
@@ -131,6 +136,7 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
     /**
      * A command without its handler and a handler of another command are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -138,6 +144,7 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

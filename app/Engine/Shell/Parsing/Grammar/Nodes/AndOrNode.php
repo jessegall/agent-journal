@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
+use Override;
 
 /**
  * Pipelines joined by && and ||.
@@ -28,16 +29,19 @@ final class AndOrNode extends JournalDto implements Node
         return new self($items);
     }
 
+    #[Override]
     public function segments(Join $after): array
     {
         return $this->items->segments($after);
     }
 
+    #[Override]
     public function compoundRedirects(): array
     {
         return $this->items->compoundRedirects();
     }
 
+    #[Override]
     public function isSupported(): bool
     {
         return $this->items->isSupported();

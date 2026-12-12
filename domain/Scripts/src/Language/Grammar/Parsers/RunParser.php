@@ -8,6 +8,7 @@ use Domain\Scripts\Language\Grammar\Nodes\RunNode;
 use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\SourcePosition;
+use Override;
 
 /**
  * Parses RUN with the key of a command, which is one word.
@@ -19,6 +20,7 @@ final readonly class RunParser implements StatementTypeParser
      */
     private const string NO_KEY = " \t\"()=!,";
 
+    #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $commandKey = $cursor->restOfLine();

@@ -7,12 +7,14 @@ namespace Domain\Integrations;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Integrations\Models\IntegrationAccount;
+use Override;
 
 /**
  * Finds the integration accounts whose login holds the words.
  */
 final readonly class IntegrationSearch implements SearchProvider
 {
+    #[Override]
     public function search(string $words, int $limit): array
     {
         $accounts = IntegrationAccount::query()->containingWords($words)->limit($limit)->get();

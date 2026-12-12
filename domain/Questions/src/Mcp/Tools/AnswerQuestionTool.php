@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Answers an open question, which ends it.')]
 final class AnswerQuestionTool extends CommandTool
@@ -19,6 +20,7 @@ final class AnswerQuestionTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

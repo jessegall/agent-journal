@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -21,6 +22,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'reminders/Index';
@@ -29,11 +31,13 @@ abstract class RemindersPageLayout extends ListPageLayout
     /**
      * The heading of the reminders page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Reminders';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Reminder::query()->newestNumberFirst());
@@ -42,6 +46,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no reminders.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -51,11 +56,13 @@ abstract class RemindersPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('reminders.index');
     }
 
+    #[Override]
     final protected function itemComponent(): Option
     {
         return self::relativeComponent('components/list/ReminderItem');

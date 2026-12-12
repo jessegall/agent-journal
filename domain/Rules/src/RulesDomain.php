@@ -18,6 +18,7 @@ use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\States\RulesRootState;
+use Override;
 
 /**
  * The Rules domain: a standing instruction for the whole project.
@@ -26,6 +27,7 @@ final readonly class RulesDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -33,11 +35,13 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return RulesApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -47,6 +51,7 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -56,16 +61,19 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -73,6 +81,7 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -80,16 +89,19 @@ final readonly class RulesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new RuleSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -100,11 +112,13 @@ final readonly class RulesDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('rules.index', 'Rules', Icon::Lines));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

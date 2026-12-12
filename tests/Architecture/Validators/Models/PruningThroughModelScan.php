@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt\Class_;
@@ -27,6 +28,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'pruning-through-models-1';
@@ -35,6 +37,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
@@ -71,6 +74,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
      * query, and PruneModels prunes every one. No retention or expiry class deletes records, and no console command prunes
      * one model on its own.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -78,6 +82,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention']), new FixtureCase('records are pruned only through their model', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention'])];

@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Plans\Models\Plan;
+use Override;
 
 /**
  * Every plan, newest number first: the list every plan page shows.
@@ -20,6 +21,7 @@ abstract class PlansPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'plans/Index';
@@ -28,11 +30,13 @@ abstract class PlansPageLayout extends ListPageLayout
     /**
      * The title of the plans list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Plans';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
@@ -41,6 +45,7 @@ abstract class PlansPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no plans.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -50,6 +55,7 @@ abstract class PlansPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('plans.index');

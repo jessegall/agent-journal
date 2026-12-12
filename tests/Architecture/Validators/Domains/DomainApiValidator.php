@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -28,16 +29,19 @@ final readonly class DomainApiValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'domain-api:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -65,6 +69,7 @@ final readonly class DomainApiValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge(...array_values($facts));
@@ -90,6 +95,7 @@ final readonly class DomainApiValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Every domain has exactly one API: a class named after the domain that implements DomainApi, beside the '
@@ -112,6 +118,7 @@ final readonly class DomainApiValidator extends CodeValidator
     /**
      * A domain without a declared API, with a wrong one, and with a second one are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -119,6 +126,7 @@ final readonly class DomainApiValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

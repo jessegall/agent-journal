@@ -10,6 +10,7 @@ use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\DeferProp;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -54,16 +55,19 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     /**
      * The step under the Integrations domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/GithubRepositories';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Choose a repository';
     }
 
+    #[Override]
     protected function line(): string
     {
         $login = $this->setup->account()->login->getOrElse('');
@@ -71,6 +75,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
         return "Signed in as {$login}";
     }
 
+    #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));

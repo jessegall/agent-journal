@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverModel;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * Turns a stored model name into the model of the provider the row's driver runs, and back, for a model column.
@@ -21,6 +22,7 @@ final readonly class DriverModelCast implements CastsAttributes
      * @param  array<string, mixed>  $attributes
      * @return DriverModel
      */
+    #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): DriverModel
     {
         /**
@@ -37,6 +39,7 @@ final readonly class DriverModelCast implements CastsAttributes
      * @param  array<string, mixed>  $attributes
      * @return string
      */
+    #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
         return (string) $value->value;

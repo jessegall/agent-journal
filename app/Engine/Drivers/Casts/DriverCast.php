@@ -10,6 +10,7 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * Turns the key a driver is stored under into its class and back, for a model column.
@@ -24,6 +25,7 @@ final readonly class DriverCast implements Castable, CastsAttributes
      * @param  array<int, mixed>  $arguments
      * @return self
      */
+    #[Override]
     public static function castUsing(array $arguments): self
     {
         return Container::getInstance()->make(self::class);
@@ -33,6 +35,7 @@ final readonly class DriverCast implements Castable, CastsAttributes
      * @param  array<string, mixed>  $attributes
      * @return class-string<Driver>
      */
+    #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): string
     {
         return $this->drivers->classOf((string) $value);
@@ -43,6 +46,7 @@ final readonly class DriverCast implements Castable, CastsAttributes
      * @param  array<string, mixed>  $attributes
      * @return string
      */
+    #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
         return $value::key();

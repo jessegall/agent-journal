@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,21 +28,25 @@ final readonly class CodexAccountProvider extends AccountProvider
      */
     public const string KEY = 'codex';
 
+    #[Override]
     public function key(): string
     {
         return self::KEY;
     }
 
+    #[Override]
     public function label(): string
     {
         return 'Codex';
     }
 
+    #[Override]
     public function mark(): DriverMarkData
     {
         return DriverMarkData::inTextColour($this->label(), '/images/drivers/codex.svg');
     }
 
+    #[Override]
     public function drivers(): array
     {
         return [
@@ -51,6 +56,7 @@ final readonly class CodexAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function toolLabels(): array
     {
         return [
@@ -61,21 +67,25 @@ final readonly class CodexAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function hookProtocol(): string
     {
         return HookProtocol::class;
     }
 
+    #[Override]
     public function resourceFolder(): string
     {
         return __DIR__.'/resources';
     }
 
+    #[Override]
     public function terminalFolder(): string
     {
         return resource_path('terminal-programs/codex');
     }
 
+    #[Override]
     public function sharedTerminalFiles(): array
     {
         return [
@@ -84,36 +94,43 @@ final readonly class CodexAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function agentDriver(): string
     {
         return ExecDriver::class;
     }
 
+    #[Override]
     public function terminalDriver(): string
     {
         return TerminalDriver::class;
     }
 
+    #[Override]
     public function models(): array
     {
         return Model::cases();
     }
 
+    #[Override]
     public function efforts(): array
     {
         return Effort::cases();
     }
 
+    #[Override]
     public function cheapestModel(): DriverModel
     {
         return Model::Luna;
     }
 
+    #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;
     }
 
+    #[Override]
     public function signIns(): array
     {
         return [
@@ -125,6 +142,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     /**
      * The email in the identity token of Codex's login file.
      */
+    #[Override]
     public function accountNameIn(string $login): Option
     {
         $file = CodexLogin::from(json_decode($login, true));
@@ -159,6 +177,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     /**
      * Codex's device login needs no input.
      */
+    #[Override]
     public function loginCommand(): array
     {
         return [
@@ -168,11 +187,13 @@ final readonly class CodexAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function takesLoginCode(): bool
     {
         return false;
     }
 
+    #[Override]
     public function loginChallengeIn(string $output): Option
     {
         $plain = EscapeRemover::plainTextOf($output);
@@ -187,21 +208,25 @@ final readonly class CodexAccountProvider extends AccountProvider
         return new Some(new LoginChallengeData($address[0], new Some($code[0])));
     }
 
+    #[Override]
     public function loginFile(): string
     {
         return 'auth.json';
     }
 
+    #[Override]
     public function loginFileContentsFor(string $secret): string
     {
         return json_encode(['OPENAI_API_KEY' => $secret], JSON_THROW_ON_ERROR);
     }
 
+    #[Override]
     public function sessionsPathInContainer(): string
     {
         return '/home/agent/.codex/sessions';
     }
 
+    #[Override]
     public function loginFilePathInContainer(): string
     {
         return '/home/agent/.codex/auth.json';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -31,6 +32,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
      */
     private const string HAND_EDIT_WARNING = 'do not edit by hand';
 
+    #[Override]
     public function key(): string
     {
         return 'generated-code:2';
@@ -39,6 +41,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
     /**
      * The project's code and the refactor tools, where the code generators live.
      */
+    #[Override]
     public function paths(): array
     {
         return [
@@ -47,6 +50,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -87,6 +91,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -115,6 +120,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Mark each generated class with #[Generated(key)] of the CodeGenerator that writes it, and run that generator.';
@@ -166,6 +172,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
     /**
      * A class marked with a key no generator writes, and a generated class without the attribute, are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -173,6 +180,7 @@ final readonly class GeneratedCodeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

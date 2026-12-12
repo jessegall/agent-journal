@@ -7,6 +7,7 @@ namespace Domain\Scripts\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Override;
 
 /**
  * The check of the script's working copy: its problems and its flow.
@@ -20,6 +21,7 @@ final readonly class ScriptCompilationDataResolver implements PageResolver
     /**
      * The check of the working copy.
      */
+    #[Override]
     public function resolve(): ScriptCompilationData
     {
         $script = $this->request->record();

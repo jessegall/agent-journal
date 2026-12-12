@@ -9,6 +9,7 @@ use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
 use Domain\Reminders\Enums\ReminderStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a reminder; what is left out stays.')]
 final class UpdateReminderTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateReminderTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

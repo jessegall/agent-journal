@@ -12,6 +12,7 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\ProcessStartOptions;
 use Illuminate\Container\Attributes\Config;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -52,11 +53,13 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         private string $sharedRoot,
     ) {}
 
+    #[Override]
     public function canStartFor(string $actorId): bool
     {
         return $this->runningContainerOf($actorId)->isDefined();
     }
 
+    #[Override]
     public function start(ProcessStartOptions $start): void
     {
         $command = [
@@ -74,11 +77,13 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $this->run($start->actorId, $exec);
     }
 
+    #[Override]
     public function outputOf(string $actorId, string $processId): string
     {
         return $this->reader->read($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
     }
 
+    #[Override]
     public function stop(string $actorId, string $processId): void
     {
         $command = [

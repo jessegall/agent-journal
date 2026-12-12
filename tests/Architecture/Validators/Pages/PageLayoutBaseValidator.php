@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Override;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
@@ -45,11 +46,13 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
      */
     public function __construct(private string|null $root = null, private array|null $coreSources = null) {}
 
+    #[Override]
     public function key(): string
     {
         return 'page-layout-base:3:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
     }
 
+    #[Override]
     public function paths(): array
     {
         $root = $this->rootFolder();
@@ -62,11 +65,13 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue', '*.php'];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '.vue')) {
@@ -76,6 +81,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         return $this->objectFacts($file);
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -94,6 +100,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Make the page object of each page drawn on a layout extend that layout\'s base page.';
@@ -235,6 +242,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
      * Pages of one kind extend one base page: a Vue page that draws a kind's layout is rendered by a page object that
      * extends the base page sending that layout's configuration.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

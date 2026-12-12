@@ -7,12 +7,14 @@ namespace Domain\Tasks;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Tasks\Models\Task;
+use Override;
 
 /**
  * Finds the task records whose title holds the words.
  */
 final readonly class TaskSearch implements SearchProvider
 {
+    #[Override]
     public function search(string $words, int $limit): array
     {
         return Task::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();

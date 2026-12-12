@@ -9,6 +9,7 @@ use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
 use App\Engine\Shell\Classifying\FallbackClassifier;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 /**
  * Binds the shell line classifier: the classification rules the journal ships, read once, and the classifier that uses them.
@@ -20,6 +21,7 @@ final class ShellServiceProvider extends ServiceProvider
      */
     private const string PROGRAM_RULES = 'shell/classification-rules.json';
 
+    #[Override]
     public function register(): void
     {
         $this->app->singleton(ClassificationRuleSetData::class, $this->programRules(...));

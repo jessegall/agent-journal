@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
@@ -52,11 +53,13 @@ final readonly class StateEffectScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'state-effects-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -134,6 +137,7 @@ final readonly class StateEffectScan extends CodeValidator
      * the calls written in the states and their traits; a collaborator that changes something, or dynamic PHP, stays a
      * matter for review.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -141,6 +145,7 @@ final readonly class StateEffectScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];

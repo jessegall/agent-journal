@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -24,6 +25,7 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'compose-environment:1';
@@ -32,6 +34,7 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     /**
      * @return non-empty-list<string>
      */
+    #[Override]
     public function fileNames(): array
     {
         return ['compose.yaml'];
@@ -40,11 +43,13 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('compose.yaml')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         /** @var array<string, mixed> $compose */
@@ -62,6 +67,7 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give every service on the application image the journal\'s shared environment.';
@@ -86,6 +92,7 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -93,6 +100,7 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];

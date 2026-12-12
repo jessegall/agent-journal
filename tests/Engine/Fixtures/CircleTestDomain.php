@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use Override;
 
 /**
  * A domain of the circle tests that registers nothing but the domains it requires.
@@ -17,11 +18,13 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No handlers.
      */
+    #[Override]
     public function api(): string
     {
         return TestDomainApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [];
@@ -30,6 +33,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No tools.
      */
+    #[Override]
     public function mcpTools(): array
     {
         return [];
@@ -38,6 +42,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No listeners.
      */
+    #[Override]
     public function listeners(): array
     {
         return [];
@@ -46,6 +51,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * The test domain's migrations folder.
      */
+    #[Override]
     public function migrations(): string
     {
         return __DIR__.'/migrations';
@@ -54,6 +60,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No routes.
      */
+    #[Override]
     public function routes(): array
     {
         return [];
@@ -62,6 +69,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No record types.
      */
+    #[Override]
     public function recordTypes(): array
     {
         return [];
@@ -70,6 +78,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * Nothing to search.
      */
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
@@ -78,6 +87,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No settings.
      */
+    #[Override]
     public function settings(): array
     {
         return [];
@@ -86,6 +96,7 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No states.
      */
+    #[Override]
     public function states(): array
     {
         return [];
@@ -94,11 +105,13 @@ abstract readonly class CircleTestDomain implements Domain
     /**
      * No page in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

@@ -6,6 +6,7 @@ namespace Domain\Profiles\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Profiles\Models\Profile;
+use Override;
 
 /**
  * The request of a page about one profile.
@@ -15,6 +16,7 @@ final class ProfileRequest extends RecordRequest
     /**
      * The profile the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Profile
     {
         return Profile::query()->offered()->findOrFail($this->recordId());
@@ -23,6 +25,7 @@ final class ProfileRequest extends RecordRequest
     /**
      * The route value that holds the profile's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'profile';

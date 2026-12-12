@@ -27,6 +27,7 @@ use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\TasksDomain;
+use Override;
 
 /**
  * The Plans domain: goals with phases holding tasks in order.
@@ -35,6 +36,7 @@ final readonly class PlansDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -42,11 +44,13 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return PlansApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -60,6 +64,7 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -73,6 +78,7 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [
@@ -82,11 +88,13 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -94,6 +102,7 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -101,16 +110,19 @@ final readonly class PlansDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new PlanSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -119,11 +131,13 @@ final readonly class PlansDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('plans.index', 'Plans', Icon::Flag));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

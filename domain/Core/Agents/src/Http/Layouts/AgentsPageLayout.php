@@ -17,6 +17,7 @@ use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Models\Agent;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
@@ -45,6 +46,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'agents/Index';
@@ -53,11 +55,13 @@ abstract class AgentsPageLayout extends ListPageLayout
     /**
      * The title of the agents list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Agents';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Agent::query()->newestNumberFirst());
@@ -66,6 +70,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     /**
      * The notice shown when there are no agents.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -75,6 +80,7 @@ abstract class AgentsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('agents.index');
@@ -83,6 +89,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     /**
      * Adding an account, in the header's top right.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         return AddAccountDialogData::headerActions();

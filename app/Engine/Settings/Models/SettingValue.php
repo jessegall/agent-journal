@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * The value a user gave a setting: the engine's own root.
@@ -39,6 +40,7 @@ final class SettingValue extends RootModel
      *
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -48,6 +50,7 @@ final class SettingValue extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): SettingValueResource
     {
         return SettingValueResource::from($this);

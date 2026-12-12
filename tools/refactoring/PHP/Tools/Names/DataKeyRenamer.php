@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -44,6 +45,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $renames) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $words = [];
@@ -63,6 +65,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         return new self($renames);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -154,6 +157,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     /**
      * The key of the named class's from call is renamed, while the same key in another class's call stays.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -161,6 +165,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $renames = ['Tests\Fixtures\RefactorTools\RenameDataKeys\Crate' => ['mass' => 'weight']];

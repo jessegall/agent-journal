@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
@@ -40,6 +41,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -239,6 +241,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * The tool on a model whose create() gives a new row an empty text, a switch and an enum case.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -246,6 +249,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

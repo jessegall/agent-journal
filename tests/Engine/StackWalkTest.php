@@ -15,6 +15,7 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
+use Override;
 use PhpOption\None;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
@@ -24,6 +25,7 @@ final class StackWalkTest extends TestDomainTestCase
 {
     private Actor $someone;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

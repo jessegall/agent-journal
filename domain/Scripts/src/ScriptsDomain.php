@@ -24,6 +24,7 @@ use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\States\ScriptsRootState;
+use Override;
 
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
@@ -32,6 +33,7 @@ final readonly class ScriptsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -39,11 +41,13 @@ final readonly class ScriptsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return ScriptsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -54,6 +58,7 @@ final readonly class ScriptsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -65,16 +70,19 @@ final readonly class ScriptsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -82,6 +90,7 @@ final readonly class ScriptsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -89,16 +98,19 @@ final readonly class ScriptsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ScriptSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -109,11 +121,13 @@ final readonly class ScriptsDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('scripts.index', 'Scripts', Icon::Command));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [

@@ -9,6 +9,7 @@ use App\Http\Data\Contracts\ScrollMetadataProvider;
 use Illuminate\Contracts\Pagination\Paginator;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -47,6 +48,7 @@ final class ScrollListData extends JournalData implements ScrollMetadataProvider
     /**
      * Where the page sits among the others, for Inertia's infinite scroll.
      */
+    #[Override]
     public function scroll(): ProvidesScrollMetadata
     {
         return $this->scroll;

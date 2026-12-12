@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
 use Inertia\ScrollProp;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -50,6 +51,7 @@ final class InboxShowPage extends InboxesPageLayout
      *
      * @return Option<PageComponentData>
      */
+    #[Override]
     protected function slotComponent(): Option
     {
         return self::relativeComponent('components/reader/InboxReader');

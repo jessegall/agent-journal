@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Enums\HookType;
+use Override;
 
 /**
  * The file watcher of Codex running on the user's own machine: the files an apply_patch call changed, read from the
@@ -16,6 +17,7 @@ use App\Engine\States\Enums\HookType;
  */
 final readonly class CodexPatchWatcher implements FileWatcher
 {
+    #[Override]
     public function changesOf(HookCall $call): array
     {
         $isFinishedPatch = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node\Arg;
@@ -37,6 +38,7 @@ final class DeleteActionWriter extends RefactorTool
 
     private const string LISTED = 'ListedRecord';
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -164,6 +166,7 @@ final class DeleteActionWriter extends RefactorTool
     /**
      * A listed model whose domain deletes it gets its Delete action.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -171,6 +174,7 @@ final class DeleteActionWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

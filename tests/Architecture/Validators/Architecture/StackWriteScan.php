@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
@@ -38,11 +39,13 @@ final readonly class StackWriteScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'stack-writes-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $namesRecord = NodeIndex::findFirst(
@@ -119,6 +122,7 @@ final readonly class StackWriteScan extends CodeValidator
      * A live stack is persisted only through the shared transition path, so every change settles its frames' lifecycle
      *. Whether a change rolls back or keeps its order is proved by the lifecycle tests, not here.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -126,6 +130,7 @@ final readonly class StackWriteScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];

@@ -12,6 +12,7 @@ use Attribute;
 use Illuminate\Console;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use Override;
 use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
@@ -91,11 +92,13 @@ final readonly class ClassTermValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'class-term:4';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -116,6 +119,7 @@ final readonly class ClassTermValidator extends CodeValidator
      * @param  array<string, list<Declared>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $findings = [];
@@ -192,6 +196,7 @@ final readonly class ClassTermValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name the class for what it is in programming terms, such as a Registry, a Resolver or a Collector.';
@@ -233,6 +238,7 @@ final readonly class ClassTermValidator extends CodeValidator
      * A Map and a Data class named Service are found; a registry and a Data named Data are not, and a file marked
      * `@deprecated` is not judged.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -240,6 +246,7 @@ final readonly class ClassTermValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

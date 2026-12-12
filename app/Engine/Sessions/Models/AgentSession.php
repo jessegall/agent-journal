@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * An actor's session with one provider program, stored so the next message resumes it.
@@ -43,6 +44,7 @@ final class AgentSession extends RootModel
      *
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -52,6 +54,7 @@ final class AgentSession extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): AgentSessionResource
     {
         return AgentSessionResource::from($this);

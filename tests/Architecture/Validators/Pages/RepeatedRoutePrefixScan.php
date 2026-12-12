@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Scalar\InterpolatedString;
@@ -24,11 +25,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RepeatedRoutePrefixScan extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'repeated-route-prefix-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -95,6 +98,7 @@ final readonly class RepeatedRoutePrefixScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -102,6 +106,7 @@ final readonly class RepeatedRoutePrefixScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no class writes a route prefix twice', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']]), new FixtureCase('two requests on one prefix are listed and a request on a held base is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']])];

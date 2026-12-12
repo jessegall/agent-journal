@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
@@ -63,6 +64,7 @@ final class RecordDataWriter extends RefactorTool
      */
     private const string RENAMED_LOCAL = 'resource';
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -500,6 +502,7 @@ final class RecordDataWriter extends RefactorTool
             /**
              * The short name in place of a whole one, imported unless it sits in the file's namespace.
              */
+            #[Override]
             public function leaveNode(Node $node): Name|null
             {
                 if (! $node instanceof FullyQualified) {
@@ -589,6 +592,7 @@ final class RecordDataWriter extends RefactorTool
     /**
      * The tool's fixtures: a model's reader moves into a new Data class and its list item into the one it has.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -596,6 +600,7 @@ final class RecordDataWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

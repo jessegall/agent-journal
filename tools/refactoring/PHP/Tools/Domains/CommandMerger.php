@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use InvalidArgumentException;
+use Override;
 use PhpParser\BuilderHelpers;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -44,6 +45,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $merges) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $merges = [];
@@ -66,6 +68,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return new self($merges);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -418,6 +421,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
      * The merge on a caller of a retired command: a new of it becomes the replacement filled from the template and its
      * type follows, a call whose template names no argument stays, and nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -429,6 +433,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

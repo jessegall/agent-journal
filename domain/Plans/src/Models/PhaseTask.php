@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * A task's place in a phase. The task is the Tasks domain's, named here by its id.
@@ -57,6 +58,7 @@ final class PhaseTask extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): PhaseTaskResource
     {
         return PhaseTaskResource::from($this);
@@ -67,6 +69,7 @@ final class PhaseTask extends ChildModel
     /**
      * @return BelongsTo<Plan, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plan::class, 'plan_id');

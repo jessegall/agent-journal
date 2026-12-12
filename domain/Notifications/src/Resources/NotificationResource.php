@@ -7,6 +7,7 @@ namespace Domain\Notifications\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Notifications\Enums\NotificationStatus;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -32,6 +33,7 @@ final class NotificationResource extends JournalResource implements ActionNotice
     /**
      * The notice that says where the notification now stands.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Notification {$this->number}: {$this->status->label()}.";

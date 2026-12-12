@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Reflection\ReflectedParameter;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
+use Override;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,6 +22,7 @@ final readonly class ToolCommandInput implements CommandInput
 
     public function __construct(private Request $request) {}
 
+    #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
     {
         $arguments = $this->request->all();
@@ -28,6 +30,7 @@ final readonly class ToolCommandInput implements CommandInput
         return $arguments[self::argumentOf($parameter->name())] ?? null;
     }
 
+    #[Override]
     public function dataOf(string $class): Data
     {
         return $class::from($this->request);

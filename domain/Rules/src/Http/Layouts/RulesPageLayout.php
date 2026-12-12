@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Models\Rule;
+use Override;
 
 /**
  * Every rule, newest number first: the list every rule page shows.
@@ -26,6 +27,7 @@ abstract class RulesPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'rules/Index';
@@ -34,11 +36,13 @@ abstract class RulesPageLayout extends ListPageLayout
     /**
      * The heading of the rules page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Rules';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Rule::query()->newestNumberFirst());
@@ -47,6 +51,7 @@ abstract class RulesPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no rules.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -59,6 +64,7 @@ abstract class RulesPageLayout extends ListPageLayout
     /**
      * The primary action: a new rule.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New rule', 'rules.create');
@@ -69,6 +75,7 @@ abstract class RulesPageLayout extends ListPageLayout
     /**
      * The dialog of a new rule.
      */
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -83,6 +90,7 @@ abstract class RulesPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('rules.index');

@@ -12,6 +12,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Override;
 use SensitiveParameter;
 
 /**
@@ -35,6 +36,7 @@ final readonly class CredentialServiceClient implements SecretStorage
         private string $socket,
     ) {}
 
+    #[Override]
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
     {
         $sent = [
@@ -47,6 +49,7 @@ final readonly class CredentialServiceClient implements SecretStorage
         return (string) $response->json('reference');
     }
 
+    #[Override]
     public function open(string $reference, string $owner): string
     {
         $sent = [
@@ -63,6 +66,7 @@ final readonly class CredentialServiceClient implements SecretStorage
         return (string) $response->json('secret');
     }
 
+    #[Override]
     public function erase(string $reference): void
     {
         $this->send('erase', ['reference' => $reference]);

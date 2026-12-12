@@ -14,8 +14,8 @@ use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Inertia\LiveProp;
+use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
@@ -77,6 +77,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
         get => $this->stageAfter();
     }
 
+    #[Override]
     public function component(): string
     {
         return 'setups/Accounts';
@@ -85,21 +86,25 @@ final class AccountsSetupPage extends SetupStepPageLayout
     /**
      * The step has a skip of its own, which goes on to the last page.
      */
+    #[Override]
     protected function canSkip(): bool
     {
         return false;
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Connect an account';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Optional. Lets agents run on the server while your machine is off.';

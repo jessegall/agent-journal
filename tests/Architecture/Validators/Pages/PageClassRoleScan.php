@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\PageObject;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Resource;
@@ -29,11 +30,13 @@ final readonly class PageClassRoleScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-class-role-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -54,6 +57,7 @@ final readonly class PageClassRoleScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -61,6 +65,7 @@ final readonly class PageClassRoleScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];

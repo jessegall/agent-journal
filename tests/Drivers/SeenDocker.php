@@ -18,6 +18,7 @@ use App\Engine\Docker\ExecOutput;
 use Carbon\CarbonImmutable;
 use Closure;
 use LogicException;
+use Override;
 
 /**
  * A Docker that keeps the images it was asked to build and the containers it was asked to start, for a test that checks
@@ -59,11 +60,13 @@ final class SeenDocker implements DockerService
      */
     private array $kept = [];
 
+    #[Override]
     public function buildImage(DockerImage $image): void
     {
         $this->builtImages[] = $image;
     }
 
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
@@ -73,69 +76,83 @@ final class SeenDocker implements DockerService
         return new Container($id, $start->name);
     }
 
+    #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void {}
 
+    #[Override]
     public function removeContainer(string $containerId): void
     {
         $this->removedContainers[] = $containerId;
         $this->kept = array_filter($this->kept, static fn (ContainerInspection $kept): bool => $kept->id !== $containerId);
     }
 
+    #[Override]
     public function hasImage(string $name): bool
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->kept[$name] ?? null;
     }
 
+    #[Override]
     public function startCreated(string $containerId): void
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function containers(): array
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function isRunning(string $containerId): bool
     {
         return false;
     }
 
+    #[Override]
     public function killContainer(string $containerId): void
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->output;
     }
 
+    #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
         $this->execs[] = [
@@ -146,23 +163,28 @@ final class SeenDocker implements DockerService
         return 'exec-'.count($this->execs);
     }
 
+    #[Override]
     public function streamExec(string $execId): ExecOutput
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function runDetachedExec(string $execId): void {}
 
+    #[Override]
     public function execState(string $execId): ExecState
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    #[Override]
     public function machineCapacity(): MachineCapacityData
     {
         throw self::notMade(__FUNCTION__);

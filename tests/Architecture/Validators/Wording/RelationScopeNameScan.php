@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -24,6 +25,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'relation-scope-names-1';
@@ -32,6 +34,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -87,6 +90,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
      * No model scope is named with<Relation> for one of the model's relationships: a scope that filters by
      * it is having<Relation>, and loading it is #[Load] or with().
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -94,6 +98,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines']), new FixtureCase('no model scope is named for its relationship', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines'])];

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -34,16 +35,19 @@ final readonly class FluentChainValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'fluent-chains:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('app'), base_path('tests/Support')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $fluent = [];
@@ -73,11 +77,13 @@ final readonly class FluentChainValidator extends CodeValidator
         return $fluent;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         return self::faultsOf($facts);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Open the inner subject in a closure that receives it:';
@@ -152,6 +158,7 @@ final readonly class FluentChainValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -159,6 +166,7 @@ final readonly class FluentChainValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];

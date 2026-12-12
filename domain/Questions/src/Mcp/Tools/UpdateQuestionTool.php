@@ -9,6 +9,7 @@ use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Enums\QuestionStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a question; what is left out stays.')]
 final class UpdateQuestionTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateQuestionTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

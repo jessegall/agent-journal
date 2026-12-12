@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -83,6 +84,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
         'status' => PlanStatus::Draft->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -141,6 +143,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * Removes the plan; its phases and their tasks go with it through their cascading keys.
      */
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -171,6 +174,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): PlanResource
     {
         return PlanResource::from($this);
@@ -179,6 +183,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The plan with its number, state, progress, brief, each phase with its tasks, and the actions its status offers.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return PlanReaderData::from($this);
@@ -187,6 +192,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * A plan as an item of the plans list, with its number, title and status.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return PlanListItemData::from($this);
@@ -335,6 +341,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The plan's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return PlanActionsData::from($this);

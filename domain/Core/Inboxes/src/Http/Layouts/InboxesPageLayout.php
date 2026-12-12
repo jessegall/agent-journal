@@ -10,6 +10,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -26,6 +27,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'inboxes/Index';
@@ -34,11 +36,13 @@ abstract class InboxesPageLayout extends ListPageLayout
     /**
      * The title of the inboxes list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Inboxes';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         $actor = $this->current->actor();
@@ -49,6 +53,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no inboxes.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -58,6 +63,7 @@ abstract class InboxesPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('inboxes.index');

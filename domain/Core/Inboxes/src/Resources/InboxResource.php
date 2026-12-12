@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -25,6 +26,7 @@ final class InboxResource extends JournalResource implements ActionNotice
     /**
      * The notice that says the inbox is saved.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "{$this->label} saved.";

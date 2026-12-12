@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Setup;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 /**
  * The first and last name the first account's setup is given.
@@ -37,6 +38,7 @@ final class SaveSetupNameRequest extends FormRequest
      *
      * @return array<string, string>
      */
+    #[Override]
     public function messages(): array
     {
         return [

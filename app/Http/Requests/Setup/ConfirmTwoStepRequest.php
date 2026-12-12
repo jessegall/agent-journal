@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Setup;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 /**
  * The six-digit code an authenticator app shows, which turns two-step sign-in on.
@@ -31,6 +32,7 @@ final class ConfirmTwoStepRequest extends FormRequest
      *
      * @return array<string, string>
      */
+    #[Override]
     public function messages(): array
     {
         return [

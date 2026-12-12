@@ -12,6 +12,7 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\None;
 
 #[Tests(FolderScanWatcher::class)]
@@ -21,6 +22,7 @@ final class FolderScanWatcherTest extends EngineTestCase
 
     private string $root;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -30,6 +32,7 @@ final class FolderScanWatcherTest extends EngineTestCase
         File::put("{$this->root}/origin", "http://127.0.0.1:9\n");
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         File::deleteDirectory($this->root);

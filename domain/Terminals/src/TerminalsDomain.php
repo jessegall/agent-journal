@@ -12,6 +12,7 @@ use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Override;
 
 /**
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
@@ -21,6 +22,7 @@ final readonly class TerminalsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -30,11 +32,13 @@ final readonly class TerminalsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return TerminalsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -42,21 +46,25 @@ final readonly class TerminalsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -64,31 +72,37 @@ final readonly class TerminalsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
     }
 
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

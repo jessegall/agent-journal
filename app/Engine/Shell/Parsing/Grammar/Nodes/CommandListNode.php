@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Enums\Join;
+use Override;
 
 /**
  * Commands separated by ;, & or newlines.
@@ -16,16 +17,19 @@ final class CommandListNode extends JournalDto implements Node
         public readonly NodeSequence $items,
     ) {}
 
+    #[Override]
     public function segments(Join $after): array
     {
         return $this->items->segments($after);
     }
 
+    #[Override]
     public function compoundRedirects(): array
     {
         return $this->items->compoundRedirects();
     }
 
+    #[Override]
     public function isSupported(): bool
     {
         return $this->items->isSupported();

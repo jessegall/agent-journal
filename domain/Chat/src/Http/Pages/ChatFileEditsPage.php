@@ -13,6 +13,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -33,31 +34,37 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[DataResolver(ChatFileEditsDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 
+    #[Override]
     public static function key(): string
     {
         return 'edits';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'File edits';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::File;
     }
 
+    #[Override]
     public static function route(): string
     {
         return 'chats.file-edits';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 30;
     }
 
+    #[Override]
     public static function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -67,6 +74,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
         ]);
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/display/ChatFileEditPanel');

@@ -8,6 +8,7 @@ use App\Http\AppContext\ViewerData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Guard;
+use Override;
 
 /**
  * The signed-in user who views the page.
@@ -23,6 +24,7 @@ final readonly class ViewerDataResolver implements PageResolver
     /**
      * The viewer's id and name.
      */
+    #[Override]
     public function resolve(): ViewerData
     {
         /**

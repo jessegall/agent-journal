@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node\Stmt\ClassConst;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -23,11 +24,13 @@ final readonly class UntypedConstantScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'untyped-constant-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -45,11 +48,13 @@ final readonly class UntypedConstantScan extends CodeValidator
         return $found;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Declare each class constant\'s type. Type the literal ones with php tools/refactor typed-constants --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ClassConstantTypeWriter();
@@ -60,6 +65,7 @@ final readonly class UntypedConstantScan extends CodeValidator
     /**
      * Every class constant declares its type: `public const string NAME = 'x';`, never `const NAME`.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -67,6 +73,7 @@ final readonly class UntypedConstantScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];

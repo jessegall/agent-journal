@@ -10,6 +10,7 @@ use Domain\Scripts\Language\Grammar\Nodes\YieldNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Domain\Scripts\Language\Lexing\SourcePosition;
+use Override;
 
 /**
  * Parses YIELD with its one text.
@@ -20,6 +21,7 @@ final readonly class YieldParser implements StatementTypeParser
 
     private const string TAKES_TEXT = 'YIELD takes one quoted text.';
 
+    #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $text = (string) $this->literal($cursor, $position)->value;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
@@ -25,6 +26,7 @@ final class SharedPrefixRenamer extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -131,6 +133,7 @@ final class SharedPrefixRenamer extends RefactorTool
     /**
      * A parameter whose leading word the class already says loses it, in its uses and in its @param line.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -138,6 +141,7 @@ final class SharedPrefixRenamer extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

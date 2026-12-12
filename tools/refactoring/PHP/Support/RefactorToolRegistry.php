@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MultilineStatementSpacer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
@@ -107,6 +108,7 @@ final class RefactorToolRegistry
     public const array ALL = [
         'break-long-calls' => LongCallBreaker::class,
         'typed-constants' => ClassConstantTypeWriter::class,
+        'override-attributes' => OverrideAttributeWriter::class,
         'attribute-order' => AttributeOrderWriter::class,
         'standalone-attributes' => StandaloneAttributeWriter::class,
         'blank-line-after-block' => BlankLineAfterBlockWriter::class,

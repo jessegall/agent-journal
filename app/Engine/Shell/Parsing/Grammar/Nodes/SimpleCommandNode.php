@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\Join;
+use Override;
 
 /**
  * One simple command: the segment it is, and the command lists its substitutions run.
@@ -22,6 +23,7 @@ final class SimpleCommandNode extends JournalDto implements Node
         public readonly array $substitutions,
     ) {}
 
+    #[Override]
     public function segments(Join $after): array
     {
         $segments = [
@@ -35,6 +37,7 @@ final class SimpleCommandNode extends JournalDto implements Node
         return $segments;
     }
 
+    #[Override]
     public function compoundRedirects(): array
     {
         $redirects = [];
@@ -46,6 +49,7 @@ final class SimpleCommandNode extends JournalDto implements Node
         return $redirects;
     }
 
+    #[Override]
     public function isSupported(): bool
     {
         return array_all($this->substitutions, self::isSupportedList(...));

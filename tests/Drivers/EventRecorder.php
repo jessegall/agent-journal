@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use Override;
 
 /**
  * What a test receives from a running program.
@@ -32,6 +33,7 @@ final class EventRecorder implements DriverListener
      */
     public array $exits = [];
 
+    #[Override]
     public function output(DriverOutput $output): void
     {
         if ($output->type === DriverOutputType::Text) {
@@ -44,11 +46,13 @@ final class EventRecorder implements DriverListener
         $this->texts[] = $output->text;
     }
 
+    #[Override]
     public function hook(HookCall $call): HookResponse
     {
         return HookResponse::neutral();
     }
 
+    #[Override]
     public function ended(DriverExit $exit): void
     {
         $this->exits[] = $exit->reason;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpParser\Comment\Doc;
@@ -45,6 +46,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -396,6 +398,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * The constructors tool on a model with one constructor that may give back no row; nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -403,6 +406,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

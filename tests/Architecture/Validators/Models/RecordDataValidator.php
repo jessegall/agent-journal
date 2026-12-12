@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -47,11 +48,13 @@ final readonly class RecordDataValidator extends CodeValidator
         'ActionableRecord',
     ];
 
+    #[Override]
     public function key(): string
     {
         return 'record-data:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -73,11 +76,13 @@ final readonly class RecordDataValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Build the reader or list item in its Data class. Move them all with php tools/refactor record-data --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new RecordDataWriter();
@@ -129,6 +134,7 @@ final readonly class RecordDataValidator extends CodeValidator
     /**
      * A reader built in the model is found; a list item handed to its Data class passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -136,6 +142,7 @@ final readonly class RecordDataValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

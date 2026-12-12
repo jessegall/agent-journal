@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -43,6 +44,7 @@ final class ScriptTestRun extends ChildModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -91,6 +93,7 @@ final class ScriptTestRun extends ChildModel
         return $cases;
     }
 
+    #[Override]
     public function asResource(): ScriptTestRunResource
     {
         return ScriptTestRunResource::from($this);
@@ -101,6 +104,7 @@ final class ScriptTestRun extends ChildModel
     /**
      * @return BelongsTo<Script, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Script::class, 'script_id');

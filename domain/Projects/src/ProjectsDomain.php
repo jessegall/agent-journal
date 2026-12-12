@@ -20,6 +20,7 @@ use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
+use Override;
 
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
@@ -28,16 +29,19 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return ProjectsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -49,6 +53,7 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -58,16 +63,19 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -75,6 +83,7 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -82,16 +91,19 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ProjectSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -100,16 +112,19 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('projects.index', 'Projects', Icon::Project));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];
     }
 
+    #[Override]
     public function setupOptions(): array
     {
         return [

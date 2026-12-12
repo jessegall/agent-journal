@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
+use Override;
 use Spatie\LaravelData\Casts\Cast;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
@@ -24,6 +25,7 @@ final readonly class DriverKeyCast implements Cast
      * @param  CreationContext<*>  $context
      * @return class-string<Driver>
      */
+    #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): string
     {
         $name = (string) $value;

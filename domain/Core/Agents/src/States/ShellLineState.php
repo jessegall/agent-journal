@@ -29,6 +29,7 @@ use App\Engine\States\ShellLineRewrite;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 
 /**
  * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
@@ -71,6 +72,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      *
      * @return list<ToolUseCountdown>
      */
+    #[Override]
     public function behaviours(): array
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
@@ -83,6 +85,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * Whether a segment the agent ran waits for its classification.
      */
+    #[Override]
     public function isCounting(): bool
     {
         return $this->unclassified !== [];
@@ -91,6 +94,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * The tools the agent used while a segment waited for its classification.
      */
+    #[Override]
     public function countedToolUses(): int
     {
         return $this->toolUses;
@@ -99,6 +103,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * Counts one more tool use while a segment waits for its classification.
      */
+    #[Override]
     public function countToolUse(): void
     {
         $this->toolUses++;

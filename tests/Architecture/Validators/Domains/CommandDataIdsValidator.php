@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -30,6 +31,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
 
     private const string HOLDS_ID = 'id';
 
+    #[Override]
     public function key(): string
     {
         return 'command-data-ids:1';
@@ -39,6 +41,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
      * The Data classes the file's commands take, as "used<TAB>Class", and the id properties of the file's Data classes,
      * as "id<TAB>Class<TAB>property".
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -66,6 +69,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -93,6 +97,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Move each id onto the command as its own parameter, with #[Target] or #[Child] where the bus loads it; '
@@ -133,6 +138,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
     /**
      * A command's Data holding an id is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -140,6 +146,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

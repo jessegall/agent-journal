@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
@@ -55,6 +56,7 @@ final class DocblockScan extends NodeVisitorAbstract
         return array_merge(...array_values($docblockScan->usesByDocblock));
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         foreach ($node->getComments() as $comment) {

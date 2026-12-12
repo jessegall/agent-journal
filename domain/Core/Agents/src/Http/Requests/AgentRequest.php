@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 
 /**
  * The request of a page about one agent.
@@ -15,6 +16,7 @@ final class AgentRequest extends RecordRequest
     /**
      * The agent the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Agent
     {
         return Agent::query()->findOrFail($this->recordId());
@@ -23,6 +25,7 @@ final class AgentRequest extends RecordRequest
     /**
      * The route value that holds the agent's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'agent';

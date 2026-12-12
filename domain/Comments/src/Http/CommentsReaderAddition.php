@@ -13,6 +13,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderAddition;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Models\Comment;
+use Override;
 
 /**
  * The comments on a record, oldest first, and the action that comments on it, added to the record's reader; a
@@ -29,6 +30,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
 
     private const string COMMENT_TYPE = 'comment';
 
+    #[Override]
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
         $isComment = $record->type === self::COMMENT_TYPE;

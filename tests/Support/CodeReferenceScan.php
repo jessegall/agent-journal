@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use Override;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -47,11 +48,13 @@ final readonly class CodeReferenceScan implements FileScan
      */
     private const array HANDLING_METHODS = ['handle', '__invoke'];
 
+    #[Override]
     public function key(): string
     {
         return 'code-references-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $finder = new NodeFinder();

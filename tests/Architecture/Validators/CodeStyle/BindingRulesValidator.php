@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -41,11 +42,13 @@ final readonly class BindingRulesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'binding-rules:2';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [
@@ -54,6 +57,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $definitions = BindingRuleValidator::definitionsIn($file);
@@ -72,6 +76,7 @@ final readonly class BindingRulesValidator extends CodeValidator
      *
      * @return list<array{namespace: string, definitions: list<BindingDefinition>}>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         ksort($facts);
@@ -114,6 +119,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         return $violations;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Bind an interface in its area\'s service provider, to a target of the same owner that implements it.';
@@ -307,6 +313,7 @@ final readonly class BindingRulesValidator extends CodeValidator
      * The bindings the code states are sound, Core's parser comes from Processes, and only the authentication sites
      * set who acts in a request. Closures in providers are not judged.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

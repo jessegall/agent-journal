@@ -6,6 +6,7 @@ namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Comments\Models\Comment;
+use Override;
 
 /**
  * The request of a page about one comment.
@@ -15,6 +16,7 @@ final class CommentRequest extends RecordRequest
     /**
      * The comment the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Comment
     {
         return Comment::query()->findOrFail($this->recordId());
@@ -23,6 +25,7 @@ final class CommentRequest extends RecordRequest
     /**
      * The route value that holds the comment's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'comment';

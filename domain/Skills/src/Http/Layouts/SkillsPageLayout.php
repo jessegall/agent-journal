@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Models\Skill;
+use Override;
 
 /**
  * Every skill, newest number first: the list every skill page shows.
@@ -26,6 +27,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'skills/Index';
@@ -34,11 +36,13 @@ abstract class SkillsPageLayout extends ListPageLayout
     /**
      * The heading of the skills page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Skills';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Skill::query()->newestNumberFirst());
@@ -47,6 +51,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no skills.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -56,6 +61,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New skill', 'skills.create');
@@ -63,6 +69,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -79,6 +86,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('skills.index');

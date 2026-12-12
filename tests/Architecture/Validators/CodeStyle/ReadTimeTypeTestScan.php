@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\FuncCall;
@@ -33,11 +34,13 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'read-time-type-check-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -93,6 +96,7 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
      * What a registry holds is checked when it is registered, so a wrong entry fails at boot: no loop over registered
      * entries skips the ones of the wrong type when it reads them.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -100,6 +104,7 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', ['tests/Fixtures/RegisteredTypesChecked/TabReader.php', 'tests/Fixtures/RegisteredTypesChecked'], [['line' => 20]])];

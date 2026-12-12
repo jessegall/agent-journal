@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
@@ -38,11 +39,13 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'single-key-spreads:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -56,6 +59,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name the one key a spread call gives, and let the method return its value.';
@@ -315,6 +319,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
      * A caller never spreads a method of its class that only ever gives one fixed key: it names the key and the method
      * returns the value. SingleKeySpreadValidator lists every such spread.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -322,6 +327,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];

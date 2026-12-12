@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
@@ -23,11 +24,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class NamedTypeScan extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'named-types-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -84,6 +87,7 @@ final readonly class NamedTypeScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

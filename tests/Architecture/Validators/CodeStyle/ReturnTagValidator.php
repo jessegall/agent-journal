@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -33,11 +34,13 @@ final readonly class ReturnTagValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'return-tag:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -55,12 +58,14 @@ final readonly class ReturnTagValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A doc comment with tags also says what the method returns: add its @return line. Add them all with '
             .'php tools/refactor return-tags --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ReturnTagWriter();
@@ -93,6 +98,7 @@ final readonly class ReturnTagValidator extends CodeValidator
     /**
      * Every doc comment with tags says what its method returns.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -100,6 +106,7 @@ final readonly class ReturnTagValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

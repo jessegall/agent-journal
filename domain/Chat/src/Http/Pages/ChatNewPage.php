@@ -12,6 +12,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
+use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -48,6 +49,7 @@ final class ChatNewPage extends PageObject
     /**
      * The page's Inertia component.
      */
+    #[Override]
     public function component(): string
     {
         return 'chat/New';

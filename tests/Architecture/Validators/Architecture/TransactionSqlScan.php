@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
@@ -30,11 +31,13 @@ final readonly class TransactionSqlScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'transaction-sql-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $found = [];
@@ -67,6 +70,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -74,6 +78,7 @@ final readonly class TransactionSqlScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];

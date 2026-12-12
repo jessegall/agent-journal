@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing;
+use Override;
 use Tests\Architecture\Engine\ArchitectureAssertions;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Support\TimeLimits\TestAlarm;
@@ -19,6 +20,7 @@ abstract class TestCase extends Testing\TestCase
 {
     use ArchitectureAssertions;
 
+    #[Override]
     public function createApplication(): Application
     {
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
@@ -31,6 +33,7 @@ abstract class TestCase extends Testing\TestCase
      * Walks every file of the project once for every architecture rule, the first time this process prepares an
      * architecture test, so no single rule pays for the walk.
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

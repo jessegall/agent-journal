@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use Symfony\Component\Process\Process;
 use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -23,16 +24,19 @@ final class PageReadOwnershipScan implements DependentFileScan
     /** @param list<string> $files */
     public function __construct(private readonly array $files) {}
 
+    #[Override]
     public function key(): string
     {
         return 'page-read-ownership';
     }
 
+    #[Override]
     public function dependenciesOf(string $path): array
     {
         return [base_path(self::SCANNER)];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $this->findings ??= $this->scan();

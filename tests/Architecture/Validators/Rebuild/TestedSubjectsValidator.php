@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Rebuild;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Testing\Attributes\Tests;
+use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -31,16 +32,19 @@ final readonly class TestedSubjectsValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'tested-subjects:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [...parent::paths(), ...self::domainFolders('tests')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -73,6 +77,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      * @param  array<string, list<RebuiltDomain|Subject|Tested>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -104,6 +109,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Write the test of each command, page and MCP tool, naming it with #[Tests(<Class>::class)].';
@@ -143,6 +149,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     /**
      * A rebuilt domain's command no test names is found; one a test names is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -150,6 +157,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
@@ -23,11 +24,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DecodedResponseBodyScan extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'decoded-response-body-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $fault = "a response body decoded by hand: read it with the response's json()";
@@ -99,6 +102,7 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -106,6 +110,7 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no response body is decoded by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']]), new FixtureCase('a body decoded through a variable is listed and json is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']])];

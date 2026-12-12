@@ -9,6 +9,7 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
+use Override;
 
 /**
  * Codex's hooks: its shell tool reports what it printed as one text.
@@ -35,11 +36,13 @@ final readonly class HookProtocol extends JsonHookProtocol
      *
      * @return list<string>
      */
+    #[Override]
     protected function targetPathsOf(HookPayload $hook): array
     {
         return CodexPatch::of($hook)->paths();
     }
 
+    #[Override]
     protected function outputOf(HookPayload $hook): string
     {
         return $hook->responseText();

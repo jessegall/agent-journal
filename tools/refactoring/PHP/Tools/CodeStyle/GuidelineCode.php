@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use ReflectionClassConstant;
 use ReflectionMethod;
 use RuntimeException;
@@ -21,6 +22,7 @@ final class GuidelineCode extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -66,6 +68,7 @@ final class GuidelineCode extends RefactorTool
     /**
      * The code a block shows is the file below its last import, and a block names its file on the line above it.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

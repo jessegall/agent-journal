@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Data;
 
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Spatie\LaravelData\Contracts\BaseData;
@@ -29,11 +30,13 @@ final readonly class JsonDecodeScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'json-decodes-4';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -110,6 +113,7 @@ final readonly class JsonDecodeScan extends CodeValidator
      * straight to a Spatie value class's from(), collect() or validateAndCreate(). The Files area is left out, and only
      * ANY_JSON_METHODS may decode JSON of no fixed shape.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

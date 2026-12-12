@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
@@ -70,6 +71,7 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * Starts the next recorded program run, checking the arguments against the recording.
      */
+    #[Override]
     public function start(ProgramStartOptions $start): ProgramConnection
     {
         $entries = $this->nextStartOf($start);
@@ -77,13 +79,16 @@ final class RecordedProgram implements ProgramLauncher
         return new RecordedConnection($entries);
     }
 
+    #[Override]
     public function agentContainerStartedAt(string $actorId): Option
     {
         return None::create();
     }
 
+    #[Override]
     public function stopAgentContainer(string $actorId): void {}
 
+    #[Override]
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $entries = $this->nextStartOf($start);

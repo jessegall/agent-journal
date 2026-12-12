@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -35,11 +36,13 @@ final readonly class AgentColumnValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'agent-columns:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -47,6 +50,7 @@ final readonly class AgentColumnValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch(self::MIGRATION_PATH, $file->path) !== 1) {
@@ -67,6 +71,7 @@ final readonly class AgentColumnValidator extends CodeValidator
         return array_values($faults);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A table names an agent or a session; name an actor (actor_type, actor_id) or use a frame on the stack.';
@@ -126,6 +131,7 @@ final readonly class AgentColumnValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -133,6 +139,7 @@ final readonly class AgentColumnValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

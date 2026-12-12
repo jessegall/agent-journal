@@ -18,6 +18,7 @@ use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use Closure;
+use Override;
 
 /**
  * The bus's first middleware, which turns a command into the arguments of its handler. It loads and locks every root
@@ -31,6 +32,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.
      */
+    #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {
         $arguments = $this->argumentsFor($call);

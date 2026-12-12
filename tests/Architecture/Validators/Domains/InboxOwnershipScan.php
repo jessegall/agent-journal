@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -21,11 +22,13 @@ final readonly class InboxOwnershipScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'inbox-ownership-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $nodes = NodeIndex::find($file->statements, self::namesOwnership(...));
@@ -54,6 +57,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -61,6 +65,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];

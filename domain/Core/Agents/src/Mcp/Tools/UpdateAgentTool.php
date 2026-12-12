@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes an agent\'s name.')]
 final class UpdateAgentTool extends CommandTool
@@ -19,6 +20,7 @@ final class UpdateAgentTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

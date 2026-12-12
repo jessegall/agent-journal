@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\CodeValidator;
@@ -23,6 +24,7 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'blank-line-after-block:1';
@@ -31,6 +33,7 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
     /**
      * The code and its tests, outside the fixtures.
      */
+    #[Override]
     public function paths(): array
     {
         return [
@@ -41,6 +44,7 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -52,11 +56,13 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Leave a blank line after the block. Fix them all with php tools/refactor blank-line-after-block --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new BlankLineAfterBlockWriter();
@@ -147,6 +153,7 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
      * A statement right below a block's closing brace is found; one after a blank line, or a brace with code before it
      * on its line, passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -154,6 +161,7 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -6,6 +6,7 @@ namespace Domain\Memory\Events;
 
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Enums\Icon;
+use Override;
 
 /**
  * An actor gave new weights to some of its memories.
@@ -17,11 +18,13 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
      */
     public function __construct(public string $actorId, public array $memoryIds) {}
 
+    #[Override]
     public function actorId(): string
     {
         return $this->actorId;
     }
 
+    #[Override]
     public function activityLine(): string
     {
         $count = count($this->memoryIds);
@@ -29,6 +32,7 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
         return "Weighed {$count} memories";
     }
 
+    #[Override]
     public function activityIcon(): Icon
     {
         return Icon::Bulb;
@@ -37,6 +41,7 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
     /**
      * @return array<string, string>
      */
+    #[Override]
     public function activityDetails(): array
     {
         return [];

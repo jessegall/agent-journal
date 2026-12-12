@@ -6,6 +6,7 @@ namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use Override;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 
@@ -43,6 +44,7 @@ final class RecordedConnection implements ProgramConnection
     /**
      * Checks a written line against the next recorded input.
      */
+    #[Override]
     #[DecodesAnyJson]
     public function write(string $line): void
     {
@@ -59,11 +61,13 @@ final class RecordedConnection implements ProgramConnection
         self::assertMatchesRecording($expected, $writtenValue, 'A line was written that the recording does not hold.');
     }
 
+    #[Override]
     public function endInput(): void
     {
         Assert::assertSame([], $this->inputs, 'The input ended before the recording\'s did.');
     }
 
+    #[Override]
     public function readLine(): Option
     {
         $line = array_shift($this->outputs);
@@ -74,6 +78,7 @@ final class RecordedConnection implements ProgramConnection
     /**
      * Closes the connection.
      */
+    #[Override]
     public function close(): void
     {
         $this->isClosed = true;

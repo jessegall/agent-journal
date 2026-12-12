@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -37,6 +38,7 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
     /**
      * The notice that says the script is saved.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "{$this->name} saved.";
@@ -45,6 +47,7 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
     /**
      * What the user reads once the script is created.
      */
+    #[Override]
     public function createdNotice(): string
     {
         return 'Script created.';

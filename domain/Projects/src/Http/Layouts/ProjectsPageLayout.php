@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Models\Project;
+use Override;
 
 /**
  * Every project, newest number first: the list every project page shows.
@@ -26,6 +27,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'projects/Index';
@@ -34,11 +36,13 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * The heading of the projects page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Projects';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Project::query()->newestNumberFirst()->listable());
@@ -47,6 +51,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no projects.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -59,6 +64,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * The primary action: a new project.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New project', 'projects.create');
@@ -69,6 +75,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * The dialog of a new project.
      */
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -84,6 +91,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('projects.index');

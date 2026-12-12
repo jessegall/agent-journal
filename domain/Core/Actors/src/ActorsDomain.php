@@ -12,6 +12,7 @@ use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Models\Actor;
+use Override;
 
 /**
  * The Actors domain: who acts.
@@ -20,16 +21,19 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return ActorsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -38,26 +42,31 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -65,26 +74,31 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
     }
 
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
     }
 
+    #[Override]
     public function actorNameSources(): array
     {
         return [
@@ -92,6 +106,7 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

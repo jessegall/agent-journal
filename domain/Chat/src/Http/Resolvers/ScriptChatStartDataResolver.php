@@ -10,6 +10,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Override;
 
 /**
  * The start of a chat about the script the address names.
@@ -27,6 +28,7 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
     /**
      * The tab before there is a chat.
      */
+    #[Override]
     public function resolve(): ScriptChatStartData
     {
         $hasAccount = Account::query()->held()->exists();

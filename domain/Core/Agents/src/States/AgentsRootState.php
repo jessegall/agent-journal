@@ -14,6 +14,7 @@ use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Override;
 
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
@@ -37,6 +38,7 @@ final class AgentsRootState extends ActorState
      *
      * @return iterable<ActorState>
      */
+    #[Override]
     public function onEnter(): iterable
     {
         yield $this->states->build(ShellLineState::class, [], $this->actorId);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -36,11 +37,13 @@ final readonly class RequestServiceScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'request-services-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Requests/') || self::isValueFile($file->path)) {
@@ -98,6 +101,7 @@ final readonly class RequestServiceScan extends CodeValidator
      * A request reads its input and nothing more: a method that takes a service or a repository to look something up
      * moves that lookup into a resolver.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -105,6 +109,7 @@ final readonly class RequestServiceScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];

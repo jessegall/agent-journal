@@ -11,6 +11,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
+use Override;
 
 #[Description('Reads a script: the source that runs, its working copy, the problems in the working copy with their lines, and the language in one page.')]
 final class ReadScriptTool extends Tool
@@ -31,6 +32,7 @@ final class ReadScriptTool extends Tool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

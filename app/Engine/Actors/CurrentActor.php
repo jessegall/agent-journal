@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
 use Closure;
 use Illuminate\Log\Context\Repository;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -22,21 +23,25 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     /**
      * The actor acting now; refused while none acts.
      */
+    #[Override]
     public function actor(): Actor
     {
         return $this->acting()->getOrThrow(ActorMissing::nobodyActing());
     }
 
+    #[Override]
     public function acting(): Option
     {
         return Option::fromValue($this->context->getHidden(self::ACTOR_ID))->map($this->actors->actorOf(...));
     }
 
+    #[Override]
     public function actAs(Actor $actor): void
     {
         $this->context->addHidden(self::ACTOR_ID, $actor->getKey());
     }
 
+    #[Override]
     public function actingAs(string $actorId, Closure $work): mixed
     {
         $actingId = $this->context->getHidden(self::ACTOR_ID);

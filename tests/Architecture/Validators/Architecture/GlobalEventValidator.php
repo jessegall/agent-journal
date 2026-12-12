@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Architecture;
 
 use Illuminate\Support\Facades\Event;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -26,11 +27,13 @@ final readonly class GlobalEventValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'global-event:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -39,6 +42,7 @@ final readonly class GlobalEventValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_contains($file->path, '/tests/') && ! str_contains($file->path, '/tests/Fixtures/')) {
@@ -58,6 +62,7 @@ final readonly class GlobalEventValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Raise the event on the model ($this->raise(...), from the EventRaiser interface and the RaisesEvents '
@@ -89,6 +94,7 @@ final readonly class GlobalEventValidator extends CodeValidator
     /**
      * Both ways to send an event at once are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -96,6 +102,7 @@ final readonly class GlobalEventValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

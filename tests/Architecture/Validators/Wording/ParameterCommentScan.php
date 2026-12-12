@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -29,11 +30,13 @@ final readonly class ParameterCommentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'parameter-comments-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $lines = explode("\n", $file->code);
@@ -72,6 +75,7 @@ final readonly class ParameterCommentScan extends CodeValidator
      * No comment stands inside a parameter list: what a parameter means is its @param line in the method's doc block
      * The judge reads no comment there, so this test does.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -79,6 +83,7 @@ final readonly class ParameterCommentScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16])];

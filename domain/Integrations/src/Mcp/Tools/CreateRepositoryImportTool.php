@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Clones a repository the connected account can read, and makes a project of it once it is cloned.')]
 final class CreateRepositoryImportTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateRepositoryImportTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

@@ -12,6 +12,7 @@ use App\Engine\Shell\Parsing\Grammar\Nodes\UnsupportedConstructNode;
 use App\Engine\Shell\Parsing\Grammar\ParseCursor;
 use App\Engine\Shell\Parsing\Grammar\SimpleCommandDraft;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
+use Override;
 
 /**
  * Parses a simple command: assignments, the program, its arguments and redirects in any order, and the command lists
@@ -19,11 +20,13 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
  */
 final readonly class SimpleCommandParser implements CommandTypeParser
 {
+    #[Override]
     public function starts(ParseCursor $cursor): bool
     {
         return $cursor->isAtArgument() || $cursor->isAtRedirect();
     }
 
+    #[Override]
     public function parse(ParseCursor $cursor): Node
     {
         $draft = new SimpleCommandDraft($cursor->position());

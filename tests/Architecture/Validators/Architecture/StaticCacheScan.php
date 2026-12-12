@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
@@ -36,11 +37,13 @@ final readonly class StaticCacheScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'static-cache-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -85,6 +88,7 @@ final readonly class StaticCacheScan extends CodeValidator
      * Nothing is cached in static memory, which a long-running Octane worker carries from one request and user to the
      * next: no static variable in a function and no static property written after its declaration.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -92,6 +96,7 @@ final readonly class StaticCacheScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('nothing of the project keeps state in static memory', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']]), new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']])];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\CodeValidator;
@@ -31,11 +32,13 @@ final readonly class WireArrayScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'wire-arrays-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -81,6 +84,7 @@ final readonly class WireArrayScan extends CodeValidator
      * A Data goes over the wire as it is: a JSON response and an MCP tool result turn it into an array themselves, so no
      * code calls toArray() to hand it to them.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -88,6 +92,7 @@ final readonly class WireArrayScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];

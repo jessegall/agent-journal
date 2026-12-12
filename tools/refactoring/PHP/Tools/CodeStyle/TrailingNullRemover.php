@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -32,6 +33,7 @@ final class TrailingNullRemover extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -374,6 +376,7 @@ final class TrailingNullRemover extends RefactorTool
      * The trailing-nulls tool on one shared tree: its first step defaults the last nullable parameter, its second drops the
      * nulls callers then no longer need to pass, and a call that unpacks its arguments keeps them; nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -381,6 +384,7 @@ final class TrailingNullRemover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

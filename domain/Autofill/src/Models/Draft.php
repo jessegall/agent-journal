@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -70,6 +71,7 @@ final class Draft extends RootModel
         'values' => '[]',
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -131,6 +133,7 @@ final class Draft extends RootModel
     /**
      * The draft as other code reads it.
      */
+    #[Override]
     public function asResource(): DraftResource
     {
         return DraftResource::from($this);

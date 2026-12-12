@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -62,21 +63,25 @@ final readonly class PaddedSlotValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'padded-slots:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch(self::LABELLED_FOLDER, $file->path) === 1) {
@@ -111,6 +116,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Take the padding off the element around the slot; what goes in the slot brings its own.';
@@ -150,6 +156,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -157,6 +164,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

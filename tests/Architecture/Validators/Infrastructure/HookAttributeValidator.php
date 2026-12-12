@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -23,21 +24,25 @@ final readonly class HookAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'hook-attribute:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests/Engine')];
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/HookHandlerReader.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $unmarked = array_map(self::unmarkedFaultOf(...), HookHandlerReader::unmarkedIn($file->statements));
@@ -46,11 +51,13 @@ final readonly class HookAttributeValidator extends CodeValidator
         return [...$unmarked, ...$misnamed];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Mark each hook handler with #[Hook(HookType::...)]: php tools/refactor hook-attributes --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new HookAttributeWriter();
@@ -85,6 +92,7 @@ final readonly class HookAttributeValidator extends CodeValidator
     /**
      * An unmarked handler is found; a marked one is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -92,6 +100,7 @@ final readonly class HookAttributeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

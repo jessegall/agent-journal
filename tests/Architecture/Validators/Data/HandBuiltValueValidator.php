@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
@@ -50,11 +51,13 @@ final readonly class HandBuiltValueValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'hand-built-value:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = ProjectNameReader::projectPath($file->path, base_path());
@@ -65,6 +68,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $findings = [];
@@ -78,11 +82,13 @@ final readonly class HandBuiltValueValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Build the value class with ::from(). Fix them all with php tools/refactor value-from --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ValueFromWriter();
@@ -268,6 +274,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      * A value class built with new outside its class is found; one built inside its class, one with a cast, or any
      * other class, passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -275,6 +282,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

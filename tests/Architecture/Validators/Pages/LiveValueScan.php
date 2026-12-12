@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\PageObject;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
@@ -44,11 +45,13 @@ final readonly class LiveValueScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'live-values-8';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -240,6 +243,7 @@ final readonly class LiveValueScan extends CodeValidator
      * its live props, no extraProps() builds one by hand, and no class makes a LiveProp outside the one place that marks
      * props live.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -247,6 +251,7 @@ final readonly class LiveValueScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[DataResolver] names no live events']])];

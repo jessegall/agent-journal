@@ -13,6 +13,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -31,6 +32,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'notifications/Index';
@@ -39,11 +41,13 @@ abstract class NotificationsPageLayout extends ListPageLayout
     /**
      * The heading of the notifications page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Notifications';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Notification::query()->newestNumberFirst());
@@ -52,6 +56,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no notifications.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -61,11 +66,13 @@ abstract class NotificationsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function filterType(): Option
     {
         return new Some(NotificationListFilter::class);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $readAll = PageActionData::dialog('Mark all read', self::READ_ALL);
@@ -73,6 +80,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return PageActionSetData::withOptions($readAll, []);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         $url = route('notifications.unread.update');
@@ -83,6 +91,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('notifications.index');

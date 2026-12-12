@@ -9,6 +9,7 @@ use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Http\Pages\Contracts\ActionNotice;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -38,6 +39,7 @@ final class AgentResource extends JournalResource implements ActionNotice
     /**
      * The notice that says the agent is saved.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "{$this->name} saved.";

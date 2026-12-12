@@ -6,6 +6,7 @@ namespace App\Http\Live;
 
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Override;
 
 /**
  * The broadcast that records of one event group changed, such as NoteEvent, sent to one user's channel. It carries
@@ -18,6 +19,7 @@ final readonly class RecordsChanged implements ShouldBroadcastNow
     /**
      * The channel of the user the change is sent to.
      */
+    #[Override]
     public function broadcastOn(): PrivateChannel
     {
         return ViewerChannel::of($this->userId);

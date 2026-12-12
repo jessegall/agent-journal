@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -22,16 +23,19 @@ final readonly class YieldSpacingValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'yield-spacing:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/YieldSpacing.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $lines = YieldSpacing::linesNeedingBlankAfter($file->statements);
@@ -39,12 +43,14 @@ final readonly class YieldSpacingValidator extends CodeValidator
         return array_map(static fn (int $line): string => "{$line}\ta blank line is missing after this line", $lines);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Put a blank line above and below each statement that yields; one-line yields may stand together. Add '
             .'them all with php tools/refactor yield-blank-lines --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new YieldBlankLineWriter();
@@ -55,6 +61,7 @@ final readonly class YieldSpacingValidator extends CodeValidator
     /**
      * A yield without blank lines around it is found, and one-line yields standing together are not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -62,6 +69,7 @@ final readonly class YieldSpacingValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

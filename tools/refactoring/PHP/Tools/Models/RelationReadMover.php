@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node\Arg;
@@ -47,6 +48,7 @@ final class RelationReadMover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -371,6 +373,7 @@ final class RelationReadMover extends RefactorTool
     /**
      * A read of a scoped relation becomes a relation and its generated read, at the callers of the method too.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -380,6 +383,7 @@ final class RelationReadMover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

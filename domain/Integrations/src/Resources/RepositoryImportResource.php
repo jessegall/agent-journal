@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Integrations\Enums\RepositoryImportStatus;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -41,6 +42,7 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
     /**
      * The notice that says the clone has started.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Cloning {$this->repository}.";

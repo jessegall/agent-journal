@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -58,11 +59,13 @@ final readonly class RawRecordAccess extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'raw-row-access-5';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $hasFacade = stripos($file->code, 'db') !== false;
@@ -154,6 +157,7 @@ final readonly class RawRecordAccess extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

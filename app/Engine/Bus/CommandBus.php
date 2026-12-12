@@ -15,6 +15,7 @@ use Illuminate\Contracts\Events;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Pipeline\Pipeline;
+use Override;
 use Throwable;
 
 /**
@@ -39,6 +40,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly array $middleware,
     ) {}
 
+    #[Override]
     public function dispatchAfterCommit(Command $command): void
     {
         if ($this->running === null) {
@@ -53,6 +55,7 @@ final class CommandBus implements Contracts\CommandBus
     /**
      * What the handler gives back: a model as its resource, anything else as it is.
      */
+    #[Override]
     public function dispatch(Command $command): mixed
     {
         if ($this->running !== null) {

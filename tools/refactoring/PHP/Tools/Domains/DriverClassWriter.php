@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
@@ -28,6 +29,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $keyLocations = []) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $locations = array_map(trim(...), $arguments);
@@ -37,6 +39,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -106,6 +109,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
     /**
      * A written key becomes the driver's class, and a piece a key is built from stays.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -113,6 +117,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

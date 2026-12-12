@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
@@ -49,16 +50,19 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'shared-prefix-names:1';
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [__DIR__.'/../Support/NameGrammar.php'];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -76,6 +80,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Drop the leading word of each parameter: php tools/refactor shared-prefix-names --apply';
@@ -247,6 +252,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     /**
      * The tool that fixes what the rule finds.
      */
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new SharedPrefixRenamer();
@@ -257,6 +263,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -264,6 +271,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];

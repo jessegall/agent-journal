@@ -24,6 +24,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
+use Override;
 use PhpOption\None;
 
 /**
@@ -40,6 +41,7 @@ abstract class EngineTestCase extends TestCase
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
      * it on itself.
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -48,6 +50,7 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
     }
 
+    #[Override]
     public function createApplication(): Application
     {
         /**

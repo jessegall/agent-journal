@@ -9,6 +9,7 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Core\Agents\AgentsApi;
+use Override;
 
 /**
  * The agent activity a chat page starts with: the latest commands of the chat's agent, which the page takes as already
@@ -27,6 +28,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
     /**
      * @return list<ChatAgentActivityData>
      */
+    #[Override]
     public function resolve(): array
     {
         $inbox = $this->request->record();

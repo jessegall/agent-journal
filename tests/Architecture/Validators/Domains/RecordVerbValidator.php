@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -32,11 +33,13 @@ final readonly class RecordVerbValidator extends CodeValidator
      */
     private const string SUBJECT = '/^(?:Domain\\\\(?:Core\\\\)?|App\\\\Engine\\\\|Tests\\\\Fixtures\\\\)(\w+)/';
 
+    #[Override]
     public function key(): string
     {
         return 'record-verb:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -45,6 +48,7 @@ final readonly class RecordVerbValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -71,6 +75,7 @@ final readonly class RecordVerbValidator extends CodeValidator
      * @param  array<string, list<Fact>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $found = array_merge([], ...array_values($facts));
@@ -94,6 +99,7 @@ final readonly class RecordVerbValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give the command the verb of what really happens, such as AnswerQuestion: Create, Update and Delete are '
@@ -128,6 +134,7 @@ final readonly class RecordVerbValidator extends CodeValidator
     /**
      * A command that creates what is no record is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -135,6 +142,7 @@ final readonly class RecordVerbValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use Override;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
@@ -25,6 +26,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $renames, private readonly array $with) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $renames = [];
@@ -58,6 +60,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
         return new self($renames, $with);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -76,6 +79,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
      * How the arguments are read: renames as lines or as words, comments and blanks skipped, and the classes after
      * with= listed without a leading backslash. The step itself reads the whole project and is not run here.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

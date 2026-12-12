@@ -10,6 +10,7 @@ use App\Http\Data\PageComponentData;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Chat\Http\Resolvers\ScriptChatStartDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,16 +28,19 @@ final class ScriptChatStartPage extends ScriptPanelPageLayout
     #[DataResolver(ScriptChatStartDataResolver::class)]
     public ClosureLazy|ScriptChatStartData $start;
 
+    #[Override]
     public static function key(): string
     {
         return 'chat';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Chat';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Speech;
@@ -45,16 +49,19 @@ final class ScriptChatStartPage extends ScriptPanelPageLayout
     /**
      * The address that opens the newest chat about the script, or the box that starts one.
      */
+    #[Override]
     public static function route(): string
     {
         return 'scripts.chat';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 30;
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/conversation/ScriptChatStart');

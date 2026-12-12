@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\InterpolatedString;
@@ -27,11 +28,13 @@ final readonly class HandBuiltRequestScan extends CodeValidator
 
     private const string REQUEST_LINE = '#^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \S+ HTTP/\d#';
 
+    #[Override]
     public function key(): string
     {
         return 'hand-built-request-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -96,6 +99,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -103,6 +107,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']]), new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']])];

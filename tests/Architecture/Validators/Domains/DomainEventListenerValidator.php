@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -26,11 +27,13 @@ final readonly class DomainEventListenerValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'own-event-listener:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -60,6 +63,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $faults = array_merge([], ...array_values($facts));
@@ -68,6 +72,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Let the handler of the command do or send what follows; a domain listens only to the events of others.';
@@ -98,6 +103,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     /**
      * A domain that listens to its own event is found; one that listens to another domain's is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -105,6 +111,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

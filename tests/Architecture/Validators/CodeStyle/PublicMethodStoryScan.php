@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -96,11 +97,13 @@ final readonly class PublicMethodStoryScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'public-method-stories-7';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         // A migration's up and down define tables, a list of columns rather than a story.
@@ -331,6 +334,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      * A public method reads as a short story of named steps: it nests no function call in another, holds no more statements
      * than a story does, and builds no value from a spread of calls or a ternary choosing between calls.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -338,6 +342,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']]), new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']])];

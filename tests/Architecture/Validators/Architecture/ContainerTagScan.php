@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -30,11 +31,13 @@ final readonly class ContainerTagScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'container-tags-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -93,6 +96,7 @@ final readonly class ContainerTagScan extends CodeValidator
      * way around the rule that core never reaches into a domain, so the domain registers with core's registry instead.
      * A tag a domain or core keeps to itself is fine.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -100,6 +104,7 @@ final readonly class ContainerTagScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a core constant and a tag core collects are listed', ['tests/Fixtures/ContainerTags/Core', 'tests/Fixtures/ContainerTags/Domain', 'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php'], [['line' => 16, 'use' => 'tagged', 'tag' => 'self::EXPORTERS'], ['line' => 17, 'use' => 'tagged', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'notes.core-only'], ['line' => 16, 'use' => 'tag', 'tag' => 'App\Fixtures\NoteServiceProvider::EXPORTERS'], ['line' => 17, 'use' => 'tag', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'shelves.labels'], ['line' => 19, 'use' => 'tagged', 'tag' => 'shelves.labels']])];

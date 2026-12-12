@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a rule.')]
 final class DeleteRuleTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteRuleTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

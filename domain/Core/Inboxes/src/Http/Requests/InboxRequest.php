@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 
 /**
  * The request of a page about one inbox.
@@ -15,6 +16,7 @@ final class InboxRequest extends RecordRequest
     /**
      * The inbox the address names; not found when it does not exist.
      */
+    #[Override]
     public function record(): Inbox
     {
         return Inbox::query()->findOrFail($this->recordId());
@@ -23,6 +25,7 @@ final class InboxRequest extends RecordRequest
     /**
      * The route value that holds the inbox's id.
      */
+    #[Override]
     protected function routeParameter(): string
     {
         return 'inbox';

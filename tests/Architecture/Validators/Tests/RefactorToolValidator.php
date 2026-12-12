@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -52,16 +53,19 @@ final readonly class RefactorToolValidator extends CodeValidator
 
     public function __construct(private string $root = '') {}
 
+    #[Override]
     public function key(): string
     {
         return 'refactor-tools:5';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [$this->rootOf().'/tools/refactoring'];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $location = substr($file->path, strlen($this->rootOf().'/tools/refactoring/'));
@@ -83,6 +87,7 @@ final readonly class RefactorToolValidator extends CodeValidator
         return [];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Keep each refactoring tool and step on the framework: see .ai/guidelines/refactoring.md.';
@@ -196,6 +201,7 @@ final readonly class RefactorToolValidator extends CodeValidator
      * The refactoring tools keep their framework: nothing loose beside tools/refactoring/PHP, every tool final, on
      * RefactorTool and listed by name, every step a RefactorStep, and no tool or step that commits, runs or writes itself.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -203,6 +209,7 @@ final readonly class RefactorToolValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorToolRegistry::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorToolRegistry::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], configuredValidator: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout')))];

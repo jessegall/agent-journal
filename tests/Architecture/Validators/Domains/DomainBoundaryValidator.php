@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
@@ -42,11 +43,13 @@ final readonly class DomainBoundaryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'domain-boundary:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -66,6 +69,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
         return array_values(array_unique($faults));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'The API of a domain is for access from outside it only, and only the domain queries its own models: an '
@@ -155,6 +159,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     /**
      * A store stays inside its domain, the domain never uses its own store, and no domain queries another's models.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -162,6 +167,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

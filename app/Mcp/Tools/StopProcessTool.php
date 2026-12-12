@@ -8,6 +8,7 @@ use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Stops a process that was started with processes_start, with everything it started itself.')]
 final class StopProcessTool extends CommandTool
@@ -19,6 +20,7 @@ final class StopProcessTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

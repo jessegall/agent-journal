@@ -16,6 +16,7 @@ use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
+use Override;
 
 /**
  * The Documents domain: lasting knowledge about the project, revised and referred to later.
@@ -24,16 +25,19 @@ final readonly class DocumentsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return DocumentsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -43,6 +47,7 @@ final readonly class DocumentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -52,16 +57,19 @@ final readonly class DocumentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -69,6 +77,7 @@ final readonly class DocumentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -76,16 +85,19 @@ final readonly class DocumentsDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new DocumentSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -94,11 +106,13 @@ final readonly class DocumentsDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('documents.index', 'Documents', Icon::Documents));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

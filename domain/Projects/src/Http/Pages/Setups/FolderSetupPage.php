@@ -14,6 +14,7 @@ use Domain\Projects\Data\FolderMatchesData;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Inertia\OptionalProp;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -113,26 +114,31 @@ final class FolderSetupPage extends SetupStepPageLayout
     /**
      * The step under the Projects domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Folder';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Choose a folder';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Select the folder your project is in.';
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function options(): array
     {
         $command = SetupOptionData::from([

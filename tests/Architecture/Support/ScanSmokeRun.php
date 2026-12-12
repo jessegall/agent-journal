@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -22,6 +23,7 @@ final readonly class ScanSmokeRun implements FileScan
 
     public function __construct(private ProjectRootList $roots) {}
 
+    #[Override]
     public function key(): string
     {
         $versions = array_map(self::versionOf(...), self::SCANS);
@@ -29,6 +31,7 @@ final readonly class ScanSmokeRun implements FileScan
         return 'scan-smoke-'.substr(sha1(implode('', $versions)), 0, 12);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         NameScan::of($file);

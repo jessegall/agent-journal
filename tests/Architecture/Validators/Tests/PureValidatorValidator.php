@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
@@ -69,16 +70,19 @@ final readonly class PureValidatorValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'pure-validator:3';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('tests/Architecture'), base_path('tools/refactoring/PHP/Tools'), base_path('tools/refactoring/PHP/Steps')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
@@ -106,6 +110,7 @@ final readonly class PureValidatorValidator extends CodeValidator
         return ! $member instanceof ClassMethod || $member->name->toString() !== 'tests';
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A validator works only from the parsed file, a refactor tool or step only from the shared tree: read what '
@@ -220,6 +225,7 @@ final readonly class PureValidatorValidator extends CodeValidator
      * dynamic call, call_user_func and a tree walk of its own included, and passes a validator that searches through
      * NodeIndex and reads only the parsed file's facts.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -227,6 +233,7 @@ final readonly class PureValidatorValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser'])];

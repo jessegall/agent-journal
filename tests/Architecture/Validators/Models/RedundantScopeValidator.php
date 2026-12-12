@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
@@ -54,11 +55,13 @@ final readonly class RedundantScopeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'redundant-scope:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -78,12 +81,14 @@ final readonly class RedundantScopeValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Call the builder method the scope repeats, and remove the scope. Fix them all with '
             .'php tools/refactor redundant-scopes --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new RedundantScopeRemover();
@@ -153,6 +158,7 @@ final readonly class RedundantScopeValidator extends CodeValidator
     /**
      * No scope only repeats a method Eloquent's builder already has.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -160,6 +166,7 @@ final readonly class RedundantScopeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

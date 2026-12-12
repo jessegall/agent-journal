@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\StaticCall;
@@ -52,11 +53,13 @@ final readonly class BuildableValueValidator extends CodeValidator
         'MapName',
     ];
 
+    #[Override]
     public function key(): string
     {
         return 'buildable-values:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -88,6 +91,7 @@ final readonly class BuildableValueValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -126,11 +130,13 @@ final readonly class BuildableValueValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Build it through its builder. Fix them all with php tools/refactor buildable-values data-builder --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new BuildableValueWriter();
@@ -250,6 +256,7 @@ final readonly class BuildableValueValidator extends CodeValidator
      * A build of ten values of a class without #[Buildable], and one of a marked class past its builder, are found;
      * a build of fewer values passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -257,6 +264,7 @@ final readonly class BuildableValueValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

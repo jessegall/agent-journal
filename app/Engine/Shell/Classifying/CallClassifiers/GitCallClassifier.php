@@ -8,6 +8,7 @@ use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
+use Override;
 
 /**
  * Reads git's global options before its subcommand: the harmless ones are passed over, any other leaves the call
@@ -34,11 +35,13 @@ final readonly class GitCallClassifier implements CallClassifier
 
     public function __construct(private RuleCallClassifier $rules) {}
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $call->program === 'git';
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         $cursor = $call->cursor();

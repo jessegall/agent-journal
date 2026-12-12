@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 use App\Engine\Data\JournalDto;
 use App\Engine\Shell\Parsing\Dtos\Redirect;
 use App\Engine\Shell\Parsing\Enums\Join;
+use Override;
 
 /**
  * A command list run as one command, in a subshell ( ... ) or as a group { ...; }, with the redirects that apply to
@@ -23,11 +24,13 @@ final class CompoundNode extends JournalDto implements Node
         public readonly array $redirects,
     ) {}
 
+    #[Override]
     public function segments(Join $after): array
     {
         return $this->body->segments($after);
     }
 
+    #[Override]
     public function compoundRedirects(): array
     {
         return [
@@ -36,6 +39,7 @@ final class CompoundNode extends JournalDto implements Node
         ];
     }
 
+    #[Override]
     public function isSupported(): bool
     {
         return $this->body->isSupported();

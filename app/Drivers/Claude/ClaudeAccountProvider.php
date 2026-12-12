@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -25,21 +26,25 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      */
     public const string KEY = 'claude';
 
+    #[Override]
     public function key(): string
     {
         return self::KEY;
     }
 
+    #[Override]
     public function label(): string
     {
         return 'Claude';
     }
 
+    #[Override]
     public function mark(): DriverMarkData
     {
         return DriverMarkData::inBrandColours($this->label(), '/images/drivers/claude-code.svg');
     }
 
+    #[Override]
     public function drivers(): array
     {
         return [
@@ -49,6 +54,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function toolLabels(): array
     {
         return [
@@ -67,21 +73,25 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function hookProtocol(): string
     {
         return HookProtocol::class;
     }
 
+    #[Override]
     public function resourceFolder(): string
     {
         return __DIR__.'/resources';
     }
 
+    #[Override]
     public function terminalFolder(): string
     {
         return resource_path('terminal-programs/claude');
     }
 
+    #[Override]
     public function sharedTerminalFiles(): array
     {
         return [
@@ -89,36 +99,43 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function agentDriver(): string
     {
         return StreamJsonDriver::class;
     }
 
+    #[Override]
     public function terminalDriver(): string
     {
         return TerminalDriver::class;
     }
 
+    #[Override]
     public function models(): array
     {
         return Model::cases();
     }
 
+    #[Override]
     public function efforts(): array
     {
         return Effort::cases();
     }
 
+    #[Override]
     public function cheapestModel(): DriverModel
     {
         return Model::Haiku;
     }
 
+    #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;
     }
 
+    #[Override]
     public function signIns(): array
     {
         return [
@@ -130,6 +147,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     /**
      * Claude's login file holds its tokens only, so it never names whoever signed in.
      */
+    #[Override]
     public function accountNameIn(string $login): Option
     {
         return None::create();
@@ -139,6 +157,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * Claude's login reads the pasted code from its terminal, so the code, then Enter, is fed to it once the reply file
      * holds it.
      */
+    #[Override]
     public function loginCommand(): array
     {
         $reply = self::LOGIN_CODE_FILE;
@@ -152,11 +171,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    #[Override]
     public function takesLoginCode(): bool
     {
         return true;
     }
 
+    #[Override]
     public function loginChallengeIn(string $output): Option
     {
         $plain = EscapeRemover::plainTextOf($output);
@@ -169,11 +190,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return new Some(new LoginChallengeData($match[0], None::create()));
     }
 
+    #[Override]
     public function loginFile(): string
     {
         return '.credentials.json';
     }
 
+    #[Override]
     public function loginFileContentsFor(string $secret): string
     {
         return json_encode([
@@ -181,11 +204,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ], JSON_THROW_ON_ERROR);
     }
 
+    #[Override]
     public function sessionsPathInContainer(): string
     {
         return '/home/agent/.claude/projects';
     }
 
+    #[Override]
     public function loginFilePathInContainer(): string
     {
         return '/home/agent/.claude/.credentials.json';

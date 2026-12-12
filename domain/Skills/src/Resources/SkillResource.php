@@ -7,6 +7,7 @@ namespace Domain\Skills\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -32,6 +33,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
     /**
      * The notice that says whether the skill is now required.
      */
+    #[Override]
     public function actionNotice(): string
     {
         $setting = $this->isRequired ? 'required' : 'optional';
@@ -42,6 +44,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
     /**
      * What the user reads once the skill is created.
      */
+    #[Override]
     public function createdNotice(): string
     {
         return 'Skill created.';

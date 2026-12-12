@@ -13,6 +13,7 @@ use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * Writes a model's scopes and query starters into its doc block as returning a ModelQuery of the model, with each
@@ -32,6 +33,7 @@ final class ModelQueryScopeHook implements ModelHookInterface
     /**
      * {@inheritDoc}
      */
+    #[Override]
     public function run(ModelsCommand $command, Model $model): void
     {
         $queryType = '\\'.ModelQuery::class.'<static>';

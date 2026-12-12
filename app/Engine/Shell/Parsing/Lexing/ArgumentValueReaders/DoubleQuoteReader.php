@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+use Override;
 
 /**
  * Reads a double quoted range, "..." or $"...", where parameters, substitutions and a few escapes still count.
@@ -27,11 +28,13 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
         private LiteralReader $literals,
     ) {}
 
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === '"' || $cursor->startsWith('$"');
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();

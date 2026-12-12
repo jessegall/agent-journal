@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
 use App\Drivers\Exceptions\ProgramUnreachable;
+use Override;
 
 /**
  * The Unix socket a program serves inside a container that outlives it, such as an agent's turn: closing it leaves the
@@ -22,6 +23,7 @@ final class UnixSocket implements ProgramSocket
 
     public function __construct(private readonly string $socketPath) {}
 
+    #[Override]
     public function stream()
     {
         if (is_resource($this->stream)) {
@@ -31,6 +33,7 @@ final class UnixSocket implements ProgramSocket
         return $this->stream = $this->connect();
     }
 
+    #[Override]
     public function close(): void
     {
         if (is_resource($this->stream)) {

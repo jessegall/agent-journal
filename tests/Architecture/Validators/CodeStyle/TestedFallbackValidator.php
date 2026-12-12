@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
@@ -40,11 +41,13 @@ final readonly class TestedFallbackValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'tested-fallback:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -60,12 +63,14 @@ final readonly class TestedFallbackValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Say the fallback once: getOrThrow(...) or ?? throw, or a map that ends in the return. Fix the throwing '
             .'ones with php tools/refactor tested-fallbacks --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new TestedFallbackRemover();
@@ -184,6 +189,7 @@ final readonly class TestedFallbackValidator extends CodeValidator
     /**
      * A fallback tested away in the next statement is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -191,6 +197,7 @@ final readonly class TestedFallbackValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

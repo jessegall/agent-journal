@@ -10,6 +10,7 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a profile; what is left out stays.')]
 final class UpdateProfileTool extends CommandTool
@@ -23,6 +24,7 @@ final class UpdateProfileTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

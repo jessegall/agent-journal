@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -32,16 +33,19 @@ final readonly class AgentTextToolNameValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'agent-text-tool-names:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain', 'lang']);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -66,6 +70,7 @@ final readonly class AgentTextToolNameValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name the tool in agent text, not a journal command line.';
@@ -76,6 +81,7 @@ final readonly class AgentTextToolNameValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

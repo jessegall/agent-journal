@@ -8,6 +8,7 @@ use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -17,11 +18,13 @@ use PhpOption\Some;
  */
 final readonly class RedirectReader implements TokenReader
 {
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->startsProcessSubstitution() && $this->redirectAt($cursor)->isDefined();
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): Token
     {
         $start = $cursor->position();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
+use Override;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
@@ -28,6 +29,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 
     public function __construct(private readonly string $since, private readonly string $type) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $options = [];
@@ -40,6 +42,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
         return new self($options['since'] ?? '', $options['type'] ?? '');
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -111,6 +114,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
      * The words after the tool's name limit it: since and type are read, and without them nothing is limited. The run
      * itself reads every name of the project, so only its arguments are proven here.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

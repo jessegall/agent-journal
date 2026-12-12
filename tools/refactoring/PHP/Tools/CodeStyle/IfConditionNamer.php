@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node\Arg;
@@ -51,6 +52,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $accepted = []) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $accepted = [];
@@ -63,6 +65,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return new self($accepted);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -387,6 +390,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
      * the joined condition only, and given a reviewed plan it moves that condition into a private question method;
      * nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

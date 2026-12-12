@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -20,6 +21,7 @@ final class CollectionValueRewriter extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -53,6 +55,7 @@ final class CollectionValueRewriter extends RefactorTool
     /**
      * array_values around all() becomes values()->all(), and nothing else changes.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -60,6 +63,7 @@ final class CollectionValueRewriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

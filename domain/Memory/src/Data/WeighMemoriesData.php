@@ -7,6 +7,7 @@ namespace Domain\Memory\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Records\Attributes\IntegerValuesBetween;
 use Laravel\Mcp\Request;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
@@ -25,6 +26,7 @@ final class WeighMemoriesData extends JournalData
     /**
      * The weights the tool's arguments list, each with the number of its memory.
      */
+    #[Override]
     public static function fromTool(Request $request): static
     {
         return self::validateAndCreate(['weights' => array_column($request->array('memories'), 'weight', 'number')]);

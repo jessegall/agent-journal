@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language\Lexing;
 
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\Token;
+use Override;
 
 /**
  * One token of a script, with its text as it was written.
@@ -18,11 +19,13 @@ final readonly class ScriptToken implements Token
         private SourceSpan $span,
     ) {}
 
+    #[Override]
     public function span(): SourceSpan
     {
         return $this->span;
     }
 
+    #[Override]
     public function isSyntax(): bool
     {
         return $this->type !== ScriptTokenType::Comment;

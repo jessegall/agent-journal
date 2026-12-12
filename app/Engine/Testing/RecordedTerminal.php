@@ -6,6 +6,7 @@ namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -42,6 +43,7 @@ final class RecordedTerminal implements TerminalConnection
     /**
      * Checks the typed text against the next recorded keys.
      */
+    #[Override]
     public function type(string $text): void
     {
         $expected = array_shift($this->keys) ?? Assert::fail("The recording expects no more typing, but got {$text}.");
@@ -49,6 +51,7 @@ final class RecordedTerminal implements TerminalConnection
         Assert::assertSame($expected, $text, 'Text was typed that the recording does not hold.');
     }
 
+    #[Override]
     public function readScreen(float $seconds): Option
     {
         $screen = array_shift($this->screens);
@@ -65,6 +68,7 @@ final class RecordedTerminal implements TerminalConnection
     /**
      * Closes the terminal.
      */
+    #[Override]
     public function close(): void
     {
         $this->isClosed = true;

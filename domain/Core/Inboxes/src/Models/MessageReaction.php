@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * A reaction an actor gave a message.
@@ -36,6 +37,7 @@ final class MessageReaction extends ChildModel
 {
     public const string|null UPDATED_AT = null;
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -61,6 +63,7 @@ final class MessageReaction extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): MessageReactionResource
     {
         return MessageReactionResource::from($this);
@@ -71,6 +74,7 @@ final class MessageReaction extends ChildModel
     /**
      * @return BelongsTo<Message, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Message::class, 'message_id');

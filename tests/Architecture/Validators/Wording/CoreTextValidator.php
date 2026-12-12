@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -33,6 +34,7 @@ final readonly class CoreTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'core-text:1';
@@ -41,11 +43,13 @@ final readonly class CoreTextValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('app')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $holdsInterface = self::regexMatch(self::INTERFACE_LINE, $file->code) === 1;
@@ -62,6 +66,7 @@ final readonly class CoreTextValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Keep Core free of desks that are actors, bound interfaces and domain names.';
@@ -95,6 +100,7 @@ final readonly class CoreTextValidator extends CodeValidator
      * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names
      * no domain; ActorCategoryRuleTest keeps code from choosing by the type of actor. A planted file that breaks a rule is caught.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

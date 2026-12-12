@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -37,6 +38,7 @@ final readonly class WireTestsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'wire-tests:1';
@@ -45,6 +47,7 @@ final readonly class WireTestsValidator extends CodeValidator
     /**
      * @return non-empty-list<string>
      */
+    #[Override]
     public function fileNames(): array
     {
         return ['*'];
@@ -53,11 +56,13 @@ final readonly class WireTestsValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('tests')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen(base_path()) + 1);
@@ -85,6 +90,7 @@ final readonly class WireTestsValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Move a test over the wire into tests/Wire and mark every test there #[OverTheWire]; '
@@ -97,6 +103,7 @@ final readonly class WireTestsValidator extends CodeValidator
      * A test of what crosses the wire lives in tests/Wire, the suite composer test leaves out, and says so with
      * #[OverTheWire]; every test there says so too. No test file still calls a mock by its old name.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

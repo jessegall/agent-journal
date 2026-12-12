@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Tests;
 
 use App\Engine\Reflection\Reflector;
 use Illuminate\Foundation\Testing;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use PHPUnit\Framework;
 use Tests\Architecture\Engine\CodeValidator;
@@ -25,11 +26,13 @@ final readonly class TestClassMethodScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'test-class-methods';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
@@ -77,6 +80,7 @@ final readonly class TestClassMethodScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -84,6 +88,7 @@ final readonly class TestClassMethodScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('method collisions are reported without loading the test class', ['tests/Fixtures/TestMethods/NoteCase.php'], [['class' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'parent' => 'Illuminate\Foundation\Testing\TestCase', 'methods' => []], ['class' => 'Tests\Fixtures\TestMethods\NoteCase', 'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'methods' => [['name' => 'post', 'line' => 13, 'protected' => false], ['name' => 'AssertSame', 'line' => 15, 'protected' => true], ['name' => 'setUp', 'line' => 17, 'protected' => true], ['name' => 'postNote', 'line' => 19, 'protected' => false]]]])];

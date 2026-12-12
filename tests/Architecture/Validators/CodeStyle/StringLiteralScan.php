@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpToken;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -23,11 +24,13 @@ final readonly class StringLiteralScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'string-literals-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $strings = array_filter(PhpToken::tokenize($file->code), self::isStringLiteral(...));
@@ -53,6 +56,7 @@ final readonly class StringLiteralScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -60,6 +64,7 @@ final readonly class StringLiteralScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('browser labels and server page texts are read', ['tests/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];

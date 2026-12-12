@@ -16,6 +16,7 @@ use Domain\Projects\Resources\ProjectLinkResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -58,6 +59,7 @@ final class ProjectLink extends ChildModel
     /**
      * @return array<string, mixed>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -127,6 +129,7 @@ final class ProjectLink extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ProjectLinkResource
     {
         return ProjectLinkResource::from($this);
@@ -153,6 +156,7 @@ final class ProjectLink extends ChildModel
     /**
      * @return BelongsTo<Project, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');

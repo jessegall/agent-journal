@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
@@ -48,6 +49,7 @@ final class ToolDataWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -268,6 +270,7 @@ final class ToolDataWriter extends RefactorTool
             /**
              * The node copied with its places in the file left out.
              */
+            #[Override]
             public function enterNode(Node $node): Node
             {
                 $copy = clone $node;
@@ -307,6 +310,7 @@ final class ToolDataWriter extends RefactorTool
     /**
      * The tool's fixtures: a tool hands the request on whole, or the Data reads it in its own fromTool().
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -314,6 +318,7 @@ final class ToolDataWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

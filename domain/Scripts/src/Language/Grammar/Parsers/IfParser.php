@@ -8,12 +8,14 @@ use Domain\Scripts\Language\Grammar\Nodes\IfNode;
 use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\SourcePosition;
+use Override;
 
 /**
  * Parses IF with its condition, its statements, the ones after ELSE, and its END.
  */
 final readonly class IfParser implements StatementTypeParser
 {
+    #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $cursor->enter();

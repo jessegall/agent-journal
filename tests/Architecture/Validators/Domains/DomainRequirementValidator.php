@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -32,11 +33,13 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'domain-requirement:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -69,6 +72,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
      * @param  array<string, list<Fact>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $requires = [];
@@ -96,6 +100,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
         return $unique;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A domain uses only core and the domains it requires: add the domain to requires() where the use is '
@@ -169,6 +174,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * A domain using a domain it does not require is found, and one it requires through another is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -176,6 +182,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

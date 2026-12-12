@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a skill with the next skill number.')]
 final class CreateSkillTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateSkillTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use Override;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -20,6 +21,7 @@ final class JournalBaseSwitcher extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -46,6 +48,7 @@ final class JournalBaseSwitcher extends RefactorTool
     /**
      * The tool's fixtures: each class on a Spatie base moves to the journal's base.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -53,6 +56,7 @@ final class JournalBaseSwitcher extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -22,11 +23,13 @@ final readonly class RepositoryNameScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'repository-names-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $declarations = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
@@ -52,6 +55,7 @@ final readonly class RepositoryNameScan extends CodeValidator
      * model method, a resolver property or a read by id, and a write is the command that makes it. A value or a job
      * about a git repository, in a Data or Jobs folder, is not one.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -59,6 +63,7 @@ final readonly class RepositoryNameScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];

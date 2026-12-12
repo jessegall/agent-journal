@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Lexing\TokenReaders;
 use Domain\Scripts\Language\Lexing\ScriptCursor;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use Override;
 
 /**
  * Reads a text in double quotes, in which a backslash escapes the character after it. A text ends on its own line.
@@ -17,11 +18,13 @@ final readonly class TextReader implements TokenReader
 
     private const string ESCAPE = '\\';
 
+    #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
         return $cursor->peek() === self::QUOTE;
     }
 
+    #[Override]
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -27,11 +28,13 @@ final readonly class CollectionValuesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'collection-values:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -43,12 +46,14 @@ final readonly class CollectionValuesValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Chain the list: ->values()->all() in place of array_values(...->all()). Fix them all with '
             .'php tools/refactor collection-values --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new CollectionValueRewriter();
@@ -79,6 +84,7 @@ final readonly class CollectionValuesValidator extends CodeValidator
     /**
      * No collection is listed with array_values() around its all().
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -86,6 +92,7 @@ final readonly class CollectionValuesValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

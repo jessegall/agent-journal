@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Data;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\IntersectionType;
@@ -35,11 +36,13 @@ final class DataBuilderWriter extends CodeGenerator
 
     private const string BUILDING = 'App\Engine\Data\ValueBuilding';
 
+    #[Override]
     public static function key(): string
     {
         return 'data-builder';
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -50,6 +53,7 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * Has each buildable class use its builder trait and gives the trait and the builder class of every one.
      */
+    #[Override]
     protected function generate(CodebaseTree $tree): array
     {
         $files = [];
@@ -313,6 +317,7 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * A buildable class gets its trait, its builder class and the use of its trait.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -320,6 +325,7 @@ final class DataBuilderWriter extends CodeGenerator
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

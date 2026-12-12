@@ -12,6 +12,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Override;
 
 /**
  * Reads the terminal panel of the chat the address names.
@@ -31,6 +32,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver
      *
      * @return list<ChatTerminalLineData>
      */
+    #[Override]
     public function resolve(): array
     {
         $subject = $this->request->runSubject();

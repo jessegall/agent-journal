@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
@@ -33,6 +34,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $names) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $names = [];
@@ -48,6 +50,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         return new self($names);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -203,6 +206,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
     /**
      * The tool's fixtures: named ternaries and a yield from become locals, one with no name stays.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -210,6 +214,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

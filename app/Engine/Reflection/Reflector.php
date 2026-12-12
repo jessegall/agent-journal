@@ -13,6 +13,7 @@ use App\Engine\Reflection\Exceptions\PropertyMissing;
 use Closure;
 use Error;
 use Illuminate\Container\Container;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -693,6 +694,7 @@ final class Reflector implements Contracts\Reflector
      * @param  callable(T): void  $initializer
      * @return T
      */
+    #[Override]
     public function newLazyGhost(callable $initializer): object
     {
         return $this->type->newLazyGhost($initializer);
@@ -790,11 +792,13 @@ final class Reflector implements Contracts\Reflector
         return $property;
     }
 
+    #[Override]
     public function hasMethod(string $name): bool
     {
         return $this->type->hasMethod($name);
     }
 
+    #[Override]
     public function hasPublicInstanceMethod(string $name): bool
     {
         if (! $this->hasMethod($name)) {
@@ -804,6 +808,7 @@ final class Reflector implements Contracts\Reflector
         return $this->method($name)->isPublicInstance();
     }
 
+    #[Override]
     public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
     {
         return $this->method($name)->invokeOn($target, ...$arguments);

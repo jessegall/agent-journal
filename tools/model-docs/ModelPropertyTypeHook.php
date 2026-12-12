@@ -13,6 +13,7 @@ use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
@@ -48,6 +49,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     /**
      * {@inheritDoc}
      */
+    #[Override]
     public function run(ModelsCommand $command, Model $model): void
     {
         $columns = $this->columnTypesOf($model);

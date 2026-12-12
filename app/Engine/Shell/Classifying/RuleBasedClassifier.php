@@ -24,6 +24,7 @@ use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\ShellLineReader;
+use Override;
 
 /**
  * Classifies a shell line by the classification rules the journal ships: each segment's program is classified by the first
@@ -46,6 +47,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         private RuleCallClassifier $ruleCalls,
     ) {}
 
+    #[Override]
     public function classify(ShellLine $line): LineClassification
     {
         return $this->classifyLineAt($line, 0);

@@ -10,6 +10,7 @@ use App\Http\Data\DialogDraftData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * The signed-in actor's newest draft of a creation dialog, read from the domain that drafts them; none while no domain
@@ -28,6 +29,7 @@ final readonly class DialogDraftResolver implements PageResolver
     /**
      * The newest draft, or none.
      */
+    #[Override]
     public function resolve(): DialogDraftData|null
     {
         foreach ($this->domains->providing(DialogDraftProvider::class) as $domain) {

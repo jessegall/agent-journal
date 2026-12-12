@@ -7,6 +7,7 @@ namespace Domain\Tasks\Http\Filters;
 use App\Http\Filters\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * The filters of the tasks list: the tasks still to finish, the finished ones, or all.
@@ -17,6 +18,7 @@ enum TaskListFilter: string implements ListFilter
     case Open = 'open';
     case Done = 'done';
 
+    #[Override]
     public function label(): string
     {
         return match ($this) {
@@ -29,6 +31,7 @@ enum TaskListFilter: string implements ListFilter
     /**
      * @param  Builder<covariant Model>  $query
      */
+    #[Override]
     public function filter(Builder $query): void
     {
         match ($this) {

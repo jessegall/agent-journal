@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -48,11 +49,13 @@ final readonly class EagerPageValueScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'eager-page-values-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -179,6 +182,7 @@ final readonly class EagerPageValueScan extends CodeValidator
      * Every page prop that holds more than a scalar is lazy (ClosureLazy or an Inertia prop type), so a partial reload
      * never works out a prop it does not send; only a string, number, boolean or null may be plain.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -186,6 +190,7 @@ final readonly class EagerPageValueScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];

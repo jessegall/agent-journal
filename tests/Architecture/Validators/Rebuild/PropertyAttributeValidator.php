@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Rebuild;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
@@ -30,11 +31,13 @@ final readonly class PropertyAttributeValidator extends CodeValidator
         'findAttribute',
     ];
 
+    #[Override]
     public function key(): string
     {
         return 'property-attribute:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -54,6 +57,7 @@ final readonly class PropertyAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Ask the attribute, not the property it is written on: implement PropertyAttribute, and let the '
@@ -96,6 +100,7 @@ final readonly class PropertyAttributeValidator extends CodeValidator
     /**
      * A loop over attributes that reads their property is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -103,6 +108,7 @@ final readonly class PropertyAttributeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

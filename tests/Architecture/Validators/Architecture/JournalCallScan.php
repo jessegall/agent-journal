@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\CodeValidator;
@@ -24,11 +25,13 @@ final readonly class JournalCallScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'journal-calls-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $calls = NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class);
@@ -84,6 +87,7 @@ final readonly class JournalCallScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -91,6 +95,7 @@ final readonly class JournalCallScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];

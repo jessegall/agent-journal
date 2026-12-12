@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
@@ -47,6 +48,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $locations = [];
@@ -65,6 +67,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         return new self($locations, $names, dirname(__DIR__, 5));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -356,6 +359,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
      * A flagged ternary assigned to a variable becomes a private method named for it; a short ternary, a ternary
      * with nothing to name it by and a line nobody flagged stay as written. Nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -363,6 +367,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

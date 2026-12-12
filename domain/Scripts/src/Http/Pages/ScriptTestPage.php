@@ -12,6 +12,7 @@ use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Resolvers\ScriptTestPanelDataResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,31 +29,37 @@ final class ScriptTestPage extends ScriptPanelPageLayout
     #[DataResolver(ScriptTestPanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
     public LiveProp|ScriptTestPanelData|null $test;
 
+    #[Override]
     public static function key(): string
     {
         return 'test';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Test';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Activity;
     }
 
+    #[Override]
     public static function route(): string
     {
         return 'scripts.test';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 20;
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/reader/ScriptTestPanel');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
@@ -50,11 +51,13 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'first-wrapped-in-option:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -68,12 +71,14 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Ask the query for its Option: ->option() in place of ->first() wrapped in Option::fromValue. Fix them '
             .'all with php tools/refactor query-option-calls --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new QueryOptionCallWriter();
@@ -232,6 +237,7 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
     /**
      * No model query is read with first() and wrapped in an Option by hand.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -239,6 +245,7 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $fault = "\tfirst() wrapped in Option::fromValue: call option() on the query";

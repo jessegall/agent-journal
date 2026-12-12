@@ -7,6 +7,7 @@ namespace Domain\Notifications\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Notifications\Http\Data\NotificationBellData;
 use Illuminate\Routing\UrlGenerator;
+use Override;
 
 /**
  * The bell's texts and the address of the notifications page.
@@ -20,6 +21,7 @@ final readonly class NotificationBellDataResolver implements PageResolver
     /**
      * The bell's label, the word after its count, its link and the texts of its list.
      */
+    #[Override]
     public function resolve(): NotificationBellData
     {
         $href = $this->urls->route('notifications.index', absolute: false);

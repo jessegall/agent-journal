@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Comments\Models\Comment;
+use Override;
 
 /**
  * Every comment, newest number first: the list every comment page shows.
@@ -20,6 +21,7 @@ abstract class CommentsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'comments/Index';
@@ -28,11 +30,13 @@ abstract class CommentsPageLayout extends ListPageLayout
     /**
      * The title of the comments list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Comments';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Comment::query()->newestNumberFirst());
@@ -41,6 +45,7 @@ abstract class CommentsPageLayout extends ListPageLayout
     /**
      * The notice shown when there are no comments.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -50,6 +55,7 @@ abstract class CommentsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('comments.index');

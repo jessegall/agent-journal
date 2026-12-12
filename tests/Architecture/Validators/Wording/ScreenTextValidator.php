@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -40,16 +41,19 @@ final readonly class ScreenTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'screen-texts:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue', '*.ts', '*.php'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -60,6 +64,7 @@ final readonly class ScreenTextValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (array_any(self::SKIPPED_PATH_SEGMENTS, fn (string $segment) => str_contains($file->path, $segment))) {
@@ -77,6 +82,7 @@ final readonly class ScreenTextValidator extends CodeValidator
         return array_map(fn (array $text) => "{$text[0]}\t{$text[1]}", $found);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Read each screen text aloud, rewrite what a user would not say (a label is the short word a dashboard '
@@ -225,6 +231,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

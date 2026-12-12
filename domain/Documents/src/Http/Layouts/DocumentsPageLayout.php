@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
+use Override;
 
 /**
  * Every document, newest number first: the list every document page shows.
@@ -26,6 +27,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'documents/Index';
@@ -34,11 +36,13 @@ abstract class DocumentsPageLayout extends ListPageLayout
     /**
      * The heading of the documents page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Documents';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Document::query()->newestNumberFirst());
@@ -47,6 +51,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no documents.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -56,6 +61,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New document', 'documents.create');
@@ -63,6 +69,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -79,6 +86,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('documents.index');

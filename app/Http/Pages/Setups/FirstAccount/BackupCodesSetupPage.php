@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Models\User;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -55,21 +56,25 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/BackupCodes';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Save your backup codes';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'If you lose your phone, each code lets you sign in once.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => "I've saved them"]));

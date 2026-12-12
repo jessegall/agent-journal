@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -68,11 +69,13 @@ final readonly class StoreContractValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'store-contract:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -84,6 +87,7 @@ final readonly class StoreContractValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A store of the engine is named Store and implements ResourceStore, the API of a domain is named Api and '
@@ -91,6 +95,7 @@ final readonly class StoreContractValidator extends CodeValidator
             .'interface with php tools/refactor store-interfaces --apply; move any other method out of the class.';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new StoreInterfaceWriter();
@@ -167,6 +172,7 @@ final readonly class StoreContractValidator extends CodeValidator
     /**
      * Every store implements ResourceStore and only queries or dispatches.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -174,6 +180,7 @@ final readonly class StoreContractValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -10,6 +10,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a profile with the next profile number.')]
 final class CreateProfileTool extends CommandTool
@@ -23,6 +24,7 @@ final class CreateProfileTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         $start = ProfileSchema::start($schema, $this->providers);

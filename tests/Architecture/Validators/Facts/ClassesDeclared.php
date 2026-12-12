@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Facts;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -24,11 +25,13 @@ final readonly class ClassesDeclared extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'classes-declared-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_values(array_filter(array_map(
@@ -43,6 +46,7 @@ final readonly class ClassesDeclared extends CodeValidator
      * No unit test takes the database: a test that needs rows is a command, state or entry test, so the unit tests stay
      * fast and run without one.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -50,6 +54,7 @@ final readonly class ClassesDeclared extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every method of an interface or abstract class is described (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a method without a description is found (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a trait with a missing requirement is listed (1)', ['tests/Fixtures/TraitInterfaces'], ['Tests\Fixtures\TraitInterfaces\MarkedItem', 'Tests\Fixtures\TraitInterfaces\UnmarkedItem'])];

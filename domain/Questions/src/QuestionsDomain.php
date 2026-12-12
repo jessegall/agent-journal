@@ -20,6 +20,7 @@ use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
+use Override;
 
 /**
  * The Questions domain: a choice only the user can make, asked with its context and answered once.
@@ -28,16 +29,19 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [];
     }
 
+    #[Override]
     public function api(): string
     {
         return QuestionsApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -48,6 +52,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -58,16 +63,19 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -75,6 +83,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -82,16 +91,19 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new QuestionSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -100,16 +112,19 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('questions.index', 'Questions', Icon::Records));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];
     }
 
+    #[Override]
     public function recordCards(): array
     {
         return [

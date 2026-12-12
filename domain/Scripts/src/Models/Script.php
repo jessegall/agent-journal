@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Optional;
@@ -73,6 +74,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
     private const int NAME_MAX_LENGTH = 120;
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -133,6 +135,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $this->raise(new ScriptUpdated($this->id));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -161,6 +164,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return ScriptParser::parse($this->workingCopy());
     }
 
+    #[Override]
     public function asResource(): ScriptResource
     {
         return ScriptResource::from($this);
@@ -169,6 +173,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * The script with its owner and its source.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return ScriptReaderData::from($this);
@@ -177,6 +182,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * The script as an item of the scripts list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return ScriptListItemData::from($this);
@@ -272,6 +278,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * The script's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return ScriptActionsData::from($this);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Tests;
 
 use Illuminate\Container\Container;
+use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
@@ -17,6 +18,7 @@ final class ToolTestSectionWriter extends TestSectionWriter
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function home(): TestHome
     {
         return TestHome::tools();
@@ -28,6 +30,7 @@ final class ToolTestSectionWriter extends TestSectionWriter
      * Its own tests: a tiny project whose tool folder holds a listed tool, an unlisted tool, an abstract tool and a
      * class that is no tool.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

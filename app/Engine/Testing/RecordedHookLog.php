@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -56,6 +57,7 @@ final class RecordedHookLog implements HookLog
         $this->stopRefusals[$number] = $reason;
     }
 
+    #[Override]
     public function callsAfter(string $token, int $number): array
     {
         $after = [];

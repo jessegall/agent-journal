@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Pages\PageObject;
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -25,11 +26,13 @@ final readonly class PageLayoutNameValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-layout-names:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -53,6 +56,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name each abstract page object for its layout and keep it in a Layouts folder.';
@@ -64,6 +68,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
      * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder (app/Http/Layouts, a
      * domain's src/Http/Layouts); only the root PageObject does not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -71,6 +76,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('an abstract page object not named or placed as a layout is found', ['tests/Fixtures/PageLayoutNames'], ['12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not named a layout', '12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not in a Layouts folder', '12	Tests\Fixtures\PageLayoutNames\MisplacedPageLayout is not in a Layouts folder'])];

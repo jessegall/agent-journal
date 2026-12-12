@@ -11,6 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
+use Override;
 use Tests\Engine\Fixtures\TestDomain;
 
 /**
@@ -24,6 +25,7 @@ abstract class TestDomainTestCase extends EngineTestCase
      */
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
@@ -32,11 +33,13 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'unpacked-object:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -50,12 +53,14 @@ final readonly class UnpackedObjectValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Hand the method the object and let it read the properties itself. Fix them all with php tools/refactor '
             .'object-parameters --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ObjectParameterWriter();
@@ -231,6 +236,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
      * A private method every call hands two properties of one object is found; one handed properties of $this, or of
      * one object by only some calls, passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -238,6 +244,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

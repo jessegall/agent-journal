@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -46,11 +47,13 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
     public const string ACTOR_PROPERTY = 'authenticatedActorId';
 
+    #[Override]
     public function key(): string
     {
         return 'unused-command-property:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return self::factsOf($file->statements);
@@ -62,17 +65,20 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return self::findingsOf(array_merge([], ...array_values($facts)));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Keep only what the handler uses: remove the property, or implement AuthenticatedCommand where the '
             .'handler uses the actor. Fix them all with php tools/refactor unused-command-properties --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new UnusedCommandPropertyRemover();
@@ -371,6 +377,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
     /**
      * An unused command property and a command missing the actor interface are found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -378,6 +385,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -62,11 +63,13 @@ final readonly class CoreDomainWordValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'core-domain-word:3:'.sha1(implode(',', $this->words()));
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return [
@@ -77,6 +80,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -89,6 +93,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch(self::GENERATED, $file->path) === 1) {
@@ -119,6 +124,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Core never mentions a domain: rename the name, or write the comment, string or example without the '
@@ -218,6 +224,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     /**
      * Core names no domain word in a file name, code, comment or string.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -225,6 +232,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

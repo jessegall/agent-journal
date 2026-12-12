@@ -23,6 +23,7 @@ use App\Engine\Testing\RecordedProgram;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\EventRecorder;
@@ -65,6 +66,7 @@ final class TerminalDriverTest extends EngineTestCase
              */
             public function __construct(private array &$refusals) {}
 
+            #[Override]
             public function output(DriverOutput $output): void
             {
                 try {
@@ -76,11 +78,13 @@ final class TerminalDriverTest extends EngineTestCase
                 $this->run = null;
             }
 
+            #[Override]
             public function hook(HookCall $call): HookResponse
             {
                 return HookResponse::neutral();
             }
 
+            #[Override]
             public function ended(DriverExit $exit): void {}
         };
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);

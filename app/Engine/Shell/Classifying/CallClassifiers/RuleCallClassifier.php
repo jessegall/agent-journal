@@ -9,6 +9,7 @@ use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
+use Override;
 
 /**
  * Classifies a call by its program's rules; a program the journal has no rules for is unknown. It reads every call
@@ -18,11 +19,13 @@ final readonly class RuleCallClassifier implements CallClassifier
 {
     public function __construct(private ClassificationRuleSetData $rules) {}
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return true;
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         $programRules = $this->rules->rulesOf($call->program);

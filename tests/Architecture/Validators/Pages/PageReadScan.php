@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -48,11 +49,13 @@ final readonly class PageReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-read-refusal-header-eager-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $calls = NodeIndex::findInstanceOf($file->statements, MethodCall::class);
@@ -218,6 +221,7 @@ final readonly class PageReadScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -225,6 +229,7 @@ final readonly class PageReadScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 16, 21, 27, 34])];

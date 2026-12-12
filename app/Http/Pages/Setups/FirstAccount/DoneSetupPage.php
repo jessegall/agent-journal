@@ -10,6 +10,7 @@ use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Models\User;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -37,26 +38,31 @@ final class DoneSetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Done';
     }
 
+    #[Override]
     protected function title(): string
     {
         return "You're all set, {$this->firstName()}";
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Next, connect a project to start working.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Connect a project']));
     }
 
+    #[Override]
     protected function isCentred(): bool
     {
         return true;

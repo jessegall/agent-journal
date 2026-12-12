@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -25,11 +26,13 @@ final readonly class PageComponentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-components-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         self::regexMatchAll(self::RELATIVE, $file->code, $relative);
@@ -66,6 +69,7 @@ final readonly class PageComponentScan extends CodeValidator
      * Every component a page names by a literal path exists under its owner's resources/js folder: core's, or the folder
      * of the domain it names, in that domain's exact case, so a misspelt owner fails here, not when the page opens.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -73,6 +77,7 @@ final readonly class PageComponentScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];

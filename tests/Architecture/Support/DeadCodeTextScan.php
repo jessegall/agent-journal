@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -17,11 +18,13 @@ final readonly class DeadCodeTextScan implements FileScan
 {
     public const string READING_GUIDE = '.ai/guidelines/reading-records.md';
 
+    #[Override]
     public function key(): string
     {
         return 'dead-code-text-'.sha1_file(__FILE__);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         preg_match_all('/\b[a-z][a-z0-9_-]*(?::|\.)[a-z][a-z0-9_.:-]*/i', $file->code, $found);

@@ -13,6 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.')]
 final class WeighMemoriesTool extends CommandTool
@@ -24,6 +25,7 @@ final class WeighMemoriesTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         $weighed = $schema->object([
@@ -42,6 +44,7 @@ final class WeighMemoriesTool extends CommandTool
     /**
      * Builds the command that weighs the memories.
      */
+    #[Override]
     protected function commandFor(Request $request): Command
     {
         $data = WeighMemoriesData::from($request);

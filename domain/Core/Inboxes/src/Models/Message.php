@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -72,6 +73,7 @@ final class Message extends ChildModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -130,6 +132,7 @@ final class Message extends ChildModel
     /**
      * Removes the message; its readers and uploads go with it through their cascading keys.
      */
+    #[Override]
     public function delete(): bool
     {
         $inboxId = $this->inbox_id;
@@ -235,6 +238,7 @@ final class Message extends ChildModel
         return $this->replies_to_message_id->map($this->root->getMessage(...));
     }
 
+    #[Override]
     public function asResource(): MessageResource
     {
         return MessageResource::from($this);
@@ -278,6 +282,7 @@ final class Message extends ChildModel
     /**
      * @return BelongsTo<Inbox, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');

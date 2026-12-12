@@ -25,6 +25,7 @@ use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\None;
 
 #[Tests(ProfileRootState::class)]
@@ -44,6 +45,7 @@ final class ProfileRootStateTest extends EngineTestCase
 
     private Actor $agent;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

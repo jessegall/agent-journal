@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
 use App\Engine\Docker\Contracts\DockerService;
+use Override;
 
 /**
  * The socket of a program that runs as its container's own command: closing it stops and removes the container.
@@ -20,11 +21,13 @@ final readonly class ContainerSocket implements ProgramSocket
         private string $containerId,
     ) {}
 
+    #[Override]
     public function stream()
     {
         return $this->socket->stream();
     }
 
+    #[Override]
     public function close(): void
     {
         $this->socket->close();

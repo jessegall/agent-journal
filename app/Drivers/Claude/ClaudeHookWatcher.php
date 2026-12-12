@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Enums\HookType;
+use Override;
 
 /**
  * The file watcher of Claude running on the user's own machine: the file an edit tool changed, read from the patch
@@ -19,6 +20,7 @@ use App\Engine\States\Enums\HookType;
  */
 final readonly class ClaudeHookWatcher implements FileWatcher
 {
+    #[Override]
     public function changesOf(HookCall $call): array
     {
         $isFinishedEdit = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;

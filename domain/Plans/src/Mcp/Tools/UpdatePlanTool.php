@@ -9,6 +9,7 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a plan\'s title, brief or status; what is left out stays.')]
 final class UpdatePlanTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdatePlanTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

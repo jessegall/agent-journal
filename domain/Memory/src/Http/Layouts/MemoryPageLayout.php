@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Models\Memory;
+use Override;
 
 /**
  * Every memory, newest number first: the list every memory page shows.
@@ -31,6 +32,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'memories/Index';
@@ -39,11 +41,13 @@ abstract class MemoryPageLayout extends ListPageLayout
     /**
      * The heading of the memories page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Memories';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Memory::query()->newestNumberFirst());
@@ -52,6 +56,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no memories.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -61,6 +66,7 @@ abstract class MemoryPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New memory', 'memories.create');
@@ -68,6 +74,7 @@ abstract class MemoryPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -82,6 +89,7 @@ abstract class MemoryPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('memories.index');

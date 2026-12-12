@@ -16,6 +16,7 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -29,6 +30,7 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The tasks page under the Tasks domain's pages.
      */
+    #[Override]
     final public function component(): string
     {
         return 'tasks/Index';
@@ -37,11 +39,13 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The heading of the tasks page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Tasks';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Task::query()->newestNumberFirst());
@@ -50,11 +54,13 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no tasks.
      */
+    #[Override]
     final protected function filterType(): Option
     {
         return new Some(TaskListFilter::class);
     }
 
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -67,6 +73,7 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The primary action: a new task.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::draft('New task', 'tasks.create');
@@ -77,6 +84,7 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The dialog of a new task.
      */
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -92,6 +100,7 @@ abstract class TasksPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('tasks.index');

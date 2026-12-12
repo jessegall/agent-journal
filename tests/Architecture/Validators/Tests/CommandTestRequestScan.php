@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -70,11 +71,13 @@ final readonly class CommandTestRequestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'command-test-requests-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $calls = NodeIndex::find($file->statements, self::sendsRequestCall(...));
@@ -148,6 +151,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -155,6 +159,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [21, 23, 27])];

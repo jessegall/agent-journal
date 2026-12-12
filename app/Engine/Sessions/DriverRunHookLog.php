@@ -7,6 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use Override;
 
 /**
  * The hook calls stored for driver runs.
@@ -15,6 +16,7 @@ final readonly class DriverRunHookLog implements HookLog
 {
     public function __construct(private DriverRunStore $runs) {}
 
+    #[Override]
     public function callsAfter(string $token, int $number): array
     {
         $run = $this->runs->openRunWithToken($token);

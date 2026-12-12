@@ -19,6 +19,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -55,16 +56,19 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
     public LiveProp|array $agentActivity;
 
+    #[Override]
     public static function key(): string
     {
         return 'chat';
     }
 
+    #[Override]
     public static function label(): string
     {
         return 'Chat';
     }
 
+    #[Override]
     public static function icon(): Icon
     {
         return Icon::Speech;
@@ -73,16 +77,19 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     /**
      * The address that opens the newest chat about the script, or the box that starts one.
      */
+    #[Override]
     public static function route(): string
     {
         return 'scripts.chat';
     }
 
+    #[Override]
     public static function position(): int
     {
         return 30;
     }
 
+    #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/conversation/ChatConversation');

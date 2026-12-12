@@ -8,6 +8,7 @@ use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
+use Override;
 
 /**
  * Leaves a program that runs source the classifier cannot see unknown: eval, source, . and the shells it does not
@@ -23,11 +24,13 @@ final readonly class SourceReaderCallClassifier implements CallClassifier
         'fish',
     ];
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return in_array($call->program, self::SOURCE_READERS, true);
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         return $call->unknown(UnresolvedReason::InterpretedSource);

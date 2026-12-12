@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -42,6 +43,7 @@ final class TaskLog extends ChildModel
 {
     private const string IMPORTANT_NOTE = 'important';
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -82,6 +84,7 @@ final class TaskLog extends ChildModel
         return ReaderLineData::from(['text' => $this->text, 'note' => $note]);
     }
 
+    #[Override]
     public function asResource(): TaskLogResource
     {
         return TaskLogResource::from($this);
@@ -92,6 +95,7 @@ final class TaskLog extends ChildModel
     /**
      * @return BelongsTo<Task, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'task_id');

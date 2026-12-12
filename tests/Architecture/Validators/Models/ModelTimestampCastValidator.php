@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -26,11 +27,13 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-timestamp-casts:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Models/')) {
@@ -60,6 +63,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Remove these timestamp casts.';
@@ -96,6 +100,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -103,6 +108,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

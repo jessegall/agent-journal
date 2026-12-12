@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Override;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -29,11 +30,13 @@ final readonly class PageComponentLoadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'page-component-loads-4';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Pages/')) {
@@ -92,6 +95,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
      * A component a page names draws what its page sent and never reads its own data through a loader: every page embeds
      * the data its components need, from its own resolvers.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -99,6 +103,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];

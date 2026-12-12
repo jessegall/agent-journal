@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a plan with its phases.')]
 final class DeletePlanTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeletePlanTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

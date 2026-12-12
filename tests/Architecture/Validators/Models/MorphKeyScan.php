@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
@@ -34,6 +35,7 @@ final readonly class MorphKeyScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'morph-keys-1';
@@ -42,6 +44,7 @@ final readonly class MorphKeyScan extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $results = [];
@@ -146,6 +149,7 @@ final readonly class MorphKeyScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -153,6 +157,7 @@ final readonly class MorphKeyScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every morph key constant names a morph property', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names no morph property is found', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names a promoted morph property passes', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property'])];

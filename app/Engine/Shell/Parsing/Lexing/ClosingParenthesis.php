@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Lexing;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
+use Override;
 
 /**
  * The parenthesis that closes a substitution: the first ) that no ( inside the substitution opened.
@@ -17,6 +18,7 @@ final class ClosingParenthesis implements TokenListEnd
 
     public function __construct(private readonly int $opening) {}
 
+    #[Override]
     public function isReachedBy(Token $token): bool
     {
         if (! $token instanceof OperatorToken) {
@@ -36,6 +38,7 @@ final class ClosingParenthesis implements TokenListEnd
         return false;
     }
 
+    #[Override]
     public function assertCanEndAt(LexingCursor $cursor): void
     {
         $cursor->refuse($this->opening, 'The substitution opened here is never closed.');

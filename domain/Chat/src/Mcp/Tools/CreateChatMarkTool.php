@@ -9,6 +9,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Enums\ChatMarkType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Draws a mark in a chat about what you are doing.')]
 final class CreateChatMarkTool extends CommandTool
@@ -20,6 +21,7 @@ final class CreateChatMarkTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

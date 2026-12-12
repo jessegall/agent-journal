@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Names;
 
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\Attributes\Tests;
+use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -40,6 +41,7 @@ final class TestNameRenamer extends RefactorTool
     /**
      * The one step: rename the misnamed tests.
      */
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -148,6 +150,7 @@ final class TestNameRenamer extends RefactorTool
      * Its own tests, on the test names fixtures: a test named for its topic takes the name of the class it names, and
      * a well named test is left alone.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -157,6 +160,7 @@ final class TestNameRenamer extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

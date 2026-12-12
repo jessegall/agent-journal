@@ -16,6 +16,7 @@ use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
+use Override;
 
 /**
  * The Autofill domain: an agent drafts a creation dialog from a sentence, and the dialog fills with its reply.
@@ -24,6 +25,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -32,11 +34,13 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return AutofillApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -45,11 +49,13 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [
@@ -59,11 +65,13 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -71,6 +79,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -78,16 +87,19 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -96,16 +108,19 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     /**
      * The domain shows no page in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of();
     }
 
+    #[Override]
     public function dialogDraftReader(): string
     {
         return DraftReader::class;
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

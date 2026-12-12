@@ -12,6 +12,7 @@ use Domain\Core\Actors\Events\ActorUpdated;
 use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * Someone who acts, named by its id: the root of the Actors domain.
@@ -67,16 +68,19 @@ final class Actor extends RootModel implements Contracts\Actor
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function getKey(): string
     {
         return (string) parent::getKey();
     }
 
+    #[Override]
     public function name(): string
     {
         return $this->name;
     }
 
+    #[Override]
     public function asResource(): ActorResource
     {
         return ActorResource::from($this);

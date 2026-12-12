@@ -9,6 +9,7 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -75,26 +76,31 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     /**
      * The step under the Integrations domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/GithubCommand';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'GitHub CLI on your machine';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Run one command where the GitHub CLI is signed in.';
     }
 
+    #[Override]
     protected function isWide(): bool
     {
         return true;
     }
 
+    #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));

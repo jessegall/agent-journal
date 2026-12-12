@@ -8,6 +8,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Http\CredentialServiceController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 /**
  * Binds the secret store to the client of the credentials container, and in the container itself answers its
@@ -15,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
  */
 final class SecretsServiceProvider extends ServiceProvider
 {
+    #[Override]
     public function register(): void
     {
         $this->app->bind(SecretStorage::class, CredentialServiceClient::class);

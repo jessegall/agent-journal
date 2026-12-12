@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\JournalData;
 use Laravel\Mcp\Request;
+use Override;
 
 /**
  * A new log line: its text, and whether the work differs from what the task asked.
@@ -20,6 +21,7 @@ final class CreateTaskLogData extends JournalData
     /**
      * The value class built from the tool's arguments, read its own way and checked by its rules.
      */
+    #[Override]
     public static function fromTool(Request $request): static
     {
         return self::validateAndCreate([

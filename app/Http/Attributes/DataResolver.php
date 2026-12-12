@@ -19,6 +19,7 @@ use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollProp;
+use Override;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Creation\CreationContext;
@@ -69,6 +70,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  CreationContext<*>  $creationContext
      * @return mixed
      */
+    #[Override]
     public function resolve(
         DataProperty $dataProperty,
         mixed $payload,
@@ -92,6 +94,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * A value in the payload never replaces the resolver's.
      */
+    #[Override]
     public function shouldBeReplacedWhenPresentInPayload(): bool
     {
         return true;

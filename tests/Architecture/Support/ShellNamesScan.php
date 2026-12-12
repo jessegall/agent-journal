@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -16,6 +17,7 @@ final readonly class ShellNamesScan implements FileScan
 {
     public function __construct(private string $root) {}
 
+    #[Override]
     public function key(): string
     {
         $version = sha1_file(__DIR__.'/ShellScript.php').sha1_file(__FILE__).sha1_file(__DIR__.'/DeclaredName.php');
@@ -23,6 +25,7 @@ final readonly class ShellNamesScan implements FileScan
         return 'shell-names-'.sha1($version);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = ProjectNameReader::projectPath($file->path, $this->root);

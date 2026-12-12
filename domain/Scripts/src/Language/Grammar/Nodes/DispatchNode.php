@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptValidator;
+use Override;
 
 /**
  * DISPATCH with a command's class and its named values.
@@ -22,16 +23,19 @@ final readonly class DispatchNode implements StatementNode
         public SourcePosition $position,
     ) {}
 
+    #[Override]
     public function keyword(): string
     {
         return 'DISPATCH';
     }
 
+    #[Override]
     public function summary(): string
     {
         return $this->commandClass;
     }
 
+    #[Override]
     public function run(ScriptEvaluation $evaluation): iterable
     {
         $values = [];
@@ -43,6 +47,7 @@ final readonly class DispatchNode implements StatementNode
         yield $evaluation->commandOf($this->commandClass, $values);
     }
 
+    #[Override]
     public function validate(ScriptValidator $validator): void
     {
         $validator->command($this->commandClass, $this->position);

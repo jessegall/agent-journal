@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -29,6 +30,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly string $enum, private readonly array $cases) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $words = array_values(array_filter($arguments, static fn (string $argument) => ! str_starts_with($argument, '--')));
@@ -45,6 +47,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         return new self(ltrim($words[0] ?? '', '\\'), $cases);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -73,6 +76,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
     /**
      * The tool on a class naming an old case and a kept one.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -80,6 +84,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

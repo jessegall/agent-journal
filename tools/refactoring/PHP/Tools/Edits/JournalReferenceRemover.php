@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use ReflectionMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -30,6 +31,7 @@ final class JournalReferenceRemover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -88,6 +90,7 @@ final class JournalReferenceRemover extends RefactorTool
     /**
      * A bracket loses its references and goes when nothing else was in it; prose and examples stay.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

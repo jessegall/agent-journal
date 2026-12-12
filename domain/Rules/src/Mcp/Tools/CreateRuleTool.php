@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a rule with the next rule number.')]
 final class CreateRuleTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateRuleTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

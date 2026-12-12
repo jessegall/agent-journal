@@ -32,6 +32,7 @@ use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -117,6 +118,7 @@ abstract class ChatPageLayout extends PageObject
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'chat/Chat';

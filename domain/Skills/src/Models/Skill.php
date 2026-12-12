@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -80,6 +81,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         'is_required' => false,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -151,6 +153,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -171,6 +174,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): SkillResource
     {
         return SkillResource::from($this);
@@ -179,6 +183,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The skill with its description and its body.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return SkillReaderData::from($this);
@@ -187,6 +192,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The skill as an item of the skills list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return SkillListItemData::from($this);
@@ -262,6 +268,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The skill's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return SkillActionsData::from($this);

@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -85,6 +86,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
         'status' => TaskStatus::Open->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -145,6 +147,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * Removes the task; its log goes with it through its cascading key.
      */
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -155,6 +158,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): TaskResource
     {
         return TaskResource::from($this);
@@ -163,6 +167,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The task with its brief, its outcome once it has one, and its log in order.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return TaskReaderData::from($this);
@@ -171,6 +176,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The task as an item of the tasks list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return TaskListItemData::from($this);
@@ -303,6 +309,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The task's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return TaskActionsData::from($this);

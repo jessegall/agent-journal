@@ -60,6 +60,7 @@ use Tests\Architecture\Validators\CodeStyle\NestedCallScan;
 use Tests\Architecture\Validators\CodeStyle\NestedClosureScan;
 use Tests\Architecture\Validators\CodeStyle\NullableOptionScan;
 use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
+use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodStoryScan;
 use Tests\Architecture\Validators\CodeStyle\ReadTimeTypeTestScan;
@@ -429,6 +430,7 @@ final class CodeValidatorRegistry
         CommandIdReadValidator::class,
         UnpackedObjectValidator::class,
         AttributeOrderValidator::class,
+        OverrideAttributeValidator::class,
         StandaloneAttributeValidator::class,
         BlankLineAfterBlockValidator::class,
         TernaryReturnValidator::class,

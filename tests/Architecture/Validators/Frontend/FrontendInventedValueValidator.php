@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -41,16 +42,19 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'frontend-invented-values:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.ts', '*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -59,6 +63,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::isLeftOut($file->path)) {
@@ -87,6 +92,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string> each finding as "file:line, tab, fault"
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $findings = [];
@@ -100,6 +106,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Read server data through its generated type and leave out the literal that stands in for it.';
@@ -546,6 +553,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

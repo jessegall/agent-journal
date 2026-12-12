@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -22,6 +23,7 @@ final readonly class ArrayLineValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'array-lines:1';
@@ -30,6 +32,7 @@ final readonly class ArrayLineValidator extends CodeValidator
     /**
      * The code and its tools.
      */
+    #[Override]
     public function paths(): array
     {
         return [
@@ -39,6 +42,7 @@ final readonly class ArrayLineValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -50,12 +54,14 @@ final readonly class ArrayLineValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Lay the array out one entry a line, or join an argument that fits. Fix them all with php tools/refactor '
             .'array-lines --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ArrayLineWriter();
@@ -67,6 +73,7 @@ final readonly class ArrayLineValidator extends CodeValidator
      * A returned array with nested ones on one line, a cramped array and a split argument that fits are found; a laid
      * out returned array passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -74,6 +81,7 @@ final readonly class ArrayLineValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

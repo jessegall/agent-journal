@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -45,11 +46,13 @@ final readonly class OldCodeWordsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'old-code-words:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -71,6 +74,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
         return array_values($lines);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Rename each name and reword each comment that marks code as old; remove what is replaced.';
@@ -112,6 +116,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
      * Version 6 is the new version: no name holds the words this test lists, and no comment calls code old or kept until a
      * cutover. Only another program's own words for its older protocol stay, in the files listed with their reason.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

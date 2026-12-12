@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
@@ -108,6 +109,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      *
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -171,6 +173,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->fillWith(UpdateProfileData::from($data));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $this->assertOffered();
@@ -200,6 +203,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
@@ -208,6 +212,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The profile with its program, its model and its brief.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return ProfileReaderData::from($this);
@@ -216,6 +221,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * A profile as an item of the profiles list, with its number and name.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return ProfileListItemData::from($this);
@@ -495,6 +501,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The profile's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return ProfileActionsData::from($this);

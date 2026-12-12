@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -87,6 +88,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * @return array<string, mixed>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -144,6 +146,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -154,6 +157,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): IntegrationAccountResource
     {
         return IntegrationAccountResource::from($this);
@@ -178,6 +182,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * The account with its login, the line that connects it while it waits, and its imports.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return IntegrationAccountReaderData::from($this);
@@ -186,6 +191,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * The account as an item of the integrations list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return IntegrationAccountListItemData::from($this);
@@ -362,6 +368,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * The integration account's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return IntegrationAccountActionsData::from($this);

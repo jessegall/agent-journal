@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\ParserFactory;
@@ -31,6 +32,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
      */
     public function __construct(private readonly array $arguments) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $parser = new ParserFactory()->createForNewestSupportedVersion();
@@ -58,6 +60,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
         return new self($parsed);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -123,6 +126,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
     /**
      * Its own tests, for what its fixtures cannot say.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -130,6 +134,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

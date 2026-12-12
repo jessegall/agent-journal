@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -54,16 +55,19 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'script-shapes:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.vue', 'use*.ts'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -72,6 +76,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::isLeftOut($file->path)) {
@@ -91,6 +96,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
      * @param  array<string, list<array{line: int, shape: string}>>  $facts
      * @return list<list<string>> the places of each shape that more than one file holds
      */
+    #[Override]
     public function validate(array $facts): array
     {
         ksort($facts);
@@ -110,6 +116,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
         return array_values(array_map(array_values(...), $shared));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Move the statements that several frontend files repeat into one composable.';
@@ -381,6 +388,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -388,6 +396,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [['tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3', 'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3']])];

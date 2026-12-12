@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptValidator;
+use Override;
 
 /**
  * IF with its condition, its statements, and the statements after ELSE.
@@ -25,16 +26,19 @@ final readonly class IfNode implements StatementNode
         public SourcePosition $position,
     ) {}
 
+    #[Override]
     public function keyword(): string
     {
         return 'IF';
     }
 
+    #[Override]
     public function summary(): string
     {
         return $this->conditionText;
     }
 
+    #[Override]
     public function run(ScriptEvaluation $evaluation): iterable
     {
         $chosen = $this->condition->holds($evaluation) ? $this->then : $this->otherwise;
@@ -44,6 +48,7 @@ final readonly class IfNode implements StatementNode
         }
     }
 
+    #[Override]
     public function validate(ScriptValidator $validator): void
     {
         $this->condition->validate($validator);

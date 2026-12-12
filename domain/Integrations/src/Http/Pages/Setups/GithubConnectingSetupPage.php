@@ -10,6 +10,7 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -57,21 +58,25 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     /**
      * The step under the Integrations domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/GithubConnecting';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Connecting';
     }
 
+    #[Override]
     protected function line(): string
     {
         return $this->setup->import()->repository;
     }
 
+    #[Override]
     protected function isCentred(): bool
     {
         return true;

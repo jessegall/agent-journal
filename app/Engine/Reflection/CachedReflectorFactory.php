@@ -7,6 +7,7 @@ namespace App\Engine\Reflection;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Contracts\TypeReflector;
 use Closure;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -16,11 +17,13 @@ use PhpOption\Some;
  */
 final readonly class CachedReflectorFactory implements ReflectorFactory, TypeReflector
 {
+    #[Override]
     public function of(string|object $type): Contracts\Reflector
     {
         return $this->make($type);
     }
 
+    #[Override]
     public function make(string|object $type): Reflector
     {
         if ($this->isTypeObject($type)) {
@@ -30,21 +33,25 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
         return $this->makeForClass($type);
     }
 
+    #[Override]
     public function closureSignature(Closure $closure): ReflectedClosure
     {
         return Reflector::closureSignature($closure);
     }
 
+    #[Override]
     public function isSubclassOf(string|object $subject, string $type): bool
     {
         return $this->found($subject)->filter(fn (Reflector $found) => $found->isSubclassOf($type))->isDefined();
     }
 
+    #[Override]
     public function find(string $name): Option
     {
         return Reflector::find($name);
     }
 
+    #[Override]
     public function is(string|object $subject, string $type): bool
     {
         return $this->found($subject)->filter(fn (Reflector $found) => $found->is($type))->isDefined();

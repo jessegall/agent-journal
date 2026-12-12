@@ -17,6 +17,7 @@ use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
+use Override;
 
 /**
  * Docker for the journal: decides what to request from the Docker Engine API and sends it through the DockerClient.
@@ -27,6 +28,7 @@ final readonly class DockerService implements Contracts\DockerService
 
     public function __construct(private DockerClient $client) {}
 
+    #[Override]
     public function buildImage(DockerImage $image): void
     {
         foreach ($this->client->buildImage($image) as $step) {
@@ -36,11 +38,13 @@ final readonly class DockerService implements Contracts\DockerService
         }
     }
 
+    #[Override]
     public function hasImage(string $name): bool
     {
         return $this->client->hasImage($name);
     }
 
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         $container = Container::from([
@@ -54,51 +58,61 @@ final readonly class DockerService implements Contracts\DockerService
         return $container;
     }
 
+    #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->client->findContainer($name);
     }
 
+    #[Override]
     public function startCreated(string $containerId): void
     {
         $this->client->startContainer($containerId);
     }
 
+    #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->client->inspectContainer($containerId)->isRunning();
     }
 
+    #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void
     {
         $this->client->stopContainer($containerId, $graceSeconds);
     }
 
+    #[Override]
     public function killContainer(string $containerId): void
     {
         $this->client->killContainer($containerId);
     }
 
+    #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->client->containerLogs($containerId);
     }
 
+    #[Override]
     public function containers(): array
     {
         return $this->client->listContainers();
     }
 
+    #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->client->recentLogs($containerId, $lineLimit);
     }
 
+    #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->client->waitForContainer($containerId, $seconds);
     }
 
+    #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
         $state = $this->client->inspectContainer($containerId)->state;
@@ -110,6 +124,7 @@ final readonly class DockerService implements Contracts\DockerService
         return $state->exitCode;
     }
 
+    #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
         return $this->client->createExec($containerId, $start);
@@ -120,21 +135,25 @@ final readonly class DockerService implements Contracts\DockerService
      *
      * @throws ExecStreamFailed
      */
+    #[Override]
     public function streamExec(string $execId): ExecOutput
     {
         return $this->client->attachExec($execId);
     }
 
+    #[Override]
     public function runDetachedExec(string $execId): void
     {
         $this->client->startDetachedExec($execId);
     }
 
+    #[Override]
     public function execState(string $execId): ExecState
     {
         return $this->client->inspectExec($execId);
     }
 
+    #[Override]
     public function removeContainer(string $containerId): void
     {
         $this->client->removeContainer($containerId);
@@ -166,11 +185,13 @@ final readonly class DockerService implements Contracts\DockerService
         }
     }
 
+    #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         return $this->client->containerUsage($containerId);
     }
 
+    #[Override]
     public function machineCapacity(): MachineCapacityData
     {
         return $this->client->machineCapacity();

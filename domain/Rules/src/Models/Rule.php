@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -71,6 +72,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
         'status' => RuleStatus::Proposed->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -119,6 +121,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
         $this->raise(new RuleUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -129,6 +132,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): RuleResource
     {
         return RuleResource::from($this);
@@ -137,6 +141,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The rule with its status and its text.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return RuleReaderData::from($this);
@@ -153,6 +158,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The rule as an item of the rules list, linking to its page.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return RuleListItemData::from($this);
@@ -205,6 +211,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
     /**
      * The rule's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return RuleActionsData::from($this);

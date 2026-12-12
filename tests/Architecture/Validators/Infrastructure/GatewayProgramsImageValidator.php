@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -28,6 +29,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'gateway-programs-image:2';
@@ -36,6 +38,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     /**
      * @return non-empty-list<string>
      */
+    #[Override]
     public function fileNames(): array
     {
         return ['Dockerfile', '*.Dockerfile'];
@@ -44,11 +47,13 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function paths(): array
     {
         return [base_path('.docker/app/Dockerfile')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $stages = self::stagesOf($file->code);
@@ -63,6 +68,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
         return array_values(array_filter($faults));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Copy each gateway program from its own stage into every image, ahead of the code.';
@@ -136,6 +142,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -143,6 +150,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('programs copied after the code or missing are caught', ['tests/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing'])];

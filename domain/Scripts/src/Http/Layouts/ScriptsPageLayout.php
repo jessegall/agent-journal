@@ -15,6 +15,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Models\Script;
+use Override;
 
 /**
  * Every script, newest first: the list every script page shows.
@@ -26,6 +27,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'scripts/Index';
@@ -34,11 +36,13 @@ abstract class ScriptsPageLayout extends ListPageLayout
     /**
      * The title of the scripts list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Scripts';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Script::query()->newestFirst());
@@ -47,6 +51,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no scripts.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -56,6 +61,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New script', 'scripts.create');
@@ -63,6 +69,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         $fields = [
@@ -78,6 +85,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('scripts.index');

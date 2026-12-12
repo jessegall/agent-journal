@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -86,6 +87,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         'status' => DocumentStatus::Open->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -151,6 +153,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new DocumentUpdated($this->id, $this->number));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -161,6 +164,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): DocumentResource
     {
         return DocumentResource::from($this);
@@ -169,6 +173,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The document with its status, its abstract and its body.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return DocumentReaderData::from($this);
@@ -177,6 +182,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     /**
      * A document as an item of the documents list, with its number, title and status.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return DocumentListItemData::from($this);
@@ -236,6 +242,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The document's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return DocumentActionsData::from($this);

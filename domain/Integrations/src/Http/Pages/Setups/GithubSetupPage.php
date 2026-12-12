@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Enums\Icon;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -47,26 +48,31 @@ final class GithubSetupPage extends SetupStepPageLayout
     /**
      * The step under the Integrations domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/Github';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Connect to GitHub';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Choose how to connect.';
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function options(): array
     {
         return [

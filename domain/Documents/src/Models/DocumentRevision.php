@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * One saved text of a document: its title, abstract and body as they were saved, and who saved them.
@@ -62,6 +63,7 @@ final class DocumentRevision extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): DocumentRevisionResource
     {
         return DocumentRevisionResource::from($this);
@@ -82,6 +84,7 @@ final class DocumentRevision extends ChildModel
     /**
      * @return BelongsTo<Document, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Document::class, 'document_id');

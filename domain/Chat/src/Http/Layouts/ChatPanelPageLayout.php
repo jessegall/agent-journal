@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts;
 use App\Http\ChildPages\Contracts\ChildPage;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -31,6 +32,7 @@ abstract class ChatPanelPageLayout extends ChatPageLayout implements ChildPage
      *
      * @return Option<class-string<self>>
      */
+    #[Override]
     final protected function openPanelPage(): Option
     {
         return Some::create(static::class);

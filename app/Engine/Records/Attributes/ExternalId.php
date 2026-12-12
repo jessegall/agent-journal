@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Records\Attributes;
 
 use Attribute;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 
@@ -24,6 +25,7 @@ final class ExternalId extends CustomValidationAttribute
      *
      * @return list<string>
      */
+    #[Override]
     public function getRules(ValidationPath $path): array
     {
         return [

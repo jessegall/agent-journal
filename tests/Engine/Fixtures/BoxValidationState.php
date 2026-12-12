@@ -12,6 +12,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Override;
 
 /**
  * A test state: it counts tool uses, refuses one tool, refuses to stop through its behaviour, pushes a note on a prompt
@@ -52,11 +53,13 @@ final class BoxValidationState extends ActorState
         return "No {$toolName}";
     }
 
+    #[Override]
     public function behaviours(): array
     {
         return [new DeniesStop(self::STOP_REFUSAL)];
     }
 
+    #[Override]
     public function isFinished(): bool
     {
         return $this->isDone;
@@ -67,6 +70,7 @@ final class BoxValidationState extends ActorState
     /**
      * @return iterable<StockBoxCommand>
      */
+    #[Override]
     public function onExit(): iterable
     {
         yield new StockBoxCommand(self::CHECKED_LABEL);

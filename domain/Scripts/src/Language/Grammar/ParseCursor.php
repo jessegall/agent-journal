@@ -14,6 +14,7 @@ use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptSyntaxError;
+use Override;
 
 /**
  * The one object a parse travels with: the tokens of the script and how deep its IFs nest. It is handed to the parser of
@@ -135,6 +136,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Reads the next token, refusing one that cannot be read.
      */
+    #[Override]
     public function next(): ScriptToken
     {
         if ($this->isAtType(ScriptTokenType::UnclosedText)) {
@@ -255,6 +257,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Refuses the script at the next token.
      */
+    #[Override]
     public function refuse(string $reason): never
     {
         throw ScriptSyntaxError::at($this->here()->line, $reason);

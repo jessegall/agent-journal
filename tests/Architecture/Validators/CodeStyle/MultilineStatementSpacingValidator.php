@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
@@ -27,11 +28,13 @@ final readonly class MultilineStatementSpacingValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'multiline-statement-spacing:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -43,11 +46,13 @@ final readonly class MultilineStatementSpacingValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Set the statement apart by blank lines. Fix them all with php tools/refactor multiline-spacing --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new MultilineStatementSpacer();
@@ -133,6 +138,7 @@ final readonly class MultilineStatementSpacingValidator extends CodeValidator
     /**
      * A multi-line statement touching its siblings is found above and below; one at the start of its block passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -140,6 +146,7 @@ final readonly class MultilineStatementSpacingValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Reflection\ReflectedParameter;
 use App\Mcp\ToolCommandInput;
+use Override;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
@@ -46,11 +47,13 @@ final readonly class ToolCommandValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'tool-command:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -70,11 +73,13 @@ final readonly class ToolCommandValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return array_merge([], ...array_values($facts));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name the command in $command and leave commandFor() to CommandTool: php tools/refactor tool-commands --apply.';
@@ -210,6 +215,7 @@ final readonly class ToolCommandValidator extends CodeValidator
         return [];
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ToolCommandWriter();
@@ -220,6 +226,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     /**
      * A commandFor() that repeats the base is found; one that looks something up, or fills a value otherwise, is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -229,6 +236,7 @@ final readonly class ToolCommandValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

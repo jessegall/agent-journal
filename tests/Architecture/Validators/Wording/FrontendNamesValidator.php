@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
@@ -46,31 +47,37 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'frontend-names:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.ts', '*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), ...self::domainFolders('resources/js')];
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [__DIR__.'/../Support/DeclaredName.php', __DIR__.'/../Support/NameWordSplitter.php'];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Rename each name at its source: php tools/refactor rename --map=<word>:<new word>,...';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 3));
@@ -1019,6 +1026,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase {};

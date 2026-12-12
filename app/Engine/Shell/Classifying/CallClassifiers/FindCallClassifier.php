@@ -10,6 +10,7 @@ use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dtos\Argument;
+use Override;
 
 /**
  * Reads find: it reads the folders it walks, -delete deletes, the -fprint options write, and each -exec, -execdir,
@@ -36,11 +37,13 @@ final readonly class FindCallClassifier implements CallClassifier
         '-fls',
     ];
 
+    #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $call->program === 'find';
     }
 
+    #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
         return $this->walk($call);

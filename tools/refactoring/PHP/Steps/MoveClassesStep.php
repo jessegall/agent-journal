@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Steps;
 
 use Composer\Autoload\ClassLoader;
+use Override;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
@@ -34,6 +35,7 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     public function __construct(private array $moves, private string $root) {}
 
+    #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
         $moves = $this->moves;

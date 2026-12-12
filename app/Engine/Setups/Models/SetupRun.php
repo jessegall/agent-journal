@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -51,6 +52,7 @@ final class SetupRun extends RootModel
      *
      * @column completed_at Option<string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -97,6 +99,7 @@ final class SetupRun extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): SetupRunResource
     {
         return SetupRunResource::from($this);

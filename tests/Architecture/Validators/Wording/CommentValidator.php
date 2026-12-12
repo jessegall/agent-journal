@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Comment;
 use PhpParser\Node;
 use Tests\Architecture\Engine\CodeValidator;
@@ -26,16 +27,19 @@ final readonly class CommentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'comments:2';
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'tools']);
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [
@@ -45,6 +49,7 @@ final readonly class CommentValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen(base_path()) + 1);
@@ -68,6 +73,7 @@ final readonly class CommentValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Rewrite each comment to say what its code is for, in the present tense and in at most three lines.';
@@ -142,6 +148,7 @@ final readonly class CommentValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -149,6 +156,7 @@ final readonly class CommentValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

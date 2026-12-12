@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a comment; what is left out stays.')]
 final class UpdateCommentTool extends CommandTool
@@ -19,6 +20,7 @@ final class UpdateCommentTool extends CommandTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

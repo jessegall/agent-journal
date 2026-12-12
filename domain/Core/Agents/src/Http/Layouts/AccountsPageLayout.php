@@ -19,6 +19,7 @@ use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
@@ -47,6 +48,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component, the agents page's, which draws any list page with the Add account action.
      */
+    #[Override]
     final public function component(): string
     {
         return 'agents/Index';
@@ -55,11 +57,13 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * The title of the accounts list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Accounts';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Account::query()->newestFirst());
@@ -71,6 +75,7 @@ abstract class AccountsPageLayout extends ListPageLayout
      * @param  Account  $record
      * @return ListPageItemData
      */
+    #[Override]
     final protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('accounts.show', $record->id);
@@ -88,6 +93,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * The notice shown when there are no accounts.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -100,11 +106,13 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * Adding an account, in the header's top right.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         return AddAccountDialogData::headerActions();
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('accounts.index');

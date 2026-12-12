@@ -8,6 +8,7 @@ use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -17,11 +18,13 @@ use PhpOption\Some;
  */
 final readonly class OperatorReader implements TokenReader
 {
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $this->operatorAt($cursor)->isDefined();
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): Token
     {
         $start = $cursor->position();

@@ -9,6 +9,7 @@ use App\Mcp\Contracts\LabelledTool;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Writes a message in an inbox.')]
 final class CreateMessageTool extends CommandTool implements LabelledTool
@@ -17,6 +18,7 @@ final class CreateMessageTool extends CommandTool implements LabelledTool
 
     protected string $command = CreateMessageCommand::class;
 
+    #[Override]
     public function label(): string
     {
         return 'Wrote a message';
@@ -25,6 +27,7 @@ final class CreateMessageTool extends CommandTool implements LabelledTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

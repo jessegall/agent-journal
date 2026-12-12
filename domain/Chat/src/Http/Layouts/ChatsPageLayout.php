@@ -17,6 +17,7 @@ use Domain\Chat\Data\ChatListItemData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -37,6 +38,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'chat/Index';
@@ -45,11 +47,13 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * The title of the chats list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Chats';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         $records = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
@@ -63,6 +67,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      * @param  Inbox  $record
      * @return ChatListItemData
      */
+    #[Override]
     final protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
@@ -76,6 +81,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      *
      * @return Option<PageComponentData>
      */
+    #[Override]
     final protected function itemComponent(): Option
     {
         return self::relativeComponent('components/list/ChatItem');
@@ -84,6 +90,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * The notice shown when there are no chats.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -93,6 +100,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('chats.index');
@@ -101,6 +109,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * Starting a new chat, on its own page.
      */
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $href = route('chats.new');

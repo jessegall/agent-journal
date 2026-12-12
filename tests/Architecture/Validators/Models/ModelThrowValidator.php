@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -23,16 +24,19 @@ final readonly class ModelThrowValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-throws:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_merge([], ...array_map(self::throwFaultsOf(...), ModelClassReader::in($file)));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Move each check a model makes into an assert method.';
@@ -64,6 +68,7 @@ final readonly class ModelThrowValidator extends CodeValidator
      * A model throws only inside a method named assert<What>, which its other methods call.
      * ModelThrowValidator lists every throw in a model method of another name.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -71,6 +76,7 @@ final readonly class ModelThrowValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']), new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method'])];

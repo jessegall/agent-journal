@@ -41,6 +41,7 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 
 /**
  * The Inboxes domain: inboxes, their members and their messages.
@@ -49,6 +50,7 @@ final readonly class InboxesDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -56,11 +58,13 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return InboxesApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -84,6 +88,7 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -103,16 +108,19 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -120,6 +128,7 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -127,16 +136,19 @@ final readonly class InboxesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new InboxSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [];
@@ -145,11 +157,13 @@ final readonly class InboxesDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('inboxes.index', 'Inboxes', Icon::Speech));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

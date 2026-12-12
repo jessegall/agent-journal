@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\CodeValidator;
@@ -53,11 +54,13 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'doc-comment-words:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -85,6 +88,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
      * @param  array<string, list<array{path: string, line: int, fault: string}>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $findings = [];
@@ -98,6 +102,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A doc comment says in plain English what the code does or gives back, in one or two sentences: no words '
@@ -161,6 +166,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     /**
      * A comment with a metaphor word or past two sentences is found; a plain one with its tags is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -168,6 +174,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

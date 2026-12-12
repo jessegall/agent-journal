@@ -8,17 +8,20 @@ use App\Engine\Shell\Parsing\Enums\Operator;
 use App\Engine\Shell\Parsing\Grammar\Nodes\CompoundNode;
 use App\Engine\Shell\Parsing\Grammar\Nodes\Node;
 use App\Engine\Shell\Parsing\Grammar\ParseCursor;
+use Override;
 
 /**
  * Parses a subshell: a command list between ( and ), and the redirects after it.
  */
 final readonly class SubshellParser implements CommandTypeParser
 {
+    #[Override]
     public function starts(ParseCursor $cursor): bool
     {
         return $cursor->isAt(Operator::OpenParenthesis);
     }
 
+    #[Override]
     public function parse(ParseCursor $cursor): Node
     {
         $cursor->enter();

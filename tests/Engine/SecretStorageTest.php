@@ -15,6 +15,7 @@ use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Override;
 
 #[EngineTest(SecretStorage::class)]
 final class SecretStorageTest extends EngineTestCase
@@ -25,6 +26,7 @@ final class SecretStorageTest extends EngineTestCase
 
     private string $folder;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -33,6 +35,7 @@ final class SecretStorageTest extends EngineTestCase
         config(['journal.secrets.folder' => $this->folder]);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         new Filesystem()->deleteDirectory($this->folder);

@@ -9,6 +9,7 @@ use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Enums\MemoryStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a memory; what is left out stays.')]
 final class UpdateMemoryTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateMemoryTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

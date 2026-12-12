@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use Spatie\LaravelData\Casts\Cast;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
@@ -27,6 +28,7 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
      * @param  array<string, mixed>  $attributes
      * @return AccountProvider
      */
+    #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): AccountProvider
     {
         return $this->providerOf($value);
@@ -36,6 +38,7 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
      * @param  array<string, mixed>  $attributes
      * @return string
      */
+    #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
         return $this->providerOf($value)->key();
@@ -46,6 +49,7 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
      * @param  CreationContext<*>  $context
      * @return AccountProvider
      */
+    #[Override]
     public function cast(
         DataProperty $property,
         mixed $value,
@@ -58,6 +62,7 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
     /**
      * Gives the key a provider is stored under, for output.
      */
+    #[Override]
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): string
     {
         return $this->providerOf($value)->key();

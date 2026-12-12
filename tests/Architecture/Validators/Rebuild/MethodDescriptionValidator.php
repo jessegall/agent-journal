@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Rebuild;
 
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -41,11 +42,13 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'method-description:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = self::relativeOf($file->path);
@@ -77,6 +80,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
      * @param  array<string, list<RebuiltDomain|Undescribed>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -105,6 +109,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Every method says in one line of its doc comment what it does or gives back: short, to the point.';
@@ -250,6 +255,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     /**
      * A rebuilt domain's undescribed method is found; a described one, a test and a constructor are not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -257,6 +263,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Closure;
 use Illuminate\Container\Container;
+use Override;
 use ReflectionClass;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
@@ -32,11 +33,13 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
         $this->folder = dirname(__DIR__, 5).'/'.self::USAGE_FOLDER;
     }
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         return new self(in_array('--clear', $arguments, true));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -101,6 +104,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
      * The tool reads two usage files of a fixture folder: a load is unread only when no line of any run says read,
      * and clearing marks every usage file deleted. Nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

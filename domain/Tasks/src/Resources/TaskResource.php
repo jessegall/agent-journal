@@ -9,6 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Enums\TaskStatus;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -40,6 +41,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
     /**
      * What the user reads once the task is created.
      */
+    #[Override]
     public function createdNotice(): string
     {
         return "Task {$this->number} created.";
@@ -48,6 +50,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
     /**
      * The notice that says where the task now stands.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Task {$this->number}: {$this->status->label()}.";

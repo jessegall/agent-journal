@@ -12,6 +12,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
+use Override;
 
 /**
  * Every profile, newest number first: the list every profile page shows.
@@ -23,6 +24,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'profiles/Index';
@@ -31,11 +33,13 @@ abstract class ProfilesPageLayout extends ListPageLayout
     /**
      * The heading of the profiles page.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Profiles';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Profile::query()->offered()->mainAgentFirst()->newestNumberFirst());
@@ -44,6 +48,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no profiles.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -53,6 +58,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog('New profile', 'profiles.create');
@@ -60,6 +66,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
+    #[Override]
     final protected function creationForms(): array
     {
         return [
@@ -67,6 +74,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
         ];
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('profiles.index');

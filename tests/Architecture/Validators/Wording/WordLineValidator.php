@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -72,6 +73,7 @@ readonly class WordLineValidator extends CodeValidator
         private string|null $exemptLine = null,
     ) {}
 
+    #[Override]
     public function key(): string
     {
         $settings = [$this->pattern, $this->names, $this->skipped, $this->exemptFiles, $this->exemptLine];
@@ -79,11 +81,13 @@ readonly class WordLineValidator extends CodeValidator
         return 'word-lines:1:'.hash('sha1', serialize($settings));
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return $this->names;
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -107,6 +111,7 @@ readonly class WordLineValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return self::locationsOf($facts);
@@ -133,6 +138,7 @@ readonly class WordLineValidator extends CodeValidator
         return $locations;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Replace each forbidden word on the lines named.';
@@ -155,6 +161,7 @@ readonly class WordLineValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -162,6 +169,7 @@ readonly class WordLineValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], configuredValidator: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];

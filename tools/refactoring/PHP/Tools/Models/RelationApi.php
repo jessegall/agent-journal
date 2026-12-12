@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Models;
 
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -30,11 +31,13 @@ final class RelationApi extends CodeGenerator
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     public static function key(): string
     {
         return 'model-api';
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -47,6 +50,7 @@ final class RelationApi extends CodeGenerator
     /**
      * Has each model use its RelationApi trait and gives the traits of every model.
      */
+    #[Override]
     protected function generate(CodebaseTree $tree): array
     {
         $writer = new RelationApiWriter($tree);
@@ -194,6 +198,7 @@ final class RelationApi extends CodeGenerator
      * A parent gets a trait per relation with its reads and its child's create, the model uses them, and a child's
      * create elsewhere calls the parent's.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase

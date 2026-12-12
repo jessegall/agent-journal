@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Override;
 use PhpOption\Some;
 
 /**
@@ -28,11 +29,13 @@ final class ExecRun extends OneShotRun
 
     private string $lastText = '';
 
+    #[Override]
     protected function program(): string
     {
         return CodexAccountProvider::KEY;
     }
 
+    #[Override]
     protected function argumentsFor(): array
     {
         $options = [
@@ -63,6 +66,7 @@ final class ExecRun extends OneShotRun
     /**
      * Reads the call's lines, delivering each agent message, until the turn ends or the call does without ending it.
      */
+    #[Override]
     protected function readTurn(ProgramConnection $connection): void
     {
         $this->lastText = '';

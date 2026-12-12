@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -30,11 +31,13 @@ final readonly class ChildCreationValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'child-creation:3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $facts = [];
@@ -62,6 +65,7 @@ final readonly class ChildCreationValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $children = [];
@@ -90,12 +94,14 @@ final readonly class ChildCreationValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Create a child through its parent: $parent->create<Child>(...), generated from the relation. Fix them '
             .'all with php tools/refactor relation-api --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new RelationApi();
@@ -134,6 +140,7 @@ final readonly class ChildCreationValidator extends CodeValidator
     /**
      * Every child model is created through its parent's generated create method.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -141,6 +148,7 @@ final readonly class ChildCreationValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

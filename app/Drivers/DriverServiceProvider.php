@@ -20,6 +20,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 /**
  * Lists each program once, by its account provider, which brings its drivers, its hooks and its files.
@@ -31,6 +32,7 @@ final class DriverServiceProvider extends ServiceProvider
         Codex\CodexAccountProvider::class,
     ];
 
+    #[Override]
     public function register(): void
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));

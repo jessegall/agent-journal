@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -28,21 +29,25 @@ final readonly class ComposeCredentialValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'compose-credentials:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['compose*.yaml'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [base_path('compose.yaml'), base_path('compose.override.yaml')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         /** @var array{services: array<string, array<string, mixed>>} $compose */
@@ -55,6 +60,7 @@ final readonly class ComposeCredentialValidator extends CodeValidator
         return array_map(fn (string $service) => $service.$fault, array_keys($leaks));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give the key, the settings file and the sealed volume of the credentials to its service alone.';
@@ -76,6 +82,7 @@ final readonly class ComposeCredentialValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -83,6 +90,7 @@ final readonly class ComposeCredentialValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];

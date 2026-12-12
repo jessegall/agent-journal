@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Override;
 use PhpParser\Node\Stmt\Class_;
 use RuntimeException;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -21,6 +22,7 @@ final class ModelSectionSorter extends RefactorTool
 {
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -54,6 +56,7 @@ final class ModelSectionSorter extends RefactorTool
     /**
      * The tool's fixtures: a model's methods are sorted into their sections.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -61,6 +64,7 @@ final class ModelSectionSorter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

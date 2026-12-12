@@ -17,6 +17,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -41,16 +42,19 @@ final class SetupsIndexPage extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     public function component(): string
     {
         return 'settings/Setups';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Setups';
     }
 
+    #[Override]
     protected function query(): ListQuery
     {
         $setups = array_filter($this->setups->all(), $this->isSearched(...));
@@ -67,6 +71,7 @@ final class SetupsIndexPage extends ListPageLayout
      * @param  SetupRun  $record
      * @return ListPageItemData
      */
+    #[Override]
     protected function itemOf(Model $record): ListPageItemData
     {
         $setup = $this->setups->find($record->setup)->get();
@@ -87,6 +92,7 @@ final class SetupsIndexPage extends ListPageLayout
         ]);
     }
 
+    #[Override]
     protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -96,11 +102,13 @@ final class SetupsIndexPage extends ListPageLayout
         ]);
     }
 
+    #[Override]
     protected function note(): Option
     {
         return new Some('Setups you skip wait here. Restart one to go through it again.');
     }
 
+    #[Override]
     protected function listHref(): string
     {
         return route('settings.setups');

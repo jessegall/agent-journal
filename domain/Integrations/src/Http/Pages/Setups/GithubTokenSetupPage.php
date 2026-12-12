@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -34,26 +35,31 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
     /**
      * The step under the Integrations domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/GithubToken';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Personal access token';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Paste a token from GitHub.';
     }
 
+    #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Connect']));

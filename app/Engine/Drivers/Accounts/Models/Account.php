@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -46,6 +47,7 @@ final class Account extends RootModel
 {
     private const string LOCAL_LABEL_PREFIX = 'Local ';
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -117,6 +119,7 @@ final class Account extends RootModel
     /**
      * Removes the account; the agents that run on it are moved by the Agents domain.
      */
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -127,6 +130,7 @@ final class Account extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): AccountResource
     {
         return AccountResource::from($this);

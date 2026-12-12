@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Const_;
@@ -35,11 +36,13 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'standalone-ternary:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -57,6 +60,7 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Write the ternary or yield from as a local just before the statement, named for what it holds: list '
@@ -95,6 +99,7 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
      * A ternary passed as an argument, starting a chain or used as an operand is found, and a yield from starting a
      * chain; one assigned, returned or yielded whole passes.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -102,6 +107,7 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

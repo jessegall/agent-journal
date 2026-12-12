@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * When an actor last gave a sign, such as a page request or a hook call, and whether it counts as online.
@@ -47,6 +48,7 @@ final class ActorPresence extends RootModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -101,6 +103,7 @@ final class ActorPresence extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ActorPresenceResource
     {
         return ActorPresenceResource::from($this);

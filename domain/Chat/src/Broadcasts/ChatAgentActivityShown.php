@@ -8,6 +8,7 @@ use App\Http\Live\ViewerChannel;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Override;
 
 /**
  * The broadcast to one user that an agent started a command, carrying the chat page's agent activity prop itself, the
@@ -25,6 +26,7 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     /**
      * The channel of the user the activity is sent to.
      */
+    #[Override]
     public function broadcastOn(): PrivateChannel
     {
         return ViewerChannel::of($this->userId);

@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -38,21 +39,25 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
     /**
      * The step under the app's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/ExtraSecurity';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Want extra security?';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Two-step sign-in asks for a code from your phone each time you sign in. You can also turn it on later in Settings.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Turn it on']));

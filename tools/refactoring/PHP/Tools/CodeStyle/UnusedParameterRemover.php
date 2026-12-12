@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -41,6 +42,7 @@ final class UnusedParameterRemover extends RefactorTool
         'makeApi',
     ];
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -345,6 +347,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * An unused parameter goes with its arguments, and a call the tool cannot tie keeps its own.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -352,6 +355,7 @@ final class UnusedParameterRemover extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -44,11 +45,13 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'authenticated-actor:2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -65,6 +68,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Let the bus give an authenticated command its actor: the command implements AuthenticatedCommand and uses '
@@ -150,6 +154,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     /**
      * Each way round the bus is found, and a command that leaves its actor to the bus is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -157,6 +162,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

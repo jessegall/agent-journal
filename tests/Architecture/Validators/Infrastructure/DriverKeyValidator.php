@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use Override;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -25,21 +26,25 @@ final readonly class DriverKeyValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'driver-key:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests'), ...self::domainFolders('tests')];
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/DriverKeyReader.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
@@ -58,6 +63,7 @@ final readonly class DriverKeyValidator extends CodeValidator
         return $facts;
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $all = array_merge([], ...array_values($facts));
@@ -81,12 +87,14 @@ final readonly class DriverKeyValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name a driver by its class (StreamJsonDriver::class), or ask it its key (StreamJsonDriver::key()); only '
             .'its own key() method writes the key. Move them with php tools/refactor driver-classes --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new DriverClassWriter();
@@ -107,6 +115,7 @@ final readonly class DriverKeyValidator extends CodeValidator
     /**
      * A written key and a piece a key is built from are found; a sentence that mentions one and the key() method are not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -114,6 +123,7 @@ final readonly class DriverKeyValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

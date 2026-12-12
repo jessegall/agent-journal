@@ -10,6 +10,7 @@ use App\Http\Data\ScrollListData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Models\Message;
+use Override;
 
 /**
  * One page of the messages of the inbox the page shows.
@@ -38,6 +39,7 @@ final readonly class InboxMessagesDataResolver implements PageResolver
     /**
      * The page of messages the visit asks for, the newest when it names none, each with its author's name.
      */
+    #[Override]
     public function resolve(): ScrollListData
     {
         $inbox = $this->request->record();

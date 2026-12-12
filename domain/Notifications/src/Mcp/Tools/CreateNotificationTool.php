@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a notification with the next notification number.')]
 final class CreateNotificationTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateNotificationTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

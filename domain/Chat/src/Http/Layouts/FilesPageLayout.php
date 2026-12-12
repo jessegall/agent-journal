@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
+use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -35,6 +36,7 @@ abstract class FilesPageLayout extends ListPageLayout
     /**
      * The page's Inertia component.
      */
+    #[Override]
     final public function component(): string
     {
         return 'files/Index';
@@ -43,11 +45,13 @@ abstract class FilesPageLayout extends ListPageLayout
     /**
      * The title of the files list.
      */
+    #[Override]
     final protected function title(): string
     {
         return 'Files';
     }
 
+    #[Override]
     final protected function query(): ListQuery
     {
         $records = $this->inboxes->uploadPaginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
@@ -61,6 +65,7 @@ abstract class FilesPageLayout extends ListPageLayout
      * @param  Upload  $record
      * @return ListPageItemData
      */
+    #[Override]
     final protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('chats.uploads.show', [$record->inbox_id, $record->id]);
@@ -80,6 +85,7 @@ abstract class FilesPageLayout extends ListPageLayout
     /**
      * The notice shown while no file was given in a chat.
      */
+    #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
@@ -89,6 +95,7 @@ abstract class FilesPageLayout extends ListPageLayout
         ]);
     }
 
+    #[Override]
     final protected function listHref(): string
     {
         return route('files.index');

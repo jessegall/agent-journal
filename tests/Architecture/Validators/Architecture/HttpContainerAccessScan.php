@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Architecture;
 
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\App;
+use Override;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
@@ -26,11 +27,13 @@ final readonly class HttpContainerAccessScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'http-container-access-2';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (str_contains($file->path, '/Providers/') || str_contains($file->path, '/app/Http/Attributes/')) {
@@ -64,6 +67,7 @@ final readonly class HttpContainerAccessScan extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -71,6 +75,7 @@ final readonly class HttpContainerAccessScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];

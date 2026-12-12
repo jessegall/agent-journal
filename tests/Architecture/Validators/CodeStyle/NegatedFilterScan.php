@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
@@ -25,11 +26,13 @@ final readonly class NegatedFilterScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return self::class;
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $matches = NodeIndex::findInstanceOf($file->statements, CallLike::class);
@@ -76,6 +79,7 @@ final readonly class NegatedFilterScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -83,6 +87,7 @@ final readonly class NegatedFilterScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a filter with a negated predicate is found', ['tests/Fixtures/NamedSteps/Filters.php'], [10, 11])];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -35,11 +36,13 @@ final readonly class DataExitValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'data-exits:3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return new DataExitScan()->collect($file);
@@ -51,6 +54,7 @@ final readonly class DataExitValidator extends CodeValidator
      *
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $faults = [];
@@ -70,6 +74,7 @@ final readonly class DataExitValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Switch, rename and move them with php tools/refactor data-bases --apply';
@@ -230,6 +235,7 @@ final readonly class DataExitValidator extends CodeValidator
     /**
      * The tool that fixes what the rule finds.
      */
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new DataBaseSwitcher();
@@ -241,6 +247,7 @@ final readonly class DataExitValidator extends CodeValidator
      * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out,
      * a Data goes out otherwise or is stored, and a Dto never leaves the server and is never named Data.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -248,6 +255,7 @@ final readonly class DataExitValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'), DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'), DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'), DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'), DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'), DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'), DataExitRule::namedData(SummaryData::class)], leftAfterTool: [])];

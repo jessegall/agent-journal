@@ -10,6 +10,7 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Inertia\Support\Header;
+use Override;
 
 /**
  * The newest entries of the chat the address names, read as something happens in it. A visit of the page sends none, as it
@@ -28,6 +29,7 @@ final readonly class NewestChatEntriesDataResolver implements PageResolver
     /**
      * The newest entries as the viewer sees them, the oldest first; null on a visit.
      */
+    #[Override]
     public function resolve(): ChatEntryListData|null
     {
         $isReadAgain = $this->request->hasHeader(Header::PARTIAL_ONLY);

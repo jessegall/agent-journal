@@ -15,6 +15,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
+use Override;
 
 #[Description('Finds the records of every domain that hold some words, each written type:id.')]
 final class SearchTool extends Tool implements LabelledTool, SummarizedTool
@@ -23,6 +24,7 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
 
     protected string $name = 'search';
 
+    #[Override]
     public function label(): string
     {
         return 'Searched the journal';
@@ -31,6 +33,7 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
     /**
      * How many records the search found, as 3 results.
      */
+    #[Override]
     public function summaryOf(string $output): string
     {
         $count = self::hitCountIn($output);
@@ -67,6 +70,7 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
     /**
      * The arguments of the tool.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

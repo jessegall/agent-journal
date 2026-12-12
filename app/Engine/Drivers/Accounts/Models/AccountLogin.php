@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -50,6 +51,7 @@ final class AccountLogin extends RootModel
         'status' => AccountLoginStatus::Starting->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -120,6 +122,7 @@ final class AccountLogin extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): AccountLoginResource
     {
         return AccountLoginResource::from($this);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -30,6 +31,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
         private readonly string $newName,
     ) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $options = [];
@@ -45,6 +47,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
         return new self($method, array_values($order), $options['to'] ?? $method);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -80,6 +83,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
     /**
      * A call with as many arguments as the order names is reordered and renamed; a call with another count stays.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -87,6 +91,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

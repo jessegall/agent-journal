@@ -9,6 +9,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
+use Override;
 
 /**
  * An action of a rule's reader: Approve or Deny a proposed rule, or Remove a rule.
@@ -36,6 +37,7 @@ enum RuleAction: string implements RecordAction
         };
     }
 
+    #[Override]
     public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
         $values = ['status' => $this->status()];

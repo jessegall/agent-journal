@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -45,11 +46,13 @@ final readonly class ToolDataValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'tool-data:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -68,11 +71,13 @@ final readonly class ToolDataValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         return array_merge([], ...array_values($facts));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Build it with XData::from($request), and give the class a fromTool() when its values are not the arguments '
@@ -157,6 +162,7 @@ final readonly class ToolDataValidator extends CodeValidator
         return $given instanceof Variable && $given->name === $request;
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ToolDataWriter();
@@ -189,6 +195,7 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * A tool that builds its data by hand is found, in a method of its own too; from() of the request is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -198,6 +205,7 @@ final readonly class ToolDataValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

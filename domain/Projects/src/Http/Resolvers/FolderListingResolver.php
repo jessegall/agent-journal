@@ -10,6 +10,7 @@ use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\FolderListingData;
 use Illuminate\Http\Request;
+use Override;
 
 /**
  * The folders in the folder a partial reload names, the shared folder when it names none.
@@ -25,6 +26,7 @@ final readonly class FolderListingResolver implements PageResolver
     /**
      * The folders in the folder, or why the bridge could not show them.
      */
+    #[Override]
     public function resolve(): FolderListingData
     {
         $path = $this->requestedPath();

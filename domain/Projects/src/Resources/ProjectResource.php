@@ -6,6 +6,7 @@ namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,6 +30,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice
     /**
      * What the user reads once the project is created.
      */
+    #[Override]
     public function createdNotice(): string
     {
         return "Project {$this->number} created.";

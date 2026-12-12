@@ -14,6 +14,7 @@ use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 
 /**
  * One page of the chat the address names: the one its cursor asks for, else the one with the first message the viewer has
@@ -33,6 +34,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     /**
      * The page as the viewer sees it, the oldest entry first.
      */
+    #[Override]
     public function resolve(): ChatEntryListData
     {
         $inbox = $this->request->record();

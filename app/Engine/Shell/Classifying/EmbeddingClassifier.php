@@ -12,6 +12,7 @@ use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Models\Support\NearestShapeReader;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use Override;
 
 /**
  * Classifies a segment by the stored shapes: its own shape's label, or the label of the labelled shape whose vector
@@ -30,6 +31,7 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
         private LineSyntax $syntax,
     ) {}
 
+    #[Override]
     public function classify(ShellLine $line): LineClassification
     {
         $segments = array_map($this->classifySegment(...), $line->segments);

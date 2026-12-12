@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use Override;
 use PhpParser\Comment;
 use PhpParser\Node;
 use PhpParser\Node\Name;
@@ -19,6 +20,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final readonly class UnusedImportDropper implements RefactorStep
 {
+    #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
         foreach ($tree->touchedFiles() as $file) {

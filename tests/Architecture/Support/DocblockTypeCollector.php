@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Override;
 use PhpParser\NameContext;
 use PhpParser\Node\Name;
 use PHPStan\PhpDocParser\Ast\AbstractNodeVisitor;
@@ -28,6 +29,7 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
         private readonly NameContext $nameContext,
     ) {}
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         if ($node instanceof PhpDocTagNode && $node->value instanceof InvalidTagValueNode) {

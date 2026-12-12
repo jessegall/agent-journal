@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -27,11 +28,13 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'handler-command-first:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -45,12 +48,14 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Take the handled command first in handle(). Fix them all with php tools/refactor handler-command-first '
             .'--apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new HandlerCommandFirst();
@@ -119,6 +124,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
     /**
      * A handler that takes its command after another parameter is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -126,6 +132,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

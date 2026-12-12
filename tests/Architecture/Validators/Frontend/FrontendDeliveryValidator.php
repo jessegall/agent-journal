@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -68,16 +69,19 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'frontend-delivery:1';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.js', '*.ts', '*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return [
@@ -86,6 +90,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         if (self::isLeftOut($file->path)) {
@@ -109,6 +114,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string> each finding as "file:line, tab, fault"
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $findings = [];
@@ -122,6 +128,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return $findings;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Send page requests through Inertia, read page data from named props and keep Inertia\'s router reload.';
@@ -650,6 +657,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -657,6 +665,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 $folder = 'tests/Fixtures/NativeDelivery';

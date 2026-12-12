@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * An actor who has read a skill.
@@ -53,6 +54,7 @@ final class SkillReader extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): SkillReaderResource
     {
         return SkillReaderResource::from($this);
@@ -63,6 +65,7 @@ final class SkillReader extends ChildModel
     /**
      * @return BelongsTo<Skill, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Skill::class, 'skill_id');

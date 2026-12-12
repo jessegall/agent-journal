@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -23,21 +24,25 @@ final readonly class ImportAliasValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'import-alias:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/ImportAliasReader.php')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $aliased = ImportAliasReader::aliasedIn($file->statements);
@@ -45,12 +50,14 @@ final readonly class ImportAliasValidator extends CodeValidator
         return array_map(self::faultOf(...), $aliased);
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Import the namespace and name the class through it (use App\Drivers\Claude; Claude\TerminalDriver) '
             .'instead of an alias. Rewrite them with php tools/refactor namespace-imports --apply';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new NamespaceImporter();
@@ -69,6 +76,7 @@ final readonly class ImportAliasValidator extends CodeValidator
     /**
      * An aliased import is found; one under the class's own name is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -76,6 +84,7 @@ final readonly class ImportAliasValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

@@ -8,6 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -41,6 +42,7 @@ final class LoginPage extends PageObject
     /**
      * The sign-in page under the app's pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'login/Index';

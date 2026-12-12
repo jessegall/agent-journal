@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -25,11 +26,13 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-command-boundary:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         // Matched from the project folder, which the container itself names app.
@@ -44,6 +47,7 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
         return ["{$path}\timports from the bus or a Commands namespace"];
     }
 
+    #[Override]
     public function message(): string
     {
         return 'A model never imports from the bus or a Commands namespace.';
@@ -54,6 +58,7 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -61,6 +66,7 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a model outside a models folder is not judged', ['tests/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], [])];

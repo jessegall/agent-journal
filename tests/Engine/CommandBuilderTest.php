@@ -12,6 +12,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Override;
 use Spatie\LaravelData\Data;
 
 #[EngineTest(CommandBuilder::class)]
@@ -68,11 +69,13 @@ final class CommandBuilderTest extends EngineTestCase
              */
             public function __construct(private array $values, private array $data) {}
 
+            #[Override]
             public function valueFor(ReflectedParameter $parameter): mixed
             {
                 return $this->values[$parameter->name()] ?? null;
             }
 
+            #[Override]
             public function dataOf(string $class): Data
             {
                 return $class::from($this->data);

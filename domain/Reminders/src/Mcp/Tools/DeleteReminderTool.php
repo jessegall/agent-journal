@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a reminder.')]
 final class DeleteReminderTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteReminderTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -24,16 +25,19 @@ final readonly class HandWrittenLinkTypeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'hand-written-link-type:1';
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain']);
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
@@ -53,6 +57,7 @@ final readonly class HandWrittenLinkTypeValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Let MorphAliases give the link type: ';
@@ -63,6 +68,7 @@ final readonly class HandWrittenLinkTypeValidator extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -70,6 +76,7 @@ final readonly class HandWrittenLinkTypeValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a link type constant under the tests folder is not judged', ['tests/Fixtures/HandWrittenLinkTypeValidator/Registers.php'], [])];

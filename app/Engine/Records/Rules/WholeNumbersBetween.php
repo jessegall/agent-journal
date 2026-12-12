@@ -6,6 +6,7 @@ namespace App\Engine\Records\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Override;
 
 /**
  * Refuses a list holding anything but whole numbers from the lowest to the highest.
@@ -17,6 +18,7 @@ final readonly class WholeNumbersBetween implements ValidationRule
     /**
      * Fails the property when one of its values is no whole number in the range.
      */
+    #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         foreach ((array) $value as $each) {

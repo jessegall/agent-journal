@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Optional;
@@ -65,6 +66,7 @@ final class Process extends RootModel
     /**
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -144,6 +146,7 @@ final class Process extends RootModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): ProcessResource
     {
         return ProcessResource::from($this);

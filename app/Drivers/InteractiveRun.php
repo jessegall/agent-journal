@@ -18,6 +18,7 @@ use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -65,6 +66,7 @@ abstract class InteractiveRun implements RunningDriver
         $this->terminal = None::create();
     }
 
+    #[Override]
     final public function send(string $prompt): void
     {
         if ($this->isBusy) {
@@ -79,6 +81,7 @@ abstract class InteractiveRun implements RunningDriver
         $this->isBusy = false;
     }
 
+    #[Override]
     final public function stop(): void
     {
         if ($this->hasEnded) {

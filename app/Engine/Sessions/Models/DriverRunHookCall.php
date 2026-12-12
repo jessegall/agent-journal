@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -48,6 +49,7 @@ use PhpOption\Option;
 #[Table('driver_run_hook_calls')]
 final class DriverRunHookCall extends ChildModel
 {
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -94,6 +96,7 @@ final class DriverRunHookCall extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): DriverRunHookCallResource
     {
         return DriverRunHookCallResource::from($this);
@@ -104,6 +107,7 @@ final class DriverRunHookCall extends ChildModel
     /**
      * @return BelongsTo<DriverRun, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class, 'driver_run_id');

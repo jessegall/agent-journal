@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -46,16 +47,19 @@ final readonly class AddressQueryReadValidator extends CodeValidator
      */
     public function __construct(private string|null $root = null) {}
 
+    #[Override]
     public function key(): string
     {
         return 'address-query-reads:2:'.hash('sha1', $this->rootFolder());
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.js', '*.ts', '*.vue'];
     }
 
+    #[Override]
     public function paths(): array
     {
         $root = $this->rootFolder();
@@ -63,6 +67,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
         return [$root.'/resources/js', ...self::pathsMatching($root.'/domain/*/resources/js')];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $path = substr($file->path, strlen($this->rootFolder()) + 1);
@@ -82,6 +87,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Give the selection its own route path and visit it with a generated route:';
@@ -93,6 +99,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
      * @param  array<string, list<string>>  $facts
      * @return list<string>
      */
+    #[Override]
     public function validate(array $facts): array
     {
         $locations = [];
@@ -129,6 +136,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
      * A page never decides what it shows from a query value: a chosen project, tab or record is its own route path, and
      * only the list query modules read or write the query, for a list's search words, filter and page number.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -136,6 +144,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('query reads are found outside the list query module', ['tests/Fixtures/AddressQueryReads'], ['domain/Notes/resources/js/NoteTab.vue:3', 'resources/js/composables/useSelectedNote.ts:3'], configuredValidator: new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads')))];

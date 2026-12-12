@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Creates a reminder with the next reminder number.')]
 final class CreateReminderTool extends CommandTool
@@ -19,6 +20,7 @@ final class CreateReminderTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

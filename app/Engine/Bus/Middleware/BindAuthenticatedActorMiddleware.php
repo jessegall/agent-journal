@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Closure;
+use Override;
 
 /**
  * Gives an authenticated command the actor that is signed in, and refuses it while nobody is.
@@ -20,6 +21,7 @@ final readonly class BindAuthenticatedActorMiddleware implements Contracts\Comma
     /**
      * Passes the command on as the signed-in actor's, any other command as it came.
      */
+    #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {
         if (! $call->command instanceof AuthenticatedCommand) {

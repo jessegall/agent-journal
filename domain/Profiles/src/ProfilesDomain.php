@@ -24,6 +24,7 @@ use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\States\ProfileRootState;
+use Override;
 
 /**
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
@@ -33,6 +34,7 @@ final readonly class ProfilesDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -41,11 +43,13 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return ProfilesApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -57,6 +61,7 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -67,6 +72,7 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [
@@ -76,11 +82,13 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -88,6 +96,7 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -95,16 +104,19 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ProfileSearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -115,11 +127,13 @@ final readonly class ProfilesDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('profiles.index', 'Profiles', Icon::IdCard));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

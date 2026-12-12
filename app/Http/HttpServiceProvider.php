@@ -15,6 +15,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 /**
  * The app's HTTP machinery: `Route::page()` routes an address to the page object that draws it, every domain
@@ -25,6 +26,7 @@ final class HttpServiceProvider extends ServiceProvider
     /**
      * Binds the registries the domains fill while the journal boots.
      */
+    #[Override]
     public function register(): void
     {
         $this->app->singleton(ChildPageRegistry::class);

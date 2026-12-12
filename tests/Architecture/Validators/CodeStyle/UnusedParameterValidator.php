@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Reflection\Reflector;
+use Override;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -25,11 +26,13 @@ final readonly class UnusedParameterValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'unused-parameter:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $faults = [];
@@ -58,6 +61,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Remove each parameter its method never reads, and its argument from every call: php tools/refactor '
@@ -123,6 +127,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
     /**
      * A parameter a method never reads is found, and one that fills an interface's signature is not.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -130,6 +135,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

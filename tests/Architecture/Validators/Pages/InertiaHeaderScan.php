@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use Inertia\Support\Header;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -26,11 +27,13 @@ final readonly class InertiaHeaderScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'inertia-header-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $names = NodeIndex::find($file->statements, self::namesInertiaHeader(...));
@@ -55,6 +58,7 @@ final readonly class InertiaHeaderScan extends CodeValidator
     /**
      * A test reaches an Inertia page through assertInertia and its reloads, never through headers it builds.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase

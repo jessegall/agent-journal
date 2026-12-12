@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a skill.')]
 final class DeleteSkillTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteSkillTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

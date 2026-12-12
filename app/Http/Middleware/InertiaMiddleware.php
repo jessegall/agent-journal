@@ -12,6 +12,7 @@ use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Inertia\ResponseFactory;
+use Override;
 
 /**
  * Inertia's middleware for the journal's pages: the root view, and the app context every signed-in page shares.
@@ -31,6 +32,7 @@ final class InertiaMiddleware extends Middleware
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function share(Request $request): array
     {
         $shared = parent::share($request);

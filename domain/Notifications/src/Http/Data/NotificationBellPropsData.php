@@ -15,6 +15,7 @@ use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -43,6 +44,7 @@ final class NotificationBellPropsData extends JournalData implements ProvidesIne
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function toInertiaProperties(RenderContext $context): array
     {
         return $this->toArray();

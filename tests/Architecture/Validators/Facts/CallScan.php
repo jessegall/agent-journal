@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Facts;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\CodeValidator;
@@ -24,11 +25,13 @@ final readonly class CallScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'calls-1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return self::of($file);
@@ -74,6 +77,7 @@ final readonly class CallScan extends CodeValidator
      * No test fakes every event: a bare Event::fake() fakes Eloquent's saved and deleted too, so the event unit would
      * capture nothing; a test names its business events through TestCase::fakeBusinessEvents or Event::fake([...]).
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -81,6 +85,7 @@ final readonly class CallScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a direct dispatch in a checked folder is named', ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus'], ['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null]]), new FixtureCase('a raw transaction and its sql are found (1)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus'], ['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null]])];

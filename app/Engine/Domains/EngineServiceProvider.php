@@ -39,6 +39,7 @@ use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Octane\Events\WorkerStarting;
+use Override;
 
 /**
  * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered
@@ -84,6 +85,7 @@ final class EngineServiceProvider extends ServiceProvider
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
     ];
 
+    #[Override]
     public function register(): void
     {
         $this->registerDomains();

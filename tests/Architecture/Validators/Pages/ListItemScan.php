@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Attributes\DataResolver;
+use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -31,11 +32,13 @@ final readonly class ListItemScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'list-items-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $holders = [
@@ -113,6 +116,7 @@ final readonly class ListItemScan extends CodeValidator
      * A list holds list items: a property that holds a list of *ListItemData is named items, or <subject>Items when a page has
      * several lists, and its resolver is named <subject>ItemsResolver.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -120,6 +124,7 @@ final readonly class ListItemScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];

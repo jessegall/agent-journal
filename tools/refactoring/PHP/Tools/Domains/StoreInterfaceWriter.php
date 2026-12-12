@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\ResourceStore;
+use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -28,6 +29,7 @@ final class StoreInterfaceWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -60,6 +62,7 @@ final class StoreInterfaceWriter extends RefactorTool
     /**
      * A class named Store gains the interface, and one that has it is left alone.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -67,6 +70,7 @@ final class StoreInterfaceWriter extends RefactorTool
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

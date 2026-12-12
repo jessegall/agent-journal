@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\HookCall;
+use Override;
 
 /**
  * The file watcher of the drivers that run their program in an agent container: the container scans its working
@@ -13,6 +14,7 @@ use App\Engine\Drivers\HookCall;
  */
 final readonly class FolderScanWatcher implements FileWatcher
 {
+    #[Override]
     public function changesOf(HookCall $call): array
     {
         return [];

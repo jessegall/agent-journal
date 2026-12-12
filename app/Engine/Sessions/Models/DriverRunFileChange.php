@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
@@ -43,6 +44,7 @@ use Spatie\LaravelData\DataCollection;
 #[Table('driver_run_file_changes')]
 final class DriverRunFileChange extends ChildModel
 {
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -74,6 +76,7 @@ final class DriverRunFileChange extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): DriverRunFileChangeResource
     {
         return DriverRunFileChangeResource::from($this);
@@ -84,6 +87,7 @@ final class DriverRunFileChange extends ChildModel
     /**
      * @return BelongsTo<DriverRun, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class, 'driver_run_id');

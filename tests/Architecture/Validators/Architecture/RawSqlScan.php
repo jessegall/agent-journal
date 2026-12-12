@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -45,11 +46,13 @@ final readonly class RawSqlScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'raw-sql-3';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $nodes = NodeIndex::find($file->statements, self::isRawSql(...));
@@ -109,6 +112,7 @@ final readonly class RawSqlScan extends CodeValidator
      * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in a
      * Models/Support folder speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or a function.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -116,6 +120,7 @@ final readonly class RawSqlScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];

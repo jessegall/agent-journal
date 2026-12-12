@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
@@ -39,11 +40,13 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'single-use-if-condition-v1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $findings = [];
@@ -249,6 +252,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
      * closure, and is read only by the if below it is folded into that if. Joined conditions, chains and closures keep
      * their name, and so does a variable read again.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -256,6 +260,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('no if reads a variable that only holds its one condition', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]]), new FixtureCase('single conditions are found but joined ones chains and variables read again are not', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]])];

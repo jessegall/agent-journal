@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use Tests\Architecture\Engine\CodeValidator;
@@ -19,6 +20,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TextMentionScan extends CodeValidator
 {
+    #[Override]
     public function key(): string
     {
         return 'text-mentions-1';
@@ -27,6 +29,7 @@ final readonly class TextMentionScan extends CodeValidator
     /**
      * @return list<string>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $texts = [];
@@ -49,6 +52,7 @@ final readonly class TextMentionScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -56,6 +60,7 @@ final readonly class TextMentionScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('a test that does not name its fixer is found', ['tests/Fixtures/FixerNames'], ['/**

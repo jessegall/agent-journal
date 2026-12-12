@@ -11,6 +11,7 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -53,6 +54,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         return new self($chatKey, $items, $position->getOrElse(null), ! $page->hasNewer);
     }
 
+    #[Override]
     public function scroll(): ProvidesScrollMetadata
     {
         $older = $this->cursorToOlder()->getOrElse(null);

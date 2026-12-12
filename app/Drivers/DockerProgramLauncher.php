@@ -23,6 +23,7 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -90,6 +91,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a Docker container and gives the line connection to it.
      */
+    #[Override]
     public function start(ProgramStartOptions $start): ProgramConnection
     {
         $containerId = $this->agentContainerFor($start);
@@ -101,6 +103,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * When the actor's running agent container started; none when it has none.
      */
+    #[Override]
     public function agentContainerStartedAt(string $actorId): Option
     {
         $name = new AgentContainer($actorId)->name();
@@ -113,6 +116,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Stops and removes the actor's agent container; nothing when it has none.
      */
+    #[Override]
     public function stopAgentContainer(string $actorId): void
     {
         $name = new AgentContainer($actorId)->name();
@@ -128,6 +132,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a terminal in a Docker container and gives the terminal connection to it.
      */
+    #[Override]
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $socket = $this->startTerminalContainer($start);

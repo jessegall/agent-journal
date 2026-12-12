@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Makes an agent work by a profile, in place of the one it had.')]
 final class AddProfileAgentTool extends CommandTool
@@ -19,6 +20,7 @@ final class AddProfileAgentTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

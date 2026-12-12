@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
+use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use ReflectionProperty;
@@ -30,6 +31,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
      */
     public function __construct(private readonly array $methods) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $methods = [];
@@ -49,6 +51,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
         return new self($methods);
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -121,6 +124,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
     /**
      * Its own tests, for what its fixtures cannot say.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -128,6 +132,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

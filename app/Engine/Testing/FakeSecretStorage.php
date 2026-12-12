@@ -6,6 +6,7 @@ namespace App\Engine\Testing;
 
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Override;
 
 /**
  * A secret store that keeps its secrets in memory, for a test that holds no real token.
@@ -17,6 +18,7 @@ final class FakeSecretStorage implements SecretStorage
      */
     private array $kept = [];
 
+    #[Override]
     public function seal(string $secret, string $owner): string
     {
         $reference = 'k2-'.str_pad((string) (count($this->kept) + 1), 26, '0', STR_PAD_LEFT);
@@ -29,6 +31,7 @@ final class FakeSecretStorage implements SecretStorage
         return $reference;
     }
 
+    #[Override]
     public function open(string $reference, string $owner): string
     {
         $entry = $this->kept[$reference] ?? null;
@@ -40,6 +43,7 @@ final class FakeSecretStorage implements SecretStorage
         return $entry['secret'];
     }
 
+    #[Override]
     public function erase(string $reference): void
     {
         unset($this->kept[$reference]);

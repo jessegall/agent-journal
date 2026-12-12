@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -33,21 +34,25 @@ final readonly class NameGrammarValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'name-grammar:2';
     }
 
+    #[Override]
     public function fileNames(): array
     {
         return ['*.php', '*.ts', '*.vue', '*.sh'];
     }
 
+    #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ProjectNameReader::PROJECT_FOLDERS);
     }
 
+    #[Override]
     public function codeFiles(): array
     {
         return [
@@ -58,6 +63,7 @@ final readonly class NameGrammarValidator extends CodeValidator
         ];
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return match (pathinfo($file->path, PATHINFO_EXTENSION)) {
@@ -67,6 +73,7 @@ final readonly class NameGrammarValidator extends CodeValidator
         };
     }
 
+    #[Override]
     public function validate(array $facts): array
     {
         $phpFacts = [];
@@ -88,6 +95,7 @@ final readonly class NameGrammarValidator extends CodeValidator
         return $faults;
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Rename each name at its source, every rename in one map: php tools/refactor rename --map=<word>:<new '
@@ -134,6 +142,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     /**
      * A part: word standing alone passes, and the same word inside a longer name is found.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -141,6 +150,7 @@ final readonly class NameGrammarValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [

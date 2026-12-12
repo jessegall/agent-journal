@@ -18,11 +18,13 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Database\Seeders\ShapeClassificationSeeder;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[EngineTest(FallbackClassifier::class)]
 final class FallbackClassifierTest extends EngineTestCase
 {
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

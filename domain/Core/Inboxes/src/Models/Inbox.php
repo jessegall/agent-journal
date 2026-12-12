@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -73,6 +74,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
     protected const string WORDS_COLUMN = 'label';
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -110,6 +112,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * Removes the inbox; its members, messages, readers and uploads go with it through their cascading keys.
      */
+    #[Override]
     public function delete(): bool
     {
         $inboxId = $this->id;
@@ -185,6 +188,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return "chats/{$folder}";
     }
 
+    #[Override]
     public function asResource(): InboxResource
     {
         return InboxResource::from($this);
@@ -193,6 +197,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The inbox with its members; its messages scroll below it.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return InboxReaderData::from($this);
@@ -201,6 +206,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * An inbox as an item of the inboxes list, linking to its page.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return InboxListItemData::from($this);
@@ -447,6 +453,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The inbox's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return InboxActionsData::from($this);

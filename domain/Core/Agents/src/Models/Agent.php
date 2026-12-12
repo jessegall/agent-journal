@@ -43,6 +43,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -100,6 +101,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
      *
      * @return array<string, string>
      */
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -172,6 +174,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * Removes the agent; its actor stays.
      */
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -192,6 +195,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): AgentResource
     {
         return AgentResource::from($this);
@@ -200,6 +204,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The agent with its driver, its model and the actor it is the profile of.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return AgentReaderData::from($this);
@@ -216,6 +221,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * An agent as an item of the agents list, with its number and name.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return AgentListItemData::from($this);
@@ -366,6 +372,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The agent's actions, the same in its list item's menu and on its reader.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return AgentActionsData::from($this);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -38,16 +39,19 @@ final readonly class ModelClauseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'model-clauses:1';
     }
 
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_merge([], ...array_map(self::clauseFaultsOf(...), ModelClassReader::in($file)));
     }
 
+    #[Override]
     public function message(): string
     {
         return 'Name each hand-written clause of a model as a scope.';
@@ -124,6 +128,7 @@ final readonly class ModelClauseValidator extends CodeValidator
      * A model writes a query clause (a where, an order, a when, a join) only inside a named scope or a relation; its other
      * methods chain scopes and end the query. ModelClauseValidator lists every other.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -131,6 +136,7 @@ final readonly class ModelClauseValidator extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']), new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope'])];

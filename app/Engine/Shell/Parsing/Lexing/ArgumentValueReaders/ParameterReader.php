@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+use Override;
 
 /**
  * Reads a parameter: $name, a positional or special parameter such as $1 or $?, or ${...}.
@@ -19,6 +20,7 @@ final readonly class ParameterReader implements ArgumentValueReader
 
     private const string SPECIAL = '0123456789@*#?$!-';
 
+    #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         $next = $cursor->peek(1);
@@ -27,6 +29,7 @@ final readonly class ParameterReader implements ArgumentValueReader
         return $cursor->peek() === '$' && $startsParameter;
     }
 
+    #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();

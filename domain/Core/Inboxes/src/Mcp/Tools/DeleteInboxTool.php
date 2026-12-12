@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes an inbox with its members and messages.')]
 final class DeleteInboxTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteInboxTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

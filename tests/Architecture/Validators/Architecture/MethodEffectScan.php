@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Architecture;
 use App\Engine\Reflection\DeclaredType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -45,6 +46,7 @@ final readonly class MethodEffectScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'method-effects-1-'.ModelFileList::digest();
@@ -53,6 +55,7 @@ final readonly class MethodEffectScan extends CodeValidator
     /**
      * @return list<MethodEffect>
      */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         $effects = [];
@@ -194,6 +197,7 @@ final readonly class MethodEffectScan extends CodeValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -201,6 +205,7 @@ final readonly class MethodEffectScan extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]]), new FixtureCase('no class a handler uses reads writes dispatches or keeps state (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]])];

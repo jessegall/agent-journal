@@ -13,6 +13,7 @@ use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * An actor in an inbox.
@@ -45,6 +46,7 @@ final class InboxMember extends ChildModel
         'is_hidden' => false,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -91,6 +93,7 @@ final class InboxMember extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): InboxMemberResource
     {
         return InboxMemberResource::from($this);
@@ -101,6 +104,7 @@ final class InboxMember extends ChildModel
     /**
      * @return BelongsTo<Inbox, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');

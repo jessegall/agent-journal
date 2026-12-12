@@ -7,6 +7,7 @@ namespace Domain\Plans\Resources;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Plans\Enums\PlanStatus;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -31,6 +32,7 @@ final class PlanResource extends JournalResource implements ActionNotice
     /**
      * The notice that says where the plan now stands.
      */
+    #[Override]
     public function actionNotice(): string
     {
         return "Plan {$this->number}: {$this->status->label()}.";

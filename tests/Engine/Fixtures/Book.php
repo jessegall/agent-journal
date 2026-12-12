@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Domains\ChildModel;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
 
 /**
  * A child of the engine's test domain, under its box.
@@ -32,6 +33,7 @@ final class Book extends ChildModel
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): BoxResource
     {
         return new BoxResource($this->id, $this->title);
@@ -42,6 +44,7 @@ final class Book extends ChildModel
     /**
      * @return BelongsTo<Box, $this>
      */
+    #[Override]
     public function root(): BelongsTo
     {
         return $this->belongsTo(Box::class, 'box_id');

@@ -9,6 +9,7 @@ use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Enums\DocumentStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes a document; what is left out stays.')]
 final class UpdateDocumentTool extends CommandTool
@@ -20,6 +21,7 @@ final class UpdateDocumentTool extends CommandTool
     /**
      * The arguments the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

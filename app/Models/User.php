@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Override;
 
 /**
  * A user who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
@@ -55,6 +56,7 @@ final class User extends Auth\User implements Actor, EventRaiser
         'two_factor_recovery_codes',
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -96,11 +98,13 @@ final class User extends Auth\User implements Actor, EventRaiser
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function name(): string
     {
         return $this->name;
     }
 
+    #[Override]
     public function getKey(): string
     {
         return (string) parent::getKey();

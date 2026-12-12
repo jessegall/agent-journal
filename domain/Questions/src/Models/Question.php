@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Optional;
@@ -76,6 +77,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         'status' => QuestionStatus::Open->value,
     ];
 
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -146,6 +148,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new QuestionAnswered($this->id, $this->number, $answer));
     }
 
+    #[Override]
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -156,6 +159,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    #[Override]
     public function asResource(): QuestionResource
     {
         return QuestionResource::from($this);
@@ -164,6 +168,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The question with its status, its answer once it has one, and its context.
      */
+    #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return QuestionReaderData::from($this);
@@ -172,6 +177,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The question as an item of the questions list.
      */
+    #[Override]
     public function toListItem(): ListPageItemData
     {
         return QuestionListItemData::from($this);
@@ -243,6 +249,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     /**
      * The question's actions: deleting it.
      */
+    #[Override]
     public function recordActions(): RecordActionsData
     {
         return QuestionActionsData::from($this);

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Http\Data\DialogDraftData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use Domain\Autofill\Models\Draft;
+use Override;
 use PhpOption\Option;
 
 /**
@@ -15,6 +16,7 @@ use PhpOption\Option;
  */
 final readonly class DraftReader implements DialogDraftReader
 {
+    #[Override]
     public function newestOf(Actor $actor): Option
     {
         $draft = Draft::query()->ownedBy($actor->getKey())->newestFirst()->option();

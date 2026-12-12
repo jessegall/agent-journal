@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Bus\CommandHandler;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
@@ -26,17 +27,20 @@ final readonly class HandlerStepSpacing extends CodeValidator
 {
     // ----------[ Rule ]----------
 
+    #[Override]
     public function key(): string
     {
         return 'handler-step-spacing-1';
     }
 
+    #[Override]
     public function fixingTool(): RefactorTool
     {
         return new HandlerStepSpacer();
     }
 
     /** @return list<string> */
+    #[Override]
     public function collect(ParsedFile $file): array
     {
         return self::formatted($file->code, $file->statements) === $file->code ? [] : ['the handler steps are not spaced'];
@@ -168,6 +172,7 @@ final readonly class HandlerStepSpacing extends CodeValidator
     /**
      * The rule's own tests.
      */
+    #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
@@ -175,6 +180,7 @@ final readonly class HandlerStepSpacing extends CodeValidator
             /**
              * @return list<FixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];

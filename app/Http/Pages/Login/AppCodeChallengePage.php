@@ -6,6 +6,7 @@ namespace App\Http\Pages\Login;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
@@ -47,26 +48,31 @@ final class AppCodeChallengePage extends SetupStepPageLayout
     /**
      * The challenge under the app's sign-in pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'login/CodeChallenge';
     }
 
+    #[Override]
     protected function headerTitle(): string
     {
         return 'Your journal';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Enter your code';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Open the authenticator app on your phone.';
     }
 
+    #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Sign in']));

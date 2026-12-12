@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Names;
 
 use Illuminate\Container\Container;
+use Override;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Validators\Wording\ScreenTextValidator;
@@ -27,6 +28,7 @@ final class ScreenTextAccepter extends RefactorTool
      */
     public function __construct(private readonly string $listPath = '', private readonly array $folders = []) {}
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -49,6 +51,7 @@ final class ScreenTextAccepter extends RefactorTool
     /**
      * The texts check: it names a screen text nobody reviewed yet, and passes once the reviewed list records it.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -63,6 +66,7 @@ final class ScreenTextAccepter extends RefactorTool
 
             private string $folder;
 
+            #[Override]
             protected function setUp(): void
             {
                 $this->folder = sys_get_temp_dir().'/screen-texts-'.bin2hex(random_bytes(4));
@@ -79,6 +83,7 @@ final class ScreenTextAccepter extends RefactorTool
                     VUE);
             }
 
+            #[Override]
             protected function tearDown(): void
             {
                 array_map('unlink', glob($this->folder.'/*') ?: []);

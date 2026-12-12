@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Deletes a script.')]
 final class DeleteScriptTool extends CommandTool
@@ -19,6 +20,7 @@ final class DeleteScriptTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

@@ -8,6 +8,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Override;
 
 #[Description('Changes the text of a message you wrote.')]
 final class UpdateMessageTool extends CommandTool
@@ -19,6 +20,7 @@ final class UpdateMessageTool extends CommandTool
     /**
      * The input the tool takes.
      */
+    #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [

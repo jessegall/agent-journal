@@ -23,6 +23,7 @@ use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\States\MemoryRootState;
+use Override;
 
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
@@ -31,6 +32,7 @@ final readonly class MemoryDomain implements Domain
 {
     // ----------[ Registration ]----------
 
+    #[Override]
     public function requires(): array
     {
         return [
@@ -38,11 +40,13 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function api(): string
     {
         return MemoryApi::class;
     }
 
+    #[Override]
     public function commands(): array
     {
         return [
@@ -54,6 +58,7 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function mcpTools(): array
     {
         return [
@@ -64,16 +69,19 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    #[Override]
     public function routes(): array
     {
         return [
@@ -81,6 +89,7 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -88,11 +97,13 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function searchProvider(): SearchProvider
     {
         return new MemorySearch();
     }
 
+    #[Override]
     public function settings(): array
     {
         return [
@@ -102,6 +113,7 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
+    #[Override]
     public function states(): array
     {
         return [
@@ -112,11 +124,13 @@ final readonly class MemoryDomain implements Domain
     /**
      * The domain's pages in the side navigation.
      */
+    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('memories.index', 'Memories', Icon::Bulb));
     }
 
+    #[Override]
     public function pages(): array
     {
         return [];

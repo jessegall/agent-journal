@@ -10,6 +10,7 @@ use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
 use Inertia\LiveProp;
+use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -95,26 +96,31 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     /**
      * The step under the domain's setup pages.
      */
+    #[Override]
     public function component(): string
     {
         return 'setups/LocalProject';
     }
 
+    #[Override]
     protected function title(): string
     {
         return 'Local project';
     }
 
+    #[Override]
     protected function line(): string
     {
         return 'Runs on your machine. Nothing is copied.';
     }
 
+    #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    #[Override]
     protected function isWide(): bool
     {
         return true;

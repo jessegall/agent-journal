@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -35,6 +36,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
+    #[Override]
     public static function fromArguments(array $arguments): static
     {
         $words = [];
@@ -59,6 +61,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         return new self($moves, dirname(__DIR__, 5));
     }
 
+    #[Override]
     protected function steps(): array
     {
         return [
@@ -120,6 +123,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
      * place and the user's references, a move to another namespace adds the import, and the arguments read as pairs;
      * nothing is written.
      */
+    #[Override]
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
@@ -129,6 +133,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
             /**
              * @return list<ToolFixtureCase>
              */
+            #[Override]
             public function fixtures(): array
             {
                 return [
