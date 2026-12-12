@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
 * @see Http/Controllers/Hooks/HookController.php:42
@@ -50,5 +50,27 @@ HookController.post = (args: { provider: string | number } | [provider: string |
     url: HookController.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Hooks\HookController::__invoke
+* @see Http/Controllers/Hooks/HookController.php:42
+* @route '/hooks/{provider}'
+*/
+const HookControllerForm = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: HookController.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\HookController::__invoke
+* @see Http/Controllers/Hooks/HookController.php:42
+* @route '/hooks/{provider}'
+*/
+HookControllerForm.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: HookController.url(args, options),
+    method: 'post',
+})
+
+HookController.form = HookControllerForm
 
 export default HookController

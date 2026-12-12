@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
 * @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
@@ -32,5 +32,27 @@ CreateProjectController.post = (options?: RouteQueryOptions): RouteDefinition<'p
     url: CreateProjectController.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @route '/projects'
+*/
+const CreateProjectControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateProjectController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @route '/projects'
+*/
+CreateProjectControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateProjectController.url(options),
+    method: 'post',
+})
+
+CreateProjectController.form = CreateProjectControllerForm
 
 export default CreateProjectController

@@ -18,6 +18,7 @@ defineProps<{
     inputLabel: string;
     outputLabel: string;
     noOutputText: string;
+    isOpenByDefault?: boolean;
 }>();
 </script>
 
@@ -31,7 +32,7 @@ defineProps<{
     <template v-else>
         <ol data-chat-activity>
             <template v-for="line in lines" :key="line.key">
-                <DisclosureItem variant="single">
+                <DisclosureItem variant="single" :is-open-by-default="isOpenByDefault">
                     <template #lead><Icon :name="line.icon" :size="14" /></template>
                     <template #title>
                         <span class="flex min-w-0 items-baseline gap-2">

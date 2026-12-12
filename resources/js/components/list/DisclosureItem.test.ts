@@ -23,4 +23,17 @@ describe("DisclosureItem", () => {
 
         expect(item.find("[data-disclosure-detail]").exists()).toBe(false);
     });
+
+    it("starts open when open by default, and follows when that changes", async () => {
+        const item = mount(DisclosureItem, {
+            props: { isOpenByDefault: true },
+            slots: { title: () => "Bash", detail: () => h("p", "The input") },
+        });
+
+        expect(item.get("[data-disclosure-detail]").text()).toBe("The input");
+
+        await item.setProps({ isOpenByDefault: false });
+
+        expect(item.find("[data-disclosure-detail]").exists()).toBe(false);
+    });
 });

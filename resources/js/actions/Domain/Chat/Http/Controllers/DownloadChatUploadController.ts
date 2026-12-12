@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
 * @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
@@ -59,5 +59,42 @@ DownloadChatUploadController.head = (args: { inbox: string | number, upload: str
     url: DownloadChatUploadController.url(args, options),
     method: 'head',
 })
+
+/**
+* @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
+* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
+* @route '/chats/{inbox}/uploads/{upload}'
+*/
+const DownloadChatUploadControllerForm = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: DownloadChatUploadController.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
+* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
+* @route '/chats/{inbox}/uploads/{upload}'
+*/
+DownloadChatUploadControllerForm.get = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: DownloadChatUploadController.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
+* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
+* @route '/chats/{inbox}/uploads/{upload}'
+*/
+DownloadChatUploadControllerForm.head = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: DownloadChatUploadController.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+DownloadChatUploadController.form = DownloadChatUploadControllerForm
 
 export default DownloadChatUploadController

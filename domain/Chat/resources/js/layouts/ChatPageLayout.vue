@@ -152,6 +152,7 @@ function closePanel(): void {
                             :has-panels="false"
                             data-chat-inspector-tabs
                         />
+                        <div class="flex items-center self-center" data-chat-panel-options />
                         <IconButton
                             icon="close"
                             size="xs"

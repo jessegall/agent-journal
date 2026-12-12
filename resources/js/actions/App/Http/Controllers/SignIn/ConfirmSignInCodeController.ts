@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
 * @see Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
@@ -32,5 +32,27 @@ ConfirmSignInCodeController.post = (options?: RouteQueryOptions): RouteDefinitio
     url: ConfirmSignInCodeController.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
+* @see Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
+* @route '/login/code'
+*/
+const ConfirmSignInCodeControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ConfirmSignInCodeController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
+* @see Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
+* @route '/login/code'
+*/
+ConfirmSignInCodeControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ConfirmSignInCodeController.url(options),
+    method: 'post',
+})
+
+ConfirmSignInCodeController.form = ConfirmSignInCodeControllerForm
 
 export default ConfirmSignInCodeController

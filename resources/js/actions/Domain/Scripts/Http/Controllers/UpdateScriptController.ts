@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
@@ -50,5 +50,27 @@ UpdateScriptController.post = (args: { script: string | number } | [script: stri
     url: UpdateScriptController.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
+* @route '/scripts/{script}'
+*/
+const UpdateScriptControllerForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateScriptController.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
+* @route '/scripts/{script}'
+*/
+UpdateScriptControllerForm.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateScriptController.url(args, options),
+    method: 'post',
+})
+
+UpdateScriptController.form = UpdateScriptControllerForm
 
 export default UpdateScriptController

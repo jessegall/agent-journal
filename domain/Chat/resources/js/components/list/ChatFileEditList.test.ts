@@ -27,6 +27,14 @@ describe("ChatFileEditList", () => {
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
     });
 
+    it("shows every line with no way to open when every line shows, and a flush row instead of a card", () => {
+        const view = mount(ChatFileEditList, { props: { edits: [edit], ...empty, showsEveryLine: true, isFlush: true } });
+
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(view.find("[data-chat-file-edit-toggle]").exists()).toBe(false);
+        expect(view.get("[data-chat-file-edit]").classes()).not.toContain("rounded-md");
+    });
+
     it("shows its empty state when no file was changed", () => {
         const view = mount(ChatFileEditList, { props: { edits: [], ...empty } });
 

@@ -271,7 +271,7 @@ watch(() => props.entries, markRead, { immediate: true });
                 @close="openMark = null" />
         </template>
         <template #panel="{ panel }">
-            <component :is="pageComponent(panel.component)" :panel="panel" :layout="layout" v-bind="$attrs" />
+            <component :is="pageComponent(panel.component)" :panel="panel" :layout="layout" :items="$attrs.items" />
         </template>
     </ChatPageLayout>
 </template>

@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import ListItem from "@components/list/ListItem.vue";
-import { ref, useId } from "vue";
+import { ref, useId, watch } from "vue";
 
 /**
  * A list row that opens and shuts its detail under it: a chevron before the row's own lead, title and subline, and
- * the detail while the row is open.
+ * the detail while the row is open. A row open by default opens, or shuts, again when that changes.
  */
-withDefaults(defineProps<{ variant?: "single" | "two" }>(), { variant: "two" });
+const props = withDefaults(defineProps<{ variant?: "single" | "two"; isOpenByDefault?: boolean }>(), {
+    variant: "two",
+    isOpenByDefault: false,
+});
 
-const isOpen = ref(false);
+const isOpen = ref(props.isOpenByDefault);
+
+watch(
+    () => props.isOpenByDefault,
+    (isOpenNow) => (isOpen.value = isOpenNow),
+);
 const detailId = useId();
 
 function toggle(): void {

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
 * @see Http/Controllers/Accounts/StartAccountLoginController.php:28
@@ -32,5 +32,27 @@ StartAccountLoginController.post = (options?: RouteQueryOptions): RouteDefinitio
     url: StartAccountLoginController.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @route '/accounts/logins'
+*/
+const StartAccountLoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: StartAccountLoginController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @route '/accounts/logins'
+*/
+StartAccountLoginControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: StartAccountLoginController.url(options),
+    method: 'post',
+})
+
+StartAccountLoginController.form = StartAccountLoginControllerForm
 
 export default StartAccountLoginController
