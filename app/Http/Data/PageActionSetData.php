@@ -17,15 +17,12 @@ final class PageActionSetData extends Data
 {
     /**
      * @param  list<PageActionData>  $secondary
-     * @param  list<PageActionData>  $menu
      */
     public function __construct(
         public readonly PageActionData|Optional $primary,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $secondary,
-        #[DataCollectionOf(PageActionData::class)]
-        public readonly array $menu,
-        public readonly string $menuLabel,
+        public readonly PageMenuData|Optional $menu,
     ) {}
 
     /**
@@ -33,7 +30,7 @@ final class PageActionSetData extends Data
      */
     public static function none(): self
     {
-        return new self(Optional::create(), [], [], '');
+        return new self(Optional::create(), [], Optional::create());
     }
 
     /**
@@ -52,6 +49,6 @@ final class PageActionSetData extends Data
      */
     public static function withOptions(PageActionData $primary, array $options): self
     {
-        return new self($primary, $options, [], '');
+        return new self($primary, $options, Optional::create());
     }
 }

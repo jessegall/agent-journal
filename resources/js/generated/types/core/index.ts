@@ -400,8 +400,7 @@ readonly only: string[],
 export type PageActionSetData = {
 readonly primary?: PageActionData,
 readonly secondary: PageActionData[],
-readonly menu: PageActionData[],
-readonly menuLabel: string,
+readonly menu?: PageMenuData,
 };
 export type PageComponentData = {
 readonly owner: string | null,
@@ -411,6 +410,10 @@ export type PageLinkData = {
 readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
+};
+export type PageMenuData = {
+readonly label: string,
+readonly actions: PageActionData[],
 };
 export type PageNoticeData = {
 readonly icon: Icon,

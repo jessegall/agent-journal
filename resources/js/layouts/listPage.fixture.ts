@@ -45,7 +45,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
         },
         frame: {
             title: given.title ?? "Rows",
-            actions: given.actions ?? { secondary: [], menu: [], menuLabel: "More actions" },
+            actions: given.actions ?? { secondary: [] },
             views: given.views ?? [],
             note: given.note ?? null,
             empty: given.empty ?? { icon: "document", title: "No rows yet", text: "Rows show here." },

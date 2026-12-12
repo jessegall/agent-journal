@@ -66,9 +66,9 @@ function runPrimary(action: PageActionData): void {
             >{{ actions.primary.label }}
         </Button>
     </template>
-    <template v-if="actions.menu.length > 0">
-        <Menu :label="actions.menuLabel" data-page-menu>
-            <template v-for="action in actions.menu" :key="action.label">
+    <template v-if="actions.menu !== undefined">
+        <Menu :label="actions.menu.label" data-page-menu>
+            <template v-for="action in actions.menu.actions" :key="action.label">
                 <MenuItem :href="action.href ?? undefined" :only="selectionOf(action)" @click="run(action)">{{
                     action.label
                 }}</MenuItem>

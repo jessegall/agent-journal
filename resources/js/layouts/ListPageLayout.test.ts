@@ -77,19 +77,21 @@ describe("ListPageLayout", () => {
                     only: [],
                 },
                 secondary: [],
-                menu: [
-                    {
-                        label: "Export",
-                        icon: null,
-                        href: "/profiles/export",
-                        dialog: null,
-                        options: [],
-                        isDrafted: false,
-                        optionsLabel: null,
-                        only: [],
-                    },
-                ],
-                menuLabel: "More actions",
+                menu: {
+                    label: "More actions",
+                    actions: [
+                        {
+                            label: "Export",
+                            icon: null,
+                            href: "/profiles/export",
+                            dialog: null,
+                            options: [],
+                            isDrafted: false,
+                            optionsLabel: null,
+                            only: [],
+                        },
+                    ],
+                },
             },
             views: [{ label: "Profiles", href: "/profiles", isCurrent: true }],
             filters: [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: false }],
@@ -135,7 +137,7 @@ describe("ListPageLayout", () => {
             optionsLabel: "More ways",
             only: [],
         };
-        const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
+        const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, filters, isBlank: true }) });
 
@@ -168,7 +170,7 @@ describe("ListPageLayout", () => {
             optionsLabel: null,
             only: [],
         };
-        const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
+        const actions = { primary, secondary: [] };
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
         expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
@@ -226,7 +228,7 @@ describe("ListPageLayout", () => {
         const props = listPageLayout({
             title: "Notes",
             items: [...rows],
-            actions: { primary: action, secondary: [], menu: [], menuLabel: "" },
+            actions: { primary: action, secondary: [] },
             forms: [form],
             ...notices,
         });

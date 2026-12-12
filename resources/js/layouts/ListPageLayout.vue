@@ -96,7 +96,7 @@ function hasReader(): boolean {
  * The empty state's one call to action: the primary action alone, as a single button without its options, led by a
  * plus when the action brings no icon of its own.
  */
-const primaryOnly = computed(() => ({ primary: callToAction(primary.value), secondary: [], menu: [], menuLabel: "" }));
+const primaryOnly = computed(() => ({ primary: callToAction(primary.value), secondary: [] }));
 
 /** Reads the list again with the words searched for, from its first page. */
 function search(words: string): void {

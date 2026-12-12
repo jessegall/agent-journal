@@ -22,8 +22,6 @@ const props = defineProps<{ reader: RecordReaderData }>();
 const actions = computed(() => ({
     primary: props.reader.primaryActions[0],
     secondary: [...props.reader.primaryActions.slice(1), ...props.reader.secondaryActions],
-    menu: [],
-    menuLabel: "",
 }));
 const hasActions = computed(() => props.reader.primaryActions.length + props.reader.secondaryActions.length > 0);
 const hasFacts = computed(() => props.reader.state !== undefined || props.reader.fields.length > 0);
