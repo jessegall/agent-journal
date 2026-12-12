@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat composer and status line</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="composer.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="{{rootCls}}">
+<sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}"><p class="cs-error" role="alert">{{errorText}}</p></sc-if>
+<div class="cs-composer">
+<sc-if value="{{hasReply}}" hint-placeholder-val="{{ false }}"><div class="cs-reply"><span>Replying to</span><b>Ada</b><span class="t">The tests pass. I am writing the last page now.</span><button type="button" class="jr-icon-button xs" aria-label="Cancel the reply" onClick="{{cancelReply}}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div></sc-if>
+<sc-if value="{{hasFiles}}" hint-placeholder-val="{{ false }}"><ul class="cs-files"><sc-for list="{{fileItems}}" as="file" hint-placeholder-count="1"><li class="jr-chip"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 7.6 8 12.2a3 3 0 0 1-4.2-4.2l4.9-4.9a2 2 0 0 1 2.8 2.8L6.6 10.8a1 1 0 0 1-1.4-1.4L9.6 5"></path></svg><span class="n">{{file.label}}</span><button type="button" class="jr-icon-button xs" aria-label="Remove the file" onClick="{{file.remove}}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></li></sc-for></ul></sc-if>
+<textarea class="cs-field" rows="1" aria-label="Write a message" placeholder="{{placeholder}}" value="{{text}}" onChange="{{change}}" onKeyDown="{{keyDown}}" ref="{{fieldRef}}"></textarea>
+<div class="cs-row">
+<button type="button" class="jr-icon-button sm" aria-label="Attach files" title="Attach files" onClick="{{attach}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 7.6 8 12.2a3 3 0 0 1-4.2-4.2l4.9-4.9a2 2 0 0 1 2.8 2.8L6.6 10.8a1 1 0 0 1-1.4-1.4L9.6 5"></path></svg></button>
+<span class="cs-grow"></span>
+<sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}"><span class="cs-hint" role="status">Press Escape again to stop</span></sc-if>
+<span class="{{slotCls}}"><button type="button" class="{{actionCls}}" aria-label="{{actionLabel}}" aria-busy="{{isBusy}}" onClick="{{act}}"><span class="cs-word">{{word}}</span><svg class="cs-icon arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"></path></svg><svg class="cs-icon square" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"></rect></svg><span class="jr-spinner"></span></button><span class="cs-tip jr-tooltip" aria-hidden="true">Send</span></span>
+</div>
+</div>
+<sc-if value="{{hasBar}}" hint-placeholder-val="{{ true }}"><div class="cs-bar">
+<div class="cs-status"><span class="cs-state" role="status"><span class="{{dotCls}}" aria-hidden="true"></span>{{stateWord}}</span>
+<sc-if value="{{hasCommand}}" hint-placeholder-val="{{ false }}"><span class="{{subjectCls}}">{{program}}<span class="args">{{args}}</span></span></sc-if>
+<sc-if value="{{hasWait}}" hint-placeholder-val="{{ false }}"><span class="cs-subject">{{waitingFor}}</span></sc-if></div>
+<button type="button" class="jr-button ghost sm cs-agent" aria-label="Agent menu of Ada"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="M4.7144 15.9555l4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"></path></svg><span class="n">Ada</span></button>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"agent":{"editor":"enum","options":["idle","working","thinking","waiting","offline","stopping"],"default":"working"},"text":{"editor":null},"files":{"editor":null},"reply":{"editor":null},"error":{"editor":null},"command":{"editor":null},"roll":{"editor":null},"waiting":{"editor":null},"hint":{"editor":null},"sending":{"editor":null},"guide":{"editor":null},"bar":{"editor":null},"handlers":{"editor":null},"$preview":{"width":712,"height":130}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const on = p.handlers ?? {};
+    const none = () => {};
+    const agent = p.agent ?? 'working';
+    const text = p.text ?? '';
+    const files = p.files ?? [];
+    const command = p.command === undefined ? { program: 'npm', args: 'run types' } : p.command;
+    const words = { idle: 'Idle', working: 'Working', thinking: 'Thinking', waiting: 'Waiting', offline: 'Offline', stopping: 'Stopping' };
+    const runs = agent === 'working' || agent === 'thinking';
+    let action = 'quiet';
+    if (p.sending) action = 'sending';
+    else if (text.trim() !== '') action = 'send';
+    else if (agent === 'stopping') action = 'stopping';
+    else if (runs) action = 'stop';
+    const isStop = action === 'stop' || action === 'stopping';
+    const dot = { working: ' running', thinking: ' running', stopping: ' running', offline: ' away' }[agent] ?? '';
+    return {
+      rootCls: `jl ${p.theme ?? 'light'} cs-footer`,
+      hasError: Boolean(p.error), errorText: p.error ?? '',
+      hasReply: Boolean(p.reply), cancelReply: on.cancelReply ?? none,
+      hasFiles: files.length > 0,
+      fileItems: files.map((label, index) => ({ label, remove: () => (on.removeFile ?? none)(index) })),
+      placeholder: files.length > 0 ? 'Add a message to send your files' : 'Write a message',
+      text, change: on.change ?? none, keyDown: on.keyDown ?? none, fieldRef: on.fieldRef ?? none, attach: on.attach ?? none, act: on.act ?? none,
+      hasHint: Boolean(p.hint),
+      slotCls: `cs-slot ${action}${p.guide ? ' guide' : ''}`,
+      actionCls: `cs-action ${action}`,
+      actionLabel: isStop ? 'Stop the agent' : 'Send',
+      isBusy: action === 'sending' || action === 'stopping' ? 'true' : 'false',
+      word: isStop ? 'Stop' : 'Send',
+      hasBar: p.bar !== false,
+      dotCls: `cs-dot${dot}`, stateWord: words[agent],
+      hasCommand: agent === 'working' && command !== null,
+      program: command?.program ?? '', args: command?.args ?? '',
+      subjectCls: `cs-subject command ${p.roll ?? ''}`,
+      hasWait: agent === 'waiting', waitingFor: p.waiting ?? 'the test run to finish',
+    };
+  }
+}
+</script>
+</body>
+</html>

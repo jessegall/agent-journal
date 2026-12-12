@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Other cases</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="composer.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="bd-cols">
+<sc-for list="{{themes}}" as="side" hint-placeholder-count="2"><div class="{{side.cls}}" style="gap: 30px">
+<nav class="pg-links"><a href="Main.dc.html">Back to the one you can play with</a></nav><h1>{{side.title}}</h1>
+<sc-for list="{{side.cases}}" as="item" hint-placeholder-count="6"><div class="bd-case"><h2>{{item.title}}</h2><p class="w">{{item.why}}</p><dc-import name="ChatFooter" theme="{{side.theme}}" agent="{{item.agent}}" text="{{item.text}}" files="{{item.files}}" reply="{{item.reply}}" error="{{item.error}}" hint="{{item.hint}}" bar="{{item.bar}}" command="{{item.command}}" hint-size="100%,106px"></dc-import></div></sc-for>
+<div class="bd-case"><h2>The alternative: Stop asks first</h2><p class="w">Today’s question, unchanged. Escape opens it in one press and closes it again. It closes by itself when the turn ends while it is open.</p><div class="cs-alert" role="group" aria-label="Stop the agent?"><div class="cs-alert-body"><span class="cs-alert-mark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"></rect></svg></span><div><h2 style="font-size: 16px">Stop the agent?</h2><p>The agent stops at its next step. What it did so far stays.</p></div></div><div class="cs-alert-foot"><button type="button" class="jr-button ghost md">Keep working</button><button type="button" class="jr-button danger-solid md">Stop</button></div></div></div>
+</div></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = { agent: 'working', text: '', files: [], reply: false, error: null, hint: false, bar: true, command: { program: 'npm', args: 'run types' } };
+    const cases = [
+      { ...base, title: 'Escape pressed once', why: 'The hint stands left of the button and goes after three seconds.', hint: true, text: 'Wait, use the other' },
+      { ...base, title: 'A send was refused', why: 'The text comes back. The line stands above the composer, so the button does not move up.', agent: 'idle', text: 'Please use the library button for this.', error: 'The message was not sent. Try again.' },
+      { ...base, title: 'A reply with a file and several lines', why: 'The composer grows upward from its lower edge.', reply: true, files: ['a-very-long-file-name-of-a-screenshot.png'], text: 'Two things:\n1. Keep the arrow.\n2. The word goes beside it.' },
+      { ...base, title: 'A long command', why: 'It is cut off before the agent’s name.', command: { program: 'composer', args: 'test:run -- --filter=ChatShowPageTest domain/Chat/tests/Pages/ChatShowPageTest.php domain/Chat/tests/Pages/ChatTerminalPageTest.php' } },
+      { ...base, title: 'A chat without an agent', why: 'No status line and never a Stop button.', agent: 'idle', bar: false },
+    ];
+    return { themes: ['light', 'dark'].map((theme) => ({ theme, cls: `jl ${theme} bd`, title: `Other cases, ${theme}`, cases })) };
+  }
+}
+</script>
+</body>
+</html>
