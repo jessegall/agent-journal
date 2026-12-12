@@ -83,7 +83,7 @@ async function pause(page: Page, milliseconds: number): Promise<void> {
     await page.waitForTimeout(milliseconds);
 }
 
-async function otherTab(page: Page, errors: string[]): Promise<Page> {
+async function newTab(page: Page, errors: string[]): Promise<Page> {
     const tab = await page.context().newPage();
     tab.on("console", (message) => message.type() === "error" && errors.push(message.text()));
     tab.on("pageerror", (error) => errors.push(error.message));
@@ -202,7 +202,7 @@ async function walkLateSuccess(browser: Browser, errors: string[]): Promise<void
 
 async function walkTwoTabs(browser: Browser, errors: string[]): Promise<void> {
     const first = await ownerPage(browser, errors);
-    const second = await otherTab(first, errors);
+    const second = await newTab(first, errors);
     const stillWaiting = (route: Route): Promise<void> => json(route, { isConnected: false, waitSeconds: 1, error: null });
     const firstSent = await stubDevice(first, FIRST_ATTEMPT, 1, stillWaiting);
     const secondSent = await stubDevice(second, SECOND_ATTEMPT, 1, stillWaiting);

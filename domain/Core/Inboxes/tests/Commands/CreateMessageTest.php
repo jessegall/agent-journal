@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -39,7 +38,7 @@ final class CreateMessageTest extends EngineTestCase
         $inbox = $this->inboxWith();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateMessageCommand(KeyedActor::fresh()->getKey(), $inbox->id, new CreateMessageData('Hi'), None::create())),
+            fn () => $this->dispatch(new CreateMessageCommand($this->newActor()->getKey(), $inbox->id, new CreateMessageData('Hi'), None::create())),
             InboxRefused::class,
         );
         $this->assertDatabaseCount('messages', 0);

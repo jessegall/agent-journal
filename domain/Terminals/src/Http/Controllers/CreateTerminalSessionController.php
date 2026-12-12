@@ -26,7 +26,7 @@ final readonly class CreateTerminalSessionController
      */
     public function __invoke(CreateTerminalSessionRequest $request): JsonResponse
     {
-        $authenticatedActorId = $request->owner()->getKey();
+        $authenticatedActorId = $request->ownerId();
         $projectId = $request->project()->id;
         $provider = $this->providers->of($request->providerKey());
         $data = $request->agent($provider);

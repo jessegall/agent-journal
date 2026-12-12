@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
@@ -35,7 +34,7 @@ final class UpdateInboxMemberTest extends EngineTestCase
     {
         $owner = $this->actor();
         $inbox = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$owner]);
-        $stranger = KeyedActor::fresh();
+        $stranger = $this->newActor();
 
         $this->expectException(InboxRefused::class);
 

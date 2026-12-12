@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -38,7 +37,7 @@ final class UpdateMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Mine'));
-        $command = new UpdateMessageCommand(KeyedActor::fresh()->getKey(), $inbox->id, $message->id, new UpdateMessageData('Theirs'));
+        $command = new UpdateMessageCommand($this->newActor()->getKey(), $inbox->id, $message->id, new UpdateMessageData('Theirs'));
 
         $this->assertThrows(fn () => $this->dispatch($command), MessageRefused::class);
     }

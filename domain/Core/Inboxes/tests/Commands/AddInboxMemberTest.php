@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -21,7 +20,7 @@ final class AddInboxMemberTest extends EngineTestCase
     public function test_an_actor_is_added(): void
     {
         $inbox = $this->inboxWith();
-        $member = KeyedActor::fresh();
+        $member = $this->newActor();
         $this->recordEvents();
 
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey()));
@@ -32,7 +31,7 @@ final class AddInboxMemberTest extends EngineTestCase
 
     public function test_a_member_is_not_added_twice(): void
     {
-        $member = KeyedActor::fresh();
+        $member = $this->newActor();
         $inbox = $this->inboxWith($member);
 
         $this->assertThrows(

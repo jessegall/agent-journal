@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Attributes;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\ActorRefused;
@@ -31,9 +31,9 @@ final class AuthenticatedActor implements PropertyAttribute
     /**
      * The actor the property's id stands for, refused when it is not of the type.
      */
-    public function actorIn(Command $command): Actor
+    public function actorIn(Command $command, ActorResolver $actors): Actor
     {
-        $actor = new KeyedActor((string) $this->valueIn($command));
+        $actor = $actors->actorOf((string) $this->valueIn($command));
 
         if (! Reflector::of($this->type)->isInstance($actor)) {
             throw ActorRefused::notOfType($command::class, $this->type);

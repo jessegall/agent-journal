@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -47,7 +46,7 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
-        $command = new WeighMemoriesCommand(KeyedActor::fresh()->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 1]));
+        $command = new WeighMemoriesCommand($this->newActor()->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 1]));
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -20,7 +19,7 @@ final class ReadSkillTest extends EngineTestCase
     public function test_opening_a_skill_records_its_reader_once_and_gives_its_body(): void
     {
         $skill = $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', self::BODY));
-        $reader = KeyedActor::fresh();
+        $reader = $this->newActor();
         $this->recordEvents();
 
         $opened = $this->dispatch(new ReadSkillCommand($reader->getKey(), $skill->id));

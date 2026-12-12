@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Jobs;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\SessionAnswer;
 use App\Engine\Sessions\SessionRunner;
@@ -32,30 +33,31 @@ final readonly class AnswerMessage implements ShouldQueue
     /**
      * Answers the message in a new session of the agent.
      */
-    public function handle(InboxesStore $inboxes, SessionRunner $sessions): void
+    public function handle(InboxesStore $inboxes, SessionRunner $sessions, ActorResolver $actors): void
     {
         $agent = Agent::query()->findOrFail($this->agentId);
-        $answer = $this->answerOf($agent, $inboxes, $sessions);
+        $actor = $actors->actorOf($agent->actor_id);
+        $answer = $this->answerOf($agent, $actor, $inboxes, $sessions);
 
         if (! $answer->isCompleted) {
             return;
         }
 
         $reply = new CreateMessageData($answer->text);
-        $inboxes->createAnswer($agent->actor(), $this->inboxId, $this->messageId, $reply);
+        $inboxes->createAnswer($actor, $this->inboxId, $this->messageId, $reply);
     }
 
     /**
      * The agent's answer to the message, after it has read every message waiting for it in the inbox.
      */
-    private function answerOf(Agent $agent, InboxesStore $inboxes, SessionRunner $sessions): SessionAnswer
+    private function answerOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionAnswer
     {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $this->markWaitingMessagesRead($inboxes, $agent->actor());
+        $this->markWaitingMessagesRead($inboxes, $actor);
         $settings = $this->settingsFor($agent);
         $prompt = $this->promptOf($message, $inboxes);
 
-        return $sessions->ask($agent->actor(), $settings, $prompt);
+        return $sessions->ask($actor, $settings, $prompt);
     }
 
     /**

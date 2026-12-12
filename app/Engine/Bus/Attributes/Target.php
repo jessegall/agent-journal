@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Attributes;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
@@ -31,24 +31,24 @@ final class Target implements PropertyAttribute
     /**
      * The root or actor the property's id stands for in the command, or a list of them for a list of ids.
      */
-    public function targetIn(Command $command): mixed
+    public function targetIn(Command $command, ActorResolver $actors): mixed
     {
         $value = $this->valueIn($command);
 
         if (is_array($value)) {
-            return array_map(fn (mixed $id): object => $this->targetOf($command, $id), $value);
+            return array_map(fn (mixed $id): object => $this->targetOf($command, $id, $actors), $value);
         }
 
-        return $this->targetOf($command, $value);
+        return $this->targetOf($command, $value, $actors);
     }
 
     /**
      * The root, loaded and locked, or the actor the id stands for.
      */
-    private function targetOf(Command $command, mixed $id): object
+    private function targetOf(Command $command, mixed $id, ActorResolver $actors): object
     {
         if (Reflector::matchesType($this->class, Actor::class)) {
-            return new KeyedActor((string) $id);
+            return $actors->actorOf((string) $id);
         }
 
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {

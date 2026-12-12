@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Commands;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Data\CreateProjectData;
@@ -34,7 +34,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $created = $this->domain(AgentsStore::class)->forActor(new KeyedActor($run->actorId))->get();
+        $created = $this->domain(AgentsStore::class)->forActor($this->domain(ActorsStore::class)->findOrFail($run->actorId))->get();
         $this->assertSame("project:{$project->id}", $run->subject);
         $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$created->name, $created->driver, $created->model]);
         $this->assertSame(self::LOCAL_ACCOUNT, $created->account_id);

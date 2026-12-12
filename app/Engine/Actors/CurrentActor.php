@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Exceptions\ActorMissing;
 
 /**
  * The actor the current request or job acts as. Until sign-in sets the actor, each instance makes one actor with a
@@ -15,11 +16,11 @@ final class CurrentActor implements Contracts\CurrentActor
     private Actor|null $actor = null;
 
     /**
-     * The actor acting now, a fresh one until another is set.
+     * The actor acting now; refused while none acts.
      */
     public function actor(): Actor
     {
-        return $this->actor ??= KeyedActor::fresh();
+        return $this->actor ?? throw ActorMissing::nobodyActing();
     }
 
     /**

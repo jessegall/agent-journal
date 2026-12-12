@@ -117,7 +117,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         $base = $class->extends?->getAttribute('resolvedName')?->toString() ?? '';
 
         if (! in_array($base, $this->home()->bases, true)) {
-            throw TestMoveRefused::otherBase($base);
+            throw TestMoveRefused::wrongBase($base);
         }
 
         $validator = $this->validatorOf($class, $tester);

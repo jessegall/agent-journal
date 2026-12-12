@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Listeners;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectCommand;
 use Domain\Integrations\Enums\RepositoryImportStatus;
@@ -28,11 +27,10 @@ final readonly class CreateClonedProject
             return;
         }
 
-        $actor = new KeyedActor($event->actorId);
         $name = basename($event->repository);
         $data = new CreateProjectData($name, $event->folder);
 
-        $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $event->importId, $data));
+        $this->commands->dispatch(new CreateClonedProjectCommand($event->actorId, $event->importId, $data));
     }
 
     /**

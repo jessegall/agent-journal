@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\DriverRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Models\User;
@@ -38,6 +38,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private AgentsStore $agents,
         private QuestionsStore $questions,
         private DriverRegistry $drivers,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -132,7 +133,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $unreadIds = [];
 
         foreach ($otherIds as $memberId) {
-            $memberUnreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, new KeyedActor($memberId));
+            $memberUnreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $this->actors->actorOf($memberId));
             array_push($unreadIds, ...$memberUnreadIds);
         }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
@@ -32,7 +31,6 @@ final readonly class UpdateIntegrationAccountController
             $account = IntegrationAccount::findWaitingOnCode($request->code())
                 ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
-            $actor = new KeyedActor($account->actor_id);
             $data = new UpdateIntegrationAccountData($request->code(), $request->token());
 
             $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -22,7 +21,7 @@ final class ReadMessageTest extends EngineTestCase
     public function test_opening_a_message_records_its_reader_once(): void
     {
         $writer = $this->actor();
-        $reader = KeyedActor::fresh();
+        $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
         $this->recordEvents();

@@ -32,7 +32,7 @@ final class TestMoveRefused extends RuntimeException
         return new self("{$validator} already holds {$method}()");
     }
 
-    public static function otherBase(string $base): self
+    public static function wrongBase(string $base): self
     {
         return new self("it extends {$base}, not the architecture test case");
     }

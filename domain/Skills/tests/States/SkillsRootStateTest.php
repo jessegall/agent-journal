@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -84,7 +83,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $created = $this->domain(ActorsStore::class)->create();
 
-        return new KeyedActor($created->id);
+        return $this->domain(ActorsStore::class)->findOrFail($created->id);
     }
 
     /**

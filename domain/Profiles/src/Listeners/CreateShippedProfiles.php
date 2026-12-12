@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Events\UserCreated;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -38,10 +37,8 @@ final readonly class CreateShippedProfiles
             return;
         }
 
-        $user = new KeyedActor($event->userId);
-
         foreach (self::shipped() as $profile) {
-            $this->commands->dispatch(new CreateProfileCommand($user->getKey(), $profile));
+            $this->commands->dispatch(new CreateProfileCommand($event->userId, $profile));
         }
     }
 

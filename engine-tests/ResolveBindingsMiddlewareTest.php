@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -41,7 +40,7 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
     public function test_actor_targets_are_bound_as_actors(): void
     {
-        $readerIds = [KeyedActor::fresh()->getKey(), KeyedActor::fresh()->getKey()];
+        $readerIds = [$this->newActor()->getKey(), $this->newActor()->getKey()];
 
         $ids = $this->dispatch(new NameReadersCommand($readerIds));
 

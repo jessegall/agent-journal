@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Middleware;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
@@ -27,6 +28,8 @@ use Closure;
  */
 final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddleware
 {
+    public function __construct(private ActorResolver $actors) {}
+
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.
      */
@@ -70,11 +73,11 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
         foreach (self::publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
-                $values['actor'] = $authenticated->actorIn($command);
+                $values['actor'] = $authenticated->actorIn($command, $this->actors);
             }
 
             foreach ($property->findAttribute(Target::class) as $target) {
-                $resolved = $target->targetIn($command);
+                $resolved = $target->targetIn($command, $this->actors);
                 $values[$target->parameterName()] = $resolved;
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }

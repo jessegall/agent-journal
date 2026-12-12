@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -20,7 +19,7 @@ final class AddInboxMemberToolTest extends EngineTestCase
     public function test_an_actor_is_added(): void
     {
         $inbox = $this->inboxWith($this->actor());
-        $member = KeyedActor::fresh();
+        $member = $this->newActor();
 
         JournalServer::tool(AddInboxMemberTool::class, ['inbox' => $inbox->id, 'member' => $member->getKey()])->assertHasNoErrors();
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
 use Closure;
 use Illuminate\Http\Request;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation;
  */
 final readonly class ActAsDriverRun
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, private ActorResolver $actors) {}
 
     /**
      * Acts as the run's actor for the request, or refuses it.
@@ -34,7 +34,7 @@ final readonly class ActAsDriverRun
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
-        $this->current->actAs(new KeyedActor($run->actor_id));
+        $this->current->actAs($this->actors->actorOf($run->actor_id));
 
         return $next($request);
     }

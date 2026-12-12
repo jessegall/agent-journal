@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
@@ -164,14 +163,6 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The actor this agent is the profile of.
-     */
-    public function actor(): Actor
-    {
-        return new KeyedActor($this->actor_id);
-    }
 
     public function asResource(): AgentResource
     {

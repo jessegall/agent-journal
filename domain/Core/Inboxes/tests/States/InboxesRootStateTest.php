@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -89,7 +88,7 @@ final class InboxesRootStateTest extends EngineTestCase
     {
         $created = $this->domain(ActorsStore::class)->create();
 
-        return new KeyedActor($created->id);
+        return $this->domain(ActorsStore::class)->findOrFail($created->id);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests\Fixtures;
 
-use App\Engine\Actors\KeyedActor;
+use App\Models\User;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
@@ -13,7 +13,7 @@ use App\Engine\States\Attributes\StateType;
  * The test domain's root: it counts the shelves it hears of and starts a shelf check on the second.
  */
 #[StateType('shelves.root')]
-#[RootState(KeyedActor::class)]
+#[RootState(User::class)]
 final class ShelfRootState extends ActorState
 {
     public int $shelvesSeen = 0;

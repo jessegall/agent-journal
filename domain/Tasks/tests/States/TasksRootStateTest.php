@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -51,7 +50,7 @@ final class TasksRootStateTest extends EngineTestCase
     {
         $this->actor();
         $agent = $this->domain(ActorsStore::class)->create();
-        $actor = new KeyedActor($agent->id);
+        $actor = $this->domain(ActorsStore::class)->findOrFail($agent->id);
         $tasks = $this->domain(TasksStore::class);
         $task = $tasks->create($actor, new CreateTaskData('Fix the socket', 'It drops.'));
         $tasks->update($task->id, new UpdateTaskData(status: TaskStatus::Started));

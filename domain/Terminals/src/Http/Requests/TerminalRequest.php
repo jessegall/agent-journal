@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use App\Engine\Actors\KeyedActor;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsStore;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,10 +26,10 @@ class TerminalRequest extends FormRequest
     }
 
     /**
-     * The actor the request acts as: the owner of the linked project.
+     * The id of the actor the request acts as: the owner of the linked project.
      */
-    public function owner(): KeyedActor
+    public function ownerId(): string
     {
-        return new KeyedActor($this->project()->actor_id);
+        return $this->project()->actor_id;
     }
 }

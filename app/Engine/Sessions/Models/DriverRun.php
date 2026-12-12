@@ -6,7 +6,6 @@ namespace App\Engine\Sessions\Models;
 
 use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
@@ -159,14 +158,6 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The actor the run belongs to.
-     */
-    public function actor(): Actor
-    {
-        return new KeyedActor($this->actor_id);
-    }
 
     /**
      * The files the run changed, the newest first, at most the limit.

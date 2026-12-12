@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -20,7 +19,7 @@ final class RemoveInboxMemberTest extends EngineTestCase
 {
     public function test_a_member_is_removed(): void
     {
-        $member = KeyedActor::fresh();
+        $member = $this->newActor();
         $inbox = $this->inboxWith($member);
         $this->recordEvents();
 
@@ -35,7 +34,7 @@ final class RemoveInboxMemberTest extends EngineTestCase
         $inbox = $this->inboxWith();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RemoveInboxMemberCommand($inbox->id, KeyedActor::fresh()->getKey())),
+            fn () => $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $this->newActor()->getKey())),
             InboxRefused::class,
         );
     }

@@ -301,7 +301,7 @@ final readonly class ModelWriteScan extends ArchitectureValidator
 
             $writesSelfRecord = $writesSelfRecord || $this->writesSelfRecord($call, $context);
             $selfCall = $this->selfCallOf($call, $context);
-            $other = $this->otherCallOf($call, $context);
+            $other = $this->outsideCallOf($call, $context);
 
             if ($selfCall !== null) {
                 $selfCalls[] = $selfCall;
@@ -553,7 +553,7 @@ final readonly class ModelWriteScan extends ArchitectureValidator
      *
      * @return array{class: string|null, method: string}|null
      */
-    private function otherCallOf(Expr\CallLike $call, MethodReceiverReader $context): array|null
+    private function outsideCallOf(Expr\CallLike $call, MethodReceiverReader $context): array|null
     {
         $method = self::methodNameOf($call);
         $static = self::staticCallOf($call);

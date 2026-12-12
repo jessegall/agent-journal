@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Terminals\Http\Controllers\CreateTerminalSessionController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -37,7 +37,7 @@ final class CreateTerminalSessionControllerTest extends EngineTestCase
         $response = $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
 
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
-        $agent = $this->domain(AgentsStore::class)->forActor(new KeyedActor($run->actor_id))->get();
+        $agent = $this->domain(AgentsStore::class)->forActor($this->domain(ActorsStore::class)->findOrFail($run->actor_id))->get();
         $response->assertExactJson(['session' => strtolower($run->id), 'skills' => []]);
         $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$agent->name, $agent->driver, $agent->model]);
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();

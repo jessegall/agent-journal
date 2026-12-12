@@ -70,13 +70,23 @@ abstract class EngineTestCase extends TestCase
      */
     protected function actor(): Actor
     {
+        $user = $this->newActor();
+        $this->actingAs($user);
+        $this->app->make(CurrentActor::class)->actAs($user);
+
+        return $user;
+    }
+
+    /**
+     * A new user who does not act, such as a member or a stranger beside the acting one.
+     */
+    protected function newActor(): User
+    {
         $user = new User();
         $user->name = 'Tester';
         $user->email = Str::ulid()->toBase32().'@example.com';
         $user->password = 'secret-words';
         $user->save();
-        $this->actingAs($user);
-        $this->app->make(CurrentActor::class)->actAs($user);
 
         return $user;
     }

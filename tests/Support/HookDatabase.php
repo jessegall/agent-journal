@@ -56,7 +56,7 @@ final class HookDatabase
             throw HookDatabaseRefused::baseDatabaseInWorker($selected, $expected);
         }
 
-        throw HookDatabaseRefused::otherDatabase($selected, $expected);
+        throw HookDatabaseRefused::wrongDatabase($selected, $expected);
     }
 
     /**
@@ -73,7 +73,7 @@ final class HookDatabase
         $selected = $database->connection()->getDatabaseName();
 
         if (! self::isBaseName($selected)) {
-            throw HookDatabaseRefused::otherDatabase($selected, self::NAME);
+            throw HookDatabaseRefused::wrongDatabase($selected, self::NAME);
         }
 
         $server = $database->connectUsing(

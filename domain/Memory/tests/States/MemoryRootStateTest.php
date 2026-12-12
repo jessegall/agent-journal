@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\States;
 
-use App\Engine\Actors\KeyedActor;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
@@ -144,20 +144,20 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $afterWeighing);
     }
 
-    private function agent(): KeyedActor
+    private function agent(): Actor
     {
         $this->actor();
         $created = $this->domain(ActorsStore::class)->create();
 
-        return new KeyedActor($created->id);
+        return $this->domain(ActorsStore::class)->findOrFail($created->id);
     }
 
-    private function remember(KeyedActor $agent, string $text, int $weight): MemoryResource
+    private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
         return $this->domain(MemoryStore::class)->create($agent, new CreateMemoryData($text, $weight));
     }
 
-    private function useTools(KeyedActor $agent, int $count): void
+    private function useTools(Actor $agent, int $count): void
     {
         for ($use = 0; $use < $count; $use++) {
             $this->hook($agent, 'PostToolUse');
@@ -168,7 +168,7 @@ final class MemoryRootStateTest extends EngineTestCase
      * @param  array<string, mixed>  $payload
      * @return HookAnswer
      */
-    private function hook(KeyedActor $agent, string $event, array $payload = []): HookAnswer
+    private function hook(Actor $agent, string $event, array $payload = []): HookAnswer
     {
         $call = new HookCall($event, 'Bash', None::create(), $payload, ToolType::Shell, None::create());
 
