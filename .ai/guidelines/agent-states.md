@@ -16,3 +16,10 @@
 - Each reached frame calls its state first, then its behaviors in list order. All selected receivers of the frame answer before the walk stops on its first allow or deny.
 - A state declares itself with one attribute: `#[State(Actor::class, 'tasks.root', isRoot: true)]` for the root every actor of the type starts with, `#[State(Actor::class, 'agents.waiting')]` for any other. A domain has one root state per actor type; a second one is refused. A root that needs another state beside it for good yields it from `onEnter()`.
 - An exception to a rule of a state lower on the stack is a state pushed above it that answers first: a waiting agent's `WaitingState` allows the stop a root state would refuse, and leaves when the wait ends.
+
+## What a profile lets its agent do
+
+- What an agent on a profile may use, where it may edit and which checks must pass before it stops is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on.
+- Only the profile says it. No other state, tool, driver or page asks which profile an agent is on to allow or refuse something.
+- A refusal names what is allowed and what to do instead. An agent it keeps refusing to let stop is let go after a fixed number of refusals, and the profile's owner is notified.
+- The journal tools an agent cannot work without, such as reading and answering messages, are allowed on every profile.
