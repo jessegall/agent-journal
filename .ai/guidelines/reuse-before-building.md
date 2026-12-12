@@ -8,9 +8,9 @@ one with a special case for the new feature.
 
 Check these questions in order and stop at the first yes.
 
-1. Does an existing construct already do the job? Use it as it is: the script editor's helper is the ordinary chat,
-   injected as a child page, with an agent on a profile whose MCP tools do the editing. The chat holds no word about
-   scripts.
+1. Does an existing construct already do the job? Use it as it is, configured by the caller: a domain adds a child page
+   to another domain's page, or gives an agent on a profile the tools it needs, and the construct it reuses holds no
+   word about the feature.
 2. Would it do the job after a small change to make it general: an interface beside a concrete class, a contract a
    domain class implements, a registry a domain adds to, a parameter in place of a fixed value? Make that change, in its
    own commit, and use it. A concrete class that only one caller can use becomes a contract every caller can fill, and
@@ -21,9 +21,9 @@ Check these questions in order and stop at the first yes.
 
 ## What never happens
 
-- A check of which feature, page, domain or profile is calling (`if editor chat`, `if script`), or a flag that switches
-  a construct into a mode for one feature. What differs is declared by the caller and asked of it.
-- A second copy of a construct for one feature: a second chat, list, dialog or runner.
+- A check of which feature, page, domain or profile is calling, or a flag that switches a construct into a mode for one
+  feature. What differs is declared by the caller and asked of it.
+- A second copy of a construct for one feature: a second list, dialog, page, runner or service that does the same job.
 - A construct that names the feature or domain that uses it. The parent never knows its children: a domain adds to a
   page, a registry or a reader from its own domain class, and core never names a domain.
 
