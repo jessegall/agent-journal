@@ -370,9 +370,9 @@ final class PageDeclarationIndex
             }
         }
 
-        foreach ($class->getMethod('__construct')->params ?? [] as $param) {
-            if ($param->isPublic() && ! self::isHidden($param) && self::nameOf($param) !== null) {
-                $this->rootsByClass[$name][] = self::rootOf((string) self::nameOf($param), $param, $class, $file);
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
+            if ($parameter->isPublic() && ! self::isHidden($parameter) && self::nameOf($parameter) !== null) {
+                $this->rootsByClass[$name][] = self::rootOf((string) self::nameOf($parameter), $parameter, $class, $file);
             }
         }
 
@@ -434,8 +434,8 @@ final class PageDeclarationIndex
             $current = array_pop($waiting);
 
             foreach (NodeIndex::findInstanceOf($current->stmts ?? [], MethodCall::class) as $call) {
-                $isOwn = $call->var instanceof Variable && $call->var->name === 'this';
-                $name = $isOwn && $call->name instanceof Identifier ? $call->name->toString() : null;
+                $isLocal = $call->var instanceof Variable && $call->var->name === 'this';
+                $name = $isLocal && $call->name instanceof Identifier ? $call->name->toString() : null;
                 $called = $name === null ? null : $class->getMethod($name);
 
                 if ($called !== null && ! isset($reached[$called->name->toString()])) {
@@ -493,11 +493,11 @@ final class PageDeclarationIndex
     {
         $resolvers = [];
 
-        foreach ($class->getMethod('__construct')->params ?? [] as $param) {
-            $type = $param->type instanceof Name ? $param->type->toString() : '';
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
+            $type = $parameter->type instanceof Name ? $parameter->type->toString() : '';
 
-            if (self::isResolverClass($type) && self::nameOf($param) !== null) {
-                $resolvers[(string) self::nameOf($param)] = $type;
+            if (self::isResolverClass($type) && self::nameOf($parameter) !== null) {
+                $resolvers[(string) self::nameOf($parameter)] = $type;
             }
         }
 
@@ -548,9 +548,9 @@ final class PageDeclarationIndex
         return str_ends_with($name, 'DataResolver') && Reflector::isExistingClass($name);
     }
 
-    private static function nameOf(Param $param): string|null
+    private static function nameOf(Param $parameter): string|null
     {
-        return $param->var instanceof Variable && is_string($param->var->name) ? $param->var->name : null;
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
     }
 
     private static function isHidden(Property|Param $declaration): bool
@@ -637,7 +637,7 @@ final class PageDeclarationIndex
             $type === null => [],
             default => [$type],
         };
-        $names = array_map(fn (Node $part) => $part instanceof Name ? $part->toString() : '', $types);
+        $names = array_map(fn (Node $segment) => $segment instanceof Name ? $segment->toString() : '', $types);
 
         return array_values(array_filter(
             $names,
@@ -726,9 +726,9 @@ final class PageDeclarationIndex
 
         $type = $class->name->toString();
 
-        foreach ($class->getMethod('__construct')->params ?? [] as $param) {
-            if ($param->isPublic() && self::nameOf($param) !== null) {
-                $this->dataFields[$type][(string) self::nameOf($param)] = "{$file}:{$param->getStartLine()}";
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
+            if ($parameter->isPublic() && self::nameOf($parameter) !== null) {
+                $this->dataFields[$type][(string) self::nameOf($parameter)] = "{$file}:{$parameter->getStartLine()}";
             }
         }
 

@@ -35,7 +35,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return new ListQuery(Profile::query()->coordinatorFirst()->newestNumberFirst());
+        return new ListQuery(Profile::query()->mainAgentFirst()->newestNumberFirst());
     }
 
     /**

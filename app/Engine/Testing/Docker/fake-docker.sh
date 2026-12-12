@@ -4,37 +4,37 @@
 set -eu
 
 main() {
-    local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} answer
+    local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} response
     printf '%s\n' "$*" >> "$state/calls.log"
-    answer=$(find_answer "$state" "$@") || {
-        echo "The recording has no answer for: docker $*" >&2
+    response=$(find_response "$state" "$@") || {
+        echo "The recording has no response for: docker $*" >&2
         exit 99
     }
-    sed "s|@FOLDER@|$PWD|g" "$answer/output"
-    cat "$answer/error" >&2
-    if [ -f "$answer/serves" ]; then
+    sed "s|@FOLDER@|$PWD|g" "$response/output"
+    cat "$response/error" >&2
+    if [ -f "$response/serves" ]; then
         serve_up_page "$state"
     fi
-    if [ -f "$answer/stops" ]; then
+    if [ -f "$response/stops" ]; then
         stop_up_page "$state"
     fi
-    exit "$(cat "$answer/exit")"
+    exit "$(cat "$response/exit")"
 }
 
 # Prints the folder of the first recorded call with exactly these arguments.
-find_answer() {
-    local state=$1 asked folder
+find_response() {
+    local state=$1 requested folder
     shift
-    asked=$(printf '%s\n' "$@")
+    requested=$(printf '%s\n' "$@")
     for folder in "$state"/answers/*; do
-        [ "$(cat "$folder/arguments")" = "$asked" ] || continue
+        [ "$(cat "$folder/arguments")" = "$requested" ] || continue
         echo "$folder"
         return 0
     done
     return 1
 }
 
-# What a started journal does: answer /up on the port the .env of this folder names.
+# What a started journal does: response /up on the port the .env of this folder names.
 serve_up_page() {
     local port
     port=$(sed -n 's/^APP_PORT=//p' .env | tail -n 1)
@@ -42,7 +42,7 @@ serve_up_page() {
     echo "$!" >> "$1/servers.pid"
 }
 
-# What a stopped or broken journal does: no longer answer on its port.
+# What a stopped or broken journal does: no longer response on its port.
 stop_up_page() {
     local pid
     [ -f "$1/servers.pid" ] || return 0

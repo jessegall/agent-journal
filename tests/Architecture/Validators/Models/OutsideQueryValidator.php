@@ -330,9 +330,9 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
             return null;
         }
 
-        $isOwnModel = $writer === $model || in_array($writer, $modelTraits[$model] ?? [], true);
+        $isDomainModel = $writer === $model || in_array($writer, $modelTraits[$model] ?? [], true);
 
-        if ($isOwnModel || self::isTraitOfAModel($writer, $modelTraits)) {
+        if ($isDomainModel || self::isTraitOfAModel($writer, $modelTraits)) {
             return null;
         }
 

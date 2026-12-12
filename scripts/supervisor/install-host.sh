@@ -59,7 +59,7 @@ main() {
         return
     fi
     writer=$reservation/writer
-    take_writer
+    claim_writer
     initialize_instance
     endpoint=$(read_setting "$instance/endpoint")
     docker_config=$instance/docker-config

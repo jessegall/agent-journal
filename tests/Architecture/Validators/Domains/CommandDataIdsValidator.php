@@ -73,18 +73,18 @@ final readonly class CommandDataIdsValidator extends ArchitectureValidator
         $findings = [];
 
         foreach ($all as $fact) {
-            $parts = explode("\t", $fact);
+            $segments = explode("\t", $fact);
 
-            if ($parts[0] === self::USED) {
-                $used[$parts[1]] = true;
+            if ($segments[0] === self::USED) {
+                $used[$segments[1]] = true;
             }
         }
 
         foreach ($all as $fact) {
-            $parts = explode("\t", $fact);
+            $segments = explode("\t", $fact);
 
-            if ($parts[0] === self::HOLDS_ID && isset($used[$parts[1]])) {
-                $findings[] = "{$parts[1]}::\${$parts[2]}";
+            if ($segments[0] === self::HOLDS_ID && isset($used[$segments[1]])) {
+                $findings[] = "{$segments[1]}::\${$segments[2]}";
             }
         }
 

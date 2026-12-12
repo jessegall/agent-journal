@@ -375,11 +375,11 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
      */
     private static function commonCount(array $one, array $other): int
     {
-        $otherCounts = array_count_values($other);
+        $remainingCounts = array_count_values($other);
         $common = 0;
 
         foreach (array_count_values($one) as $token => $count) {
-            $common += min($count, $otherCounts[$token] ?? 0);
+            $common += min($count, $remainingCounts[$token] ?? 0);
         }
 
         return $common;

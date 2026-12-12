@@ -49,7 +49,7 @@ readonly id: string,
 readonly type: ChatEntryType,
 readonly actorId: string,
 readonly author: ChatAuthorData,
-readonly isOwn: boolean,
+readonly isByViewer: boolean,
 readonly text: string,
 readonly html: string,
 readonly at: string,
@@ -181,9 +181,6 @@ frame?: ListFrameData,
 filters?: ListFiltersData,
 selectedKey: string | null,
 };
-export type CreateChatAnswerData = {
-readonly answer: string,
-};
 export type CreateChatData = {
 readonly label: string,
 readonly model: string,
@@ -198,6 +195,9 @@ readonly details?: Record<string, string>,
 export type CreateChatMessageData = {
 readonly body: string,
 readonly files: undefined[],
+};
+export type CreateChatQuestionAnswerData = {
+readonly answer: string,
 };
 export type NewChatAccountData = {
 readonly id: string,

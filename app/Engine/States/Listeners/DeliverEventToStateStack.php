@@ -13,7 +13,7 @@ use App\Engine\States\StateTypeRegistry;
 /**
  * Sends an event to every stack that holds a state handling it.
  */
-final readonly class StateNotifier
+final readonly class DeliverEventToStateStack
 {
     public function __construct(private StateTypeRegistry $types, private CommandBus $commands) {}
 

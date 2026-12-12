@@ -250,7 +250,7 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
              *
              * @return list<string>
              */
-            private function faultsOf(string $kind, string $path): array
+            private function faultsOf(string $type, string $path): array
             {
                 $faults = [];
 
@@ -258,7 +258,7 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
                     $relative = substr($file, strlen(base_path()) + 1);
 
                     foreach ($found as $fault) {
-                        if (str_contains($fault, "\t{$kind}: ")) {
+                        if (str_contains($fault, "\t{$type}: ")) {
                             $faults[] = "{$relative}:{$fault}";
                         }
                     }

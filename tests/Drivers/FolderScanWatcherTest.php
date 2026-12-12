@@ -36,7 +36,7 @@ final class FolderScanWatcherTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_hook_calls_carry_no_changes_as_the_container_reports_its_own(): void
+    public function test_hook_calls_carry_no_changes_as_the_container_reports_them(): void
     {
         $call = new HookCall('PostToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 

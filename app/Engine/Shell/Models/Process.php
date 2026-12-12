@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Shell\Enums\ProcessState;
+use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -29,7 +29,7 @@ use PhpOption\Some;
  * @property string $tool_call_id
  * @property string $command
  * @property Option<string> $output
- * @property ProcessState $state
+ * @property ProcessStatus $state
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -49,7 +49,7 @@ final class Process extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'state' => ProcessState::Running->value,
+        'state' => ProcessStatus::Running->value,
     ];
 
     /**
@@ -58,7 +58,7 @@ final class Process extends RootModel
     protected function casts(): array
     {
         return [
-            'state' => ProcessState::class,
+            'state' => ProcessStatus::class,
             'output' => OptionCast::class,
         ];
     }
@@ -90,7 +90,7 @@ final class Process extends RootModel
     {
         $this->assertRunning();
         $this->output = new Some($call->output);
-        $this->state = ProcessState::Finished;
+        $this->state = ProcessStatus::Finished;
         $this->save();
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
@@ -109,7 +109,7 @@ final class Process extends RootModel
      */
     private function assertRunning(): void
     {
-        if ($this->state === ProcessState::Finished) {
+        if ($this->state === ProcessStatus::Finished) {
             throw ProcessRefused::finished($this->id);
         }
     }

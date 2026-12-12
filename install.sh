@@ -22,7 +22,7 @@ main() {
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
-        answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(first_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
+        answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             fail "Nothing was installed."
         folder=$(menu_value "$answers" folder)
         port=$(menu_value "$answers" port)
@@ -104,7 +104,7 @@ install_state() {
 }
 
 choose_port() {
-    first_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "No free port from 54700 to 54799: name one with APP_PORT=<port>."
+    find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "No free port from 54700 to 54799: name one with APP_PORT=<port>."
 }
 
 # The installation goes into a folder named by its whole path.

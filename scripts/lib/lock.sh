@@ -4,7 +4,7 @@
 
 # Takes the lock folder for this process; fails when another live process holds it. A lock whose process is gone
 # is taken over.
-take_lock() {
+acquire_lock() {
     if mkdir "$1" 2>/dev/null; then
         echo "$$" > "$1/pid"
         return 0

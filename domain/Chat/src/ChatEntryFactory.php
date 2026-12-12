@@ -48,13 +48,13 @@ final readonly class ChatEntryFactory
     public function entryOfMessage(Message $message): ChatEntryData
     {
         $author = $this->authorOf($message->actor_id);
-        $isOwn = $this->isViewer($message->actor_id);
+        $isByViewer = $this->isViewer($message->actor_id);
         $replyTo = $message->replies_to_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
         $isRead = ! in_array($message->id, $this->unreadIds, true);
         $attachments = $this->attachmentsOf($message);
         $reactions = $this->reactionsOf($message);
 
-        return ChatEntryData::ofMessage($message, $author, $isOwn, $replyTo, $isRead, $attachments, $reactions);
+        return ChatEntryData::ofMessage($message, $author, $isByViewer, $replyTo, $isRead, $attachments, $reactions);
     }
 
     /**
@@ -147,13 +147,13 @@ final readonly class ChatEntryFactory
     private function entryOfPlainMark(ChatMark $mark): ChatEntryData
     {
         $author = $this->authorOf($mark->actor_id);
-        $isOwn = $this->isViewer($mark->actor_id);
+        $isByViewer = $this->isViewer($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
         $text = $mark->text();
         $icon = $mark->shownIcon();
         $details = $mark->shownDetails();
 
-        return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon, $details);
+        return ChatEntryData::ofMark($mark->id, $author, $isByViewer, $mark->actor_id, $text, $at, $icon, $details);
     }
 
     /**

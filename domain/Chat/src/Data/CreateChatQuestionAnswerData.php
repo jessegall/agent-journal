@@ -10,7 +10,7 @@ use Spatie\LaravelData\Data;
 /**
  * The answer the user gives to a question an agent asked in a chat.
  */
-final class CreateChatAnswerData extends Data
+final class CreateChatQuestionAnswerData extends Data
 {
     public function __construct(
         #[Max(20000)]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Attributes;
 
-use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
+use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
@@ -17,7 +17,7 @@ use Attribute;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final class Child implements PropertyAttribute
 {
-    use ReadsCommandProperty;
+    use AccessesCommandProperty;
 
     /**
      * @param  class-string<ChildModel>  $class

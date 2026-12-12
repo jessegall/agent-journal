@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Enums;
 /**
  * Whether a process still runs or has finished.
  */
-enum ProcessState: string
+enum ProcessStatus: string
 {
     case Running = 'running';
     case Finished = 'finished';

@@ -115,7 +115,7 @@ write_claim() {
     sync
 }
 
-take_writer() {
+claim_writer() {
     mkdir "$writer" || exit 75
     trap 'release_writer' 0
     trap 'exit 1' HUP INT TERM

@@ -136,12 +136,12 @@ final readonly class UnusedImportDropper implements RefactorStep
      */
     private static function removeStatement(TreeFile $file, Use_ $import): void
     {
-        $isOther = static fn (Node $statement) => $statement !== $import;
+        $isDifferent = static fn (Node $statement) => $statement !== $import;
 
         foreach ($file->nodesOf(Namespace_::class) as $namespace) {
-            $namespace->stmts = array_values(array_filter($namespace->stmts, $isOther));
+            $namespace->stmts = array_values(array_filter($namespace->stmts, $isDifferent));
         }
 
-        $file->statements = array_values(array_filter($file->statements, $isOther));
+        $file->statements = array_values(array_filter($file->statements, $isDifferent));
     }
 }

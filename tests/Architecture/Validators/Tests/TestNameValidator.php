@@ -216,9 +216,9 @@ final readonly class TestNameValidator extends ArchitectureValidator
         }
 
         $startsWithSubject = str_starts_with($test['name'], $test['subject']);
-        $hasOwnWords = $startsWithSubject && str_ends_with($test['name'], self::TEST_SUFFIX);
+        $hasDistinctWords = $startsWithSubject && str_ends_with($test['name'], self::TEST_SUFFIX);
 
-        return ! ($hasOwnWords && in_array($plain, $folderNames, true));
+        return ! ($hasDistinctWords && in_array($plain, $folderNames, true));
     }
 
     /**

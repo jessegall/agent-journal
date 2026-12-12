@@ -15,7 +15,7 @@ main() {
     cutoff=${2:-0}
     state=$(state_folder "$folder")
     mkdir -p "$state/text"
-    take_lock "$state" || return 0
+    acquire_lock "$state" || return 0
     # shellcheck disable=SC2064
     trap "release_lock '$state'" EXIT
     scan_until_settled "$folder" "$state" "$cutoff"
@@ -29,7 +29,7 @@ state_folder() {
 }
 
 # One scan runs at a time; a second asks the running one to go round again. A lock older than its limit is stale.
-take_lock() {
+acquire_lock() {
     local age
     if mkdir "$1/lock" 2> /dev/null; then
         return 0
@@ -66,12 +66,12 @@ scan_once() {
     state=$2
     cutoff=$3
     list_fingerprints "$folder" > "$state/current"
-    changed=$(changed_paths "$state" "$cutoff")
+    changed=$(list_changed_paths "$state" "$cutoff")
     count=$(printf '%s' "$changed" | grep -c . || true)
     if [ "$count" -gt "$CHANGED_FILES_MOST" ]; then
         keep_texts "$folder" "$state" "$changed"
     elif [ "$count" -gt 0 ]; then
-        report_changes "$folder" "$state" "$changed"
+        send_changes "$folder" "$state" "$changed"
     fi
     keep_unseen_texts "$folder" "$state"
     mv "$state/current" "$state/previous"
@@ -89,7 +89,7 @@ list_fingerprints() {
 }
 
 # The paths whose fingerprint differs from the last scan's; a first scan counts what was modified at the cutoff or later.
-changed_paths() {
+list_changed_paths() {
     local state cutoff
     state=$1
     cutoff=$2
@@ -107,7 +107,7 @@ diff_fingerprints() {
 }
 
 # Builds the report of every changed path and posts it to the journal.
-report_changes() {
+send_changes() {
     local folder state changed path report
     folder=$1
     state=$2

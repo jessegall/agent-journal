@@ -61,8 +61,8 @@ final readonly class CommandHandlerPairValidator extends ArchitectureValidator
         $handlers = [];
         $commands = [];
 
-        foreach (array_merge([], ...array_values($facts)) as [$kind, $class, $handled]) {
-            if ($kind === 'handler') {
+        foreach (array_merge([], ...array_values($facts)) as [$type, $class, $handled]) {
+            if ($type === 'handler') {
                 $handlers[$class] = $handled;
             } else {
                 $commands[] = $class;

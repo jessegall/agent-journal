@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\CreateChatAnswer;
+namespace Domain\Chat\Commands\CreateChatQuestionAnswer;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
@@ -20,15 +20,15 @@ use PhpOption\None;
 /**
  * Answers the question and writes the answer in the chat, in one transaction.
  */
-#[Handles(CreateChatAnswerCommand::class)]
-final readonly class CreateChatAnswerHandler extends CommandHandler
+#[Handles(CreateChatQuestionAnswerCommand::class)]
+final readonly class CreateChatQuestionAnswerHandler extends CommandHandler
 {
     /**
      * Answers the question and writes the answer in the chat, and gives back the message that carries it.
      *
      * @return Generator<int, AtomicCommandBatch, MessageResource, MessageResource>
      */
-    public function handle(CreateChatAnswerCommand $command): Generator
+    public function handle(CreateChatQuestionAnswerCommand $command): Generator
     {
         return yield $this->atomic(self::stepsOf($command));
     }
@@ -46,7 +46,7 @@ final readonly class CreateChatAnswerHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateChatAnswerCommand $command): Generator
+    private static function stepsOf(CreateChatQuestionAnswerCommand $command): Generator
     {
         $data = new UpdateQuestionData(answer: $command->data->answer, status: QuestionStatus::Answered);
 

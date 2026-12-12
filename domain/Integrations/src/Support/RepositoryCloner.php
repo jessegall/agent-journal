@@ -31,7 +31,7 @@ final readonly class RepositoryCloner
     public function __construct(private DockerService $docker) {}
 
     /**
-     * Clones the repository into the folder and says whether the clone succeeded.
+     * Clones the repository into the folder and says whether the clone hasSucceeded.
      */
     public function clone(#[SensitiveParameter] string $token, string $repository, string $folder): bool
     {

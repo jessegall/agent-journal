@@ -105,7 +105,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
             }
         }
 
-        $shared = array_filter($byShape, fn (array $places) => count($places) > 1);
+        $shared = array_filter($byShape, fn (array $locations) => count($locations) > 1);
 
         return array_values(array_map(array_values(...), $shared));
     }
@@ -234,11 +234,11 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
         $pairs = [];
         $open = [];
 
-        foreach ($tokens as $place => $token) {
+        foreach ($tokens as $location => $token) {
             if (in_array($token['raw'], ['(', '[', '{'], true)) {
-                $open[] = $place;
+                $open[] = $location;
             } elseif (in_array($token['raw'], [')', ']', '}'], true) && $open !== []) {
-                $pairs[array_pop($open)] = $place;
+                $pairs[array_pop($open)] = $location;
             }
         }
 
@@ -249,13 +249,13 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
      * @return bool
      */
-    private static function opensBlock(array $tokens, int $place): bool
+    private static function opensBlock(array $tokens, int $location): bool
     {
-        if ($tokens[$place]['raw'] !== '{') {
+        if ($tokens[$location]['raw'] !== '{') {
             return false;
         }
 
-        $before = $tokens[$place - 1]['raw'] ?? null;
+        $before = $tokens[$location - 1]['raw'] ?? null;
 
         return $before === null || in_array($before, self::BLOCK_AFTER, true);
     }
@@ -300,25 +300,25 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
     {
         $statements = [];
         $start = $from;
-        $place = $from;
+        $location = $from;
 
-        while ($place < $to) {
+        while ($location < $to) {
             $closesBlock = false;
 
-            if (isset($pairs[$place]) && $pairs[$place] < $to) {
-                $closesBlock = self::opensBlock($tokens, $place);
-                $place = $pairs[$place] + 1;
+            if (isset($pairs[$location]) && $pairs[$location] < $to) {
+                $closesBlock = self::opensBlock($tokens, $location);
+                $location = $pairs[$location] + 1;
             } else {
-                $place++;
+                $location++;
             }
 
-            if ($place >= $to) {
+            if ($location >= $to) {
                 break;
             }
 
-            if (self::endsAt($tokens, $place, $closesBlock)) {
-                $statements[] = [$start, $place];
-                $start = $place;
+            if (self::endsAt($tokens, $location, $closesBlock)) {
+                $statements[] = [$start, $location];
+                $start = $location;
             }
         }
 
@@ -336,10 +336,10 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
      * @return bool
      */
-    private static function endsAt(array $tokens, int $place, bool $closesBlock): bool
+    private static function endsAt(array $tokens, int $location, bool $closesBlock): bool
     {
-        $last = $tokens[$place - 1]['raw'];
-        $next = $tokens[$place];
+        $last = $tokens[$location - 1]['raw'];
+        $next = $tokens[$location];
         $goesOn = in_array($next['raw'], self::STARTS_AGAIN, true);
 
         if ($last === ';') {

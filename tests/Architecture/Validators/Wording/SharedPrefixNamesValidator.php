@@ -119,7 +119,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
             $isAmbiguous = $short === null || in_array($short, self::BARE_NAMES, true)
                 || in_array($this->leadingWord($name), NameGrammar::QUESTION_WORDS, true)
                 || in_array($short, $names, true) || $shortenings[$short] > 1
-                || ! $this->contextSays($this->leadingWord($name), $className, $methodName, $parameters);
+                || ! $this->doesContextSay($this->leadingWord($name), $className, $methodName, $parameters);
 
             if (! $isAmbiguous) {
                 $shownClass = $class->name?->toString() ?? 'class';
@@ -166,7 +166,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
      * @param  list<string>  $parameters
      * @return bool
      */
-    private function contextSays(string $word, string $class, string $method, array $parameters): bool
+    private function doesContextSay(string $word, string $class, string $method, array $parameters): bool
     {
         if (stripos($class, $word) !== false || stripos($method, $word) !== false) {
             return true;

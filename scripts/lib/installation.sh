@@ -6,7 +6,7 @@
 write_environment() {
     local folder=$1 port=$2 key
     cp .env.example .env
-    set_setting COMPOSE_PROJECT_NAME "$(project_name_of "$folder")"
+    set_setting COMPOSE_PROJECT_NAME "$(read_project_name "$folder")"
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_DEBUG false
@@ -31,7 +31,7 @@ write_credentials_key() {
 }
 
 # Prints the Compose project name of the folder: its own name in lowercase letters, digits, dashes and underscores.
-project_name_of() {
+read_project_name() {
     local name
     name=$(basename "$1" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-')
     echo "journal-$name"
@@ -54,7 +54,7 @@ kept_entries() {
 }
 
 # Prints the commit the installation is at, which is written once it answers; fails when the file is missing.
-installed_commit() {
+read_installed_commit() {
     [ -s .installed-commit ] || return 1
     tr -d ' \n' < .installed-commit
 }

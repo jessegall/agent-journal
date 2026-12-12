@@ -10,18 +10,18 @@ use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Deletes each listed method, given as Class::method, that nothing calls: a method some file still names, as
  * Class::method( on its class, or self:: or static:: or $this-> in its own file, is left and printed on stderr.
  */
-final class MethodRemover extends RefactorTool implements FailureSkipper, ArgumentReceiver
+final class MethodRemover extends RefactorTool implements ArgumentReceiver, FailureSkipper
 {
     // ----------[ Steps ]----------
 
@@ -92,14 +92,14 @@ final class MethodRemover extends RefactorTool implements FailureSkipper, Argume
             }
         }
 
-        $own = $tree->codeOf($file->path);
+        $declared = $tree->codeOf($file->path);
 
         foreach ([
             "self::{$method}(",
             "static::{$method}(",
             "\$this->{$method}(",
         ] as $call) {
-            if (str_contains($own, $call)) {
+            if (str_contains($declared, $call)) {
                 return true;
             }
         }

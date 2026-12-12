@@ -102,17 +102,17 @@ read_setting() {
 
 require_private_file() {
     local path="$1"
-    [ -f "$path" ] && [ ! -L "$path" ] && [ "$(file_mode "$path")" = "$owner 600" ] ||
+    [ -f "$path" ] && [ ! -L "$path" ] && [ "$(read_file_mode "$path")" = "$owner 600" ] ||
         refuse "A required private file is missing or unsafe: $path"
 }
 
 require_private_folder() {
-    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||
+    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(read_file_mode "$1")" = "$owner 700" ] ||
         refuse "A required private folder is missing or unsafe: $1"
 }
 
 require_private_script() {
-    [ -f "$1" ] && [ -x "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||
+    [ -f "$1" ] && [ -x "$1" ] && [ ! -L "$1" ] && [ "$(read_file_mode "$1")" = "$owner 700" ] ||
         refuse "An installed script is missing or unsafe: $1"
 }
 
@@ -128,7 +128,7 @@ require_trusted_ancestors() {
     [ "$canonical" = "$path" ] || refuse "A host folder is not canonical: $path"
 
     while [ "$path" != / ]; do
-        permissions=$(file_mode "$path")
+        permissions=$(read_file_mode "$path")
         holder=${permissions% *}
         mode=${permissions##* }
         case "$holder" in 0 | "$owner") ;; *) refuse "Another user owns a protected ancestor: $path" ;; esac
@@ -137,6 +137,6 @@ require_trusted_ancestors() {
     done
 }
 
-file_mode() {
+read_file_mode() {
     stat -c '%u %a' "$1" 2>/dev/null || stat -f '%u %Lp' "$1"
 }

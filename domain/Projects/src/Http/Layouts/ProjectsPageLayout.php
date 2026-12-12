@@ -40,7 +40,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return new ListQuery(Project::query()->newestNumberFirst()->readyToList());
+        return new ListQuery(Project::query()->newestNumberFirst()->listable());
     }
 
     /**

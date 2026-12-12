@@ -77,7 +77,7 @@ final class RedundantScopeRemover extends RefactorTool
     private function redundantScopesOf(CodebaseTree $tree): array
     {
         $scopes = [];
-        $otherNames = [];
+        $remainingNames = [];
 
         foreach ($tree->files() as $file) {
             foreach ($file->nodesOf(ClassMethod::class) as $method) {
@@ -85,14 +85,14 @@ final class RedundantScopeRemover extends RefactorTool
                 $name = $method->name->toString();
 
                 if ($builderMethod === null) {
-                    $otherNames[$name] = true;
+                    $remainingNames[$name] = true;
                 } else {
                     $scopes[$name] = $builderMethod;
                 }
             }
         }
 
-        return array_diff_key($scopes, $otherNames);
+        return array_diff_key($scopes, $remainingNames);
     }
 
     /**

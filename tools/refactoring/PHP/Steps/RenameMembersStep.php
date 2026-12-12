@@ -927,7 +927,7 @@ final readonly class RenameMembersStep implements RefactorStep
         if ($what === 'method' && $isStatic) {
             $named = match (true) {
                 $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
-                $node instanceof Node\Expr\StaticCall => self::staticCallReaches($node, $family) ? $node->name : null,
+                $node instanceof Node\Expr\StaticCall => self::doesStaticCallReach($node, $family) ? $node->name : null,
                 default => null,
             };
         } elseif ($what === 'method') {
@@ -974,7 +974,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  array<string, true>  $family
      * @return bool
      */
-    private static function staticCallReaches(Node\Expr\StaticCall $call, array $family): bool
+    private static function doesStaticCallReach(Node\Expr\StaticCall $call, array $family): bool
     {
         if (! $call->class instanceof Node\Name) {
             return false;

@@ -10,7 +10,7 @@ function mark(id: string): ChatEntryData {
         type: "mark",
         actorId: "a1",
         author: { name: "Ada", mark: null, isAgent: true },
-        isOwn: false,
+        isByViewer: false,
         text: "Searched",
         html: "Searched",
         at: "2026-12-11T10:00:00+00:00",

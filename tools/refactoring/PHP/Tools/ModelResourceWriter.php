@@ -43,11 +43,11 @@ final class ModelResourceWriter extends RefactorTool
     protected function steps(): array
     {
         return [
-            $this->answerFromModels(...),
+            $this->writeFromModels(...),
         ];
     }
 
-    private function answerFromModels(CodebaseTree $tree): void
+    private function writeFromModels(CodebaseTree $tree): void
     {
         $resources = [];
 
@@ -55,7 +55,7 @@ final class ModelResourceWriter extends RefactorTool
             foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
                 $resources = [
                     ...$resources,
-                    ...$this->answerFromModel($tree, $file, $class),
+                    ...$this->writeFromModel($tree, $file, $class),
                 ];
             }
         }
@@ -70,7 +70,7 @@ final class ModelResourceWriter extends RefactorTool
      *
      * @return list<string>
      */
-    private function answerFromModel(CodebaseTree $tree, TreeFile $file, Class_ $class): array
+    private function writeFromModel(CodebaseTree $tree, TreeFile $file, Class_ $class): array
     {
         $method = $class->getMethod('asResource');
         $return = $this->returnedNew($class, $method);

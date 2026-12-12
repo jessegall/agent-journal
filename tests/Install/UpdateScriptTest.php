@@ -54,7 +54,7 @@ final class UpdateScriptTest extends TestCase
 
         $run = $this->update();
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
         $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
         $this->assertSame($this->installedCommit, $this->commitFile());
@@ -71,7 +71,7 @@ final class UpdateScriptTest extends TestCase
 
         $run = $this->update();
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $calls = array_slice($this->docker()->calls(), $before);
         $this->assertContains(self::SAMPLE_COMPOSE_BUILD_WEB, $calls);
         $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_APP, $calls);
@@ -92,7 +92,7 @@ final class UpdateScriptTest extends TestCase
 
         $run = $this->update();
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $calls = array_slice($this->docker()->calls(), $before);
         $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_APP, $calls);
         $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_WEB, $calls);
@@ -170,7 +170,7 @@ final class UpdateScriptTest extends TestCase
 
         $run = $this->update();
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString(self::SAMPLE_AN_PREVIOUS_UPDATE, $run->output);
         $this->assertNotSame($this->installedCommit, $this->commitFile());
     }
@@ -226,7 +226,7 @@ final class UpdateScriptTest extends TestCase
             'APP_PORT' => (string) $this->freePort(),
         ]);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
 

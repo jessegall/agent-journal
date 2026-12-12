@@ -23,7 +23,7 @@ use RuntimeException;
 final class ModelSectionReader
 {
     /** The sections a method is placed in by what it is, never kept in because it sits there. */
-    public const array BY_CHECKS = [
+    public const array BY_VALIDATIONS = [
         'Predicates',
         'Getters',
         'Accessors',
@@ -197,9 +197,9 @@ final class ModelSectionReader
 
         foreach ($class->getMethods() as $caller) {
             foreach (new NodeFinder()->findInstanceOf($caller->stmts ?? [], StaticCall::class) as $call) {
-                $isOwn = $call->class instanceof Name && in_array($call->class->toLowerString(), ['self', 'static'], true);
+                $isLocal = $call->class instanceof Name && in_array($call->class->toLowerString(), ['self', 'static'], true);
 
-                if ($isOwn && $call->name instanceof Identifier) {
+                if ($isLocal && $call->name instanceof Identifier) {
                     $callers[$call->name->toString()][] = $caller->name->toString();
                 }
             }
@@ -498,7 +498,7 @@ final class ModelSectionReader
 
             $current = null;
 
-            if (in_array($name, self::SECTIONS, true) && ! in_array($name, self::BY_CHECKS, true)) {
+            if (in_array($name, self::SECTIONS, true) && ! in_array($name, self::BY_VALIDATIONS, true)) {
                 $current = $name;
             }
         }

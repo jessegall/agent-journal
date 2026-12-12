@@ -40,16 +40,16 @@ final readonly class AgentImageBuilder
     private function contentsFor(string $provider): array
     {
         $base = __DIR__.'/resources';
-        $own = __DIR__.'/'.ucfirst($provider).'/resources';
+        $providerFolder = __DIR__.'/'.ucfirst($provider).'/resources';
         $baseFiles = $this->filesIn($base);
-        $localFiles = $this->filesIn($own);
+        $localFiles = $this->filesIn($providerFolder);
 
         $contents = [
             ...$baseFiles,
             ...$localFiles,
         ];
 
-        $contents['Dockerfile'] = $this->dockerfileFor($base, $own);
+        $contents['Dockerfile'] = $this->dockerfileFor($base, $providerFolder);
 
         return $contents;
     }
@@ -87,9 +87,9 @@ final readonly class AgentImageBuilder
     /**
      * Gives the shared Dockerfile with the provider's own steps put in.
      */
-    private function dockerfileFor(string $base, string $own): string
+    private function dockerfileFor(string $base, string $providerFolder): string
     {
-        $steps = trim($this->files->get("{$own}/Dockerfile"));
+        $steps = trim($this->files->get("{$providerFolder}/Dockerfile"));
 
         return str_replace(self::PROVIDER_STEPS_MARKER, $steps, $this->files->get("{$base}/Dockerfile"));
     }

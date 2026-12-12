@@ -259,7 +259,7 @@ final class DeadCode
 
                     $users = $productionTypes[$owner] ?? [];
 
-                    if (! $isOwnerDead && $isOnlyTested && ! self::frameworkCalls($owner, $member, $users)) {
+                    if (! $isOwnerDead && $isOnlyTested && ! self::isFrameworkCall($owner, $member, $users)) {
                         $symbol = $owner === '' ? $member : "{$owner}::{$member}";
                         $findings[] = "{$file}:{$line}:{$symbol}";
                     }
@@ -300,7 +300,7 @@ final class DeadCode
      * @param  list<string>  $users
      * @return bool
      */
-    private static function frameworkCalls(string $owner, string $method, array $users): bool
+    private static function isFrameworkCall(string $owner, string $method, array $users): bool
     {
         if ($owner === '') {
             return false;
@@ -327,7 +327,7 @@ final class DeadCode
         $class = $type->get();
 
         if ($class->isTrait()) {
-            return self::traitMethodCalledByFramework($class->name(), $method, $users);
+            return self::isTraitMethodCalledByFramework($class->name(), $method, $users);
         }
 
         $parents = [...$class->interfaces()];
@@ -352,7 +352,7 @@ final class DeadCode
      * @param  list<string>  $users
      * @return bool
      */
-    private static function traitMethodCalledByFramework(string $trait, string $method, array $users): bool
+    private static function isTraitMethodCalledByFramework(string $trait, string $method, array $users): bool
     {
         $traitName = class_basename($trait);
         $isModelHook = $method === 'boot'.$traitName || $method === 'initialize'.$traitName;

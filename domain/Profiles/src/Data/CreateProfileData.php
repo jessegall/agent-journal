@@ -20,6 +20,6 @@ final class CreateProfileData extends Data
         #[Max(64)]
         public readonly string $model,
         public readonly string $brief,
-        public readonly bool $isCoordinator = false,
+        public readonly bool $isMainAgent = false,
     ) {}
 }

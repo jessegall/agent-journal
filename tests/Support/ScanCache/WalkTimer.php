@@ -20,10 +20,10 @@ final class WalkTimer
      */
     private static array $counts = [];
 
-    public static function add(string $part, float $started): void
+    public static function add(string $segment, float $started): void
     {
-        self::$seconds[$part] = (self::$seconds[$part] ?? 0.0) + microtime(true) - $started;
-        self::$counts[$part] = (self::$counts[$part] ?? 0) + 1;
+        self::$seconds[$segment] = (self::$seconds[$segment] ?? 0.0) + microtime(true) - $started;
+        self::$counts[$segment] = (self::$counts[$segment] ?? 0) + 1;
     }
 
     /**
@@ -37,8 +37,8 @@ final class WalkTimer
         arsort($seconds);
         $lines = [];
 
-        foreach (array_slice($seconds, 0, $limit, true) as $part => $total) {
-            $lines[] = sprintf('%7.2fs  %s (%d)', $total, $part, self::$counts[$part]);
+        foreach (array_slice($seconds, 0, $limit, true) as $segment => $total) {
+            $lines[] = sprintf('%7.2fs  %s (%d)', $total, $segment, self::$counts[$segment]);
         }
 
         return $lines;

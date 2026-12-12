@@ -16,7 +16,7 @@ use Throwable;
  * The tests a rule or a tool holds in its own file, for what its fixtures cannot say: ArchitectureTest runs every
  * test_ method of the anonymous class its tests() gives, with setUp() before and tearDown() after each.
  */
-abstract class OwnTestCase extends Assert
+abstract class SelfTestCase extends Assert
 {
     use ArchitectureAssertions;
 

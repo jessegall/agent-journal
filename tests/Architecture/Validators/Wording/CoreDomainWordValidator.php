@@ -173,8 +173,8 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
     private static function wordsOf(string $text): array
     {
         $spaced = self::regexReplace('/([a-z])([A-Z])/', '$1 $2', $text);
-        $parts = self::regexSplit('/[^A-Za-z]+/', $spaced, -1, PREG_SPLIT_NO_EMPTY);
-        $words = array_map(strtolower(...), $parts);
+        $segments = self::regexSplit('/[^A-Za-z]+/', $spaced, -1, PREG_SPLIT_NO_EMPTY);
+        $words = array_map(strtolower(...), $segments);
         $joined = [];
 
         foreach (array_keys($words) as $index) {

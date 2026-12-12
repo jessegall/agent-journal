@@ -225,10 +225,10 @@ function firstSeen(string $sinceFile, DateTimeImmutable $now): string
 {
     if (is_file($sinceFile)) {
         $kept = trim((string) file_get_contents($sinceFile));
-        $moment = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s\Z', $kept, new DateTimeZone('UTC'));
+        $hookType = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s\Z', $kept, new DateTimeZone('UTC'));
 
-        if ($moment !== false) {
-            return utcText($moment);
+        if ($hookType !== false) {
+            return utcText($hookType);
         }
     }
 
@@ -245,9 +245,9 @@ function readCount(string $path): int
     return ctype_digit($text) ? (int) $text : 0;
 }
 
-function utcText(DateTimeImmutable $moment): string
+function utcText(DateTimeImmutable $hookType): string
 {
-    return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+    return $hookType->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
 }
 
 function jsonOf(string $text): mixed

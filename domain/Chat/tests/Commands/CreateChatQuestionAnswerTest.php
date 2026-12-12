@@ -6,17 +6,17 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerCommand;
-use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerHandler;
-use Domain\Chat\Data\CreateChatAnswerData;
+use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerCommand;
+use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerHandler;
+use Domain\Chat\Data\CreateChatQuestionAnswerData;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\QuestionsStore;
 
-#[Tests(CreateChatAnswerCommand::class)]
-final class CreateChatAnswerTest extends EngineTestCase
+#[Tests(CreateChatQuestionAnswerCommand::class)]
+final class CreateChatQuestionAnswerTest extends EngineTestCase
 {
     private const string ANSWER = 'Postgres';
 
@@ -26,12 +26,12 @@ final class CreateChatAnswerTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $questions = $this->domain(QuestionsStore::class);
         $question = $questions->create($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
-        $data = new CreateChatAnswerData(self::ANSWER);
+        $data = new CreateChatQuestionAnswerData(self::ANSWER);
 
-        $message = $this->dispatch(new CreateChatAnswerCommand($actor->getKey(), $chat->id, $question->id, $data));
+        $message = $this->dispatch(new CreateChatQuestionAnswerCommand($actor->getKey(), $chat->id, $question->id, $data));
 
         $answered = $questions->findOrFail($question->id);
         $this->assertSame([QuestionStatus::Answered, self::ANSWER], [$answered->status, $answered->answer->get()]);
-        $this->assertSame(CreateChatAnswerHandler::answerTextOf($question->number, self::ANSWER), $message->body);
+        $this->assertSame(CreateChatQuestionAnswerHandler::answerTextOf($question->number, self::ANSWER), $message->body);
     }
 }

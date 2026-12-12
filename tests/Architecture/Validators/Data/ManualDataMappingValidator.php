@@ -155,9 +155,9 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
     private static function dataClassBuiltBy(Expr $callback, Class_ $class, string $className): string|null
     {
         if ($callback instanceof StaticCall && $callback->isFirstClassCallable()) {
-            $isOwnHelper = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
+            $isLocalFunction = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
 
-            return $isOwnHelper ? null : self::dataClassNamed($callback->class, $className);
+            return $isLocalFunction ? null : self::dataClassNamed($callback->class, $className);
         }
 
         if (! $callback instanceof ArrowFunction && ! $callback instanceof Closure) {

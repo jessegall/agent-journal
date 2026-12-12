@@ -152,11 +152,11 @@ final readonly class HttpRequestScan extends ArchitectureValidator
      */
     private static function isClient(Node $receiver, array $clientProperties, array $clientMethods): bool
     {
-        $isOnThis = ($receiver instanceof Expr\PropertyFetch || $receiver instanceof Expr\MethodCall)
+        $isOnSelf = ($receiver instanceof Expr\PropertyFetch || $receiver instanceof Expr\MethodCall)
             && $receiver->var instanceof Expr\Variable && $receiver->var->name === 'this'
             && $receiver->name instanceof Node\Identifier;
 
-        if (! $isOnThis) {
+        if (! $isOnSelf) {
             return false;
         }
 

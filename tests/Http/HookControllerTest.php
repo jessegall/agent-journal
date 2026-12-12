@@ -66,11 +66,11 @@ final class HookControllerTest extends EngineTestCase
     /**
      * @return array<string, mixed>
      */
-    private function recorded(string $moment, string $provider = 'claude'): array
+    private function recorded(string $hookType, string $provider = 'claude'): array
     {
         $path = base_path("tests/Recordings/Hooks/{$provider}-hooks.json");
         $recording = json_decode((string) file_get_contents($path), true);
 
-        return $recording['payloads'][$moment];
+        return $recording['payloads'][$hookType];
     }
 }

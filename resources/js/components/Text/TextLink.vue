@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
-import { isDifferentSite } from "@shared/otherSite";
+import { isDifferentSite } from "@shared/externalSite";
 import { computed } from "vue";
 
 /**

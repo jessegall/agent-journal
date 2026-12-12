@@ -67,13 +67,13 @@ final readonly class FindAttributeValidator extends ArchitectureValidator
             && $node->getRawArgs() === [];
         $inner = $isFirst ? $node->var : null;
 
-        $isOwnRead = $inner instanceof MethodCall && $inner->var instanceof Variable && $inner->var->name === 'this';
+        $isSelfRead = $inner instanceof MethodCall && $inner->var instanceof Variable && $inner->var->name === 'this';
 
         return $inner instanceof MethodCall
             && $inner->name instanceof Identifier
             && $inner->name->name === 'attributes'
             && count($inner->getRawArgs()) === 1
-            && ! $isOwnRead;
+            && ! $isSelfRead;
     }
 
     // ----------[ Tests ]----------

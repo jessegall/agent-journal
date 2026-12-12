@@ -67,7 +67,7 @@ final readonly class DataExitScan extends ArchitectureValidator
     /**
      * The calls that hand their arguments out as a result or a response.
      */
-    private const array OUTPUT_CALLS = ['succeeded', 'json', 'structured', 'response'];
+    private const array OUTPUT_CALLS = ['hasSucceeded', 'json', 'structured', 'response'];
 
     private const string CARRIER_FOLDER = '#/(Events|Jobs|Commands)/|/States/.*State\.php$#';
 

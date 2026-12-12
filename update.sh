@@ -10,12 +10,12 @@ main() {
     cd "$folder"
     load_libraries
     require_tools
-    installed=$(installed_commit) || fail "This folder has no .installed-commit: it was not installed with install.sh."
+    installed=$(read_installed_commit) || fail "This folder has no .installed-commit: it was not installed with install.sh."
     work=$folder/.update/work
     lock=$folder/.update/lock
     mkdir -p "$folder/.update"
     stopped=$(cat "$lock/phase" 2>/dev/null || true)
-    take_lock "$lock" || busy "$lock"
+    acquire_lock "$lock" || busy "$lock"
     # shellcheck disable=SC2064
     trap "drop_lock '$lock'" EXIT
     trap 'exit 130' INT
@@ -159,7 +159,7 @@ changed_images() {
     local previous=$2 service image context ignored
     ignored=$(kept_entries)
     echo "$1" | build_services | while read -r service image context; do
-        [ "$(fingerprint_context "$context" .dockerignore $ignored)" != "$(fingerprint_context "$previous/$context" .dockerignore $ignored)" ] || continue
+        [ "$(hash_context "$context" .dockerignore $ignored)" != "$(hash_context "$previous/$context" .dockerignore $ignored)" ] || continue
         echo "$service $image"
     done
 }
@@ -228,7 +228,7 @@ abort_update() {
     echo "Update failed: $2" >&2
     restore_images "$1"
     [ ! -d "$1/previous" ] || restore_previous "$1"
-    echo "The installed commit is still $(installed_commit); the files are the old release again." >&2
+    echo "The installed commit is still $(read_installed_commit); the files are the old release again." >&2
     if [ -n "${3:-}" ]; then
         docker compose up -d >/dev/null 2>&1 || echo "The old services could not be restarted: run docker compose up -d." >&2
     fi

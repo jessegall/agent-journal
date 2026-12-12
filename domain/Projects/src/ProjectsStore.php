@@ -55,7 +55,7 @@ final readonly class ProjectsStore implements ResourceStore
      */
     public function all(): Collection
     {
-        return Project::query()->newestNumberFirst()->readyToList()->get();
+        return Project::query()->newestNumberFirst()->listable()->get();
     }
 
     /**

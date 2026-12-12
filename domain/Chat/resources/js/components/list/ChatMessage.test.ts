@@ -9,7 +9,7 @@ const agentMessage: ChatEntryData = {
     type: "message",
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true } },
-    isOwn: false,
+    isByViewer: false,
     text: "**Done**",
     html: "<p><strong>Done</strong></p>",
     at: "2026-12-11T05:00:00+00:00",
@@ -25,7 +25,7 @@ const agentMessage: ChatEntryData = {
 describe("ChatMessage", () => {
     it("draws another's message under its author's head from its Markdown, and your own as typed without a head", () => {
         const theirs = mount(ChatMessage, { props: { message: agentMessage, continuesRun: false } });
-        const yours = mount(ChatMessage, { props: { message: { ...agentMessage, isOwn: true }, continuesRun: false } });
+        const yours = mount(ChatMessage, { props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false } });
 
         expect(theirs.text()).toContain("Ada");
         expect(theirs.find("strong").text()).toBe("Done");
@@ -60,10 +60,10 @@ describe("ChatMessage", () => {
 
     it("marks your own message delivered, and read once the others read it", () => {
         const delivered = mount(ChatMessage, {
-            props: { message: { ...agentMessage, isOwn: true }, continuesRun: false },
+            props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false },
         });
         const read = mount(ChatMessage, {
-            props: { message: { ...agentMessage, isOwn: true, isRead: true }, continuesRun: false },
+            props: { message: { ...agentMessage, isByViewer: true, isRead: true }, continuesRun: false },
         });
 
         expect(delivered.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("delivered");

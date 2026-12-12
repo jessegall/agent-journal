@@ -123,9 +123,9 @@ final readonly class DomainBoundaryValidator extends ArchitectureValidator
 
         $model = self::fullNameOf($call->class);
         $modelDomain = self::domainOf($model);
-        $isOtherModel = $modelDomain !== $domain && self::regexMatch(self::MODEL_NAME, $model) === 1;
+        $isForeignModel = $modelDomain !== $domain && self::regexMatch(self::MODEL_NAME, $model) === 1;
 
-        if (! $isOtherModel) {
+        if (! $isForeignModel) {
             return '';
         }
 

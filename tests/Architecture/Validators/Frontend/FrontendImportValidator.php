@@ -106,9 +106,9 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * @param  list<array{kind: string, file: string, text: string, domain: string}>  $findings
      * @return list<array{kind: string, file: string, text: string, domain: string}>
      */
-    public static function ofType(array $findings, string $kind): array
+    public static function ofType(array $findings, string $type): array
     {
-        return array_values(array_filter($findings, fn (array $finding) => $finding['kind'] === $kind));
+        return array_values(array_filter($findings, fn (array $finding) => $finding['kind'] === $type));
     }
 
     /**
@@ -310,9 +310,9 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
     /**
      * @return array{kind: string, file: string, text: string, domain: string}
      */
-    private static function findingOf(string $kind, string $file, string $text, string $domain = ''): array
+    private static function findingOf(string $type, string $file, string $text, string $domain = ''): array
     {
-        return ['kind' => $kind, 'file' => $file, 'text' => $text, 'domain' => $domain];
+        return ['kind' => $type, 'file' => $file, 'text' => $text, 'domain' => $domain];
     }
 
     /**
@@ -445,11 +445,11 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
         $first = $pieces[0];
         $second = $pieces[1] ?? '';
         $third = $pieces[2] ?? '';
-        $isOwnOrExported = $second === $owner || $third === 'exports';
+        $isLocalOrExported = $second === $owner || $third === 'exports';
 
         return match (true) {
             str_starts_with($specifier, '.') => self::leavesFolder($owner, $file, $specifier, $owners),
-            $first === '@domain' => $isOwnOrExported ? null : "another domain's files (@domain/{$second})",
+            $first === '@domain' => $isLocalOrExported ? null : "another domain's files (@domain/{$second})",
             $first === '@generated' => $second === self::ROUTES || $third === $owner
                 ? null
                 : "another owner's generated {$second}",

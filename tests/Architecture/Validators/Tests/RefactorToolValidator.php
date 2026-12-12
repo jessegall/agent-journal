@@ -64,20 +64,20 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        $place = substr($file->path, strlen($this->rootOf().'/tools/refactoring/'));
+        $location = substr($file->path, strlen($this->rootOf().'/tools/refactoring/'));
 
-        if (! str_starts_with($place, 'PHP/')) {
-            return ["{$place} lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it"];
+        if (! str_starts_with($location, 'PHP/')) {
+            return ["{$location} lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it"];
         }
 
         $classes = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isNamed(...));
 
-        if (str_starts_with($place, 'PHP/Tools/')) {
-            return array_merge([], ...array_map(fn (Class_ $class) => $this->toolFaultsOf($place, $class), $classes));
+        if (str_starts_with($location, 'PHP/Tools/')) {
+            return array_merge([], ...array_map(fn (Class_ $class) => $this->toolFaultsOf($location, $class), $classes));
         }
 
-        if (str_starts_with($place, 'PHP/Steps/')) {
-            return array_merge([], ...array_map(fn (Class_ $class) => $this->stepFaultsOf($place, $class), $classes));
+        if (str_starts_with($location, 'PHP/Steps/')) {
+            return array_merge([], ...array_map(fn (Class_ $class) => $this->stepFaultsOf($location, $class), $classes));
         }
 
         return [];
@@ -91,21 +91,21 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private function toolFaultsOf(string $place, Class_ $class): array
+    private function toolFaultsOf(string $location, Class_ $class): array
     {
         $name = $class->namespacedName?->toString() ?? '';
-        $faults = self::runnerFaultsOf($place, $class);
+        $faults = self::runnerFaultsOf($location, $class);
 
         if ($class->isAbstract()) {
             return $faults;
         }
 
         if (! $class->isFinal() || ! self::extendsATool($class)) {
-            $faults[] = "{$place}: {$name} is no final class that extends RefactorTool";
+            $faults[] = "{$location}: {$name} is no final class that extends RefactorTool";
         }
 
         if (! in_array($name, RefactorToolRegistry::ALL, true)) {
-            $faults[] = "{$place}: {$name} is not listed in RefactorToolRegistry::ALL";
+            $faults[] = "{$location}: {$name} is not listed in RefactorToolRegistry::ALL";
         }
 
         return $faults;
@@ -114,14 +114,14 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private function stepFaultsOf(string $place, Class_ $class): array
+    private function stepFaultsOf(string $location, Class_ $class): array
     {
         $name = $class->namespacedName?->toString() ?? '';
         $contracts = array_map(static fn (Name $contract) => $contract->toString(), $class->implements);
-        $faults = self::runnerFaultsOf($place, $class);
+        $faults = self::runnerFaultsOf($location, $class);
 
         if (! in_array(RefactorStep::class, $contracts, true)) {
-            $faults[] = "{$place}: {$name} does not implement RefactorStep";
+            $faults[] = "{$location}: {$name} does not implement RefactorStep";
         }
 
         return $faults;
@@ -132,17 +132,17 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function runnerFaultsOf(string $place, Class_ $class): array
+    private static function runnerFaultsOf(string $location, Class_ $class): array
     {
-        if ($place === self::FIXTURE_RECORDER) {
+        if ($location === self::FIXTURE_RECORDER) {
             return [];
         }
 
         $faults = [];
-        $own = array_filter($class->stmts, self::isNotTests(...));
+        $declared = array_filter($class->stmts, self::isNotTests(...));
 
-        foreach (NodeIndex::find($own, self::isRunnerUse(...)) as $use) {
-            $faults[] = "{$place}:{$use->getStartLine()} does what only the runner does";
+        foreach (NodeIndex::find($declared, self::isRunnerUse(...)) as $use) {
+            $faults[] = "{$location}:{$use->getStartLine()} does what only the runner does";
         }
 
         return $faults;
@@ -215,8 +215,8 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
                 $validator = new RefactorToolValidator(base_path(self::FIXTURE));
                 $findings = ArchitectureTester::findingsByFile($validator, $this->fixtureFiles());
                 $faults = array_merge([], ...array_values($findings));
-                $places = array_map(static fn (string $fault) => explode(' ', $fault, 2)[0], $faults);
-                sort($places);
+                $locations = array_map(static fn (string $fault) => explode(' ', $fault, 2)[0], $faults);
+                sort($locations);
 
                 $this->assertSame([
                     'PHP/Steps/LooseStep.php:',
@@ -226,7 +226,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
                     'PHP/Tools/CommittingTool.php:23',
                     'PHP/Tools/UnlistedTool.php:',
                     'loose-script.php',
-                ], $places);
+                ], $locations);
             }
 
             public function test_the_refactoring_tools_keep_their_framework(): void

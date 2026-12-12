@@ -175,10 +175,10 @@ final class ArchitectureTest extends TestCase
      */
     public static function tools(): iterable
     {
-        $place = 0;
+        $location = 0;
 
         foreach (RefactorToolRegistry::ALL as $name => $tool) {
-            if (self::isInShard($place++)) {
+            if (self::isInShard($location++)) {
                 yield $name => [$tool];
             }
         }
@@ -189,10 +189,10 @@ final class ArchitectureTest extends TestCase
      */
     public static function validators(): iterable
     {
-        $place = 0;
+        $location = 0;
 
         foreach (ArchitectureTester::validators() as $validator) {
-            if (self::isInShard($place++)) {
+            if (self::isInShard($location++)) {
                 yield class_basename($validator) => [$validator];
             }
         }
@@ -202,7 +202,7 @@ final class ArchitectureTest extends TestCase
      * Whether the rule or tool at this place belongs to this process: a run split over several processes names each
      * one's share as ARCHITECTURE_SHARD=<number>/<count>, since a test runner gives one test class to one process.
      */
-    private static function isInShard(int $place): bool
+    private static function isInShard(int $location): bool
     {
         $shard = (string) getenv('ARCHITECTURE_SHARD');
 
@@ -212,7 +212,7 @@ final class ArchitectureTest extends TestCase
 
         [$number, $count] = array_map(intval(...), explode('/', $shard, 2));
 
-        return $place % $count === $number - 1;
+        return $location % $count === $number - 1;
     }
 
     /**

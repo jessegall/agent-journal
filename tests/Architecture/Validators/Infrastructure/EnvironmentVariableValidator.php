@@ -56,7 +56,7 @@ final readonly class EnvironmentVariableValidator extends ArchitectureValidator
         $relative = substr($file->path, strlen(base_path()) + 1);
         $facts = [];
 
-        foreach (self::READS as [$location, $pattern, $kind]) {
+        foreach (self::READS as [$location, $pattern, $type]) {
             if (self::regexMatch($location, $relative) !== 1) {
                 continue;
             }
@@ -64,7 +64,7 @@ final readonly class EnvironmentVariableValidator extends ArchitectureValidator
             self::regexMatchAll($pattern, $file->code, $matches);
 
             foreach ($matches[1] as $name) {
-                $facts[] = ['kind' => $kind, 'name' => $name];
+                $facts[] = ['kind' => $type, 'name' => $name];
             }
         }
 
@@ -101,11 +101,11 @@ final readonly class EnvironmentVariableValidator extends ArchitectureValidator
             /**
              * @return list<string>
              */
-            private function namesOf(string $kind): array
+            private function namesOf(string $type): array
             {
                 $facts = array_filter(
                     ArchitectureTester::findingsOf(EnvironmentVariableValidator::class),
-                    fn (array $fact) => $fact['kind'] === $kind,
+                    fn (array $fact) => $fact['kind'] === $type,
                 );
 
                 return array_values(array_unique(array_column($facts, 'name')));

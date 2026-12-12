@@ -68,20 +68,20 @@ final readonly class ChildCreationValidator extends ArchitectureValidator
         $lines = array_merge([], ...array_values($facts));
 
         foreach ($lines as $fact) {
-            $parts = explode("\t", $fact);
+            $segments = explode("\t", $fact);
 
-            if ($parts[0] === 'child') {
-                $children[$parts[1]] = true;
+            if ($segments[0] === 'child') {
+                $children[$segments[1]] = true;
             } else {
-                $calls[] = $parts;
+                $calls[] = $segments;
             }
         }
 
         $faults = [];
 
-        foreach ($calls as [, $class, $place]) {
+        foreach ($calls as [, $class, $location]) {
             if (isset($children[$class])) {
-                $faults[] = "{$place}\t{$class}::create";
+                $faults[] = "{$location}\t{$class}::create";
             }
         }
 

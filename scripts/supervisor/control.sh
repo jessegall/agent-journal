@@ -17,10 +17,10 @@ main() {
         provision-owner) [ "$#" -eq 3 ] || exit 64; name=$3 ;;
         *) exit 64 ;;
     esac
-    open_reservation "$2" control_installation
+    open_reservation "$2" run_installation_control
 }
 
-control_installation() {
+run_installation_control() {
     require_ready_generation
     require_private_script "$base/control.sh"
     case "$mode" in

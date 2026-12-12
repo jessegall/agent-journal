@@ -122,7 +122,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
             return;
         }
 
-        $class->implements = array_values(array_filter($class->implements, self::isOtherInterface(...)));
+        $class->implements = array_values(array_filter($class->implements, self::isForeignInterface(...)));
     }
 
     /**
@@ -144,7 +144,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     /**
      * Whether the interface name is not the actor interface.
      */
-    private static function isOtherInterface(Name $interface): bool
+    private static function isForeignInterface(Name $interface): bool
     {
         return $interface->getLast() !== UnusedCommandPropertyValidator::ACTOR_INTERFACE;
     }

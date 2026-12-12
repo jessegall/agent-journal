@@ -232,16 +232,16 @@ final class ScanCache
      */
     private static function walkStampOf(array $scans, array $filesByScan): string
     {
-        $parts = array_map(self::identityOf(...), $scans);
+        $segments = array_map(self::identityOf(...), $scans);
         $files = array_unique(array_merge(...$filesByScan));
         sort($files);
 
         foreach ($files as $file) {
             $stat = @stat($file);
-            $parts[] = $stat === false ? $file : "{$file}:{$stat['size']}:{$stat['mtime']}";
+            $segments[] = $stat === false ? $file : "{$file}:{$stat['size']}:{$stat['mtime']}";
         }
 
-        return FileFingerprint::combined($parts);
+        return FileFingerprint::combined($segments);
     }
 
     /**

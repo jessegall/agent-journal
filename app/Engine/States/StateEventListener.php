@@ -6,8 +6,8 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\RequestContainerListener;
+use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\States\Listeners\RootStatePusher;
-use App\Engine\States\Listeners\StateNotifier;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -22,7 +22,7 @@ final readonly class StateEventListener
      */
     public function registerOn(Dispatcher $events): void
     {
-        $events->listen(BusMessage::class, RequestContainerListener::for(StateNotifier::class));
+        $events->listen(BusMessage::class, RequestContainerListener::for(DeliverEventToStateStack::class));
 
         foreach ($this->types->actorTypes() as $actorType) {
             $events->listen("eloquent.created: {$actorType}", RequestContainerListener::for(RootStatePusher::class));

@@ -144,9 +144,9 @@ final class UnusedParameterRemover extends RefactorTool
             return self::classOf($call->var, $call);
         }
 
-        $isOwn = $call->class instanceof Name && in_array(strtolower($call->class->toString()), ['self', 'static'], true);
+        $isLocal = $call->class instanceof Name && in_array(strtolower($call->class->toString()), ['self', 'static'], true);
 
-        if ($isOwn) {
+        if ($isLocal) {
             return self::enclosing($call, Class_::class)?->namespacedName?->toString() ?? '';
         }
 

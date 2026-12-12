@@ -47,11 +47,11 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkWaitingOnDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> readyToList()
  *
  * @mixin \Eloquent
  */
@@ -356,7 +356,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function readyToList(Builder $query): void
+    protected function listable(Builder $query): void
     {
         $query->with('link');
     }

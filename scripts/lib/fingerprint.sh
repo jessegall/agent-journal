@@ -4,8 +4,8 @@
 
 # Prints a fingerprint of a build context folder: its path and the digest of every file, but the files the
 # ignore file and the extra names leave out. A folder that is not there has the fingerprint "missing".
-# fingerprint_context <folder> <ignore file> <name>...
-fingerprint_context() {
+# hash_context <folder> <ignore file> <name>...
+hash_context() {
     local folder=$1 ignored=$2 file patterns
     shift 2
     [ -d "$folder" ] || { echo missing; return 0; }

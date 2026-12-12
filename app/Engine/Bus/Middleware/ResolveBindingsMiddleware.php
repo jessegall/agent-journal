@@ -10,7 +10,7 @@ use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\CommandEnvelope;
+use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
@@ -33,11 +33,11 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.
      */
-    public function handle(CommandEnvelope $envelope, Closure $next): mixed
+    public function handle(CommandCall $call, Closure $next): mixed
     {
-        $arguments = $this->argumentsFor($envelope->command, $envelope->handler);
+        $arguments = $this->argumentsFor($call->command, $call->handler);
 
-        return $next($envelope->withArguments($arguments));
+        return $next($call->withArguments($arguments));
     }
 
     /**

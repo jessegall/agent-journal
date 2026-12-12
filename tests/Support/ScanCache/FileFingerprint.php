@@ -37,11 +37,11 @@ final class FileFingerprint
     /**
      * One fingerprint of several values in a steady order, such as a rule's key with the fingerprints it rests on.
      *
-     * @param  list<string>  $parts
+     * @param  list<string>  $segments
      * @return string
      */
-    public static function combined(array $parts): string
+    public static function combined(array $segments): string
     {
-        return sha1(implode("\0", $parts));
+        return sha1(implode("\0", $segments));
     }
 }

@@ -44,7 +44,7 @@ final readonly class RawReflectionScan extends ArchitectureValidator
         'app/Engine/Reflection/ReflectorCache.php',
         'app/Engine/Reflection/SourceNodeAttributeReader.php',
         'app/Engine/Reflection/Reflector.php',
-        'tests/Architecture/Engine/OwnTestCase.php',
+        'tests/Architecture/Engine/SelfTestCase.php',
     ];
 
     /**

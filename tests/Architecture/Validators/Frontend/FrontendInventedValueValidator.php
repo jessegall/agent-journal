@@ -261,8 +261,8 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
         foreach ($found[0] as $index => [$text, $offset]) {
             $initial = substr($bare, $offset + strlen($text), 300);
-            $isServer = self::regexMatch(self::initialPattern(), $initial, $parts) === 1
-                && self::isFromServer($parts[1], $known, $offset);
+            $isServer = self::regexMatch(self::initialPattern(), $initial, $segments) === 1
+                && self::isFromServer($segments[1], $known, $offset);
 
             if ($isServer) {
                 foreach (self::namesBound($found[1][$index][0]) as $name) {
@@ -310,9 +310,9 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
         $names = [];
 
-        foreach (self::segmentsOf(substr($binding, 1, -1)) as $part) {
-            $part = trim(self::regexReplace('~^\.\.\.~', '', trim($part)));
-            $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $part);
+        foreach (self::segmentsOf(substr($binding, 1, -1)) as $segment) {
+            $segment = trim(self::regexReplace('~^\.\.\.~', '', trim($segment)));
+            $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $segment);
             $bound = self::regexMatch('~^[^:]+:\s*(.+)$~s', $bound, $renamed) === 1 ? $renamed[1] : $bound;
             $names = [...$names, ...self::namesBound($bound)];
         }
@@ -327,26 +327,26 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
      */
     private static function segmentsOf(string $text): array
     {
-        $parts = [];
+        $segments = [];
         $depth = 0;
         $start = 0;
 
-        for ($place = 0; $place < strlen($text); $place++) {
-            $depth += match ($text[$place]) {
+        for ($location = 0; $location < strlen($text); $location++) {
+            $depth += match ($text[$location]) {
                 '(', '[', '{' => 1,
                 ')', ']', '}' => -1,
                 default => 0,
             };
 
-            if ($text[$place] === ',' && $depth === 0) {
-                $parts[] = substr($text, $start, $place - $start);
-                $start = $place + 1;
+            if ($text[$location] === ',' && $depth === 0) {
+                $segments[] = substr($text, $start, $location - $start);
+                $start = $location + 1;
             }
         }
 
-        $parts[] = substr($text, $start);
+        $segments[] = substr($text, $start);
 
-        return array_values(array_filter($parts, fn (string $part) => trim($part) !== ''));
+        return array_values(array_filter($segments, fn (string $segment) => trim($segment) !== ''));
     }
 
     /**
@@ -377,9 +377,9 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
     /**
      * Whether an operator stands before the place, so the expression there is only the end of a longer one.
      */
-    private static function continuesLeft(string $text, int $place): bool
+    private static function continuesLeft(string $text, int $location): bool
     {
-        $before = substr($text, max(0, $place - 40), min(40, $place));
+        $before = substr($text, max(0, $location - 40), min(40, $location));
 
         return self::regexMatch('~[-+*/%^<>\~!&|.](?<!=>)\s*$~', $before) === 1;
     }
@@ -446,14 +446,14 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
                 continue;
             }
 
-            $place = $from + $expression[1][1];
+            $location = $from + $expression[1][1];
             $isUnknown = self::regexMatch('~\sas\s+unknown(?:\[\])*$~', $expression[2][0]) === 1;
-            $isCast = ! self::continuesLeft($bare, $place)
-                && self::isFromServer($expression[1][0], $known, $place)
+            $isCast = ! self::continuesLeft($bare, $location)
+                && self::isFromServer($expression[1][0], $known, $location)
                 && (in_array($casts[1][$index][0], $parameters, true) || $isUnknown);
 
             if ($isCast) {
-                $faults[] = [$place, self::CAST];
+                $faults[] = [$location, self::CAST];
             }
         }
 
@@ -463,21 +463,21 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
     /**
      * The object or array literal that starts at the place, when one does.
      */
-    private static function literalAt(string $text, int $place): string|null
+    private static function literalAt(string $text, int $location): string|null
     {
-        if (! in_array($text[$place] ?? '', ['{', '['], true)) {
+        if (! in_array($text[$location] ?? '', ['{', '['], true)) {
             return null;
         }
 
-        return substr($text, $place, self::closerOf($text, $place) - $place + 1);
+        return substr($text, $location, self::closerOf($text, $location) - $location + 1);
     }
 
     /**
      * Where the literal that ends right before the place begins, when one does.
      */
-    private static function literalStartBefore(string $text, int $place): int|null
+    private static function literalStartBefore(string $text, int $location): int|null
     {
-        $end = strlen(rtrim(substr($text, 0, $place))) - 1;
+        $end = strlen(rtrim(substr($text, 0, $location))) - 1;
 
         if ($end < 0 || ! in_array($text[$end], ['}', ']'], true)) {
             return null;
@@ -505,15 +505,15 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
         $depth = 0;
         $length = strlen($text);
 
-        for ($place = $open; $place < $length; $place++) {
-            $depth += match ($text[$place]) {
+        for ($location = $open; $location < $length; $location++) {
+            $depth += match ($text[$location]) {
                 '(', '[', '{' => 1,
                 ')', ']', '}' => -1,
                 default => 0,
             };
 
             if ($depth === 0) {
-                return $place;
+                return $location;
             }
         }
 
@@ -537,7 +537,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
         return array_any(
             self::segmentsOf(substr($literal, 1, -1)),
-            fn (string $part) => self::buildsGenerated($part, $arrays - 1),
+            fn (string $segment) => self::buildsGenerated($segment, $arrays - 1),
         );
     }
 

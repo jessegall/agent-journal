@@ -12,7 +12,7 @@ use Domain\Core\Actors\Events\ActorCreated;
 #[Tests(CreateActorCommand::class)]
 final class CreateActorTest extends EngineTestCase
 {
-    public function test_an_actor_is_made_with_an_id_of_its_own(): void
+    public function test_an_actor_is_made_with_a_fresh_id(): void
     {
         $this->recordEvents();
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
-import { isDifferentSite as isOtherSiteAddress } from "@shared/otherSite";
+import { isDifferentSite as isOtherSiteAddress } from "@shared/externalSite";
 import { computed } from "vue";
 import Spinner from "@components/feedback/Spinner.vue";
 

@@ -12,7 +12,7 @@ const mark = {
         initials: "A",
         mark: { label: "Claude", markUrl: "/marks/claude.svg", hasBrandColours: true as const },
     },
-    isOwn: false,
+    isByViewer: false,
     text: "Saved memory 7",
     html: "Saved memory 7",
     at: "2026-12-11T15:00:00+00:00",

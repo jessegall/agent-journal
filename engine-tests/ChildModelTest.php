@@ -12,7 +12,7 @@ use EngineTests\Fixtures\Book;
 #[EngineTest(ChildModel::class)]
 final class ChildModelTest extends TestDomainTestCase
 {
-    public function test_a_child_is_never_read_on_its_own(): void
+    public function test_a_child_is_never_read_alone(): void
     {
         $this->assertThrows(fn () => Book::query(), ChildModelReadRefused::class);
         $this->assertThrows(fn () => Book::find('01JABCDEFGHJKMNPQRSTVWXYZ0'), ChildModelReadRefused::class);

@@ -9,7 +9,7 @@ namespace Tests\Architecture\Engine;
  *
  * @template TFact
  */
-abstract class ArchitectureValidatorTestCase extends OwnTestCase
+abstract class ArchitectureValidatorTestCase extends SelfTestCase
 {
     /**
      * @param  ArchitectureValidator<TFact>  $validator

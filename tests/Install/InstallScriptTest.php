@@ -46,7 +46,7 @@ final class InstallScriptTest extends TestCase
 
         $run = $this->install($docker, ['APP_PORT' => (string) $port]);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
@@ -59,7 +59,7 @@ final class InstallScriptTest extends TestCase
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()], withFolder: false);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($docker->home.'/agent-journal/compose.yaml');
     }
 
@@ -86,7 +86,7 @@ final class InstallScriptTest extends TestCase
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
@@ -99,7 +99,7 @@ final class InstallScriptTest extends TestCase
 
         $run = $this->install($docker, ['JOURNAL_FIRST_PORT' => (string) $first]);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame((string) ($first + 1), $this->settings($docker)['APP_PORT']);
         $this->assertSame('http://localhost:'.($first + 1), $this->settings($docker)['APP_URL']);
     }
@@ -147,7 +147,7 @@ final class InstallScriptTest extends TestCase
 
         $run = $this->install($docker, ['APP_PORT' => (string) $port]);
 
-        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $settings = $this->settings($docker);
         $this->assertMatchesRegularExpression('/^base64:[A-Za-z0-9+\/]{43}=$/', $settings['APP_KEY']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $settings['REVERB_APP_ID']);
@@ -192,14 +192,14 @@ final class InstallScriptTest extends TestCase
      * @param  array<string, string>  $environment
      * @return ShellRun
      */
-    private function install(RecordedDocker $docker, array $environment, bool $withFolder = true): ShellRun
+    private function install(RecordedDocker $docker, array $environment, bool $hasFolder = true): ShellRun
     {
         $given = [
             'JOURNAL_REPOSITORY' => $this->repositoryFor($docker)->address(),
             'JOURNAL_BRANCH' => 'version-6',
         ];
 
-        if ($withFolder) {
+        if ($hasFolder) {
             $given['JOURNAL_FOLDER'] = $this->folder($docker);
         }
 

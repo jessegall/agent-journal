@@ -71,8 +71,8 @@ final readonly class DomainListValidator extends ArchitectureValidator
         $listed = [];
         $domains = [];
 
-        foreach (array_merge([], ...array_values($facts)) as [$kind, $class]) {
-            if ($kind === 'listed') {
+        foreach (array_merge([], ...array_values($facts)) as [$type, $class]) {
+            if ($type === 'listed') {
                 $listed[$class] = true;
             } else {
                 $domains[] = $class;

@@ -48,7 +48,7 @@ const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
 
 const look = computed(() => {
-    if (props.message.isOwn) {
+    if (props.message.isByViewer) {
         return BRAND_LOOK;
     }
 
@@ -65,7 +65,7 @@ const look = computed(() => {
         :class="look"
         data-chat-message
     >
-        <template v-if="!message.isOwn && !continuesRun">
+        <template v-if="!message.isByViewer && !continuesRun">
             <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3">
                 <ChatAvatar :author="message.author" />
                 <span class="font-medium text-text-2">{{ message.author.name }}</span>
@@ -124,7 +124,7 @@ const look = computed(() => {
                 </template>
             </ul>
         </template>
-        <template v-if="message.isOwn">
+        <template v-if="message.isByViewer">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>
             <span
                 class="flex items-center gap-0.5 self-end text-badge text-text-3"

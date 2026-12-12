@@ -18,7 +18,7 @@ final readonly class ShellRun
     /**
      * Whether the script ended with exit code 0.
      */
-    public function succeeded(): bool
+    public function hasSucceeded(): bool
     {
         return $this->exitCode === 0;
     }

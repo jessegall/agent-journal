@@ -233,3 +233,6 @@ tells
 verb:take	a method of our own that fills, keeps or removes says what it does: set, record, pull or find (owner 72633, 72635)
 part:other	say what it is: new, wrong, outside, second
 name:moment	say what it is: a hook type, a time, a step (owner 72720, 72722)
+allow:deprecated tests/
+allow:deprecated app/Http/TypeScriptServiceProvider.php
+allow:inferrer app/Engine/Data/

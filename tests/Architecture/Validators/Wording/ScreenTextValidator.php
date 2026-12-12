@@ -62,7 +62,7 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        if (array_any(self::SKIPPED_PATH_SEGMENTS, fn (string $part) => str_contains($file->path, $part))) {
+        if (array_any(self::SKIPPED_PATH_SEGMENTS, fn (string $segment) => str_contains($file->path, $segment))) {
             return [];
         }
 

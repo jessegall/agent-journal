@@ -293,7 +293,7 @@ final class Reflector implements Contracts\Reflector
         $secondClass = self::of($second);
 
         foreach (self::of($first)->properties() as $property) {
-            if (! self::propertyMatches($property, $secondClass, $first, $second, $leftOut)) {
+            if (! self::doesPropertyMatch($property, $secondClass, $first, $second, $leftOut)) {
                 return false;
             }
         }
@@ -308,7 +308,7 @@ final class Reflector implements Contracts\Reflector
      * @param  list<string>  $leftOut
      * @return bool
      */
-    private static function propertyMatches(
+    private static function doesPropertyMatch(
         ReflectedProperty $property,
         self $secondClass,
         object $first,

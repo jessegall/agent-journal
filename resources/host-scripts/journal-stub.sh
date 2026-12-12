@@ -117,7 +117,7 @@ install_bundle() (
     lock="$bundles/.lock.$digest"
     umask 077
     mkdir -p "$bundles" || return 1
-    take_lock "$lock" || return 1
+    acquire_lock "$lock" || return 1
     trap 'rm -rf -- "$lock" ${stage:+"$stage"}' EXIT
     trap 'exit 1' INT TERM HUP
     if [ ! -f "$bundles/$digest/launcher.sh" ]; then
@@ -136,7 +136,7 @@ download_bundle() {
 }
 
 # A lock whose holder is gone is taken over.
-take_lock() {
+acquire_lock() {
     local holder
     until mkdir "$1" 2> /dev/null; do
         holder=$(cat "$1/pid" 2> /dev/null)

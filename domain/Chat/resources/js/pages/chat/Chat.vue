@@ -217,7 +217,7 @@ watch(() => props.entries, markRead, { immediate: true });
                             <template v-else-if="turn.entry.type === 'mark'">
                                 <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />
                             </template>
-                            <template v-else-if="turn.entry.isOwn">
+                            <template v-else-if="turn.entry.isByViewer">
                                 <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
                                     <ChatMessage
                                         :message="turn.entry"

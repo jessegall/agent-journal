@@ -204,9 +204,9 @@ final readonly class CallGraphScan extends ArchitectureValidator
         }
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\MethodCall::class) as $call) {
-            $isCallOnThis = $call->var instanceof Expr\Variable && $call->var->name === 'this'
+            $isCallOnSelf = $call->var instanceof Expr\Variable && $call->var->name === 'this'
                 && $call->name instanceof Node\Identifier;
-            $private = $isCallOnThis ? $type->getMethod($call->name->toString()) : null;
+            $private = $isCallOnSelf ? $type->getMethod($call->name->toString()) : null;
 
             if ($private !== null && ! $private->isPublic()) {
                 $called[] = $private;

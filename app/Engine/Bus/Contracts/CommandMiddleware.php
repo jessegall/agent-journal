@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Contracts;
 
-use App\Engine\Bus\CommandEnvelope;
+use App\Engine\Bus\CommandCall;
 use Closure;
 
 /**
@@ -16,8 +16,8 @@ interface CommandMiddleware
     /**
      * Does its part for the command, then passes the envelope on.
      *
-     * @param  Closure(CommandEnvelope): mixed  $next
+     * @param  Closure(CommandCall): mixed  $next
      * @return mixed
      */
-    public function handle(CommandEnvelope $envelope, Closure $next): mixed;
+    public function handle(CommandCall $call, Closure $next): mixed;
 }

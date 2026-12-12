@@ -84,9 +84,9 @@ final readonly class DomainRequirementValidator extends ArchitectureValidator
 
         $faults = [];
 
-        foreach ($uses as [, $domain, $used, $place]) {
+        foreach ($uses as [, $domain, $used, $location]) {
             if (! in_array($used, self::reachableFrom($domain, $requires), true)) {
-                $faults[] = "{$place}\t{$domain} uses {$used} without requiring it";
+                $faults[] = "{$location}\t{$domain} uses {$used} without requiring it";
             }
         }
 

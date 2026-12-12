@@ -103,10 +103,10 @@ final readonly class ClassTermValidator extends ArchitectureValidator
 
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
-            $kinds = array_keys(array_filter(self::TYPES, static fn (string $base) => Reflector::matchesType($class, $base)));
+            $types = array_keys(array_filter(self::TYPES, static fn (string $base) => Reflector::matchesType($class, $base)));
 
-            array_push($kinds, ...self::shapesOf($reflector, $class));
-            $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $kinds];
+            array_push($types, ...self::shapesOf($reflector, $class));
+            $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $types];
         }
 
         return $facts;
@@ -134,12 +134,12 @@ final readonly class ClassTermValidator extends ArchitectureValidator
     /**
      * What is wrong with the name for the kinds of class it is.
      *
-     * @param  list<string>  $kinds
+     * @param  list<string>  $types
      * @return list<string>
      */
-    private static function faultsOf(string $name, array $kinds): array
+    private static function faultsOf(string $name, array $types): array
     {
-        $is = static fn (string $kind): bool => in_array($kind, $kinds, true);
+        $is = static fn (string $type): bool => in_array($type, $types, true);
         $endsIn = static fn (string $ending): bool => str_ends_with($name, $ending);
         $faults = [];
 
@@ -183,7 +183,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             $faults[] = 'a model or a value is never a Service';
         }
 
-        $isWorking = array_intersect($kinds, self::NOT_WORKING) === [];
+        $isWorking = array_intersect($types, self::NOT_WORKING) === [];
 
         if ($isWorking && self::regexMatch(self::PLURAL_ENDING, $name) === 1) {
             $faults[] = 'a working class is named for its role, never a plural of the things it handles';

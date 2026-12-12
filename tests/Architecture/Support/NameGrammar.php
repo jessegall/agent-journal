@@ -201,7 +201,7 @@ final class NameGrammar
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
-        $partWords = self::segmentWords($forbiddenWordsFile);
+        $segmentWords = self::segmentWords($forbiddenWordsFile);
         $verbs = $vocabulary->verbs;
         $commandVerbs = $vocabulary->commandVerbs;
         $nouns = $vocabulary->nouns;
@@ -214,7 +214,7 @@ final class NameGrammar
             $reasons = array_filter([
                 self::forbiddenWordFault($declared, $forbidden, $allowedFolders),
                 self::typeWordFault($declared, $forbiddenInTypes),
-                self::segmentWordFault($declared, $partWords),
+                self::segmentWordFault($declared, $segmentWords),
                 self::betterVerbFault($declared, $betterVerbs),
                 // A test is named for its subject, which is judged itself: HandManagedSettingsToHostTest.
                 isset($typeNames[preg_replace('/Test$/', '', $declared->name)]) && $declared->name !== preg_replace('/Test$/', '', $declared->name)
@@ -243,19 +243,19 @@ final class NameGrammar
     /**
      * A name of several words holding a word that may only stand alone as a whole name, such as other.
      *
-     * @param  array<string, string>  $partWords
+     * @param  array<string, string>  $segmentWords
      * @return string|null
      */
-    private static function segmentWordFault(DeclaredName $declared, array $partWords): string|null
+    private static function segmentWordFault(DeclaredName $declared, array $segmentWords): string|null
     {
         $words = $declared->words();
-        $held = array_values(array_filter($words, fn (string $word) => isset($partWords[$word])));
+        $held = array_values(array_filter($words, fn (string $word) => isset($segmentWords[$word])));
 
         if (count($words) < 2 || $held === []) {
             return null;
         }
 
-        return 'holds '.implode(', ', array_map(fn (string $word) => $partWords[$word], $held)).' as part of a longer name';
+        return 'holds '.implode(', ', array_map(fn (string $word) => $segmentWords[$word], $held)).' as part of a longer name';
     }
 
     /**
@@ -715,6 +715,11 @@ final class NameGrammar
      */
     private static function getterFault(DeclaredName $declared): string|null
     {
+        // getKey is Laravel's word for a model's key, which the Actor contract keeps.
+        if ($declared->name === 'getKey') {
+            return null;
+        }
+
         $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
 
         if (! $isFunction || $declared->role === 'override') {

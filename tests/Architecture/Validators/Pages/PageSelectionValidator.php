@@ -236,21 +236,21 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
 
         $constructor = $class->getMethod('__construct');
 
-        foreach ($constructor instanceof ClassMethod ? $constructor->params : [] as $param) {
-            if (self::isPromotedPublic($param) && $param->var instanceof Variable && is_string($param->var->name)) {
-                $props[] = self::propertyOf($param->var->name, $param->type, $param->attrGroups);
+        foreach ($constructor instanceof ClassMethod ? $constructor->params : [] as $parameter) {
+            if (self::isPromotedPublic($parameter) && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $props[] = self::propertyOf($parameter->var->name, $parameter->type, $parameter->attrGroups);
             }
         }
 
-        return array_values(array_filter($props, static fn (array|null $prop = null): bool => $prop !== null));
+        return array_values(array_filter($props, static fn (array|null $propertyName = null): bool => $propertyName !== null));
     }
 
     /**
      * Whether a constructor parameter is a public property.
      */
-    private static function isPromotedPublic(Param $param): bool
+    private static function isPromotedPublic(Param $parameter): bool
     {
-        return $param->flags !== 0 && $param->isPublic();
+        return $parameter->flags !== 0 && $parameter->isPublic();
     }
 
     /**
@@ -560,8 +560,8 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
         $props = [];
 
         foreach (array_reverse(self::chainOf($name, $classes)) as $class) {
-            foreach ($class['props'] as $prop) {
-                $props[$prop['name']] = ['isLazy' => $prop['isLazy'], 'resolver' => $prop['resolver'], 'owner' => $class['name']];
+            foreach ($class['props'] as $propertyName) {
+                $props[$propertyName['name']] = ['isLazy' => $propertyName['isLazy'], 'resolver' => $propertyName['resolver'], 'owner' => $class['name']];
             }
         }
 
@@ -583,7 +583,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     /**
      * Whether two file scopes can reach one page.
      */
-    private static function overlap(string $first, string $second): bool
+    private static function doesOverlap(string $first, string $second): bool
     {
         if ($first === self::ALL_PAGES || $second === self::ALL_PAGES) {
             return true;
@@ -698,7 +698,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
         }
 
         foreach ($reads as $read) {
-            if (self::overlap($selection['scope'], $read['scope']) && in_array($root, $read['words'], true)) {
+            if (self::doesOverlap($selection['scope'], $read['scope']) && in_array($root, $read['words'], true)) {
                 return false;
             }
         }

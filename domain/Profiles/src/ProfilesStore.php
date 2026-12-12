@@ -61,7 +61,7 @@ final readonly class ProfilesStore implements ResourceStore
      */
     public function all(): Collection
     {
-        return Profile::query()->coordinatorFirst()->newestNumberFirst()->get();
+        return Profile::query()->mainAgentFirst()->newestNumberFirst()->get();
     }
 
     // ----------[ Writes ]----------

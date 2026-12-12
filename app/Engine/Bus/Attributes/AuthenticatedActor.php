@@ -6,7 +6,7 @@ namespace App\Engine\Bus\Attributes;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
+use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
@@ -21,7 +21,7 @@ use Attribute;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final class AuthenticatedActor implements PropertyAttribute
 {
-    use ReadsCommandProperty;
+    use AccessesCommandProperty;
 
     /**
      * @param  class-string<Actor>  $type  the type of actor the command takes

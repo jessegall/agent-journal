@@ -188,11 +188,11 @@ final readonly class TableModelValidator extends ArchitectureValidator
              *
              * @return list<string>
              */
-            private function valuesOf(string $kind): array
+            private function valuesOf(string $role): array
             {
                 $facts = ArchitectureTester::findingsOf(TableModelValidator::class);
 
-                return array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $kind), 'value');
+                return array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $role), 'value');
             }
 
             /**

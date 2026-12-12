@@ -76,9 +76,9 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     private function appSources(): array
     {
         $folders = $this->app->make('files')->directories(app_path());
-        $deprecated = app_path(self::DEPRECATED_FOLDER);
+        $oldFiles = app_path(self::DEPRECATED_FOLDER);
 
-        return array_values(array_diff($folders, [$deprecated]));
+        return array_values(array_diff($folders, [$oldFiles]));
     }
 
     /**

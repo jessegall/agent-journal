@@ -224,9 +224,9 @@ final class NamespaceImporter extends RefactorTool
     private function isOutsideFileNamespace(TreeFile $file, string $parent): bool
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
-        $isOwn = $parent === $namespace || str_starts_with($parent, "{$namespace}\\");
+        $isLocal = $parent === $namespace || str_starts_with($parent, "{$namespace}\\");
 
-        return $namespace === '' || ! $isOwn;
+        return $namespace === '' || ! $isLocal;
     }
 
     // ----------[ Tests ]----------

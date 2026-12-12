@@ -141,9 +141,9 @@ final class TreeTypeReader
      */
     public static function propertyTypeOf(Expr\PropertyFetch $fetch, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
-        $isOwn = $fetch->var instanceof Expr\Variable && $fetch->var->name === 'this' && $fetch->name instanceof Identifier;
+        $isLocal = $fetch->var instanceof Expr\Variable && $fetch->var->name === 'this' && $fetch->name instanceof Identifier;
 
-        if (! $isOwn) {
+        if (! $isLocal) {
             return null;
         }
 
@@ -174,12 +174,12 @@ final class TreeTypeReader
     public static function methodTypeOf(Expr\MethodCall|Expr\StaticCall $call, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         $receiver = $call instanceof Expr\MethodCall ? $call->var : $call->class;
-        $isOwn = $receiver instanceof Expr\Variable ? $receiver->name === 'this' : $receiver instanceof Name && in_array($receiver->toLowerString(), [
+        $isLocal = $receiver instanceof Expr\Variable ? $receiver->name === 'this' : $receiver instanceof Name && in_array($receiver->toLowerString(), [
             'self',
             'static',
         ], true);
 
-        if (! $isOwn || ! $call->name instanceof Identifier) {
+        if (! $isLocal || ! $call->name instanceof Identifier) {
             return null;
         }
 

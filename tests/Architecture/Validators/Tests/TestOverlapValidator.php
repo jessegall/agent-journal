@@ -25,7 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Tests that overlap, by the commands each test method runs, the classes it touches and its assertions: the pairs whose
+ * Tests that doesOverlap, by the commands each test method runs, the classes it touches and its assertions: the pairs whose
  * sets are near-identical (Jaccard at or above the threshold) and the tests a command test's set holds whole. Per file
  * of tests it gives each test method of enough facts with them.
  *
@@ -39,7 +39,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
     private const int SMALLEST_SET = 4;
 
     /**
-     * The Jaccard score at which two tests overlap.
+     * The Jaccard score at which two tests doesOverlap.
      */
     public const float OVERLAP_THRESHOLD = 0.8;
 
@@ -47,7 +47,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'test-overlap:7';
+        return 'test-doesOverlap:7';
     }
 
     public function collect(ParsedFile $file): array
@@ -75,7 +75,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'Merge or remove the tests that overlap.';
+        return 'Merge or remove the tests that doesOverlap.';
     }
 
     /**
@@ -128,7 +128,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
                 $facts[] = str_starts_with($name, 'assert') ? "asserts {$name}" : "calls {$name}";
             }
 
-            // The values a test is handed set its cases apart: two refusals of different inputs are no overlap.
+            // The values a test is handed set its cases apart: two refusals of different inputs are no doesOverlap.
             if ($node instanceof String_ || $node instanceof Int_ || $node instanceof Float_) {
                 $facts[] = "says {$node->value}";
             }
@@ -139,7 +139,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
     /**
      * The pairs of tests whose facts are near-identical, compared only where two tests run, make or use a class in common,
-     * since a pair sharing only assertions is no overlap.
+     * since a pair sharing only assertions is no doesOverlap.
      *
      * @param  array<string, list<string>>  $tests
      * @return list<string>
@@ -156,7 +156,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
             $score = self::sequenceSimilarity($tests[$first], $tests[$second]);
 
             if ($score >= $threshold) {
-                $lines[] = sprintf("overlap\t%.2f\t%s\t%s", $score, $first, $second);
+                $lines[] = sprintf("doesOverlap\t%.2f\t%s\t%s", $score, $first, $second);
             }
         }
 
@@ -279,8 +279,8 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
         $previous = range(0, count($second));
 
-        foreach ($first as $row => $fact) {
-            $current = [$row + 1];
+        foreach ($first as $item => $fact) {
+            $current = [$item + 1];
 
             foreach ($second as $column => $other) {
                 $cost = $fact === $other ? 0 : 1;
@@ -328,7 +328,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('two tests on the same facts overlap and a test inside a command test is covered', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]]), new FixtureCase('no two machinery or unit tests overlap', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]])];
+                return [new FixtureCase('two tests on the same facts doesOverlap and a test inside a command test is covered', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]]), new FixtureCase('no two machinery or unit tests doesOverlap', ['tests/Fixtures/TestOverlap'], [['test_lending_takes_the_book_off_the_bookcase_and_records_the_loan', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'calls sole', 'uses Loan', 'calls Loan::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty', 'asserts assertSame', 'says book-3', 'reads book_id']], ['test_a_stacked_book_is_on_the_bookcase', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-1', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-1', 'reads id', 'reads books', 'says 0']], ['test_a_stacked_book_is_the_only_one', ['calls run', 'reads bus', 'runs StackBookCommand', 'says book-2', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 1', 'reads books', 'asserts assertSame', 'says book-2', 'reads id', 'reads books', 'says 0']], ['test_a_lent_book_leaves_the_bookcase', ['calls run', 'reads bus', 'runs LendBookCommand', 'says book-3', 'calls sole', 'uses Bookcase', 'calls Bookcase::query', 'asserts assertCount', 'says 0', 'reads books', 'asserts assertTrue', 'calls isEmpty']]])];
             }
 
             private const string FIXTURE = 'tests/Fixtures/TestOverlap';
@@ -339,7 +339,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
                 $actual = array_map(fn (array $line) => [$line[0], $line[1], self::method($line[2]), self::method($line[3])], $lines);
                 $this->assertSame([
-                    ['overlap', '0.87', 'test_a_stacked_book_is_on_the_bookcase', 'test_a_stacked_book_is_the_only_one'],
+                    ['doesOverlap', '0.87', 'test_a_stacked_book_is_on_the_bookcase', 'test_a_stacked_book_is_the_only_one'],
                     [
                         'covered',
                         '0.75',
@@ -359,7 +359,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
             /**
              * The folders of the tests no entry point owns, machinery and unit tests, of the project and each domain; an
-             * entry's test owns its entry, so two of them never overlap.
+             * entry's test owns its entry, so two of them never doesOverlap.
              *
              * @return list<string>
              */

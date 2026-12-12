@@ -51,7 +51,7 @@ final class DriverRunHookLogTest extends EngineTestCase
         $this->assertEquals(None::create(), $end->providerSessionId());
     }
 
-    public function test_a_run_sees_only_its_own_calls_and_an_unknown_token_none(): void
+    public function test_a_run_sees_only_its_calls_and_an_unknown_token_none(): void
     {
         $this->record($this->startRun(self::TOKEN), 'Stop', []);
         $this->record($this->startRun(self::TOKEN.'-other'), 'SessionStart', []);

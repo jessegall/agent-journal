@@ -202,13 +202,13 @@ final class FactCache
             return array_combine($identities, array_map(self::memoryFieldsOf(...), $identities, $pathsByScan));
         }
 
-        $answers = self::redis()->pipeline(static function ($pipe) use ($identities, $pathsByScan): void {
-            foreach ($identities as $place => $identity) {
-                $pipe->hMGet(self::HASH_PREFIX.$identity, $pathsByScan[$place]);
+        $results = self::redis()->pipeline(static function ($pipe) use ($identities, $pathsByScan): void {
+            foreach ($identities as $location => $identity) {
+                $pipe->hMGet(self::HASH_PREFIX.$identity, $pathsByScan[$location]);
             }
         });
 
-        return array_combine($identities, array_map(array_values(...), $answers));
+        return array_combine($identities, array_map(array_values(...), $results));
     }
 
     /**

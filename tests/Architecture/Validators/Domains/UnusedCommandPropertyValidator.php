@@ -99,40 +99,40 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
      */
     public static function findingsOf(array $facts): array
     {
-        $rows = array_map(static fn (string $fact): array => explode("\t", $fact), $facts);
+        $items = array_map(static fn (string $fact): array => explode("\t", $fact), $facts);
         $handlers = [];
         $used = [];
         $withChild = [];
 
-        foreach ($rows as $row) {
-            if ($row[0] === 'property' && $row[3] === 'child') {
-                $withChild[$row[1]] = true;
+        foreach ($items as $item) {
+            if ($item[0] === 'property' && $item[3] === 'child') {
+                $withChild[$item[1]] = true;
             }
 
-            if ($row[0] === 'handler') {
-                $handlers[$row[1]] = $row[2] === '1';
+            if ($item[0] === 'handler') {
+                $handlers[$item[1]] = $item[2] === '1';
             }
 
-            if ($row[0] === 'uses') {
-                $used["{$row[1]}\t{$row[2]}"] = true;
+            if ($item[0] === 'uses') {
+                $used["{$item[1]}\t{$item[2]}"] = true;
             }
         }
 
         $findings = [];
 
-        foreach ($rows as $row) {
-            $isProperty = $row[0] === 'property' && array_key_exists($row[1], $handlers) && ! $handlers[$row[1]];
+        foreach ($items as $item) {
+            $isProperty = $item[0] === 'property' && array_key_exists($item[1], $handlers) && ! $handlers[$item[1]];
 
-            $isRootOfChild = $row[0] === 'property' && $row[3] === 'target' && isset($withChild[$row[1]]);
+            $isRootOfChild = $item[0] === 'property' && $item[3] === 'target' && isset($withChild[$item[1]]);
 
-            if ($isProperty && ! $isRootOfChild && ! self::isUsed($used, $row)) {
-                $findings[] = "{$row[1]}::\${$row[2]}";
+            if ($isProperty && ! $isRootOfChild && ! self::isUsed($used, $item)) {
+                $findings[] = "{$item[1]}::\${$item[2]}";
             }
 
-            $isActorCommand = $row[0] === 'property' && $row[3] === 'actor' && $row[5] === '0';
+            $isActorCommand = $item[0] === 'property' && $item[3] === 'actor' && $item[5] === '0';
 
-            if ($isActorCommand && array_key_exists($row[1], $handlers) && self::isUsed($used, $row)) {
-                $findings[] = $row[1].self::MISSING_INTERFACE;
+            if ($isActorCommand && array_key_exists($item[1], $handlers) && self::isUsed($used, $item)) {
+                $findings[] = $item[1].self::MISSING_INTERFACE;
             }
         }
 
@@ -146,13 +146,13 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
      * without its Id or Ids ending for a target or a child, and its type for the Data.
      *
      * @param  array<string, true>  $used
-     * @param  list<string>  $row
+     * @param  list<string>  $item
      * @return bool
      */
-    private static function isUsed(array $used, array $row): bool
+    private static function isUsed(array $used, array $item): bool
     {
-        [, $command, $name, $kind, $type] = $row;
-        $bound = match ($kind) {
+        [, $command, $name, $role, $type] = $item;
+        $bound = match ($role) {
             'actor' => 'name:actor',
             'target', 'child' => 'name:'.self::parameterNameOf($name),
             default => "type:{$type}",
@@ -195,9 +195,9 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
         foreach ($constructor->params as $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
-            $kind = self::typeOf($parameter);
+            $role = self::typeOf($parameter);
             $flag = $implements ? '1' : '0';
-            $facts[] = "property\t{$class->name}\t{$name}\t{$kind}\t{$type}\t{$flag}";
+            $facts[] = "property\t{$class->name}\t{$name}\t{$role}\t{$type}\t{$flag}";
         }
 
         return $facts;
@@ -210,15 +210,15 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
     {
         foreach ($parameter->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                $kind = match ($attribute->name->getLast()) {
+                $role = match ($attribute->name->getLast()) {
                     'AuthenticatedActor' => 'actor',
                     'Target' => 'target',
                     'Child' => 'child',
                     default => null,
                 };
 
-                if ($kind !== null) {
-                    return $kind;
+                if ($role !== null) {
+                    return $role;
                 }
             }
         }
@@ -336,10 +336,10 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
      */
     private static function isSelfCallWith(Node $node, string $variable): bool
     {
-        $isOwnCall = ($node instanceof StaticCall && $node->class instanceof Name && in_array($node->class->toLowerString(), ['self', 'static'], true))
+        $isSelfCall = ($node instanceof StaticCall && $node->class instanceof Name && in_array($node->class->toLowerString(), ['self', 'static'], true))
             || ($node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this');
 
-        return $isOwnCall && ! $node->isFirstClassCallable() && array_any(
+        return $isSelfCall && ! $node->isFirstClassCallable() && array_any(
             $node->getArgs(),
             static fn (Arg $argument): bool => $argument->value instanceof Variable && $argument->value->name === $variable,
         );

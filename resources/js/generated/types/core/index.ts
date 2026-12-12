@@ -427,9 +427,9 @@ readonly id: string,
 readonly actorId: string,
 readonly command: string,
 readonly output: string | null,
-readonly state: ProcessState,
+readonly state: ProcessStatus,
 };
-export type ProcessState = 'running' | 'finished';
+export type ProcessStatus = 'running' | 'finished';
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,

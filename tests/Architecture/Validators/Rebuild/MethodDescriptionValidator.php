@@ -174,9 +174,9 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
      */
     private static function isDescribed(ClassMethod $method): bool
     {
-        $doc = $method->getDocComment();
+        $document = $method->getDocComment();
 
-        return $doc !== null && self::hasDescriptionLine($doc->getText());
+        return $document !== null && self::hasDescriptionLine($document->getText());
     }
 
     /**

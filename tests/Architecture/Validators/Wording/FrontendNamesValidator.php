@@ -144,8 +144,8 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
         $names = [];
 
-        foreach ($found as [$offset, $type, $name, $exported]) {
-            $names[] = self::declared($type, $name, $exported, $module, $path, $clean, $offset, $lineOffset);
+        foreach ($found as [$offset, $type, $name, $isExported]) {
+            $names[] = self::declared($type, $name, $isExported, $module, $path, $clean, $offset, $lineOffset);
         }
 
         foreach ($ordered as [$offset, $type, $name]) {
@@ -158,7 +158,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
     private static function declared(
         string $type,
         string $name,
-        bool $exported,
+        bool $isExported,
         string $module,
         string $path,
         string $clean,
@@ -166,7 +166,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
         int $lineOffset,
     ): DeclaredName {
         $line = substr_count($clean, "\n", 0, $offset) + 1 + $lineOffset;
-        $written = $exported ? $name : "{$module}::{$name}";
+        $written = $isExported ? $name : "{$module}::{$name}";
 
         return new DeclaredName($type, $written, "{$path}:{$line}");
     }
@@ -201,14 +201,14 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
             return;
         }
 
-        $exported = self::regexMatch('/\bexport\b/', $declaration[1][0]) === 1;
+        $isExported = self::regexMatch('/\bexport\b/', $declaration[1][0]) === 1;
 
         if (isset($declaration[12]) && $declaration[12][0] !== '') {
             $from = $declaration[12][1] + strlen($declaration[12][0]);
 
             foreach (self::declarators($clean, $matches, $from) as [$at, $names]) {
                 foreach ($names as $name) {
-                    $found[] = [$at, 'variable', $name, $exported];
+                    $found[] = [$at, 'variable', $name, $isExported];
                 }
             }
 
@@ -219,7 +219,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
         foreach ($typed as $group => [$type, $nameGroup]) {
             if (isset($declaration[$group]) && $declaration[$group][0] !== '') {
-                $found[] = [$start, $type, $declaration[$nameGroup][0], $exported];
+                $found[] = [$start, $type, $declaration[$nameGroup][0], $isExported];
             }
         }
     }

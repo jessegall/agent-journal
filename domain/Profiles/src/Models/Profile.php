@@ -40,10 +40,10 @@ use Spatie\LaravelData\Optional;
  * @property string $brief
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property bool $is_coordinator
+ * @property bool $is_main_agent
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> coordinatorFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -76,7 +76,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'is_coordinator' => false,
+        'is_main_agent' => false,
     ];
 
     /**
@@ -85,7 +85,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     protected function casts(): array
     {
         return [
-            'is_coordinator' => 'boolean',
+            'is_main_agent' => 'boolean',
         ];
     }
 
@@ -106,7 +106,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
         $profile->program = $data->program;
         $profile->model = $data->model;
         $profile->brief = $data->brief;
-        $profile->is_coordinator = $data->isCoordinator;
+        $profile->is_main_agent = $data->isMainAgent;
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -213,9 +213,9 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function coordinatorFirst(Builder $query): void
+    protected function mainAgentFirst(Builder $query): void
     {
-        $query->orderByDesc('is_coordinator');
+        $query->orderByDesc('is_main_agent');
     }
 
     /**

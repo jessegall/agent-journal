@@ -36,9 +36,9 @@ final class LocalArgumentNamer
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], New_::class) as $new) {
             $names = $new->class instanceof Name ? $parametersOf(self::fullNameOf($new->class)) : null;
 
-            foreach ($names === null ? [] : $new->args as $place => $argument) {
+            foreach ($names === null ? [] : $new->args as $location => $argument) {
                 $local = $argument instanceof Arg && $argument->value instanceof Variable ? $argument->value->name : null;
-                $parameter = $argument instanceof Arg ? ($argument->name?->toString() ?? $names[$place] ?? null) : null;
+                $parameter = $argument instanceof Arg ? ($argument->name?->toString() ?? $names[$location] ?? null) : null;
 
                 if (is_string($local) && isset($assignments[$local]) && $parameter !== null) {
                     $wanted[$local][$parameter] = true;

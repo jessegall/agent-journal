@@ -64,7 +64,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $this->assertStringContainsString($inbox->id, $refusal);
     }
 
-    public function test_the_agent_s_own_message_holds_nothing(): void
+    public function test_the_agent_s_message_holds_nothing(): void
     {
         $this->actor();
         $agent = $this->agent();

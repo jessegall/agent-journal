@@ -12,7 +12,7 @@ main() {
 
     mkdir -p "$root/.import" "$root/staging"
     lock="$root/.import/lock"
-    take_lock "$lock" || { echo network; exit 0; }
+    acquire_lock "$lock" || { echo network; exit 0; }
     trap 'rmdir -- "$lock" 2>/dev/null || :' EXIT
 
     local fence published
@@ -74,7 +74,7 @@ prepare() {
 }
 
 # The volume's lock, waited for a minute at most.
-take_lock() {
+acquire_lock() {
     local tries=0
     until mkdir "$1" 2>/dev/null; do
         tries=$((tries + 1))

@@ -19,8 +19,8 @@ use PhpParser\Node\Stmt\Use_;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\TestMoveRefused;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TestHome;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -455,9 +455,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         }
 
         $stem = substr($class->name?->toString() ?? '', 0, -strlen('Test'));
-        $own = array_values(array_filter($validators, fn (string $validator): bool => $this->isNamedAs($validator, $stem)));
+        $local = array_values(array_filter($validators, fn (string $validator): bool => $this->isNamedAs($validator, $stem)));
 
-        return $own[0] ?? throw TestMoveRefused::severalValidators($validators);
+        return $local[0] ?? throw TestMoveRefused::severalValidators($validators);
     }
 
     private function isNamedAs(string $validator, string $stem): bool
@@ -503,21 +503,21 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             throw TestMoveRefused::needsTestCase('a property the validator test case declares');
         }
 
-        $own = $class->namespacedName?->toString() ?? '';
+        $local = $class->namespacedName?->toString() ?? '';
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => true) as $node) {
             self::assertAvailable($node, $methods, $properties);
-            $this->assertNoNeighbour($node, $own);
+            $this->assertNoNeighbour($node, $local);
         }
     }
 
     /**
      * Refuses a name of another class of the tests' own namespace, which the validator's namespace would not find.
      */
-    private function assertNoNeighbour(Node $node, string $own): void
+    private function assertNoNeighbour(Node $node, string $local): void
     {
         $resolved = $node instanceof Name ? $node->getAttribute('resolvedName')?->toString() ?? '' : '';
-        $isNeighbour = $resolved !== $own && ClassNameText::namespaceOf($resolved) === $this->home()->testsNamespace;
+        $isNeighbour = $resolved !== $local && ClassNameText::namespaceOf($resolved) === $this->home()->testsNamespace;
 
         if ($isNeighbour) {
             throw TestMoveRefused::needsTestCase($resolved);

@@ -252,8 +252,8 @@ final class DomainFileReader
      */
     private static function walked(string $root, string $folder): array
     {
-        $directory = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
-        $open = new RecursiveCallbackFilterIterator($directory, static function (SplFileInfo $entry) use ($root): bool {
+        $subfolder = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
+        $open = new RecursiveCallbackFilterIterator($subfolder, static function (SplFileInfo $entry) use ($root): bool {
             $relative = substr($entry->getPathname(), strlen($root) + 1);
 
             return ! $entry->isLink() && ! self::isClosed($relative);

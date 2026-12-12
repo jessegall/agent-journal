@@ -94,8 +94,8 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
         $faults = [];
 
-        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base, $perInstance]) {
-            foreach (self::faultsIn($file->path, $script, $perInstance) as [$offset, $fault]) {
+        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base, $isPerInstance]) {
+            foreach (self::faultsIn($file->path, $script, $isPerInstance) as [$offset, $fault]) {
                 $faults[] = [1 + substr_count($file->code, "\n", 0, $base + $offset), $fault];
             }
         }
@@ -177,11 +177,11 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     /**
      * The code with each comment blanked and, when asked, the inside of each string blanked too; every length stays.
      */
-    private static function masked(string $script, bool $blankStrings): string
+    private static function masked(string $script, bool $hasBlankStrings): string
     {
         return self::regexReplaceCallback(
             self::MASKED,
-            fn (array $found) => self::maskOf($found, $blankStrings),
+            fn (array $found) => self::maskOf($found, $hasBlankStrings),
             $script,
         );
     }
@@ -190,11 +190,11 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
      * @param  array<array-key, string>  $found
      * @return string
      */
-    private static function maskOf(array $found, bool $blankStrings): string
+    private static function maskOf(array $found, bool $hasBlankStrings): string
     {
         $isString = ($found[1] ?? '') !== '';
 
-        if ($isString && ! $blankStrings) {
+        if ($isString && ! $hasBlankStrings) {
             return $found[0];
         }
 
@@ -211,7 +211,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     /**
      * @return list<array{int, string}> the place and the fault of each finding of one script
      */
-    private static function faultsIn(string $path, string $script, bool $perInstance): array
+    private static function faultsIn(string $path, string $script, bool $isPerInstance): array
     {
         $clean = self::masked($script, false);
         $bare = self::masked($script, true);
@@ -226,17 +226,17 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
         $others = [...$others, ...self::headerLiterals($clean), ...self::routerReplacements($bare, $routers)];
 
-        if (! self::pathEndsWith($path, self::RESOLVER_PAGES)) {
+        if (! self::doesPathEndWith($path, self::RESOLVER_PAGES)) {
             $others = [...$others, ...self::grownArrays($bare)];
         }
 
         $others = [...$others, ...self::countedPages($bare), ...self::pageAddresses($clean)];
 
-        if (! self::pathEndsWith($path, self::KEYED_POST)) {
+        if (! self::doesPathEndWith($path, self::KEYED_POST)) {
             $others = [...$others, ...self::requestKeys($clean)];
         }
 
-        if (! $perInstance) {
+        if (! $isPerInstance) {
             $others = [...$others, ...self::sharedState($bare)];
         }
 
@@ -294,7 +294,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
         return array_map(fn (int $offset) => [$offset, 'page reads use named props'], $offsets);
     }
 
-    private static function pathEndsWith(string $path, string $ending): bool
+    private static function doesPathEndWith(string $path, string $ending): bool
     {
         return str_ends_with(str_replace('\\', '/', $path), $ending);
     }
@@ -630,15 +630,15 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
         $depth = 0;
         $length = strlen($text);
 
-        for ($place = $open; $place < $length; $place++) {
-            $depth += match ($text[$place]) {
+        for ($location = $open; $location < $length; $location++) {
+            $depth += match ($text[$location]) {
                 '{' => 1,
                 '}' => -1,
                 default => 0,
             };
 
             if ($depth === 0) {
-                return $place;
+                return $location;
             }
         }
 

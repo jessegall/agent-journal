@@ -39,12 +39,12 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\FailureSkipper;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use UnexpectedValueException;
 
@@ -354,9 +354,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
     private static function isAssertion(MethodCall $call): bool
     {
-        $isOwn = $call->var instanceof Variable && $call->var->name === 'this';
+        $isDeclaredHere = $call->var instanceof Variable && $call->var->name === 'this';
 
-        return $isOwn && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
+        return $isDeclaredHere && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
     }
 
     /**
@@ -463,19 +463,19 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private function messageText(Expr $message, StaticCall $findings): string|null
     {
         $text = '';
-        $isOwn = false;
+        $isDeclaredHere = false;
 
         foreach (self::concatenated($message) as $segment) {
             if ($segment instanceof String_) {
                 $text .= $segment->value;
             } elseif ($segment instanceof StaticCall && $this->isTesterCall($segment, 'messageOf')) {
-                $isOwn = true;
+                $isDeclaredHere = true;
             } elseif (! self::isJoinOf($segment, $findings)) {
                 throw new UnexpectedValueException('its message is built from other values');
             }
         }
 
-        if ($isOwn || trim($text) === '') {
+        if ($isDeclaredHere || trim($text) === '') {
             return null;
         }
 
@@ -563,7 +563,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if ($actual instanceof StaticCall && self::isProjectClass($actual->class)) {
-            return $this->observeLocalHelper($tree, $actual);
+            return $this->observeLocalFunction($tree, $actual);
         }
 
         throw new UnexpectedValueException('what it asserts on is not what a rule finds on fixture files');
@@ -617,7 +617,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      *
      * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
-    private function observeLocalHelper(CodebaseTree $tree, StaticCall $call): array
+    private function observeLocalFunction(CodebaseTree $tree, StaticCall $call): array
     {
         $name = $call->name instanceof Identifier ? $call->name->toString() : '';
         $arguments = self::flatArguments($call);
@@ -912,8 +912,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             return $this->classConstant($node, $class, $depth);
         }
 
-        if (($node instanceof MethodCall || $node instanceof StaticCall) && $this->isHelperCall($node, $class)) {
-            return $this->helperResult($node, $environment, $class, $depth);
+        if (($node instanceof MethodCall || $node instanceof StaticCall) && $this->isFunctionCall($node, $class)) {
+            return $this->functionResult($node, $environment, $class, $depth);
         }
 
         $copy = clone $node;
@@ -1005,7 +1005,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         throw new UnexpectedValueException("{$name} is not a constant the test declares");
     }
 
-    private function isHelperCall(MethodCall|StaticCall $call, Class_ $class): bool
+    private function isFunctionCall(MethodCall|StaticCall $call, Class_ $class): bool
     {
         if (! $call->name instanceof Identifier || $class->getMethod($call->name->toString()) === null) {
             return false;
@@ -1024,11 +1024,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  array<string, Node|null>  $environment
      * @return Node
      */
-    private function helperResult(MethodCall|StaticCall $call, array $environment, Class_ $class, int $depth): Node
+    private function functionResult(MethodCall|StaticCall $call, array $environment, Class_ $class, int $depth): Node
     {
-        $helper = $class->getMethod($call->name instanceof Identifier ? $call->name->toString() : '');
+        $localFunction = $class->getMethod($call->name instanceof Identifier ? $call->name->toString() : '');
 
-        if ($helper === null) {
+        if ($localFunction === null) {
             throw new UnexpectedValueException('it calls a helper it cannot find');
         }
 
@@ -1039,9 +1039,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         /** @var list<Arg> $arguments */
-        $local = $this->parameterValues($helper, self::flatten($arguments), $class, $depth);
+        $local = $this->parameterValues($localFunction, self::flatten($arguments), $class, $depth);
 
-        foreach ($helper->stmts ?? [] as $statement) {
+        foreach ($localFunction->stmts ?? [] as $statement) {
             if ($statement instanceof Return_ && $statement->expr !== null) {
                 return $this->copy($statement->expr, $local, $class, $depth + 1);
             }
@@ -1050,13 +1050,13 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             $name = $assignment instanceof Assign ? self::localName($assignment) : null;
 
             if (! $assignment instanceof Assign || $name === null) {
-                throw new UnexpectedValueException("{$helper->name->toString()}() does more than build one value");
+                throw new UnexpectedValueException("{$localFunction->name->toString()}() does more than build one value");
             }
 
             $local[$name] = $this->copy($assignment->expr, $local, $class, $depth + 1);
         }
 
-        throw new UnexpectedValueException("{$helper->name->toString()}() returns nothing");
+        throw new UnexpectedValueException("{$localFunction->name->toString()}() returns nothing");
     }
 
     /**
@@ -1065,11 +1065,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  list<Expr>  $arguments
      * @return array<string, Node|null>
      */
-    private function parameterValues(ClassMethod $helper, array $arguments, Class_ $class, int $depth): array
+    private function parameterValues(ClassMethod $localFunction, array $arguments, Class_ $class, int $depth): array
     {
         $local = [];
 
-        foreach ($helper->params as $index => $parameter) {
+        foreach ($localFunction->params as $index => $parameter) {
             $name = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
             $given = $arguments[$index] ?? null;
 
@@ -1085,7 +1085,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             }
 
             if ($given === null) {
-                throw new UnexpectedValueException("{$helper->name->toString()}() lacks an argument");
+                throw new UnexpectedValueException("{$localFunction->name->toString()}() lacks an argument");
             }
 
             $local[$name] = $given;
@@ -1586,11 +1586,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             foreach (TreeFile::findIn($current, static fn (Node $node) => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
                 $name = $call->name instanceof Identifier ? $call->name->toString() : null;
-                $helper = $name === null ? null : $class->getMethod($name);
+                $localFunction = $name === null ? null : $class->getMethod($name);
 
-                if ($helper !== null && ! isset($bodies[$name])) {
-                    $bodies[$name] = $helper;
-                    $waiting[] = $helper;
+                if ($localFunction !== null && ! isset($bodies[$name])) {
+                    $bodies[$name] = $localFunction;
+                    $waiting[] = $localFunction;
                 }
             }
         }

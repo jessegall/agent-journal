@@ -79,11 +79,11 @@ final readonly class ConstructorThrowScan extends ArchitectureValidator
      */
     private static function isSelfCall(Node $node): bool
     {
-        $isThisCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
-        $isSelfCall = $node instanceof StaticCall && $node->class instanceof Name
+        $isInstanceCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
+        $isStaticCall = $node instanceof StaticCall && $node->class instanceof Name
             && in_array($node->class->toLowerString(), ['self', 'static'], true);
 
-        return ($isThisCall || $isSelfCall) && $node->name instanceof Identifier;
+        return ($isInstanceCall || $isStaticCall) && $node->name instanceof Identifier;
     }
 
     /**

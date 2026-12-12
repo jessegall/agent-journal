@@ -9,8 +9,8 @@ is_port_taken() {
     [ "$status" -ne 7 ]
 }
 
-# Prints the first free port from the given one up to a hundred further, or fails: first_free_port 54700
-first_free_port() {
+# Prints the first free port from the given one up to a hundred further, or fails: find_free_port 54700
+find_free_port() {
     local port=$1 last=$(($1 + 99))
     while is_port_taken "$port"; do
         [ "$port" -lt "$last" ] || return 1

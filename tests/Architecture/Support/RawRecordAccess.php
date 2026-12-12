@@ -82,9 +82,9 @@ final readonly class RawRecordAccess extends ArchitectureValidator
         }
 
         foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
-            $isCallOnThis = $call->var instanceof Variable && $call->var->name === 'this';
+            $isCallOnSelf = $call->var instanceof Variable && $call->var->name === 'this';
 
-            if ($call->name instanceof Identifier && $call->name->toLowerString() === 'table' && ! $isCallOnThis) {
+            if ($call->name instanceof Identifier && $call->name->toLowerString() === 'table' && ! $isCallOnSelf) {
                 $violations[] = $this->violation($file, $call, '->table()');
             }
 

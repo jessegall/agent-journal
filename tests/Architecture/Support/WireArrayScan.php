@@ -67,8 +67,8 @@ final readonly class WireArrayScan extends ArchitectureValidator
 
         if ($receiver instanceof Expr\StaticCall && $receiver->class instanceof Node\Name
             && $receiver->class->getLast() === 'ToolResult' && $receiver->name instanceof Node\Identifier
-            && $receiver->name->toString() === 'succeeded') {
-            return 'ToolResult::succeeded';
+            && $receiver->name->toString() === 'hasSucceeded') {
+            return 'ToolResult::hasSucceeded';
         }
 
         return null;
@@ -89,7 +89,7 @@ final readonly class WireArrayScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];
+                return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::hasSucceeded']])];
             }
 
             private const string HOW_TO_FIX = "Hand the Data itself; the response or the tool result turns it into an array:\n";
@@ -113,7 +113,7 @@ final readonly class WireArrayScan extends ArchitectureValidator
 
                 $targets = array_column(ArchitectureTester::findings(WireArrayScan::class, [$fixture]), 'target');
 
-                $this->assertSame(['JsonResponse', 'ToolResult::succeeded'], $targets);
+                $this->assertSame(['JsonResponse', 'ToolResult::hasSucceeded'], $targets);
             }
         };
     }

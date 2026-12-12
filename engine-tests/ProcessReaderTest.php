@@ -7,7 +7,7 @@ namespace EngineTests;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
-use App\Engine\Shell\Enums\ProcessState;
+use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -29,7 +29,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
         $this->assertSame('echo hello', $process->command);
         $this->assertSame("hello\n", $process->output->get());
-        $this->assertSame(ProcessState::Finished, $process->state);
+        $this->assertSame(ProcessStatus::Finished, $process->state);
     }
 
     public function test_a_finished_process_cannot_finish_again(): void

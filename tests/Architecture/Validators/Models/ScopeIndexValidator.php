@@ -334,10 +334,10 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
         }
 
         $seen[$scope] = true;
-        $own = self::resolved($scopes[$scope], $table);
-        $use = self::merged($use, $own);
+        $local = self::resolved($scopes[$scope], $table);
+        $use = self::merged($use, $local);
 
-        foreach ($own['scopes'] as $called) {
+        foreach ($local['scopes'] as $called) {
             $use = self::merged($use, self::scopeUse($scopes, $table, $called, $seen));
         }
 
@@ -667,9 +667,9 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
     /**
      * The column of one SQL index part, without its direction or quotes.
      */
-    private static function sqlColumn(string $part): string
+    private static function sqlColumn(string $segment): string
     {
-        return trim(explode(' ', trim($part))[0], '"');
+        return trim(explode(' ', trim($segment))[0], '"');
     }
 
     /**

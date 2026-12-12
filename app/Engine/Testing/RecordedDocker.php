@@ -234,9 +234,9 @@ final class RecordedDocker
      */
     private function environmentWith(array $environment): array
     {
-        $own = array_fill_keys(array_keys(getenv()), false);
+        $hostVariables = array_fill_keys(array_keys(getenv()), false);
 
-        return array_merge($own, [
+        return array_merge($hostVariables, [
             'PATH' => $this->bin,
             'HOME' => $this->home,
             'TMPDIR' => $this->home,

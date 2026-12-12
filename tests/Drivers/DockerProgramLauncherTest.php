@@ -35,7 +35,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
     }
 
-    public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_its_own_session(): void
+    public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_a_separate_session(): void
     {
         $docker = new SeenDocker();
         $this->app->instance(DockerService::class, $docker);

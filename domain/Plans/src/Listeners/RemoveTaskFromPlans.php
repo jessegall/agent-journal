@@ -13,7 +13,7 @@ use Domain\Tasks\Events\TaskDeleted;
 /**
  * Removes a deleted task from every plan that holds it, each plan in its own command, after the deletion commits.
  */
-final readonly class RemoveDeletedTask
+final readonly class RemoveTaskFromPlans
 {
     public function __construct(private CommandBus $commands, private CurrentActor $current) {}
 

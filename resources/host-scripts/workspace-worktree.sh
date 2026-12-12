@@ -21,7 +21,7 @@ main() {
     ignore_journal_folder "$root"
 
     lock="$(lock_path "$root")"
-    take_lock "$lock" || refuse busy
+    acquire_lock "$lock" || refuse busy
     trap 'rmdir -- "$lock" 2>/dev/null || :' EXIT
     if [ -e "$receipt" ] || [ -L "$receipt" ]; then
         settle "$root" "$branch" "$checkout" "$receipt" "$agent"
@@ -81,7 +81,7 @@ lock_path() {
 }
 
 # The repository's lock, waited for thirty seconds at most.
-take_lock() {
+acquire_lock() {
     local tries=0
     until mkdir "$1" 2>/dev/null; do
         tries=$((tries + 1))

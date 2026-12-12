@@ -108,7 +108,7 @@ final readonly class AppServerMessage
     }
 
     /**
-     * Whether the finished turn succeeded.
+     * Whether the finished turn hasSucceeded.
      */
     public function isTurnSuccessful(): bool
     {

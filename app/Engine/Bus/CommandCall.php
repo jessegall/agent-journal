@@ -8,7 +8,7 @@ namespace App\Engine\Bus;
  * A command on its way through the bus's middleware: the command, its handler and the arguments for the handler's
  * handle(), which the middleware fills in.
  */
-final readonly class CommandEnvelope
+final readonly class CommandCall
 {
     /**
      * @param  class-string<CommandHandler>  $handler

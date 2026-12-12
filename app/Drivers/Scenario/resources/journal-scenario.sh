@@ -23,7 +23,7 @@ read_reply_json() {
 }
 
 send_hook() {
-    local recording=$1 changes=$2 payload moment
+    local recording=$1 changes=$2 payload hook_type
     payload=$(jq -ce --arg name "$recording" --arg session "$session" --arg turn "$turn" \
         --arg folder "$PWD" --arg model "$model" --arg effort "$effort" --arg transcript "$transcript" \
         --argjson changes "$changes" '
@@ -33,8 +33,8 @@ send_hook() {
         | if has("prompt_id") then .prompt_id = $turn else . end
         | . + $changes
     ' "$fixtures")
-    moment=$(jq -r '.hook_event_name' <<< "$payload")
-    journal-hook "$protocol" "$moment" <<< "$payload"
+    hook_type=$(jq -r '.hook_event_name' <<< "$payload")
+    journal-hook "$protocol" "$hook_type" <<< "$payload"
 }
 
 send_rpc() {
@@ -170,14 +170,14 @@ serve_lines() {
         type=$(jq -r '.type' <<< "$line")
         case "$type" in
             open) emit_frame ready "$session" ;;
-            prompt) take_turn "$(jq -r '.prompt' <<< "$line")" "$start_source"; start_source='' ;;
+            prompt) claim_turn "$(jq -r '.prompt' <<< "$line")" "$start_source"; start_source='' ;;
             interrupt) emit_frame failed interrupted ;;
         esac
     done
 }
 
 # Replays one turn of the prompt, opened by the session start hook when it is the first.
-take_turn() {
+claim_turn() {
     local prompt=$1 start_source=$2 turn changes prompt_reply words
     turn=$(cat /proc/sys/kernel/random/uuid)
     emit_frame 'prompt accepted'

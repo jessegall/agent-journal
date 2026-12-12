@@ -104,10 +104,10 @@ final class CommandBus implements Contracts\CommandBus
     private function sendThroughMiddleware(Command $command): mixed
     {
         $handler = $this->handlers->handlerOf($command::class);
-        $envelope = new CommandEnvelope($command, $handler);
+        $call = new CommandCall($command, $handler);
 
         return new Pipeline($this->container)
-            ->send($envelope)
+            ->send($call)
             ->through($this->middleware)
             ->then($this->callHandler(...));
     }
@@ -115,10 +115,10 @@ final class CommandBus implements Contracts\CommandBus
     /**
      * Runs the command's handler with its resolved arguments and sends the messages it yields.
      */
-    private function callHandler(CommandEnvelope $envelope): mixed
+    private function callHandler(CommandCall $call): mixed
     {
-        $handler = $this->container->make($envelope->handler);
-        $result = $handler->handle(...$envelope->arguments);
+        $handler = $this->container->make($call->handler);
+        $result = $handler->handle(...$call->arguments);
 
         if (! $result instanceof Generator) {
             return $result;

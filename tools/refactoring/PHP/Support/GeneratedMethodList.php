@@ -13,7 +13,7 @@ final class GeneratedMethodList
     /** @var array<string, list<string>> */
     public static array $byClass = [];
 
-    public static function inParentOf(string $class, string $name): bool
+    public static function isInParentOf(string $class, string $name): bool
     {
         foreach (class_parents($class) ?: [] as $parent) {
             if (in_array($name, self::$byClass[$parent] ?? [], true)) {

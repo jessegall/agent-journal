@@ -9,17 +9,17 @@ CONTEXT_MERGE='if ($usage | type) == "object"
     else . + {journal_context_tokens: $usage} end'
 
 main() {
-    local protocol moment failure limit origin folder status code
+    local protocol hook_type failure limit origin folder status code
     protocol=$1
-    moment=$2
-    failure=$(choose_failure_code "$moment")
-    limit=$(choose_reply_limit "$moment")
+    hook_type=$2
+    failure=$(choose_failure_code "$hook_type")
+    limit=$(choose_reply_limit "$hook_type")
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
-    start_file_scan "$moment" "$folder/payload"
+    start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
     add_reported_window "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
@@ -80,13 +80,13 @@ add_reported_window() {
 
 # After a tool finishes, the working folder is scanned for the files that changed, detached so the hook never waits.
 start_file_scan() {
-    local scanner cwd cutoff
+    local scanner working_folder cutoff
     scanner=${JOURNAL_FILE_SCAN:-/usr/local/bin/journal-file-scan}
     [ "$1" = PostToolUse ] && [ -x "$scanner" ] || return 0
-    cwd=$(jq -r '.cwd // empty' "$2" 2> /dev/null) || return 0
-    [ -n "$cwd" ] && [ -d "$cwd" ] || return 0
+    working_folder=$(jq -r '.cwd // empty' "$2" 2> /dev/null) || return 0
+    [ -n "$working_folder" ] && [ -d "$working_folder" ] || return 0
     cutoff=$(( $(date +%s) - 30 ))
-    nohup "$scanner" "$cwd" "$cutoff" > /dev/null 2>&1 &
+    nohup "$scanner" "$working_folder" "$cutoff" > /dev/null 2>&1 &
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

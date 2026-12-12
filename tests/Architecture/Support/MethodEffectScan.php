@@ -135,10 +135,10 @@ final readonly class MethodEffectScan extends ArchitectureValidator
             $target = $target->var;
         }
 
-        $isThisProperty = $target instanceof Expr\PropertyFetch && $target->var instanceof Expr\Variable
+        $isSelfProperty = $target instanceof Expr\PropertyFetch && $target->var instanceof Expr\Variable
             && $target->var->name === 'this';
 
-        return $isThisProperty || $target instanceof Expr\StaticPropertyFetch;
+        return $isSelfProperty || $target instanceof Expr\StaticPropertyFetch;
     }
 
     /**
