@@ -1,0 +1,333 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools\Data;
+
+use Illuminate\Support\Str;
+use PhpParser\Node;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\IntersectionType;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\TraitUse;
+use PhpParser\Node\UnionType;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\Data\BuildableValueValidator;
+use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
+
+/**
+ * Writes each #[Buildable] value class its builder: a trait <Class>Builder with builder(), used by the class, and a
+ * class <Class>Building with one typed setter per constructor value and build(), which refuses a missing required
+ * value and builds the class with ::from(). Both sit in a Builders folder beside the class. Takes no arguments.
+ */
+final class DataBuilderWriter extends CodeGenerator
+{
+    // ----------[ Steps ]----------
+
+    private const string FOLDER = 'Builders';
+
+    private const string BUILDING = 'App\Engine\Data\ValueBuilding';
+
+    public static function key(): string
+    {
+        return 'data-builder';
+    }
+
+    protected function steps(): array
+    {
+        return [
+            $this->writeGenerated(...),
+        ];
+    }
+
+    /**
+     * Has each buildable class use its builder trait and gives the trait and the builder class of every one.
+     */
+    protected function generate(CodebaseTree $tree): array
+    {
+        $files = [];
+
+        foreach ($tree->files() as $file) {
+            foreach ($file->nodesOf(Class_::class) as $class) {
+                $constructor = $class->getMethod('__construct');
+
+                if (! BuildableValueValidator::isMarked($class) || $class->namespacedName === null || $constructor === null) {
+                    continue;
+                }
+
+                $files = [
+                    ...$files,
+                    ...$this->filesOf($file, $class, $constructor->params),
+                ];
+                self::useBuilderTrait($file, $class);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * The trait and the builder class of the class, by path.
+     *
+     * @param  list<Param>  $parameters
+     * @return array<string, string>
+     */
+    private function filesOf(TreeFile $file, Class_ $class, array $parameters): array
+    {
+        $full = $class->namespacedName?->toString() ?? '';
+        $short = ClassNameText::shortName($full);
+        $namespace = ClassNameText::namespaceOf($full).'\\'.self::FOLDER;
+        $folder = dirname($file->path).'/'.self::FOLDER;
+        $documentTypes = self::documentTypesOf($class);
+        $imports = [
+            CodeGenerator::ATTRIBUTE,
+            'App\Engine\Data\Exceptions\BuildIncomplete',
+            self::BUILDING,
+            $full,
+        ];
+        $setters = [];
+        $required = [];
+
+        foreach ($parameters as $parameter) {
+            $name = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
+            $type = self::typeCode($parameter->type, $imports);
+            $documentType = self::isCollection($parameter) ? 'array<mixed>' : ($documentTypes[$name] ?? null);
+            $setters[] = self::setterCode($name, $type, $documentType, $file, $imports);
+
+            if ($parameter->default === null) {
+                $required[] = $name;
+            }
+        }
+
+        return [
+            "{$folder}/{$short}Builder.php" => self::traitCode($namespace, $short),
+            "{$folder}/{$short}Building.php" => self::buildingCode($namespace, $short, $imports, $setters, $required),
+        ];
+    }
+
+    /**
+     * Whether the value is a collection ::from() fills from any items, as #[DataCollectionOf] declares.
+     */
+    private static function isCollection(Param $parameter): bool
+    {
+        foreach ($parameter->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'DataCollectionOf') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The doc comment type of each constructor value the class's constructor states, such as list<ChoiceData>, by name.
+     *
+     * @return array<string, string>
+     */
+    private static function documentTypesOf(Class_ $class): array
+    {
+        $text = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
+        preg_match_all('/@param\s+(\S+)\s+\$(\w+)/', $text, $matches, PREG_SET_ORDER);
+        $types = [];
+
+        foreach ($matches as [, $type, $name]) {
+            $types[$name] = $type;
+        }
+
+        return $types;
+    }
+
+    /**
+     * The type as code, its class names short and imported.
+     *
+     * @param  list<string>  $imports
+     */
+    private static function typeCode(Node|null $type, array &$imports): string
+    {
+        if ($type instanceof Name) {
+            $class = CodebaseTree::resolvedNameOf($type);
+            $imports[] = $class;
+
+            return ClassNameText::shortName($class);
+        }
+
+        if ($type instanceof NullableType) {
+            return '?'.self::typeCode($type->type, $imports);
+        }
+
+        if ($type instanceof UnionType || $type instanceof IntersectionType) {
+            $glue = $type instanceof UnionType ? ' | ' : ' & ';
+            $members = array_map(static fn (Node $member): string => self::typeCode($member, $imports), $type->types);
+
+            return implode($glue, $members);
+        }
+
+        if ($type instanceof Identifier) {
+            return $type->toString();
+        }
+
+        return 'mixed';
+    }
+
+    /**
+     * The setter of one value, with its doc comment type when the constructor states one.
+     *
+     * @param  list<string>  $imports
+     */
+    private static function setterCode(string $name, string $type, string|null $documentType, TreeFile $file, array &$imports): string
+    {
+        $words = Str::lower(Str::headline($name));
+        $tag = '';
+
+        if ($documentType !== null) {
+            self::importDocumentWords($documentType, $file, $imports);
+            $tag = "     *\n     * @param  {$documentType}  \${$name}\n     * @return self\n";
+        }
+
+        return "    /**\n     * The builder with the {$words} set.\n{$tag}     */\n"
+            ."    public function {$name}({$type} \${$name}): self\n    {\n"
+            ."        return \$this->with('{$name}', \${$name});\n    }\n";
+    }
+
+    /**
+     * Imports each class a doc comment type names, as the value class's file imports it or as it sits beside it.
+     *
+     * @param  list<string>  $imports
+     */
+    private static function importDocumentWords(string $documentType, TreeFile $file, array &$imports): void
+    {
+        preg_match_all('/(?<![\\\\\w$])([A-Z][A-Za-z0-9_]*)\b/', $documentType, $words);
+        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+
+        foreach ($words[1] as $word) {
+            $imports[] = $file->imports()[strtolower($word)] ?? "{$namespace}\\{$word}";
+        }
+    }
+
+    /**
+     * The code of the trait that gives the class its builder().
+     */
+    private static function traitCode(string $namespace, string $short): string
+    {
+        $attribute = self::attributeLine();
+        $attributeClass = CodeGenerator::ATTRIBUTE;
+
+        return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\nuse {$attributeClass};\n\n"
+            ."/**\n * Gives {$short} its builder; written by data-builder, do not edit by hand.\n */\n"
+            ."{$attribute}\ntrait {$short}Builder\n{\n"
+            ."    /**\n     * A builder of a {$short}, one value at a time.\n     */\n"
+            ."    public static function builder(): {$short}Building\n    {\n        return new {$short}Building();\n    }\n}\n";
+    }
+
+    /**
+     * The code of the builder class.
+     *
+     * @param  list<string>  $imports
+     * @param  list<string>  $setters
+     * @param  list<string>  $required
+     */
+    private static function buildingCode(string $namespace, string $short, array $imports, array $setters, array $required): string
+    {
+        $uses = self::importLines($namespace, $imports);
+        $attribute = self::attributeLine();
+        $requiredLines = implode('', array_map(static fn (string $name): string => "        '{$name}',\n", $required));
+        $requiredList = $required === [] ? '[]' : "[\n{$requiredLines}    ]";
+        $setterCode = implode("\n", $setters);
+
+        return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\n{$uses}\n"
+            ."/**\n * Builds a {$short} one value at a time; written by data-builder, do not edit by hand.\n */\n"
+            ."{$attribute}\nfinal class {$short}Building extends ValueBuilding\n{\n"
+            ."    /**\n     * The values the class cannot be built without.\n     */\n"
+            ."    private const array REQUIRED = {$requiredList};\n\n"
+            ."{$setterCode}\n"
+            ."    /**\n     * The {$short} of the values set; refused while a required value is missing.\n     *\n"
+            ."     * @return {$short}\n     *\n     * @throws BuildIncomplete\n     */\n    public function build(): {$short}\n    {\n"
+            ."        return \$this->built({$short}::class, self::REQUIRED);\n    }\n}\n";
+    }
+
+    /**
+     * The use lines of the imports outside the namespace, each once and in order.
+     *
+     * @param  list<string>  $imports
+     */
+    private static function importLines(string $namespace, array $imports): string
+    {
+        $outside = array_filter($imports, static fn (string $class): bool => ClassNameText::namespaceOf($class) !== $namespace);
+        $unique = array_values(array_unique($outside));
+        sort($unique);
+
+        return implode('', array_map(static fn (string $class): string => "use {$class};\n", $unique));
+    }
+
+    /**
+     * The attribute line that marks a generated file with the data builder's key.
+     */
+    private static function attributeLine(): string
+    {
+        $key = self::key();
+
+        return "#[Generated('{$key}')]";
+    }
+
+    /**
+     * Has the class use its builder trait.
+     */
+    private static function useBuilderTrait(TreeFile $file, Class_ $class): void
+    {
+        $short = ($class->name?->toString() ?? '').'Builder';
+
+        foreach ($class->getTraitUses() as $use) {
+            foreach ($use->traits as $trait) {
+                if ($trait->getLast() === $short) {
+                    return;
+                }
+            }
+        }
+
+        $namespace = ClassNameText::namespaceOf($class->namespacedName?->toString() ?? '');
+        $file->import("{$namespace}\\".self::FOLDER."\\{$short}");
+        $class->stmts = [
+            new TraitUse([new Name($short)]),
+            ...$class->stmts,
+        ];
+        $file->markChanged();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A buildable class gets its trait, its builder class and the use of its trait.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a buildable class gets its trait, its builder class and the use of its trait',
+                        new DataBuilderWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/DataBuilder/ShelfData.php',
+                            'tests/Fixtures/RefactorTools/DataBuilder/Builders/ShelfDataBuilder.php',
+                            'tests/Fixtures/RefactorTools/DataBuilder/Builders/ShelfDataBuilding.php',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

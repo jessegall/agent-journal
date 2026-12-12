@@ -66,27 +66,27 @@ final class ChatNewPage extends PageObject
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');
 
-        return NewChatFormData::from([
-            'title' => 'New chat',
-            'nameLabel' => 'Name',
-            'namePlaceholder' => 'New chat',
-            'profileLabel' => 'Profile',
-            'noProfileLabel' => 'No profile',
-            'profiles' => array_values($profiles),
-            'defaultProfile' => $defaultProfile,
-            'projectLabel' => 'Project',
-            'noProjectLabel' => 'No project',
-            'projects' => array_values($projects),
-            'agentLabel' => 'Agent',
-            'accounts' => array_values($accounts),
-            'modelLabel' => 'Model',
-            'effortLabel' => 'Effort',
-            'noAccountText' => 'Add an account first, so an agent has something to run on.',
-            'addAccountLabel' => 'Add an account',
-            'addAccountHref' => $addAccountHref,
-            'startLabel' => 'Start chat',
-            'url' => $url,
-        ]);
+        return NewChatFormData::builder()
+            ->title('New chat')
+            ->nameLabel('Name')
+            ->namePlaceholder('New chat')
+            ->profileLabel('Profile')
+            ->noProfileLabel('No profile')
+            ->profiles(array_values($profiles))
+            ->defaultProfile($defaultProfile)
+            ->projectLabel('Project')
+            ->noProjectLabel('No project')
+            ->projects(array_values($projects))
+            ->agentLabel('Agent')
+            ->accounts(array_values($accounts))
+            ->modelLabel('Model')
+            ->effortLabel('Effort')
+            ->noAccountText('Add an account first, so an agent has something to run on.')
+            ->addAccountLabel('Add an account')
+            ->addAccountHref($addAccountHref)
+            ->startLabel('Start chat')
+            ->url($url)
+            ->build();
     }
 
     /**

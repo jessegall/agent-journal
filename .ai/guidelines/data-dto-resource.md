@@ -30,4 +30,11 @@ A method returns the shape its callers use. An optional cursor returns `string |
 so each caller can pass it on directly. Put sentinel conversion and defaults that belong to the value in the method
 that produces it. `SourceShapedValuesTest` checks ternaries, matches and fallbacks that reshape method results.
 
+A value class built with ten or more values carries `#[Buildable]` and is built through its generated builder:
+`AddAccountDialogData::builder()->title('Add an account')->...->build()`, never a keyed array of ten or more values
+handed to `::from()`. `php tools/refactor data-builder --apply` writes each one's `<Class>Builder` trait and
+`<Class>Building` class in a `Builders` folder beside it; `build()` throws `BuildIncomplete` while a required value is
+missing. `BuildableValueValidator` finds such a build, and `php tools/refactor buildable-values data-builder --apply`
+marks the class and rewrites the build.
+
 When two value classes declare five or more properties with the same names and types, embed a shared value class. A view named after a model embeds or uses the model's Resource when it repeats most of that Resource and shares at least four properties. A smaller view may declare the few fields it needs.

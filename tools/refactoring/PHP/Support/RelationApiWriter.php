@@ -17,8 +17,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
-use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
+use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 
 /**
  * Writes a model's relation API from the tree: one trait per relation with its read methods, and for a relation to a

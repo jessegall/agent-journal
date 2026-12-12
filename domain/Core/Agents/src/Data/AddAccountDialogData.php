@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
+use Domain\Core\Agents\Data\Builders\AddAccountDialogDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The add account dialog: its texts, the providers it offers and the address it posts the new account to.
  */
+#[Buildable]
 #[TypeScript]
 final class AddAccountDialogData extends JournalData
 {
+    use AddAccountDialogDataBuilder;
+
     /**
      * The name of the dialog the Add account action opens.
      */
@@ -70,30 +75,30 @@ final class AddAccountDialogData extends JournalData
         $providers = $registry->all();
         $url = route('setup.accounts.store');
 
-        return self::from([
-            'dialog' => self::DIALOG,
-            'title' => 'Add an account',
-            'providers' => $providers,
-            'providerLabel' => 'Provider',
-            'methodLabel' => 'How to sign in',
-            'chooseHint' => 'Choose a way to sign in to continue.',
-            'nameLabel' => 'Name',
-            'nameHint' => 'A name you will recognise, such as Work.',
-            'continueLabel' => 'Continue',
-            'backLabel' => 'Back',
-            'connectLabel' => 'Connect',
-            'connectedTitle' => 'Connected',
-            'doneLabel' => 'Done',
-            'url' => $url,
-            'loginUrl' => route('accounts.logins.store'),
-            'startingText' => 'Starting the sign-in…',
-            'openLinkLabel' => 'Open the sign-in page',
-            'deviceCodeText' => 'Enter this code on the sign-in page:',
-            'codeLabel' => 'Code',
-            'codeHint' => 'Paste the code the sign-in page gives you.',
-            'sendCodeLabel' => 'Send code',
-            'waitingText' => 'Waiting for the sign-in to finish…',
-            'failedTitle' => 'The sign-in failed',
-        ]);
+        return self::builder()
+            ->dialog(self::DIALOG)
+            ->title('Add an account')
+            ->providers($providers)
+            ->providerLabel('Provider')
+            ->methodLabel('How to sign in')
+            ->chooseHint('Choose a way to sign in to continue.')
+            ->nameLabel('Name')
+            ->nameHint('A name you will recognise, such as Work.')
+            ->continueLabel('Continue')
+            ->backLabel('Back')
+            ->connectLabel('Connect')
+            ->connectedTitle('Connected')
+            ->doneLabel('Done')
+            ->url($url)
+            ->loginUrl(route('accounts.logins.store'))
+            ->startingText('Starting the sign-in…')
+            ->openLinkLabel('Open the sign-in page')
+            ->deviceCodeText('Enter this code on the sign-in page:')
+            ->codeLabel('Code')
+            ->codeHint('Paste the code the sign-in page gives you.')
+            ->sendCodeLabel('Send code')
+            ->waitingText('Waiting for the sign-in to finish…')
+            ->failedTitle('The sign-in failed')
+            ->build();
     }
 }

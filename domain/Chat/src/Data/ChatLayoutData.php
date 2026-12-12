@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,9 +18,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What the chat page shows around the conversation: its tabs, the way to every chat and to a new one, the composer's
  * texts and the panels.
  */
+#[Buildable]
 #[TypeScript]
 final class ChatLayoutData extends JournalData
 {
+    use ChatLayoutDataBuilder;
+
     /**
      * @param  list<ChatTabData>  $tabs
      * @param  list<ChatPanelData>  $panels

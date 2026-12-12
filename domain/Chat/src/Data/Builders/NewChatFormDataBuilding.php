@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data\Builders;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Exceptions\BuildIncomplete;
+use App\Engine\Data\ValueBuilding;
+use Domain\Chat\Data\NewChatFormData;
+use PhpOption\Option;
+
+/**
+ * Builds a NewChatFormData one value at a time; written by data-builder, do not edit by hand.
+ */
+#[Generated('data-builder')]
+final class NewChatFormDataBuilding extends ValueBuilding
+{
+    /**
+     * The values the class cannot be built without.
+     */
+    private const array REQUIRED = [
+        'title',
+        'nameLabel',
+        'namePlaceholder',
+        'profileLabel',
+        'noProfileLabel',
+        'profiles',
+        'defaultProfile',
+        'projectLabel',
+        'noProjectLabel',
+        'projects',
+        'agentLabel',
+        'accounts',
+        'modelLabel',
+        'effortLabel',
+        'noAccountText',
+        'addAccountLabel',
+        'addAccountHref',
+        'startLabel',
+        'url',
+    ];
+
+    /**
+     * The builder with the title set.
+     */
+    public function title(string $title): self
+    {
+        return $this->with('title', $title);
+    }
+
+    /**
+     * The builder with the name label set.
+     */
+    public function nameLabel(string $nameLabel): self
+    {
+        return $this->with('nameLabel', $nameLabel);
+    }
+
+    /**
+     * The builder with the name placeholder set.
+     */
+    public function namePlaceholder(string $namePlaceholder): self
+    {
+        return $this->with('namePlaceholder', $namePlaceholder);
+    }
+
+    /**
+     * The builder with the profile label set.
+     */
+    public function profileLabel(string $profileLabel): self
+    {
+        return $this->with('profileLabel', $profileLabel);
+    }
+
+    /**
+     * The builder with the no profile label set.
+     */
+    public function noProfileLabel(string $noProfileLabel): self
+    {
+        return $this->with('noProfileLabel', $noProfileLabel);
+    }
+
+    /**
+     * The builder with the profiles set.
+     *
+     * @param  array<mixed>  $profiles
+     * @return self
+     */
+    public function profiles(array $profiles): self
+    {
+        return $this->with('profiles', $profiles);
+    }
+
+    /**
+     * The builder with the default profile set.
+     *
+     * @param  Option<string>  $defaultProfile
+     * @return self
+     */
+    public function defaultProfile(Option $defaultProfile): self
+    {
+        return $this->with('defaultProfile', $defaultProfile);
+    }
+
+    /**
+     * The builder with the project label set.
+     */
+    public function projectLabel(string $projectLabel): self
+    {
+        return $this->with('projectLabel', $projectLabel);
+    }
+
+    /**
+     * The builder with the no project label set.
+     */
+    public function noProjectLabel(string $noProjectLabel): self
+    {
+        return $this->with('noProjectLabel', $noProjectLabel);
+    }
+
+    /**
+     * The builder with the projects set.
+     *
+     * @param  array<mixed>  $projects
+     * @return self
+     */
+    public function projects(array $projects): self
+    {
+        return $this->with('projects', $projects);
+    }
+
+    /**
+     * The builder with the agent label set.
+     */
+    public function agentLabel(string $agentLabel): self
+    {
+        return $this->with('agentLabel', $agentLabel);
+    }
+
+    /**
+     * The builder with the accounts set.
+     *
+     * @param  array<mixed>  $accounts
+     * @return self
+     */
+    public function accounts(array $accounts): self
+    {
+        return $this->with('accounts', $accounts);
+    }
+
+    /**
+     * The builder with the model label set.
+     */
+    public function modelLabel(string $modelLabel): self
+    {
+        return $this->with('modelLabel', $modelLabel);
+    }
+
+    /**
+     * The builder with the effort label set.
+     */
+    public function effortLabel(string $effortLabel): self
+    {
+        return $this->with('effortLabel', $effortLabel);
+    }
+
+    /**
+     * The builder with the no account text set.
+     */
+    public function noAccountText(string $noAccountText): self
+    {
+        return $this->with('noAccountText', $noAccountText);
+    }
+
+    /**
+     * The builder with the add account label set.
+     */
+    public function addAccountLabel(string $addAccountLabel): self
+    {
+        return $this->with('addAccountLabel', $addAccountLabel);
+    }
+
+    /**
+     * The builder with the add account href set.
+     */
+    public function addAccountHref(string $addAccountHref): self
+    {
+        return $this->with('addAccountHref', $addAccountHref);
+    }
+
+    /**
+     * The builder with the start label set.
+     */
+    public function startLabel(string $startLabel): self
+    {
+        return $this->with('startLabel', $startLabel);
+    }
+
+    /**
+     * The builder with the url set.
+     */
+    public function url(string $url): self
+    {
+        return $this->with('url', $url);
+    }
+
+    /**
+     * The NewChatFormData of the values set; refused while a required value is missing.
+     *
+     * @return NewChatFormData
+     *
+     * @throws BuildIncomplete
+     */
+    public function build(): NewChatFormData
+    {
+        return $this->built(NewChatFormData::class, self::REQUIRED);
+    }
+}

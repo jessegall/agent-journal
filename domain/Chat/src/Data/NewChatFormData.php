@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationOptionData;
+use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -15,9 +17,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The new chat form: its texts, the profiles, projects and accounts to choose from, and the address it posts to.
  */
+#[Buildable]
 #[TypeScript]
 final class NewChatFormData extends JournalData
 {
+    use NewChatFormDataBuilder;
+
     /**
      * @param  list<NewChatProfileData>  $profiles
      * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default

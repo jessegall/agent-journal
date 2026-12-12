@@ -14,8 +14,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
  * Writes _ide_helper_scopes.php, an IDE-only file never loaded, listing every model's query scopes as @method lines on

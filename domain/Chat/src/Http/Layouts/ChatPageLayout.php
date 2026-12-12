@@ -164,32 +164,32 @@ abstract class ChatPageLayout extends PageObject
         $panels = $this->panelsOf($inbox->id);
         $closePanelHref = route('chats.show', ['inbox' => $inbox->id]);
 
-        return ChatLayoutData::from([
-            'title' => $inbox->label,
-            'tabs' => $tabs,
-            'currentKey' => $inbox->id,
-            'tabsLabel' => 'Open chats',
-            'listLabel' => 'All chats',
-            'listHref' => $listHref,
-            'firstUnreadKey' => $firstUnreadKey,
-            'emptyText' => 'No messages yet. Write the first one below.',
-            'composerPlaceholder' => 'Write a message',
-            'sendLabel' => 'Send',
-            'panels' => $panels,
-            'openPanelKey' => $this->openPanelKey(),
-            'closePanelHref' => $closePanelHref,
-            'closePanelLabel' => 'Close the panel',
-            'inspectorLabel' => 'Inspector',
-            'inputLabel' => 'Input',
-            'outputLabel' => 'Output',
-            'noOutputText' => 'No output yet.',
-            'markWhenLabel' => 'When',
-            'markSegmentsLabel' => 'Each part and how long it ran',
-            'reactions' => array_column(Reaction::cases(), 'value'),
-            'widthLabel' => 'Width of the chat',
-            'newChatLabel' => 'New chat',
-            'newChatHref' => route('chats.new'),
-        ]);
+        return ChatLayoutData::builder()
+            ->title($inbox->label)
+            ->tabs($tabs)
+            ->currentKey($inbox->id)
+            ->tabsLabel('Open chats')
+            ->listLabel('All chats')
+            ->listHref($listHref)
+            ->firstUnreadKey($firstUnreadKey)
+            ->emptyText('No messages yet. Write the first one below.')
+            ->composerPlaceholder('Write a message')
+            ->sendLabel('Send')
+            ->panels($panels)
+            ->openPanelKey($this->openPanelKey())
+            ->closePanelHref($closePanelHref)
+            ->closePanelLabel('Close the panel')
+            ->inspectorLabel('Inspector')
+            ->inputLabel('Input')
+            ->outputLabel('Output')
+            ->noOutputText('No output yet.')
+            ->markWhenLabel('When')
+            ->markSegmentsLabel('Each part and how long it ran')
+            ->reactions(array_column(Reaction::cases(), 'value'))
+            ->widthLabel('Width of the chat')
+            ->newChatLabel('New chat')
+            ->newChatHref(route('chats.new'))
+            ->build();
     }
 
     /**
@@ -217,7 +217,11 @@ abstract class ChatPageLayout extends PageObject
             $agent = self::agentOf($inbox, $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $newestMark = Option::fromArraysValue($newestMarks, $inbox->id);
-            $isWorking = $newestMark->map(static fn (ChatMark $last): bool => $last->type->isWorking())->getOrElse(false);
+
+            $isWorking = $newestMark->map(
+                static fn (ChatMark $last): bool => $last->type->isWorking(),
+            )->getOrElse(false);
+
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
         }
 

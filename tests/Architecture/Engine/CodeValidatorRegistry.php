@@ -82,6 +82,7 @@ use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\CodeStyle\YieldSpacingValidator;
+use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
@@ -420,6 +421,7 @@ final class CodeValidatorRegistry
         StateSectionValidator::class,
         RecordDataValidator::class,
         GeneratedCodeValidator::class,
+        BuildableValueValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

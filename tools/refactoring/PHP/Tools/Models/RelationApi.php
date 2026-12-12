@@ -16,10 +16,10 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
  * Writes every model's relation API: a trait per relation with its read methods and, for a child, the parent's

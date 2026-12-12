@@ -27,13 +27,13 @@ final readonly class DataClassScan extends CodeValidator
 {
     private const array FOLDERS = ['Data', 'Values'];
 
-    private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
+    private const array SUPPORT_FOLDERS = ['Attributes', 'Builders', 'Casts', 'Exceptions', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'data-classes-3';
+        return 'data-classes-4';
     }
 
     public function collect(ParsedFile $file): array

@@ -33,7 +33,18 @@ final readonly class GeneratedCodeValidator extends CodeValidator
 
     public function key(): string
     {
-        return 'generated-code:1';
+        return 'generated-code:2';
+    }
+
+    /**
+     * The project's code and the refactor tools, where the code generators live.
+     */
+    public function paths(): array
+    {
+        return [
+            ...parent::paths(),
+            base_path('tools/refactoring/PHP'),
+        ];
     }
 
     public function collect(ParsedFile $file): array

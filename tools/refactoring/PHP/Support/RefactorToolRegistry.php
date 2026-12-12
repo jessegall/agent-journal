@@ -37,7 +37,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TestedFallbackRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\UnusedParameterRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\YieldBlankLineWriter;
+use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
@@ -155,6 +157,8 @@ final class RefactorToolRegistry
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,
         'scope-stubs' => ScopeStubWriter::class,
+        'buildable-values' => BuildableValueWriter::class,
+        'data-builder' => DataBuilderWriter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,
