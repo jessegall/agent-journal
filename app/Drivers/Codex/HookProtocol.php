@@ -30,8 +30,6 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Bash' => 'command',
     ];
 
-    public const string PROVIDER = 'codex';
-
     /**
      * The files an apply_patch names in its patch, also when the shell runs it.
      *

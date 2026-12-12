@@ -5,19 +5,30 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Providers;
 
 use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
+use App\Engine\Drivers\ClassesByKey;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Every account provider by the key it is stored under, listed by the drivers' service provider.
+ * Every account provider by the key it is stored under. Each is listed once, and brings its drivers and its hooks.
  */
 final readonly class AccountProviderRegistry
 {
     /**
-     * @param  array<string, class-string<AccountProvider>>  $providers
+     * @var array<string, class-string<AccountProvider>>
      */
-    public function __construct(private array $providers) {}
+    private array $providers;
+
+    /**
+     * @param  list<class-string<AccountProvider>>  $providers
+     */
+    public function __construct(array $providers)
+    {
+        $this->providers = ClassesByKey::of($providers, self::keyOf(...));
+    }
 
     /**
      * The provider stored under the key.
@@ -52,6 +63,34 @@ final readonly class AccountProviderRegistry
     }
 
     /**
+     * The drivers of every provider.
+     *
+     * @return list<class-string<Driver>>
+     */
+    public function drivers(): array
+    {
+        $drivers = array_map(static fn (AccountProvider $provider): array => $provider->drivers(), $this->all());
+
+        return array_merge(...$drivers);
+    }
+
+    /**
+     * The hooks of each provider, by the provider's key.
+     *
+     * @return array<string, class-string<ProviderHookProtocol>>
+     */
+    public function hookProtocols(): array
+    {
+        $protocols = [];
+
+        foreach ($this->all() as $provider) {
+            $protocols[$provider->key()] = $provider->hookProtocol();
+        }
+
+        return $protocols;
+    }
+
+    /**
      * The provider whose agents run on the driver; none for a driver no provider's agents use.
      *
      * @return Option<AccountProvider>
@@ -67,6 +106,17 @@ final readonly class AccountProviderRegistry
         }
 
         return None::create();
+    }
+
+    /**
+     * The key a provider class is stored under.
+     *
+     * @param  class-string<AccountProvider>  $class
+     * @return string
+     */
+    private static function keyOf(string $class): string
+    {
+        return self::providerOf($class)->key();
     }
 
     /**

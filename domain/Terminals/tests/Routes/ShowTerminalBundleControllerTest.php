@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\StandInServer;
@@ -35,7 +36,16 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertTrue(isset($files['launcher.sh'], $files['journal-hook.sh'], $files['lib/menu.sh']));
         $this->assertTrue(isset($files['codex-hooks.json'], $files['claude-context-usage.jq']));
         $programs = json_decode($files['drivers.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame(['claude', 'codex'], array_column($programs, 'command'));
+
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $index => $provider) {
+            $key = $provider->key();
+
+            $this->assertSame($key, $programs[$index]['command']);
+            $this->assertSame($provider->modelKeys(), $programs[$index]['models']);
+            $this->assertSame($provider->models()[0]->key(), $programs[$index]['defaultModel']);
+            $this->assertSame($provider->efforts()[0]->key(), $programs[$index]['defaultEffort']);
+            $this->assertTrue(isset($files["lib/programs/{$key}.sh"], $files["{$key}-context-usage.jq"]));
+        }
     }
 
     public function test_an_old_digest_is_not_found(): void

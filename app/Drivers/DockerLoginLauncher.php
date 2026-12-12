@@ -47,7 +47,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function start(string $loginId, AccountProvider $provider): string
     {
-        $image = $this->images->imageFor($provider->key());
+        $image = $this->images->imageFor($provider);
         $this->docker->buildImage($image);
         $start = $this->containerStartOf($loginId, $provider, $image->name());
 

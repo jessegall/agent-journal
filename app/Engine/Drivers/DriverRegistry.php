@@ -11,7 +11,7 @@ use App\Engine\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Every driver by its class, and the class of each key a driver is stored under, as the drivers' service provider lists them.
+ * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
  */
 final readonly class DriverRegistry
 {
@@ -25,8 +25,7 @@ final readonly class DriverRegistry
      */
     public function __construct(private Container $container, array $drivers)
     {
-        $keys = array_map(self::keyOf(...), $drivers);
-        $this->classes = array_combine($keys, $drivers);
+        $this->classes = ClassesByKey::of($drivers, self::keyOf(...));
     }
 
     /**

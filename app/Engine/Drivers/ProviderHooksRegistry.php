@@ -9,7 +9,7 @@ use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 
 /**
- * Every provider's hooks by the word its relay names the provider with, as the drivers' service provider lists them.
+ * Every provider's hooks by the provider's key, which its relay names it with.
  */
 final readonly class ProviderHooksRegistry
 {
@@ -19,7 +19,7 @@ final readonly class ProviderHooksRegistry
     public function __construct(private Container $container, private array $hooks) {}
 
     /**
-     * The hooks listed under the provider's word, none for a word no provider is listed under.
+     * The hooks of the provider stored under the key, none for a key of no provider.
      *
      * @return Option<ProviderHookProtocol>
      */

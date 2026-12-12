@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\Model;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -47,7 +49,8 @@ final readonly class ProfileForm
      */
     public static function forNew(): CreationFormData
     {
-        $fields = self::fieldsOf('', 'claude', 'sonnet', '', ProfileAccessData::from([]), []);
+        $model = Model::Sonnet->value;
+        $fields = self::fieldsOf('', ClaudeAccountProvider::KEY, $model, '', ProfileAccessData::from([]), []);
 
         return CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));
     }

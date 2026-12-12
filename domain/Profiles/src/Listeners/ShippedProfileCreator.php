@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\Model;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Events\UserCreated;
@@ -61,21 +63,21 @@ final readonly class ShippedProfileCreator
         return [
             CreateProfileData::from([
                 'name' => Profile::DEFAULT_NAME,
-                'program' => 'claude',
-                'model' => 'opus',
+                'program' => ClaudeAccountProvider::KEY,
+                'model' => Model::Opus->value,
                 'brief' => self::MAIN_AGENT_BRIEF,
                 'isMainAgent' => true,
             ]),
             CreateProfileData::from([
                 'name' => 'Reviewer',
-                'program' => 'claude',
-                'model' => 'opus',
+                'program' => ClaudeAccountProvider::KEY,
+                'model' => Model::Opus->value,
                 'brief' => 'Review the change you are given and report what is wrong, with the file and the line.',
             ]),
             CreateProfileData::from([
                 'name' => 'Researcher',
-                'program' => 'claude',
-                'model' => 'sonnet',
+                'program' => ClaudeAccountProvider::KEY,
+                'model' => Model::Sonnet->value,
                 'brief' => 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.',
             ]),
         ];

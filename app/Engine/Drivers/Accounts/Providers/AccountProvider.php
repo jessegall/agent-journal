@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
@@ -50,6 +51,37 @@ abstract readonly class AccountProvider implements Castable
      * How the provider's programs are shown: its name and its product mark.
      */
     abstract public function mark(): DriverMarkData;
+
+    /**
+     * Every driver that runs the provider's program, one for each way it runs.
+     *
+     * @return non-empty-list<class-string<Driver>>
+     */
+    abstract public function drivers(): array;
+
+    /**
+     * The hooks the provider's program reports.
+     *
+     * @return class-string<ProviderHookProtocol>
+     */
+    abstract public function hookProtocol(): string;
+
+    /**
+     * The folder of the files the provider's agent image is built with.
+     */
+    abstract public function resourceFolder(): string;
+
+    /**
+     * The folder of the files the provider's program uses in a terminal on the user's machine.
+     */
+    abstract public function terminalFolder(): string;
+
+    /**
+     * The files of the image that a terminal uses too, by their name in the terminal's bundle.
+     *
+     * @return array<string, string>
+     */
+    abstract public function sharedTerminalFiles(): array;
 
     /**
      * The driver an agent on the provider runs on.

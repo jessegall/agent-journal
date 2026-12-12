@@ -22,33 +22,13 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Lists every driver by its class, by hand: one class per way a provider's program runs.
+ * Lists each program once, by its account provider, which brings its drivers, its hooks and its files.
  */
 final class DriverServiceProvider extends ServiceProvider
 {
-    private const array DRIVERS = [
-        Claude\StreamJsonDriver::class,
-        Claude\PrintDriver::class,
-        Claude\TerminalDriver::class,
-        Codex\AppServerDriver::class,
-        Codex\ExecDriver::class,
-        Codex\TerminalDriver::class,
-    ];
-
-    /**
-     * Each account provider, by the key it is stored under.
-     */
     private const array PROVIDERS = [
-        Claude\ClaudeAccountProvider::KEY => Claude\ClaudeAccountProvider::class,
-        Codex\CodexAccountProvider::KEY => Codex\CodexAccountProvider::class,
-    ];
-
-    /**
-     * Each provider's hooks, by the word its relay names it with.
-     */
-    private const array HOOKS = [
-        Claude\HookProtocol::PROVIDER => Claude\HookProtocol::class,
-        Codex\HookProtocol::PROVIDER => Codex\HookProtocol::class,
+        Claude\ClaudeAccountProvider::class,
+        Codex\CodexAccountProvider::class,
     ];
 
     public function register(): void
@@ -81,7 +61,7 @@ final class DriverServiceProvider extends ServiceProvider
      */
     private function registry(Application $app): DriverRegistry
     {
-        return new DriverRegistry($app, self::DRIVERS);
+        return new DriverRegistry($app, $app->make(AccountProviderRegistry::class)->drivers());
     }
 
     /**
@@ -89,6 +69,6 @@ final class DriverServiceProvider extends ServiceProvider
      */
     private function hooksRegistry(Application $app): ProviderHooksRegistry
     {
-        return new ProviderHooksRegistry($app, self::HOOKS);
+        return new ProviderHooksRegistry($app, $app->make(AccountProviderRegistry::class)->hookProtocols());
     }
 }

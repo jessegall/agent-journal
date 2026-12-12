@@ -56,8 +56,6 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Agent' => 'description',
     ];
 
-    public const string PROVIDER = 'claude';
-
     /**
      * The agent image holds the journal's hooks and settings as Claude's managed configuration, so a call reads the
      * project's settings only.

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use Domain\Terminals\Dtos\TerminalProgram;
 use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;
 use PharData;
@@ -17,30 +20,19 @@ final readonly class TerminalBundle
     private const string LAUNCHER_FOLDER = 'resources/terminal';
 
     /**
-     * The drivers' files the launcher uses, by their path in the bundle.
+     * The files of the journal every program uses in a terminal, by their path in the bundle.
      */
-    private const array ADDED_FILES = [
+    private const array SHARED_FILES = [
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'bin/journal-segment' => 'app/Drivers/resources/journal-segment.sh',
-        'codex-hooks.json' => 'app/Drivers/Codex/resources/hooks.json',
-        'claude-context-usage.jq' => 'app/Drivers/Claude/resources/context-usage.jq',
-        'codex-context-usage.jq' => 'app/Drivers/Codex/resources/context-usage.jq',
         'host/project-push.sh' => 'resources/host-scripts/project-push.sh',
         'host/workspace-clone.sh' => 'resources/host-scripts/workspace-clone.sh',
         'host/workspace-worktree.sh' => 'resources/host-scripts/workspace-worktree.sh',
     ];
 
-    /**
-     * Each terminal program's own declaration of its command, label, models and efforts, in menu order.
-     */
-    private const array PROGRAM_FILES = [
-        'app/Drivers/Claude/resources/terminal.json',
-        'app/Drivers/Codex/resources/terminal.json',
-    ];
-
     private const string PROGRAMS_NAME = 'drivers.json';
 
-    public function __construct(private Filesystem $files) {}
+    public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
     /**
      * The SHA-256 digest of the archive's bytes, which the journal command checks its download against.
@@ -81,14 +73,17 @@ final readonly class TerminalBundle
      */
     private function contents(): array
     {
-        $contents = [];
+        $contents = $this->filesIn(base_path(self::LAUNCHER_FOLDER));
 
-        foreach ($this->files->allFiles(base_path(self::LAUNCHER_FOLDER)) as $file) {
-            $contents[$file->getRelativePathname()] = $this->files->get($file->getPathname());
+        foreach (self::SHARED_FILES as $name => $path) {
+            $contents[$name] = $this->files->get(base_path($path));
         }
 
-        foreach (self::ADDED_FILES as $name => $path) {
-            $contents[$name] = $this->files->get(base_path($path));
+        foreach ($this->providers->all() as $provider) {
+            $contents = [
+                ...$contents,
+                ...$this->filesOf($provider),
+            ];
         }
 
         $contents[self::PROGRAMS_NAME] = $this->programs();
@@ -98,23 +93,45 @@ final readonly class TerminalBundle
     }
 
     /**
+     * The files a program brings to a terminal: its own, and those it shares with its image.
+     *
+     * @return array<string, string>
+     */
+    private function filesOf(AccountProvider $provider): array
+    {
+        $contents = $this->filesIn($provider->terminalFolder());
+
+        foreach ($provider->sharedTerminalFiles() as $name => $file) {
+            $contents[$name] = $this->files->get("{$provider->resourceFolder()}/{$file}");
+        }
+
+        return $contents;
+    }
+
+    /**
+     * Every file under the folder: its path in the folder and its text.
+     *
+     * @return array<string, string>
+     */
+    private function filesIn(string $folder): array
+    {
+        $contents = [];
+
+        foreach ($this->files->allFiles($folder) as $file) {
+            $contents[$file->getRelativePathname()] = $this->files->get($file->getPathname());
+        }
+
+        return $contents;
+    }
+
+    /**
      * The list of terminal programs the launcher offers, as JSON.
      */
     private function programs(): string
     {
-        $programs = array_map($this->programOf(...), self::PROGRAM_FILES);
+        $programs = TerminalProgram::collect($this->providers->all());
 
         return json_encode($programs, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-    }
-
-    /**
-     * One program's declaration, read from its driver's file.
-     *
-     * @return array<string, mixed>
-     */
-    private function programOf(string $path): array
-    {
-        return $this->files->json(base_path($path));
     }
 
     /**

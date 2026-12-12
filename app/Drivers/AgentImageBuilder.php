@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Dtos\DockerImage;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -23,13 +24,14 @@ final readonly class AgentImageBuilder
     /**
      * Gives the Docker image for a provider's agent program, built from the shared and the provider's own files.
      */
-    public function imageFor(string $provider): Contracts\DockerImage
+    public function imageFor(AccountProvider $provider): Contracts\DockerImage
     {
         $contents = $this->contentsFor($provider);
-        $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));
+        $key = $provider->key();
+        $folder = storage_path("app/agent-images/{$key}/".self::digestOf($contents));
         $this->writeFolder($folder, $contents);
 
-        return new DockerImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
+        return new DockerImage(self::IMAGE_PREFIX.$key, "{$folder}/Dockerfile");
     }
 
     /**
@@ -37,10 +39,10 @@ final readonly class AgentImageBuilder
      *
      * @return array<string, string>
      */
-    private function contentsFor(string $provider): array
+    private function contentsFor(AccountProvider $provider): array
     {
         $base = __DIR__.'/resources';
-        $providerFolder = __DIR__.'/'.ucfirst($provider).'/resources';
+        $providerFolder = $provider->resourceFolder();
         $baseFiles = $this->filesIn($base);
         $localFiles = $this->filesIn($providerFolder);
 

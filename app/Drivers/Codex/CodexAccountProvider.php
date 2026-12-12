@@ -41,6 +41,38 @@ final readonly class CodexAccountProvider extends AccountProvider
         return DriverMarkData::inTextColour($this->label(), '/images/drivers/codex.svg');
     }
 
+    public function drivers(): array
+    {
+        return [
+            AppServerDriver::class,
+            ExecDriver::class,
+            TerminalDriver::class,
+        ];
+    }
+
+    public function hookProtocol(): string
+    {
+        return HookProtocol::class;
+    }
+
+    public function resourceFolder(): string
+    {
+        return __DIR__.'/resources';
+    }
+
+    public function terminalFolder(): string
+    {
+        return resource_path('terminal-programs/codex');
+    }
+
+    public function sharedTerminalFiles(): array
+    {
+        return [
+            'codex-context-usage.jq' => 'context-usage.jq',
+            'codex-hooks.json' => 'hooks.json',
+        ];
+    }
+
     public function agentDriver(): string
     {
         return ExecDriver::class;

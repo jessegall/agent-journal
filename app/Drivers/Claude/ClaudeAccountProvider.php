@@ -39,6 +39,37 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return DriverMarkData::inBrandColours($this->label(), '/images/drivers/claude-code.svg');
     }
 
+    public function drivers(): array
+    {
+        return [
+            StreamJsonDriver::class,
+            PrintDriver::class,
+            TerminalDriver::class,
+        ];
+    }
+
+    public function hookProtocol(): string
+    {
+        return HookProtocol::class;
+    }
+
+    public function resourceFolder(): string
+    {
+        return __DIR__.'/resources';
+    }
+
+    public function terminalFolder(): string
+    {
+        return resource_path('terminal-programs/claude');
+    }
+
+    public function sharedTerminalFiles(): array
+    {
+        return [
+            'claude-context-usage.jq' => 'context-usage.jq',
+        ];
+    }
+
     public function agentDriver(): string
     {
         return StreamJsonDriver::class;
