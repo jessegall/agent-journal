@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a document is refused; it has a refusal code.
+ * Thrown when a change to a document is refused.
  */
-final class DocumentRefused extends RuntimeException
+final class DocumentRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a document's title that is empty or too long.
      */
     public static function invalidTitle(string $value): self
     {
-        return new self('document.invalid_title', "A document's title holds 1 to 200 characters, not \"{$value}\".");
+        return new self('document.invalid_title', "A document's title holds 1 to 200 characters, not \"{$value}\".", 'title');
     }
 
     /**

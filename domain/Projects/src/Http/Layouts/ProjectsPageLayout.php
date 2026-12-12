@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Models\Project;
 
@@ -51,7 +51,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Project,
             'title' => 'No projects yet',
-            'text' => 'A project names a folder on the host the agents work in.',
+            'text' => 'A project is a folder your agents work in.',
         ]);
     }
 

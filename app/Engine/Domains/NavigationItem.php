@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 
 /**
  * One page in the side navigation: the name of its route, its label, its icon and the pages under it.

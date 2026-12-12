@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import ChatFileEditList from "../list/ChatFileEditList.vue";
-import ChatPanelViewMenu from "../menu/ChatPanelViewMenu.vue";
+import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 
 /**
@@ -42,7 +42,7 @@ function choose(index: number, choice: string): void {
 </script>
 
 <template>
-    <ChatPanelViewMenu :options="options" @choose="choose" />
+    <PanelViewMenu :options="options" @choose="choose" />
     <ChatFileEditList
         :edits="items"
         :empty-text="panel.emptyNotice.title"

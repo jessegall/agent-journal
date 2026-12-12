@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\ChildPages\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageComponentData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The panel beside a page that shows its child pages as tabs: the open one with the component that draws it, and the
+ * address of the page without the panel when it can close.
+ */
+#[TypeScript]
+final class PagePanelData extends JournalData
+{
+    /**
+     * @param  list<ChildPageTabData>  $tabs
+     */
+    public function __construct(
+        public readonly string $label,
+        #[DataCollectionOf(ChildPageTabData::class)]
+        public readonly array $tabs,
+        public readonly string|Optional $openKey = new Optional(),
+        public readonly PageComponentData|Optional $component = new Optional(),
+        public readonly string|Optional $closeHref = new Optional(),
+        public readonly string $closeLabel = 'Close the panel',
+        public readonly string $widthLabel = 'Resize the panel',
+    ) {}
+}

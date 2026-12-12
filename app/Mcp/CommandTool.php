@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Tool;
 abstract class CommandTool extends Tool
 {
     /**
-     * Runs the tool's command and answers with what it gave back, as JSON.
+     * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused.
      *
      * @return Response
      *
@@ -27,8 +28,13 @@ abstract class CommandTool extends Tool
      */
     final public function handle(Request $request, CommandBus $commands): Response
     {
-        $command = $this->commandFor($request);
-        $result = $commands->dispatch($command);
+        try {
+            $command = $this->commandFor($request);
+            $result = $commands->dispatch($command);
+        } catch (DomainRefusal $refusal) {
+            return Response::error($refusal->getMessage());
+        }
+
         $output = $this->outputOf($result);
         $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 

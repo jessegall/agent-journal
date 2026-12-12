@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
@@ -49,7 +49,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::IdCard,
             'title' => 'No profiles yet',
-            'text' => 'A profile names the program, the model and the brief an agent starts with.',
+            'text' => 'A profile is a role for your agents: the model they run on, how they work and what they may do.',
         ]);
     }
 

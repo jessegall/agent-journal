@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Data\FileListItemData;
 use Domain\Core\Inboxes\InboxesApi;

@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a question is refused; it has a refusal code.
+ * Thrown when a change to a question is refused.
  */
-final class QuestionRefused extends RuntimeException
+final class QuestionRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a question's title that is empty or too long.
      */
     public static function invalidTitle(string $value): self
     {
-        return new self('question.invalid_title', "A question's title holds 1 to 60 characters, not \"{$value}\".");
+        return new self('question.invalid_title', "A question's title holds 1 to 60 characters, not \"{$value}\".", 'title');
     }
 
     /**
@@ -37,7 +32,7 @@ final class QuestionRefused extends RuntimeException
      */
     public static function emptyAnswer(int $number): self
     {
-        return new self('question.empty_answer', "The answer to question {$number} is empty.");
+        return new self('question.empty_answer', "The answer to question {$number} is empty.", 'answer');
     }
 
     /**

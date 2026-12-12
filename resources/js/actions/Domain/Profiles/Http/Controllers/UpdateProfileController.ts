@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:26
 * @route '/profiles/{profile}'
 */
 const UpdateProfileController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UpdateProfileController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:26
 * @route '/profiles/{profile}'
 */
 UpdateProfileController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ UpdateProfileController.url = (args: { profile: string | number } | [profile: st
 
 /**
 * @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:26
 * @route '/profiles/{profile}'
 */
 UpdateProfileController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

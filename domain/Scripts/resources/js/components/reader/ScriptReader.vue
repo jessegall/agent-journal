@@ -13,9 +13,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import Tabs from "@components/tabs/Tabs.vue";
 import { update } from "@generated/routes/scripts";
 import { store as storeRevision } from "@generated/routes/scripts/revisions";
+import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
@@ -27,7 +27,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<
     Pick<
         Required<ScriptCompilationPage>,
-        "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber" | "panels"
+        "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber" | "panel"
     > & { back?: { href: string; label: string } }
 >();
 
@@ -43,6 +43,8 @@ END
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
+// The editor's share of the width; the panel takes the rest.
+const share = ref(0.64);
 const isEmpty = ref(workingText() === "");
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
@@ -262,7 +264,7 @@ onBeforeUnmount(() => {
                 Save
             </Button>
         </template>
-        <div class="flex min-h-0 flex-1" data-script-editor>
+        <PagePanelLayout v-model:share="share" :panel="panel" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
                 <template v-if="offeredText !== null">
                     <div
@@ -323,27 +325,14 @@ onBeforeUnmount(() => {
                     </footer>
                 </div>
             </section>
-            <aside
-                class="flex min-h-0 w-110 max-w-1/2 shrink-0 flex-col border-l border-line bg-bg-2"
-                aria-label="Check, test and chat"
-            >
-                <div class="flex-none bg-bg">
-                    <Tabs
-                        :model-value="panels.openKey"
-                        :tabs="panels.panels"
-                        :has-panels="false"
-                        variant="filters"
-                        keeps-page-state
-                        label="Script panels"
-                    />
-                </div>
+            <template v-if="panel.component" #panel>
                 <component
-                    :is="pageComponent(panels.component)"
+                    :is="pageComponent(panel.component)"
                     v-bind="{ ...$attrs, script, compilation }"
                     @line="goToLine"
                 />
-            </aside>
-        </div>
+            </template>
+        </PagePanelLayout>
     </RecordReader>
 </template>
 

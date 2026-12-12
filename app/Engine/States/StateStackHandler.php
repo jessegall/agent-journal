@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Closure;
 use Generator;
 
 /**
@@ -58,15 +59,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     protected function push(Actor $actor, ActorState $state): Generator
     {
         $state->actorId = $actor->getKey();
-        $entered = $this->walk->enter($state);
-        $values = $this->builder->valuesOf($state);
-        ActorFrame::pushOn($actor, $this->types->nameOf($state), $values);
 
-        yield from $entered->messages;
-
-        foreach ($entered->children as $child) {
-            yield from $this->push($actor, $child);
-        }
+        yield from $this->enterState($actor, $state, ActorFrame::pushOn(...));
     }
 
     /**
@@ -87,14 +81,7 @@ abstract readonly class StateStackHandler extends CommandHandler
                 continue;
             }
 
-            $entered = $this->walk->enter($root);
-            ActorFrame::pushUnder($actor, $name, $this->builder->valuesOf($root));
-
-            yield from $entered->messages;
-
-            foreach ($entered->children as $child) {
-                yield from $this->push($actor, $child);
-            }
+            yield from $this->enterState($actor, $root, ActorFrame::pushUnder(...));
         }
     }
 
@@ -106,6 +93,26 @@ abstract readonly class StateStackHandler extends CommandHandler
         $class = $this->types->classOf($frame->type);
 
         return $this->builder->build($class, $frame->data, $frame->actor_id);
+    }
+
+    /**
+     * Enters a state, saves it on the stack at the position the given method inserts it, and pushes the children it yields.
+     *
+     * @param  Closure(Actor, string, array<string, mixed>): ActorFrame  $insert
+     * @return Generator<int, BusMessage>
+     */
+    private function enterState(Actor $actor, ActorState $state, Closure $insert): Generator
+    {
+        $entered = $this->walk->enter($state);
+        $name = $this->types->nameOf($state);
+        $values = $this->builder->valuesOf($state);
+        $insert($actor, $name, $values);
+
+        yield from $entered->messages;
+
+        foreach ($entered->children as $child) {
+            yield from $this->push($actor, $child);
+        }
     }
 
     /**

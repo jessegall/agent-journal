@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 
 /**
  * An event that says what an actor did in plain words, such as an agent saving a memory.

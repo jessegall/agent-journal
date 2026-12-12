@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a message is refused; it has a refusal code.
+ * Thrown when a change to a message is refused.
  */
-final class MessageRefused extends RuntimeException
+final class MessageRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for an actor who did not write the message.
      */

@@ -6,8 +6,8 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Enums\Icon;
 use App\Http\Enums\PageActionMethod;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

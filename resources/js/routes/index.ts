@@ -339,7 +339,7 @@ fileChanges.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see Http/Controllers/HomeController.php:25
+* @see Http/Controllers/HomeController.php:21
 * @route '/'
 */
 export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -354,7 +354,7 @@ home.definition = {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see Http/Controllers/HomeController.php:25
+* @see Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.url = (options?: RouteQueryOptions) => {
@@ -363,7 +363,7 @@ home.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see Http/Controllers/HomeController.php:25
+* @see Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -373,7 +373,7 @@ home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see Http/Controllers/HomeController.php:25
+* @see Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

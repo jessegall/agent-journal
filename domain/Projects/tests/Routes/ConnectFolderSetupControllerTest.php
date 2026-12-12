@@ -28,6 +28,7 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
 
     public function test_a_folder_the_bridge_does_not_show_is_refused_with_its_reason(): void
     {
+        $this->withExceptionHandling();
         $this->actor();
         $this->shareHomeFolder();
 

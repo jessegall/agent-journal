@@ -138,6 +138,7 @@ use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
 use Tests\Architecture\Validators\Frontend\PaddedSlotValidator;
 use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
+use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
@@ -337,6 +338,7 @@ final class CodeValidatorRegistry
         LocalArgumentNameValidator::class,
         PaddedSlotValidator::class,
         PagePollValidator::class,
+        PageTabsValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,

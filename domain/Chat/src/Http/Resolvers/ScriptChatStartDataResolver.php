@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Scripts\Http\Requests\ScriptRequest;

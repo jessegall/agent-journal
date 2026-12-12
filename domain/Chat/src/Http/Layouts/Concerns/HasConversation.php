@@ -8,12 +8,13 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\ChildPages\ChildPageRegistry;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Events\ChatEvent;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
-use Domain\Chat\Support\ChatPanelReader;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
@@ -40,8 +41,8 @@ trait HasConversation
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
 
-    #[Hidden, FromContainer(ChatPanelReader::class)]
-    public ChatPanelReader $chatPanels;
+    #[Hidden, FromContainer(ChildPageRegistry::class)]
+    public ChildPageRegistry $childPages;
 
     #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [
         ChatEvent::class,
@@ -71,7 +72,7 @@ trait HasConversation
             ->key($inbox->id)
             ->title($inbox->label)
             ->firstUnreadKey(Option::fromArraysValue($unreadIds, 0))
-            ->panels($this->chatPanels->panelsOf($inbox->id))
+            ->panels($this->childPages->tabsOf(ChatPanelPageLayout::class, ['inbox' => $inbox->id]))
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->emptyText('No messages yet. Write the first one below.')
             ->composerPlaceholder('Write a message')

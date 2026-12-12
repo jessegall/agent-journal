@@ -27,7 +27,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
 
         $this->get(route('chats.subagents', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.openPanelKey', ChatSubagentsPage::key())
+            ->where('layout.panel.openKey', ChatSubagentsPage::key())
             ->has('items', 1)
             ->where('items.0.line', 'Read the tests'));
     }

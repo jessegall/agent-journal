@@ -9,13 +9,13 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The side navigation: its entries, its groups, and the keys of the entries the page stands under.
+ * The side navigation: its entries, of which the settings are always the last, its groups, and the keys of the entries the page stands under.
  */
 #[TypeScript]
 final class NavigationData extends JournalData
 {
     /**
-     * @param  list<NavigationItemData>  $items
+     * @param  non-empty-list<NavigationItemData>  $items
      * @param  list<NavigationGroupData>  $groups
      * @param  list<string>  $current
      */

@@ -7,7 +7,6 @@ namespace Domain\Scripts\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\CreateScriptRevision\CreateScriptRevisionCommand;
-use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,11 +16,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CreateScriptRevisionController
 {
-    /**
-     * The form field a refusal shows under.
-     */
-    private const string WORKING_COPY_FIELD = 'workingCopy';
-
     private const string SAVED = 'Script saved.';
 
     public function __construct(
@@ -34,11 +28,7 @@ final readonly class CreateScriptRevisionController
      */
     public function __invoke(ScriptRequest $request): RedirectResponse
     {
-        try {
-            $this->commands->dispatch(new CreateScriptRevisionCommand($request->recordId()));
-        } catch (ScriptRefused $refused) {
-            return $this->responder->backWithError(self::WORKING_COPY_FIELD, $refused->getMessage());
-        }
+        $this->commands->dispatch(new CreateScriptRevisionCommand($request->recordId()));
 
         return $this->responder->backWithNotice(self::SAVED);
     }

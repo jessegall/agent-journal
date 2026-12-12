@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
@@ -54,6 +55,11 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     public static function label(): string
     {
         return 'Chat';
+    }
+
+    public static function icon(): Icon
+    {
+        return Icon::Speech;
     }
 
     /**

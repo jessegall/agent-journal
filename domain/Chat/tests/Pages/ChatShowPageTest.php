@@ -218,7 +218,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.label', 'First')
             ->where('layout.tabs.1.key', $second->id)
-            ->has('layout.panels', 4)
+            ->has('layout.panel.tabs', 4)
             ->where('layout.newChatHref', route('chats.new')));
     }
 
@@ -327,15 +327,15 @@ final class ChatShowPageTest extends EngineTestCase
         $chatHref = route('chats.show', ['inbox' => $chat->id]);
 
         $this->get($chatHref)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.openPanelKey', null)
-            ->where('layout.closePanelHref', $chatHref)
-            ->has('layout.panels', 4)
-            ->where('layout.panels.0.key', ChatActivityPage::key())
-            ->where('layout.panels.0.href', $activityHref)
-            ->where('layout.panels.1.key', ChatTerminalPage::key())
-            ->where('layout.panels.2.key', ChatFileEditsPage::key())
-            ->where('layout.panels.2.href', $fileEditsHref)
-            ->where('layout.panels.3.key', ChatSubagentsPage::key())
+            ->where('layout.openPanel', null)
+            ->where('layout.panel.closeHref', $chatHref)
+            ->has('layout.panel.tabs', 4)
+            ->where('layout.panel.tabs.0.key', ChatActivityPage::key())
+            ->where('layout.panel.tabs.0.href', $activityHref)
+            ->where('layout.panel.tabs.1.key', ChatTerminalPage::key())
+            ->where('layout.panel.tabs.2.key', ChatFileEditsPage::key())
+            ->where('layout.panel.tabs.2.href', $fileEditsHref)
+            ->where('layout.panel.tabs.3.key', ChatSubagentsPage::key())
             ->missing('items'));
     }
 
@@ -357,9 +357,9 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get($notesHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
-            ->where('layout.openPanelKey', NotesPanelPage::key())
-            ->where('layout.panels.1.key', NotesPanelPage::key())
-            ->where('layout.panels.1.href', $notesHref)
+            ->where('layout.panel.openKey', NotesPanelPage::key())
+            ->where('layout.panel.tabs.1.key', NotesPanelPage::key())
+            ->where('layout.panel.tabs.1.href', $notesHref)
             ->where('items.0.text', 'ls'));
     }
 }

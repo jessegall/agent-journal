@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Reminders\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
 use PhpOption\Option;

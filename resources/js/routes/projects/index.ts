@@ -255,7 +255,7 @@ linkScript.head = (args: { code: string | number } | [code: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 export const linkFolder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -270,7 +270,7 @@ linkFolder.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 linkFolder.url = (options?: RouteQueryOptions) => {
@@ -279,7 +279,7 @@ linkFolder.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

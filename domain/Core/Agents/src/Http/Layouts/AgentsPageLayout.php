@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
@@ -71,7 +71,7 @@ abstract class AgentsPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Agents,
             'title' => 'No agents yet',
-            'text' => 'An agent is the named, numbered profile of an actor.',
+            'text' => 'An agent works for you in the journal. Its name, its memories and its work are its own, whatever it runs on.',
         ]);
     }
 

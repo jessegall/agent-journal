@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Events;
 
 use App\Engine\Actors\Contracts\ActorActivity;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 
 /**
  * An actor changed a memory.

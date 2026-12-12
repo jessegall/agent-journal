@@ -127,13 +127,17 @@ shown record has its own route and its own class, and only a list's search words
 values.
 
 - A page that holds child pages is an abstract layout, and each child is a final class that extends it and implements
-  `App\Http\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `route()` (the route's name) and
+  `App\Http\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `icon()`, `route()` (the route's name) and
   `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
   `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
 - A domain registers its child pages in its domain class's `childPages()`, by the page they extend:
   `[ChatPanelPageLayout::class => [ChatActivityPage::class]]`, and names each child's route in its own routes file. Any
   domain may add a child to another domain's page that way; the parent never names its children, and reads them from
   `ChildPageRegistry::childrenOf()`, by their position. The registry refuses a child that does not extend its parent.
+- Child pages that show beside a page are drawn by the one shared `PagePanelLayout`: the page, a splitter, and the panel
+  with a tab per child page, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
+  as `PagePanelData`, with the tabs from `ChildPageRegistry::tabsOf()`; each child page brings its `icon()`. No page or
+  component draws tabs that open pages (`PageTabsValidator`).
 - A panel beside an editor works the same way: `ScriptPanelPageLayout` sends what every panel needs and the open page's
   component, and its child pages are the Check and Test panels of Scripts and the Chat panel, which the Chat domain adds.
   Scripts names no chat.

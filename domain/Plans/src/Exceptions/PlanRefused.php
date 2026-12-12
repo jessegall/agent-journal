@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a plan is refused; it has a refusal code.
+ * Thrown when a change to a plan is refused.
  */
-final class PlanRefused extends RuntimeException
+final class PlanRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a title that is empty or too long.
      */
     public static function invalidTitle(string $title): self
     {
-        return new self('plan.invalid_title', "A title holds 1 to 200 characters, not \"{$title}\".");
+        return new self('plan.invalid_title', "A title holds 1 to 200 characters, not \"{$title}\".", 'title');
     }
 
     /**

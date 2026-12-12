@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Responses\NotFoundResponder;
+use App\Http\Responses\RefusalResponder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -38,6 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A refusal is an answer to whoever asked, not a failure of the journal.
+        $exceptions->dontReport(DomainRefusal::class);
+        $exceptions->render(static fn (DomainRefusal $refusal, Request $request) => app(RefusalResponder::class)->responseTo($refusal, $request));
+
         // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.
         $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {
             $missing = $notFound->getPrevious();

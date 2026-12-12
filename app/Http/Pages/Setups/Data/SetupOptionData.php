@@ -6,7 +6,7 @@ namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

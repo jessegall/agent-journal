@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Http\ChildPages\Data\PagePanelData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,8 +27,7 @@ final class ChatLayoutData extends JournalData
 
     /**
      * @param  list<ChatTabData>  $tabs
-     * @param  list<ChatPanelData>  $panels
-     * @param  Option<string>  $openPanelKey
+     * @param  Option<ChatPanelData>  $openPanel
      */
     public function __construct(
         public readonly string $title,
@@ -38,17 +38,12 @@ final class ChatLayoutData extends JournalData
         public readonly string $tabsLabel,
         public readonly string $listLabel,
         public readonly string $listHref,
-        #[DataCollectionOf(ChatPanelData::class)]
-        public readonly array $panels,
-        #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $openPanelKey,
-        public readonly string $closePanelHref,
-        public readonly string $closePanelLabel,
-        public readonly string $inspectorLabel,
+        public readonly PagePanelData $panel,
+        #[WithCastAndTransformer(OptionCast::class, ChatPanelData::class)]
+        public readonly Option $openPanel,
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,
-        public readonly string $widthLabel,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,
     ) {}

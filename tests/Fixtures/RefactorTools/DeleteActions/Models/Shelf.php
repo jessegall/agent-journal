@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\DeleteActions\Models;
 
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 
 /**

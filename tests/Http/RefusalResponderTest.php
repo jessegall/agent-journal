@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Responses\RefusalResponder;
+use App\Mcp\JournalServer;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Language\ScriptParser;
+use Domain\Scripts\Language\ScriptSyntaxError;
+use Domain\Scripts\Mcp\Tools\CreateScriptTool;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\TasksApi;
+
+#[Tests(RefusalResponder::class)]
+final class RefusalResponderTest extends EngineTestCase
+{
+    /**
+     * A script that does not read: a trigger without its name.
+     */
+    private const array BROKEN_SCRIPT = ['name' => 'Review', 'source' => 'ON'];
+
+    public function test_a_refusal_with_a_field_shows_under_it(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->from('/scripts')->post(ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT))
+            ->assertRedirect('/scripts')
+            ->assertSessionHasErrors(['source' => $this->syntaxError()]);
+    }
+
+    public function test_a_refusal_without_a_field_comes_back_for_the_whole_form(): void
+    {
+        $this->actor();
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+        $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
+        $this->withExceptionHandling();
+
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Completed]);
+        $refused = TaskRefused::ended($task->number, TaskStatus::Completed->value);
+
+        $this->from('/tasks')->post($address)
+            ->assertRedirect('/tasks')
+            ->assertSessionHasErrors(['form' => $refused->getMessage()]);
+    }
+
+    public function test_a_program_reads_the_refusal_as_text(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+        $address = ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT);
+
+        $this->withToken('a-token')->post($address)
+            ->assertForbidden()
+            ->assertContent($this->syntaxError());
+    }
+
+    public function test_an_agent_reads_the_refusal_from_its_tool(): void
+    {
+        $this->actor();
+        config(['app.debug' => false]);
+
+        JournalServer::tool(CreateScriptTool::class, self::BROKEN_SCRIPT)
+            ->assertHasErrors([$this->syntaxError()]);
+    }
+
+    /**
+     * What is wrong with the broken script, as the language says it.
+     */
+    private function syntaxError(): string
+    {
+        try {
+            ScriptParser::parse(self::BROKEN_SCRIPT['source']);
+        } catch (ScriptSyntaxError $error) {
+            return $error->getMessage();
+        }
+
+        $this->fail('The script reads.');
+    }
+}

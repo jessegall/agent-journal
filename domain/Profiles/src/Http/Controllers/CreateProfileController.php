@@ -7,7 +7,6 @@ namespace Domain\Profiles\Http\Controllers;
 use App\Engine\Bus\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Http\Requests\ProfileFormRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -26,11 +25,7 @@ final readonly class CreateProfileController
      */
     public function __invoke(ProfileFormRequest $request): RedirectResponse
     {
-        try {
-            $this->commands->dispatch(new CreateProfileCommand($request->profile()));
-        } catch (ProfileRefused $refused) {
-            return $this->responder->backWithError($refused->field, $refused->getMessage());
-        }
+        $this->commands->dispatch(new CreateProfileCommand($request->profile()));
 
         return $this->responder->backWithNotice('Profile created.');
     }

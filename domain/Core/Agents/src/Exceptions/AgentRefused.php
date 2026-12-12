@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to an agent is refused; it has a refusal code.
+ * Thrown when a change to an agent is refused.
  */
-final class AgentRefused extends RuntimeException
+final class AgentRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * Refuses a name that is empty or too long.
      */
     public static function invalidName(string $name): self
     {
-        return new self('agent.invalid_name', "An agent's name holds 1 to 120 characters, not \"{$name}\".");
+        return new self('agent.invalid_name', "An agent's name holds 1 to 120 characters, not \"{$name}\".", 'name');
     }
 
     /**

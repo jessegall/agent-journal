@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Fixtures;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -39,6 +39,11 @@ final class NotesPanelPage extends ChatPanelPageLayout
     public static function label(): string
     {
         return 'Notes';
+    }
+
+    public static function icon(): Icon
+    {
+        return Icon::Lines;
     }
 
     public static function route(): string

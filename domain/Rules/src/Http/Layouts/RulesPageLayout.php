@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Models\Rule;
 
@@ -51,7 +51,7 @@ abstract class RulesPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Lines,
             'title' => 'No rules yet',
-            'text' => 'A rule holds for every agent once it is active.',
+            'text' => 'A rule is something all your agents keep to.',
         ]);
     }
 

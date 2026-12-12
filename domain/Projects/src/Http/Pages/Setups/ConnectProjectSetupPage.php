@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Setups\SetupRegistry;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Models\Project;

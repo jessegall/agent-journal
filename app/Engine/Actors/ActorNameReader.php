@@ -6,7 +6,6 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\ActorNameSource;
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use Illuminate\Contracts\Container\Container;
 
@@ -50,27 +49,12 @@ final readonly class ActorNameReader
     {
         $sources = [];
 
-        foreach ($this->domains->domains() as $domain) {
-            $made = $this->sourcesOf($domain);
+        foreach ($this->domains->providing(ActorNameSourceProvider::class) as $domain) {
+            $classes = $domain->actorNameSources();
+            $made = array_map($this->container->make(...), $classes);
             array_push($sources, ...$made);
         }
 
         return $sources;
-    }
-
-    /**
-     * The sources one domain offers; none for a domain that has no names.
-     *
-     * @return list<ActorNameSource>
-     */
-    private function sourcesOf(Domain $domain): array
-    {
-        if (! $domain instanceof ActorNameSourceProvider) {
-            return [];
-        }
-
-        $classes = $domain->actorNameSources();
-
-        return array_map($this->container->make(...), $classes);
     }
 }

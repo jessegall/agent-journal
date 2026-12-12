@@ -169,7 +169,7 @@ script.head = (args: { code: string | number } | [code: string | number ] | stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -184,7 +184,7 @@ connect.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ connect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -27,12 +27,12 @@ abstract class ChatPanelPageLayout extends ChatPageLayout implements ChildPage
     abstract public static function panelComponent(): PageComponentData;
 
     /**
-     * The page's own panel.
+     * The page itself is the open panel.
      *
-     * @return Option<string>
+     * @return Option<class-string<self>>
      */
-    final protected function openPanelKey(): Option
+    final protected function openPanelPage(): Option
     {
-        return Some::create(static::key());
+        return Some::create(static::class);
     }
 }

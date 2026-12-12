@@ -10,7 +10,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Domain\Chat\Support\ToolUseLabel;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

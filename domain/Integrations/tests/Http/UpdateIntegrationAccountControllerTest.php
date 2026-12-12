@@ -37,6 +37,7 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
 
     public function test_a_wrong_code_is_refused(): void
     {
+        $this->withExceptionHandling();
         $secrets = $this->fakeSecrets();
         $this->fakeGithub();
         $this->waitingAccount($this->actor());
@@ -50,6 +51,7 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
 
     public function test_no_code_is_refused(): void
     {
+        $this->withExceptionHandling();
         $this->fakeSecrets();
 
         $this->post('/integrations/github/connect', ['token' => 'fake-token-for-tests'])->assertForbidden();

@@ -6,9 +6,6 @@ import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated
 
 const panel: ChatPanelData = {
     key: "terminal",
-    label: "Terminal",
-    href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal",
-    component: { owner: "Chat", path: "components/display/ChatActivityPanel" },
     emptyNotice: { icon: "activity", title: "No commands run yet", text: "Commands show here" },
 };
 const layout = { inputLabel: "Input", outputLabel: "Output", noOutputText: "No output yet." } as ChatLayoutData;
@@ -24,7 +21,7 @@ const line = {
 describe("ChatActivityPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
-        document.body.innerHTML = '<div data-chat-panel-options></div>';
+        document.body.innerHTML = "<div data-panel-options></div>";
     });
 
     afterEach(() => (document.body.innerHTML = ""));
@@ -35,7 +32,7 @@ describe("ChatActivityPanel", () => {
 
         expect(view.find("[data-disclosure-detail]").exists()).toBe(false);
 
-        const items = [...document.querySelectorAll<HTMLElement>("[data-chat-panel-view-menu] [role=menuitemradio]")];
+        const items = [...document.querySelectorAll<HTMLElement>("[data-panel-view-menu] [role=menuitemradio]")];
         items.find((item) => item.textContent?.trim() === "With input and output")!.click();
         await flushPromises();
 

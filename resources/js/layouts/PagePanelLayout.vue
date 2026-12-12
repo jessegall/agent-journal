@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { router } from "@inertiajs/vue3";
+import { computed, useTemplateRef } from "vue";
+import IconButton from "@components/button/IconButton.vue";
+import BesidePanel from "@components/layout/BesidePanel.vue";
+import Splitter from "@components/layout/Splitter.vue";
+import Tabs from "@components/tabs/Tabs.vue";
+import type { PagePanelData } from "@/generated/types/core";
+
+/**
+ * A page with its child pages in one panel beside it: each a tab at its own address, the open one drawn below, and a
+ * splitter between the two. A panel that can close has its button; a page with none open is drawn alone.
+ */
+const props = defineProps<{ panel: PagePanelData }>();
+/** The page's share of the width, from 0 to 1. */
+const share = defineModel<number>("share", { default: 0.6 });
+
+const frame = useTemplateRef<HTMLElement>("frame");
+const isOpen = computed(() => props.panel.openKey !== undefined);
+// The page itself stays as it is, so closing the panel never loses the place in it.
+function visit(href: string | undefined): void {
+    if (href !== undefined) router.visit(href, { preserveScroll: true, preserveState: true });
+}
+</script>
+
+<template>
+    <div ref="frame" class="flex h-full min-h-0 flex-1">
+        <div
+            class="flex min-h-0 min-w-0 flex-col"
+            :class="{ 'flex-1': !isOpen }"
+            :style="isOpen ? { flex: `0 0 ${share * 100}%` } : undefined"
+        >
+            <slot />
+        </div>
+        <template v-if="isOpen">
+            <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
+            <BesidePanel :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
+                <header class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border bg-bg pr-3">
+                    <Tabs
+                        :model-value="panel.openKey ?? ''"
+                        class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 flex-1"
+                        :tabs="panel.tabs"
+                        :label="panel.label"
+                        variant="toolbar"
+                        :has-panels="false"
+                        keeps-page-state
+                        data-page-panel-tabs
+                    />
+                    <div class="flex items-center self-center" data-panel-options />
+                    <template v-if="panel.closeHref !== undefined">
+                        <IconButton
+                            icon="close"
+                            size="xs"
+                            class="self-center"
+                            :label="panel.closeLabel"
+                            @click="visit(panel.closeHref)"
+                        />
+                    </template>
+                </header>
+                <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+                    <slot name="panel" />
+                </div>
+            </BesidePanel>
+        </template>
+    </div>
+</template>

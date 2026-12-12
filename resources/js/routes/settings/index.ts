@@ -45,7 +45,7 @@ setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
+* @see Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 export const update = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
+* @see Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 update.url = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +87,7 @@ update.url = (args: { setting: string | number } | [setting: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
+* @see Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 update.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

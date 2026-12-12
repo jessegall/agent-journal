@@ -6,8 +6,8 @@ namespace Domain\Core\Inboxes\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Inboxes\Models\Inbox;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -54,7 +54,7 @@ abstract class InboxesPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Speech,
             'title' => 'No inboxes yet',
-            'text' => 'An inbox holds the messages its members write.',
+            'text' => 'An inbox holds the messages between you and your agents.',
         ]);
     }
 

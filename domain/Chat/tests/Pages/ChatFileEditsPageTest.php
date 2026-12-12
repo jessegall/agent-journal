@@ -38,7 +38,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.openPanelKey', ChatFileEditsPage::key())
+            ->where('layout.panel.openKey', ChatFileEditsPage::key())
             ->has('items', 1)
             ->where('items.0.change.path', 'notes.md')
             ->where('items.0.change.added', 1)

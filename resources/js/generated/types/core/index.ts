@@ -127,6 +127,12 @@ readonly NonRecursive: boolean,
 export type BuildStep = {
 readonly error: string | null,
 };
+export type ChildPageTabData = {
+readonly key: string,
+readonly label: string,
+readonly icon: Icon,
+readonly href: string,
+};
 export type ClassificationRuleData = {
 readonly subcommands: string[],
 readonly actions: Action[],
@@ -656,6 +662,15 @@ readonly title: string,
 readonly text: string,
 };
 export type PageObject = object;
+export type PagePanelData = {
+readonly label: string,
+readonly tabs: ChildPageTabData[],
+readonly openKey?: string,
+readonly component?: PageComponentData,
+readonly closeHref?: string,
+readonly closeLabel: string,
+readonly widthLabel: string,
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PasswordSetupPage = {
 passwordLabel: string,

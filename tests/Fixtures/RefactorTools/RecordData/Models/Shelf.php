@@ -8,7 +8,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Tests\Fixtures\RefactorTools\RecordData\Data\ShelfListItemData;
 
 /**

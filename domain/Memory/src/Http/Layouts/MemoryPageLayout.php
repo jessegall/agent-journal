@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Memory\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Memory\Models\Memory;
 
@@ -51,7 +51,7 @@ abstract class MemoryPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Bulb,
             'title' => 'No memories yet',
-            'text' => 'A memory keeps what matters past the context window.',
+            'text' => 'A memory is something an agent must not forget, however long its conversation gets.',
         ]);
     }
 

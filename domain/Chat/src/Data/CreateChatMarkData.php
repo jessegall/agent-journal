@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;

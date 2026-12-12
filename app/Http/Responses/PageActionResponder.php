@@ -43,14 +43,6 @@ final readonly class PageActionResponder
     }
 
     /**
-     * Goes back to the page with an error under the form's field, for an action the record refused.
-     */
-    public function backWithError(string $field, string $error): RedirectResponse
-    {
-        return $this->redirect->back()->withErrors([$field => $error]);
-    }
-
-    /**
      * Goes where the action names after it, a page of the journal such as the list after a delete, or back, and shows
      * the notice.
      */

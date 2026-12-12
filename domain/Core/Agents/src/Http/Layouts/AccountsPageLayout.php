@@ -8,11 +8,11 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
@@ -93,7 +93,7 @@ abstract class AccountsPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Accounts,
             'title' => 'No accounts yet',
-            'text' => 'An account is the Claude or Codex login agents run on. Connect one and your agents can start.',
+            'text' => 'An account is the login your agents run on. Connect one and they can start.',
         ]);
     }
 

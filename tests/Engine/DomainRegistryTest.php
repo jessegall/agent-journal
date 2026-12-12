@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
@@ -57,6 +58,29 @@ final class DomainRegistryTest extends EngineTestCase
         $this->expectExceptionObject(CircularDomainRequirement::of([SelfRequiringDomain::class, SelfRequiringDomain::class]));
 
         $registry->domains();
+    }
+
+    public function test_only_the_domains_that_offer_a_contract_are_given(): void
+    {
+        $registry = new DomainRegistry([TestDomain::class, BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+
+        $providers = $registry->providing(ActorNameSourceProvider::class);
+
+        $this->assertSame([BoxLabelsDomain::class], array_map(get_class(...), $providers));
+    }
+
+    public function test_a_domain_left_out_takes_what_it_offers_along(): void
+    {
+        $registry = new DomainRegistry([BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+
+        $this->assertSame([], $registry->providing(ActorNameSourceProvider::class));
+    }
+
+    public function test_the_domains_are_made_once(): void
+    {
+        $registry = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+
+        $this->assertSame($registry->domains(), $registry->domains());
     }
 
     /**

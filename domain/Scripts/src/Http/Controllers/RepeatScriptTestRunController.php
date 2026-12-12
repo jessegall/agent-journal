@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptTestRunData;
-use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Http\Requests\ScriptTestRunRequest;
 use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -19,11 +18,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RepeatScriptTestRunController
 {
-    /**
-     * The form field a refusal shows under.
-     */
-    private const string WORKING_COPY_FIELD = 'workingCopy';
-
     private const string DONE = 'Test run again.';
 
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
@@ -36,11 +30,7 @@ final readonly class RepeatScriptTestRunController
         $run = $request->testRun()->getOrThrow(new NotFoundHttpException());
         $data = CreateScriptTestRunData::from(['cases' => $run->cases()]);
 
-        try {
-            $this->commands->dispatch(new CreateScriptTestRunCommand($run->script_id, $data));
-        } catch (ScriptRefused $refused) {
-            return $this->responder->backWithError(self::WORKING_COPY_FIELD, $refused->getMessage());
-        }
+        $this->commands->dispatch(new CreateScriptTestRunCommand($run->script_id, $data));
 
         $address = route('scripts.test', $run->script_id);
 

@@ -15,7 +15,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Domain\Chat\Commands\AnswerChatQuestion\AnswerChatQuestionCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;

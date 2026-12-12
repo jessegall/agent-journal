@@ -3,7 +3,7 @@ import { computed, reactive, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useStoredChoice } from "@shared/useStoredChoice";
-import ChatPanelViewMenu from "../menu/ChatPanelViewMenu.vue";
+import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@generated/types/chat";
 
 /**
@@ -45,7 +45,7 @@ function choose(_index: number, choice: string): void {
 </script>
 
 <template>
-    <ChatPanelViewMenu :options="options" @choose="choose" />
+    <PanelViewMenu :options="options" @choose="choose" />
     <div
         ref="screen"
         class="absolute inset-0 overflow-y-auto bg-term py-2 font-mono text-[12px] leading-[1.65] text-term-text"

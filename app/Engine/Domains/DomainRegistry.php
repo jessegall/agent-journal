@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
@@ -14,12 +15,23 @@ use PhpOption\Option;
  * The domains the journal runs: every core domain under domain/Core, always, then the domains config/journal.php
  * enables by their class.
  */
-final readonly class DomainRegistry
+final class DomainRegistry
 {
+    /**
+     * The domains that run, worked out once.
+     *
+     * @var list<Domain>|null
+     */
+    private array|null $domains = null;
+
     /**
      * @param  list<class-string<Domain>>  $classes  the enabled domains outside core
      */
-    public function __construct(private array $classes, private Filesystem $files, private string $coreFolder) {}
+    public function __construct(
+        private readonly array $classes,
+        private readonly Filesystem $files,
+        private readonly string $coreFolder,
+    ) {}
 
     /**
      * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
@@ -30,16 +42,31 @@ final readonly class DomainRegistry
      */
     public function domains(): array
     {
-        $container = Container::getInstance();
-        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
-        self::assertNoCircularRequirement($domains);
+        return $this->domains ??= $this->enabledDomains();
+    }
 
-        do {
-            $before = count($domains);
-            $domains = self::withRequirementsMet($domains);
-        } while (count($domains) < $before);
+    /**
+     * The domains that run and offer what the contract names, in the order they start.
+     *
+     * @template TContract of object
+     *
+     * @param  class-string<TContract>  $contract
+     * @return list<Domain&TContract>
+     */
+    public function providing(string $contract): array
+    {
+        $providers = [];
 
-        return $domains;
+        foreach ($this->domains() as $domain) {
+            if (Reflector::of($domain::class)->implements($contract)) {
+                /**
+                 * @var Domain&TContract $domain
+                 */
+                $providers[] = $domain;
+            }
+        }
+
+        return $providers;
     }
 
     /**
@@ -53,6 +80,25 @@ final readonly class DomainRegistry
             ...$this->coreClasses(),
             ...$this->classes,
         ];
+    }
+
+    /**
+     * The enabled domains whose requirements are met, made by the container.
+     *
+     * @return list<Domain>
+     */
+    private function enabledDomains(): array
+    {
+        $container = Container::getInstance();
+        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
+        self::assertNoCircularRequirement($domains);
+
+        do {
+            $before = count($domains);
+            $domains = self::withRequirementsMet($domains);
+        } while (count($domains) < $before);
+
+        return $domains;
     }
 
     /**

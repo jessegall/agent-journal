@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
@@ -44,27 +43,12 @@ final readonly class ReaderDecorator
     {
         $additions = [];
 
-        foreach ($this->domains->domains() as $domain) {
-            $made = $this->additionsOf($domain);
+        foreach ($this->domains->providing(ReaderAdditionProvider::class) as $domain) {
+            $classes = $domain->readerAdditions();
+            $made = array_map($this->container->make(...), $classes);
             array_push($additions, ...$made);
         }
 
         return $additions;
-    }
-
-    /**
-     * The parts one domain adds to readers; none for a domain that adds nothing.
-     *
-     * @return list<ReaderAddition>
-     */
-    private function additionsOf(Domain $domain): array
-    {
-        if (! $domain instanceof ReaderAdditionProvider) {
-            return [];
-        }
-
-        $classes = $domain->readerAdditions();
-
-        return array_map($this->container->make(...), $classes);
     }
 }

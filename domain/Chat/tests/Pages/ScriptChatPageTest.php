@@ -33,9 +33,9 @@ final class ScriptChatPageTest extends EngineTestCase
             'inbox' => $chat->id,
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('scripts/Index')
-            ->where('panels.openKey', 'chat')
-            ->where('panels.component.owner', 'Chat')
-            ->where('panels.panels.2.href', route('scripts.chat', $script->id))
+            ->where('panel.openKey', 'chat')
+            ->where('panel.component.owner', 'Chat')
+            ->where('panel.tabs.2.href', route('scripts.chat', $script->id))
             ->where('conversation.key', $chat->id)
             ->where('entries.0.text', 'Hello')
             ->where('script.id', $script->id)

@@ -18,8 +18,6 @@ use Illuminate\Http\Response;
  */
 final readonly class UpdateIntegrationAccountController
 {
-    private const int REFUSED = 403;
-
     public function __construct(private CommandBus $commands) {}
 
     /**
@@ -27,16 +25,12 @@ final readonly class UpdateIntegrationAccountController
      */
     public function __invoke(ConnectRequest $request): Response
     {
-        try {
-            $account = IntegrationAccount::findWaitingOnCode($request->code())
-                ->getOrThrow(IntegrationAccountRefused::codeRefused());
+        $account = IntegrationAccount::findWaitingOnCode($request->code())
+            ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
-            $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);
+        $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);
 
-            $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
-        } catch (IntegrationAccountRefused $refused) {
-            return new Response($refused->refusal, self::REFUSED, ['Content-Type' => 'text/plain']);
-        }
+        $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
 
         return new Response('Connected.', 200, ['Content-Type' => 'text/plain']);
     }

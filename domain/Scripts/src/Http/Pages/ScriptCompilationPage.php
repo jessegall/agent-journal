@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,6 +26,11 @@ final class ScriptCompilationPage extends ScriptPanelPageLayout
     public static function label(): string
     {
         return 'Check';
+    }
+
+    public static function icon(): Icon
+    {
+        return Icon::Todos;
     }
 
     public static function route(): string

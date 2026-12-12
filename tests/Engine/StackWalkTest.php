@@ -11,6 +11,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -87,6 +88,25 @@ final class StackWalkTest extends TestDomainTestCase
 
         $this->assertSame(['boxes.root'], $this->stackTypes());
         $this->assertDatabaseHas('engine_boxes', ['label' => BoxValidationState::CHECKED_LABEL]);
+    }
+
+    public function test_a_root_that_is_missing_goes_under_the_work_that_runs(): void
+    {
+        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', []));
+        ActorFrame::query()->ofTypes(['boxes.root'])->delete();
+
+        $this->dispatch(new PushRootStatesCommand($this->someone->getKey()));
+
+        $this->assertSame(['boxes.check', 'boxes.root'], $this->stackTypes());
+    }
+
+    public function test_the_children_of_a_state_stand_above_it_in_the_order_it_yields_them(): void
+    {
+        $this->listen('SessionStart');
+
+        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.packing', []));
+
+        $this->assertSame(['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.root'], $this->stackTypes());
     }
 
     private function listen(string $event, string $toolName = ''): HookResponse

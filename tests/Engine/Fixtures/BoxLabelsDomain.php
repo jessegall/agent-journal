@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 
 /**
- * A test domain that requires the test domain and brings nothing of its own.
+ * A test domain that requires the test domain and offers names of actors, of which it has none.
  */
-final readonly class BoxLabelsDomain implements Domain
+final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
 {
     /**
      * The labels need the boxes they name.
@@ -108,6 +109,14 @@ final readonly class BoxLabelsDomain implements Domain
     }
 
     public function childPages(): array
+    {
+        return [];
+    }
+
+    /**
+     * No names.
+     */
+    public function actorNameSources(): array
     {
         return [];
     }

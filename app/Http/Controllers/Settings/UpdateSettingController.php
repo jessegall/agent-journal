@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Settings;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Http\Requests\SettingRequest;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
@@ -17,11 +16,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateSettingController
 {
-    /**
-     * The field a refusal of the value shows under.
-     */
-    private const string VALUE_FIELD = 'value';
-
     /**
      * The notice a saved setting shows.
      */
@@ -40,11 +34,7 @@ final readonly class UpdateSettingController
     {
         $actorId = $this->current->actor()->getKey();
 
-        try {
-            $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
-        } catch (SettingRefused $refused) {
-            return $this->responder->backWithError(self::VALUE_FIELD, $refused->getMessage());
-        }
+        $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
 
         return $this->responder->backWithNotice(self::SAVED);
     }

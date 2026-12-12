@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\Icon;
 use Domain\Plans\Models\Plan;
 
 /**

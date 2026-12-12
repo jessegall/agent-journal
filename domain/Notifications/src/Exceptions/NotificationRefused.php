@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a notification is refused; it has a refusal code.
+ * Thrown when a change to a notification is refused.
  */
-final class NotificationRefused extends RuntimeException
+final class NotificationRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a notification's title that is empty or too long.
      */
     public static function invalidTitle(string $value): self
     {
-        return new self('notification.invalid_title', "A notification's title holds 1 to 200 characters, not \"{$value}\".");
+        return new self('notification.invalid_title', "A notification's title holds 1 to 200 characters, not \"{$value}\".", 'title');
     }
 
     /**

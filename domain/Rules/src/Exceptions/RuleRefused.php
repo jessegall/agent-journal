@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a rule is refused; it has a refusal code.
+ * Thrown when a change to a rule is refused.
  */
-final class RuleRefused extends RuntimeException
+final class RuleRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a rule's text that is empty or too long.
      */
     public static function invalidText(string $value): self
     {
-        return new self('rule.invalid_text', "A rule's text holds 1 to 2000 characters, not \"{$value}\".");
+        return new self('rule.invalid_text', "A rule's text holds 1 to 2000 characters, not \"{$value}\".", 'text');
     }
 
     /**

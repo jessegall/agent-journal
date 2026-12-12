@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Plans\Models\Plan;
 
@@ -46,7 +46,7 @@ abstract class PlansPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Flag,
             'title' => 'No plans yet',
-            'text' => 'A plan orders tasks into phases toward one goal.',
+            'text' => 'A plan puts tasks in order, step by step toward one goal.',
         ]);
     }
 

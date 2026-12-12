@@ -6,7 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Core\Inboxes\Models\Message;

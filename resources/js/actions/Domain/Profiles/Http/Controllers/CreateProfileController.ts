@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 const CreateProfileController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateProfileController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 CreateProfileController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateProfileController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:27
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 CreateProfileController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

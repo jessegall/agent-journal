@@ -23,8 +23,13 @@ defineProps<
             :agent-bar="agentBar"
             :agent-activity="agentActivity"
         />
-        <template #panel="{ panel }">
-            <component :is="pageComponent(panel.component)" :panel="panel" :layout="layout" :items="$attrs.items" />
+        <template v-if="layout.panel.component" #panel>
+            <component
+                :is="pageComponent(layout.panel.component)"
+                :panel="layout.openPanel"
+                :layout="layout"
+                :items="$attrs.items"
+            />
         </template>
     </ChatPageLayout>
 </template>

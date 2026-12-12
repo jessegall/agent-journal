@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\Icon;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

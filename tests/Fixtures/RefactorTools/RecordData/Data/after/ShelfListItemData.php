@@ -6,7 +6,7 @@ namespace Tests\Fixtures\RefactorTools\RecordData\Data;
 
 use App\Http\Data\ListPageItemData;
 use Tests\Fixtures\RefactorTools\RecordData\Models\Shelf;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 
 /**
  * A shelf as an item of its list.

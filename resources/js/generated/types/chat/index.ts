@@ -1,5 +1,5 @@
-import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
-import { ScriptVocabularyData, ScriptResource, ScriptCompilationData, ScriptPanelSetData } from '../scripts';
+import { Icon, DriverMarkData, ChildPageTabData, DriverRunFileChangeResource, PagePanelData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -70,7 +70,7 @@ export type ChatConversationData = {
 readonly key: string,
 readonly title: string,
 readonly firstUnreadKey: string | null,
-readonly panels: ChatPanelData[],
+readonly panels: ChildPageTabData[],
 readonly reactions: string[],
 readonly emptyText: string,
 readonly composerPlaceholder: string,
@@ -116,15 +116,11 @@ readonly currentKey: string,
 readonly tabsLabel: string,
 readonly listLabel: string,
 readonly listHref: string,
-readonly panels: ChatPanelData[],
-readonly openPanelKey: string | null,
-readonly closePanelHref: string,
-readonly closePanelLabel: string,
-readonly inspectorLabel: string,
+readonly panel: PagePanelData,
+readonly openPanel: ChatPanelData | null,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
-readonly widthLabel: string,
 readonly newChatLabel: string,
 readonly newChatHref: string,
 };
@@ -164,9 +160,6 @@ conversation?: ChatConversationData,
 };
 export type ChatPanelData = {
 readonly key: string,
-readonly label: string,
-readonly href: string,
-readonly component: PageComponentData,
 readonly emptyNotice: PageNoticeData,
 };
 export type ChatPanelPageLayout = {
@@ -353,7 +346,7 @@ vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
-panels?: ScriptPanelSetData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -377,7 +370,7 @@ vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
-panels?: ScriptPanelSetData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

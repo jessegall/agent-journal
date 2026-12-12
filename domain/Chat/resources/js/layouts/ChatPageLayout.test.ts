@@ -29,27 +29,8 @@ const layout: ChatLayoutData = {
     tabsLabel: "Open chats",
     listLabel: "All chats",
     listHref: "/chats",
-    panels: [
-        {
-            key: "activity",
-            label: "Activity",
-            href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
-            component: { owner: "Chat", path: "components/display/ChatActivityPanel" },
-            emptyNotice: { icon: "activity", title: "No tools used yet", text: "Tools" },
-        },
-        {
-            key: "subagents",
-            label: "Subagents",
-            href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/subagents",
-            component: { owner: "Chat", path: "components/display/ChatActivityPanel" },
-            emptyNotice: { icon: "agents", title: "No subagents started yet", text: "Subagents" },
-        },
-    ],
-    openPanelKey: null,
-    closePanelHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
-    closePanelLabel: "Close the panel",
-    widthLabel: "Width of the chat",
-    inspectorLabel: "Inspector",
+    panel: { label: "Beside the chat", tabs: [], closeLabel: "Close the panel", widthLabel: "Resize the panel" },
+    openPanel: null,
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",
@@ -57,10 +38,7 @@ const layout: ChatLayoutData = {
     newChatHref: "/chats/new",
 };
 
-const slots = {
-    default: () => h("p", "Conversation"),
-    panel: ({ panel }: { panel: { key: string } }) => h("p", `Lines of ${panel.key}`),
-};
+const slots = { default: () => h("p", "Conversation") };
 
 describe("ChatPageLayout", () => {
     beforeEach(() => visit.mockClear());
@@ -69,27 +47,6 @@ describe("ChatPageLayout", () => {
         const page = mount(ChatPageLayout, { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
-        expect(page.find("[data-chat-split]").exists()).toBe(false);
-        expect(page.get("[data-chat-bar]").find('[aria-label="Inspector"]').exists()).toBe(false);
-    });
-
-    it("draws the open panel beside the conversation, its tabs visiting the other panel and its close the chat", async () => {
-        const page = mount(ChatPageLayout, { props: { layout: { ...layout, openPanelKey: "activity" } }, slots });
-
-        expect(page.get("[data-chat-split]").text()).toContain("Lines of activity");
-
-        const subagentsTab = page
-            .findAll("[data-chat-inspector-tabs] [role=tab]")
-            .find((tab) => tab.text() === "Subagents");
-        await subagentsTab?.trigger("click");
-
-        expect(visit).toHaveBeenCalledWith(layout.panels[1]?.href, expect.objectContaining({ preserveState: true }));
-
-        await page.get('[aria-label="Close the panel"]').trigger("click");
-
-        expect(visit).toHaveBeenLastCalledWith(
-            layout.closePanelHref,
-            expect.objectContaining({ preserveScroll: true }),
-        );
+        expect(page.find("[data-page-panel]").exists()).toBe(false);
     });
 });

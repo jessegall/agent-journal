@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
@@ -59,7 +59,7 @@ abstract class TasksPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Todos,
             'title' => 'No tasks yet',
-            'text' => 'A task is one unit of work, logged as it goes.',
+            'text' => 'A task is a piece of work for you or an agent.',
         ]);
     }
 

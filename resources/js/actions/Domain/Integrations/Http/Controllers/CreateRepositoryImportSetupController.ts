@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:32
+* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:29
 * @route '/setup/github/repositories'
 */
 const CreateRepositoryImportSetupController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateRepositoryImportSetupController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:32
+* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:29
 * @route '/setup/github/repositories'
 */
 CreateRepositoryImportSetupController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateRepositoryImportSetupController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:32
+* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:29
 * @route '/setup/github/repositories'
 */
 CreateRepositoryImportSetupController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -11,11 +11,13 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\ChildPages\Data\PagePanelData;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
@@ -30,10 +32,12 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -112,11 +116,11 @@ abstract class ChatPageLayout extends PageObject
     }
 
     /**
-     * The key of the panel the page shows beside the conversation; none for the chat alone.
+     * The panel the page shows beside the conversation; none for the chat alone.
      *
-     * @return Option<string>
+     * @return Option<class-string<ChatPanelPageLayout>>
      */
-    protected function openPanelKey(): Option
+    protected function openPanelPage(): Option
     {
         return None::create();
     }
@@ -130,8 +134,6 @@ abstract class ChatPageLayout extends PageObject
         $viewer = $this->current->actor();
         $tabs = $this->tabsOf($viewer);
         $listHref = route('chats.index');
-        $panels = $this->chatPanels->panelsOf($inbox->id);
-        $closePanelHref = route('chats.show', ['inbox' => $inbox->id]);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -140,18 +142,45 @@ abstract class ChatPageLayout extends PageObject
             ->tabsLabel('Open chats')
             ->listLabel('All chats')
             ->listHref($listHref)
-            ->panels($panels)
-            ->openPanelKey($this->openPanelKey())
-            ->closePanelHref($closePanelHref)
-            ->closePanelLabel('Close the panel')
-            ->inspectorLabel('Inspector')
+            ->panel($this->panelOf($inbox->id))
+            ->openPanel($this->openPanel())
             ->inputLabel('Input')
             ->outputLabel('Output')
             ->noOutputText('No output yet.')
-            ->widthLabel('Width of the chat')
             ->newChatLabel('New chat')
             ->newChatHref(route('chats.new'))
             ->build();
+    }
+
+    /**
+     * What the open panel keeps its choices under and shows while it is empty; none while no panel is open.
+     *
+     * @return Option<ChatPanelData>
+     */
+    private function openPanel(): Option
+    {
+        foreach ($this->openPanelPage() as $page) {
+            return Some::create(ChatPanelData::ofPage($page));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The panel beside the conversation, with the child pages of the chat as its tabs.
+     */
+    private function panelOf(string $inboxId): PagePanelData
+    {
+        $open = $this->openPanelPage();
+        $parameters = ['inbox' => $inboxId];
+
+        return PagePanelData::from([
+            'label' => 'Beside the chat',
+            'tabs' => $this->childPages->tabsOf(ChatPanelPageLayout::class, $parameters),
+            'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),
+            'component' => $open->map(static fn (string $page) => $page::panelComponent())->getOrCall(Optional::create(...)),
+            'closeHref' => route('chats.show', $parameters),
+        ]);
     }
 
     /**

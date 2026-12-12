@@ -37,7 +37,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         $this->useTool($runId, 'Bash', ToolType::Shell, 'journal task list');
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.openPanelKey', ChatTerminalPage::key())
+            ->where('layout.panel.openKey', ChatTerminalPage::key())
             ->has('items', 3)
             ->where('items.0.prompt', ChatTerminalPrompt::Shell->value)
             ->where('items.0.text', 'ls src')

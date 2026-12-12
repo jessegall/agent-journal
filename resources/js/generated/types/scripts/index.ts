@@ -1,4 +1,4 @@
-import { PageActionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon, PageComponentData, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData } from '../core';
+import { PageActionData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -19,7 +19,7 @@ vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
-panels?: ScriptPanelSetData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -50,29 +50,19 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly hasActions: boolean,
 };
-export type ScriptPanelData = {
-readonly key: string,
-readonly label: string,
-readonly href: string,
-};
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
-panels?: ScriptPanelSetData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
-};
-export type ScriptPanelSetData = {
-readonly openKey: string,
-readonly component: PageComponentData,
-readonly panels: ScriptPanelData[],
 };
 export type ScriptProblemData = {
 readonly line: number,
@@ -141,7 +131,7 @@ vocabulary?: ScriptVocabularyData,
 script?: ScriptResource,
 compilation?: ScriptCompilationData,
 revisionNumber?: number,
-panels?: ScriptPanelSetData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

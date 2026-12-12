@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a task is refused; it has a refusal code.
+ * Thrown when a change to a task is refused.
  */
-final class TaskRefused extends RuntimeException
+final class TaskRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a task's title that is empty or too long.
      */
     public static function invalidTitle(string $title): self
     {
-        return new self('task.invalid_title', "A task's title holds 1 to 200 characters, not \"{$title}\".");
+        return new self('task.invalid_title', "A task's title holds 1 to 200 characters, not \"{$title}\".", 'title');
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

@@ -24,7 +24,7 @@ final class ScriptChatStartPageTest extends EngineTestCase
         $address = route('scripts.chat.start', $script->id);
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panels.openKey', 'chat')
+            ->where('panel.openKey', 'chat')
             ->where('start.hasAccount', false)
             ->where('start.addAccountHref', route('accounts.index'))
             ->etc());

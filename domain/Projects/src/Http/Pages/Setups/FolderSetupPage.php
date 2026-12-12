@@ -6,8 +6,8 @@ namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Setups\SetupRegistry;
 use App\Engine\SystemBridge\SystemBridge;
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;

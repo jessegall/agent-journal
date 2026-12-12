@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
  * An account refused, with the refusal code a caller answers by.
  */
-final class AccountRefused extends RuntimeException
+final class AccountRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * Refuses an account whose folder holds no login of the provider.
      */
@@ -37,7 +32,7 @@ final class AccountRefused extends RuntimeException
      */
     public static function loginTakesNoCode(string $loginId): self
     {
-        return new self('account.login_takes_no_code', "Login {$loginId} waits for no code.");
+        return new self('account.login_takes_no_code', "Login {$loginId} waits for no code.", 'code');
     }
 
     /**
@@ -45,6 +40,6 @@ final class AccountRefused extends RuntimeException
      */
     public static function loginEnded(string $loginId): self
     {
-        return new self('account.login_ended', "Login {$loginId} already ended.");
+        return new self('account.login_ended', "Login {$loginId} already ended.", 'code');
     }
 }

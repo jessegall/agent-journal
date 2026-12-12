@@ -6,6 +6,7 @@ namespace App\Http\ChildPages;
 
 use App\Engine\Reflection\Reflector;
 use App\Http\ChildPages\Contracts\ChildPage;
+use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\ChildPages\Exceptions\ChildPageRefused;
 use PhpOption\Option;
 
@@ -63,6 +64,24 @@ final class ChildPageRegistry
         usort($children, self::byPosition(...));
 
         return $children;
+    }
+
+    /**
+     * The child pages of a parent page as its tabs, each at its address for the parent's route values.
+     *
+     * @param  class-string  $parent
+     * @param  array<string, string>  $parameters
+     * @return list<ChildPageTabData>
+     */
+    public function tabsOf(string $parent, array $parameters): array
+    {
+        $tabs = [];
+
+        foreach ($this->childrenOf($parent) as $page) {
+            $tabs[] = ChildPageTabData::ofPage($page, $parameters);
+        }
+
+        return $tabs;
     }
 
     /**

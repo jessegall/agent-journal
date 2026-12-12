@@ -6,9 +6,6 @@ import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@gener
 
 const panel: ChatPanelData = {
     key: "terminal",
-    label: "Terminal",
-    href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal",
-    component: { owner: "Chat", path: "components/display/ChatTerminalPanel" },
     emptyNotice: { icon: "term", title: "No commands run yet", text: "Commands show here" },
 };
 const layout = {} as ChatLayoutData;
@@ -28,7 +25,7 @@ function terminal(items: ChatTerminalLineData[] | undefined) {
 describe("ChatTerminalPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
-        document.body.innerHTML = "<div data-chat-panel-options></div>";
+        document.body.innerHTML = "<div data-panel-options></div>";
     });
 
     afterEach(() => (document.body.innerHTML = ""));

@@ -6,9 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\SystemBridge\Exceptions\FolderRefused;
-use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Engine\SystemBridge\SystemBridge;
-use App\Http\Responses\PageActionResponder;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Requests\ConnectFolderRequest;
@@ -24,7 +22,6 @@ final readonly class ConnectFolderSetupController
     public function __construct(
         private CommandBus $commands,
         private SystemBridge $bridge,
-        private PageActionResponder $responder,
         private Redirector $redirect,
     ) {}
 
@@ -35,11 +32,7 @@ final readonly class ConnectFolderSetupController
     {
         $folder = $request->folder();
 
-        try {
-            $this->assertShown($folder);
-        } catch (FolderRefused|SystemBridgeUnreachable $refusal) {
-            return $this->responder->backWithError('folder', $refusal->getMessage());
-        }
+        $this->assertShown($folder);
 
         $data = CreateProjectData::from(['name' => basename($folder), 'folder' => $folder]);
         $this->commands->dispatch(new CreateProjectCommand($data));

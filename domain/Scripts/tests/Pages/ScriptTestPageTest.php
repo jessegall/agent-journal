@@ -22,7 +22,7 @@ final class ScriptTestPageTest extends EngineTestCase
         $script = $this->script();
 
         $this->get("/scripts/{$script->id}/test")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panels.openKey', 'test')
+            ->where('panel.openKey', 'test')
             ->where('test', null)
             ->etc());
     }
@@ -48,7 +48,7 @@ final class ScriptTestPageTest extends EngineTestCase
         $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
 
         $this->get(route('scripts.test', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panels.openKey', 'test')
+            ->where('panel.openKey', 'test')
             ->where('test.runId', $newest->id)
             ->has('test.runs', 2)
             ->has('test.items', 1)

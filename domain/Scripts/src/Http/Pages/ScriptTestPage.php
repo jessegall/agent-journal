@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use Domain\Scripts\Data\ScriptTestPanelData;
@@ -35,6 +36,11 @@ final class ScriptTestPage extends ScriptPanelPageLayout
     public static function label(): string
     {
         return 'Test';
+    }
+
+    public static function icon(): Icon
+    {
+        return Icon::Activity;
     }
 
     public static function route(): string

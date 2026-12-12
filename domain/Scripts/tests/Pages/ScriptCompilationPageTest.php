@@ -51,10 +51,10 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $script = $this->script();
 
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panels.openKey', 'check')
-            ->where('panels.panels.0.href', route('scripts.show', $script->id))
-            ->where('panels.panels.1.key', 'test')
-            ->where('panels.component.path', 'components/reader/ScriptCompilationPanel')
+            ->where('panel.openKey', 'check')
+            ->where('panel.tabs.0.href', route('scripts.show', $script->id))
+            ->where('panel.tabs.1.key', 'test')
+            ->where('panel.component.path', 'components/reader/ScriptCompilationPanel')
             ->missing('test'));
     }
 

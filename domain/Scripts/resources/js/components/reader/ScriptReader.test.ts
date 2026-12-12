@@ -25,11 +25,13 @@ const panels = [
     {
         key: "check",
         label: "Check",
+        icon: "todos" as const,
         href: "/scripts/s1",
     },
     {
         key: "test",
         label: "Test",
+        icon: "activity" as const,
         href: "/scripts/s1/test",
     },
 ];
@@ -46,13 +48,16 @@ async function editor(problems: { line: number; message: string }[] = [], opened
             script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             revisionNumber: 4,
-            panels: {
+            panel: {
+                label: "Beside the script",
+                closeLabel: "Close",
+                widthLabel: "Resize",
                 openKey: opened.openKey ?? "check",
                 component: {
                     owner: "Scripts",
                     path: `components/reader/${opened.openKey === "test" ? "ScriptTestPanel" : "ScriptCompilationPanel"}`,
                 },
-                panels,
+                tabs: panels,
             },
         },
     });

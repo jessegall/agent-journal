@@ -4,27 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to a profile is refused; it has a refusal code.
+ * Thrown when a change to a profile is refused.
  */
-final class ProfileRefused extends RuntimeException
+final class ProfileRefused extends DomainRefusal
 {
     /**
      * @param  string  $field  the field of the profile's form the refusal is about
      */
-    private function __construct(public readonly string $refusal, public readonly string $field, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for a profile's name that is empty or too long.
      */
     public static function invalidName(string $value): self
     {
-        return new self('profile.invalid_name', 'name', "A profile's name holds 1 to 120 characters, not \"{$value}\".");
+        return new self('profile.invalid_name', "A profile's name holds 1 to 120 characters, not \"{$value}\".", 'name');
     }
 
     /**
@@ -34,7 +29,7 @@ final class ProfileRefused extends RuntimeException
     {
         $message = "A folder of a profile is named from the root of the project, such as docs, not \"{$folder}\".";
 
-        return new self('profile.folder_outside_project', 'folders', $message);
+        return new self('profile.folder_outside_project', $message, 'folders');
     }
 
     /**
@@ -44,7 +39,7 @@ final class ProfileRefused extends RuntimeException
     {
         $message = "A check is one command, and \"{$command}\" is not. Make a check of each command.";
 
-        return new self('profile.requirement_not_one_command', 'requirements', $message);
+        return new self('profile.requirement_not_one_command', $message, 'requirements');
     }
 
     /**
@@ -52,7 +47,7 @@ final class ProfileRefused extends RuntimeException
      */
     public static function hidden(): self
     {
-        return new self('profile.hidden', 'name', 'There is no such profile.');
+        return new self('profile.hidden', 'There is no such profile.', 'name');
     }
 
     /**
@@ -60,6 +55,6 @@ final class ProfileRefused extends RuntimeException
      */
     public static function requirementNameTaken(string $name): self
     {
-        return new self('profile.requirement_name_taken', 'requirements', "Two checks are called \"{$name}\". Give each its own name.");
+        return new self('profile.requirement_name_taken', "Two checks are called \"{$name}\". Give each its own name.", 'requirements');
     }
 }

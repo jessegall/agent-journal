@@ -21,8 +21,6 @@ use PhpOption\Option;
  */
 final readonly class UpdateProjectLinkController
 {
-    private const int REFUSED = 403;
-
     public function __construct(
         #[Config('journal.projects.host_folder')]
         private string|null $hostFolder,
@@ -34,15 +32,11 @@ final readonly class UpdateProjectLinkController
      */
     public function __invoke(LinkFolderRequest $request): Response
     {
-        try {
-            $code = $request->code();
-            $project = Project::findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
-            $data = UpdateProjectLinkData::from(['code' => $code, ...$request->reported()]);
-            $this->commands->dispatch(new UpdateProjectLinkCommand($project->id, $data));
-            $link = $project->currentLink()->getOrThrow(ProjectRefused::linkCodeRefused());
-        } catch (ProjectRefused $refused) {
-            return new Response($refused->getMessage(), self::REFUSED, ['Content-Type' => 'text/plain']);
-        }
+        $code = $request->code();
+        $project = Project::findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
+        $data = UpdateProjectLinkData::from(['code' => $code, ...$request->reported()]);
+        $this->commands->dispatch(new UpdateProjectLinkCommand($project->id, $data));
+        $link = $project->currentLink()->getOrThrow(ProjectRefused::linkCodeRefused());
 
         return new Response($this->responseFor($link, $project->number), 200, ['Content-Type' => 'text/plain']);
     }

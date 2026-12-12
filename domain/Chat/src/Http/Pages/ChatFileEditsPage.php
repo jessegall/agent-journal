@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -41,6 +41,11 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     public static function label(): string
     {
         return 'File edits';
+    }
+
+    public static function icon(): Icon
+    {
+        return Icon::File;
     }
 
     public static function route(): string

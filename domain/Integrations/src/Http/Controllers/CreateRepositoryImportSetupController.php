@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
-use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\SetupGithubData;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +20,6 @@ final readonly class CreateRepositoryImportSetupController
 {
     public function __construct(
         private CommandBus $commands,
-        private PageActionResponder $responder,
         private Redirector $redirect,
     ) {}
 
@@ -33,11 +30,7 @@ final readonly class CreateRepositoryImportSetupController
     {
         $setupGithub = SetupGithubData::fromSession($request->session())->getOrCall(static fn (): never => abort(404));
 
-        try {
-            $import = $this->createImport($setupGithub->accountId, $request->repository());
-        } catch (RepositoryImportRefused $refusal) {
-            return $this->responder->backWithError('repository', $refusal->getMessage());
-        }
+        $import = $this->createImport($setupGithub->accountId, $request->repository());
 
         $setupGithub->withImport($import->id)->keepIn($request->session());
 

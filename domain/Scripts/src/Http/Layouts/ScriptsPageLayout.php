@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
 
@@ -51,7 +51,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Command,
             'title' => 'No scripts yet',
-            'text' => 'A script runs for every agent: ON a trigger, its statements, END.',
+            'text' => 'Scripts change how your agents behave. A script reacts to what an agent does and tells it what to do next.',
         ]);
     }
 

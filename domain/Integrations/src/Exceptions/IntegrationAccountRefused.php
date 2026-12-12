@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * Thrown when a change to an integration account is refused; it has a refusal code.
+ * Thrown when a change to an integration account is refused.
  */
-final class IntegrationAccountRefused extends RuntimeException
+final class IntegrationAccountRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * The refusal for an actor that already holds an account with the service.
      */
@@ -31,7 +26,7 @@ final class IntegrationAccountRefused extends RuntimeException
      */
     public static function codeRefused(): self
     {
-        return new self('integration.code_refused', 'The code is wrong, already used or past its time.');
+        return new self('integration.code_refused', 'The code is wrong, already used or past its time.', 'code');
     }
 
     /**
@@ -47,6 +42,6 @@ final class IntegrationAccountRefused extends RuntimeException
      */
     public static function tokenRefused(string $provider): self
     {
-        return new self('integration.token_refused', "{$provider} does not accept the token.");
+        return new self('integration.token_refused', "{$provider} does not accept the token.", 'token');
     }
 }

@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
-use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Enums\IntegrationProvider;
-use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\GithubTokenRequest;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +23,6 @@ final readonly class ConnectGithubTokenSetupController
 {
     public function __construct(
         private CommandBus $commands,
-        private PageActionResponder $responder,
         private Redirector $redirect,
     ) {}
 
@@ -34,11 +31,7 @@ final readonly class ConnectGithubTokenSetupController
      */
     public function __invoke(GithubTokenRequest $request): RedirectResponse
     {
-        try {
-            $account = $this->createAccount($request->token());
-        } catch (IntegrationAccountRefused $refusal) {
-            return $this->responder->backWithError('token', $refusal->getMessage());
-        }
+        $account = $this->createAccount($request->token());
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 

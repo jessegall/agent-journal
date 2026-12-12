@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Listeners\StopOfflineAgentContainer;
+use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
+use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -59,6 +65,15 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
+    }
+
+    /**
+     * Has a program stopped once its agent is offline or its turn must end.
+     */
+    public function boot(Dispatcher $events): void
+    {
+        $events->listen(ActorPresenceUpdated::class, RequestContainerListener::for(StopOfflineAgentContainer::class));
+        $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
     }
 
     /**

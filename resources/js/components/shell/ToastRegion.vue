@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The corner of the frame where a notice shows for a few seconds: the one a page action flashed, or one any part of the
- * app shows through the shared toasts.
+ * The corner of the frame where a notice shows for a few seconds: the one a page action flashed, a refusal that is about
+ * no field of a form, or one any part of the app shows through the shared toasts.
  */
 import { usePage } from "@inertiajs/vue3";
 import { watch } from "vue";
@@ -16,6 +16,13 @@ watch(
         if (typeof text === "string" && text !== "") showToast(text);
     },
     { immediate: true },
+);
+
+watch(
+    () => page.props.errors,
+    (errors) => {
+        if (errors?.form) showToast(errors.form);
+    },
 );
 </script>
 

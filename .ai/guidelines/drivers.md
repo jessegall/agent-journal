@@ -1,5 +1,9 @@
 # Drivers declare what differs between them
 
+- An agent is the journal's own: its name, number, memories, tasks and chats belong to it, never to the program it runs on
+  or to that program's session. A driver only works for it at the moment, and another one can take over. No table, name or
+  text ties an agent to a program or a session id, and no text of a page names a program, except where the user chooses
+  one or signs in to it.
 - Both drivers run headless: Claude Code with `--print`, Codex with `exec`.
 - No code asks which driver it runs on: no driver key, label, hook protocol or class is compared, matched or tested with instanceof outside that driver's own folder. What differs between drivers is declared by each driver (its adapter or capabilities) and asked of it. `DriverIdentityChecksTest` fails on such a check.
 

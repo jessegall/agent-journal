@@ -6,9 +6,6 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 
 const panel: ChatPanelData = {
     key: "edits",
-    label: "File edits",
-    href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/file-edits",
-    component: { owner: "Chat", path: "components/display/ChatFileEditPanel" },
     emptyNotice: { icon: "file", title: "No files changed yet", text: "Files show here" },
 };
 const entries = Array.from({ length: 8 }, (_, index) => ({ type: "add", text: `line ${index}` }));
@@ -18,7 +15,7 @@ const edit: ChatFileEditData = {
 };
 
 function choiceNamed(label: string): HTMLElement {
-    const items = [...document.querySelectorAll<HTMLElement>("[data-chat-panel-view-menu] [role=menuitemradio]")];
+    const items = [...document.querySelectorAll<HTMLElement>("[data-panel-view-menu] [role=menuitemradio]")];
 
     return items.find((item) => item.textContent?.trim() === label)!;
 }
@@ -26,7 +23,7 @@ function choiceNamed(label: string): HTMLElement {
 describe("ChatFileEditPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
-        document.body.innerHTML = '<div data-chat-panel-options></div>';
+        document.body.innerHTML = "<div data-panel-options></div>";
     });
 
     afterEach(() => (document.body.innerHTML = ""));
@@ -35,7 +32,7 @@ describe("ChatFileEditPanel", () => {
         const view = mount(ChatFileEditPanel, { props: { panel, items: [edit] }, attachTo: document.body });
         await flushPromises();
 
-        expect(document.querySelector("[data-chat-panel-options] [data-chat-panel-view-menu]")).not.toBeNull();
+        expect(document.querySelector("[data-panel-options] [data-panel-view-menu]")).not.toBeNull();
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(5);
 
         choiceNamed("Every line").click();

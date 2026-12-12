@@ -8,12 +8,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\ChildPages\Contracts\ChildPage;
+use App\Http\ChildPages\Data\PagePanelData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Scripts\Data\ScriptCompilationData;
-use Domain\Scripts\Data\ScriptPanelData;
-use Domain\Scripts\Data\ScriptPanelSetData;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Requests\ScriptRequest;
@@ -61,11 +60,11 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
     public ClosureLazy|int $revisionNumber;
 
     /**
-     * The panels beside the editor, and the one this page opens.
+     * The panel beside the editor, with this page open.
      */
     #[Computed]
-    public ClosureLazy|ScriptPanelSetData $panels {
-        get => Lazy::closure($this->panelSet(...));
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure($this->panelOf(...));
     }
 
     /**
@@ -92,21 +91,15 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
     }
 
     /**
-     * Every panel a domain registered for a script, with this page's own as the open one.
+     * The panel beside the editor: every child page a domain registered for a script, with this page open.
      */
-    private function panelSet(): ScriptPanelSetData
+    private function panelOf(): PagePanelData
     {
-        $scriptId = $this->request->recordId();
-        $panels = [];
-
-        foreach ($this->childPages->childrenOf(self::class) as $page) {
-            $panels[] = ScriptPanelData::ofPage($page, $scriptId);
-        }
-
-        return ScriptPanelSetData::from([
+        return PagePanelData::from([
+            'label' => 'Beside the script',
+            'tabs' => $this->childPages->tabsOf(self::class, ['script' => $this->request->recordId()]),
             'openKey' => static::key(),
             'component' => static::panelComponent(),
-            'panels' => $panels,
         ]);
     }
 }

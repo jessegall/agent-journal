@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Exceptions;
 
-use RuntimeException;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
  * A setting refused, with the refusal code a caller answers by.
  */
-final class SettingRefused extends RuntimeException
+final class SettingRefused extends DomainRefusal
 {
-    private function __construct(public readonly string $refusal, string $message)
-    {
-        parent::__construct($message);
-    }
-
     /**
      * Refuses a setting no domain declares.
      */
@@ -29,6 +24,6 @@ final class SettingRefused extends RuntimeException
      */
     public static function wrongType(string $key, string $type): self
     {
-        return new self('setting.wrong_type', "The setting \"{$key}\" holds a {$type}.");
+        return new self('setting.wrong_type', "The setting \"{$key}\" holds a {$type}.", 'value');
     }
 }

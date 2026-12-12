@@ -6,10 +6,12 @@ namespace Tests\Engine\Fixtures;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 
 /**
  * The engine's own test domain: boxes and their books.
@@ -79,15 +81,15 @@ final readonly class TestDomain implements Domain
 
     public function states(): array
     {
-        return [BoxRootState::class, BoxValidationState::class, BoxNoteState::class];
+        return [BoxRootState::class, BoxValidationState::class, BoxNoteState::class, BoxPackingState::class];
     }
 
     /**
-     * The test domain puts no page in the side navigation.
+     * A page without a route in the side navigation.
      */
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
     }
 
     public function childPages(): array

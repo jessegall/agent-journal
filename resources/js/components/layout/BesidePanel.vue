@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * A panel beside a page's own content, such as an agent's terminal beside the chat or beside the agent's page: a raised
- * column with a line on its left, named for screen readers, that asks its owner to close it on Escape.
+ * A panel beside a page's own content, such as its child pages: a raised column with a line on its left, named for screen readers, that asks its owner to close it on Escape.
  */
 defineProps<{ label: string }>();
 const emit = defineEmits<{ close: [] }>();

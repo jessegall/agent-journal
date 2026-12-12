@@ -7,7 +7,6 @@ namespace Domain\Profiles\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Http\Requests\ProfileFormRequest;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Illuminate\Http\RedirectResponse;
@@ -26,11 +25,7 @@ final readonly class UpdateProfileController
      */
     public function __invoke(ProfileRequest $profile, ProfileFormRequest $form): RedirectResponse
     {
-        try {
-            $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $form->changes()));
-        } catch (ProfileRefused $refused) {
-            return $this->responder->backWithError($refused->field, $refused->getMessage());
-        }
+        $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $form->changes()));
 
         return $this->responder->backWithNotice(self::DONE);
     }

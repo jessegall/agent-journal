@@ -7,7 +7,9 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Http\ChildPages\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatPanelData;
 use PhpOption\Option;
 
 /**
@@ -26,15 +28,11 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'tabsLabel',
         'listLabel',
         'listHref',
-        'panels',
-        'openPanelKey',
-        'closePanelHref',
-        'closePanelLabel',
-        'inspectorLabel',
+        'panel',
+        'openPanel',
         'inputLabel',
         'outputLabel',
         'noOutputText',
-        'widthLabel',
         'newChatLabel',
         'newChatHref',
     ];
@@ -91,49 +89,22 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the panels set.
+     * The builder with the panel set.
+     */
+    public function panel(PagePanelData $panel): self
+    {
+        return $this->with('panel', $panel);
+    }
+
+    /**
+     * The builder with the open panel set.
      *
-     * @param  array<mixed>  $panels
+     * @param  Option<ChatPanelData>  $openPanel
      * @return self
      */
-    public function panels(array $panels): self
+    public function openPanel(Option $openPanel): self
     {
-        return $this->with('panels', $panels);
-    }
-
-    /**
-     * The builder with the open panel key set.
-     *
-     * @param  Option<string>  $openPanelKey
-     * @return self
-     */
-    public function openPanelKey(Option $openPanelKey): self
-    {
-        return $this->with('openPanelKey', $openPanelKey);
-    }
-
-    /**
-     * The builder with the close panel href set.
-     */
-    public function closePanelHref(string $closePanelHref): self
-    {
-        return $this->with('closePanelHref', $closePanelHref);
-    }
-
-    /**
-     * The builder with the close panel label set.
-     */
-    public function closePanelLabel(string $closePanelLabel): self
-    {
-        return $this->with('closePanelLabel', $closePanelLabel);
-    }
-
-    /**
-     * The builder with the inspector label set.
-     */
-    public function inspectorLabel(string $inspectorLabel): self
-    {
-        return $this->with('inspectorLabel', $inspectorLabel);
+        return $this->with('openPanel', $openPanel);
     }
 
     /**
@@ -158,14 +129,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function noOutputText(string $noOutputText): self
     {
         return $this->with('noOutputText', $noOutputText);
-    }
-
-    /**
-     * The builder with the width label set.
-     */
-    public function widthLabel(string $widthLabel): self
-    {
-        return $this->with('widthLabel', $widthLabel);
     }
 
     /**

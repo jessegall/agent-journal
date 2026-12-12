@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Notifications\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Enums\Icon;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
@@ -57,7 +57,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return PageNoticeData::from([
             'icon' => Icon::Activity,
             'title' => 'No notifications yet',
-            'text' => 'A notification tells an actor what happened while they were away.',
+            'text' => 'Here you read what happened while you were away.',
         ]);
     }
 

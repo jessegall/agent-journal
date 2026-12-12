@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Enums\Icon;
+use App\Enums\Icon;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Support\ToolUseLabel;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -31,7 +31,7 @@ final class ChatActivityPageTest extends EngineTestCase
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
-            ->where('layout.openPanelKey', ChatActivityPage::key())
+            ->where('layout.panel.openKey', ChatActivityPage::key())
             ->has('items', 2)
             ->where('items.0.label', ToolUseLabel::of('mcp__journal__memories_create'))
             ->where('items.1.line', 'Fix the socket')

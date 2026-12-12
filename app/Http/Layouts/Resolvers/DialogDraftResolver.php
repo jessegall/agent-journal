@@ -30,12 +30,10 @@ final readonly class DialogDraftResolver implements PageResolver
      */
     public function resolve(): DialogDraftData|null
     {
-        foreach ($this->domains->domains() as $domain) {
-            if ($domain instanceof DialogDraftProvider) {
-                $reader = $this->container->make($domain->dialogDraftReader());
+        foreach ($this->domains->providing(DialogDraftProvider::class) as $domain) {
+            $reader = $this->container->make($domain->dialogDraftReader());
 
-                return $reader->newestOf($this->current->actor())->getOrElse(null);
-            }
+            return $reader->newestOf($this->current->actor())->getOrElse(null);
         }
 
         return null;

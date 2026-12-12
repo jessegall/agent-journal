@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -8,36 +7,15 @@ import Icon from "@components/icon/Icon.vue";
 import Tab from "@components/tabs/Tab.vue";
 import TabCount from "@components/tabs/TabCount.vue";
 import Tabs from "@components/tabs/Tabs.vue";
-import BesidePanel from "../components/layout/BesidePanel.vue";
-import Splitter from "../components/layout/Splitter.vue";
+import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
  * The chat page's frame as the design draws it: a 38 px bar with a strip of the viewer's chats, each with its agent's
- * mark, state and unread count, the way to every chat and the panel buttons; the conversation in the reading width, and
- * the chosen panel beside it on a splitter, each panel a page at its own address. The page fills both.
+ * mark, state and unread count, and the way to every chat; the conversation in the reading width, with the chat's child
+ * pages in the panel beside it. The page fills both.
  */
 const props = defineProps<{ layout: ChatLayoutData }>();
-const openPanel = computed(() => props.layout.panels.find((panel) => panel.key === props.layout.openPanelKey) ?? null);
-
-const DEFAULT_SHARE = 0.6;
-const share = ref(DEFAULT_SHARE);
-const page = useTemplateRef<HTMLElement>("page");
-
-const panelTabs = computed(() =>
-    props.layout.panels.map((panel) => ({ key: panel.key, label: panel.label, icon: panel.emptyNotice.icon })),
-);
-const openTab = computed({
-    get: () => openPanel.value?.key ?? "",
-    set: (key: string) =>
-        visitPanel(props.layout.panels.find((panel) => panel.key === key)?.href ?? props.layout.closePanelHref),
-});
-
-// A panel's address keeps the conversation where it was, so moving between panels never jumps the chat.
-function visitPanel(href: string): void {
-    router.visit(href, { preserveScroll: true, preserveState: true });
-}
-
 // Closing a tab takes the chat out of the bar; opening the chat again brings its tab back.
 function closeTab(key: string): void {
     const tab = props.layout.tabs.find((candidate) => candidate.key === key);
@@ -45,10 +23,6 @@ function closeTab(key: string): void {
     if (tab !== undefined) {
         router.post(tab.closeUrl, {}, { preserveScroll: true, preserveState: true, only: ["layout"] });
     }
-}
-
-function closePanel(): void {
-    visitPanel(props.layout.closePanelHref);
 }
 </script>
 
@@ -117,41 +91,11 @@ function closePanel(): void {
                 </span>
             </div>
         </div>
-        <div ref="page" class="flex min-h-0 flex-1">
-            <div
-                class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-col"
-                :style="openPanel ? { flexBasis: `${share * 100}%`, flexGrow: 0, flexShrink: 0 } : undefined"
-                :class="openPanel ? '' : 'flex-1'"
-            >
+        <PagePanelLayout :panel="layout.panel">
+            <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
                 <slot />
             </div>
-            <template v-if="openPanel">
-                <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" :aria-label="layout.widthLabel" />
-                <BesidePanel :label="layout.inspectorLabel" data-chat-split @close="closePanel">
-                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border bg-bg pr-3">
-                        <Tabs
-                            v-model="openTab"
-                            class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 flex-1"
-                            :tabs="panelTabs"
-                            :label="layout.inspectorLabel"
-                            variant="toolbar"
-                            :has-panels="false"
-                            data-chat-inspector-tabs
-                        />
-                        <div class="flex items-center self-center" data-chat-panel-options />
-                        <IconButton
-                            icon="close"
-                            size="xs"
-                            class="self-center"
-                            :label="layout.closePanelLabel"
-                            @click="closePanel"
-                        />
-                    </div>
-                    <div class="relative min-h-0 flex-1 overflow-y-auto">
-                        <slot name="panel" :panel="openPanel" />
-                    </div>
-                </BesidePanel>
-            </template>
-        </div>
+            <template #panel><slot name="panel" /></template>
+        </PagePanelLayout>
     </div>
 </template>

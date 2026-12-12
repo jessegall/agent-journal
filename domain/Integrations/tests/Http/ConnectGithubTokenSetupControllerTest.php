@@ -40,6 +40,7 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
 
     public function test_a_token_github_refuses_goes_back_with_why(): void
     {
+        $this->withExceptionHandling();
         $this->fakeSecrets();
         Http::fake(['api.github.com/*' => Http::response(['message' => 'Bad credentials'], 401)]);
         $this->actor();
