@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\SessionRunner;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesStore;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -33,12 +34,13 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         InboxesStore $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
+        UploadMountResolver $uploads,
     ): void {
         $subject = $runs->lastSubjectOf($this->actorId, self::INBOX_SUBJECT_PREFIX);
         $inboxId = $subject->map(self::inboxIdOf(...));
 
         foreach ($inboxId as $id) {
-            $this->replyIn($id, $inboxes, $sessions, $actors);
+            $this->replyIn($id, $inboxes, $sessions, $actors, $uploads);
         }
     }
 
@@ -50,10 +52,13 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         InboxesStore $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
+        UploadMountResolver $uploads,
     ): void {
         $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
         $actor = $actors->actorOf($this->actorId);
-        $sessionReply = $sessions->request($actor, $agent->sessionSettingsFor($inboxId), $this->notice);
+        $mounts = $uploads->mountsFor($actor);
+        $settings = $agent->sessionSettingsFor($inboxId, $mounts);
+        $sessionReply = $sessions->request($actor, $settings, $this->notice);
 
         if (! $sessionReply->isCompleted) {
             return;

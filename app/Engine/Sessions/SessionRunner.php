@@ -60,6 +60,7 @@ final readonly class SessionRunner
             $settings->workingFolder,
             $resumedSessionId,
             $newSessionId,
+            mounts: $settings->mounts,
         );
     }
 

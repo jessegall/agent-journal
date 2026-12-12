@@ -131,6 +131,15 @@ return [
     | An actor counts as offline once it gave no sign (a page request, a hook call, a tool call) for this many minutes;
     | an agent's container stops when its actor goes offline.
     */
+    /*
+    | The uploads volume as the agent daemon sees it, and where an agent's container finds it: its own chats' folders
+    | and the shared folder.
+    */
+    'uploads' => [
+        'daemon_root' => env('JOURNAL_UPLOADS_DAEMON_ROOT', '/srv/journal/uploads'),
+        'container_root' => '/uploads',
+    ],
+
     'presence' => [
         'offline_after_minutes' => (int) env('JOURNAL_OFFLINE_AFTER_MINUTES', 15),
     ],

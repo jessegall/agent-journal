@@ -171,6 +171,16 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Getters ]----------
 
+    /**
+     * The folder of the uploads volume that holds the files given in the inbox.
+     */
+    public function uploadFolder(): string
+    {
+        $folder = strtolower($this->id);
+
+        return "chats/{$folder}";
+    }
+
     public function asResource(): InboxResource
     {
         return InboxResource::from($this);

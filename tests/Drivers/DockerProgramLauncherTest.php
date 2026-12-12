@@ -45,6 +45,16 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
     }
 
+    public function test_the_folders_a_turn_names_are_mounted_in_the_agent_container(): void
+    {
+        $docker = $this->dockerMock();
+        $chatFiles = new Mount('/srv/journal/uploads/chats/01jinbox', '/uploads/chats/01jinbox', false);
+
+        $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create(), mounts: [$chatFiles]));
+
+        $this->assertContains($chatFiles, $docker->startedContainers[0]->mounts);
+    }
+
     public function test_a_turn_in_another_folder_replaces_the_agent_container(): void
     {
         $docker = $this->dockerMock();

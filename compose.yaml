@@ -273,6 +273,8 @@ services:
             - session-skills-data:/srv/journal/session-skills
             # The kept drivers' stdio folders, at the path the journal names when it mounts a generation's socket folder.
             - driver-stdio-data:/srv/journal/driver-stdio
+            # The files given in chats, at the path the journal names when it mounts a chat's folder into an agent.
+            - uploads-data:/srv/journal/uploads
         networks:
             - agent-egress
         healthcheck:

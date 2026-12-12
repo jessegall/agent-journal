@@ -130,6 +130,7 @@ abstract class InteractiveRun implements RunningDriver
             $this->start->workingFolder,
             $this->start->accountId,
             $this->start->environment,
+            $this->start->mounts,
         );
 
         return $this->launcher->startTerminal($program);

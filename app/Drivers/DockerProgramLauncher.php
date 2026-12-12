@@ -160,7 +160,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             name: $name,
             command: self::IDLE_COMMAND,
             hosts: [self::JOURNAL_HOST => $this->journalAddress],
-            mounts: [$stdio, ...$this->loginMountsOf($start)],
+            mounts: [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
             workingFolder: $start->workingFolder,
         )->withDigestLabel();
         $existing = Option::fromValue($this->docker->inspectNamed($name));

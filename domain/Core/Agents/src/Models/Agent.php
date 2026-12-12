@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
@@ -204,9 +205,13 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
-     * How the agent runs a turn in an inbox: its driver, account, model and effort, in the scratch folder.
+     * How the agent runs a turn in an inbox: its driver, account, model and effort, in the scratch folder, with the
+     * folders of uploaded files given.
+     *
+     * @param  list<Mount>  $mounts
+     * @return SessionSettings
      */
-    public function sessionSettingsFor(string $inboxId): SessionSettings
+    public function sessionSettingsFor(string $inboxId, array $mounts): SessionSettings
     {
         $subject = "inbox:{$inboxId}";
 
@@ -217,6 +222,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
             new Some($this->effort),
             self::WORKING_FOLDER,
             $subject,
+            $mounts,
         );
     }
 

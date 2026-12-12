@@ -41,6 +41,13 @@ return [
             'report' => false,
         ],
 
+        // Every file given in a chat, on the uploads volume: chats/<inbox>/<id>/<name> and shared/<id>/<name>.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/uploads'),
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

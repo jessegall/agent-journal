@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Uploads;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Dtos\Mount;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Models\Upload;
+use Illuminate\Container\Attributes\Config;
+
+/**
+ * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
+ * folder of each of its inboxes that holds files.
+ */
+final readonly class UploadMountResolver
+{
+    public function __construct(
+        private InboxesStore $inboxes,
+        #[Config('journal.uploads.daemon_root')]
+        private string $daemonRoot,
+        #[Config('journal.uploads.container_root')]
+        private string $containerRoot,
+    ) {}
+
+    /**
+     * The mounts for the folders the agent's files lie in; every turn of the agent asks the same, so its container stays
+     * while its files do.
+     *
+     * @return list<Mount>
+     */
+    public function mountsFor(Actor $agent): array
+    {
+        $folders = $this->inboxes->uploadFoldersOf($agent);
+
+        return array_map($this->folderMount(...), $folders);
+    }
+
+    /**
+     * Where the agent's container finds the uploaded file.
+     */
+    public function containerPathOf(Upload $upload): string
+    {
+        return "{$this->containerRoot}/{$upload->stored_path}";
+    }
+
+    /**
+     * The mount of a folder of the uploads volume at the same place under the container's uploads folder.
+     */
+    private function folderMount(string $folder): Mount
+    {
+        return new Mount("{$this->daemonRoot}/{$folder}", "{$this->containerRoot}/{$folder}", false);
+    }
+}

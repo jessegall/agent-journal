@@ -10,11 +10,14 @@ use App\Engine\Domains\ChildModel;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
+use Domain\Core\Inboxes\Events\UploadUpdated;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -65,9 +68,14 @@ final class Upload extends ChildModel
     public const string|null UPDATED_AT = null;
 
     /**
-     * The folder of the local disk uploads are stored in.
+     * The disk on the uploads volume every upload is stored on.
      */
-    private const string FOLDER = 'uploads';
+    private const string DISK = 'uploads';
+
+    /**
+     * The folder of the uploads disk that holds the files anyone may use.
+     */
+    public const string SHARED_FOLDER = 'shared';
 
     /**
      * @return array<string, string>
@@ -93,7 +101,8 @@ final class Upload extends ChildModel
         $upload->name = $file->getClientOriginalName();
         $upload->mime_type = (string) $file->getMimeType();
         $upload->size = (int) $file->getSize();
-        $upload->stored_path = (string) Storage::disk('local')->putFile(self::FOLDER, $file);
+        $folder = $inbox->uploadFolder().'/'.Str::ulid();
+        $upload->stored_path = (string) Storage::disk(self::DISK)->putFileAs($folder, $file, basename($upload->name));
         $upload->save();
         $upload->raise(new UploadCreated($inbox->id, $upload->id));
 
@@ -110,6 +119,29 @@ final class Upload extends ChildModel
         $this->message_id = new Some($message->id);
         $this->save();
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
+    }
+
+    /**
+     * Moves the file to the shared folder, where every agent finds it.
+     */
+    public function share(): void
+    {
+        $this->assertNotShared();
+        $sharedPath = self::SHARED_FOLDER.'/'.Str::ulid().'/'.basename($this->stored_path);
+        Storage::disk(self::DISK)->move($this->stored_path, $sharedPath);
+        $this->stored_path = $sharedPath;
+        $this->save();
+        $this->raise(new UploadUpdated($this->inbox_id, $this->id));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the file lies in the shared folder.
+     */
+    public function isShared(): bool
+    {
+        return str_starts_with($this->stored_path, self::SHARED_FOLDER.'/');
     }
 
     // ----------[ Getters ]----------
@@ -130,7 +162,7 @@ final class Upload extends ChildModel
             return None::create();
         }
 
-        return Option::fromValue(Storage::disk('local')->get($this->stored_path));
+        return Option::fromValue(Storage::disk(self::DISK)->get($this->stored_path));
     }
 
     /**
@@ -138,7 +170,7 @@ final class Upload extends ChildModel
      */
     public function download(): StreamedResponse
     {
-        return Storage::disk('local')->download($this->stored_path, $this->name);
+        return Storage::disk(self::DISK)->download($this->stored_path, $this->name);
     }
 
     public function asResource(): UploadResource
@@ -154,6 +186,18 @@ final class Upload extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to share a file that is shared already.
+     */
+    private function assertNotShared(): void
+    {
+        if ($this->isShared()) {
+            throw InboxRefused::uploadShared($this->id);
+        }
     }
 
     // ----------[ Scopes ]----------

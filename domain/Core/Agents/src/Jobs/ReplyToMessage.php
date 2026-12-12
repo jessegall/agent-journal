@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\SessionReply;
 use App\Engine\Sessions\SessionRunner;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Message;
@@ -26,11 +27,15 @@ final readonly class ReplyToMessage implements ShouldQueue
     /**
      * Answers the message in a new session of the agent.
      */
-    public function handle(InboxesStore $inboxes, SessionRunner $sessions, ActorResolver $actors): void
-    {
+    public function handle(
+        InboxesStore $inboxes,
+        SessionRunner $sessions,
+        ActorResolver $actors,
+        UploadMountResolver $uploads,
+    ): void {
         $agent = Agent::query()->findOrFail($this->agentId);
         $actor = $actors->actorOf($agent->actor_id);
-        $sessionReply = $this->replyOf($agent, $actor, $inboxes, $sessions);
+        $sessionReply = $this->replyOf($agent, $actor, $inboxes, $sessions, $uploads);
 
         if (! $sessionReply->isCompleted) {
             return;
@@ -43,12 +48,18 @@ final readonly class ReplyToMessage implements ShouldQueue
     /**
      * The agent's answer to the message, after it has read every message waiting for it in the inbox.
      */
-    private function replyOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionReply
-    {
+    private function replyOf(
+        Agent $agent,
+        Actor $actor,
+        InboxesStore $inboxes,
+        SessionRunner $sessions,
+        UploadMountResolver $uploads,
+    ): SessionReply {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $this->markWaitingMessagesRead($inboxes, $actor);
-        $settings = $agent->sessionSettingsFor($this->inboxId);
-        $prompt = $this->promptOf($message, $inboxes);
+        $mounts = $uploads->mountsFor($actor);
+        $settings = $agent->sessionSettingsFor($this->inboxId, $mounts);
+        $prompt = $this->promptOf($message, $inboxes, $uploads);
 
         return $sessions->request($actor, $settings, $prompt);
     }
@@ -56,7 +67,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     /**
      * What the agent is asked: the message, after the message it answers as Markdown quote lines when it answers one.
      */
-    private function promptOf(Message $message, InboxesStore $inboxes): string
+    private function promptOf(Message $message, InboxesStore $inboxes, UploadMountResolver $uploads): string
     {
         $replied = $message->replies_to_message_id->map(
             fn (string $repliedId): Message => $inboxes->messageOf($this->inboxId, $repliedId),
@@ -65,7 +76,11 @@ final readonly class ReplyToMessage implements ShouldQueue
         $quote = $replied->map(self::quoteOf(...));
         $body = $message->body;
         $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
-        $attachments = array_map(self::attachmentOf(...), $message->attachedUploads()->all());
+        $attached = $message->attachedUploads()->all();
+        $attachments = array_map(
+            static fn (Upload $upload): string => self::attachmentOf($upload, $uploads),
+            $attached,
+        );
 
         return implode("\n\n", [$text, ...$attachments]);
     }
@@ -74,13 +89,15 @@ final readonly class ReplyToMessage implements ShouldQueue
      * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
      * its name.
      */
-    private static function attachmentOf(Upload $upload): string
+    private static function attachmentOf(Upload $upload, UploadMountResolver $uploads): string
     {
         $mark = '```';
+        $path = $uploads->containerPathOf($upload);
+        $heading = "Attached file {$upload->name}, at {$path}";
 
         return $upload->readableText()
-            ->map(static fn (string $text): string => "Attached file {$upload->name}:\n{$mark}\n{$text}\n{$mark}")
-            ->getOrElse("Attached file {$upload->name} ({$upload->mime_type}), which cannot be shown as text.");
+            ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
+            ->getOrElse("{$heading} ({$upload->mime_type}): open it from there.");
     }
 
     /**

@@ -26,6 +26,7 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
@@ -70,6 +71,7 @@ final readonly class InboxesDomain implements Domain
             DeleteMessageCommand::class,
             RemoveMessageReaderCommand::class,
             CreateUploadCommand::class,
+            UpdateUploadCommand::class,
         ];
     }
 

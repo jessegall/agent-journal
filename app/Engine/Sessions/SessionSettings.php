@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -15,6 +16,7 @@ use PhpOption\Option;
 final readonly class SessionSettings
 {
     /**
+     * @param  list<Mount>  $mounts  folders the agent's container holds besides its own, such as the files given to it
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      * @param  Option<DriverEffort>  $effort  how hard the model thinks; none for the program's own
      * @param  class-string<Driver>  $driver
@@ -26,5 +28,6 @@ final readonly class SessionSettings
         public Option $effort,
         public string $workingFolder,
         public string $subject = '',
+        public array $mounts = [],
     ) {}
 }

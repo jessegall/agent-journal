@@ -129,6 +129,21 @@ final readonly class InboxesStore implements ResourceStore
     }
 
     /**
+     * The folders of the uploads volume a member's files lie in: the shared folder, then the folder of each of its
+     * inboxes that holds a file.
+     *
+     * @return list<string>
+     */
+    public function uploadFoldersOf(Actor $member): array
+    {
+        $inboxes = Inbox::query()->withMember($member)->get();
+        $withUploads = $inboxes->filter(static fn (Inbox $inbox): bool => $inbox->hasUploads());
+        $chatFolders = $withUploads->map(static fn (Inbox $inbox): string => $inbox->uploadFolder());
+
+        return [Upload::SHARED_FOLDER, ...$chatFolders->values()->all()];
+    }
+
+    /**
      * The ids of the inbox's messages another actor wrote that the actor has not read, oldest first.
      *
      * @return list<string>

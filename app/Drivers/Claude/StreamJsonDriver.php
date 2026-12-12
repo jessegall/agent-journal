@@ -58,6 +58,7 @@ final readonly class StreamJsonDriver implements Driver
             $start->workingFolder,
             $start->accountId,
             $start->environment,
+            $start->mounts,
         );
 
         $connection = $this->launcher->start($program);

@@ -31,4 +31,12 @@ final class InboxRefused extends RuntimeException
     {
         return new self('inbox.not_member', "Actor {$actorId} is not a member of inbox {$inboxId}.");
     }
+
+    /**
+     * The refusal to share a file that is shared already.
+     */
+    public static function uploadShared(string $uploadId): self
+    {
+        return new self('inbox.upload_shared', "Upload {$uploadId} is shared already.");
+    }
 }

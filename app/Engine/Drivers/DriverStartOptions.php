@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use PhpOption\Option;
@@ -24,6 +25,7 @@ final readonly class DriverStartOptions
      * @param  Option<string>  $resumedSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
+     * @param  list<Mount>  $mounts  folders the program's container holds besides its own
      */
     public function __construct(
         public string $actorId,
@@ -34,6 +36,7 @@ final readonly class DriverStartOptions
         public Option $resumedSessionId,
         public string $newSessionId,
         public array $environment = [],
+        public array $mounts = [],
     ) {}
 
     /**

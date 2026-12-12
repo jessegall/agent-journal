@@ -31,7 +31,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
     public function test_files_sent_with_a_message_show_on_it_and_download(): void
     {
-        Storage::fake('local');
+        Storage::fake('uploads');
         $chat = $this->chat();
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
 
