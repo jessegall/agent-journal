@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerCommand;
 use Domain\Chat\Data\CreateChatQuestionAnswerData;
@@ -16,7 +15,6 @@ final readonly class AnswerChatQuestionController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
     ) {}
 
@@ -25,12 +23,10 @@ final readonly class AnswerChatQuestionController
      */
     public function __invoke(AnswerChatQuestionRequest $request): RedirectResponse
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
         $data = CreateChatQuestionAnswerData::from(['answer' => $request->answer()]);
 
         $this->commands->dispatch(
             new CreateChatQuestionAnswerCommand(
-                $authenticatedActorId,
                 $request->inboxId(),
                 $request->questionId(),
                 $data,

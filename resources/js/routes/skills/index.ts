@@ -107,7 +107,7 @@ show.head = (args: { skill: string | number } | [skill: string | number ] | stri
 
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

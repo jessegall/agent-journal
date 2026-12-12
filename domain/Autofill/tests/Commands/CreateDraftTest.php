@@ -28,7 +28,7 @@ final class CreateDraftTest extends EngineTestCase
         $actor = $this->actor();
         $this->recordEvents();
 
-        $draft = $this->dispatch(new CreateDraftCommand($actor->getKey(), self::data(self::SENTENCE), new Some($this->chatId($actor)), None::create()));
+        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), new Some($this->chatId($actor)), None::create()));
 
         $this->assertSame(DialogDraftStatus::Waiting, $draft->status);
         $this->assertSame(['title', 'brief'], Draft::query()->findOrFail($draft->id)->fieldNames());
@@ -39,7 +39,8 @@ final class CreateDraftTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $draft = $this->dispatch(new CreateDraftCommand($this->actor()->getKey(), self::data(self::SENTENCE), None::create(), None::create()));
+        $this->actor();
+        $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), None::create(), None::create()));
 
         $this->assertSame(DialogDraftStatus::Refused, $draft->status);
         $this->assertTrue($draft->refusal->isDefined());
@@ -48,7 +49,7 @@ final class CreateDraftTest extends EngineTestCase
     public function test_an_empty_sentence_is_refused(): void
     {
         $actor = $this->actor();
-        $command = new CreateDraftCommand($actor->getKey(), self::data('  '), new Some($this->chatId($actor)), None::create());
+        $command = new CreateDraftCommand(self::data('  '), new Some($this->chatId($actor)), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), DraftRefused::class);
         $this->assertDatabaseCount('drafts', 0);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Laravel\Mcp\Request;
@@ -18,12 +17,12 @@ final class RemoveMessageReactionTool extends MessageReactionTool
     /**
      * The command to run for the reaction the request names.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $inboxId = self::inboxIdOf($request);
         $messageId = self::messageIdOf($request);
         $data = self::reactionOf($request);
 
-        return new RemoveMessageReactionCommand($actor->getKey(), $inboxId, $messageId, $data);
+        return new RemoveMessageReactionCommand($inboxId, $messageId, $data);
     }
 }

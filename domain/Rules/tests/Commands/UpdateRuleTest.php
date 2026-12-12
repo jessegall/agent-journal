@@ -43,6 +43,8 @@ final class UpdateRuleTest extends EngineTestCase
 
     private function rule(): RuleResource
     {
-        return $this->domain(RulesStore::class)->create($this->actor(), CreateRuleData::from(['text' => 'Write plain English.']));
+        $this->actor();
+
+        return $this->domain(RulesStore::class)->create(CreateRuleData::from(['text' => 'Write plain English.']));
     }
 }

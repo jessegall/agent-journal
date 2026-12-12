@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
@@ -36,10 +35,10 @@ final class CreateAgentWaitTool extends CommandTool
     /**
      * Makes the command that records the wait.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateAgentWaitData::from($request->all());
 
-        return new CreateAgentWaitCommand($actor->getKey(), $data);
+        return new CreateAgentWaitCommand($data);
     }
 }

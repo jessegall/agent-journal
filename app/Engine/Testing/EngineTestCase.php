@@ -13,6 +13,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Models\User;
+use Closure;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +61,9 @@ abstract class EngineTestCase extends TestCase
     protected function accountId(): string
     {
         $data = CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()]);
-        $command = new CreateLocalAccountCommand($this->actor()->getKey(), (string) Str::ulid(), $data);
+        $command = new CreateLocalAccountCommand((string) Str::ulid(), $data);
+
+        $this->current()->acting()->getOrCall($this->actor(...));
 
         return $this->dispatch($command)->id;
     }
@@ -72,9 +75,32 @@ abstract class EngineTestCase extends TestCase
     {
         $user = $this->newActor();
         $this->actingAs($user);
-        $this->app->make(CurrentActor::class)->actAs($user);
+        $this->current()->actAs($user);
 
         return $user;
+    }
+
+    /**
+     * Does the work as another actor, such as an agent beside the signed-in user, who acts again after it.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    protected function asActor(Actor|string $actor, Closure $work): mixed
+    {
+        $actorId = $actor instanceof Actor ? $actor->getKey() : $actor;
+
+        return $this->current()->actingAs($actorId, $work);
+    }
+
+    /**
+     * Who acts now.
+     */
+    protected function current(): CurrentActor
+    {
+        return $this->app->make(CurrentActor::class);
     }
 
     /**

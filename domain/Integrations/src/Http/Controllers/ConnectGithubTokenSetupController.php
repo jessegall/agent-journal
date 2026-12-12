@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -25,7 +24,6 @@ use PhpOption\Option;
 final readonly class ConnectGithubTokenSetupController
 {
     public function __construct(
-        private CurrentActor $current,
         private CommandBus $commands,
         private PageActionResponder $responder,
         private Redirector $redirect,
@@ -55,10 +53,9 @@ final readonly class ConnectGithubTokenSetupController
      */
     private function createAccount(Option $token): IntegrationAccountResource
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, $token);
 
-        return $this->commands->dispatch(new CreateIntegrationAccountCommand($authenticatedActorId, $data));
+        return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }
 
     /**

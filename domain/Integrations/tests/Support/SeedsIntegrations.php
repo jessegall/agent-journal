@@ -60,7 +60,7 @@ trait SeedsIntegrations
     {
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
-        return $this->domain(IntegrationsStore::class)->create($actor, $data);
+        return $this->asActor($actor, fn () => $this->domain(IntegrationsStore::class)->create($data));
     }
 
     /**

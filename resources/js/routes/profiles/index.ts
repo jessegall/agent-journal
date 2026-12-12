@@ -107,7 +107,7 @@ show.head = (args: { profile: string | number } | [profile: string | number ] | 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
 * @route '/profiles'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

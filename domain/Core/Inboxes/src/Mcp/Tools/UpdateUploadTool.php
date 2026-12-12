@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
@@ -31,11 +30,11 @@ final class UpdateUploadTool extends CommandTool
     /**
      * The command to run: shares the file.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $inboxId = $request->string('inbox')->toString();
         $uploadId = $request->string('upload')->toString();
 
-        return new UpdateUploadCommand($actor->getKey(), $inboxId, $uploadId);
+        return new UpdateUploadCommand($inboxId, $uploadId);
     }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 const CreateSkillController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateSkillController.definition = {
 
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 CreateSkillController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateSkillController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
+* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
 * @route '/skills'
 */
 CreateSkillController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

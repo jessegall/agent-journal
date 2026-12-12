@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
+* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
 * @route '/setups/{setup}'
 */
 const UpdateSetupRunController = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UpdateSetupRunController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
+* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
 * @route '/setups/{setup}'
 */
 UpdateSetupRunController.url = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ UpdateSetupRunController.url = (args: { setup: string | number } | [setup: strin
 
 /**
 * @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:32
+* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
 * @route '/setups/{setup}'
 */
 UpdateSetupRunController.post = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -27,11 +27,12 @@ final class FilesIndexPageTest extends EngineTestCase
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);
-        $notes = $this->dispatch(new CreateUploadCommand($viewer->getKey(), $chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
-        $this->dispatch(new UpdateUploadCommand($viewer->getKey(), $chat->id, $notes->id));
+        $notes = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $this->dispatch(new UpdateUploadCommand($chat->id, $notes->id));
         $this->travel(1)->minutes();
-        $plan = $this->dispatch(new CreateUploadCommand($viewer->getKey(), $chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)])));
-        $inboxes->createUpload($stranger, $elsewhere->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('secret.txt', 1)]));
+        $plan = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)])));
+        $secret = CreateUploadData::from(['file' => UploadedFile::fake()->create('secret.txt', 1)]);
+        $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('files/Index')

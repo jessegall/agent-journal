@@ -22,10 +22,10 @@ final class UpdateInboxMemberTest extends EngineTestCase
         $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $this->recordEvents();
 
-        $this->dispatch(new UpdateInboxMemberCommand($actor->getKey(), $inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
+        $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $actor->getKey(), 'is_hidden' => true]);
 
-        $this->dispatch(new UpdateInboxMemberCommand($actor->getKey(), $inbox->id, UpdateInboxMemberData::from(['isHidden' => false])));
+        $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => false])));
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $actor->getKey(), 'is_hidden' => false]);
         $this->assertRaised(InboxMemberUpdated::class);
     }
@@ -38,6 +38,6 @@ final class UpdateInboxMemberTest extends EngineTestCase
 
         $this->expectException(InboxRefused::class);
 
-        $this->dispatch(new UpdateInboxMemberCommand($stranger->getKey(), $inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
+        $this->asActor($stranger, fn () => $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true]))));
     }
 }

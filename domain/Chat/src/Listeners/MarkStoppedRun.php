@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\ChatSubject;
@@ -17,7 +18,7 @@ use PhpOption\None;
  */
 final readonly class MarkStoppedRun
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CurrentActor $current, private CommandBus $commands) {}
 
     /**
      * Creates the stopped mark in the chat the run works for; a run for anything else gets none.
@@ -26,7 +27,10 @@ final readonly class MarkStoppedRun
     {
         foreach (ChatSubject::chatIdOf($stop->subject) as $inboxId) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Stopped]);
-            $this->commands->dispatch(new CreateChatMarkCommand($stop->actorId, $inboxId, $data, None::create()));
+            $command = new CreateChatMarkCommand($inboxId, $data, None::create());
+
+            // A user stops the run, and the mark stands among what the stopped agent did.
+            $this->current->actingAs($stop->actorId, fn (): mixed => $this->commands->dispatch($command));
         }
     }
 }

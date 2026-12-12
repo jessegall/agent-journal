@@ -22,12 +22,12 @@ final class CreateCommentTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, CreateCommentData::from([
+        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]), None::create()));
 
-        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, CreateCommentData::from([
+        $second = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]), None::create()));
@@ -39,7 +39,8 @@ final class CreateCommentTest extends EngineTestCase
 
     public function test_a_blank_text_is_refused(): void
     {
-        $command = new CreateCommentCommand($this->actor()->getKey(), CreateCommentData::from([
+        $this->actor();
+        $command = new CreateCommentCommand(CreateCommentData::from([
             'text' => '  ',
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]), None::create());

@@ -26,7 +26,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsStore::class);
 
-        $skill = $skills->create($user, CreateSkillData::from([
+        $skill = $skills->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
@@ -41,7 +41,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $held = $this->tool($agent, ToolType::Write);
         $reading = $this->tool($agent, ToolType::Read);
-        $skills->read($agent, $skill->id);
+        $this->asActor($agent, fn () => $skills->read($skill->id));
         $afterReading = $this->tool($agent, ToolType::Write);
 
         $this->assertNotContains(HookDecision::Deny, $allowed);
@@ -55,7 +55,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
 
-        $this->domain(SkillsStore::class)->create($user, CreateSkillData::from([
+        $this->domain(SkillsStore::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
@@ -76,20 +76,20 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $skills = $this->domain(SkillsStore::class);
 
-        $skill = $skills->create($user, CreateSkillData::from([
+        $skill = $skills->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
             'isRequired' => true,
         ]));
 
-        $skills->create($user, CreateSkillData::from([
+        $skills->create(CreateSkillData::from([
             'name' => 'Tasks',
             'description' => 'Read before declaring a task.',
             'body' => '# Tasks',
         ]));
 
-        $skills->read($agent, $skill->id);
+        $this->asActor($agent, fn () => $skills->read($skill->id));
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));

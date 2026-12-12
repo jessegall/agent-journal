@@ -50,12 +50,12 @@ final class ScriptRunnerTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_REQUIRED_HOOK_STOP, $yields[0]->reason->get());
     }
 
-    public function test_dispatch_builds_the_command_as_the_agent(): void
+    public function test_dispatch_builds_the_command_from_its_named_values(): void
     {
         $yields = $this->runScript('StopRequested', ['stop' => ['closingWords' => 'done']]);
 
         $this->assertInstanceOf(CreateTaskCommand::class, $yields[0]);
-        $this->assertSame('agent-id', $yields[0]->authenticatedActorId);
+        $this->assertSame('done', $yields[0]->data->title);
     }
 
     /**
@@ -65,7 +65,7 @@ final class ScriptRunnerTest extends EngineTestCase
     private function runScript(string $trigger, array $hook): array
     {
         $script = ScriptParser::parse(self::SOURCE);
-        $yields = new ScriptRunner()->run($script, $trigger, ['hook' => $hook], 'agent-id');
+        $yields = new ScriptRunner()->run($script, $trigger, ['hook' => $hook]);
 
         return [
             ...$yields,

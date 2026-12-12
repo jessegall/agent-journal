@@ -30,7 +30,7 @@ final readonly class CreateClonedProject
         $name = basename($event->repository);
         $data = CreateProjectData::from(['name' => $name, 'folder' => $event->folder]);
 
-        $this->commands->dispatch(new CreateClonedProjectCommand($event->actorId, $event->importId, $data));
+        $this->commands->dispatch(new CreateClonedProjectCommand($event->importId, $data));
     }
 
     /**

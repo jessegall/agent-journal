@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -30,7 +29,7 @@ final class DeleteCommentTool extends CommandTool
     /**
      * Makes the command that deletes the comment.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteCommentCommand($request->string('comment')->toString());
     }

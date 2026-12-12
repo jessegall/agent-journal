@@ -30,9 +30,9 @@ final class ActorTasksPageTest extends EngineTestCase
 
     private function taskOf(Actor $actor): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($actor, CreateTaskData::from([
+        return $this->asActor($actor, fn () => $this->domain(TasksStore::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
-        ]));
+        ])));
     }
 }

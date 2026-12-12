@@ -25,8 +25,8 @@ final class CreateMessageTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, CreateMessageData::from(['body' => 'One']), None::create()));
-        $second = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, CreateMessageData::from(['body' => 'Two']), None::create()));
+        $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'One']), None::create()));
+        $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Two']), None::create()));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->getKey(), $second->actorId);
@@ -35,10 +35,11 @@ final class CreateMessageTest extends EngineTestCase
 
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
+        $this->actor();
         $inbox = $this->inboxWith();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateMessageCommand($this->newActor()->getKey(), $inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create())),
+            fn () => $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create())),
             InboxRefused::class,
         );
 

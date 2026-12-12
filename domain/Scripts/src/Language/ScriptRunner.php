@@ -20,9 +20,9 @@ final readonly class ScriptRunner
      * @param  array<string, mixed>  $objects
      * @return iterable<ContextLine|StateResponse|Command>
      */
-    public function run(ParsedScript $script, string $trigger, array $objects, string $actorId): iterable
+    public function run(ParsedScript $script, string $trigger, array $objects): iterable
     {
-        $run = new ScriptRun($objects, $actorId);
+        $run = new ScriptRun($objects);
 
         foreach ($script->handlersOf($trigger) as $handler) {
             foreach ($handler->statements as $statement) {

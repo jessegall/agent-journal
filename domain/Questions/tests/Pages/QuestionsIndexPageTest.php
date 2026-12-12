@@ -29,7 +29,9 @@ final class QuestionsIndexPageTest extends EngineTestCase
 
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsStore::class)->create($this->actor(), CreateQuestionData::from([
+        $this->actor();
+
+        return $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

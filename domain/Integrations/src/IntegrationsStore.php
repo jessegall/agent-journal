@@ -60,9 +60,9 @@ final readonly class IntegrationsStore implements ResourceStore
     /**
      * Creates a waiting account for the actor and gives back its resource, with the line that connects it.
      */
-    public function create(Actor $actor, CreateIntegrationAccountData $data): IntegrationAccountResource
+    public function create(CreateIntegrationAccountData $data): IntegrationAccountResource
     {
-        return $this->commands->dispatch(new CreateIntegrationAccountCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }
 
     /**

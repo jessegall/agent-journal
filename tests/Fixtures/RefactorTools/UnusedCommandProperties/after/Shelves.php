@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\UnusedCommandProperties;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 
 final readonly class StockShelfCommand extends Command
@@ -32,9 +32,9 @@ final readonly class StockShelfHandler extends CommandHandler
 
 final readonly class LabelShelfCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         public string $label,
     ) {}
 }
@@ -50,10 +50,7 @@ final readonly class LabelShelfHandler extends CommandHandler
 
 final readonly class EmptyShelfCommand extends Command implements AuthenticatedCommand
 {
-    public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
-    ) {}
+    use HasAuthenticatedActor;
 }
 
 #[Handles(EmptyShelfCommand::class)]

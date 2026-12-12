@@ -48,7 +48,7 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
         if ($local->isEmpty()) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);
 
-            yield new CreateLocalAccountCommand($command->authenticatedActorId, $command->localAccountId, $data);
+            yield new CreateLocalAccountCommand($command->localAccountId, $data);
         }
 
         $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);

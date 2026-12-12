@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -35,7 +34,7 @@ final class UpdateMemoryTool extends CommandTool
     /**
      * Builds the command that updates the memory.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateMemoryData::from($request);
 

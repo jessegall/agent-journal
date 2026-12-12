@@ -52,7 +52,10 @@ final class TasksRootStateTest extends EngineTestCase
         $agent = $this->domain(ActorsStore::class)->create();
         $actor = $this->domain(ActorsStore::class)->findOrFail($agent->id);
         $tasks = $this->domain(TasksStore::class);
-        $task = $tasks->create($actor, CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.']));
+        $task = $this->asActor($actor, fn () => $tasks->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ])));
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
 
         return $actor;

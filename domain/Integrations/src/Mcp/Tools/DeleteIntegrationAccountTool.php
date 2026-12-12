@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -30,7 +29,7 @@ final class DeleteIntegrationAccountTool extends CommandTool
     /**
      * Builds the command that deletes the account.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteIntegrationAccountCommand($request->string('integration')->toString());
     }

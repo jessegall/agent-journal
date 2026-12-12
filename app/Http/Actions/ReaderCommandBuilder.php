@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Actions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedMethod;
@@ -30,27 +29,23 @@ final readonly class ReaderCommandBuilder
      * @param  class-string<Command>  $command
      * @return Command
      */
-    public function build(string $command, Actor $actor, Request $request): Command
+    public function build(string $command, Request $request): Command
     {
         $parameters = Reflector::of($command)->constructor()->map(self::parametersOf(...))->getOrElse([]);
         $values = [];
 
         foreach ($parameters as $parameter) {
-            $values[] = $this->valueFor($parameter, $actor, $request);
+            $values[] = $this->valueFor($parameter, $request);
         }
 
         return new $command(...$values);
     }
 
     /**
-     * The value of one constructor parameter: the actor, the record, an id the request may send, or the Data it fills.
+     * The value of one constructor parameter: the record, an id the request may send, or the Data it fills.
      */
-    private function valueFor(ReflectedParameter $parameter, Actor $actor, Request $request): mixed
+    private function valueFor(ReflectedParameter $parameter, Request $request): mixed
     {
-        if ($parameter->hasAttribute(AuthenticatedActor::class)) {
-            return $actor->getKey();
-        }
-
         if ($parameter->hasAttribute(Target::class)) {
             return $request->route('target') ?? throw new NotFoundHttpException();
         }

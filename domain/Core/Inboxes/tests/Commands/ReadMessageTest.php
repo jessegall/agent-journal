@@ -23,11 +23,11 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $this->domain(InboxesStore::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $this->recordEvents();
 
-        $this->dispatch(new ReadMessageCommand($reader->getKey(), $inbox->id, $message->id));
-        $this->dispatch(new ReadMessageCommand($reader->getKey(), $inbox->id, $message->id));
+        $this->asActor($reader, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));
+        $this->asActor($reader, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));
 
         $this->assertDatabaseCount('message_readers', 1);
         $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $reader->getKey());
@@ -38,10 +38,10 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $different = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $different->id, CreateMessageData::from(['body' => 'Elsewhere']));
+        $message = $this->domain(InboxesStore::class)->createMessage($different->id, CreateMessageData::from(['body' => 'Elsewhere']));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ReadMessageCommand($writer->getKey(), $inbox->id, $message->id)),
+            fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)),
             ModelNotFoundException::class,
         );
     }

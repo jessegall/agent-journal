@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -32,10 +31,10 @@ final class CreateScriptTool extends CommandTool
     /**
      * The command to run: creates the script.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateScriptData::from($request);
 
-        return new CreateScriptCommand($actor->getKey(), $data);
+        return new CreateScriptCommand($data);
     }
 }

@@ -26,7 +26,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
-        $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
             ->get(route('setup.github.connecting'))

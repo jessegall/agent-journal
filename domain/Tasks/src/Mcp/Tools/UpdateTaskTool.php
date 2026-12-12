@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -36,7 +35,7 @@ final class UpdateTaskTool extends CommandTool
     /**
      * Builds the command that updates the task.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateTaskData::from($request);
 

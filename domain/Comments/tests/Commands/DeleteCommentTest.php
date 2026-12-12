@@ -28,7 +28,9 @@ final class DeleteCommentTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsStore::class)->create($this->actor(), CreateCommentData::from([
+        $this->actor();
+
+        return $this->domain(CommentsStore::class)->create(CreateCommentData::from([
             'text' => 'This needs a test.',
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]));

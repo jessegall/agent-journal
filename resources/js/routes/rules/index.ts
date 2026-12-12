@@ -107,7 +107,7 @@ show.head = (args: { rule: string | number } | [rule: string | number ] | string
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

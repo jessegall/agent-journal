@@ -38,11 +38,11 @@ final class MarkTurnDoneTest extends EngineTestCase
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
 
-        $inboxes->createMessage($user, $chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
         $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
 
         $inboxes->addMember($chat->id, $agent);
-        $inboxes->createMessage($agent, $chat->id, CreateMessageData::from(['body' => 'Hi']));
+        $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hi'])));
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chat->id,
@@ -66,9 +66,9 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
-        $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create()));
+        $this->asActor($agent, fn () => $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create())));
 
-        $inboxes->createMessage($agent, $chat->id, CreateMessageData::from(['body' => 'Partly done']));
+        $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Partly done'])));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done']);
     }

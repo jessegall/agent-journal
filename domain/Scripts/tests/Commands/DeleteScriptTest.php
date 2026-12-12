@@ -28,7 +28,9 @@ final class DeleteScriptTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        return $this->domain(ScriptsStore::class)->create($this->actor(), CreateScriptData::from([
+        $this->actor();
+
+        return $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));

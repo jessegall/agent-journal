@@ -23,7 +23,7 @@ final readonly class DispatchStatement implements Statement
     public function __construct(public string $commandClass, public array $arguments, public int $line) {}
 
     /**
-     * Gives the command as the agent, or a line saying why it could not be built.
+     * Gives the command, which the agent runs, or a line saying why it could not be built.
      */
     public function run(ScriptRun $run): iterable
     {

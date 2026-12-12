@@ -53,7 +53,7 @@ final class AccountsSetupPageTest extends EngineTestCase
         Queue::fake();
         $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $data = new StartAccountLoginData(new CodexAccountProvider());
-        $started = $this->dispatch(new StartAccountLoginCommand($user->getKey(), $data));
+        $started = $this->asActor($user, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
         $challenge = new LoginChallengeData(self::DEVICE_PAGE, new Some(self::DEVICE_CODE));
         $this->dispatch(new ShowAccountLoginChallengeCommand($started->id, $challenge));
 

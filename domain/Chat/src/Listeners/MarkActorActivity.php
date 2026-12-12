@@ -25,10 +25,10 @@ final readonly class MarkActorActivity
      */
     public function handle(ActorActivity $activity): void
     {
-        $authenticatedActorId = $activity->actorId();
+        $actorId = $activity->actorId();
 
         $chat = $this->runs->lastSubjectOf(
-            $authenticatedActorId,
+            $actorId,
             ChatSubject::PREFIX,
         )->flatMap(ChatSubject::chatIdOf(...));
 
@@ -45,7 +45,7 @@ final readonly class MarkActorActivity
             ]);
 
             $this->commands->dispatch(
-                new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),
+                new CreateChatMarkCommand($inboxId, $data, None::create()),
             );
         }
     }

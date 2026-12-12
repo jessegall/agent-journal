@@ -19,7 +19,7 @@ final readonly class UpdateActorPresenceHandler extends CommandHandler
     public function handle(UpdateActorPresenceCommand $command, Actor $actor): void
     {
         $now = Carbon::now();
-        $presence = ActorPresence::query()->ofActor($command->authenticatedActorId)->option();
+        $presence = ActorPresence::query()->ofActor($command->actorId)->option();
 
         if ($presence->isEmpty()) {
             ActorPresence::create($actor, $now);

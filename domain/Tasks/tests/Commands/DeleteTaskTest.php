@@ -19,7 +19,8 @@ final class DeleteTaskTest extends EngineTestCase
     public function test_the_task_goes_with_its_log(): void
     {
         $task = $this->task();
-        $this->domain(TasksStore::class)->createLog($this->actor(), $task->id, CreateTaskLogData::from(['text' => 'Started.']));
+        $this->actor();
+        $this->domain(TasksStore::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
         $this->recordEvents();
 
         $this->dispatch(new DeleteTaskCommand($task->id));
@@ -31,7 +32,9 @@ final class DeleteTaskTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+        $this->actor();
+
+        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

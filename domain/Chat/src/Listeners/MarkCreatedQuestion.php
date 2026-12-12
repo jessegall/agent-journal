@@ -30,10 +30,10 @@ final readonly class MarkCreatedQuestion
      */
     public function handle(QuestionCreated $created): void
     {
-        $authenticatedActorId = $this->questions->findOrFail($created->questionId)->actor_id;
+        $actorId = $this->questions->findOrFail($created->questionId)->actor_id;
 
         $chat = $this->runs->lastSubjectOf(
-            $authenticatedActorId,
+            $actorId,
             ChatSubject::PREFIX,
         )->flatMap(ChatSubject::chatIdOf(...));
 
@@ -41,7 +41,7 @@ final readonly class MarkCreatedQuestion
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Question, 'subject' => $created->questionId]);
 
             $this->commands->dispatch(
-                new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data, None::create()),
+                new CreateChatMarkCommand($inboxId, $data, None::create()),
             );
         }
     }

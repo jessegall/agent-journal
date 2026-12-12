@@ -30,7 +30,7 @@ final readonly class CloseChatTabController
         $viewer = $this->current->actor();
         $inboxId = $request->recordId();
         $data = UpdateInboxMemberData::from(['isHidden' => true]);
-        $this->inboxes->updateMember($viewer, $inboxId, $data);
+        $this->inboxes->updateMember($inboxId, $data);
 
         return $this->redirect->back();
     }

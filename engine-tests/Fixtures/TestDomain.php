@@ -19,7 +19,6 @@ use EngineTests\Fixtures\StockTwoBoxesCommand;
 use EngineTests\Fixtures\StockBoxesTogetherCommand;
 use EngineTests\Fixtures\StockThenFailTogetherCommand;
 use EngineTests\Fixtures\NestCommand;
-use EngineTests\Fixtures\BoxKeeperOnlyCommand;
 
 /**
  * The engine's own test domain: boxes and their books.
@@ -34,6 +33,7 @@ final readonly class TestDomain implements Domain
     public function commands(): array
     {
         return [
+            SignBoxCommand::class,
             StockBoxCommand::class,
             ShelveBookCommand::class,
             FindBookCommand::class,
@@ -43,7 +43,6 @@ final readonly class TestDomain implements Domain
             StockBoxesTogetherCommand::class,
             StockThenFailTogetherCommand::class,
             NestCommand::class,
-            BoxKeeperOnlyCommand::class,
         ];
     }
 

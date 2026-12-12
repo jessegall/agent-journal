@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Http\Actions\ReaderCommandBuilder;
@@ -29,7 +28,6 @@ final readonly class RunReaderActionController
         private HandlerRegistry $handlers,
         private ReaderCommandBuilder $builder,
         private CommandBus $commands,
-        private CurrentActor $current,
         private PageActionResponder $responder,
     ) {}
 
@@ -39,7 +37,7 @@ final readonly class RunReaderActionController
     public function __invoke(Request $request, string $command): RedirectResponse
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
-        $built = $this->builder->build($class, $this->current->actor(), $request);
+        $built = $this->builder->build($class, $request);
         $result = $this->commands->dispatch($built);
         $notice = $this->noticeOf($result, $request);
 

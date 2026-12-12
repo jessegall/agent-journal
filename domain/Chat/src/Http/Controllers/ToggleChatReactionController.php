@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Http\Requests\ToggleChatReactionRequest;
@@ -16,7 +15,6 @@ final readonly class ToggleChatReactionController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
     ) {}
 
@@ -25,11 +23,10 @@ final readonly class ToggleChatReactionController
      */
     public function __invoke(ToggleChatReactionRequest $request): RedirectResponse
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
         $data = MessageReactionData::from(['reaction' => $request->reaction()]);
 
         $this->commands->dispatch(
-            new UpdateChatReactionCommand($authenticatedActorId, $request->inboxId(), $request->messageId(), $data),
+            new UpdateChatReactionCommand($request->inboxId(), $request->messageId(), $data),
         );
 
         return $this->redirect->back();

@@ -133,7 +133,7 @@ final class ShellLineStateTest extends EngineTestCase
             'actions' => [Action::Read],
         ]);
 
-        $this->dispatch(new CreateShellClassificationCommand($actorId, $data));
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateShellClassificationCommand($data)));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
     }

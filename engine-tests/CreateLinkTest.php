@@ -18,8 +18,8 @@ final class CreateLinkTest extends EngineTestCase
         $authenticatedActorId = $this->actor()->getKey();
         $this->recordEvents();
 
-        $link = $this->dispatch(new CreateLinkCommand($authenticatedActorId, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
-        $again = new CreateLinkCommand($authenticatedActorId, 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $link = $this->dispatch(new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
+        $again = new CreateLinkCommand('plan:01JBBBBBBBBBBBBBBBBBBBBBBB', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->assertSame('task:01JAAAAAAAAAAAAAAAAAAAAAAA', $link->source);
         $this->assertRaised(LinkCreated::class);
@@ -28,7 +28,8 @@ final class CreateLinkTest extends EngineTestCase
 
     public function test_a_record_is_not_linked_to_itself(): void
     {
-        $command = new CreateLinkCommand($this->actor()->getKey(), 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $this->actor();
+        $command = new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->assertThrows(fn () => $this->dispatch($command), LinkRefused::class);
         $this->assertDatabaseCount('record_links', 0);

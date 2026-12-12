@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -35,11 +34,11 @@ final class CreateChatMarkTool extends CommandTool
     /**
      * Makes the command that creates the chat mark.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $inboxId = $request->string('inbox')->toString();
         $data = CreateChatMarkData::from($request);
 
-        return new CreateChatMarkCommand($actor->getKey(), $inboxId, $data, None::create());
+        return new CreateChatMarkCommand($inboxId, $data, None::create());
     }
 }

@@ -48,9 +48,9 @@ final readonly class RemindersStore implements ResourceStore
     /**
      * Creates a reminder for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateReminderData $data): ReminderResource
+    public function create(CreateReminderData $data): ReminderResource
     {
-        return $this->commands->dispatch(new CreateReminderCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateReminderCommand($data));
     }
 
     /**

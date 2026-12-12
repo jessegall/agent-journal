@@ -90,7 +90,8 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         Queue::fake();
         $data = new StartAccountLoginData($provider);
-        $started = $this->dispatch(new StartAccountLoginCommand($this->actor()->getKey(), $data));
+        $this->actor();
+        $started = $this->dispatch(new StartAccountLoginCommand($data));
         Queue::assertPushed(RunAccountLogin::class);
 
         return AccountLogin::query()->findOrFail($started->id);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -30,7 +29,7 @@ final class DeleteMemoryTool extends CommandTool
     /**
      * Builds the command that deletes the memory.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteMemoryCommand($request->string('memory')->toString());
     }

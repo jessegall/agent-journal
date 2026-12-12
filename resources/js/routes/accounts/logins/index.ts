@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:26
 * @route '/accounts/logins'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:26
 * @route '/accounts/logins'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:26
 * @route '/accounts/logins'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

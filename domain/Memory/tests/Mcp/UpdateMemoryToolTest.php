@@ -31,7 +31,9 @@ final class UpdateMemoryToolTest extends EngineTestCase
 
     private function memory(): MemoryResource
     {
-        return $this->domain(MemoryStore::class)->create($this->actor(), CreateMemoryData::from([
+        $this->actor();
+
+        return $this->domain(MemoryStore::class)->create(CreateMemoryData::from([
             'text' => 'Run only the domain tests.',
             'weight' => 9,
         ]));

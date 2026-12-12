@@ -19,7 +19,8 @@ final class CreateScriptTest extends EngineTestCase
         $this->recordEvents();
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
-        $script = $this->dispatch(new CreateScriptCommand($this->actor()->getKey(), CreateScriptData::from([
+        $this->actor();
+        $script = $this->dispatch(new CreateScriptCommand(CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
         ])));
@@ -35,7 +36,8 @@ final class CreateScriptTest extends EngineTestCase
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\n",
         ]);
 
-        $command = new CreateScriptCommand($this->actor()->getKey(), $data);
+        $this->actor();
+        $command = new CreateScriptCommand($data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
         $this->assertDatabaseCount('scripts', 0);
@@ -52,13 +54,14 @@ final class CreateScriptTest extends EngineTestCase
 
         $runData = CreateScriptData::from(['name' => 'Run', 'source' => "ON STOP\n  RUN tests\nEND\n"]);
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $unknownData)), ScriptRefused::class);
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $runData)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($unknownData)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($runData)), ScriptRefused::class);
     }
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateScriptCommand($this->actor()->getKey(), CreateScriptData::from([
+        $this->actor();
+        $command = new CreateScriptCommand(CreateScriptData::from([
             'name' => '  ',
             'source' => "ON STOP\nEND\n",
         ]));

@@ -18,7 +18,7 @@ final class CreateProjectLinkControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $created = $this->domain(ProjectsStore::class)->create($actor, CreateProjectData::from([
+        $created = $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
         ]));

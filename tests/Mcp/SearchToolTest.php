@@ -16,7 +16,8 @@ final class SearchToolTest extends EngineTestCase
 {
     public function test_the_hits_name_their_records(): void
     {
-        $task = $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', ''));
+        $this->actor();
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', ''));
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()

@@ -21,12 +21,12 @@ final class CreateProjectTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProjectCommand($authenticatedActorId, CreateProjectData::from([
+        $first = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,
             'folder' => '/Users/someone/projects/agent-journal',
         ])));
 
-        $second = $this->dispatch(new CreateProjectCommand($authenticatedActorId, CreateProjectData::from([
+        $second = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,
             'folder' => '/Users/someone/projects/agent-journal',
         ])));
@@ -38,7 +38,8 @@ final class CreateProjectTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateProjectCommand($this->actor()->getKey(), CreateProjectData::from([
+        $this->actor();
+        $command = new CreateProjectCommand(CreateProjectData::from([
             'name' => '  ',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

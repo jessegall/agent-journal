@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Listeners;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
@@ -15,10 +16,15 @@ use App\Engine\States\StateTypeRegistry;
  */
 final readonly class DeliverEventToStateStack
 {
-    public function __construct(private StateTypeRegistry $types, private CommandBus $commands) {}
+    public function __construct(
+        private StateTypeRegistry $types,
+        private CurrentActor $current,
+        private CommandBus $commands,
+    ) {}
 
     /**
-     * Sends the event to the states of the actors that handle it.
+     * Sends the event to the states of the actors that handle it, each acting as its own actor: what a state yields is
+     * never done as whoever caused the event.
      */
     public function handle(BusMessage $event): void
     {
@@ -29,7 +35,9 @@ final readonly class DeliverEventToStateStack
         }
 
         foreach (ActorFrame::actorIdsHolding($listeners) as $actorId) {
-            $this->commands->dispatch(new ListenEventCommand($actorId, $event));
+            $command = new ListenEventCommand($actorId, $event);
+
+            $this->current->actingAs($actorId, fn (): mixed => $this->commands->dispatch($command));
         }
     }
 }

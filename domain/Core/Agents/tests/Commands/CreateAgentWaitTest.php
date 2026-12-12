@@ -31,10 +31,10 @@ final class CreateAgentWaitTest extends EngineTestCase
         $actorId = $this->runningCommandOf();
         $this->recordEvents();
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => ' npm test ',
             'title' => self::TITLE,
-        ])));
+        ]))));
 
         $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->actorId === $actorId
             && $created->segmentId === self::SEGMENT
@@ -47,10 +47,10 @@ final class CreateAgentWaitTest extends EngineTestCase
         $actorId = $this->runningCommandOf('npm test > /tmp/test.log');
         $this->recordEvents();
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ])));
+        ]))));
 
         $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->segmentId === self::SEGMENT);
     }
@@ -66,10 +66,10 @@ final class CreateAgentWaitTest extends EngineTestCase
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ])));
+        ]))));
     }
 
     public function test_another_agents_command_is_refused(): void
@@ -79,10 +79,10 @@ final class CreateAgentWaitTest extends EngineTestCase
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
 
-        $this->dispatch(new CreateAgentWaitCommand($secondActorId, CreateAgentWaitData::from([
+        $this->asActor($secondActorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ])));
+        ]))));
     }
 
     /**

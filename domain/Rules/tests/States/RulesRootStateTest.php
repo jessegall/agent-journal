@@ -24,9 +24,9 @@ final class RulesRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $rules = $this->domain(RulesStore::class);
-        $first = $rules->create($user, CreateRuleData::from(['text' => 'Run the judge before a commit.']));
-        $rules->create($user, CreateRuleData::from(['text' => 'Never push on Fridays.']));
-        $second = $rules->create($user, CreateRuleData::from(['text' => 'Name things plainly.']));
+        $first = $rules->create(CreateRuleData::from(['text' => 'Run the judge before a commit.']));
+        $rules->create(CreateRuleData::from(['text' => 'Never push on Fridays.']));
+        $second = $rules->create(CreateRuleData::from(['text' => 'Name things plainly.']));
         $rules->update($first->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
         $rules->update($second->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
         $agent = $this->domain(ActorsStore::class)->create();

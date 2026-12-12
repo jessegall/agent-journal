@@ -18,7 +18,7 @@ final readonly class CreateShellSegmentsHandler extends CommandHandler
      */
     public function handle(CreateShellSegmentsCommand $command): void
     {
-        $this->segments->register($command->authenticatedActorId, $command->toolCallId, $command->segments);
-        $this->segments->rememberLine($command->authenticatedActorId, $command->command, $command->line);
+        $this->segments->register($command->actorId, $command->toolCallId, $command->segments);
+        $this->segments->rememberLine($command->actorId, $command->command, $command->line);
     }
 }

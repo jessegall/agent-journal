@@ -25,7 +25,7 @@ final class MarkCreatedQuestionTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
 
-        $question = $this->domain(QuestionsStore::class)->create($actor, CreateQuestionData::from([
+        $question = $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));
@@ -39,7 +39,8 @@ final class MarkCreatedQuestionTest extends EngineTestCase
 
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
-        $this->domain(QuestionsStore::class)->create($this->actor(), CreateQuestionData::from([
+        $this->actor();
+        $this->domain(QuestionsStore::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

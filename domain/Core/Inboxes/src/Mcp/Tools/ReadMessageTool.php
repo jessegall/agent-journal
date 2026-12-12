@@ -31,8 +31,8 @@ final class ReadMessageTool extends CommandTool
     /**
      * The command to run: records the actor as a reader of the message.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
-        return new ReadMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());
+        return new ReadMessageCommand($request->string('inbox')->toString(), $request->string('message')->toString());
     }
 }

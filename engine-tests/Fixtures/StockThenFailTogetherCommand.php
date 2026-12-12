@@ -4,17 +4,11 @@ declare(strict_types=1);
 
 namespace EngineTests\Fixtures;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
 
 /**
  * Stocks a box, then fails, in one transaction.
  */
-final readonly class StockThenFailTogetherCommand extends Command implements AuthenticatedCommand
+final readonly class StockThenFailTogetherCommand extends Command
 {
-    public function __construct(
-        #[AuthenticatedActor]
-        public string $authenticatedActorId,
-    ) {}
 }

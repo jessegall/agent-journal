@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Data\CreateChatMessageData;
@@ -19,7 +18,6 @@ final readonly class WriteChatMessageController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
     ) {}
 
@@ -28,12 +26,11 @@ final readonly class WriteChatMessageController
      */
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
         $data = CreateChatMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
         $repliesToMessageId = $request->repliesToMessageId();
 
         $this->commands->dispatch(
-            new CreateChatMessageCommand($authenticatedActorId, $request->inboxId(), $data, $repliesToMessageId),
+            new CreateChatMessageCommand($request->inboxId(), $data, $repliesToMessageId),
         );
 
         return $this->redirect->back();

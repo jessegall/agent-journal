@@ -21,7 +21,7 @@ final class AddMessageReactionToolTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
-        $message = $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
 
         $arguments = [
             'inbox' => $inbox->id,

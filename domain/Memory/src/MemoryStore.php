@@ -48,9 +48,9 @@ final readonly class MemoryStore implements ResourceStore
     /**
      * Creates a memory for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateMemoryData $data): MemoryResource
+    public function create(CreateMemoryData $data): MemoryResource
     {
-        return $this->commands->dispatch(new CreateMemoryCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateMemoryCommand($data));
     }
 
     /**

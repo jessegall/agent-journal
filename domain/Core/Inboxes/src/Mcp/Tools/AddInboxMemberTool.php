@@ -31,7 +31,7 @@ final class AddInboxMemberTool extends CommandTool
     /**
      * The command to run: adds the actor to the inbox.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new AddInboxMemberCommand($request->string('inbox')->toString(), $request->string('member')->toString());
     }

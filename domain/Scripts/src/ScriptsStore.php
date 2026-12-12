@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -48,9 +47,9 @@ final readonly class ScriptsStore implements ResourceStore
     /**
      * Creates a script.
      */
-    public function create(Actor $actor, CreateScriptData $data): ScriptResource
+    public function create(CreateScriptData $data): ScriptResource
     {
-        return $this->commands->dispatch(new CreateScriptCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateScriptCommand($data));
     }
 
     /**

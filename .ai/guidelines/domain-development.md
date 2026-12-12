@@ -55,12 +55,15 @@ code. Read it before writing or changing a domain.
 
 ## Commands and handlers
 
-- A command whose handler uses the actor implements `AuthenticatedCommand` and holds
-  `#[AuthenticatedActor] public string $authenticatedActorId`; a command whose handler does not use it
-  carries none, and keeps no other property its handler does not use; the acting actor travels only that way, never read from CurrentActor in a handler (`AuthenticatedActorValidator`) (`UnusedCommandPropertyValidator`,
-  `php tools/refactor unused-command-properties --apply`). Its root targets
-  `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
-  `public string $<role>Id`, and at most one Data of plain values checked by attributes.
+- Nobody passes a command the actor it runs as. A command whose handler uses that actor implements
+  `AuthenticatedCommand` and uses the trait `HasAuthenticatedActor`; the bus fills it with the signed-in actor and binds
+  it to the handler's `$actor` (`AuthenticatedActorValidator`, `php tools/refactor authenticated-actors --apply`). A
+  command whose handler does not use the actor is a plain command, and keeps no property its handler does not use
+  (`UnusedCommandPropertyValidator`, `php tools/refactor unused-command-properties --apply`).
+- Who acts lives in Laravel's context (`CurrentActor`), so a queued job or listener acts as whoever queued it. Work that
+  another actor does, such as an agent answering a user, runs in `CurrentActor::actingAs($actorId, $work)`. An event
+  reaches a state as the actor whose stack it is on.
+- A command about an actor, such as whose presence or state stack changes, names that actor as a target.
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
   (`CommandDataIdsValidator`). An id that may be missing is an `Option<string>` parameter, and a
   reader action fills it from the request value of the same name.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\SessionRunner;
@@ -35,12 +36,16 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
+        CurrentActor $current,
     ): void {
         $subject = $runs->lastSubjectOf($this->actorId, self::INBOX_SUBJECT_PREFIX);
         $inboxId = $subject->map(self::inboxIdOf(...));
 
         foreach ($inboxId as $id) {
-            $this->replyIn($id, $inboxes, $sessions, $actors, $uploads);
+            $current->actingAs(
+                $this->actorId,
+                fn () => $this->replyIn($id, $inboxes, $sessions, $actors, $uploads),
+            );
         }
     }
 
@@ -65,7 +70,7 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         }
 
         $reply = CreateMessageData::from(['body' => $sessionReply->text]);
-        $inboxes->createMessage($actor, $inboxId, $reply);
+        $inboxes->createMessage($inboxId, $reply);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -34,10 +33,10 @@ final class CreateSkillTool extends CommandTool
     /**
      * Builds the command that creates the skill.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateSkillData::from($request);
 
-        return new CreateSkillCommand($actor->getKey(), $data);
+        return new CreateSkillCommand($data);
     }
 }

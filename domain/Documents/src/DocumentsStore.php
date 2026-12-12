@@ -48,18 +48,17 @@ final readonly class DocumentsStore implements ResourceStore
     /**
      * Creates a document for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateDocumentData $data): DocumentResource
+    public function create(CreateDocumentData $data): DocumentResource
     {
-        return $this->commands->dispatch(new CreateDocumentCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateDocumentCommand($data));
     }
 
     /**
      * Updates the document and gives back its resource.
      */
-    public function update(Actor $actor, string $documentId, UpdateDocumentData $data): DocumentResource
+    public function update(string $documentId, UpdateDocumentData $data): DocumentResource
     {
         return $this->commands->dispatch(new UpdateDocumentCommand(
-            $actor->getKey(),
             $documentId,
             $data,
         ));

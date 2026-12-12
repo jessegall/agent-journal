@@ -61,7 +61,7 @@ final class HookControllerTest extends EngineTestCase
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create()->id);
         $tasks = $this->domain(TasksStore::class);
-        $task = $tasks->create($agent, CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.']));
+        $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.'])));
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
         $this->recordEvents();

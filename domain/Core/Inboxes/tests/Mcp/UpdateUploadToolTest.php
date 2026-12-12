@@ -24,7 +24,7 @@ final class UpdateUploadToolTest extends EngineTestCase
         $member = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$member]);
-        $upload = $inboxes->createUpload($member, $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]));
+        $upload = $inboxes->createUpload($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]));
 
         JournalServer::tool(UpdateUploadTool::class, [
             'inbox' => $inbox->id,

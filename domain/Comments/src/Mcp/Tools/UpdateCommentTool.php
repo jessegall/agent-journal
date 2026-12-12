@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
@@ -33,7 +32,7 @@ final class UpdateCommentTool extends CommandTool
     /**
      * Makes the command that updates the comment.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateCommentData::from($request);
 

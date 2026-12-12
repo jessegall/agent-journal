@@ -18,9 +18,9 @@ final class SearchTest extends EngineTestCase
     public function test_words_are_found_across_domains(): void
     {
         $actor = $this->actor();
-        $task = $this->domain(TasksStore::class)->create($actor, new CreateTaskData('Fix the socket', ''));
-        $rule = $this->domain(RulesStore::class)->create($actor, new CreateRuleData('Close every socket you open.'));
-        $this->domain(TasksStore::class)->create($actor, new CreateTaskData('Write the docs', ''));
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', ''));
+        $rule = $this->domain(RulesStore::class)->create(new CreateRuleData('Close every socket you open.'));
+        $this->domain(TasksStore::class)->create(new CreateTaskData('Write the docs', ''));
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
@@ -32,8 +32,8 @@ final class SearchTest extends EngineTestCase
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksStore::class);
-        $tasks->create($actor, new CreateTaskData('Socket one', ''));
-        $tasks->create($actor, new CreateTaskData('Socket two', ''));
+        $tasks->create(new CreateTaskData('Socket one', ''));
+        $tasks->create(new CreateTaskData('Socket two', ''));
         $search = $this->app->make(Search::class);
 
         $this->assertSame([], $search->find('   '));

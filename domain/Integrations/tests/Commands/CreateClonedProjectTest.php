@@ -26,10 +26,10 @@ final class CreateClonedProjectTest extends EngineTestCase
         $this->fakeGithub();
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
-        $import = $this->dispatch(new CreateRepositoryImportCommand($owner->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
         $data = CreateProjectData::from(['name' => 'hello', 'folder' => $import->folder]);
 
-        $cloned = $this->dispatch(new CreateClonedProjectCommand($owner->getKey(), $import->id, $data));
+        $cloned = $this->dispatch(new CreateClonedProjectCommand($import->id, $data));
 
         $this->assertSame(RepositoryImportStatus::Cloned, $cloned->status);
 

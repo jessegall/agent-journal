@@ -62,7 +62,7 @@ show.head = (args: { inbox: string | number, upload: string | number } | [inbox:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:24
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 export const share = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -77,7 +77,7 @@ share.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:24
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 share.url = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ share.url = (args: { inbox: string | number, upload: string | number } | [inbox:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:24
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 share.post = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({

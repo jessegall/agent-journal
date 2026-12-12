@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\CreateTerminalSession;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -18,9 +18,9 @@ use Domain\Terminals\Commands\TerminalCommand;
  */
 final readonly class CreateTerminalSessionCommand extends TerminalCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
-        #[AuthenticatedActor]
-        public string $authenticatedActorId,
         #[Target(Project::class)]
         public string $projectId,
         public CreateAgentData $data,

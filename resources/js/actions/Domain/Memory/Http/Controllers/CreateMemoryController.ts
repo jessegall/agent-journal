@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 const CreateMemoryController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateMemoryController.definition = {
 
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 CreateMemoryController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateMemoryController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 CreateMemoryController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Contracts;
 
+use Closure;
 use PhpOption\Option;
 
 /**
@@ -27,4 +28,14 @@ interface CurrentActor
      * Acts as the actor given from now on, as a test or a sign-in does.
      */
     public function actAs(Actor $actor): void;
+
+    /**
+     * Does the work as another actor, such as an agent answering a user's message, and acts as before once it is done.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function actingAs(string $actorId, Closure $work): mixed;
 }

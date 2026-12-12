@@ -42,10 +42,10 @@ final class ShowAgentWaitTest extends EngineTestCase
 
         $waits = $this->app->make(ShowAgentWait::class);
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ])));
+        ]))));
 
         $this->assertSame(self::TITLE, $waits->waitOf($actorId)->get());
 

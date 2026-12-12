@@ -21,12 +21,12 @@ final class CreateQuestionTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, CreateQuestionData::from([
+        $first = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::from([
             'title' => self::SAMPLE_WHICH_DATABASE,
             'context' => 'Postgres or SQLite.',
         ])));
 
-        $second = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, CreateQuestionData::from([
+        $second = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::from([
             'title' => self::SAMPLE_WHICH_DATABASE,
             'context' => 'Postgres or SQLite.',
         ])));
@@ -38,7 +38,8 @@ final class CreateQuestionTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateQuestionCommand($this->actor()->getKey(), CreateQuestionData::from([
+        $this->actor();
+        $command = new CreateQuestionCommand(CreateQuestionData::from([
             'title' => '  ',
             'context' => 'Postgres or SQLite.',
         ]));

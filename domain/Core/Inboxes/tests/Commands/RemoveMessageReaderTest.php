@@ -22,11 +22,11 @@ final class RemoveMessageReaderTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $inboxes = $this->domain(InboxesStore::class);
-        $message = $inboxes->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Seen']));
-        $inboxes->readMessage($writer, $inbox->id, $message->id);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Seen']));
+        $inboxes->readMessage($inbox->id, $message->id);
         $this->recordEvents();
 
-        $this->dispatch(new RemoveMessageReaderCommand($writer->getKey(), $inbox->id, $message->id));
+        $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id));
 
         $this->assertDatabaseCount('message_readers', 0);
         $this->assertRaised(MessageReaderRemoved::class);

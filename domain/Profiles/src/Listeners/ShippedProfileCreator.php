@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Events\UserCreated;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -26,7 +27,7 @@ final readonly class ShippedProfileCreator
         before you report to the user.
         BRIEF;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CurrentActor $current, private CommandBus $commands) {}
 
     /**
      * Creates the shipped profiles for an installation without any.
@@ -37,8 +38,16 @@ final readonly class ShippedProfileCreator
             return;
         }
 
+        $this->current->actingAs($event->userId, $this->createProfiles(...));
+    }
+
+    /**
+     * Creates each profile the journal ships as the acting user.
+     */
+    private function createProfiles(): void
+    {
         foreach (self::shipped() as $profile) {
-            $this->commands->dispatch(new CreateProfileCommand($event->userId, $profile));
+            $this->commands->dispatch(new CreateProfileCommand($profile));
         }
     }
 

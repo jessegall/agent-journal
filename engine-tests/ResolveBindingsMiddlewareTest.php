@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
-use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;
-use EngineTests\Fixtures\BoxKeeperOnlyCommand;
 use EngineTests\Fixtures\FindBookCommand;
 use EngineTests\Fixtures\NameReadersCommand;
 use EngineTests\Fixtures\ShelveBookCommand;
@@ -40,15 +38,13 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
     public function test_actor_targets_are_bound_as_actors(): void
     {
-        $readerIds = [$this->newActor()->getKey(), $this->newActor()->getKey()];
+        $readerIds = [
+            $this->newActor()->getKey(),
+            $this->newActor()->getKey(),
+        ];
 
         $ids = $this->dispatch(new NameReadersCommand($readerIds));
 
         $this->assertSame($readerIds, $ids);
-    }
-
-    public function test_an_actor_of_another_type_is_refused(): void
-    {
-        $this->assertThrows(fn () => $this->dispatch(new BoxKeeperOnlyCommand($this->actor()->getKey())), ActorRefused::class);
     }
 }

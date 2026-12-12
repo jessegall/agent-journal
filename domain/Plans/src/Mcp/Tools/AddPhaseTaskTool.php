@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -32,7 +31,7 @@ final class AddPhaseTaskTool extends CommandTool
     /**
      * The command to run: adds the task to the phase.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new AddPhaseTaskCommand($request->string('plan')->toString(), $request->string('phase')->toString(), $request->string('task')->toString());
     }

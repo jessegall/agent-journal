@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
@@ -30,7 +29,7 @@ final class DeletePlanTool extends CommandTool
     /**
      * The command to run: deletes the plan.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeletePlanCommand($request->string('plan')->toString());
     }

@@ -31,7 +31,7 @@ final class UpdateChatMarkTest extends EngineTestCase
             'details' => ['About' => 'setup'],
         ]);
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, $data, None::create()));
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
         $this->recordEvents();
 
         $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([

@@ -26,14 +26,14 @@ final class CreateChatQuestionAnswerTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $questions = $this->domain(QuestionsStore::class);
 
-        $question = $questions->create($actor, CreateQuestionData::from([
+        $question = $questions->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));
 
         $data = CreateChatQuestionAnswerData::from(['answer' => self::ANSWER]);
 
-        $message = $this->dispatch(new CreateChatQuestionAnswerCommand($actor->getKey(), $chat->id, $question->id, $data));
+        $message = $this->dispatch(new CreateChatQuestionAnswerCommand($chat->id, $question->id, $data));
 
         $answered = $questions->findOrFail($question->id);
         $this->assertSame([QuestionStatus::Answered, self::ANSWER], [$answered->status, $answered->answer->get()]);

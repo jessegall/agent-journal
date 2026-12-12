@@ -51,11 +51,11 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, CreateMessageData::from(['body' => 'Fix it']));
+        $this->domain(InboxesStore::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Fix it']));
         $this->travel(1)->seconds();
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
         $this->travel(1)->seconds();
-        $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, CreateMessageData::from(['body' => 'Done']));
+        $this->domain(InboxesStore::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Done']));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
@@ -74,7 +74,7 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
         $working = $this->get("/chats/{$chat->id}");
         $this->dispatch(new EndDriverRunCommand($runId));
         $stopUrl = ChatStopData::ofRun($runId)->url;
@@ -122,9 +122,9 @@ final class ChatShowPageTest extends EngineTestCase
         $different = $actors->findOrFail($actors->create()->id);
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $different]);
-        $message = $inboxes->createMessage($actor, $chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
         $unread = $this->get("/chats/{$chat->id}");
-        $inboxes->readMessage($different, $chat->id, $message->id);
+        $this->asActor($different, fn () => $inboxes->readMessage($chat->id, $message->id));
 
         $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', false));
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', true));
@@ -216,7 +216,7 @@ final class ChatShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesStore::class);
         $kept = $inboxes->create(CreateInboxData::from(['label' => 'Kept']), [$viewer]);
         $closed = $inboxes->create(CreateInboxData::from(['label' => 'Closed']), [$viewer]);
-        $this->domain(InboxesStore::class)->updateMember($viewer, $closed->id, UpdateInboxMemberData::from(['isHidden' => true]));
+        $this->domain(InboxesStore::class)->updateMember($closed->id, UpdateInboxMemberData::from(['isHidden' => true]));
 
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('layout.tabs', 1)
@@ -235,7 +235,7 @@ final class ChatShowPageTest extends EngineTestCase
             'Bash',
             'Frobnicate',
         ] as $tool) {
-            $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from([
+            $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
                 'type' => ChatMarkType::Using,
                 'subject' => $tool,
             ]), None::create()));
@@ -276,7 +276,7 @@ final class ChatShowPageTest extends EngineTestCase
             'at' => 12.5,
         ])));
 
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from([
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => 'Bash',
         ]), new Some('toolu_9')));
@@ -294,9 +294,9 @@ final class ChatShowPageTest extends EngineTestCase
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
-        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'One']));
-        $inboxes->createMessage($different, $chat->id, CreateMessageData::from(['body' => 'Two']));
-        $inboxes->createMessage($viewer, $chat->id, CreateMessageData::from(['body' => 'Mine']));
+        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'One'])));
+        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Two'])));
+        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
         $this->travel(1)->seconds();
         $quiet = $inboxes->create(CreateInboxData::from(['label' => 'Quiet']), [$viewer]);
 

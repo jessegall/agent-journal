@@ -63,6 +63,6 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $this->owner = $this->actor();
         $account = $this->connectedAccount($this->owner);
 
-        return $this->dispatch(new CreateRepositoryImportCommand($this->owner->getKey(), $account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
+        return $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
     }
 }

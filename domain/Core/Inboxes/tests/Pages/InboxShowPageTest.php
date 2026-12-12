@@ -21,8 +21,8 @@ final class InboxShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
-        $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'First']));
-        $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'Second']));
+        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First']));
+        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second']));
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
@@ -49,7 +49,7 @@ final class InboxShowPageTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
 
         foreach (range(1, 51) as $number) {
-            $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => "Message text {$number}"]));
+            $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => "Message text {$number}"]));
         }
 
         $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page

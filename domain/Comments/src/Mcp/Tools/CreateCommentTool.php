@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -33,10 +32,10 @@ final class CreateCommentTool extends CommandTool
     /**
      * Makes the command that creates the comment.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateCommentData::from($request);
 
-        return new CreateCommentCommand($actor->getKey(), $data, None::create());
+        return new CreateCommentCommand($data, None::create());
     }
 }

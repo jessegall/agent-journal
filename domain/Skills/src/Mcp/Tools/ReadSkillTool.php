@@ -30,8 +30,8 @@ final class ReadSkillTool extends CommandTool
     /**
      * Builds the command that records the actor as a reader of the skill.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
-        return new ReadSkillCommand($actor->getKey(), $request->string('skill')->toString());
+        return new ReadSkillCommand($request->string('skill')->toString());
     }
 }

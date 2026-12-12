@@ -48,10 +48,10 @@ final class CreateProjectLinkTest extends EngineTestCase
      */
     private function project(Actor $actor): Project
     {
-        $created = $this->domain(ProjectsStore::class)->create($actor, CreateProjectData::from([
+        $created = $this->asActor($actor, fn () => $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
-        ]));
+        ])));
 
         return Project::query()->findOrFail($created->id);
     }

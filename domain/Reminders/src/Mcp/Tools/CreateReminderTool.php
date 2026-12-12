@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
@@ -32,10 +31,10 @@ final class CreateReminderTool extends CommandTool
     /**
      * Builds the command that creates the reminder.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateReminderData::from($request);
 
-        return new CreateReminderCommand($actor->getKey(), $data);
+        return new CreateReminderCommand($data);
     }
 }

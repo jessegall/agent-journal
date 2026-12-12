@@ -27,7 +27,9 @@ final class CreateTaskLogToolTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+        $this->actor();
+
+        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

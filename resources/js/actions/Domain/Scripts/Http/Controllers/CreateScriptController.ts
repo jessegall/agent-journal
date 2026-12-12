@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 const CreateScriptController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateScriptController.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 CreateScriptController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateScriptController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 CreateScriptController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

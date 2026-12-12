@@ -32,7 +32,9 @@ final class UpdateReminderToolTest extends EngineTestCase
 
     private function reminder(): ReminderResource
     {
-        return $this->domain(RemindersStore::class)->create($this->actor(), CreateReminderData::from([
+        $this->actor();
+
+        return $this->domain(RemindersStore::class)->create(CreateReminderData::from([
             'title' => 'Check the release',
             'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
         ]));

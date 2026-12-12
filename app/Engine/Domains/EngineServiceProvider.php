@@ -11,6 +11,7 @@ use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
+use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -48,6 +49,7 @@ final class EngineServiceProvider extends ServiceProvider
      * @var list<class-string<Bus\Contracts\CommandMiddleware>>
      */
     private const array MIDDLEWARE = [
+        BindAuthenticatedActorMiddleware::class,
         ResolveBindingsMiddleware::class,
     ];
 

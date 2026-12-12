@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use JsonException;
@@ -20,15 +19,15 @@ use Laravel\Mcp\Server\Tool;
 abstract class CommandTool extends Tool
 {
     /**
-     * Runs the tool's command as the current actor and answers with what it gave back, as JSON.
+     * Runs the tool's command and answers with what it gave back, as JSON.
      *
      * @return Response
      *
      * @throws JsonException when what the command gave back cannot be written as JSON
      */
-    final public function handle(Request $request, CurrentActor $current, CommandBus $commands): Response
+    final public function handle(Request $request, CommandBus $commands): Response
     {
-        $command = $this->commandFor($request, $current->actor());
+        $command = $this->commandFor($request);
         $result = $commands->dispatch($command);
         $json = json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -38,5 +37,5 @@ abstract class CommandTool extends Tool
     /**
      * The command a call of the tool runs, built from its input.
      */
-    abstract protected function commandFor(Request $request, Actor $actor): Command;
+    abstract protected function commandFor(Request $request): Command;
 }

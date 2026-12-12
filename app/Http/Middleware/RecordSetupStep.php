@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
 use App\Engine\Setups\Data\UpdateSetupRunData;
@@ -24,7 +23,6 @@ final readonly class RecordSetupStep
     private const string PARTIAL_RELOAD_HEADER = 'X-Inertia-Partial-Component';
 
     public function __construct(
-        private CurrentActor $current,
         private CommandBus $commands,
     ) {}
 
@@ -40,9 +38,8 @@ final readonly class RecordSetupStep
             return $response;
         }
 
-        $authenticatedActorId = (string) $this->current->actor()->getKey();
         $data = UpdateSetupRunData::from(['change' => SetupRunChange::Step, 'stage' => (int) $stage]);
-        $this->commands->dispatch(new UpdateSetupRunCommand($authenticatedActorId, $setup, $data));
+        $this->commands->dispatch(new UpdateSetupRunCommand($setup, $data));
 
         return $response;
     }

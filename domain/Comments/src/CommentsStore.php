@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -49,10 +48,9 @@ final readonly class CommentsStore implements ResourceStore
     /**
      * Creates the comment.
      */
-    public function create(Actor $actor, CreateCommentData $data): CommentResource
+    public function create(CreateCommentData $data): CommentResource
     {
         return $this->commands->dispatch(new CreateCommentCommand(
-            $actor->getKey(),
             $data,
             None::create(),
         ));

@@ -30,8 +30,8 @@ final class CreateUploadTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $this->recordEvents();
 
-        $upload = $this->dispatch(new CreateUploadCommand($writer->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
-        $command = new CreateMessageCommand($writer->getKey(), $inbox->id, CreateMessageData::from(['body' => 'See the file']), None::create(), [$upload->id]);
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $command = new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'See the file']), None::create(), [$upload->id]);
         $message = $this->dispatch($command);
 
         $this->assertDatabaseHas('uploads', ['id' => $upload->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
@@ -44,7 +44,7 @@ final class CreateUploadTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
 
-        $upload = $this->dispatch(new CreateUploadCommand($writer->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
 
         $storedPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
         $this->assertStringStartsWith(Inbox::query()->findOrFail($inbox->id)->uploadFolder().'/', $storedPath);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -42,7 +41,7 @@ final class WeighMemoriesTool extends CommandTool
     /**
      * Builds the command that weighs the memories.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $memories = $request->array('memories');
         $numbers = array_values(array_map(static fn (array $weighed): int => (int) $weighed['number'], $memories));
@@ -61,6 +60,6 @@ final class WeighMemoriesTool extends CommandTool
 
         $data = WeighMemoriesData::validateAndCreate(['weights' => $weights]);
 
-        return new WeighMemoriesCommand($actor->getKey(), array_keys($weights), $data);
+        return new WeighMemoriesCommand(array_keys($weights), $data);
     }
 }

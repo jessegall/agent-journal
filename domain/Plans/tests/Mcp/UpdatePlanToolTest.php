@@ -33,7 +33,9 @@ final class UpdatePlanToolTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), CreatePlanData::from([
+        $this->actor();
+
+        return $this->domain(PlansStore::class)->create(CreatePlanData::from([
             'title' => self::SAMPLE_SHIP_IT,
             'brief' => 'Release 6.',
         ]));
@@ -49,7 +51,9 @@ final class UpdatePlanToolTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+        $this->actor();
+
+        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));

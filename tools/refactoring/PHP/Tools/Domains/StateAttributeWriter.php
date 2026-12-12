@@ -78,7 +78,7 @@ final class StateAttributeWriter extends RefactorTool
             $arguments[] = new Arg(new ConstFetch(new Name('true')), name: new Identifier('isRoot'));
         }
 
-        $kept = array_values(array_filter($class->attrGroups, fn (AttributeGroup $group): bool => ! $this->isOld($file, $group)));
+        $kept = array_values(array_filter($class->attrGroups, fn (AttributeGroup $group): bool => ! $this->isOld($group)));
         $class->attrGroups = [
             new AttributeGroup([new Attribute(new Name('State'), $arguments)]),
             ...$kept,
@@ -111,7 +111,7 @@ final class StateAttributeWriter extends RefactorTool
     /**
      * Whether an attribute group holds one of the old attributes.
      */
-    private function isOld(TreeFile $file, AttributeGroup $group): bool
+    private function isOld(AttributeGroup $group): bool
     {
         foreach ($group->attrs as $attribute) {
             $name = CodebaseTree::resolvedNameOf($attribute->name);

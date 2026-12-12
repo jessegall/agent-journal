@@ -19,9 +19,9 @@ final class SearchResultsResolverTest extends EngineTestCase
     public function test_a_partial_reload_finds_records_of_every_domain_with_their_addresses(): void
     {
         $actor = $this->actor();
-        $task = $this->domain(TasksStore::class)->create($actor, new CreateTaskData('Fix the socket', ''));
-        $this->domain(RulesStore::class)->create($actor, new CreateRuleData('Close every socket you open.'));
-        $this->domain(TasksStore::class)->create($actor, new CreateTaskData('Write the docs', ''));
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', ''));
+        $this->domain(RulesStore::class)->create(new CreateRuleData('Close every socket you open.'));
+        $this->domain(TasksStore::class)->create(new CreateTaskData('Write the docs', ''));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('searchResults')

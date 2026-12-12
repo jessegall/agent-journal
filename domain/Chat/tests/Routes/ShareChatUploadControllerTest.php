@@ -23,7 +23,7 @@ final class ShareChatUploadControllerTest extends EngineTestCase
         $viewer = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
         $file = UploadedFile::fake()->create('plan.pdf', 3);
-        $upload = $this->dispatch(new CreateUploadCommand($viewer->getKey(), $chat->id, CreateUploadData::from(['file' => $file])));
+        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => $file])));
 
         $this->from(route('files.index'))->post(route('chats.uploads.share', [
             $chat->id,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -32,10 +31,10 @@ final class CreateTaskTool extends CommandTool
     /**
      * Builds the command that creates the task.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateTaskData::from($request);
 
-        return new CreateTaskCommand($actor->getKey(), $data);
+        return new CreateTaskCommand($data);
     }
 }

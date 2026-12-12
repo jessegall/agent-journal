@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 const CreateTaskController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateTaskController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 CreateTaskController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateTaskController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 CreateTaskController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -14,9 +17,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The acting actor reaches a command only through AuthenticatedCommand: a handler that reads the current actor itself,
- * and a command that holds the acting actor's id outside the #[AuthenticatedActor] property, go round it. Each fault
- * is "line<TAB>Class why".
+ * Nobody chooses who a command runs as: the bus fills the trait HasAuthenticatedActor of an authenticated command with
+ * the signed-in actor. Every way round it is a fault, "line<TAB>Class why".
  *
  * @extends CodeValidator<string>
  */
@@ -27,19 +29,24 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      */
     private const string CURRENT_ACTOR = 'CurrentActor';
 
+    private const string INTERFACE = 'AuthenticatedCommand';
+
+    private const string TRAIT = 'HasAuthenticatedActor';
+
+    private const string PROPERTY = 'authenticatedActorId';
+
     /**
-     * The names a command may give the acting actor's id only on the interface's property.
+     * What gives a command its actor, and the one class that may call it.
      */
-    private const array ACTOR_PROPERTIES = [
-        'authenticatedActorId',
-        'actorId',
-    ];
+    private const string BINDING = 'withAuthenticatedActor';
+
+    private const string BINDER = 'BindAuthenticatedActorMiddleware';
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'authenticated-actor:1';
+        return 'authenticated-actor:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -47,15 +54,11 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $parent = $class->extends?->getLast() ?? '';
+            $line = $class->getStartLine();
             $name = $class->name?->toString() ?? '';
 
-            if ($parent === 'CommandHandler' && self::readsCurrentActor($class)) {
-                $faults[] = "{$class->getStartLine()}\t{$name} reads the current actor instead of its command's authenticated actor";
-            }
-
-            if (str_ends_with($name, 'Command')) {
-                array_push($faults, ...self::unmarkedActorPropertiesOf($class, $name));
+            foreach (self::faultsOf($class, $name) as $fault) {
+                $faults[] = "{$line}\t{$name} {$fault}";
             }
         }
 
@@ -64,8 +67,63 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
 
     public function message(): string
     {
-        return 'Pass the acting actor only through AuthenticatedCommand: the command implements it and holds '
-            .'#[AuthenticatedActor] $authenticatedActorId, and its handler takes the bound actor.';
+        return 'Let the bus give an authenticated command its actor: the command implements AuthenticatedCommand and uses '
+            .'HasAuthenticatedActor, and no caller passes an actor. php tools/refactor authenticated-actors --apply takes '
+            .'it out of the constructors. Work another actor does runs in CurrentActor::actingAs.';
+    }
+
+    /**
+     * Why the class goes round the bus.
+     *
+     * @return list<string>
+     */
+    private static function faultsOf(Class_ $class, string $name): array
+    {
+        $isAuthenticated = self::names($class->implements, self::INTERFACE);
+        $usesTrait = self::names(self::traitsOf($class), self::TRAIT);
+        $isHandler = $class->extends?->getLast() === 'CommandHandler';
+
+        $faults = [
+            'takes its actor in the constructor' => str_ends_with($name, 'Command') && self::takesActor($class),
+            'is authenticated without the trait' => $isAuthenticated && ! $usesTrait,
+            'uses the trait without the interface' => $usesTrait && ! $isAuthenticated,
+            'reads the current actor instead of the one the bus binds' => $isHandler && self::readsCurrentActor($class),
+            'gives a command its actor' => $name !== self::BINDER && self::bindsActor($class),
+        ];
+
+        return array_keys(array_filter($faults));
+    }
+
+    /**
+     * Whether one of the names ends in the class name.
+     *
+     * @param  array<Name>  $names
+     */
+    private static function names(array $names, string $className): bool
+    {
+        return array_any($names, static fn (Name $name): bool => $name->getLast() === $className);
+    }
+
+    /**
+     * The traits the class uses.
+     *
+     * @return array<Name>
+     */
+    private static function traitsOf(Class_ $class): array
+    {
+        $traits = array_map(static fn (TraitUse $use): array => $use->traits, $class->getTraitUses());
+
+        return array_merge([], ...$traits);
+    }
+
+    /**
+     * Whether the constructor takes the actor the command runs as.
+     */
+    private static function takesActor(Class_ $class): bool
+    {
+        $parameters = $class->getMethod('__construct')->params ?? [];
+
+        return array_any($parameters, static fn (Param $parameter): bool => ($parameter->var->name ?? null) === self::PROPERTY);
     }
 
     /**
@@ -73,51 +131,24 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      */
     private static function readsCurrentActor(Class_ $class): bool
     {
-        $names = NodeIndex::findInstanceOf($class, Name::class);
-
-        return array_filter($names, static fn (Name $name): bool => $name->getLast() === self::CURRENT_ACTOR) !== [];
+        return self::names(NodeIndex::findInstanceOf($class, Name::class), self::CURRENT_ACTOR);
     }
 
     /**
-     * The faults of a command's promoted parameters that hold the acting actor without the attribute.
-     *
-     * @return list<string>
+     * Whether the class calls what gives a command its actor.
      */
-    private static function unmarkedActorPropertiesOf(Class_ $class, string $name): array
+    private static function bindsActor(Class_ $class): bool
     {
-        $faults = [];
+        $calls = NodeIndex::findInstanceOf($class, MethodCall::class);
 
-        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
-            $property = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
-
-            if (in_array($property, self::ACTOR_PROPERTIES, true) && ! self::isMarked($parameter)) {
-                $faults[] = "{$parameter->getStartLine()}\t{$name} holds \${$property} without #[AuthenticatedActor]";
-            }
-        }
-
-        return $faults;
-    }
-
-    /**
-     * Whether the parameter carries the authenticated actor attribute.
-     */
-    private static function isMarked(Param $parameter): bool
-    {
-        foreach ($parameter->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'AuthenticatedActor') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return array_any($calls, static fn (MethodCall $call): bool => $call->name instanceof Identifier
+            && $call->name->toString() === self::BINDING);
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * A handler reading the current actor and a command holding the actor without the attribute are found.
+     * Each way round the bus is found, and a command that leaves its actor to the bus is not.
      */
     public function tests(): CodeValidatorTestCase
     {
@@ -130,11 +161,14 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a handler reading the current actor and an unmarked actor property are found, and a marked one is not',
+                        'each way round the bus is found, and a command that leaves its actor to the bus is not',
                         ['tests/Fixtures/AuthenticatedActors'],
                         [
-                            "15\tStockShelfCommand holds \$actorId without #[AuthenticatedActor]",
-                            "27\tStockShelfHandler reads the current actor instead of its command's authenticated actor",
+                            "17\tStockShelfCommand takes its actor in the constructor",
+                            "17\tStockShelfCommand is authenticated without the trait",
+                            "32\tSortShelfCommand uses the trait without the interface",
+                            "37\tStockShelfHandler reads the current actor instead of the one the bus binds",
+                            "42\tShelfController gives a command its actor",
                         ],
                     ),
                 ];

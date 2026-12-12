@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
@@ -31,7 +30,7 @@ final class RemovePlanTaskTool extends CommandTool
     /**
      * The command to run: removes the task from the plan.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new RemovePlanTaskCommand($request->string('plan')->toString(), $request->string('task')->toString());
     }

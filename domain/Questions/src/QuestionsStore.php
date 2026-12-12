@@ -61,9 +61,9 @@ final readonly class QuestionsStore implements ResourceStore
     /**
      * Creates a question for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateQuestionData $data): QuestionResource
+    public function create(CreateQuestionData $data): QuestionResource
     {
-        return $this->commands->dispatch(new CreateQuestionCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateQuestionCommand($data));
     }
 
     /**

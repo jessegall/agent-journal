@@ -102,10 +102,10 @@ final class WaitingStateTest extends EngineTestCase
             'at' => 1.0,
         ])));
 
-        $this->dispatch(new CreateAgentWaitCommand($actorId, CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ])));
+        ]))));
 
         return $actorId;
     }

@@ -54,7 +54,7 @@ final class UpdateDraftTest extends EngineTestCase
         $chatId = $this->chatId($actor);
         $this->recordEvents();
 
-        return $this->dispatch(new CreateDraftCommand($actor->getKey(), CreateDraftData::from([
+        return $this->dispatch(new CreateDraftCommand(CreateDraftData::from([
             'dialog' => 'tasks.create',
             'fields' => [['name' => 'title', 'label' => 'Title']],
             'sentence' => 'Fix the login page by Friday',

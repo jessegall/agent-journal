@@ -140,7 +140,7 @@ final class ToolDataWriter extends RefactorTool
     /**
      * Whether the value hands on the tool's arguments whole: $request->only([...]) or $request->all().
      */
-    private static function isWholeRequest(Expr|null $value): bool
+    private static function isWholeRequest(Expr|null $value = null): bool
     {
         return $value instanceof MethodCall && $value->var instanceof Variable && $value->var->name === 'request'
             && $value->name instanceof Identifier && in_array($value->name->toString(), ['only', 'all'], true);

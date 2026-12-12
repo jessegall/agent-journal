@@ -27,7 +27,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
-        $message = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
         $allowed = [
             $this->tool($agent, ToolType::Write),
@@ -37,7 +37,7 @@ final class InboxesRootStateTest extends EngineTestCase
 
         $held = $this->tool($agent, ToolType::Write);
         $reading = $this->tool($agent, ToolType::Read);
-        $inboxes->readMessage($agent, $inbox->id, $message->id);
+        $this->asActor($agent, fn () => $inboxes->readMessage($inbox->id, $message->id));
         $afterReading = $this->tool($agent, ToolType::Write);
 
         $this->assertNotContains(HookDecision::Deny, $allowed);
@@ -52,7 +52,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
-        $message = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Please look at the socket.']));
 
         foreach (range(1, 3) as $use) {
             $this->tool($agent, ToolType::Write);
@@ -71,7 +71,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Notes']), [$agent]);
-        $inboxes->createMessage($agent, $inbox->id, CreateMessageData::from(['body' => 'A note to myself.']));
+        $this->asActor($agent, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'A note to myself.'])));
 
         $decisions = [];
 

@@ -38,7 +38,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
 
-        $question = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Reply with exactly the word: apple']));
+        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Reply with exactly the word: apple']));
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,
@@ -72,11 +72,11 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
-        $replied = $inboxes->createMessage($user, $inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
+        $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
         $inboxes->addMember($inbox->id, $agentActor);
 
         $reply = CreateMessageData::from(['body' => 'Reply with exactly the word: apple']);
-        $inboxes->createReply($user, $inbox->id, $replied->id, $reply);
+        $inboxes->createReply($inbox->id, $replied->id, $reply);
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,

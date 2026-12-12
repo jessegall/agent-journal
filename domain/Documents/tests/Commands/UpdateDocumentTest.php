@@ -24,7 +24,8 @@ final class UpdateDocumentTest extends EngineTestCase
         $document = $this->document();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateDocumentCommand($this->actor()->getKey(), $document->id, UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])));
+        $this->actor();
+        $updated = $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])));
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body);
         $this->assertRaised(DocumentUpdated::class);
@@ -37,8 +38,8 @@ final class UpdateDocumentTest extends EngineTestCase
         $revisedData = UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
         $settledData = UpdateDocumentData::from(['status' => DocumentStatus::Settled]);
 
-        $this->dispatch(new UpdateDocumentCommand($authenticatedActorId, $document->id, $revisedData));
-        $this->dispatch(new UpdateDocumentCommand($authenticatedActorId, $document->id, $settledData));
+        $this->dispatch(new UpdateDocumentCommand($document->id, $revisedData));
+        $this->dispatch(new UpdateDocumentCommand($document->id, $settledData));
 
         $this->assertDatabaseCount('document_revisions', 2);
 
@@ -51,7 +52,9 @@ final class UpdateDocumentTest extends EngineTestCase
 
     private function document(): DocumentResource
     {
-        return $this->domain(DocumentsStore::class)->create($this->actor(), CreateDocumentData::from([
+        $this->actor();
+
+        return $this->domain(DocumentsStore::class)->create(CreateDocumentData::from([
             'title' => 'Domain blueprint',
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',

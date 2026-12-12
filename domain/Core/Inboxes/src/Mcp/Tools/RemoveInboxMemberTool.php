@@ -31,7 +31,7 @@ final class RemoveInboxMemberTool extends CommandTool
     /**
      * The command to run: removes the actor from the inbox.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new RemoveInboxMemberCommand($request->string('inbox')->toString(), $request->string('member')->toString());
     }

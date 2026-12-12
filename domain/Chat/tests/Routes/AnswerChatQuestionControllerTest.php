@@ -27,7 +27,7 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
         $questions = $this->domain(QuestionsStore::class);
 
-        $question = $questions->create($actor, CreateQuestionData::from([
+        $question = $questions->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',
         ]));

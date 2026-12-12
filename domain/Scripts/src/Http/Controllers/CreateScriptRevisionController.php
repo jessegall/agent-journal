@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\CreateScriptRevision\CreateScriptRevisionCommand;
@@ -27,7 +26,6 @@ final readonly class CreateScriptRevisionController
 
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private PageActionResponder $responder,
     ) {}
 
@@ -36,10 +34,8 @@ final readonly class CreateScriptRevisionController
      */
     public function __invoke(ScriptRequest $request): RedirectResponse
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
-
         try {
-            $this->commands->dispatch(new CreateScriptRevisionCommand($authenticatedActorId, $request->recordId()));
+            $this->commands->dispatch(new CreateScriptRevisionCommand($request->recordId()));
         } catch (ScriptRefused $refused) {
             return $this->responder->backWithError(self::WORKING_COPY_FIELD, $refused->getMessage());
         }

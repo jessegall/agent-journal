@@ -18,7 +18,8 @@ final class ReadSkillTest extends EngineTestCase
 
     public function test_opening_a_skill_records_its_reader_once_and_gives_its_body(): void
     {
-        $skill = $this->domain(SkillsStore::class)->create($this->actor(), CreateSkillData::from([
+        $this->actor();
+        $skill = $this->domain(SkillsStore::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,
@@ -27,8 +28,8 @@ final class ReadSkillTest extends EngineTestCase
         $reader = $this->newActor();
         $this->recordEvents();
 
-        $opened = $this->dispatch(new ReadSkillCommand($reader->getKey(), $skill->id));
-        $this->dispatch(new ReadSkillCommand($reader->getKey(), $skill->id));
+        $opened = $this->asActor($reader, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($reader, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $this->assertSame(self::BODY, $opened->body);
         $this->assertDatabaseCount('skill_readers', 1);

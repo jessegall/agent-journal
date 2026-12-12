@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -32,10 +31,10 @@ final class CreatePlanTool extends CommandTool
     /**
      * The command to run: creates the plan.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreatePlanData::from($request);
 
-        return new CreatePlanCommand($actor->getKey(), $data);
+        return new CreatePlanCommand($data);
     }
 }

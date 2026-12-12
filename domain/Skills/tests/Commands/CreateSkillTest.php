@@ -19,13 +19,13 @@ final class CreateSkillTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateSkillCommand($authenticatedActorId, CreateSkillData::from([
+        $first = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
         ])));
 
-        $second = $this->dispatch(new CreateSkillCommand($authenticatedActorId, CreateSkillData::from([
+        $second = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
@@ -38,7 +38,8 @@ final class CreateSkillTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateSkillCommand($this->actor()->getKey(), CreateSkillData::from([
+        $this->actor();
+        $command = new CreateSkillCommand(CreateSkillData::from([
             'name' => '  ',
             'description' => 'Read before answering messages.',
             'body' => '# Messages',

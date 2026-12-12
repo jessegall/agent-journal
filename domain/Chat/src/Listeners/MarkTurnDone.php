@@ -34,7 +34,7 @@ final readonly class MarkTurnDone
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Done]);
 
             $this->commands->dispatch(
-                new CreateChatMarkCommand($created->writerId, $created->inboxId, $data, None::create()),
+                new CreateChatMarkCommand($created->inboxId, $data, None::create()),
             );
         }
     }

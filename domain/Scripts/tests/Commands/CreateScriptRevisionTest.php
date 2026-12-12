@@ -31,8 +31,8 @@ final class CreateScriptRevisionTest extends EngineTestCase
         $this->dispatch(new UpdateScriptCommand($script->id, UpdateScriptData::from(['workingCopy' => self::CHANGED])));
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateScriptRevisionCommand($actor->getKey(), $script->id));
-        $second = $this->dispatch(new CreateScriptRevisionCommand($actor->getKey(), $script->id));
+        $first = $this->dispatch(new CreateScriptRevisionCommand($script->id));
+        $second = $this->dispatch(new CreateScriptRevisionCommand($script->id));
 
         $this->assertSame(1, $first->number);
         $this->assertSame(2, $second->number);
@@ -46,7 +46,7 @@ final class CreateScriptRevisionTest extends EngineTestCase
         $actor = $this->actor();
         $script = $this->script($actor);
         $this->dispatch(new UpdateScriptCommand($script->id, UpdateScriptData::from(['workingCopy' => "ON Nowhere\nEND\n"])));
-        $command = new CreateScriptRevisionCommand($actor->getKey(), $script->id);
+        $command = new CreateScriptRevisionCommand($script->id);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
         $this->assertDatabaseCount('script_revisions', 0);
@@ -55,9 +55,9 @@ final class CreateScriptRevisionTest extends EngineTestCase
 
     private function script(Actor $actor): ScriptResource
     {
-        return $this->domain(ScriptsStore::class)->create($actor, CreateScriptData::from([
+        return $this->asActor($actor, fn () => $this->domain(ScriptsStore::class)->create(CreateScriptData::from([
             'name' => 'Review',
             'source' => self::SOURCE,
-        ]));
+        ])));
     }
 }

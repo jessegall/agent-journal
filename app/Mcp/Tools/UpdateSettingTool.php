@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Mcp\CommandTool;
@@ -31,7 +30,7 @@ final class UpdateSettingTool extends CommandTool
     /**
      * Makes the command that updates the setting.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $key = $request->string('key')->toString();
         $value = $request->string('value')->toString();

@@ -25,11 +25,11 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::fake('uploads');
         $member = $this->actor();
         $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $chatPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
         $this->recordEvents();
 
-        $this->dispatch(new UpdateUploadCommand($member->getKey(), $inbox->id, $upload->id));
+        $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
 
         $shared = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id);
         $this->assertTrue($shared->isShared());
@@ -44,11 +44,11 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::fake('uploads');
         $member = $this->actor();
         $inbox = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
-        $upload = $this->dispatch(new CreateUploadCommand($member->getKey(), $inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
-        $this->dispatch(new UpdateUploadCommand($member->getKey(), $inbox->id, $upload->id));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
 
         $this->expectExceptionObject(InboxRefused::uploadShared($upload->id));
 
-        $this->dispatch(new UpdateUploadCommand($member->getKey(), $inbox->id, $upload->id));
+        $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
     }
 }

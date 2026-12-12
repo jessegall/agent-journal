@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -30,7 +29,7 @@ final class DeleteSkillTool extends CommandTool
     /**
      * Builds the command that deletes the skill.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteSkillCommand($request->string('skill')->toString());
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -33,10 +32,10 @@ final class UpdateMessageTool extends CommandTool
     /**
      * The command to run: updates the message.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateMessageData::from($request);
 
-        return new UpdateMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString(), $data);
+        return new UpdateMessageCommand($request->string('inbox')->toString(), $request->string('message')->toString(), $data);
     }
 }

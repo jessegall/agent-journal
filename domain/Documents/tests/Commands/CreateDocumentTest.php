@@ -21,13 +21,13 @@ final class CreateDocumentTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, CreateDocumentData::from([
+        $first = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::from([
             'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',
         ])));
 
-        $second = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, CreateDocumentData::from([
+        $second = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::from([
             'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',
@@ -40,7 +40,8 @@ final class CreateDocumentTest extends EngineTestCase
 
     public function test_a_blank_title_is_refused(): void
     {
-        $command = new CreateDocumentCommand($this->actor()->getKey(), CreateDocumentData::from([
+        $this->actor();
+        $command = new CreateDocumentCommand(CreateDocumentData::from([
             'title' => '  ',
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -22,7 +21,6 @@ use Illuminate\Routing\Redirector;
 final readonly class CreateRepositoryImportSetupController
 {
     public function __construct(
-        private CurrentActor $current,
         private CommandBus $commands,
         private PageActionResponder $responder,
         private Redirector $redirect,
@@ -51,10 +49,9 @@ final readonly class CreateRepositoryImportSetupController
      */
     private function createImport(string $accountId, string $repository): RepositoryImportResource
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
         $data = CreateRepositoryImportData::from(['repository' => $repository]);
 
-        $command = new CreateRepositoryImportCommand($authenticatedActorId, $accountId, $data);
+        $command = new CreateRepositoryImportCommand($accountId, $data);
 
         return $this->commands->dispatch($command);
     }

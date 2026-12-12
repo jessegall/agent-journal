@@ -48,9 +48,9 @@ final readonly class NotificationsStore implements ResourceStore
     /**
      * Creates a notification for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateNotificationData $data): NotificationResource
+    public function create(CreateNotificationData $data): NotificationResource
     {
-        return $this->commands->dispatch(new CreateNotificationCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateNotificationCommand($data));
     }
 
     /**

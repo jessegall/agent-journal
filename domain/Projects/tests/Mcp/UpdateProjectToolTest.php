@@ -31,7 +31,9 @@ final class UpdateProjectToolTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
-        return $this->domain(ProjectsStore::class)->create($this->actor(), CreateProjectData::from([
+        $this->actor();
+
+        return $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
             'name' => 'Agent journal',
             'folder' => '/Users/someone/projects/agent-journal',
         ]));

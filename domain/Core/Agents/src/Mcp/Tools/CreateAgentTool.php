@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\DriverRegistry;
 use App\Mcp\CommandTool;
@@ -40,7 +39,7 @@ final class CreateAgentTool extends CommandTool
     /**
      * Makes the command that creates the agent, on the driver stored under the key it names.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateAgentData::validateAndCreate([
             'name' => $request->string('name')->toString(),

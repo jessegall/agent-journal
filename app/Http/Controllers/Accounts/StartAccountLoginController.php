@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Accounts;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Http\Requests\StartAccountLoginRequest;
@@ -18,7 +17,6 @@ final readonly class StartAccountLoginController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
     ) {}
 
@@ -28,8 +26,7 @@ final readonly class StartAccountLoginController
     public function __invoke(StartAccountLoginRequest $request): RedirectResponse
     {
         $data = $request->login();
-        $authenticatedActorId = $this->current->actor()->getKey();
-        $this->commands->dispatch(new StartAccountLoginCommand($authenticatedActorId, $data));
+        $this->commands->dispatch(new StartAccountLoginCommand($data));
 
         return $this->redirect->back();
     }

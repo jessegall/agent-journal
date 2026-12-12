@@ -44,7 +44,7 @@ final class DeleteMessageToolTest extends EngineTestCase
     private function messageBy(Actor $writer): array
     {
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $message = $this->asActor($writer, fn () => $this->domain(InboxesStore::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello'])));
 
         return [
             $inbox,

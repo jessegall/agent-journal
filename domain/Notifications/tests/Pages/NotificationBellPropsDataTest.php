@@ -58,6 +58,6 @@ final class NotificationBellPropsDataTest extends EngineTestCase
             'recipient' => $recipient,
         ]);
 
-        return $this->domain(NotificationsStore::class)->create($creator, $data);
+        return $this->asActor($creator, fn () => $this->domain(NotificationsStore::class)->create($data));
     }
 }

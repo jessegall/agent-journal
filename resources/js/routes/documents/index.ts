@@ -107,7 +107,7 @@ show.head = (args: { document: string | number } | [document: string | number ] 
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 const CreateProjectController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateProjectController.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 CreateProjectController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateProjectController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 CreateProjectController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

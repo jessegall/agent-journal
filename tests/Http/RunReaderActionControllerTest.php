@@ -20,7 +20,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
 {
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void
     {
-        $task = $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        $this->actor();
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]);
 
         $response = $this->from("/tasks/{$task->id}")->post($address);
@@ -32,7 +33,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
     public function test_a_value_the_command_refuses_comes_back_as_an_error(): void
     {
-        $task = $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        $this->actor();
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $this->withExceptionHandling();
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => 'paused']);
 
@@ -49,7 +51,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
     public function test_an_action_without_a_record_takes_its_values_from_the_address(): void
     {
-        $task = $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        $this->actor();
+        $task = $this->domain(TasksStore::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $record = "task:{$task->id}";
         $address = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
 

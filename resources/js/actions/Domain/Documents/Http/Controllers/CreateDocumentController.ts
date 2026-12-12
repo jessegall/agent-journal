@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 const CreateDocumentController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateDocumentController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 CreateDocumentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateDocumentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:28
+* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
 * @route '/documents'
 */
 CreateDocumentController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

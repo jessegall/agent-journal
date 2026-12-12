@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -33,10 +32,10 @@ final class CreateQuestionTool extends CommandTool
     /**
      * Builds the command that creates the question.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateQuestionData::from($request);
 
-        return new CreateQuestionCommand($actor->getKey(), $data);
+        return new CreateQuestionCommand($data);
     }
 }

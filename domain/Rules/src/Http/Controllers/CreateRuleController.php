@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
@@ -25,7 +24,6 @@ final readonly class CreateRuleController
 
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
         private ResponseFactory $inertia,
     ) {}
@@ -36,7 +34,7 @@ final readonly class CreateRuleController
     public function __invoke(CreateRuleRequest $request): RedirectResponse
     {
         $data = CreateRuleData::from(['text' => $request->text()]);
-        $created = $this->commands->dispatch(new CreateRuleCommand($this->current->actor()->getKey(), $data));
+        $created = $this->commands->dispatch(new CreateRuleCommand($data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 
         return $this->redirect->back();

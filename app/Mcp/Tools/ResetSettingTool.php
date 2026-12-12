@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Mcp\CommandTool;
@@ -30,7 +29,7 @@ final class ResetSettingTool extends CommandTool
     /**
      * Makes the command that resets the setting.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new ResetSettingCommand($request->string('key')->toString());
     }

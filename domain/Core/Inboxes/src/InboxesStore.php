@@ -121,10 +121,9 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Changes the actor's own membership of the inbox.
      */
-    public function updateMember(Actor $actor, string $inboxId, UpdateInboxMemberData $data): InboxResource
+    public function updateMember(string $inboxId, UpdateInboxMemberData $data): InboxResource
     {
         return $this->commands->dispatch(new UpdateInboxMemberCommand(
-            $actor->getKey(),
             $inboxId,
             $data,
         ));
@@ -270,10 +269,9 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Creates a message in the inbox.
      */
-    public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
+    public function createMessage(string $inboxId, CreateMessageData $data): MessageResource
     {
         return $this->commands->dispatch(new CreateMessageCommand(
-            $actor->getKey(),
             $inboxId,
             $data,
             None::create(),
@@ -284,7 +282,6 @@ final readonly class InboxesStore implements ResourceStore
      * Creates the actor's message in the inbox as the answer to another message.
      */
     public function createReply(
-        Actor $actor,
         string $inboxId,
         string $repliedMessageId,
         CreateMessageData $data,
@@ -292,7 +289,6 @@ final readonly class InboxesStore implements ResourceStore
         $repliesToMessageId = new Some($repliedMessageId);
 
         return $this->commands->dispatch(new CreateMessageCommand(
-            $actor->getKey(),
             $inboxId,
             $data,
             $repliesToMessageId,
@@ -302,10 +298,9 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Records the actor as a reader of the message.
      */
-    public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
+    public function readMessage(string $inboxId, string $messageId): MessageResource
     {
         return $this->commands->dispatch(new ReadMessageCommand(
-            $actor->getKey(),
             $inboxId,
             $messageId,
         ));
@@ -315,7 +310,6 @@ final readonly class InboxesStore implements ResourceStore
      * Gives a message the actor's reaction.
      */
     public function addReaction(
-        Actor $actor,
         string $inboxId,
         string $messageId,
         Reaction $reaction,
@@ -323,7 +317,6 @@ final readonly class InboxesStore implements ResourceStore
         $data = MessageReactionData::from(['reaction' => $reaction]);
 
         $command = new AddMessageReactionCommand(
-            $actor->getKey(),
             $inboxId,
             $messageId,
             $data,
@@ -336,7 +329,6 @@ final readonly class InboxesStore implements ResourceStore
      * Takes the actor's reaction from a message.
      */
     public function removeReaction(
-        Actor $actor,
         string $inboxId,
         string $messageId,
         Reaction $reaction,
@@ -344,7 +336,6 @@ final readonly class InboxesStore implements ResourceStore
         $data = MessageReactionData::from(['reaction' => $reaction]);
 
         $command = new RemoveMessageReactionCommand(
-            $actor->getKey(),
             $inboxId,
             $messageId,
             $data,
@@ -356,9 +347,9 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Moves an upload of the actor's inbox to the shared folder.
      */
-    public function shareUpload(Actor $actor, string $inboxId, string $uploadId): UploadResource
+    public function shareUpload(string $inboxId, string $uploadId): UploadResource
     {
-        $command = new UpdateUploadCommand($actor->getKey(), $inboxId, $uploadId);
+        $command = new UpdateUploadCommand($inboxId, $uploadId);
 
         return $this->commands->dispatch($command);
     }
@@ -366,10 +357,9 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Creates an upload in the inbox.
      */
-    public function createUpload(Actor $actor, string $inboxId, CreateUploadData $data): UploadResource
+    public function createUpload(string $inboxId, CreateUploadData $data): UploadResource
     {
         return $this->commands->dispatch(new CreateUploadCommand(
-            $actor->getKey(),
             $inboxId,
             $data,
         ));

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -25,7 +24,6 @@ final readonly class CreateProjectController
 
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
         private ResponseFactory $inertia,
     ) {}
@@ -36,7 +34,7 @@ final readonly class CreateProjectController
     public function __invoke(CreateProjectRequest $request): RedirectResponse
     {
         $data = CreateProjectData::from(['name' => $request->name(), 'folder' => $request->folder()]);
-        $created = $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
+        $created = $this->commands->dispatch(new CreateProjectCommand($data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 
         return $this->redirect->back();

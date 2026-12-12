@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -33,12 +32,12 @@ final class CreateMessageTool extends CommandTool
     /**
      * The command to run: creates the message in the inbox.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateMessageData::from($request);
 
         $inboxId = $request->string('inbox')->toString();
 
-        return new CreateMessageCommand($actor->getKey(), $inboxId, $data, None::create());
+        return new CreateMessageCommand($inboxId, $data, None::create());
     }
 }

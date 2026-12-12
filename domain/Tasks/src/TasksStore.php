@@ -51,9 +51,9 @@ final readonly class TasksStore implements ResourceStore
     /**
      * Creates a task for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateTaskData $data): TaskResource
+    public function create(CreateTaskData $data): TaskResource
     {
-        return $this->commands->dispatch(new CreateTaskCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateTaskCommand($data));
     }
 
     /**
@@ -78,10 +78,9 @@ final readonly class TasksStore implements ResourceStore
     /**
      * Writes a log line on the task and gives back its resource.
      */
-    public function createLog(Actor $actor, string $taskId, CreateTaskLogData $data): TaskLogResource
+    public function createLog(string $taskId, CreateTaskLogData $data): TaskLogResource
     {
         return $this->commands->dispatch(new CreateTaskLogCommand(
-            $actor->getKey(),
             $taskId,
             $data,
         ));

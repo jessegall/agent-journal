@@ -31,7 +31,7 @@ final class SetupsIndexPageTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $data = new UpdateSetupRunData(SetupRunChange::Skip, 1);
-        $this->dispatch(new UpdateSetupRunCommand($actorId, 'welcome', $data));
+        $this->dispatch(new UpdateSetupRunCommand('welcome', $data));
 
         $this->get(route('settings.setups'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'ended')

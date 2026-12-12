@@ -26,7 +26,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $actor = $this->actor();
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
-        $account = $this->dispatch(new CreateIntegrationAccountCommand($actor->getKey(), $data));
+        $account = $this->dispatch(new CreateIntegrationAccountCommand($data));
 
         $this->assertSame(IntegrationAccountStatus::Waiting, $account->status);
         $this->assertTrue($account->connectCommand->isDefined());
@@ -51,7 +51,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
     {
         $actor = $this->actor();
         $this->waitingAccount($actor);
-        $command = new CreateIntegrationAccountCommand($actor->getKey(), new CreateIntegrationAccountData(IntegrationProvider::Github, None::create()));
+        $command = new CreateIntegrationAccountCommand(new CreateIntegrationAccountData(IntegrationProvider::Github, None::create()));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

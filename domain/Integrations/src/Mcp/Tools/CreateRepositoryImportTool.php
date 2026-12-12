@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -32,11 +31,11 @@ final class CreateRepositoryImportTool extends CommandTool
     /**
      * Builds the command that creates the import.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateRepositoryImportData::from($request);
         $accountId = $request->string('integration')->toString();
 
-        return new CreateRepositoryImportCommand($actor->getKey(), $accountId, $data);
+        return new CreateRepositoryImportCommand($accountId, $data);
     }
 }

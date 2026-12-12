@@ -49,9 +49,9 @@ final readonly class SkillsStore implements ResourceStore
     /**
      * Creates a skill for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateSkillData $data): SkillResource
+    public function create(CreateSkillData $data): SkillResource
     {
-        return $this->commands->dispatch(new CreateSkillCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateSkillCommand($data));
     }
 
     /**
@@ -68,9 +68,9 @@ final readonly class SkillsStore implements ResourceStore
     /**
      * Records the actor as a reader of the skill and gives back its resource.
      */
-    public function read(Actor $actor, string $skillId): SkillResource
+    public function read(string $skillId): SkillResource
     {
-        return $this->commands->dispatch(new ReadSkillCommand($actor->getKey(), $skillId));
+        return $this->commands->dispatch(new ReadSkillCommand($skillId));
     }
 
     /**

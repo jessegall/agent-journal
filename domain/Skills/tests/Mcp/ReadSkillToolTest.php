@@ -20,7 +20,7 @@ final class ReadSkillToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $skill = $this->domain(SkillsStore::class)->create($actor, CreateSkillData::from([
+        $skill = $this->domain(SkillsStore::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
@@ -30,7 +29,7 @@ final class DeleteReminderTool extends CommandTool
     /**
      * Builds the command that deletes the reminder.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteReminderCommand($request->string('reminder')->toString());
     }

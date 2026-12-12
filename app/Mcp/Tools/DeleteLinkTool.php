@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Mcp\CommandTool;
@@ -30,7 +29,7 @@ final class DeleteLinkTool extends CommandTool
     /**
      * Makes the command that deletes the link.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteLinkCommand($request->string('link')->toString());
     }

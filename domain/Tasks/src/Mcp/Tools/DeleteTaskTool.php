@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -30,7 +29,7 @@ final class DeleteTaskTool extends CommandTool
     /**
      * Builds the command that deletes the task.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteTaskCommand($request->string('task')->toString());
     }

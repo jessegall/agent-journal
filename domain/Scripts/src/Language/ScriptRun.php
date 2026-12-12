@@ -14,15 +14,13 @@ use Spatie\LaravelData\Data;
  */
 final readonly class ScriptRun
 {
-    private const string AUTHENTICATED_ACTOR_ID = 'authenticatedActorId';
-
     /**
      * @param  array<string, mixed>  $objects
      */
-    public function __construct(public array $objects, public string $actorId) {}
+    public function __construct(public array $objects) {}
 
     /**
-     * The command built from its named values as the agent; a Data parameter is filled from the values the command
+     * The command built from its named values; a Data parameter is filled from the values the command
      * itself does not name.
      *
      * @param  class-string<Command>  $class
@@ -31,13 +29,8 @@ final readonly class ScriptRun
      */
     public function buildCommand(string $class, array $values): Command
     {
-        $withActor = [
-            self::AUTHENTICATED_ACTOR_ID => $this->actorId,
-            ...$values,
-        ];
-
         $parameters = self::parametersOf($class);
-        $arguments = self::argumentsOf($parameters, $withActor);
+        $arguments = self::argumentsOf($parameters, $values);
 
         return new $class(...$arguments);
     }

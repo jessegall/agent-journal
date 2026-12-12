@@ -137,7 +137,7 @@ final class ScopeStubWriter extends CodeGenerator
     /**
      * The type as a doc block writes it from any namespace: a class fully qualified, a union as mixed, none as nothing.
      */
-    private static function typeNameOf(Node|null $type): string
+    private static function typeNameOf(Node|null $type = null): string
     {
         return match (true) {
             $type === null => '',

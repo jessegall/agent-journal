@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
@@ -31,10 +30,10 @@ final class CreateRuleTool extends CommandTool
     /**
      * Builds the command that creates the rule.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateRuleData::from($request);
 
-        return new CreateRuleCommand($actor->getKey(), $data);
+        return new CreateRuleCommand($data);
     }
 }

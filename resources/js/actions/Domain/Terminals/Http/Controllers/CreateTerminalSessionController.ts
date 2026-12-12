@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 const CreateTerminalSessionController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateTerminalSessionController.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 CreateTerminalSessionController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateTerminalSessionController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 CreateTerminalSessionController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

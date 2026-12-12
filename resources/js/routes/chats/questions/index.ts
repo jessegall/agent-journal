@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
+* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:24
 * @route '/chats/{inbox}/questions/{question}/answer'
 */
 export const answer = (args: { inbox: string | number, question: string | number } | [inbox: string | number, question: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ answer.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
+* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:24
 * @route '/chats/{inbox}/questions/{question}/answer'
 */
 answer.url = (args: { inbox: string | number, question: string | number } | [inbox: string | number, question: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ answer.url = (args: { inbox: string | number, question: string | number } | [inb
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
+* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:24
 * @route '/chats/{inbox}/questions/{question}/answer'
 */
 answer.post = (args: { inbox: string | number, question: string | number } | [inbox: string | number, question: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({

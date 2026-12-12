@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 const CreateRuleController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateRuleController.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 CreateRuleController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateRuleController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
 * @route '/rules'
 */
 CreateRuleController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

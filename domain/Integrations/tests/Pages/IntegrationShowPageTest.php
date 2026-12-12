@@ -42,7 +42,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
-        $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
+        $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', IntegrationAccountStatus::Connected->label())

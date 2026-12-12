@@ -31,12 +31,12 @@ final readonly class ReadChatController
         $viewer = $this->current->actor();
 
         foreach ($this->inboxes->unreadMessageIdsOf($inboxId, $viewer) as $messageId) {
-            $this->inboxes->readMessage($viewer, $inboxId, $messageId);
+            $this->inboxes->readMessage($inboxId, $messageId);
         }
 
         if ($this->inboxes->isHiddenBy($viewer, $inboxId)) {
             $data = UpdateInboxMemberData::from(['isHidden' => false]);
-            $this->inboxes->updateMember($viewer, $inboxId, $data);
+            $this->inboxes->updateMember($inboxId, $data);
         }
 
         return $this->redirect->back();

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
@@ -30,7 +29,7 @@ final class DeleteDocumentTool extends CommandTool
     /**
      * Builds the command that deletes the document.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteDocumentCommand($request->string('document')->toString());
     }

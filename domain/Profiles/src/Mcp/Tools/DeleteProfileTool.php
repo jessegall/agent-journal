@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -30,7 +29,7 @@ final class DeleteProfileTool extends CommandTool
     /**
      * Builds the command that deletes the profile.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteProfileCommand($request->string('profile')->toString());
     }

@@ -33,7 +33,9 @@ final class UpdateSkillTest extends EngineTestCase
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsStore::class)->create($this->actor(), CreateSkillData::from([
+        $this->actor();
+
+        return $this->domain(SkillsStore::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',
             'body' => self::BODY,

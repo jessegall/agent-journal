@@ -87,9 +87,9 @@ final readonly class ProjectsStore implements ResourceStore
     /**
      * Creates a project for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateProjectData $data): ProjectResource
+    public function create(CreateProjectData $data): ProjectResource
     {
-        return $this->commands->dispatch(new CreateProjectCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateProjectCommand($data));
     }
 
     /**

@@ -39,7 +39,7 @@ final readonly class CreateDraftController
         $drafted = Draft::query()->ownedBy($authenticatedActorId)->withChat()->newestFirst()->option();
         $chatId = $drafted->flatMap(self::chatOf(...));
         $newChat = $this->newChat();
-        $this->commands->dispatch(new CreateDraftCommand($authenticatedActorId, $data, $chatId, $newChat));
+        $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
 
         return $this->redirect->back();
     }

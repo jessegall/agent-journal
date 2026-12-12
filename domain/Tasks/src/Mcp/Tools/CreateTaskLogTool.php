@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -33,10 +32,10 @@ final class CreateTaskLogTool extends CommandTool
     /**
      * Builds the command that writes the log line.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateTaskLogData::from($request);
 
-        return new CreateTaskLogCommand($actor->getKey(), $request->string('task')->toString(), $data);
+        return new CreateTaskLogCommand($request->string('task')->toString(), $data);
     }
 }

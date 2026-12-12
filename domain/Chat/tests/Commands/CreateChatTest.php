@@ -31,7 +31,7 @@ final class CreateChatTest extends EngineTestCase
         $this->account();
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $created = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
+        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create()));
 
         $chat = $this->domain(InboxesStore::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
@@ -53,7 +53,8 @@ final class CreateChatTest extends EngineTestCase
     {
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand($this->actor()->getKey(), self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
+        $this->actor();
+        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
 
         $this->assertDatabaseCount('agents', 0);
         $this->assertDatabaseCount('inboxes', 0);

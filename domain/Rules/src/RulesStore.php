@@ -48,9 +48,9 @@ final readonly class RulesStore implements ResourceStore
     /**
      * Creates a rule for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateRuleData $data): RuleResource
+    public function create(CreateRuleData $data): RuleResource
     {
-        return $this->commands->dispatch(new CreateRuleCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateRuleCommand($data));
     }
 
     /**

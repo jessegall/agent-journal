@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -25,7 +24,6 @@ final readonly class CreateTaskController
 
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
         private ResponseFactory $inertia,
     ) {}
@@ -36,7 +34,7 @@ final readonly class CreateTaskController
     public function __invoke(CreateTaskRequest $request): RedirectResponse
     {
         $data = CreateTaskData::from(['title' => $request->title(), 'brief' => $request->brief()]);
-        $created = $this->commands->dispatch(new CreateTaskCommand($this->current->actor()->getKey(), $data));
+        $created = $this->commands->dispatch(new CreateTaskCommand($data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 
         return $this->redirect->back();

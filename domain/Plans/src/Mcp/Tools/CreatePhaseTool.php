@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
@@ -33,7 +32,7 @@ final class CreatePhaseTool extends CommandTool
     /**
      * The command to run: creates the phase in the plan.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreatePhaseData::from($request);
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
@@ -33,10 +32,10 @@ final class CreateNotificationTool extends CommandTool
     /**
      * Builds the command that creates the notification.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateNotificationData::from($request);
 
-        return new CreateNotificationCommand($actor->getKey(), $data);
+        return new CreateNotificationCommand($data);
     }
 }

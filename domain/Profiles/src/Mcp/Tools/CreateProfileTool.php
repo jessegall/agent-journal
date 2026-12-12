@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -34,10 +33,10 @@ final class CreateProfileTool extends CommandTool
     /**
      * Builds the command that creates the profile.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateProfileData::from($request);
 
-        return new CreateProfileCommand($actor->getKey(), $data);
+        return new CreateProfileCommand($data);
     }
 }

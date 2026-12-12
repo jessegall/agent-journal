@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
@@ -30,7 +29,7 @@ final class DeleteChatMarkTool extends CommandTool
     /**
      * Makes the command that deletes the chat mark.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteChatMarkCommand($request->string('mark')->toString());
     }

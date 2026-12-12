@@ -33,7 +33,8 @@ final class StartAccountLoginTest extends EngineTestCase
     {
         Queue::fake();
         $data = new StartAccountLoginData($provider);
-        $started = $this->dispatch(new StartAccountLoginCommand($this->actor()->getKey(), $data));
+        $this->actor();
+        $started = $this->dispatch(new StartAccountLoginCommand($data));
 
         return AccountLogin::query()->findOrFail($started->id);
     }

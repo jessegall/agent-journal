@@ -107,7 +107,7 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
 * @route '/projects'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

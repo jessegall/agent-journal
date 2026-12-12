@@ -16,6 +16,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -38,9 +39,16 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
     public const string MISSING_INTERFACE = ' implements '.self::ACTOR_INTERFACE;
 
+    /**
+     * The trait that holds a command's actor, and the property it holds it in.
+     */
+    public const string ACTOR_TRAIT = 'HasAuthenticatedActor';
+
+    public const string ACTOR_PROPERTY = 'authenticatedActorId';
+
     public function key(): string
     {
-        return 'unused-command-property:1';
+        return 'unused-command-property:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -89,6 +97,16 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * Whether the class holds its actor through the trait.
+     */
+    private static function usesActorTrait(Class_ $class): bool
+    {
+        $traits = array_merge([], ...array_map(static fn (TraitUse $use): array => $use->traits, $class->getTraitUses()));
+
+        return array_any($traits, static fn (Name $trait): bool => $trait->getLast() === self::ACTOR_TRAIT);
     }
 
     /**
@@ -179,24 +197,28 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     private static function commandFactsOf(Class_ $class): array
     {
-        $constructor = $class->getMethod('__construct');
         $isCommand = $class->name !== null
             && ! $class->isAbstract()
             && $class->extends instanceof Name
             && str_ends_with($class->extends->getLast(), 'Command');
 
-        if (! $isCommand || $constructor === null) {
+        if (! $isCommand) {
             return [];
         }
 
         $implements = array_any($class->implements, static fn (Name $name): bool => $name->getLast() === self::ACTOR_INTERFACE);
+        $flag = $implements ? '1' : '0';
         $facts = [];
 
-        foreach ($constructor->params as $parameter) {
+        if (self::usesActorTrait($class)) {
+            $property = self::ACTOR_PROPERTY;
+            $facts[] = "property\t{$class->name}\t{$property}\tactor\t\t{$flag}";
+        }
+
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
             $role = self::typeOf($parameter);
-            $flag = $implements ? '1' : '0';
             $facts[] = "property\t{$class->name}\t{$name}\t{$role}\t{$type}\t{$flag}";
         }
 
@@ -211,7 +233,6 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         foreach ($parameter->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 $role = match ($attribute->name->getLast()) {
-                    'AuthenticatedActor' => 'actor',
                     'Target' => 'target',
                     'Child' => 'child',
                     default => null,
@@ -363,7 +384,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
                     new FixtureCase(
                         'an actor id the handler never uses, and a command that uses the actor without the interface, are found',
                         ['tests/Fixtures/UnusedCommandProperties'],
-                        ['LabelShelfCommand implements AuthenticatedCommand', 'StockShelfCommand::$actorId'],
+                        ['LabelShelfCommand implements AuthenticatedCommand', 'StockShelfCommand::$authenticatedActorId'],
                         leftAfterTool: [],
                     ),
                 ];

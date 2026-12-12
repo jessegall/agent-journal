@@ -69,9 +69,9 @@ final readonly class ProfilesStore implements ResourceStore
     /**
      * Creates a profile for the actor and gives back its resource.
      */
-    public function create(Actor $actor, CreateProfileData $data): ProfileResource
+    public function create(CreateProfileData $data): ProfileResource
     {
-        return $this->commands->dispatch(new CreateProfileCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateProfileCommand($data));
     }
 
     /**

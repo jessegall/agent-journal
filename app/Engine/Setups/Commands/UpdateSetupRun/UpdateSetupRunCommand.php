@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Commands\UpdateSetupRun;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Setups\Data\UpdateSetupRunData;
 
@@ -14,9 +14,9 @@ use App\Engine\Setups\Data\UpdateSetupRunData;
  */
 final readonly class UpdateSetupRunCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
-        #[AuthenticatedActor]
-        public string $authenticatedActorId,
         public string $setup,
         public UpdateSetupRunData $data,
     ) {}

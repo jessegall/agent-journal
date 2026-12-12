@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setup;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
 use App\Engine\Setups\Dtos\Setup;
@@ -21,7 +20,6 @@ final readonly class UpdateSetupRunController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private SetupRegistry $setups,
         private Redirector $redirect,
     ) {}
@@ -33,8 +31,7 @@ final readonly class UpdateSetupRunController
     {
         $setup = $this->setupOf($request->setupKey());
         $data = $request->change();
-        $authenticatedActorId = (string) $this->current->actor()->getKey();
-        $this->commands->dispatch(new UpdateSetupRunCommand($authenticatedActorId, $setup->key, $data));
+        $this->commands->dispatch(new UpdateSetupRunCommand($setup->key, $data));
 
         return $this->redirect->to($this->nextHrefOf($setup, $data->change));
     }

@@ -58,11 +58,11 @@ final readonly class RecordActorSign
      */
     private function recordSign(Actor $actor): void
     {
-        $authenticatedActorId = (string) $actor->getKey();
-        $isFirstInMinute = $this->cache->add("actor-sign:{$authenticatedActorId}", true, self::SIGN_SECONDS_LIMIT);
+        $actorId = (string) $actor->getKey();
+        $isFirstInMinute = $this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT);
 
         if ($isFirstInMinute) {
-            $this->commands->dispatch(new UpdateActorPresenceCommand($authenticatedActorId));
+            $this->commands->dispatch(new UpdateActorPresenceCommand($actorId));
         }
     }
 }

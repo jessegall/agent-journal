@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\CreateProfile;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -14,9 +14,9 @@ use Domain\Profiles\Data\CreateProfileData;
  */
 final readonly class CreateProfileCommand extends ProfileCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
-        #[AuthenticatedActor]
-        public string $authenticatedActorId,
         public CreateProfileData $data,
     ) {}
 }

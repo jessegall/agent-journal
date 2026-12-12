@@ -31,8 +31,8 @@ final class RemoveMessageReaderTool extends CommandTool
     /**
      * The command to run: removes the actor from the message's readers.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
-        return new RemoveMessageReaderCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());
+        return new RemoveMessageReaderCommand($request->string('inbox')->toString(), $request->string('message')->toString());
     }
 }

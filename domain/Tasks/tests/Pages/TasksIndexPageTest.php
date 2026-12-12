@@ -53,7 +53,9 @@ final class TasksIndexPageTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), CreateTaskData::from([
+        $this->actor();
+
+        return $this->domain(TasksStore::class)->create(CreateTaskData::from([
             'title' => 'Fix the socket',
             'brief' => 'It drops.',
         ]));
@@ -64,12 +66,9 @@ final class TasksIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksStore::class);
 
-        $socket = $tasks->create($actor, CreateTaskData::from([
-            'title' => 'Fix the socket',
-            'brief' => 'The socket drops.',
-        ]));
+        $socket = $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
 
-        $tasks->create($actor, CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
+        $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
@@ -82,12 +81,9 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksStore::class);
-        $tasks->create($actor, CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
+        $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
 
-        $written = $tasks->create($actor, CreateTaskData::from([
-            'title' => 'Write the docs',
-            'brief' => 'Explain the setup.',
-        ]));
+        $written = $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));
 
         $tasks->update($written->id, UpdateTaskData::from([
             'status' => TaskStatus::Completed,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
@@ -40,10 +39,10 @@ final class CreateShellClassificationTool extends CommandTool
     /**
      * Makes the command that keeps the classification.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateShellClassificationData::from($request->all());
 
-        return new CreateShellClassificationCommand($actor->getKey(), $data);
+        return new CreateShellClassificationCommand($data);
     }
 }

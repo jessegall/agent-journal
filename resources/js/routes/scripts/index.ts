@@ -160,7 +160,7 @@ update.post = (args: { script: string | number } | [script: string | number ] | 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -175,7 +175,7 @@ store.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -184,7 +184,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
+* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
 * @route '/scripts'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

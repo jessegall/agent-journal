@@ -26,7 +26,9 @@ final class DeleteNotificationToolTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsStore::class)->create($this->actor(), CreateNotificationData::from([
+        $this->actor();
+
+        return $this->domain(NotificationsStore::class)->create(CreateNotificationData::from([
             'title' => 'Task 12 is done',
             'text' => 'The worker finished it.',
             'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',

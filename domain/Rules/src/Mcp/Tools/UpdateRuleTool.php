@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -34,7 +33,7 @@ final class UpdateRuleTool extends CommandTool
     /**
      * Builds the command that updates the rule.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateRuleData::from($request);
 

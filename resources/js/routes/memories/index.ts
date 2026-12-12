@@ -107,7 +107,7 @@ show.head = (args: { memory: string | number } | [memory: string | number ] | st
 
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
+* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
 * @route '/memories'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

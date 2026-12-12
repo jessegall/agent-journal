@@ -52,7 +52,7 @@ final readonly class MarkToolUse
                 ]);
 
                 $this->commands->dispatch(
-                    new CreateChatMarkCommand($call->actorId, $inboxId, $data, self::toolCallIdOf($call)),
+                    new CreateChatMarkCommand($inboxId, $data, self::toolCallIdOf($call)),
                 );
             }
         }

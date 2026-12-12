@@ -66,6 +66,7 @@ final class CreateShellClassificationTest extends EngineTestCase
     private function classify(string $segment, array $actions): void
     {
         $data = new CreateShellClassificationData($segment, $actions);
-        $this->dispatch(new CreateShellClassificationCommand($this->actor()->getKey(), $data));
+        $this->actor();
+        $this->dispatch(new CreateShellClassificationCommand($data));
     }
 }

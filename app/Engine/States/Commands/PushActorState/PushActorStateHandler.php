@@ -21,7 +21,7 @@ final readonly class PushActorStateHandler extends StateStackHandler
     public function handle(PushActorStateCommand $command, Actor $actor): Generator
     {
         $class = $this->types->classOf($command->type);
-        $state = $this->builder->build($class, $command->values, $command->authenticatedActorId);
+        $state = $this->builder->build($class, $command->values, $command->actorId);
 
         yield from $this->push($actor, $state);
     }

@@ -74,7 +74,10 @@ final class UpdateProjectLinkTest extends EngineTestCase
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
         $projects = $this->domain(ProjectsStore::class);
-        $created = $projects->create($actor, CreateProjectData::from(['name' => 'Journal', 'folder' => $folder]));
+        $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => $folder,
+        ])));
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 

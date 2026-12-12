@@ -28,7 +28,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsStore::class)->create($owner, CreateProjectData::from([
+        $project = $this->domain(ProjectsStore::class)->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
         ]));
@@ -41,7 +41,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
         ]);
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
-        $command = new CreateTerminalSessionCommand($owner->getKey(), $project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT);
+        $command = new CreateTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT);
 
         $run = $this->dispatch($command);
 

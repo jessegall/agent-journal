@@ -35,7 +35,7 @@ final readonly class CreateDraftHandler extends CommandHandler
         $newChat = $chatId->isEmpty() ? $command->newChat : None::create();
 
         foreach ($newChat as $drafterChat) {
-            $chat = yield $this->atomic(self::chatSteps($command->authenticatedActorId, $drafterChat));
+            $chat = yield $this->atomic(self::chatSteps($drafterChat));
 
             $chatId = new Some($chat->id);
         }
@@ -45,7 +45,7 @@ final readonly class CreateDraftHandler extends CommandHandler
         foreach ($chatId as $inboxId) {
             $data = CreateMessageData::from(['body' => $draft->prompt()]);
 
-            yield new CreateMessageCommand($command->authenticatedActorId, $inboxId, $data, None::create());
+            yield new CreateMessageCommand($inboxId, $data, None::create());
         }
 
         return $draft;
@@ -54,7 +54,7 @@ final readonly class CreateDraftHandler extends CommandHandler
     /**
      * The step that starts the drafter's chat, working in no project.
      */
-    private static function chatSteps(string $authenticatedActorId, DrafterChatData $newChat): Generator
+    private static function chatSteps(DrafterChatData $newChat): Generator
     {
         $data = CreateChatData::from([
             'label' => self::DRAFTER,
@@ -62,6 +62,6 @@ final readonly class CreateDraftHandler extends CommandHandler
             'effort' => $newChat->effort,
         ]);
 
-        return yield new CreateChatCommand($authenticatedActorId, $newChat->accountId, $data, None::create());
+        return yield new CreateChatCommand($newChat->accountId, $data, None::create());
     }
 }

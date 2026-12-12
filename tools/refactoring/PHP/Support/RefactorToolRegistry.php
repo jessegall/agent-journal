@@ -43,6 +43,7 @@ use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
+use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
 use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
@@ -146,6 +147,7 @@ final class RefactorToolRegistry
         'move-frontend' => MoveFrontend::class,
 
         'unused-command-properties' => UnusedCommandPropertyRemover::class,
+        'authenticated-actors' => AuthenticatedActorMover::class,
         'inline-store-calls' => StoreCallInliner::class,
         'store-interfaces' => StoreInterfaceWriter::class,
         'state-attributes' => StateAttributeWriter::class,

@@ -6,34 +6,60 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use Closure;
+use Illuminate\Log\Context\Repository;
 use PhpOption\Option;
 
 /**
- * The actor the current request or job acts as. Until sign-in sets the actor, each instance makes one actor with a
- * fresh id and uses it.
+ * Keeps who acts in Laravel's context, hidden from the logs: a job or queued listener acts as whoever queued it.
  */
-final class CurrentActor implements Contracts\CurrentActor
+final readonly class CurrentActor implements Contracts\CurrentActor
 {
-    private Actor|null $actor = null;
+    private const string ACTOR_ID = 'acting_actor_id';
+
+    public function __construct(private Repository $context, private ActorResolver $actors) {}
 
     /**
      * The actor acting now; refused while none acts.
      */
     public function actor(): Actor
     {
-        return $this->actor ?? throw ActorMissing::nobodyActing();
+        return $this->acting()->getOrThrow(ActorMissing::nobodyActing());
     }
 
     public function acting(): Option
     {
-        return Option::fromValue($this->actor);
+        return Option::fromValue($this->context->getHidden(self::ACTOR_ID))->map($this->actors->actorOf(...));
+    }
+
+    public function actAs(Actor $actor): void
+    {
+        $this->context->addHidden(self::ACTOR_ID, $actor->getKey());
+    }
+
+    public function actingAs(string $actorId, Closure $work): mixed
+    {
+        $actingId = $this->context->getHidden(self::ACTOR_ID);
+        $this->context->addHidden(self::ACTOR_ID, $actorId);
+
+        try {
+            return $work();
+        } finally {
+            $this->restore($actingId);
+        }
     }
 
     /**
-     * Acts as the actor given from now on, as a test or a sign-in does.
+     * Acts as the actor that acted before, or as nobody when nobody did.
      */
-    public function actAs(Actor $actor): void
+    private function restore(string|null $actorId = null): void
     {
-        $this->actor = $actor;
+        if ($actorId === null) {
+            $this->context->forgetHidden(self::ACTOR_ID);
+
+            return;
+        }
+
+        $this->context->addHidden(self::ACTOR_ID, $actorId);
     }
 }

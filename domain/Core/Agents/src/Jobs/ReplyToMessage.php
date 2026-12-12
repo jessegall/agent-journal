@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Sessions\SessionReply;
 use App\Engine\Sessions\SessionRunner;
 use Domain\Core\Agents\Models\Agent;
@@ -25,16 +26,34 @@ final readonly class ReplyToMessage implements ShouldQueue
     public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
 
     /**
-     * Answers the message in a new session of the agent.
+     * Answers the message as the agent, in a new session of it.
      */
     public function handle(
         InboxesStore $inboxes,
         SessionRunner $sessions,
         ActorResolver $actors,
         UploadMountResolver $uploads,
+        CurrentActor $current,
     ): void {
         $agent = Agent::query()->findOrFail($this->agentId);
         $actor = $actors->actorOf($agent->actor_id);
+
+        $current->actingAs(
+            $agent->actor_id,
+            fn () => $this->replyAs($agent, $actor, $inboxes, $sessions, $uploads),
+        );
+    }
+
+    /**
+     * Runs the agent's turn on the message and posts its answer once the turn completes.
+     */
+    private function replyAs(
+        Agent $agent,
+        Actor $actor,
+        InboxesStore $inboxes,
+        SessionRunner $sessions,
+        UploadMountResolver $uploads,
+    ): void {
         $sessionReply = $this->replyOf($agent, $actor, $inboxes, $sessions, $uploads);
 
         if (! $sessionReply->isCompleted) {
@@ -42,7 +61,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         }
 
         $reply = CreateMessageData::from(['body' => $sessionReply->text]);
-        $inboxes->createReply($actor, $this->inboxId, $this->messageId, $reply);
+        $inboxes->createReply($this->inboxId, $this->messageId, $reply);
     }
 
     /**
@@ -119,7 +138,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     private function markWaitingMessagesRead(InboxesStore $inboxes, Actor $agent): void
     {
         foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
-            $inboxes->readMessage($agent, $this->inboxId, $messageId);
+            $inboxes->readMessage($this->inboxId, $messageId);
         }
     }
 }

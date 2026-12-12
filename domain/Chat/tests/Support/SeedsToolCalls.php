@@ -32,7 +32,7 @@ trait SeedsToolCalls
     /**
      * Records that the run's program requested a tool, and gives the hook call's id.
      */
-    protected function useTool(string $runId, string $toolName, ToolType $type, string|null $detail): string
+    protected function useTool(string $runId, string $toolName, ToolType $type, string|null $detail = null): string
     {
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
 

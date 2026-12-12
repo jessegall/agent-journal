@@ -22,12 +22,12 @@ final class RemoveMessageReactionTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
-        $message = $inboxes->createMessage($actor, $inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $inboxes->addReaction($actor, $inbox->id, $message->id, Reaction::Heart);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $inboxes->addReaction($inbox->id, $message->id, Reaction::Heart);
         $this->recordEvents();
 
-        $this->dispatch(new RemoveMessageReactionCommand($actor->getKey(), $inbox->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Heart])));
-        $this->dispatch(new RemoveMessageReactionCommand($actor->getKey(), $inbox->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Eyes])));
+        $this->dispatch(new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Heart])));
+        $this->dispatch(new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Eyes])));
 
         $this->assertDatabaseCount('message_reactions', 0);
         $this->assertRaised(MessageReactionRemoved::class);

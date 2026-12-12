@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -35,7 +34,7 @@ final class UpdateReminderTool extends CommandTool
     /**
      * Builds the command that updates the reminder.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateReminderData::from($request);
 

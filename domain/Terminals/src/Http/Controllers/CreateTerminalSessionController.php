@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -17,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 final readonly class CreateTerminalSessionController
 {
     public function __construct(
+        private CurrentActor $current,
         private CommandBus $commands,
         private AccountProviderRegistry $providers,
     ) {}
@@ -26,13 +28,11 @@ final readonly class CreateTerminalSessionController
      */
     public function __invoke(CreateTerminalSessionRequest $request): JsonResponse
     {
-        $authenticatedActorId = $request->ownerId();
         $projectId = $request->project()->id;
         $provider = $this->providers->of($request->providerKey());
         $data = $request->agent($provider);
 
         $command = new CreateTerminalSessionCommand(
-            $authenticatedActorId,
             $projectId,
             $data,
             $request->tokenHash(),
@@ -43,7 +43,10 @@ final readonly class CreateTerminalSessionController
         /**
          * @var DriverRunResource $run
          */
-        $run = $this->commands->dispatch($command);
+        $run = $this->current->actingAs(
+            $request->ownerId(),
+            fn (): mixed => $this->commands->dispatch($command),
+        );
 
         return new JsonResponse(['session' => strtolower($run->id), 'skills' => (object) []]);
     }

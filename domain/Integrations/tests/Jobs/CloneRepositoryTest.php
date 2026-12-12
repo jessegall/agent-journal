@@ -135,7 +135,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         Queue::fake();
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
-        $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
 
         return $import;

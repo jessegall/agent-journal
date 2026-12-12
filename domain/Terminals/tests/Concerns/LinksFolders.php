@@ -22,10 +22,10 @@ trait LinksFolders
     {
         $projects = $this->domain(ProjectsStore::class);
 
-        $created = $projects->create($actor, CreateProjectData::from([
+        $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
             'name' => 'Journal',
             'folder' => '/projects/journal',
-        ]));
+        ])));
 
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);

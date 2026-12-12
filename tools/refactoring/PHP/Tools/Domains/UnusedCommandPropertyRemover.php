@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
-use PhpParser\Comment\Doc;
-use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
-use PhpParser\Node\Param;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ConstructorParameterRemover;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -77,36 +75,22 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     }
 
     /**
-     * Removes the property from the command's constructor, and its argument from every new of the command.
+     * Removes the property from the command's constructor, and its argument from every new of the command; the actor
+     * goes with its trait and its interface.
      */
     private function removeProperty(CodebaseTree $tree, string $command, string $property): void
     {
-        $position = null;
+        if ($property !== UnusedCommandPropertyValidator::ACTOR_PROPERTY) {
+            ConstructorParameterRemover::remove($tree, $command, $property);
 
-        foreach ($tree->files([$command]) as $file) {
-            foreach ($file->find(static fn ($node): bool => $node instanceof Class_ && $node->name?->toString() === $command) as $class) {
-                $constructor = $class instanceof Class_ ? $class->getMethod('__construct') : null;
-
-                foreach ($constructor?->params ?? [] as $index => $parameter) {
-                    if ($parameter->var instanceof Variable && $parameter->var->name === $property) {
-                        $position = $index;
-                        array_splice($constructor->params, $index, 1);
-                        self::dropParameterTag($constructor, $property);
-                        self::dropActorInterface($class, $parameter);
-                        self::dropEmptyConstructor($class);
-                        $file->markChanged();
-                    }
-                }
-            }
-        }
-
-        if ($position === null) {
             return;
         }
 
         foreach ($tree->files([$command]) as $file) {
-            foreach ($file->find(static fn ($node): bool => $node instanceof New_ && $node->class instanceof Name && $node->class->getLast() === $command) as $new) {
-                if ($new instanceof New_ && self::dropArgument($new, $position, $property)) {
+            foreach ($file->nodesOf(Class_::class) as $class) {
+                if ($class->name?->toString() === $command) {
+                    $class->implements = array_values(array_filter($class->implements, self::isForeignInterface(...)));
+                    $class->stmts = array_values(array_filter($class->stmts, self::isNoActorTrait(...)));
                     $file->markChanged();
                 }
             }
@@ -114,31 +98,13 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     }
 
     /**
-     * Removes the actor interface from the command when its actor property goes.
+     * Whether the class member is anything but the use of the actor's trait.
      */
-    private static function dropActorInterface(Class_ $class, Param $parameter): void
+    private static function isNoActorTrait(Stmt $member): bool
     {
-        if (! self::isActor($parameter)) {
-            return;
-        }
+        $traits = $member instanceof TraitUse ? $member->traits : [];
 
-        $class->implements = array_values(array_filter($class->implements, self::isForeignInterface(...)));
-    }
-
-    /**
-     * Whether the parameter carries the authenticated actor attribute.
-     */
-    private static function isActor(Param $parameter): bool
-    {
-        foreach ($parameter->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'AuthenticatedActor') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return ! array_any($traits, static fn (Name $trait): bool => $trait->getLast() === UnusedCommandPropertyValidator::ACTOR_TRAIT);
     }
 
     /**
@@ -147,58 +113,6 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     private static function isForeignInterface(Name $interface): bool
     {
         return $interface->getLast() !== UnusedCommandPropertyValidator::ACTOR_INTERFACE;
-    }
-
-    /**
-     * Removes the command's constructor when it has no parameter left.
-     */
-    private static function dropEmptyConstructor(Class_ $class): void
-    {
-        $constructor = $class->getMethod('__construct');
-
-        if ($constructor === null || $constructor->params !== []) {
-            return;
-        }
-
-        $class->stmts = array_values(array_filter($class->stmts, static fn ($statement): bool => $statement !== $constructor));
-    }
-
-    /**
-     * Removes the argument for the property: the named one, or the one at its place.
-     */
-    private static function dropArgument(New_ $new, int $position, string $property): bool
-    {
-        foreach ($new->args as $index => $argument) {
-            if ($argument instanceof Arg && $argument->name?->toString() === $property) {
-                array_splice($new->args, $index, 1);
-
-                return true;
-            }
-        }
-
-        $isPositional = isset($new->args[$position]) && $new->args[$position] instanceof Arg && $new->args[$position]->name === null;
-
-        if ($isPositional) {
-            array_splice($new->args, $position, 1);
-        }
-
-        return $isPositional;
-    }
-
-    /**
-     * Removes the property's @param line from the constructor's doc comment, and the comment when nothing is left.
-     */
-    private static function dropParameterTag(object $constructor, string $property): void
-    {
-        $document = $constructor->getDocComment();
-
-        if ($document === null) {
-            return;
-        }
-
-        $lines = array_filter(explode("\n", $document->getText()), static fn (string $line): bool => ! str_contains($line, "\${$property} ") && ! str_ends_with(rtrim($line), "\${$property}"));
-        $isEmpty = array_filter($lines, static fn (string $line): bool => preg_match('/^\s*\/?\*+\/?\s*$/', $line) !== 1) === [];
-        $constructor->setDocComment(new Doc($isEmpty ? '' : implode("\n", $lines)));
     }
 
     // ----------[ Tests ]----------

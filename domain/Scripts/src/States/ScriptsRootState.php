@@ -130,7 +130,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
             $parsed = ScriptParser::parse($script->source);
 
-            yield from $this->runner->run($parsed, $trigger, $objects, $this->actorId);
+            yield from $this->runner->run($parsed, $trigger, $objects);
         }
     }
 }

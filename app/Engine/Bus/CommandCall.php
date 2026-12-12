@@ -17,6 +17,14 @@ final readonly class CommandCall
     public function __construct(public Command $command, public string $handler, public array $arguments = []) {}
 
     /**
+     * Gives the same envelope with another command in it.
+     */
+    public function withCommand(Command $command): self
+    {
+        return clone ($this, ['command' => $command]);
+    }
+
+    /**
      * Gives the same envelope with the handler's arguments set.
      *
      * @param  list<mixed>  $arguments

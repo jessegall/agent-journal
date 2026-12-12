@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -30,7 +29,7 @@ final class DeleteQuestionTool extends CommandTool
     /**
      * Builds the command that deletes the question.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteQuestionCommand($request->string('question')->toString());
     }

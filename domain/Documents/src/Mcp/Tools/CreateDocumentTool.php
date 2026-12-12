@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -33,10 +32,10 @@ final class CreateDocumentTool extends CommandTool
     /**
      * Builds the command that creates the document.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = CreateDocumentData::from($request);
 
-        return new CreateDocumentCommand($actor->getKey(), $data);
+        return new CreateDocumentCommand($data);
     }
 }

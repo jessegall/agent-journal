@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Mcp\CommandTool;
@@ -31,11 +30,11 @@ final class CreateLinkTool extends CommandTool
     /**
      * Makes the command that creates the link between the two records.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $source = $request->string('source')->toString();
         $target = $request->string('target')->toString();
 
-        return new CreateLinkCommand($actor->getKey(), $source, $target);
+        return new CreateLinkCommand($source, $target);
     }
 }

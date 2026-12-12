@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
@@ -52,9 +51,9 @@ final readonly class PlansStore implements ResourceStore
     /**
      * Creates a plan.
      */
-    public function create(Actor $actor, CreatePlanData $data): PlanResource
+    public function create(CreatePlanData $data): PlanResource
     {
-        return $this->commands->dispatch(new CreatePlanCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreatePlanCommand($data));
     }
 
     /**

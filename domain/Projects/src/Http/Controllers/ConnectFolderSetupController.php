@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\SystemBridge\Exceptions\FolderRefused;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
@@ -23,7 +22,6 @@ use Illuminate\Routing\Redirector;
 final readonly class ConnectFolderSetupController
 {
     public function __construct(
-        private CurrentActor $current,
         private CommandBus $commands,
         private SystemBridge $bridge,
         private PageActionResponder $responder,
@@ -44,7 +42,7 @@ final readonly class ConnectFolderSetupController
         }
 
         $data = CreateProjectData::from(['name' => basename($folder), 'folder' => $folder]);
-        $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
+        $this->commands->dispatch(new CreateProjectCommand($data));
 
         return $this->redirect->route('setup.connected');
     }

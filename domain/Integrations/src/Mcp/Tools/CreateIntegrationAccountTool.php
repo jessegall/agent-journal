@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -35,11 +34,11 @@ final class CreateIntegrationAccountTool extends CommandTool
     /**
      * Builds the command that creates the account.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $provider = $request->string('provider', IntegrationProvider::Github->value)->toString();
         $data = new CreateIntegrationAccountData(IntegrationProvider::from($provider), None::create());
 
-        return new CreateIntegrationAccountCommand($actor->getKey(), $data);
+        return new CreateIntegrationAccountCommand($data);
     }
 }

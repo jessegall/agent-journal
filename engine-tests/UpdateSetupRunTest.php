@@ -78,7 +78,7 @@ final class UpdateSetupRunTest extends EngineTestCase
     private function change(SetupRunChange $change, int $stage): SetupRun
     {
         $data = new UpdateSetupRunData($change, $stage);
-        $run = $this->dispatch(new UpdateSetupRunCommand($this->runner->getKey(), self::SETUP, $data));
+        $run = $this->dispatch(new UpdateSetupRunCommand(self::SETUP, $data));
 
         return SetupRun::query()->findOrFail($run->id);
     }

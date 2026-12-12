@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptRevisionController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:37
+* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:35
 * @route '/scripts/{script}/revisions'
 */
 export const store = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptRevisionController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:37
+* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:35
 * @route '/scripts/{script}/revisions'
 */
 store.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ store.url = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptRevisionController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:37
+* @see domain/Scripts/src/Http/Controllers/CreateScriptRevisionController.php:35
 * @route '/scripts/{script}/revisions'
 */
 store.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

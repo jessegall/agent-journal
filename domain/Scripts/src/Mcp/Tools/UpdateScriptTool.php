@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -33,7 +32,7 @@ final class UpdateScriptTool extends CommandTool
     /**
      * The command to run: updates the script.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         $data = UpdateScriptData::from($request);
 

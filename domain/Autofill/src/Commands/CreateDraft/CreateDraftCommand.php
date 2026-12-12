@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Commands\CreateDraft;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
@@ -17,13 +17,13 @@ use PhpOption\Option;
  */
 final readonly class CreateDraftCommand extends DraftCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     /**
      * @param  Option<string>  $chatId  the chat of the actor's drafter; none before the first draft
      * @param  Option<DrafterChatData>  $newChat  the chat to start when there is none; none without an account
      */
     public function __construct(
-        #[AuthenticatedActor]
-        public string $authenticatedActorId,
         public CreateDraftData $data,
         public Option $chatId,
         public Option $newChat,

@@ -19,14 +19,14 @@ final class CreateProfileTest extends EngineTestCase
         $this->recordEvents();
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProfileCommand($authenticatedActorId, CreateProfileData::from([
+        $first = $this->dispatch(new CreateProfileCommand(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
         ])));
 
-        $second = $this->dispatch(new CreateProfileCommand($authenticatedActorId, CreateProfileData::from([
+        $second = $this->dispatch(new CreateProfileCommand(CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
@@ -40,7 +40,8 @@ final class CreateProfileTest extends EngineTestCase
 
     public function test_a_blank_name_is_refused(): void
     {
-        $command = new CreateProfileCommand($this->actor()->getKey(), CreateProfileData::from([
+        $this->actor();
+        $command = new CreateProfileCommand(CreateProfileData::from([
             'name' => '  ',
             'program' => 'claude',
             'model' => 'sonnet',

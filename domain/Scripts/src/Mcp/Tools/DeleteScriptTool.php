@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
@@ -30,7 +29,7 @@ final class DeleteScriptTool extends CommandTool
     /**
      * The command to run: deletes the script.
      */
-    protected function commandFor(Request $request, Actor $actor): Command
+    protected function commandFor(Request $request): Command
     {
         return new DeleteScriptCommand($request->string('script')->toString());
     }

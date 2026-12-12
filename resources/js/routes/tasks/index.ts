@@ -169,7 +169,7 @@ actor.head = (args: { actor: string | number } | [actor: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -184,7 +184,7 @@ store.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
 * @route '/tasks'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
