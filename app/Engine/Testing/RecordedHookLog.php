@@ -8,7 +8,9 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\States\Enums\HookType;
 use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * The hook calls of a recorded run: each is shown once the recorded terminal has painted the screen it followed, as
@@ -22,6 +24,15 @@ final class RecordedHookLog implements HookLog
     private array $released = [];
 
     /**
+     * Why each stop is refused, by its place among the recorded stops, the first as 1.
+     *
+     * @var array<int, string>
+     */
+    private array $stopRefusals = [];
+
+    private int $stops = 0;
+
+    /**
      * Shows recorded hook calls, each a JSON line of its number, event and payload.
      *
      * @param  list<string>  $lines
@@ -32,8 +43,17 @@ final class RecordedHookLog implements HookLog
         foreach ($lines as $line) {
             $call = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
             $id = "fake-{$call['number']}";
-            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create(), None::create());
+            $refusal = $this->refusalOf($call['event']);
+            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create(), $refusal);
         }
+    }
+
+    /**
+     * Shows the recorded stop of that number, the first as 1, as one the journal refused.
+     */
+    public function refuseStop(int $number, string $reason): void
+    {
+        $this->stopRefusals[$number] = $reason;
     }
 
     public function callsAfter(string $token, int $number): array
@@ -49,5 +69,21 @@ final class RecordedHookLog implements HookLog
         }
 
         return $after;
+    }
+
+    /**
+     * Why the next recorded call of the event is refused; none for any but a stop that was named.
+     *
+     * @return Option<string>
+     */
+    private function refusalOf(string $event): Option
+    {
+        if ($event !== HookType::StopRequested->value) {
+            return None::create();
+        }
+
+        $this->stops++;
+
+        return Option::fromValue($this->stopRefusals[$this->stops] ?? null);
     }
 }

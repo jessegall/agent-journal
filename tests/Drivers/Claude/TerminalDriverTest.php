@@ -52,6 +52,18 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
+    public function test_a_stop_the_journal_refused_does_not_end_the_turn(): void
+    {
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher->hookLog->refuseStop(1, 'Later.');
+        $events = new EventRecorder();
+
+        new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events)->send('Reply with exactly the word: apple');
+
+        $this->assertSame(['banana', 'banana'], $events->texts);
+        $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
+    }
+
     public function test_a_prompt_sent_while_the_program_is_busy_is_refused(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));

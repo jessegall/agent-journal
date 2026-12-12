@@ -165,7 +165,8 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Drains the terminal and reads the run's hook calls until the Stop hook ends the turn, or the program exits.
+     * Drains the terminal and reads the run's hook calls until a Stop hook the
+     * journal let through ends the turn, or the program exits.
      */
     private function readTurn(TerminalConnection $terminal, string $token): void
     {
@@ -176,7 +177,9 @@ abstract class InteractiveRun implements RunningDriver
                 $this->lastCallNumber = $call->number;
                 $this->learnSessionFrom($call);
 
-                if ($call->event === self::STOP_EVENT) {
+                $isTurnOver = $call->event === self::STOP_EVENT && ! $this->wasRefused($call, $terminal, $token);
+
+                if ($isTurnOver) {
                     $this->completeTurn($call);
 
                     return;
@@ -185,6 +188,19 @@ abstract class InteractiveRun implements RunningDriver
         } while ($screen->isDefined());
 
         $this->failTurn();
+    }
+
+    /**
+     * Whether the journal refused the stop, so the program works on. The refusal is recorded just after the call, so
+     * the call is read once more after a moment.
+     */
+    private function wasRefused(DriverRunHookCallResource $stop, TerminalConnection $terminal, string $token): bool
+    {
+        $terminal->readScreen(self::QUIET_SECONDS);
+        $calls = $this->hookLog->callsAfter($token, $stop->number - 1);
+
+        return array_any($calls, static fn (DriverRunHookCallResource $call): bool => $call->number === $stop->number
+            && $call->refusal->isDefined());
     }
 
     /**
