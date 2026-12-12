@@ -83,7 +83,7 @@ it("rolls each command the agent starts into place, program and arguments apart,
     const view = mount(ChatAgentBar, { props: { bar }, attachTo: document.body });
     const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test --watch" };
 
-    await view.setProps({ activity: started });
+    await view.setProps({ activity: [started] });
     await nextTick();
     expect(view.get("[data-chat-activity-program]").text()).toBe("npm");
     expect(view.get("[data-chat-activity-arguments]").text()).toBe("test --watch");
@@ -91,7 +91,7 @@ it("rolls each command the agent starts into place, program and arguments apart,
     await vi.advanceTimersByTimeAsync(5300);
     expect(view.get("[data-chat-activity-line]").text()).toBe("thinking");
 
-    await view.setProps({ activity: { ...started, key: "seg_2", actorId: "01JOTHERAAAAAAAAAAAAAAAAAA" } });
+    await view.setProps({ activity: [started, { ...started, key: "seg_2", actorId: "01JOTHERAAAAAAAAAAAAAAAAAA" }] });
     expect(view.get("[data-chat-activity-line]").text()).toBe("thinking");
     view.unmount();
     vi.useRealTimers();

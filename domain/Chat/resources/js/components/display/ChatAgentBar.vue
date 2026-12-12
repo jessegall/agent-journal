@@ -10,24 +10,33 @@ import { useActivityQueue } from "../../composables/useActivityQueue";
  * The bar under a chat's composer: on the left what the agent is doing now, each command it starts rolling up into
  * place, thinking after a quiet while, or idle; on the right the agent and its menu.
  */
-const props = defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData }>();
+const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData[] }>(), {
+    activity: () => [],
+});
 const emit = defineEmits<{ activity: []; terminal: [] }>();
 
 const queue = useActivityQueue();
 const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
-const isRolling = computed(() => props.bar.isWorking && (queue.shown.value !== null || queue.isThinking.value));
+// A started command means the agent works, even before the bar's own reload says so.
+const isRolling = computed(() => queue.shown.value !== null || (queue.isThinking.value && props.bar.isWorking));
 const lineKey = computed(() => (queue.isThinking.value ? "thinking" : (queue.shown.value?.key ?? "none")));
 
-watch(
-    () => props.activity?.key,
-    () => {
-        const activity = props.activity;
-        const isOwnAgent = activity !== undefined && activity.key !== "" && activity.actorId === props.bar.agent?.actorId;
+// The commands already queued, so a list delivered again adds only what is new.
+const queuedKeys = new Set<string>();
 
-        if (isOwnAgent) {
-            queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
+watch(
+    () => props.activity,
+    (activities) => {
+        for (const activity of activities) {
+            const isNew = activity.actorId === props.bar.agent?.actorId && !queuedKeys.has(activity.key);
+
+            if (isNew) {
+                queuedKeys.add(activity.key);
+                queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
+            }
         }
     },
+    { immediate: false },
 );
 
 watch(
@@ -50,7 +59,7 @@ watch(
                             <template v-if="queue.isThinking.value">{{ bar.thinkingLabel }}</template>
                             <template v-else>
                                 <span data-chat-activity-program>{{ queue.shown.value?.program }}</span>
-                                <span class="text-[10.5px] text-text-3" data-chat-activity-arguments>
+                                <span class="ml-1.5 text-[10.5px] text-text-3" data-chat-activity-arguments>
                                     {{ queue.shown.value?.arguments }}</span
                                 >
                             </template>

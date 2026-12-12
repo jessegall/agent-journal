@@ -162,7 +162,7 @@ readonly exitCode: number | null,
 export type ChatShowPage = {
 entries: ChatEntryData[],
 agentBar?: ChatAgentBarData,
-agentActivity?: ChatAgentActivityData,
+agentActivity: ChatAgentActivityData[],
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
 terminal: ChatActivityData[],

@@ -31,11 +31,25 @@ final class ShowAgentActivityTest extends EngineTestCase
 
         $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->activity->key === self::SEGMENT
-            && $shown->activity->actorId === $actorId
-            && $shown->activity->program === 'npm'
-            && $shown->activity->arguments->get() === self::SAMPLE_ARGUMENTS
-            && $shown->broadcastWith()['__inertia']['props'][ChatAgentActivityShown::PROP]['program'] === 'npm');
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->key === self::SEGMENT
+            && $shown->recent[0]->actorId === $actorId
+            && $shown->recent[0]->program === 'npm'
+            && $shown->recent[0]->arguments->get() === self::SAMPLE_ARGUMENTS
+            && $shown->broadcastWith()['__inertia']['props'][ChatAgentActivityShown::PROP][0]['program'] === 'npm');
+    }
+
+    public function test_each_broadcast_carries_the_agents_latest_commands_newest_last(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $first = '01JSEGMENTBBBBBBBBBBBBBBBB';
+        $segments = [new WrappedSegmentData($first, 'ls'), new WrappedSegmentData(self::SEGMENT, 'npm test --filter=Login')];
+        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
+        $this->dispatch(new UpdateShellSegmentCommand($first, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+        Event::fake([ChatAgentActivityShown::class]);
+
+        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
+
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [$first, self::SEGMENT]);
     }
 
     public function test_a_segment_no_longer_kept_reaches_nobody(): void

@@ -12,20 +12,33 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Models\User;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Sends every user the command an agent's shell started, split into its program and its arguments, for the chat's
- * status line.
+ * Sends every user the commands an agent's shell started lately, the newest last, each split into its program and its
+ * arguments, for the chat's status line; the whole list rides each broadcast, so commands started in one instant all
+ * arrive although a live prop keeps only its newest value.
  */
 final readonly class ShowAgentActivity
 {
+    /**
+     * How many of an agent's latest commands each broadcast carries.
+     */
+    private const int RECENT_LIMIT = 20;
+
+    /**
+     * How long an agent's latest commands are kept, in seconds.
+     */
+    private const int KEPT_SECONDS_LIMIT = 3600;
+
     public function __construct(
         private ShellSegmentCache $segments,
         private ShellLineReader $reader,
         private Dispatcher $events,
+        private Repository $cache,
     ) {}
 
     /**
@@ -41,10 +54,29 @@ final readonly class ShowAgentActivity
         }
 
         $activity = $this->activityOf($started->segmentId, $actor->get(), $segment->get());
+        $recent = $this->recentWith($activity);
 
         foreach (User::query()->pluck('id') as $userId) {
-            $this->events->dispatch(new ChatAgentActivityShown((string) $userId, $activity));
+            $this->events->dispatch(new ChatAgentActivityShown((string) $userId, $recent));
         }
+    }
+
+    /**
+     * The agent's latest commands with this one added last, kept for the next broadcast.
+     *
+     * @return list<ChatAgentActivityData>
+     */
+    private function recentWith(ChatAgentActivityData $activity): array
+    {
+        $key = "chat-agent-activity:{$activity->actorId}";
+        /**
+         * @var list<ChatAgentActivityData> $kept
+         */
+        $kept = $this->cache->get($key, []);
+        $recent = array_slice([...$kept, $activity], -self::RECENT_LIMIT);
+        $this->cache->put($key, $recent, self::KEPT_SECONDS_LIMIT);
+
+        return $recent;
     }
 
     /**

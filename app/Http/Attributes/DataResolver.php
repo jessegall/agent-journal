@@ -54,8 +54,13 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $invalidatedBy  the event groups whose changes reload a LiveProp
+     * @param  int|null  $throttle  the least milliseconds between two writes of a LiveProp; Inertia's own when null
      */
-    public function __construct(public string $resolver, public array $invalidatedBy = []) {}
+    public function __construct(
+        public string $resolver,
+        public array $invalidatedBy = [],
+        public int|null $throttle = null,
+    ) {}
 
     /**
      * The property's value, or the prop that reads it when Inertia asks.
@@ -101,7 +106,7 @@ final readonly class DataResolver implements InjectsPropertyValue
         $channel = ViewerChannel::of((string) $guard->id());
         $events = array_map(self::broadcastNameOf(...), $this->invalidatedBy);
 
-        return new LiveProp($read, $events, $channel);
+        return new LiveProp($read, $events, $channel, $this->throttle);
     }
 
     /**

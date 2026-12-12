@@ -51,8 +51,14 @@ final class ChatShowPage extends ChatPageLayout
     #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class])]
     public LiveProp|ChatAgentBarData $agentBar;
 
-    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class])]
-    public LiveProp|ChatAgentActivityData $agentActivity;
+    /**
+     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
+     *
+     * @var list<ChatAgentActivityData>
+     */
+    #[DataCollectionOf(ChatAgentActivityData::class)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
+    public LiveProp|array $agentActivity;
 
     /**
      * @var list<ChatActivityData>
