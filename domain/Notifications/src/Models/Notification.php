@@ -230,7 +230,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     }
 
     /**
-     * The notification's actions: deleting it.
+     * The notification's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

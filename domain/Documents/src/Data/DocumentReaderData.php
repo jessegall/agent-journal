@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use App\Http\Data\RecordReaderData;
-use Domain\Documents\Http\DocumentAction;
 use Domain\Documents\Models\Document;
 
 /**
@@ -22,37 +21,12 @@ final class DocumentReaderData extends RecordReaderData
      */
     public static function fromDocument(Document $document): RecordReaderData
     {
-        $reader = self::titled($document->title)
+        return self::titled($document->title)
             ->withMeta("Doc {$document->number}")
             ->withSubtitle($document->abstract)
             ->withState($document->status->label(), $document->status->tone())
             ->withMarkdownBody($document->body)
             ->withField(self::READER_REVISION, $document->latestRevisionNumber())
             ->withSection(self::READER_HISTORY, $document->revisionLines());
-
-        $actions = DocumentAction::offeredFor($document->status);
-
-        return array_reduce(
-            $actions,
-            static fn (
-                RecordReaderData $reader,
-                DocumentAction $action,
-            ): RecordReaderData => self::withAction($document, $reader, $action),
-            $reader,
-        );
-    }
-
-    // ----------[ Scopes ]----------
-    /**
-     * The reader with one action of the document on it.
-     */
-    private static function withAction(
-        Document $document,
-        RecordReaderData $reader,
-        DocumentAction $action,
-    ): RecordReaderData {
-        $resource = $document->asResource();
-
-        return $action->addTo($reader, $resource);
     }
 }

@@ -1,4 +1,4 @@
-import { PageActionData, ListPageItemData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, ListPageItemData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
 export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,
@@ -7,6 +7,8 @@ readonly recipient: string,
 export type NotificationAction = 'read' | 'unread';
 export type NotificationActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type NotificationBellData = {
 readonly label: string,
@@ -59,7 +61,7 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -68,7 +70,7 @@ export type NotificationsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -76,7 +78,7 @@ export type NotificationsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

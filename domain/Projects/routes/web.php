@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Http\Middleware\RecordSetupStep;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
-use Domain\Projects\Http\Controllers\CreateProjectController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
@@ -28,7 +27,6 @@ Route::page('/setup/connected', ProjectsConnectedSetupPage::class)->middleware(R
 Route::page('/setup/ready', ReadySetupPage::class)->name('setup.ready');
 Route::page('/projects', ProjectsIndexPage::class)->name('projects.index');
 Route::page('/projects/{project}', ProjectShowPage::class)->name('projects.show');
-Route::post('/projects', CreateProjectController::class)->name('projects.store');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
 
 // The link script runs in a folder of the user's machine with no session: the one-time code is its only way in.

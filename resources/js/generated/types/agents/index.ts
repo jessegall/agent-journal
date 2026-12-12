@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, Icon } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -24,7 +24,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -34,7 +34,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -44,7 +44,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -75,6 +75,8 @@ readonly failedTitle: string,
 };
 export type AgentActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type AgentListItemData = {
 readonly key: string,
@@ -115,7 +117,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -125,7 +127,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -135,7 +137,7 @@ addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

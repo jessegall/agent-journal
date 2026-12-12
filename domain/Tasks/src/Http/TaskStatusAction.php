@@ -7,15 +7,16 @@ namespace Domain\Tasks\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
-use App\Http\Data\RecordReaderData;
-use App\Http\Enums\CreationFieldType;
+use App\Http\Data\PageActionData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\RecordAction;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**
  * An action of a task's reader that moves the task to another status: Start, Finish, Block or Cancel.
  */
-enum TaskStatusAction: string
+enum TaskStatusAction: string implements RecordAction
 {
     case Start = 'start';
     case Finish = 'finish';
@@ -43,16 +44,16 @@ enum TaskStatusAction: string
         };
     }
 
-    /**
-     * The reader with this action on it, opening its form for the task.
-     */
-    public function addTo(RecordReaderData $reader, string $taskId, int $number): RecordReaderData
+    public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
-        $form = $this->formFor($taskId, $number);
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $recordId, ['status' => $this->status()]);
+        $action = PageActionData::post($this->label(), $address);
 
         return match ($this) {
-            self::Start, self::Finish => $reader->withPrimaryFormAction($this->label(), $form),
-            self::Block, self::Cancel => $reader->withSecondaryFormAction($this->label(), $form),
+            self::Start => $actions->withPrimaryAction($action),
+            self::Finish => $actions->withPrimaryForm($this->label(), $this->formFor($address)),
+            self::Block => $actions->withAction($action),
+            self::Cancel => $actions->withForm($this->label(), $this->formFor($address)),
         };
     }
 
@@ -63,9 +64,9 @@ enum TaskStatusAction: string
     {
         return match ($this) {
             self::Start => 'Start',
-            self::Finish => 'Finish',
+            self::Finish => 'Finish task',
             self::Block => 'Block',
-            self::Cancel => 'Cancel',
+            self::Cancel => 'Cancel task',
         };
     }
 
@@ -83,51 +84,34 @@ enum TaskStatusAction: string
     }
 
     /**
-     * The form the action opens: what it asks, if anything, and where it posts.
+     * The form of an action that ends the task, which takes what came of it.
      */
-    private function formFor(string $taskId, int $number): CreationFormData
+    private function formFor(string $address): CreationFormData
     {
-        $url = ReaderActionAddress::of(UpdateTaskCommand::class, $taskId, ['status' => $this->status()]);
-        $title = "{$this->label()} task {$number}";
-        $submit = $this->submitLabel();
+        $outcome = CreationFieldData::multiline('outcome', $this->outcomeLabel(), $this->outcomePlaceholder());
 
-        return CreationFormData::of("tasks.{$this->value}", $title, $this->fields(), $submit, $url);
+        return CreationFormData::of("tasks.{$this->value}", $this->label(), [$outcome], $this->label(), $address);
     }
 
     /**
-     * The fields the form asks for: what came of the task when it ends, nothing otherwise.
-     *
-     * @return list<CreationFieldData>
+     * What the form calls the outcome: why the task is cancelled, or its result.
      */
-    private function fields(): array
+    private function outcomeLabel(): string
     {
         return match ($this) {
-            self::Start, self::Block => [],
-            self::Finish => [CreationFieldData::from([
-                'name' => 'outcome',
-                'label' => 'Result',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What was done',
-            ])],
-            self::Cancel => [CreationFieldData::from([
-                'name' => 'outcome',
-                'label' => 'Reason',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'Why it is cancelled',
-            ])],
+            self::Cancel => 'Reason',
+            default => 'Result',
         };
     }
 
     /**
-     * The form's submit button.
+     * The example the empty outcome field shows.
      */
-    private function submitLabel(): string
+    private function outcomePlaceholder(): string
     {
         return match ($this) {
-            self::Start => 'Start',
-            self::Finish => 'Finish',
-            self::Block => 'Block',
-            self::Cancel => 'Cancel task',
+            self::Cancel => 'Why it is cancelled',
+            default => 'What was done',
         };
     }
 }

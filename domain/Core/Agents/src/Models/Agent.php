@@ -355,7 +355,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The agent's actions: deleting it.
+     * The agent's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

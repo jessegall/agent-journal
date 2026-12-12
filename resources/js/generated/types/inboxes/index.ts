@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -10,6 +10,8 @@ readonly file: undefined,
 };
 export type InboxActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type InboxListItemData = {
 readonly key: string,
@@ -51,7 +53,7 @@ messages?: ScrollListData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -59,7 +61,7 @@ export type InboxesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -67,7 +69,7 @@ export type InboxesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

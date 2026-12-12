@@ -6,13 +6,14 @@ namespace Domain\Documents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
 
 /**
@@ -65,27 +66,13 @@ abstract class DocumentsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'title',
-                'label' => 'Title',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'What the document is about',
-            ]),
-            CreationFieldData::from([
-                'name' => 'abstract',
-                'label' => 'Abstract',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'One line on what it holds',
-            ]),
-            CreationFieldData::from([
-                'name' => 'body',
-                'label' => 'Document',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'The document itself',
-            ]),
+            CreationFieldData::text('title', 'Title', 'What the document is about'),
+            CreationFieldData::text('abstract', 'Abstract', 'One line on what it holds'),
+            CreationFieldData::multiline('body', 'Document', 'The document itself'),
         ];
 
-        $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', route('documents.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateDocumentCommand::class);
+        $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', $address);
 
         return [
             $form,

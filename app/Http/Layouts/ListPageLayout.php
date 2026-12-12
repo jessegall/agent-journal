@@ -16,11 +16,11 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
 use App\Http\Data\ListSearchData;
-use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
@@ -110,11 +110,9 @@ abstract class ListPageLayout extends PageObject
 
     /**
      * The actions of the record a context menu opened on, read only when the menu asks for them.
-     *
-     * @var OptionalProp|list<PageActionData>
      */
     #[Computed]
-    public OptionalProp|array $recordActions {
+    public OptionalProp|RecordActionsData $recordActions {
         get => new OptionalProp($this->readRecordActions(...));
     }
 
@@ -336,28 +334,26 @@ abstract class ListPageLayout extends PageObject
 
     /**
      * The actions of the listed record the request names; none for a record that offers none.
-     *
-     * @return list<PageActionData>
      */
-    private function readRecordActions(): array
+    private function readRecordActions(): RecordActionsData
     {
         $key = $this->layoutRequest->string(self::RECORD_PARAMETER)->toString();
 
-        return $this->query()->find($key)->map(self::actionsOf(...))->getOrElse([]);
+        $actions = $this->query()->find($key)->map(self::actionsOf(...));
+
+        return $actions->getOrElse(RecordActionsData::of([]));
     }
 
     /**
      * The actions the record offers; none for a record without actions of its own.
-     *
-     * @return list<PageActionData>
      */
-    private static function actionsOf(Model $record): array
+    private static function actionsOf(Model $record): RecordActionsData
     {
         if ($record instanceof ActionableRecord) {
-            return $record->recordActions()->actions;
+            return $record->recordActions();
         }
 
-        return [];
+        return RecordActionsData::of([]);
     }
 
     /**

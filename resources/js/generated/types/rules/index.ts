@@ -1,10 +1,12 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
 export type CreateRuleData = {
 readonly text: string,
 };
-export type RuleAction = 'approve' | 'deny' | 'remove';
+export type RuleAction = 'approve' | 'deny';
 export type RuleActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type RuleListItemData = {
 readonly key: string,
@@ -42,7 +44,7 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -51,7 +53,7 @@ export type RulesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -59,7 +61,7 @@ export type RulesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

@@ -7,6 +7,7 @@ namespace Domain\Tasks\Resources;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A task as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class TaskResource extends JournalResource implements ActionNotice
+final class TaskResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     /**
      * @param  Option<string>  $outcome

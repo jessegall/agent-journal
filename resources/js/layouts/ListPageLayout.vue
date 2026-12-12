@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useProp } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
@@ -16,12 +16,14 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import PageViews from "@components/list/PageViews.vue";
 import ReaderStart from "@components/reader/ReaderStart.vue";
 import type {
+    CreationFormData,
     ListFiltersData,
     ListFrameData,
     DialogDraftData,
     ListPageItemData,
     ListResultsData,
     PageActionData,
+    RecordActionsData,
 } from "@/generated/types/core";
 import { pageComponent } from "./pageComponents";
 
@@ -46,25 +48,28 @@ const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
 defineSlots<{ row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
-// The creation form the chosen action opens; none while no dialog is open.
-const openForm = ref<string | null>(null);
+// The form the chosen action opens; none while no dialog is open. It is kept whole, since a refusal sends the page
+// back without the actions a context menu read.
+const shownForm = shallowRef<CreationFormData | null>(null);
 // Whether the open dialog's action lets an agent draft it from a sentence.
 const isOpenDrafted = ref(false);
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
 const shownDraft = computed(() => dialogDraft.value.value ?? null);
-const shownForm = computed(() => props.frame.forms.find((form) => form.dialog === openForm.value));
+// The actions of the record a context menu opened on, with the forms they open.
+const recordActions = useProp<RecordActionsData | undefined>("recordActions");
 
 function openDialog(action: PageActionData): void {
-    const named = props.frame.forms.some((form) => form.dialog === action.dialog);
+    const forms = [...props.frame.forms, ...(recordActions.value.value?.forms ?? [])];
+    const named = forms.find((form) => form.dialog === action.dialog);
 
-    if (named) {
-        openForm.value = action.dialog;
-        isOpenDrafted.value = action.isDrafted;
+    if (named === undefined) {
+        emit("dialog", action);
 
         return;
     }
 
-    emit("dialog", action);
+    shownForm.value = named;
+    isOpenDrafted.value = action.isDrafted;
 }
 
 // The parts of the layout the template draws, each by its own name.
@@ -228,7 +233,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                 :form="shownForm"
                 :is-drafted="isOpenDrafted"
                 :draft="shownDraft"
-                @close="openForm = null"
+                @close="shownForm = null"
             />
         </template>
     </PageActionHost>

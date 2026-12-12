@@ -6,6 +6,8 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -47,7 +49,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.forms.0.dialog', 'tasks.create')
             ->where('frame.forms.0.title', 'New task')
-            ->where('frame.forms.0.url', route('tasks.store'))
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateTaskCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title'));
     }
 

@@ -512,7 +512,7 @@ export type ListPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -722,6 +722,8 @@ readonly tone: StateTone,
 };
 export type RecordActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
@@ -860,7 +862,7 @@ export type SetupsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

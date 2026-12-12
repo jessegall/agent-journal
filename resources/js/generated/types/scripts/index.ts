@@ -1,4 +1,4 @@
-import { PageActionData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData } from '../core';
+import { PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -8,6 +8,8 @@ readonly cases: ScriptTestCaseData[],
 };
 export type ScriptActionsData = {
 readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 };
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],
@@ -23,7 +25,7 @@ panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -61,7 +63,7 @@ panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -136,7 +138,7 @@ panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -179,7 +181,7 @@ export type ScriptsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -187,7 +189,7 @@ export type ScriptsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: PageActionData[],
+recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

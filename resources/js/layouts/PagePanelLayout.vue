@@ -24,7 +24,7 @@ function visit(href: string | undefined): void {
 </script>
 
 <template>
-    <div ref="frame" class="flex h-full min-h-0 flex-1">
+    <div ref="frame" class="relative flex h-full min-h-0 flex-1">
         <div
             class="flex min-h-0 min-w-0 flex-col"
             :class="{ 'flex-1': !isOpen }"

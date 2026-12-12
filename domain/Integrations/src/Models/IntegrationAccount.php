@@ -360,7 +360,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * The integration account's actions: deleting it.
+     * The integration account's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

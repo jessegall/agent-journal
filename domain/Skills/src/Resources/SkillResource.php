@@ -6,6 +6,7 @@ namespace Domain\Skills\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A skill as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class SkillResource extends JournalResource implements ActionNotice
+final class SkillResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     public function __construct(
         #[Ulid]
@@ -36,5 +37,13 @@ final class SkillResource extends JournalResource implements ActionNotice
         $setting = $this->isRequired ? 'required' : 'optional';
 
         return "{$this->name} is {$setting}.";
+    }
+
+    /**
+     * What the user reads once the skill is created.
+     */
+    public function createdNotice(): string
+    {
+        return 'Skill created.';
     }
 }

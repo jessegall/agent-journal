@@ -28,7 +28,7 @@ const DELETE = {
 
 function openOnItem(): ReturnType<typeof mount> {
     reload.mockImplementation((options: { onSuccess: (page: { props: Record<string, unknown> }) => void }) => {
-        options.onSuccess({ props: { recordActions: [DELETE] } });
+        options.onSuccess({ props: { recordActions: { primaryActions: [], actions: [DELETE], forms: [] } } });
     });
     const view = mount(
         {

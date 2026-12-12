@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Http\Data\RecordReaderData;
-use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Models\Agent;
 
 /**
@@ -24,14 +23,10 @@ final class AgentReaderData extends RecordReaderData
      */
     public static function fromAgent(Agent $agent): RecordReaderData
     {
-        $resource = $agent->asResource();
-
         return self::titled($agent->name)
             ->withMeta("Agent {$agent->number}")
             ->withField(self::READER_DRIVER, $agent->driver::key())
             ->withField(self::READER_MODEL, $agent->model->key())
-            ->withField(self::READER_EFFORT, $agent->effort->key())
-            ->withPrimaryFormAction(AgentFormFactory::RENAME, AgentFormFactory::rename($resource))
-            ->withSecondaryFormAction(AgentFormFactory::DELETE, AgentFormFactory::delete($resource));
+            ->withField(self::READER_EFFORT, $agent->effort->key());
     }
 }

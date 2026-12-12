@@ -435,7 +435,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The profile's actions: deleting it.
+     * The profile's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

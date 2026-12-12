@@ -6,13 +6,14 @@ namespace Domain\Tasks\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
 use PhpOption\Option;
@@ -79,21 +80,12 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'title',
-                'label' => 'Title',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'What needs doing',
-            ]),
-            CreationFieldData::from([
-                'name' => 'brief',
-                'label' => 'Brief',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What done looks like',
-            ]),
+            CreationFieldData::text('title', 'Title', 'What needs doing'),
+            CreationFieldData::multiline('brief', 'Brief', 'What done looks like'),
         ];
 
-        $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', route('tasks.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateTaskCommand::class);
+        $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', $address);
 
         return [
             $form,

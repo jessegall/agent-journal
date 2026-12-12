@@ -219,7 +219,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The project's actions: deleting it.
+     * The project's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

@@ -7,7 +7,6 @@ namespace App\Http\Data;
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -29,11 +28,6 @@ final class CreationFormData extends JournalData
      * The submit button of a rename dialog.
      */
     private const string SAVE = 'Save';
-
-    /**
-     * The word on the button that deletes a record.
-     */
-    private const string DELETE = 'Delete';
 
     /**
      * @param  list<CreationFieldData>  $fields
@@ -67,25 +61,11 @@ final class CreationFormData extends JournalData
     }
 
     /**
-     * A dialog that asks nothing and confirms an action, such as deleting a record.
-     */
-    public static function confirm(string $dialog, string $title, string $submit, string $url): self
-    {
-        return self::of($dialog, $title, [], $submit, $url);
-    }
-
-    /**
      * A dialog that gives a record another name, its one field filled with the name it has.
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        return self::of($dialog, "Rename {$name}", [CreationFieldData::from([
-            'name' => $field,
-            'label' => self::NAME_LABEL,
-            'type' => CreationFieldType::Text,
-            'placeholder' => $name,
-            'value' => $name,
-        ])], self::SAVE, $url);
+        return self::of($dialog, "Rename {$name}", [CreationFieldData::text($field, self::NAME_LABEL, $name, $name)], self::SAVE, $url);
     }
 
     /**
@@ -104,31 +84,5 @@ final class CreationFormData extends JournalData
         $url = ReaderActionAddress::of($command, $recordId);
 
         return self::rename($dialog, $name, $field, $url);
-    }
-
-    /**
-     * A dialog that deletes a record through the reader action of the command, then goes to the route's page with the notice.
-     *
-     * @param  class-string<Command>  $command
-     * @return self
-     */
-    public static function deleteThrough(
-        string $dialog,
-        string $name,
-        string $command,
-        string $recordId,
-        string $afterRoute,
-        string $notice,
-    ): self {
-        $after = route($afterRoute, absolute: false);
-
-        $values = [
-            'after' => $after,
-            'notice' => $notice,
-        ];
-
-        $url = ReaderActionAddress::of($command, $recordId, $values);
-
-        return self::confirm($dialog, "Delete {$name}", self::DELETE, $url);
     }
 }

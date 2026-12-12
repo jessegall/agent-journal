@@ -167,45 +167,10 @@ actor.head = (args: { actor: string | number } | [actor: string | number ] | str
     method: 'head',
 })
 
-/**
-* @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
-* @route '/tasks'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/tasks',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
-* @route '/tasks'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:34
-* @route '/tasks'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const tasks = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     actor: Object.assign(actor, actor),
-    store: Object.assign(store, store),
 }
 
 export default tasks

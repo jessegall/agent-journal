@@ -4,16 +4,32 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Bus\Command;
+use App\Engine\Domains\RootModel;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Models\Document;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Models\Memory;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Models\Project;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Models\Rule;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Models\Script;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Models\Skill;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[Tests(RunReaderActionController::class)]
 final class RunReaderActionControllerTest extends EngineTestCase
@@ -41,6 +57,24 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->from("/tasks/{$task->id}")->post($address)->assertSessionHasErrors('status');
     }
 
+    public function test_a_delete_from_the_record_s_page_goes_to_its_list(): void
+    {
+        $this->actor();
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+
+        $this->from("/tasks/{$task->id}")->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks');
+
+        $this->assertDatabaseCount('tasks', 0);
+    }
+
+    public function test_a_delete_from_the_list_goes_back_to_the_list_as_it_was(): void
+    {
+        $this->actor();
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+
+        $this->from('/tasks?filter=open')->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks?filter=open');
+    }
+
     public function test_a_command_no_handler_runs_is_not_found(): void
     {
         $this->actor();
@@ -59,5 +93,69 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->post($address, ['text' => 'Seen.']);
 
         $this->assertDatabaseHas('comments', ['record' => $record, 'text' => 'Seen.']);
+    }
+
+    /**
+     * @param  class-string<Command>  $command
+     * @param  class-string<RootModel>  $model
+     * @param  array<string, string>  $values
+     */
+    #[DataProvider('creations')]
+    public function test_a_new_record_is_made_and_the_page_comes_back_with_its_notice(string $command, string $model, array $values): void
+    {
+        $this->actor();
+        $address = ReaderActionAddress::withoutRecord($command);
+
+        $response = $this->from('/')->post($address, [...$values, 'weight' => 5]);
+
+        $created = $model::query()->firstOrFail();
+        $response->assertRedirect('/')->assertInertiaFlash('notice', $created->asResource()->createdNotice());
+        $this->assertSame($values, $created->only(array_keys($values)));
+    }
+
+    /**
+     * @param  class-string<Command>  $command
+     * @param  class-string<RootModel>  $model
+     * @param  array<string, string>  $values
+     */
+    #[DataProvider('creations')]
+    public function test_a_new_record_without_its_values_comes_back_with_an_error_on_its_field(string $command, string $model, array $values): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->from('/')->post(ReaderActionAddress::withoutRecord($command), [])->assertRedirect('/')->assertSessionHasErrors(array_key_first($values));
+
+        $this->assertSame(0, $model::query()->count());
+    }
+
+    /**
+     * Every record a list page makes through the action address, with the values of its form.
+     *
+     * @return array<string, array{class-string<Command>, class-string<RootModel>, array<string, string>}>
+     */
+    public static function creations(): array
+    {
+        $script = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND";
+
+        return [
+            'rule' => [CreateRuleCommand::class, Rule::class, ['text' => 'Write plain English.']],
+            'task' => [CreateTaskCommand::class, Task::class, ['title' => 'Fix the socket', 'brief' => 'It drops.']],
+            'memory' => [CreateMemoryCommand::class, Memory::class, ['text' => 'Small steps.']],
+            'skill' => [CreateSkillCommand::class, Skill::class, ['name' => 'Rules', 'description' => 'Before a rule.', 'body' => 'Write plainly.']],
+            'document' => [CreateDocumentCommand::class, Document::class, ['title' => 'Notes', 'abstract' => 'The setup.', 'body' => 'It connects.']],
+            'script' => [CreateScriptCommand::class, Script::class, ['name' => 'Review', 'source' => $script]],
+            'project' => [CreateProjectCommand::class, Project::class, ['name' => 'Atlas', 'folder' => '/work/atlas']],
+        ];
+    }
+
+    /**
+     * The address a task's Delete posts to, as its list item and its reader offer it.
+     */
+    private function deleteAddressOf(string $taskId): string
+    {
+        $actions = Task::query()->findOrFail($taskId)->recordActions()->actions;
+
+        return (string) array_last($actions)?->href;
     }
 }

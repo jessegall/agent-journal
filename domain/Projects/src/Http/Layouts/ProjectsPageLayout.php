@@ -6,13 +6,14 @@ namespace Domain\Projects\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Models\Project;
 
 /**
@@ -62,27 +63,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         $primary = PageActionData::dialog('New project', 'projects.create');
 
-        return PageActionSetData::withOptions($primary, $this->recordActions());
-    }
-
-    /**
-     * The actions of the project a page shows beside the list; none on the list alone.
-     *
-     * @return list<PageActionData>
-     */
-    protected function recordActions(): array
-    {
-        return [];
-    }
-
-    /**
-     * The dialogs of the project a page shows beside the list; none on the list alone.
-     *
-     * @return list<CreationFormData>
-     */
-    protected function recordForms(): array
-    {
-        return [];
+        return PageActionSetData::withPrimary($primary);
     }
 
     /**
@@ -91,25 +72,15 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'name',
-                'label' => 'Name',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'Project name',
-            ]),
-            CreationFieldData::from([
-                'name' => 'folder',
-                'label' => 'Folder',
-                'type' => CreationFieldType::Text,
-                'placeholder' => '/path/to/the/project',
-            ]),
+            CreationFieldData::text('name', 'Name', 'Project name'),
+            CreationFieldData::text('folder', 'Folder', '/path/to/the/project'),
         ];
 
-        $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', route('projects.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateProjectCommand::class);
+        $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', $address);
 
         return [
             $form,
-            ...$this->recordForms(),
         ];
     }
 

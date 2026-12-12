@@ -6,13 +6,14 @@ namespace Domain\Rules\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Models\Rule;
 
 /**
@@ -71,15 +72,11 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'text',
-                'label' => 'Rule',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What every agent must keep to',
-            ]),
+            CreationFieldData::multiline('text', 'Rule', 'What every agent must keep to'),
         ];
 
-        $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', route('rules.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateRuleCommand::class);
+        $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', $address);
 
         return [
             $form,

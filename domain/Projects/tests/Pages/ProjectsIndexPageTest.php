@@ -6,6 +6,8 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\ProjectsApi;
@@ -43,7 +45,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.forms.0.dialog', 'projects.create')
             ->where('frame.forms.0.title', 'New project')
-            ->where('frame.forms.0.url', route('projects.store'))
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateProjectCommand::class))
             ->where('frame.forms.0.fields.0.name', 'name'));
     }
 
@@ -55,8 +57,9 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('results.items.0.hasActions', true)
             ->missing('recordActions')
             ->reloadOnly('recordActions', fn (AssertableInertia $reload) => $reload
-                ->where('recordActions.0.label', 'Delete')
-                ->where('recordActions.0.method', 'post')));
+                ->where('recordActions.forms.0.dialog', 'projects.link')
+                ->where('recordActions.actions.1.label', 'Delete')
+                ->where('recordActions.actions.1.method', 'post')));
     }
 
     private function project(): ProjectResource

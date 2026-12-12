@@ -250,7 +250,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The skill's actions: deleting it.
+     * The skill's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

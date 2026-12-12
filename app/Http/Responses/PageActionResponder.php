@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Str;
 use Inertia\ResponseFactory;
 
 /**
@@ -43,19 +43,21 @@ final readonly class PageActionResponder
     }
 
     /**
-     * Goes where the action names after it, a page of the journal such as the list after a delete, or back, and shows
-     * the notice.
+     * Goes back and shows the notice, for an action that deleted the record; from the record's own page, which is gone, it
+     * goes to the list above it.
      */
-    public function afterAction(Request $request, string $notice): RedirectResponse
+    public function afterDelete(string $recordId, string $notice): RedirectResponse
     {
-        $after = $request->string('after')->toString();
-        $isJournalPage = str_starts_with($after, '/') && ! str_starts_with($after, '//');
+        $previous = $this->redirect->getUrlGenerator()->previousPath();
+        $record = "/{$recordId}";
 
-        if ($isJournalPage) {
-            return $this->redirectWithNotice($after, $notice);
+        if (! Str::contains($previous, $record)) {
+            return $this->backWithNotice($notice);
         }
 
-        return $this->backWithNotice($notice);
+        $list = Str::before($previous, $record);
+
+        return $this->redirectWithNotice($list, $notice);
     }
 
     /**

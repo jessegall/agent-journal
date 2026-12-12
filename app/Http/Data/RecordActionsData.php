@@ -4,22 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Http\Pages\Contracts\RecordAction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The actions a record offers, in menu order; a domain's subclass builds them from its model in a from<Model>() method.
+ * The actions a record offers, the same in the menu of its list item and on its reader: the leading ones, the others, and
+ * the forms some of them open. A domain's subclass builds them from its model in a from<Model>() method.
  */
 #[TypeScript]
 class RecordActionsData extends JournalData
 {
     /**
      * @param  list<PageActionData>  $actions
+     * @param  list<PageActionData>  $primaryActions
+     * @param  list<CreationFormData>  $forms
      */
     public function __construct(
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $primaryActions = [],
+        #[DataCollectionOf(CreationFormData::class)]
+        public readonly array $forms = [],
     ) {}
 
     /**
@@ -31,5 +40,73 @@ class RecordActionsData extends JournalData
     public static function of(array $actions): static
     {
         return static::from(['actions' => $actions]);
+    }
+
+    /**
+     * What a record in its status offers, each action at its own place.
+     *
+     * @param  list<RecordAction>  $offered
+     * @return self
+     */
+    public static function offered(array $offered, string $recordId): self
+    {
+        $actions = self::of([]);
+
+        foreach ($offered as $action) {
+            $actions = $action->addTo($actions, $recordId);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The actions with one more at their end.
+     */
+    public function withAction(PageActionData $action): static
+    {
+        return clone ($this, ['actions' => [...$this->actions, $action]]);
+    }
+
+    /**
+     * The actions with the record's delete at their end, which asks its question first.
+     *
+     * @param  class-string<Command>  $command
+     * @return static
+     */
+    public function withDelete(string $command, string $recordId, string $question, string $notice): static
+    {
+        return $this->withAction(PageActionData::deleteThrough($command, $recordId, $question, $notice));
+    }
+
+    /**
+     * The actions with one more leading action.
+     */
+    public function withPrimaryAction(PageActionData $action): static
+    {
+        return clone ($this, ['primaryActions' => [...$this->primaryActions, $action]]);
+    }
+
+    /**
+     * The actions with one more at their end, which opens the form.
+     */
+    public function withForm(string $label, CreationFormData $form): static
+    {
+        return $this->withAction(PageActionData::dialog($label, $form->dialog))->withOpenedForm($form);
+    }
+
+    /**
+     * The actions with one more leading action, which opens the form.
+     */
+    public function withPrimaryForm(string $label, CreationFormData $form): static
+    {
+        return $this->withPrimaryAction(PageActionData::dialog($label, $form->dialog))->withOpenedForm($form);
+    }
+
+    /**
+     * The actions with a form one of them opens.
+     */
+    private function withOpenedForm(CreationFormData $form): static
+    {
+        return clone ($this, ['forms' => [...$this->forms, $form]]);
     }
 }

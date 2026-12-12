@@ -149,18 +149,14 @@ final class DeleteActionWriter extends RefactorTool
         $commandShort = ClassNameText::shortName($command);
 
         return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$domain}\\Data;\n\n"
-            ."use App\\Http\\Data\\PageActionData;\nuse App\\Http\\Data\\RecordActionsData;\nuse {$command};\nuse {$model};\n\n"
-            ."/**\n * A {$words}'s actions, in its list item's menu, built from the model.\n */\n"
+            ."use App\\Http\\Data\\RecordActionsData;\nuse {$command};\nuse {$model};\n\n"
+            ."/**\n * A {$words}'s actions in its list item's menu and on its reader, built from the model.\n */\n"
             ."final class {$short}ActionsData extends RecordActionsData\n{\n"
-            ."    private const string DELETE_LABEL = 'Delete';\n\n"
             ."    private const string DELETE_QUESTION = 'Delete this {$words}?';\n\n"
             ."    private const string DELETED = '{$deleted} deleted.';\n\n"
             ."    /**\n     * Deleting the {$words}, once it is confirmed.\n     */\n"
             ."    public static function from{$short}({$short} \${$variable}): self\n    {\n"
-            ."        \$delete = PageActionData::deleteThrough(\n"
-            ."            self::DELETE_LABEL,\n            {$commandShort}::class,\n            \${$variable}->id,\n"
-            ."            self::DELETE_QUESTION,\n            self::DELETED,\n        );\n\n"
-            ."        return self::of([\$delete]);\n    }\n}\n";
+            ."        return self::of([])->withDelete({$commandShort}::class, \${$variable}->id, self::DELETE_QUESTION, self::DELETED);\n    }\n}\n";
     }
 
     // ----------[ Tests ]----------

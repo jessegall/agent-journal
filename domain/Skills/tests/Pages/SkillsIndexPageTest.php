@@ -6,6 +6,8 @@ namespace Domain\Skills\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
@@ -44,6 +46,6 @@ final class SkillsIndexPageTest extends EngineTestCase
 
         $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'skills.create')
-            ->where('frame.forms.0.url', route('skills.store')));
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateSkillCommand::class)));
     }
 }

@@ -27,8 +27,9 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.meta', "Project {$project->number}")
             ->where('reader.title', 'Agent journal')
             ->where('reader.fields.0.value', '/Users/someone/projects/agent-journal')
-            ->where('frame.actions.secondary.0.dialog', 'projects.link')
-            ->where('frame.forms.1.dialog', 'projects.link'));
+            ->where('reader.secondaryActions.1.dialog', 'projects.link')
+            ->where('reader.secondaryActions.2.label', 'Delete')
+            ->where('reader.forms.0.dialog', 'projects.link'));
     }
 
     public function test_an_unknown_project_is_not_found(): void

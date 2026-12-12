@@ -6,13 +6,14 @@ namespace Domain\Scripts\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Models\Script;
 
 /**
@@ -65,21 +66,12 @@ abstract class ScriptsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'name',
-                'label' => 'Name',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'What the script is called',
-            ]),
-            CreationFieldData::from([
-                'name' => 'source',
-                'label' => 'Script',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What every agent runs',
-            ]),
+            CreationFieldData::text('name', 'Name', 'What the script is called'),
+            CreationFieldData::multiline('source', 'Script', 'What every agent runs'),
         ];
 
-        $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', route('scripts.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateScriptCommand::class);
+        $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', $address);
 
         return [
             $form,

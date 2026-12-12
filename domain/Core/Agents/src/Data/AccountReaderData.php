@@ -7,8 +7,9 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
@@ -61,7 +62,7 @@ final class AccountReaderData extends RecordReaderData
             ->withField(self::PROGRAM, $account->provider->label())
             ->withField(self::CONNECTED, $connectedAt)
             ->withField(self::LOGIN, $login)
-            ->withSecondaryFormAction(self::REMOVE, self::removalFormOf($account));
+            ->withActions(RecordActionsData::of([self::removalOf($account)]));
 
         if ($agents->isEmpty()) {
             return $reader;
@@ -86,17 +87,12 @@ final class AccountReaderData extends RecordReaderData
     }
 
     /**
-     * The form that removes the account.
+     * The action that removes the account, once it is confirmed.
      */
-    private static function removalFormOf(Account $account): CreationFormData
+    private static function removalOf(Account $account): PageActionData
     {
-        $values = [
-            'after' => route('accounts.index', absolute: false),
-            'notice' => self::REMOVED,
-        ];
+        $href = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, ['notice' => self::REMOVED]);
 
-        $url = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, $values);
-
-        return CreationFormData::confirm('accounts.remove', "Remove {$account->label}", self::REMOVE, $url);
+        return PageActionData::post(self::REMOVE, $href)->withConfirm("Remove {$account->label} from the journal?");
     }
 }

@@ -23,7 +23,6 @@ final class IntegrationAccountReaderData extends RecordReaderData
             ->withFieldWhenSet('Connected as', $integrationAccount->login)
             ->withFieldWhenSet('Run this line to connect', $integrationAccount->connect_command);
 
-        $reader = $integrationAccount->status->withActionsOn($reader, $integrationAccount->asResource());
         $lines = $integrationAccount->importLines();
 
         if ($lines === []) {

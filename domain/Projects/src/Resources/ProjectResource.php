@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A project as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ProjectResource extends JournalResource
+final class ProjectResource extends JournalResource implements CreatedNotice
 {
     public function __construct(
         #[Ulid]

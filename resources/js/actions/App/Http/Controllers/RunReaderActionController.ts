@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RunReaderActionController::__invoke
-* @see Http/Controllers/RunReaderActionController.php:37
+* @see Http/Controllers/RunReaderActionController.php:48
 * @route '/actions/{command}/{target?}'
 */
 const RunReaderActionController = (args: { command: string | number, target?: string | number } | [command: string | number, target: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RunReaderActionController.definition = {
 
 /**
 * @see \App\Http\Controllers\RunReaderActionController::__invoke
-* @see Http/Controllers/RunReaderActionController.php:37
+* @see Http/Controllers/RunReaderActionController.php:48
 * @route '/actions/{command}/{target?}'
 */
 RunReaderActionController.url = (args: { command: string | number, target?: string | number } | [command: string | number, target: string | number ], options?: RouteQueryOptions) => {
@@ -46,7 +46,7 @@ RunReaderActionController.url = (args: { command: string | number, target?: stri
 
 /**
 * @see \App\Http\Controllers\RunReaderActionController::__invoke
-* @see Http/Controllers/RunReaderActionController.php:37
+* @see Http/Controllers/RunReaderActionController.php:48
 * @route '/actions/{command}/{target?}'
 */
 RunReaderActionController.post = (args: { command: string | number, target?: string | number } | [command: string | number, target: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({

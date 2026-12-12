@@ -6,6 +6,8 @@ namespace Domain\Memory\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\MemoryApi;
@@ -43,6 +45,6 @@ final class MemoryIndexPageTest extends EngineTestCase
 
         $this->get(route('memories.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'memories.create')
-            ->where('frame.forms.0.url', route('memories.store')));
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => 5])));
     }
 }

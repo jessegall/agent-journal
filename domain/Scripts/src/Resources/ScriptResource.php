@@ -7,6 +7,7 @@ namespace Domain\Scripts\Resources;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -17,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A script as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ScriptResource extends JournalResource implements ActionNotice
+final class ScriptResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     /**
      * @param  Option<string>  $workingCopy  the text being edited; none before anything was typed
@@ -39,5 +40,13 @@ final class ScriptResource extends JournalResource implements ActionNotice
     public function actionNotice(): string
     {
         return "{$this->name} saved.";
+    }
+
+    /**
+     * What the user reads once the script is created.
+     */
+    public function createdNotice(): string
+    {
+        return 'Script created.';
     }
 }

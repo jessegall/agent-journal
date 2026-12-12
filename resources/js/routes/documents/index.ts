@@ -105,44 +105,9 @@ show.head = (args: { document: string | number } | [document: string | number ] 
     method: 'head',
 })
 
-/**
-* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
-* @route '/documents'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/documents',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
-* @route '/documents'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Documents\Http\Controllers\CreateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentController.php:26
-* @route '/documents'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const documents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
 }
 
 export default documents

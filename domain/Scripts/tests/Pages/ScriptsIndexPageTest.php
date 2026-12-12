@@ -6,6 +6,8 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Resources\ScriptResource;
@@ -43,6 +45,6 @@ final class ScriptsIndexPageTest extends EngineTestCase
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'scripts.create')
-            ->where('frame.forms.0.url', route('scripts.store')));
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateScriptCommand::class)));
     }
 }

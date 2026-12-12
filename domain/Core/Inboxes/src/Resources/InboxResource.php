@@ -29,12 +29,4 @@ final class InboxResource extends JournalResource implements ActionNotice
     {
         return "{$this->label} saved.";
     }
-
-    /**
-     * The notice that says the inbox is gone.
-     */
-    public function deletedNotice(): string
-    {
-        return "{$this->label} deleted.";
-    }
 }

@@ -262,7 +262,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * The script's actions: deleting it.
+     * The script's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

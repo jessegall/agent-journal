@@ -6,13 +6,14 @@ namespace Domain\Memory\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Models\Memory;
 
 /**
@@ -22,6 +23,11 @@ use Domain\Memory\Models\Memory;
  */
 abstract class MemoryPageLayout extends ListPageLayout
 {
+    /**
+     * The weight a memory made on the page starts with.
+     */
+    private const int NEW_MEMORY_WEIGHT = 5;
+
     /**
      * The page's Inertia component.
      */
@@ -65,15 +71,11 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'text',
-                'label' => 'Memory',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What to keep in mind',
-            ]),
+            CreationFieldData::multiline('text', 'Memory', 'What to keep in mind'),
         ];
 
-        $form = CreationFormData::of('memories.create', 'New memory', $fields, 'Create memory', route('memories.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => self::NEW_MEMORY_WEIGHT]);
+        $form = CreationFormData::of('memories.create', 'New memory', $fields, 'Create memory', $address);
 
         return [
             $form,

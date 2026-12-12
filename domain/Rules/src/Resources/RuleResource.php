@@ -6,6 +6,7 @@ namespace Domain\Rules\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Rules\Enums\RuleStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -15,7 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A rule as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class RuleResource extends JournalResource implements ActionNotice
+final class RuleResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     public function __construct(
         #[Ulid]

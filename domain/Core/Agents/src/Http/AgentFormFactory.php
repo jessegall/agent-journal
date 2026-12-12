@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http;
 
 use App\Http\Data\CreationFormData;
-use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Resources\AgentResource;
 
@@ -20,11 +19,6 @@ final readonly class AgentFormFactory
     public const string RENAME = 'Rename';
 
     /**
-     * The word on the Delete button.
-     */
-    public const string DELETE = 'Delete';
-
-    /**
      * The form that gives the agent another name, filled with its name.
      */
     public static function rename(AgentResource $agent): CreationFormData
@@ -35,21 +29,6 @@ final readonly class AgentFormFactory
             'name',
             UpdateAgentCommand::class,
             $agent->id,
-        );
-    }
-
-    /**
-     * The form that deletes the agent.
-     */
-    public static function delete(AgentResource $agent): CreationFormData
-    {
-        return CreationFormData::deleteThrough(
-            'agents.delete',
-            $agent->name,
-            DeleteAgentCommand::class,
-            $agent->id,
-            'agents.index',
-            $agent->deletedNotice(),
         );
     }
 }

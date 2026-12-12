@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http;
 
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFormData;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\RecordAction;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 
 /**
  * An action of a plan's reader that moves the plan to another status: Start, Finish or Cancel.
  */
-enum PlanStatusAction: string
+enum PlanStatusAction: string implements RecordAction
 {
     case Start = 'start';
     case Finish = 'finish';
     case Cancel = 'cancel';
+
+    private const string CANCEL_QUESTION = 'Cancel this plan? Its tasks stay.';
 
     /**
      * The actions a plan in this status offers, the leading one first.
@@ -39,18 +41,14 @@ enum PlanStatusAction: string
         };
     }
 
-    /**
-     * The reader with this action on it, opening its form for the plan.
-     */
-    public function addTo(RecordReaderData $reader, string $planId, int $number): RecordReaderData
+    public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
-        $url = ReaderActionAddress::of(UpdatePlanCommand::class, $planId, ['status' => $this->status()]);
-        $title = "{$this->label()} plan {$number}";
-        $form = CreationFormData::of("plans.{$this->value}", $title, [], $this->submitLabel(), $url);
+        $values = ['status' => $this->status()];
+        $action = PageActionData::ofCommand($this->label(), UpdatePlanCommand::class, $recordId, $values);
 
         return match ($this) {
-            self::Start, self::Finish => $reader->withPrimaryFormAction($this->label(), $form),
-            self::Cancel => $reader->withSecondaryFormAction($this->label(), $form),
+            self::Start, self::Finish => $actions->withPrimaryAction($action),
+            self::Cancel => $actions->withAction($action->withConfirm(self::CANCEL_QUESTION)),
         };
     }
 
@@ -62,7 +60,7 @@ enum PlanStatusAction: string
         return match ($this) {
             self::Start => 'Start',
             self::Finish => 'Finish',
-            self::Cancel => 'Cancel',
+            self::Cancel => 'Cancel plan',
         };
     }
 
@@ -75,18 +73,6 @@ enum PlanStatusAction: string
             self::Start => PlanStatus::Started,
             self::Finish => PlanStatus::Completed,
             self::Cancel => PlanStatus::Cancelled,
-        };
-    }
-
-    /**
-     * The form's submit button.
-     */
-    private function submitLabel(): string
-    {
-        return match ($this) {
-            self::Start => 'Start',
-            self::Finish => 'Finish',
-            self::Cancel => 'Cancel plan',
         };
     }
 }

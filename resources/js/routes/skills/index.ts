@@ -105,44 +105,9 @@ show.head = (args: { skill: string | number } | [skill: string | number ] | stri
     method: 'head',
 })
 
-/**
-* @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
-* @route '/skills'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/skills',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
-* @route '/skills'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:26
-* @route '/skills'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const skills = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
 }
 
 export default skills

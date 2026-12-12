@@ -42,12 +42,4 @@ final class AgentResource extends JournalResource implements ActionNotice
     {
         return "{$this->name} saved.";
     }
-
-    /**
-     * The notice that says the agent is gone.
-     */
-    public function deletedNotice(): string
-    {
-        return "{$this->name} deleted.";
-    }
 }

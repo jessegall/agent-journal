@@ -223,7 +223,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The comment's actions: deleting it.
+     * The comment's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

@@ -19,13 +19,11 @@ final class SkillReaderData extends RecordReaderData
     public static function fromSkill(Skill $skill): RecordReaderData
     {
         $toggle = SkillRequirement::of($skill->is_required);
-        $form = $toggle->formFor($skill->asResource());
 
         return self::titled($skill->name)
             ->withMeta("Skill {$skill->number}")
             ->withSubtitle($skill->description)
             ->withState($toggle->stateLabel(), $toggle->tone())
-            ->withMarkdownBody($skill->body)
-            ->withSecondaryFormAction($toggle->label(), $form);
+            ->withMarkdownBody($skill->body);
     }
 }

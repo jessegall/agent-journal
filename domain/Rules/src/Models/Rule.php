@@ -203,7 +203,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
     }
 
     /**
-     * The rule's actions: deleting it.
+     * The rule's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

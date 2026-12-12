@@ -105,44 +105,9 @@ show.head = (args: { memory: string | number } | [memory: string | number ] | st
     method: 'head',
 })
 
-/**
-* @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
-* @route '/memories'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/memories',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
-* @route '/memories'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:26
-* @route '/memories'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const memories = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
 }
 
 export default memories

@@ -284,47 +284,12 @@ update.post = (args: { script: string | number } | [script: string | number ] | 
     method: 'post',
 })
 
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
-* @route '/scripts'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/scripts',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
-* @route '/scripts'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:26
-* @route '/scripts'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const scripts = {
     chat: Object.assign(chat, chatB2e4da),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     test: Object.assign(test, test),
     update: Object.assign(update, update),
-    store: Object.assign(store, store),
     revisions: Object.assign(revisions, revisions),
     testRuns: Object.assign(testRuns, testRuns),
 }

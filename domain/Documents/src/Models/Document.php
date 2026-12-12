@@ -245,7 +245,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * The document's actions: deleting it.
+     * The document's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

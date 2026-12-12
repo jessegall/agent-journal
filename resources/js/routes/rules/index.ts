@@ -105,44 +105,9 @@ show.head = (args: { rule: string | number } | [rule: string | number ] | string
     method: 'head',
 })
 
-/**
-* @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
-* @route '/rules'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/rules',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
-* @route '/rules'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:34
-* @route '/rules'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
 const rules = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
 }
 
 export default rules

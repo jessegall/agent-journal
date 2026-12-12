@@ -6,6 +6,7 @@ namespace Domain\Documents\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Documents\Enums\DocumentStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -15,7 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A document as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class DocumentResource extends JournalResource implements ActionNotice
+final class DocumentResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     public function __construct(
         #[Ulid]
@@ -35,5 +36,13 @@ final class DocumentResource extends JournalResource implements ActionNotice
     public function actionNotice(): string
     {
         return "Doc {$this->number} saved.";
+    }
+
+    /**
+     * What the user reads once the document is created.
+     */
+    public function createdNotice(): string
+    {
+        return 'Document created.';
     }
 }

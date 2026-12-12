@@ -6,6 +6,8 @@ namespace Domain\Rules\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Resources\RuleResource;
@@ -43,7 +45,7 @@ final class RulesIndexPageTest extends EngineTestCase
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.forms.0.dialog', 'rules.create')
             ->where('frame.forms.0.title', 'New rule')
-            ->where('frame.forms.0.url', route('rules.store'))
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateRuleCommand::class))
             ->where('frame.forms.0.fields.0.name', 'text'));
     }
 

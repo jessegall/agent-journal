@@ -1,6 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { ref, shallowRef } from "vue";
-import type { PageActionData } from "@/generated/types/core";
+import type { PageActionData, RecordActionsData } from "@/generated/types/core";
 
 /**
  * An item opened for its context menu: the key of its record and the element that carries it.
@@ -34,6 +34,11 @@ export function surfaceOf(event: Event): ContextSurface | null {
     return { key, element: surface };
 }
 
+/** A record's actions as its menu lists them: the leading ones first. */
+function inMenuOrder(offered: RecordActionsData | undefined): PageActionData[] {
+    return offered === undefined ? [] : [...offered.primaryActions, ...offered.actions];
+}
+
 /**
  * The list page's one context menu: the item it is open on and the actions of its record, read from the page's
  * recordActions prop by a partial reload. An answer for an item no longer open is dropped.
@@ -63,7 +68,7 @@ export function useContextMenu() {
             preserveErrors: true,
             onSuccess: (page) => {
                 if (requested !== generation) return;
-                actions.value = (page.props.recordActions as PageActionData[] | undefined) ?? [];
+                actions.value = inMenuOrder(page.props.recordActions as RecordActionsData | undefined);
                 status.value = "ready";
             },
             onError: () => {

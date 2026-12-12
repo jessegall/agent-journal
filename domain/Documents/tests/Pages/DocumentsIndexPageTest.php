@@ -6,6 +6,8 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
@@ -44,6 +46,6 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'documents.create')
-            ->where('frame.forms.0.url', route('documents.store')));
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateDocumentCommand::class)));
     }
 }

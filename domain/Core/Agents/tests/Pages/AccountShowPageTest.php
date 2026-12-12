@@ -24,7 +24,8 @@ final class AccountShowPageTest extends EngineTestCase
         $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('selectedKey', $accountId)
             ->where('reader.title', 'Work')
-            ->has('reader.forms', 1)
+            ->where('reader.secondaryActions.0.method', 'post')
+            ->whereNot('reader.secondaryActions.0.confirm', null)
             ->where('reader.sections.0.lines.0.text', $agent->name));
     }
 

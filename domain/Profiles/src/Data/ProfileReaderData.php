@@ -6,7 +6,6 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Http\Data\RecordReaderData;
-use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Str;
 
@@ -47,8 +46,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(self::READER_JOURNAL_TOOLS, self::listOf($access->journalTools))
             ->withField(self::READER_FOLDERS, self::listOf($access->folders))
             ->withField(self::READER_REQUIREMENTS, self::requirementsOf($profile))
-            ->withMarkdownBody($profile->brief)
-            ->withPrimaryFormAction(ProfileForm::EDIT_LABEL, ProfileForm::forEdit($profile));
+            ->withMarkdownBody($profile->brief);
     }
 
     /**

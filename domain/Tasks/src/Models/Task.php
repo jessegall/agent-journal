@@ -301,7 +301,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     }
 
     /**
-     * The task's actions: deleting it.
+     * The task's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

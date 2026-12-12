@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\PageActionMethod;
+use BackedEnum;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,6 +20,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PageActionData extends JournalData
 {
+    /**
+     * The word on every action that deletes a record.
+     */
+    private const string DELETE = 'Delete';
+
     /**
      * @param  list<PageActionData>  $options
      * @param  list<string>  $only
@@ -91,24 +97,26 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * An action that runs the record's delete command through the reader action route once its question is confirmed,
-     * shows the notice, and goes back, or to the address the values name after it.
+     * An action that runs a command on a record, with the values the action fixes.
      *
      * @param  class-string<Command>  $command
-     * @param  array<string, string>  $values
+     * @param  array<string, string|int|BackedEnum>  $values
      * @return self
      */
-    public static function deleteThrough(
-        string $label,
-        string $command,
-        string $recordId,
-        string $confirm,
-        string $notice,
-        array $values = [],
-    ): self {
-        $href = ReaderActionAddress::of($command, $recordId, ['notice' => $notice, ...$values]);
+    public static function ofCommand(string $label, string $command, string $recordId, array $values = []): self
+    {
+        return self::post($label, ReaderActionAddress::of($command, $recordId, $values));
+    }
 
-        return self::post($label, $href)->withConfirm($confirm);
+    /**
+     * An action that deletes a record through the command once its question is confirmed, and shows the notice.
+     *
+     * @param  class-string<Command>  $command
+     * @return self
+     */
+    public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self
+    {
+        return self::ofCommand(self::DELETE, $command, $recordId, ['notice' => $notice])->withConfirm($confirm);
     }
 
     /**

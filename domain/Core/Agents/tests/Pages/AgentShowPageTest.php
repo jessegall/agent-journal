@@ -37,7 +37,8 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
             ->where('reader.primaryActions.0.label', AgentFormFactory::RENAME)
-            ->where('reader.secondaryActions.0.label', AgentFormFactory::DELETE));
+            ->where('reader.secondaryActions.1.label', 'Delete')
+            ->whereNot('reader.secondaryActions.1.confirm', null));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

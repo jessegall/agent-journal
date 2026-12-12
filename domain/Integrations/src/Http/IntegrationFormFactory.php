@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
-use App\Http\Enums\CreationFieldType;
+use App\Http\Data\PageActionData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -34,26 +34,18 @@ final readonly class IntegrationFormFactory
     {
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
 
-        return CreationFormData::of('integrations.clone', self::CLONE, [CreationFieldData::from([
-            'name' => 'repository',
-            'label' => 'Repository',
-            'type' => CreationFieldType::Text,
-            'placeholder' => 'owner/name',
-        ])], 'Clone', $url);
+        return CreationFormData::of('integrations.clone', self::CLONE, [CreationFieldData::text('repository', 'Repository', 'owner/name')], 'Clone', $url);
     }
 
     /**
-     * The form that disconnects the account and erases the journal's copy of its token.
+     * The action that disconnects the account and erases the journal's copy of its token, once it is confirmed.
      */
-    public static function disconnectForm(IntegrationAccountResource $account): CreationFormData
+    public static function disconnect(IntegrationAccountResource $account): PageActionData
     {
-        $url = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, [
-            'after' => route('integrations.index', absolute: false),
-            'notice' => $account->disconnectedNotice(),
-        ]);
+        $values = ['notice' => $account->disconnectedNotice()];
+        $href = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, $values);
 
-        $title = "Disconnect {$account->provider->label()}";
-
-        return CreationFormData::of('integrations.disconnect', $title, [], self::DISCONNECT, $url);
+        return PageActionData::post(self::DISCONNECT, $href)
+            ->withConfirm("Disconnect {$account->provider->label()}? The journal erases its copy of the token.");
     }
 }

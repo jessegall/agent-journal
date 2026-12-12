@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Enums;
 
-use App\Http\Data\RecordReaderData;
 use App\Http\Enums\StateTone;
-use Domain\Integrations\Http\IntegrationFormFactory;
-use Domain\Integrations\Resources\IntegrationAccountResource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -42,16 +39,10 @@ enum IntegrationAccountStatus: string
     }
 
     /**
-     * The reader with the actions an account in this status offers: Clone a repository once connected, and Disconnect.
+     * Whether an account in this status can clone its repositories.
      */
-    public function withActionsOn(RecordReaderData $reader, IntegrationAccountResource $account): RecordReaderData
+    public function canClone(): bool
     {
-        $disconnect = IntegrationFormFactory::disconnectForm($account);
-        $withDisconnect = $reader->withSecondaryFormAction(IntegrationFormFactory::DISCONNECT, $disconnect);
-
-        return match ($this) {
-            self::Waiting => $withDisconnect,
-            self::Connected => $withDisconnect->withPrimaryFormAction(IntegrationFormFactory::CLONE, IntegrationFormFactory::cloneForm($account)),
-        };
+        return $this === self::Connected;
     }
 }

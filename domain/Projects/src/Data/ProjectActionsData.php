@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use App\Http\Data\PageActionData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Models\Project;
@@ -14,32 +14,26 @@ use Domain\Projects\Models\Project;
  */
 final class ProjectActionsData extends RecordActionsData
 {
-    private const string DELETE_LABEL = 'Delete';
+    private const string LINK = 'Link a folder';
+
+    private const string LINK_DIALOG = 'projects.link';
+
+    private const string LINK_SUBMIT = 'Make the link line';
 
     private const string DELETE_QUESTION = 'Delete this project? Its folder on your machine stays.';
 
     private const string DELETED = 'Project deleted.';
 
     /**
-     * Deleting the project, once it is confirmed.
+     * Linking a folder of the user's machine to the project, then deleting it.
      */
     public static function fromProject(Project $project): self
     {
-        $after = route('projects.index', absolute: false);
+        $url = route('projects.link', $project->id);
+        $link = CreationFormData::of(self::LINK_DIALOG, self::LINK, [], self::LINK_SUBMIT, $url);
 
-        $values = [
-            'after' => $after,
-        ];
-
-        $delete = PageActionData::deleteThrough(
-            self::DELETE_LABEL,
-            DeleteProjectCommand::class,
-            $project->id,
-            self::DELETE_QUESTION,
-            self::DELETED,
-            $values,
-        );
-
-        return self::of([$delete]);
+        return self::of([])
+            ->withForm(self::LINK, $link)
+            ->withDelete(DeleteProjectCommand::class, $project->id, self::DELETE_QUESTION, self::DELETED);
     }
 }

@@ -10,7 +10,6 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Pages\Contracts\ReaderAddition;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Models\Comment;
@@ -77,12 +76,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     {
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
 
-        $fields = [CreationFieldData::from([
-            'name' => 'text',
-            'label' => self::COMMENT_LABEL,
-            'type' => CreationFieldType::Multiline,
-            'placeholder' => 'What you want to say',
-        ])];
+        $fields = [CreationFieldData::multiline('text', self::COMMENT_LABEL, 'What you want to say')];
 
         return CreationFormData::of('comments.create', self::COMMENT_LABEL, $fields, self::COMMENT_LABEL, $url);
     }

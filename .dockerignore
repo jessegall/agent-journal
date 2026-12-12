@@ -22,9 +22,8 @@ project-checkouts
 .build
 .playwright-mcp
 # Documents, tests and the tools no image runs are never part of an image, so a push of only those rebuilds nothing.
-# The app reads its MCP contract from docs; docs/accounts, which the image builds write their record into, is mounted
-# from the installation instead (compose.yaml).
-docs/**
+designs
+docs
 tests
 domain/*/tests
 tools/checks

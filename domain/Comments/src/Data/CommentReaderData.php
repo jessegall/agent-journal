@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Http\Data\RecordReaderData;
-use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Models\Comment;
 use PhpOption\Option;
 
@@ -24,13 +23,11 @@ final class CommentReaderData extends RecordReaderData
     public static function fromComment(Comment $comment): RecordReaderData
     {
         $replied = self::repliedNumber($comment)->map(self::commentLabel(...));
-        $reply = CommentReplyForm::of($comment->asResource());
 
         return self::titled($comment->text)
             ->withMeta("Comment {$comment->number}")
             ->withField(self::READER_RECORD, $comment->record)
-            ->withFieldWhenSet(self::READER_REPLIES_TO, $replied)
-            ->withPrimaryFormAction(CommentReplyForm::LABEL, $reply);
+            ->withFieldWhenSet(self::READER_REPLIES_TO, $replied);
     }
 
     // ----------[ Internals ]----------

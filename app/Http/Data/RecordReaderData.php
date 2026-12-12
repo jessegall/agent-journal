@@ -74,16 +74,6 @@ class RecordReaderData extends JournalData
     }
 
     /**
-     * The reader with one more leading action, opening its form.
-     */
-    public function withPrimaryFormAction(string $label, CreationFormData $form): static
-    {
-        $action = PageActionData::dialog($label, $form->dialog);
-
-        return $this->withAppended('primaryActions', $action)->withAppended('forms', $form);
-    }
-
-    /**
      * The reader with one more plain action, opening its form.
      */
     public function withSecondaryFormAction(string $label, CreationFormData $form): static
@@ -91,6 +81,18 @@ class RecordReaderData extends JournalData
         $action = PageActionData::dialog($label, $form->dialog);
 
         return $this->withAppended('secondaryActions', $action)->withAppended('forms', $form);
+    }
+
+    /**
+     * The reader with the actions the record offers, its leading ones first.
+     */
+    public function withActions(RecordActionsData $actions): static
+    {
+        return clone ($this, [
+            'primaryActions' => [...$actions->primaryActions, ...$this->primaryActions],
+            'secondaryActions' => [...$this->secondaryActions, ...$actions->actions],
+            'forms' => [...$actions->forms, ...$this->forms],
+        ]);
     }
 
     /**

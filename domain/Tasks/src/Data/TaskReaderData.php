@@ -6,7 +6,6 @@ namespace Domain\Tasks\Data;
 
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -27,23 +26,12 @@ final class TaskReaderData extends RecordReaderData
     {
         $lines = $task->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
 
-        $reader = self::titled($task->title)
+        return self::titled($task->title)
             ->withMeta("Task {$task->number}")
             ->withState($task->status->label(), $task->status->tone())
             ->withFieldWhenSet(self::outcomeLabel($task), $task->outcome)
             ->withBody($task->brief)
             ->withSection(self::READER_LOG, $lines);
-
-        $actions = TaskStatusAction::offeredFor($task->status);
-
-        return array_reduce(
-            $actions,
-            static fn (
-                RecordReaderData $reader,
-                TaskStatusAction $action,
-            ): RecordReaderData => self::withAction($task, $reader, $action),
-            $reader,
-        );
     }
 
     /**
@@ -56,13 +44,5 @@ final class TaskReaderData extends RecordReaderData
         }
 
         return self::READER_RESULT;
-    }
-
-    /**
-     * The reader with one action of the task on it.
-     */
-    private static function withAction(Task $task, RecordReaderData $reader, TaskStatusAction $action): RecordReaderData
-    {
-        return $action->addTo($reader, $task->id, $task->number);
     }
 }

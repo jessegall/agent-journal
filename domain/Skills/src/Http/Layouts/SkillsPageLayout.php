@@ -6,13 +6,14 @@ namespace Domain\Skills\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Models\Skill;
 
 /**
@@ -65,27 +66,13 @@ abstract class SkillsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::from([
-                'name' => 'name',
-                'label' => 'Name',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'What the skill is called',
-            ]),
-            CreationFieldData::from([
-                'name' => 'description',
-                'label' => 'Description',
-                'type' => CreationFieldType::Text,
-                'placeholder' => 'When an agent should read it',
-            ]),
-            CreationFieldData::from([
-                'name' => 'body',
-                'label' => 'Skill',
-                'type' => CreationFieldType::Multiline,
-                'placeholder' => 'What the agent does',
-            ]),
+            CreationFieldData::text('name', 'Name', 'What the skill is called'),
+            CreationFieldData::text('description', 'Description', 'When an agent should read it'),
+            CreationFieldData::multiline('body', 'Skill', 'What the agent does'),
         ];
 
-        $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', route('skills.store'));
+        $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);
+        $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', $address);
 
         return [
             $form,

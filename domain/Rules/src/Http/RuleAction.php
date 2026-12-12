@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http;
 
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFormData;
-use App\Http\Data\RecordReaderData;
-use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
+use App\Http\Data\PageActionData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\RecordAction;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 
 /**
  * An action of a rule's reader: Approve or Deny a proposed rule, or Remove a rule.
  */
-enum RuleAction: string
+enum RuleAction: string implements RecordAction
 {
     case Approve = 'approve';
     case Deny = 'deny';
-    case Remove = 'remove';
+
+    private const string DENY_QUESTION = 'Deny this rule? No agent will follow it.';
 
     /**
      * The actions a rule in this status offers, the leading one first.
@@ -32,21 +32,18 @@ enum RuleAction: string
                 self::Approve,
                 self::Deny,
             ],
-            RuleStatus::Active, RuleStatus::Refused => [self::Remove],
+            RuleStatus::Active, RuleStatus::Refused => [],
         };
     }
 
-    /**
-     * The reader with this action on it, opening its form for the rule.
-     */
-    public function addTo(RecordReaderData $reader, string $ruleId, int $number): RecordReaderData
+    public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
-        $title = "{$this->label()} rule {$number}";
-        $form = CreationFormData::of("rules.{$this->value}", $title, [], $this->label(), $this->url($ruleId, $number));
+        $values = ['status' => $this->status()];
+        $action = PageActionData::ofCommand($this->label(), UpdateRuleCommand::class, $recordId, $values);
 
         return match ($this) {
-            self::Approve => $reader->withPrimaryFormAction($this->label(), $form),
-            self::Deny, self::Remove => $reader->withSecondaryFormAction($this->label(), $form),
+            self::Approve => $actions->withPrimaryAction($action),
+            self::Deny => $actions->withAction($action->withConfirm(self::DENY_QUESTION)),
         };
     }
 
@@ -58,22 +55,17 @@ enum RuleAction: string
         return match ($this) {
             self::Approve => 'Approve',
             self::Deny => 'Deny',
-            self::Remove => 'Remove',
         };
     }
 
     /**
-     * Where the action's form posts: the rule's status, or its removal.
+     * The status the action moves the rule to.
      */
-    private function url(string $ruleId, int $number): string
+    private function status(): RuleStatus
     {
         return match ($this) {
-            self::Approve => ReaderActionAddress::of(UpdateRuleCommand::class, $ruleId, ['status' => RuleStatus::Active]),
-            self::Deny => ReaderActionAddress::of(UpdateRuleCommand::class, $ruleId, ['status' => RuleStatus::Refused]),
-            self::Remove => ReaderActionAddress::of(DeleteRuleCommand::class, $ruleId, [
-                'after' => route('rules.index', absolute: false),
-                'notice' => "Rule {$number} removed.",
-            ]),
+            self::Approve => RuleStatus::Active,
+            self::Deny => RuleStatus::Refused,
         };
     }
 }

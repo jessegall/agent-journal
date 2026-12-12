@@ -27,7 +27,9 @@ final class RuleShowPageTest extends EngineTestCase
             ->where('reader.title', 'Write plain English.')
             ->where('reader.state.label', 'Proposed')
             ->where('reader.primaryActions.0.label', 'Approve')
-            ->where('reader.secondaryActions.0.label', 'Deny'));
+            ->where('reader.secondaryActions.1.label', 'Deny')
+            ->whereNot('reader.secondaryActions.1.confirm', null)
+            ->where('reader.secondaryActions.2.label', 'Delete'));
     }
 
     public function test_an_unknown_rule_is_not_found(): void

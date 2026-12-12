@@ -323,7 +323,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     }
 
     /**
-     * The plan's actions: deleting it.
+     * The plan's actions, the same in its list item's menu and on its reader.
      */
     public function recordActions(): RecordActionsData
     {

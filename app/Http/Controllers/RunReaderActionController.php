@@ -8,6 +8,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Http\Actions\ReaderCommandBuilder;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedNotice;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,16 @@ final readonly class RunReaderActionController
      */
     private const string DONE = 'Done.';
 
+    /**
+     * The verb every command that deletes a record starts with.
+     */
+    private const string DELETE = 'Delete';
+
+    /**
+     * The verb every command that creates a record starts with.
+     */
+    private const string CREATE = 'Create';
+
     public function __construct(
         private HandlerRegistry $handlers,
         private ReaderCommandBuilder $builder,
@@ -32,23 +43,45 @@ final readonly class RunReaderActionController
     ) {}
 
     /**
-     * Runs the named command and goes back to the page, or to the address the action names after it, with its notice.
+     * Runs the named command and goes back to the page with its notice, or to the list when it deleted the page's record.
      */
     public function __invoke(Request $request, string $command): RedirectResponse
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
         $built = $this->builder->build($class, $request);
         $result = $this->commands->dispatch($built);
-        $notice = $this->noticeOf($result, $request);
+        $notice = $this->noticeOf($command, $result, $request);
 
-        return $this->responder->afterAction($request, $notice);
+        return $this->responseTo($command, $request, $notice);
     }
 
     /**
-     * What the action did: the notice of the record it gives back, the one the action names, or that it is done.
+     * Back to the page with the notice, or to the list when the action deleted the record the page showed.
      */
-    private function noticeOf(mixed $result, Request $request): string
+    private function responseTo(string $command, Request $request, string $notice): RedirectResponse
     {
+        $target = $request->route('target');
+
+        $deletesRecord = is_string($target) && str_starts_with($command, self::DELETE);
+
+        if ($deletesRecord) {
+            return $this->responder->afterDelete($target, $notice);
+        }
+
+        return $this->responder->backWithNotice($notice);
+    }
+
+    /**
+     * What the action did: the notice of the record it made or changed, the one the action names, or that it is done.
+     */
+    private function noticeOf(string $command, mixed $result, Request $request): string
+    {
+        $isCreated = $result instanceof CreatedNotice && str_starts_with($command, self::CREATE);
+
+        if ($isCreated) {
+            return $result->createdNotice();
+        }
+
         if ($result instanceof ActionNotice) {
             return $result->actionNotice();
         }

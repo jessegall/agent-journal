@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Http;
 
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
-use Domain\Skills\Resources\SkillResource;
 
 /**
  * Whether a skill is required of every agent, as its reader shows it, and the action that turns it the other way.
@@ -64,14 +62,13 @@ enum SkillRequirement
     }
 
     /**
-     * The form of the action, posting the skill's other setting.
+     * The action that turns the skill the other way, as a page offers it.
      */
-    public function formFor(SkillResource $skill): CreationFormData
+    public function toPageAction(string $skillId): PageActionData
     {
         $isRequiredNext = $this === self::Optional;
-        $url = ReaderActionAddress::of(UpdateSkillCommand::class, $skill->id, ['required' => (int) $isRequiredNext]);
-        $title = "{$this->label()}: {$skill->name}";
+        $values = ['required' => (int) $isRequiredNext];
 
-        return CreationFormData::of('skills.required', $title, [], $this->label(), $url);
+        return PageActionData::ofCommand($this->label(), UpdateSkillCommand::class, $skillId, $values);
     }
 }

@@ -106,40 +106,6 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 })
 
 /**
-* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
-* @route '/projects'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/projects',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
-* @route '/projects'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:34
-* @route '/projects'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-/**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
@@ -290,7 +256,6 @@ linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const projects = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
     link: Object.assign(link, link),
     linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),
