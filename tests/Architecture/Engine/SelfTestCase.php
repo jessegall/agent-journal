@@ -58,11 +58,6 @@ abstract class SelfTestCase extends Assert
     }
 
     /**
-     * Counts assertions a test made by hand; the architecture test that runs the class counts its own.
-     */
-    protected function addToAssertionCount(int $count): void {}
-
-    /**
      * Whether the class holds a test at all.
      */
     public function hasTests(): bool
@@ -83,6 +78,7 @@ abstract class SelfTestCase extends Assert
         foreach ($this->selfTests() as $method) {
             foreach ($this->dataSetsOf($method) as $set => $arguments) {
                 $this->expectedException = null;
+                $countBefore = self::getCount();
 
                 try {
                     $this->setUp();
@@ -90,6 +86,10 @@ abstract class SelfTestCase extends Assert
 
                     if ($this->expectedException !== null) {
                         $failures[] = "{$method->getName()}{$set}: expected {$this->expectedException} to be thrown";
+                    }
+
+                    if (self::getCount() === $countBefore) {
+                        $failures[] = "{$method->getName()}{$set}: checks nothing";
                     }
                 } catch (Throwable $failure) {
                     if (! $this->isExpected($failure)) {

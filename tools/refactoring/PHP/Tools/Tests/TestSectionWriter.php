@@ -46,7 +46,6 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         'findingsAfterTool',
         'faultLines',
         'modelPaths',
-        'addToAssertionCount',
         'fail',
         'markTestSkipped',
         'markTestIncomplete',

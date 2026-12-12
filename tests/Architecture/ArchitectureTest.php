@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -49,125 +50,101 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
+     * A rule with tests of its own judges the project there, against more than its facts; any other by its findings.
+     *
      * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
+    #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project.')]
     public function test_the_project_keeps_the_rule(string $validator): void
     {
-        // A rule with tests of its own judges the project there, against more than its facts.
-        if (CodeValidatorRegistry::validatorFor($validator)->tests()->hasTests()) {
-            $this->addToAssertionCount(1);
+        $tests = CodeValidatorRegistry::validatorFor($validator)->tests();
+        $message = CodeValidatorRegistry::messageOf($validator);
+
+        if ($tests->hasTests()) {
+            $this->assertSame([], $tests->failures(), $message);
 
             return;
         }
 
-        $findings = CodeValidatorRegistry::findingsOf($validator);
-
-        $this->assertNoResults($findings, CodeValidatorRegistry::messageOf($validator));
+        $this->assertNoResults(CodeValidatorRegistry::findingsOf($validator), $message);
     }
 
     /**
-     * @param  class-string<CodeValidator<mixed>>  $validator
-     */
-    #[DataProvider('validators')]
-    #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project the way its old test class did.')]
-    public function test_the_rule_s_self_tests_pass(string $validator): void
-    {
-        $failures = CodeValidatorRegistry::validatorFor($validator)->tests()->failures();
-
-        $this->assertSame([], $failures, CodeValidatorRegistry::messageOf($validator));
-    }
-
-    /**
+     * A rule has a fixture or a test of its own, finds in each fixture exactly what the fixture says, and its tool
+     * leaves there what the fixture says.
+     *
      * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_rule_proves_itself(string $validator): void
     {
         $rule = CodeValidatorRegistry::validatorFor($validator);
-        $isProven = $rule->tests()->fixtures() !== [] || $rule->tests()->hasTests();
+        $cases = CodeValidatorRegistry::fixturesOf($validator);
+        $isProven = $cases !== [] || $rule->tests()->hasTests();
 
         $this->assertTrue($isProven, "{$validator} has no fixture and no test of its own: write them.");
-    }
 
-    /**
-     * @param  class-string<CodeValidator<mixed>>  $validator
-     */
-    #[DataProvider('validators')]
-    public function test_the_rule_finds_exactly_what_its_fixtures_hold(string $validator): void
-    {
-        foreach (CodeValidatorRegistry::fixturesOf($validator) as $case) {
-            $validatorForCase = $case->configuredValidator ?? CodeValidatorRegistry::validatorFor($validator);
-            $found = $validatorForCase->validate(CodeValidatorRegistry::findingsByFile($validatorForCase, self::absolutePaths($case->paths)));
+        foreach ($cases as $case) {
+            $ruleOfCase = $case->configuredValidator ?? $rule;
+            $found = $ruleOfCase->validate(CodeValidatorRegistry::findingsByFile($ruleOfCase, self::absolutePaths($case->paths)));
 
             $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
+            $this->assertToolFixes($case, $validator, $rule->fixingTool());
         }
     }
 
     /**
-     * @param  class-string<CodeValidator<mixed>>  $validator
-     */
-    #[DataProvider('validators')]
-    public function test_the_rule_s_tool_fixes_its_fixtures(string $validator): void
-    {
-        $tool = CodeValidatorRegistry::validatorFor($validator)->fixingTool();
-
-        foreach (CodeValidatorRegistry::fixturesOf($validator) as $case) {
-            if ($tool === null || $case->leftAfterTool === null) {
-                continue;
-            }
-
-            $left = self::findingsAfterTool($tool, $validator, $case->paths);
-
-            $this->assertEquals($case->leftAfterTool, self::relative($left), "Tool proof of fixture case {$case->name}");
-        }
-
-        $this->addToAssertionCount(1);
-    }
-
-    /**
+     * A tool has a fixture or a test of its own, its tests pass, and it changes each fixture as recorded.
+     *
      * @param  class-string<RefactorTool>  $tool
      */
     #[DataProvider('tools')]
-    #[TimeLimit(seconds: 60, reason: 'A tool\'s own tests run it over whole trees of fixture files.')]
-    public function test_the_tool_s_self_tests_pass(string $tool): void
-    {
-        $this->assertSame([], $tool::tests()->failures());
-    }
-
-    /**
-     * @param  class-string<RefactorTool>  $tool
-     */
-    #[DataProvider('tools')]
+    #[TimeLimit(seconds: 60, reason: 'A tool runs over whole trees of fixture files.')]
     public function test_the_tool_proves_itself(string $tool): void
     {
         $tests = $tool::tests();
         $isProven = $tests->fixtures() !== [] || $tests->hasTests();
 
         $this->assertTrue($isProven, "{$tool} has no fixture and no test of its own: write them.");
+        $this->assertSame([], $tests->failures());
+
+        foreach ($tests->fixtures() as $case) {
+            $this->assertChangesAsRecorded($case);
+        }
     }
 
     /**
-     * @param  class-string<RefactorTool>  $tool
+     * The rule's tool leaves in the fixture what the case says it leaves, where the case says so.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
-    #[DataProvider('tools')]
-    #[TimeLimit(seconds: 60, reason: 'Each fixture case runs the tool over a tree of fixture files.')]
-    public function test_the_tool_changes_its_fixtures_as_recorded(string $tool): void
+    private function assertToolFixes(FixtureCase $case, string $validator, RefactorTool|null $tool): void
     {
-        foreach ($tool::tests()->fixtures() as $case) {
-            $paths = array_map(base_path(...), $case->paths);
-            $tree = new CodebaseTree($paths);
-            $case->tool->run($tree, new Committer(false), app());
-
-            foreach ($paths as $path) {
-                $recorded = ToolFixtureCase::afterPathOf($path);
-
-                $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");
-                $this->assertSame(file_get_contents($recorded), $tree->codeOf($path), "Fixture case {$case->name}");
-            }
+        if ($tool === null || $case->leftAfterTool === null) {
+            return;
         }
 
-        $this->addToAssertionCount(1);
+        $left = self::findingsAfterTool($tool, $validator, $case->paths);
+
+        $this->assertEquals($case->leftAfterTool, self::relative($left), "Tool proof of fixture case {$case->name}");
+    }
+
+    /**
+     * The tool leaves each file of the case as its copy in the after folder holds it.
+     */
+    private function assertChangesAsRecorded(ToolFixtureCase $case): void
+    {
+        $paths = array_map(base_path(...), $case->paths);
+        $tree = new CodebaseTree($paths);
+        $case->tool->run($tree, new Committer(false), app());
+
+        foreach ($paths as $path) {
+            $recorded = ToolFixtureCase::afterPathOf($path);
+
+            $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");
+            $this->assertSame(file_get_contents($recorded), $tree->codeOf($path), "Fixture case {$case->name}");
+        }
     }
 
     /**

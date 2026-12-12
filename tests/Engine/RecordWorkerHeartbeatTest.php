@@ -27,9 +27,10 @@ final class RecordWorkerHeartbeatTest extends EngineTestCase
     public function test_a_worker_without_a_heartbeat_file_writes_nothing(): void
     {
         config(['journal.worker_heartbeat' => null]);
+        $files = $this->spy(Filesystem::class);
 
         Event::dispatch(new Looping('redis', 'default'));
 
-        $this->expectNotToPerformAssertions();
+        $files->shouldNotHaveReceived('put');
     }
 }

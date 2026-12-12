@@ -270,10 +270,7 @@ final class CodeValidatorRegistry
      */
     private const array RULE_TESTS = [
         'test_the_project_keeps_the_rule',
-        'test_the_rule_s_own_tests_pass',
         'test_the_rule_proves_itself',
-        'test_the_rule_finds_exactly_what_its_fixtures_hold',
-        'test_the_rule_s_tool_fixes_its_fixtures',
     ];
 
     private const array VALIDATORS = [
