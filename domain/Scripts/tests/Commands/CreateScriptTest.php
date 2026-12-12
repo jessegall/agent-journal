@@ -37,10 +37,10 @@ final class CreateScriptTest extends EngineTestCase
     public function test_a_script_naming_what_the_journal_does_not_have_is_refused(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
-        $unknownObjectData = new CreateScriptData('Dirty', "ON STOP\n  REQUIRE NOT workspace.dirty\nEND\n");
+        $unknownData = new CreateScriptData('Dirty', "ON STOP\n  REQUIRE NOT workspace.dirty\nEND\n");
         $runData = new CreateScriptData('Run', "ON STOP\n  RUN tests\nEND\n");
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $unknownObjectData)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $unknownData)), ScriptRefused::class);
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($authenticatedActorId, $runData)), ScriptRefused::class);
     }
 

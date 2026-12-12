@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\NodeIndex;
 /**
  * Locals named otherwise than the constructor parameter they fill: a local assigned once and handed to new X(...) takes
  * that parameter's name when every such call agrees on it and no other variable holds it; when two locals would take
- * the same name, each keeps its own word in front ($revisedData, $settledData).
+ * the same name, each keeps the fewest leading words that tell it apart in front ($loginSource, $sessionsSource).
  */
 final class LocalArgumentNames
 {
@@ -50,9 +50,15 @@ final class LocalArgumentNames
         $targets = array_count_values(array_map(array_key_first(...), array_values($wanted)));
         $renames = [];
 
+        $groups = [];
+
+        foreach ($wanted as $local => $parameters) {
+            $groups[array_key_first($parameters)][] = $local;
+        }
+
         foreach ($wanted as $local => $parameters) {
             $parameter = array_key_first($parameters);
-            $name = $targets[$parameter] === 1 ? $parameter : self::sharedNameOf($local, $parameter);
+            $name = $targets[$parameter] === 1 ? $parameter : self::sharedNameOf($local, $parameter, $groups[$parameter]);
             $isClear = count($parameters) === 1 && $name !== $local && ! isset($taken[$name]);
 
             if ($isClear) {
@@ -65,13 +71,45 @@ final class LocalArgumentNames
     }
 
     /**
-     * The name of a local when another local fills a parameter of the same name: its own word, then the parameter's.
+     * The name of a local when other locals fill a parameter of the same name: the fewest leading words of its own name
+     * that tell it apart from them, then the parameter's name ($loginPath and $sessionsPath filling $source become
+     * $loginSource and $sessionsSource).
+     *
+     * @param  list<string>  $group  every local filling a parameter of that name
      */
-    private static function sharedNameOf(string $local, string $parameter): string
+    private static function sharedNameOf(string $local, string $parameter, array $group): string
     {
-        $suffix = ucfirst($parameter);
+        $longest = max(1, ...array_map(static fn (string $member): int => count(self::wordsOf($member)), $group));
 
-        return str_ends_with($local, $suffix) ? $local : $local.$suffix;
+        for ($count = 1; $count < $longest; $count++) {
+            $prefixes = array_map(static fn (string $member): string => implode('', array_slice(self::wordsOf($member), 0, $count)), $group);
+
+            if (count(array_unique($prefixes)) === count($group)) {
+                break;
+            }
+        }
+
+        return implode('', array_slice(self::wordsOf($local), 0, $count)).ucfirst($parameter);
+    }
+
+    /**
+     * The words of a camel-case name, each starting where a capital letter starts one.
+     *
+     * @return list<string>
+     */
+    private static function wordsOf(string $name): array
+    {
+        $words = [''];
+
+        foreach (str_split($name) as $character) {
+            if (ctype_upper($character) && $words[count($words) - 1] !== '') {
+                $words[] = '';
+            }
+
+            $words[count($words) - 1] .= $character;
+        }
+
+        return $words;
     }
 
     /**

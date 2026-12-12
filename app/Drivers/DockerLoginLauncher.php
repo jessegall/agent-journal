@@ -92,18 +92,18 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      */
     private function containerStartOf(string $loginId, AccountProvider $provider, string $image): ContainerStart
     {
-        $configFolderSource = $this->makeSharedFolder($this->configFolderOf($loginId));
-        $replyFolderSource = $this->makeSharedFolder($this->replyFolderOf($loginId));
+        $configSource = $this->makeSharedFolder($this->configFolderOf($loginId));
+        $replySource = $this->makeSharedFolder($this->replyFolderOf($loginId));
         $target = dirname(AccountProvider::LOGIN_CODE_FILE);
         $name = self::CONTAINER_PREFIX.strtolower($loginId);
         $command = $provider->loginCommand();
-        $configMount = new Mount($configFolderSource, $provider->loginFolder(), false);
+        $configMount = new Mount($configSource, $provider->loginFolder(), false);
 
         return new ContainerStart(
             image: $image,
             name: $name,
             command: $command,
-            mounts: [$configMount, new Mount($replyFolderSource, $target, true)],
+            mounts: [$configMount, new Mount($replySource, $target, true)],
             labels: [self::LABEL => $loginId],
         );
     }
