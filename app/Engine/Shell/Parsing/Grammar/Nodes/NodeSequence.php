@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Dtos\Redirect;
 use App\Engine\Shell\Parsing\Enums\Join;
 use Spatie\LaravelData\Dto;
 
@@ -69,6 +70,22 @@ final class NodeSequence extends Dto
     public function first(): Node
     {
         return $this->nodes[0];
+    }
+
+    /**
+     * The redirects of the subshells and groups under every node.
+     *
+     * @return list<Redirect>
+     */
+    public function compoundRedirects(): array
+    {
+        $redirects = [];
+
+        foreach ($this->nodes as $node) {
+            array_push($redirects, ...$node->compoundRedirects());
+        }
+
+        return $redirects;
     }
 
     /**

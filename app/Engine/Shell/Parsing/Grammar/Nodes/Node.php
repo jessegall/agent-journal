@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Dtos\Redirect;
 use App\Engine\Shell\Parsing\Enums\Join;
 
 /**
@@ -18,6 +19,13 @@ interface Node
      * @return list<CommandSegment>
      */
     public function segments(Join $after): array;
+
+    /**
+     * The redirects of the subshells and groups under this node, which apply to all of their segments.
+     *
+     * @return list<Redirect>
+     */
+    public function compoundRedirects(): array;
 
     /**
      * Whether everything under this node could be read.

@@ -28,6 +28,14 @@ final class CompoundNode extends Dto implements Node
         return $this->body->segments($after);
     }
 
+    public function compoundRedirects(): array
+    {
+        return [
+            ...$this->redirects,
+            ...$this->body->compoundRedirects(),
+        ];
+    }
+
     public function isSupported(): bool
     {
         return $this->body->isSupported();

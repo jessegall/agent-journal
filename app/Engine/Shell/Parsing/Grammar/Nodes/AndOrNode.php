@@ -33,6 +33,11 @@ final class AndOrNode extends Dto implements Node
         return $this->items->segments($after);
     }
 
+    public function compoundRedirects(): array
+    {
+        return $this->items->compoundRedirects();
+    }
+
     public function isSupported(): bool
     {
         return $this->items->isSupported();

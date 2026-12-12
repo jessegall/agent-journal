@@ -55,6 +55,8 @@ final readonly class ShellLineReader
 
         $outcome = $tree->isSupported() ? LineOutcome::Complete : LineOutcome::Unsupported;
 
-        return new ShellLine($line, $dialect, $outcome, $segments, None::create());
+        $compoundRedirects = $tree->compoundRedirects();
+
+        return new ShellLine($line, $dialect, $outcome, $segments, None::create(), $compoundRedirects);
     }
 }

@@ -24,6 +24,11 @@ final class UnsupportedConstructNode extends Dto implements Node
         return [];
     }
 
+    public function compoundRedirects(): array
+    {
+        return [];
+    }
+
     public function isSupported(): bool
     {
         return false;

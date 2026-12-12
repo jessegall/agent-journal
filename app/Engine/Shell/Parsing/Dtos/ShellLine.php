@@ -17,6 +17,7 @@ final class ShellLine extends Dto
     /**
      * @param  list<CommandSegment>  $segments
      * @param  Option<Diagnostic>  $diagnostic
+     * @param  list<Redirect>  $compoundRedirects  the redirects of its subshells and groups
      */
     public function __construct(
         public readonly string $source,
@@ -24,6 +25,7 @@ final class ShellLine extends Dto
         public readonly LineOutcome $outcome,
         public readonly array $segments,
         public readonly Option $diagnostic,
+        public readonly array $compoundRedirects = [],
     ) {}
 
     /**

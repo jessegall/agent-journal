@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Dtos;
 
+use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -21,6 +22,17 @@ final class Argument extends Dto
         public readonly SourceSpan $span,
         public readonly array $values,
     ) {}
+
+    /**
+     * An argument of plain text that stands nowhere in a line, such as the echo xargs runs when it is given no
+     * command.
+     */
+    public static function plain(string $text): self
+    {
+        $span = new SourceSpan(0, 0);
+
+        return new self($span, [new ArgumentValue(ArgumentValueType::Literal, $span, $text)]);
+    }
 
     /**
      * The text this argument stands for, or none when a value is only known when the line runs.

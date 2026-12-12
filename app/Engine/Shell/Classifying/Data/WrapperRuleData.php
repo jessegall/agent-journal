@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Classifying\Data;
+
+use App\Engine\Shell\Classifying\Enums\Action;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+
+/**
+ * A program that runs another program after its own options, such as sudo, env or timeout: what it does itself and
+ * how its own arguments are read.
+ */
+final class WrapperRuleData extends Data
+{
+    /**
+     * @param  list<Action>  $actions
+     * @param  list<KnownOptionData>  $options
+     */
+    public function __construct(
+        public readonly array $actions,
+        #[DataCollectionOf(KnownOptionData::class)]
+        public readonly array $options,
+        public readonly bool $takesAssignments = false,
+        public readonly int $leadingOperands = 0,
+        public readonly bool $runsEchoWithoutCommand = false,
+    ) {}
+
+    /**
+     * The option of the wrapper the argument is, or none.
+     *
+     * @return Option<KnownOptionData>
+     */
+    public function optionFor(string $argument): Option
+    {
+        return Option::fromValue(array_find($this->options, $this->matchesArgument($argument)));
+    }
+
+    /**
+     * Gives whether an option matches the argument.
+     *
+     * @return callable(KnownOptionData): bool
+     */
+    private function matchesArgument(string $argument): callable
+    {
+        return fn (KnownOptionData $option) => $option->matches($argument);
+    }
+}

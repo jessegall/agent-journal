@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Classifying\Data;
+
+use App\Engine\Shell\Classifying\ArgumentCursor;
+use App\Engine\Shell\Classifying\ArgumentReading;
+use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Parsing\Dtos\Argument;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+
+/**
+ * One rule of a program: the subcommands it covers, what they do, and the options and operands they accept.
+ */
+final class ClassificationRuleData extends Data
+{
+    private const string OPTION_BUNDLE = '/^-[A-Za-z0-9]{2,}$/';
+
+    private const string NUMERIC_OPTION = '/^-[0-9]+$/';
+
+    /**
+     * @param  list<string>  $subcommands
+     * @param  list<Action>  $actions
+     * @param  list<KnownOptionData>  $options
+     * @param  list<string>  $tools
+     */
+    public function __construct(
+        public readonly array $subcommands,
+        public readonly array $actions,
+        #[DataCollectionOf(KnownOptionData::class)]
+        public readonly array $options,
+        public readonly OperandRuleData $operands,
+        public readonly bool $endsOptionsAtDoubleDash,
+        public readonly bool $acceptsNumericOptions,
+        public readonly array $tools = [],
+    ) {}
+
+    /**
+     * How many of the arguments are this rule's subcommands, or none when they do not start with them.
+     *
+     * @param  list<Argument>  $arguments
+     * @return Option<int>
+     */
+    public function subcommandLength(array $arguments): Option
+    {
+        $cursor = new ArgumentCursor($arguments);
+
+        foreach ($this->subcommands as $subcommand) {
+            if (! $cursor->isAt($subcommand)) {
+                return None::create();
+            }
+
+            $cursor->advance();
+        }
+
+        return new Some(count($this->subcommands));
+    }
+
+    /**
+     * Why the arguments after the subcommands do not fit this rule, or none when they fit.
+     *
+     * @param  list<Argument>  $arguments
+     * @return Option<UnresolvedReason>
+     */
+    public function refusalOf(array $arguments): Option
+    {
+        $cursor = new ArgumentCursor($arguments);
+
+        return new ArgumentReading($this, $cursor)->refusal();
+    }
+
+    /**
+     * The options an option argument stands for: one by name, a number, or a bundle of one letter options; none
+     * when this rule does not accept it.
+     *
+     * @return list<KnownOptionData>
+     */
+    public function optionsIn(string $text): array
+    {
+        $named = array_find($this->options, $this->matchesText($text));
+
+        if ($named !== null) {
+            return [$named];
+        }
+
+        if ($this->isNumericOption($text)) {
+            return [new KnownOptionData([$text])];
+        }
+
+        return $this->bundleOptionsIn($text);
+    }
+
+    /**
+     * Whether the text is a number written as an option, such as -5, and this rule accepts those.
+     */
+    private function isNumericOption(string $text): bool
+    {
+        return $this->acceptsNumericOptions && preg_match(self::NUMERIC_OPTION, $text) === 1;
+    }
+
+    /**
+     * The options a bundle of letters such as -la stands for, or none when the text is no bundle.
+     *
+     * @return list<KnownOptionData>
+     */
+    private function bundleOptionsIn(string $text): array
+    {
+        $isBundle = preg_match(self::OPTION_BUNDLE, $text) === 1;
+
+        if (! $isBundle) {
+            return [];
+        }
+
+        return $this->bundleOptions(substr($text, 1));
+    }
+
+    /**
+     * Whether an option this rule requires is not among those seen.
+     *
+     * @param  list<KnownOptionData>  $seen
+     * @return bool
+     */
+    public function missesRequiredOption(array $seen): bool
+    {
+        foreach ($this->options as $option) {
+            $isMissing = $option->isRequired && ! in_array($option, $seen, true);
+
+            if ($isMissing) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The options a bundle of letters stands for: a valued first letter with its value attached, or one flag per
+     * letter with a valued one only last; none when a letter is not accepted.
+     *
+     * @return list<KnownOptionData>
+     */
+    private function bundleOptions(string $letters): array
+    {
+        $valuedFirst = $this->optionWithLetter($letters[0])->filter(self::takesValue(...));
+
+        if ($valuedFirst->isDefined()) {
+            return [$valuedFirst->get()];
+        }
+
+        $options = [];
+        $last = strlen($letters) - 1;
+
+        foreach (str_split($letters) as $position => $letter) {
+            $option = $this->optionWithLetter($letter);
+            $isRefused = $option->isEmpty() || ($option->get()->takesValue && $position < $last);
+
+            if ($isRefused) {
+                return [];
+            }
+
+            $options[] = $option->get();
+        }
+
+        return $options;
+    }
+
+    /**
+     * The option of this rule with this one letter name, or none.
+     *
+     * @return Option<KnownOptionData>
+     */
+    private function optionWithLetter(string $letter): Option
+    {
+        return Option::fromValue(array_find($this->options, $this->hasLetter($letter)));
+    }
+
+    /**
+     * Gives whether an option matches the text.
+     *
+     * @return callable(KnownOptionData): bool
+     */
+    private function matchesText(string $text): callable
+    {
+        return fn (KnownOptionData $option) => $option->matches($text);
+    }
+
+    /**
+     * Gives whether an option has the one letter name.
+     *
+     * @return callable(KnownOptionData): bool
+     */
+    private function hasLetter(string $letter): callable
+    {
+        return fn (KnownOptionData $option) => $option->hasLetter($letter);
+    }
+
+    /**
+     * Whether the option takes a value.
+     */
+    private static function takesValue(KnownOptionData $option): bool
+    {
+        return $option->takesValue;
+    }
+}

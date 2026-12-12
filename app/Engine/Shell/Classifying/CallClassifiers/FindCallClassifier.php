@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Classifying\CallClassifiers;
+
+use App\Engine\Shell\Classifying\Contracts\CallClassifier;
+use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Classifying\ProgramCall;
+use App\Engine\Shell\Parsing\Dtos\Argument;
+
+/**
+ * Reads find: it reads the folders it walks, -delete deletes, the -fprint options write, and each -exec, -execdir,
+ * -ok or -okdir runs a command up to its ; or +.
+ */
+final readonly class FindCallClassifier implements CallClassifier
+{
+    private const array COMMAND_STARTS = ['-exec', '-execdir', '-ok', '-okdir'];
+
+    private const array COMMAND_ENDS = [';', '+'];
+
+    private const array WRITING_OPTIONS = ['-fprint', '-fprint0', '-fprintf', '-fls'];
+
+    public function classifies(ProgramCall $call): bool
+    {
+        return $call->program === 'find';
+    }
+
+    public function classify(ProgramCall $call): SegmentClassification
+    {
+        return $this->walk($call);
+    }
+
+    /**
+     * Walks find's arguments, gathering what its own options do and what the commands it runs do.
+     */
+    private function walk(ProgramCall $call): SegmentClassification
+    {
+        $cursor = $call->cursor();
+        $actions = [Action::Read];
+        $commands = [];
+
+        while (! $cursor->isAtEnd()) {
+            if ($cursor->isAt(...self::COMMAND_STARTS)) {
+                $command = $cursor->takeUntil(...self::COMMAND_ENDS)->filter(self::isNotEmpty(...));
+
+                if ($command->isEmpty()) {
+                    return $call->unknown(UnresolvedReason::UnknownWrapperOption);
+                }
+
+                $commands[] = $call->classifyCommand($command->get());
+            } else {
+                array_push($actions, ...$this->actionsOf($cursor->text()));
+            }
+
+            $cursor->advance();
+        }
+
+        return SegmentClassification::known($call->program, $actions)->withChildren($commands);
+    }
+
+    /**
+     * The actions one of find's own arguments adds.
+     *
+     * @return list<Action>
+     */
+    private function actionsOf(string $text): array
+    {
+        if ($text === '-delete') {
+            return [Action::Delete];
+        }
+
+        return in_array($text, self::WRITING_OPTIONS, true) ? [Action::Write] : [];
+    }
+
+    /**
+     * Whether a command holds at least its program.
+     *
+     * @param  list<Argument>  $command
+     * @return bool
+     */
+    private static function isNotEmpty(array $command): bool
+    {
+        return $command !== [];
+    }
+}

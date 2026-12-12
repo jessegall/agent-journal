@@ -35,6 +35,17 @@ final class SimpleCommandNode extends Dto implements Node
         return $segments;
     }
 
+    public function compoundRedirects(): array
+    {
+        $redirects = [];
+
+        foreach ($this->substitutions as $substitution) {
+            array_push($redirects, ...$substitution->compoundRedirects());
+        }
+
+        return $redirects;
+    }
+
     public function isSupported(): bool
     {
         return array_all($this->substitutions, self::isSupportedList(...));

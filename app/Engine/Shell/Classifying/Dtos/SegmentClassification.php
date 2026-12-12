@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Classifying\Dtos;
+
+use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Dto;
+
+/**
+ * What one segment of a shell line does: the program it runs, its actions, the tools it is, and why it is not known
+ * when it is not.
+ */
+final class SegmentClassification extends Dto
+{
+    /**
+     * @param  Option<string>  $program
+     * @param  list<Action>  $actions
+     * @param  list<UnresolvedReason>  $unresolved
+     * @param  list<string>  $tools
+     */
+    public function __construct(
+        public readonly Option $program,
+        public readonly array $actions,
+        public readonly array $unresolved,
+        public readonly array $tools,
+    ) {}
+
+    /**
+     * A segment of a program a rule describes.
+     *
+     * @param  list<Action>  $actions
+     * @param  list<string>  $tools
+     * @return self
+     */
+    public static function known(string $program, array $actions, array $tools = []): self
+    {
+        return new self(new Some($program), $actions, [], $tools);
+    }
+
+    /**
+     * A segment of a program, or of no program, that is not known for this reason.
+     *
+     * @param  Option<string>  $program
+     * @return self
+     */
+    public static function unknown(Option $program, UnresolvedReason $reason): self
+    {
+        return new self($program, [], [$reason], []);
+    }
+
+    /**
+     * A segment that runs no program.
+     */
+    public static function withoutProgram(): self
+    {
+        return new self(None::create(), [], [], []);
+    }
+
+    /**
+     * This segment with these reasons added after its own.
+     *
+     * @param  list<UnresolvedReason>  $unresolved
+     * @return self
+     */
+    public function withUnresolved(array $unresolved): self
+    {
+        return clone ($this, ['unresolved' => [...$this->unresolved, ...$unresolved]]);
+    }
+
+    /**
+     * This segment with what the segments it runs do: their actions, reasons and tools join its own.
+     *
+     * @param  list<self>  $children
+     * @return self
+     */
+    public function withChildren(array $children): self
+    {
+        $actions = $this->actions;
+        $unresolved = $this->unresolved;
+        $tools = $this->tools;
+
+        foreach ($children as $child) {
+            array_push($actions, ...$child->actions);
+            array_push($unresolved, ...$child->unresolved);
+            array_push($tools, ...$child->tools);
+        }
+
+        return new self($this->program, $actions, $unresolved, $tools);
+    }
+
+    /**
+     * This segment without tools, as the segment of a shell that runs a line is.
+     */
+    public function withoutTools(): self
+    {
+        return clone ($this, ['tools' => []]);
+    }
+
+    /**
+     * Whether nothing about the segment is unresolved.
+     */
+    public function isKnown(): bool
+    {
+        return $this->unresolved === [];
+    }
+}

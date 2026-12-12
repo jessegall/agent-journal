@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Classifying\CallClassifiers;
+
+use App\Engine\Shell\Classifying\Contracts\CallClassifier;
+use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Classifying\ProgramCall;
+
+/**
+ * Reads git's global options before its subcommand: the harmless ones are passed over, any other leaves the call
+ * unknown, and the rest is classified by git's rules.
+ */
+final readonly class GitCallClassifier implements CallClassifier
+{
+    private const array VALUED_OPTIONS = ['-C', '--git-dir', '--work-tree', '--namespace'];
+
+    private const array FLAGS = ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'];
+
+    private const string VALUED_FORM = '/^--(git-dir|work-tree|namespace)=/';
+
+    public function __construct(private RuleCallClassifier $rules) {}
+
+    public function classifies(ProgramCall $call): bool
+    {
+        return $call->program === 'git';
+    }
+
+    public function classify(ProgramCall $call): SegmentClassification
+    {
+        $cursor = $call->cursor();
+
+        while ($cursor->isAtOption()) {
+            $width = $this->widthOf($cursor->text());
+
+            if ($width === 0) {
+                return $call->unknown(UnresolvedReason::UnknownOption);
+            }
+
+            $cursor->advance($width);
+        }
+
+        return $this->rules->classify($call->withArguments($cursor->rest()));
+    }
+
+    /**
+     * How many arguments a global option takes up with its value: two, one, or none for an option git's rules do not
+     * pass over.
+     */
+    private function widthOf(string $option): int
+    {
+        if (in_array($option, self::VALUED_OPTIONS, true)) {
+            return 2;
+        }
+
+        $isFlag = in_array($option, self::FLAGS, true) || preg_match(self::VALUED_FORM, $option) === 1;
+
+        return $isFlag ? 1 : 0;
+    }
+}
