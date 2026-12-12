@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { type Browser, chromium, type Locator, type Page, type Request } from "playwright";
 import { assertCleanConsole, ownerPage, required } from "../walk-session/session.ts";
 
-const ANSWER_PATH = /\/chat\/questions\/answer$/;
+const QUESTION_ANSWER_PATH = /\/chat\/questions\/answer$/;
 const RECEIPT_PATH = /\/writes\/receipts\/([A-Za-z0-9-]+)$/;
 const AWAITING = "The answer is awaiting confirmation.";
 
@@ -26,7 +26,7 @@ async function loseFirstReply(page: Page): Promise<Sent[]> {
     const sent: Sent[] = [];
     let isFirst = true;
 
-    await page.route(ANSWER_PATH, async (route) => {
+    await page.route(QUESTION_ANSWER_PATH, async (route) => {
         const request: Request = route.request();
         sent.push({ key: request.headers()["idempotency-key"] ?? "", body: request.postData() ?? "" });
         if (!isFirst) {
@@ -55,8 +55,8 @@ async function walkLostReply(
     errors: string[],
     url: string,
     describe: string,
-    answerOf: (card: Locator) => Promise<string>,
-    send: (card: Locator, answer: string) => Promise<void>,
+    questionAnswerOf: (card: Locator) => Promise<string>,
+    send: (card: Locator, questionAnswer: string) => Promise<void>,
     blockedSend: (card: Locator) => Locator,
     changeDraft: (card: Locator) => Promise<void>,
     control: (page: Page) => Locator,
@@ -72,11 +72,11 @@ async function walkLostReply(
     await page.goto(url);
     const card = openCard(page, control(page));
     await card.waitFor({ state: "visible" });
-    const answer = await answerOf(card);
+    const questionAnswer = await questionAnswerOf(card);
     // Earlier walks leave replied cards with the same answer, so only the answers shown since this send count.
     const shown = page.locator("p").filter({ hasText: `Answer: ${answer}` });
     const shownBefore = await shown.count();
-    await send(card, answer);
+    await send(card, questionAnswer);
 
     await card.getByText(AWAITING).waitFor({ state: "visible" });
     await card.getByRole("button", { name: "Check result" }).waitFor({ state: "visible" });
@@ -86,7 +86,7 @@ async function walkLostReply(
     await changeDraft(card);
     assert.equal(sent.length, 1, `${describe}: editing the draft sends nothing either.`);
 
-    const replayed = page.waitForResponse((response) => ANSWER_PATH.test(new URL(response.url()).pathname));
+    const replayed = page.waitForResponse((response) => QUESTION_ANSWER_PATH.test(new URL(response.url()).pathname));
     await card.getByRole("button", { name: "Check result" }).click();
     await replayed;
     await shown.nth(shownBefore).waitFor({ state: "visible" });
@@ -113,8 +113,8 @@ async function walk(): Promise<void> {
             choiceUrl,
             "Choice question",
             async (card) => (await choices(card).first().innerText()).trim(),
-            async (card, answer) => {
-                await card.getByRole("button", { name: answer, exact: true }).click();
+            async (card, questionAnswer) => {
+                await card.getByRole("button", { name: questionAnswer, exact: true }).click();
             },
             (card) => choices(card).first(),
             async (card) => {

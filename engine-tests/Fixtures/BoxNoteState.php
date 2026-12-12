@@ -14,8 +14,8 @@ use App\Engine\States\Enums\HookType;
 /**
  * A test state that lets every tool through, so the walk stops at it.
  */
-#[StateType('shelves.note')]
-final class ShelfNoteState extends ActorState
+#[StateType('boxes.note')]
+final class BoxNoteState extends ActorState
 {
     /**
      * @return iterable<StateResponse>

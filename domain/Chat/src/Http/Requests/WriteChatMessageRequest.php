@@ -29,7 +29,7 @@ final class WriteChatMessageRequest extends FormRequest
                 'required',
                 'string',
             ],
-            'answersMessageId' => [
+            'repliesToMessageId' => [
                 'nullable',
                 'string',
                 'size:26',
@@ -60,7 +60,7 @@ final class WriteChatMessageRequest extends FormRequest
      */
     public function repliesToMessageId(): Option
     {
-        return $this->optionalString('answersMessageId');
+        return $this->optionalString('repliesToMessageId');
     }
 
     /**

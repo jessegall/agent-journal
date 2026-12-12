@@ -11,10 +11,10 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 /**
  * Taken only by an actor of the kind the attribute names.
  */
-final readonly class ShelfKeeperOnlyCommand extends Command implements AuthenticatedCommand
+final readonly class BoxKeeperOnlyCommand extends Command implements AuthenticatedCommand
 {
     public function __construct(
-        #[AuthenticatedActor(ShelfKeeper::class)]
+        #[AuthenticatedActor(BoxKeeper::class)]
         public string $authenticatedActorId,
     ) {}
 }

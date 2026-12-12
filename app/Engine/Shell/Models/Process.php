@@ -29,7 +29,7 @@ use PhpOption\Some;
  * @property string $tool_call_id
  * @property string $command
  * @property Option<string> $output
- * @property ProcessStatus $state
+ * @property ProcessStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -49,7 +49,7 @@ final class Process extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'state' => ProcessStatus::Running->value,
+        'status' => ProcessStatus::Running->value,
     ];
 
     /**
@@ -58,7 +58,7 @@ final class Process extends RootModel
     protected function casts(): array
     {
         return [
-            'state' => ProcessStatus::class,
+            'status' => ProcessStatus::class,
             'output' => OptionCast::class,
         ];
     }
@@ -90,7 +90,7 @@ final class Process extends RootModel
     {
         $this->assertRunning();
         $this->output = new Some($call->output);
-        $this->state = ProcessStatus::Finished;
+        $this->status = ProcessStatus::Finished;
         $this->save();
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
@@ -109,7 +109,7 @@ final class Process extends RootModel
      */
     private function assertRunning(): void
     {
-        if ($this->state === ProcessStatus::Finished) {
+        if ($this->status === ProcessStatus::Finished) {
             throw ProcessRefused::finished($this->id);
         }
     }

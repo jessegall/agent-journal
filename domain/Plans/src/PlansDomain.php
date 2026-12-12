@@ -16,7 +16,7 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
-use Domain\Plans\Listeners\RemoveTaskFromPlans;
+use Domain\Plans\Listeners\RemoveTaskFromPlan;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -68,7 +68,7 @@ final readonly class PlansDomain implements Domain
 
     public function listeners(): array
     {
-        return [TaskDeleted::class => [RemoveTaskFromPlans::class]];
+        return [TaskDeleted::class => [RemoveTaskFromPlan::class]];
     }
 
     public function migrations(): string

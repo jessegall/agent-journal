@@ -49,7 +49,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
         $firstId = (string) DB::table('messages')->where('body', 'First')->value('id');
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Second', 'answersMessageId' => $firstId]);
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Second', 'repliesToMessageId' => $firstId]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.1.replyTo.id', $firstId)

@@ -716,7 +716,12 @@ final class NameGrammar
     private static function getterFault(DeclaredName $declared): string|null
     {
         // getKey is Laravel's word for a model's key, which the Actor contract keeps.
-        if ($declared->name === 'getKey') {
+        if ($declared->words() === ['get', 'key']) {
+            return null;
+        }
+
+        // The relation API a tool writes for every model reads a related record with get<Record> (relation-api).
+        if (str_contains($declared->location, '/Concerns/Api/')) {
             return null;
         }
 

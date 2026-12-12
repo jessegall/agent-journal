@@ -9,9 +9,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 
 /**
- * Stocks two shelves in one transaction and gives back the second.
+ * Stocks two boxes in one transaction and gives back the second.
  */
-final readonly class StockShelvesTogetherCommand extends Command implements AuthenticatedCommand
+final readonly class StockBoxesTogetherCommand extends Command implements AuthenticatedCommand
 {
     public function __construct(
         #[AuthenticatedActor]

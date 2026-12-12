@@ -80,8 +80,8 @@ async function walk(): Promise<void> {
         await page.context().setOffline(false);
         const recoveryRequest = await recovery;
         const recoveryId = recoveryRequest.headers()[RECOVERY_HEADER];
-        const answer = await (await recoveryRequest.response())?.json();
-        assert.equal(answer.props.recoveryId, recoveryId, "The server echoes the recovery id.");
+        const questionAnswer = await (await recoveryRequest.response())?.json();
+        assert.equal(questionAnswer.props.recoveryId, recoveryId, "The server echoes the recovery id.");
         await page.locator("main").waitFor({ state: "visible" });
 
         const visits: string[] = [];

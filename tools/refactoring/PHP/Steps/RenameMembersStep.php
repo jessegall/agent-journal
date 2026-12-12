@@ -102,7 +102,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 ];
             }
 
-            $this->report($rename, $changes);
+            $this->warn($rename, $changes);
         }
 
         // Every edit spells an old name, so only the files that spell one are read again. The edits go into the tree,
@@ -248,7 +248,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  list<string>  $rename
      * @param  array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}  $changes
      */
-    private function report(array $rename, array $changes): void
+    private function warn(array $rename, array $changes): void
     {
         $count = array_sum(array_map('count', $changes['edits']));
         echo 'Rename '.implode(' ', $rename).': '.$count.' change(s) in '.count($changes['edits'])." file(s)\n";

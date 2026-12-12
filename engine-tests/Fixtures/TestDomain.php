@@ -10,19 +10,19 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
-use EngineTests\Fixtures\StockShelfCommand;
+use EngineTests\Fixtures\StockBoxCommand;
 use EngineTests\Fixtures\ShelveBookCommand;
 use EngineTests\Fixtures\FindBookCommand;
 use EngineTests\Fixtures\NameReadersCommand;
 use EngineTests\Fixtures\FailAfterStockingCommand;
-use EngineTests\Fixtures\StockTwoShelvesCommand;
-use EngineTests\Fixtures\StockShelvesTogetherCommand;
+use EngineTests\Fixtures\StockTwoBoxesCommand;
+use EngineTests\Fixtures\StockBoxesTogetherCommand;
 use EngineTests\Fixtures\StockThenFailTogetherCommand;
 use EngineTests\Fixtures\NestCommand;
-use EngineTests\Fixtures\ShelfKeeperOnlyCommand;
+use EngineTests\Fixtures\BoxKeeperOnlyCommand;
 
 /**
- * The engine's own test domain: shelves and their books.
+ * The engine's own test domain: boxes and their books.
  */
 final readonly class TestDomain implements Domain
 {
@@ -34,16 +34,16 @@ final readonly class TestDomain implements Domain
     public function commands(): array
     {
         return [
-            StockShelfCommand::class,
+            StockBoxCommand::class,
             ShelveBookCommand::class,
             FindBookCommand::class,
             NameReadersCommand::class,
             FailAfterStockingCommand::class,
-            StockTwoShelvesCommand::class,
-            StockShelvesTogetherCommand::class,
+            StockTwoBoxesCommand::class,
+            StockBoxesTogetherCommand::class,
             StockThenFailTogetherCommand::class,
             NestCommand::class,
-            ShelfKeeperOnlyCommand::class,
+            BoxKeeperOnlyCommand::class,
         ];
     }
 
@@ -69,7 +69,7 @@ final readonly class TestDomain implements Domain
 
     public function recordTypes(): array
     {
-        return ['shelf' => Shelf::class];
+        return ['box' => Box::class];
     }
 
     public function searchProvider(): SearchProvider
@@ -79,12 +79,12 @@ final readonly class TestDomain implements Domain
 
     public function settings(): array
     {
-        return [new SettingDeclaration('shelves.label_prefix', 'Shelf label prefix', SettingType::Text, 'Shelf')];
+        return [new SettingDeclaration('boxes.label_prefix', 'Box label prefix', SettingType::Text, 'Box')];
     }
 
     public function states(): array
     {
-        return [ShelfRootState::class, ShelfCheckState::class, ShelfNoteState::class];
+        return [BoxRootState::class, BoxValidationState::class, BoxNoteState::class];
     }
 
     /**

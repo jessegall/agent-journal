@@ -14,7 +14,7 @@ use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
-use EngineTests\Fixtures\StockShelfCommand;
+use EngineTests\Fixtures\StockBoxCommand;
 use PhpOption\None;
 
 #[EngineTest(StackWalk::class)]
@@ -33,17 +33,17 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
 
-        $this->assertSame(['shelves.root'], $this->stackTypes());
+        $this->assertSame(['boxes.root'], $this->stackTypes());
     }
 
     public function test_an_event_reaches_the_root_which_pushes_a_child(): void
     {
         $this->listen('SessionStart');
 
-        $this->dispatch(new StockShelfCommand('First'));
-        $this->dispatch(new StockShelfCommand('Second'));
+        $this->dispatch(new StockBoxCommand('First'));
+        $this->dispatch(new StockBoxCommand('Second'));
 
-        $this->assertSame(['shelves.check', 'shelves.root'], $this->stackTypes());
+        $this->assertSame(['boxes.check', 'boxes.root'], $this->stackTypes());
     }
 
     public function test_a_denying_frame_returns_with_its_reason_and_the_context_gathered(): void
@@ -64,7 +64,7 @@ final class StackWalkTest extends TestDomainTestCase
         $response = $this->listen('Stop');
 
         $this->assertSame(HookDecision::Deny, $response->decision);
-        $this->assertSame('Check the shelf first', $response->reason->get());
+        $this->assertSame('Check the box first', $response->reason->get());
     }
 
     public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
@@ -75,7 +75,7 @@ final class StackWalkTest extends TestDomainTestCase
         $response = $this->listen('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Allow, $response->decision);
-        $this->assertSame(['shelves.note', 'shelves.check', 'shelves.root'], $this->stackTypes());
+        $this->assertSame(['boxes.note', 'boxes.check', 'boxes.root'], $this->stackTypes());
     }
 
     public function test_a_finished_state_goes_and_what_it_yields_is_sent_after_the_commit(): void
@@ -84,8 +84,8 @@ final class StackWalkTest extends TestDomainTestCase
 
         $this->listen('PostToolUse');
 
-        $this->assertSame(['shelves.root'], $this->stackTypes());
-        $this->assertDatabaseHas('engine_shelves', ['label' => 'Checked shelf']);
+        $this->assertSame(['boxes.root'], $this->stackTypes());
+        $this->assertDatabaseHas('engine_boxes', ['label' => 'Checked box']);
     }
 
     private function listen(string $event, string $toolName = ''): HookResponse
@@ -99,7 +99,7 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
         $values = ['actorId' => $this->someone->getKey()];
-        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'shelves.check', $values));
+        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', $values));
     }
 
     /**

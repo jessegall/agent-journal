@@ -9,13 +9,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
 /**
- * Puts a book on a shelf.
+ * Puts a book on a box.
  */
 final readonly class ShelveBookCommand extends Command
 {
     public function __construct(
-        #[Target(Shelf::class)]
-        public string $shelfId,
+        #[Target(Box::class)]
+        public string $boxId,
         public string $title,
     ) {}
 }

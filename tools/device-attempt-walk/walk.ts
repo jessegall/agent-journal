@@ -41,7 +41,7 @@ async function stubDevice(
     page: Page,
     attemptId: string,
     waitSeconds: number,
-    answerPoll: (route: Route) => Promise<void>,
+    pollResponse: (route: Route) => Promise<void>,
 ): Promise<Sent> {
     const sent: Sent = { polls: [], cancels: [] };
 
@@ -53,7 +53,7 @@ async function stubDevice(
     }));
     await page.route(POLL_PATH, async (route) => {
         sent.polls.push(attemptIdOf(route.request()));
-        await answerPoll(route);
+        await pollResponse(route);
     });
     await page.route(CANCEL_PATH, async (route) => {
         sent.cancels.push(attemptIdOf(route.request()));

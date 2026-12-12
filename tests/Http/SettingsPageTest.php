@@ -17,9 +17,9 @@ final class SettingsPageTest extends TestDomainTestCase
     {
         $this->actingAs($this->user())->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
-            ->where('groups.0.title', 'Shelves')
-            ->where('groups.0.settings.0.key', 'shelves.label_prefix')
-            ->where('groups.0.settings.0.value', 'Shelf'));
+            ->where('groups.0.title', 'Boxes')
+            ->where('groups.0.settings.0.key', 'boxes.label_prefix')
+            ->where('groups.0.settings.0.value', 'Box'));
     }
 
     private function user(): User

@@ -7,6 +7,6 @@ namespace EngineTests\Fixtures;
 use App\Engine\Bus\Contracts\BusMessage;
 
 /**
- * Every event of the test domain's shelves.
+ * Every event of the test domain's boxes.
  */
-interface ShelfEvent extends BusMessage {}
+interface BoxEvent extends BusMessage {}

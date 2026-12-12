@@ -14,10 +14,10 @@ use App\Engine\States\Enums\HookType;
 
 /**
  * A test state: it counts tool uses, refuses one tool, refuses to stop through its behaviour, pushes a note on a prompt
- * and finishes when a tool finishes, stocking a shelf as it leaves.
+ * and finishes when a tool finishes, stocking a box as it leaves.
  */
-#[StateType('shelves.check')]
-final class ShelfCheckState extends ActorState
+#[StateType('boxes.check')]
+final class BoxValidationState extends ActorState
 {
     public string $forbiddenTool = 'Rm';
 
@@ -27,7 +27,7 @@ final class ShelfCheckState extends ActorState
 
     public function behaviours(): array
     {
-        return [new DeniesStop('Check the shelf first')];
+        return [new DeniesStop('Check the box first')];
     }
 
     public function isFinished(): bool
@@ -38,11 +38,11 @@ final class ShelfCheckState extends ActorState
     // ----------[ Lifecycle ]----------
 
     /**
-     * @return iterable<StockShelfCommand>
+     * @return iterable<StockBoxCommand>
      */
     public function onExit(): iterable
     {
-        yield new StockShelfCommand('Checked shelf');
+        yield new StockBoxCommand('Checked box');
     }
 
     // ----------[ Hooks ]----------
@@ -62,12 +62,12 @@ final class ShelfCheckState extends ActorState
     }
 
     /**
-     * @return iterable<ShelfNoteState>
+     * @return iterable<BoxNoteState>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): iterable
     {
-        yield new ShelfNoteState();
+        yield new BoxNoteState();
     }
 
     #[Hook(HookType::ToolFinished)]

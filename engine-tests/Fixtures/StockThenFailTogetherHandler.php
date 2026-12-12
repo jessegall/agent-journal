@@ -13,7 +13,7 @@ use Generator;
 final readonly class StockThenFailTogetherHandler extends CommandHandler
 {
     /**
-     * Stocks a shelf and then runs a command that fails, in this command's transaction.
+     * Stocks a box and then runs a command that fails, in this command's transaction.
      */
     /**
      * @return Generator<int, AtomicCommandBatch, mixed, mixed>
@@ -24,13 +24,13 @@ final readonly class StockThenFailTogetherHandler extends CommandHandler
     }
 
     /**
-     * Stocks a shelf, then runs a command that stocks one more and fails.
+     * Stocks a box, then runs a command that stocks one more and fails.
      *
-     * @return Generator<int, StockShelfCommand|FailAfterStockingCommand, mixed, void>
+     * @return Generator<int, StockBoxCommand|FailAfterStockingCommand, mixed, void>
      */
     private static function stepsOf(): Generator
     {
-        yield new StockShelfCommand('First');
+        yield new StockBoxCommand('First');
         yield new FailAfterStockingCommand();
     }
 }

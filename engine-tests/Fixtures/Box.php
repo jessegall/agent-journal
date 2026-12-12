@@ -14,22 +14,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $label
  */
-#[Table('engine_shelves')]
-final class Shelf extends RootModel
+#[Table('engine_boxes')]
+final class Box extends RootModel
 {
     public static function create(string $label): self
     {
-        $shelf = new self();
-        $shelf->label = $label;
-        $shelf->save();
-        $shelf->raise(new ShelfStocked($shelf->id));
+        $box = new self();
+        $box->label = $label;
+        $box->save();
+        $box->raise(new BoxStocked($box->id));
 
-        return $shelf;
+        return $box;
     }
 
-    public function asResource(): ShelfResource
+    public function asResource(): BoxResource
     {
-        return new ShelfResource($this->id, $this->label);
+        return new BoxResource($this->id, $this->label);
     }
 
     /**

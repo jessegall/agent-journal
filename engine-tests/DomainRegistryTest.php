@@ -10,11 +10,11 @@ use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsDomain;
+use EngineTests\Fixtures\BoxLabelsDomain;
 use EngineTests\Fixtures\CircleFirstDomain;
 use EngineTests\Fixtures\CircleSecondDomain;
 use EngineTests\Fixtures\CircleThirdDomain;
 use EngineTests\Fixtures\SelfRequiringDomain;
-use EngineTests\Fixtures\ShelfLabelsDomain;
 use EngineTests\Fixtures\TestDomain;
 use Illuminate\Filesystem\Filesystem;
 
@@ -28,14 +28,14 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_a_domain_runs_with_the_domain_it_requires(): void
     {
-        $registry = new DomainRegistry([TestDomain::class, ShelfLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+        $registry = new DomainRegistry([TestDomain::class, BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
 
-        $this->assertSame([TestDomain::class, ShelfLabelsDomain::class], $this->classesOf($registry));
+        $this->assertSame([TestDomain::class, BoxLabelsDomain::class], $this->classesOf($registry));
     }
 
     public function test_a_domain_whose_required_domain_is_not_enabled_is_left_out(): void
     {
-        $registry = new DomainRegistry([ShelfLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+        $registry = new DomainRegistry([BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
 
         $this->assertSame([], $this->classesOf($registry));
     }

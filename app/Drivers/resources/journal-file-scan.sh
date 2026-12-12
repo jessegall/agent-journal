@@ -13,7 +13,7 @@ main() {
     local folder cutoff state
     folder=$1
     cutoff=${2:-0}
-    state=$(state_folder "$folder")
+    state=$(find_state_folder "$folder")
     mkdir -p "$state/text"
     acquire_lock "$state" || return 0
     # shellcheck disable=SC2064
@@ -22,7 +22,7 @@ main() {
 }
 
 # The scan's state for a folder lives beside the agent's home, never inside the folder it watches.
-state_folder() {
+find_state_folder() {
     local key
     key=$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)
     printf '%s/.journal-scan/%s\n' "$HOME" "$key"

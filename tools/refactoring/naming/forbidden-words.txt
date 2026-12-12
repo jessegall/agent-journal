@@ -236,3 +236,5 @@ name:moment	say what it is: a hook type, a time, a step (owner 72720, 72722)
 allow:deprecated tests/
 allow:deprecated app/Http/TypeScriptServiceProvider.php
 allow:inferrer app/Engine/Data/
+allow:deprecated Architecture/
+allow:deprecated Support/ScanCache/

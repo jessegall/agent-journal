@@ -26,7 +26,7 @@ const props = defineProps<
         Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "edits" | "agentBar">>
 >();
 
-const form = useForm({ body: "", answersMessageId: null as string | null, files: [] as File[] });
+const form = useForm({ body: "", repliesToMessageId: null as string | null, files: [] as File[] });
 const replyingTo = ref<ChatReplyData | null>(null);
 
 // The start of a message the line above the composer shows.
@@ -48,7 +48,7 @@ const pendingText = ref<string | null>(null);
 // it reports back; a refused send puts the text, the files and the reply back.
 function writeMessage(): void {
     const sent = { body: form.body, files: form.files, replyTo: replyingTo.value };
-    form.answersMessageId = sent.replyTo?.id ?? null;
+    form.repliesToMessageId = sent.replyTo?.id ?? null;
     pendingText.value = sent.body;
     form.submit(writeChatMessage(props.layout.currentKey), {
         preserveScroll: true,

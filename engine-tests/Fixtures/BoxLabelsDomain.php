@@ -12,10 +12,10 @@ use App\Engine\Search\NothingToSearch;
 /**
  * A test domain that requires the test domain and brings nothing of its own.
  */
-final readonly class ShelfLabelsDomain implements Domain
+final readonly class BoxLabelsDomain implements Domain
 {
     /**
-     * The labels need the shelves they name.
+     * The labels need the boxes they name.
      */
     public function requires(): array
     {

@@ -10,13 +10,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
 /**
- * Reads a book through its shelf.
+ * Reads a book through its box.
  */
 final readonly class FindBookCommand extends Command
 {
     public function __construct(
-        #[Target(Shelf::class)]
-        public string $shelfId,
+        #[Target(Box::class)]
+        public string $boxId,
         #[Child(Book::class)]
         public string $bookId,
     ) {}

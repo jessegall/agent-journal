@@ -44,9 +44,9 @@ final class HookControllerTest extends EngineTestCase
         }
 
         $this->assertDatabaseCount('processes', 2);
-        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello', 'state' => 'finished']);
+        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello', 'status' => 'finished']);
         $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello
-', 'state' => 'finished']);
+', 'status' => 'finished']);
     }
 
     public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void

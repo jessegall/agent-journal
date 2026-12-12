@@ -7,9 +7,9 @@ namespace EngineTests\Fixtures;
 use Spatie\LaravelData\Resource;
 
 /**
- * A shelf or a book as the test domain sends it out.
+ * A box or a book as the test domain sends it out.
  */
-final class ShelfResource extends Resource
+final class BoxResource extends Resource
 {
     public function __construct(public readonly string $id, public readonly string $label) {}
 }

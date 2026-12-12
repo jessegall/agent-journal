@@ -69,16 +69,16 @@ trait InboxMessagesApi
     /**
      * Creates a message of the record, with the record as its parent.
      *
-     * @param  Option<string>  $answersMessageId
+     * @param  Option<string>  $repliesToMessageId
      * @param  list<string>  $uploadIds
      * @return Message
      */
     public function createMessage(
         Actor $actor,
         CreateMessageData $data,
-        Option $answersMessageId,
+        Option $repliesToMessageId,
         array $uploadIds,
     ): Message {
-        return Message::create($this, $actor, $data, $answersMessageId, $uploadIds);
+        return Message::create($this, $actor, $data, $repliesToMessageId, $uploadIds);
     }
 }

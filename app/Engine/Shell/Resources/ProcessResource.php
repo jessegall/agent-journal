@@ -30,6 +30,6 @@ final class ProcessResource extends Resource
         public readonly string $command,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
-        public readonly ProcessStatus $state,
+        public readonly ProcessStatus $status,
     ) {}
 }

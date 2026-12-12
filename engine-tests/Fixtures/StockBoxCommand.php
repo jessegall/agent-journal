@@ -8,9 +8,9 @@ use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
 
 /**
- * Makes a shelf.
+ * Makes a box.
  */
-final readonly class StockShelfCommand extends Command
+final readonly class StockBoxCommand extends Command
 {
     public function __construct(
         public string $label,

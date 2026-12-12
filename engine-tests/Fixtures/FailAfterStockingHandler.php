@@ -13,8 +13,8 @@ final readonly class FailAfterStockingHandler extends CommandHandler
 {
     public function handle(): never
     {
-        Shelf::create('Doomed');
+        Box::create('Doomed');
 
-        throw new RuntimeException('The shelf is rolled back.');
+        throw new RuntimeException('The box is rolled back.');
     }
 }

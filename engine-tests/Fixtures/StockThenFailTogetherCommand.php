@@ -9,7 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 
 /**
- * Stocks a shelf, then fails, in one transaction.
+ * Stocks a box, then fails, in one transaction.
  */
 final readonly class StockThenFailTogetherCommand extends Command implements AuthenticatedCommand
 {

@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
-use EngineTests\Fixtures\ShelfStocked;
+use EngineTests\Fixtures\BoxStocked;
 use EngineTests\TestDomainTestCase;
 use Illuminate\Support\Facades\Event;
 
@@ -24,11 +24,11 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
         $user->save();
         Event::fake([RecordsChanged::class]);
 
-        event(new ShelfStocked('shelf-1'));
+        event(new BoxStocked('shelf-1'));
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->userId === $user->getKey() && $change->group === 'ShelfEvent',
+            static fn (RecordsChanged $change): bool => $change->userId === $user->getKey() && $change->group === 'BoxEvent',
         );
     }
 }

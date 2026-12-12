@@ -9,35 +9,35 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A child of the engine's test domain, under its shelf.
+ * A child of the engine's test domain, under its box.
  *
  * @property string $id
- * @property string $shelf_id
+ * @property string $box_id
  * @property string $title
  */
 #[Table('engine_books')]
 final class Book extends ChildModel
 {
-    public static function create(Shelf $shelf, string $title): self
+    public static function create(Box $box, string $title): self
     {
         $book = new self();
-        $book->shelf_id = $shelf->id;
+        $book->box_id = $box->id;
         $book->title = $title;
         $book->save();
 
         return $book;
     }
 
-    public function asResource(): ShelfResource
+    public function asResource(): BoxResource
     {
-        return new ShelfResource($this->id, $this->title);
+        return new BoxResource($this->id, $this->title);
     }
 
     /**
-     * @return BelongsTo<Shelf, $this>
+     * @return BelongsTo<Box, $this>
      */
     public function root(): BelongsTo
     {
-        return $this->belongsTo(Shelf::class, 'shelf_id');
+        return $this->belongsTo(Box::class, 'box_id');
     }
 }

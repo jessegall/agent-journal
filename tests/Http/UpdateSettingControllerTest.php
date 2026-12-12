@@ -16,9 +16,9 @@ final class UpdateSettingControllerTest extends TestDomainTestCase
     {
         $this->actor();
 
-        $response = $this->from('/settings')->post('/settings/shelves.label_prefix', ['value' => 'Rack']);
+        $response = $this->from('/settings')->post('/settings/boxes.label_prefix', ['value' => 'Rack']);
 
         $response->assertRedirect('/settings');
-        $this->assertSame('Rack', $this->app->make(Settings::class)->textOf('shelves.label_prefix'));
+        $this->assertSame('Rack', $this->app->make(Settings::class)->textOf('boxes.label_prefix'));
     }
 }
