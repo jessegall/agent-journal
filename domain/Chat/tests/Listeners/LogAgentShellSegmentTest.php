@@ -12,11 +12,11 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
-use Domain\Chat\Listeners\ShowAgentActivity;
+use Domain\Chat\Listeners\LogAgentShellSegment;
 use Illuminate\Support\Facades\Event;
 
-#[Tests(ShowAgentActivity::class)]
-final class ShowAgentActivityTest extends EngineTestCase
+#[Tests(LogAgentShellSegment::class)]
+final class LogAgentShellSegmentTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 

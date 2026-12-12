@@ -16,7 +16,7 @@ use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Listeners\ShowAgentWait;
+use Domain\Chat\Support\AgentWaitCache;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -60,7 +60,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
         private AccountProviderRegistry $providers,
-        private ShowAgentWait $waits,
+        private AgentWaitCache $waits,
         private PresenceReader $presence,
     ) {}
 

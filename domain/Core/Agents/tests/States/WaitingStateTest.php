@@ -19,7 +19,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
-use Domain\Core\Agents\Events\AgentWaitDeleted;
+use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Support\Facades\Queue;
@@ -85,7 +85,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->hookOf($actorId, 'SessionStart');
 
-        $this->assertRaised(AgentWaitDeleted::class);
+        $this->assertRaised(AgentWaitEnded::class);
     }
 
     /**

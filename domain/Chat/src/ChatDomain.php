@@ -28,15 +28,15 @@ use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Listeners\ClearAgentActivity;
-use Domain\Chat\Listeners\MarkActorActivity;
+use Domain\Chat\Listeners\FlagAgentWait;
+use Domain\Chat\Listeners\LogAgentShellSegment;
+use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
+use Domain\Chat\Listeners\MarkJournalAction;
 use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
-use Domain\Chat\Listeners\ShowAgentActivity;
-use Domain\Chat\Listeners\ShowAgentToolCall;
-use Domain\Chat\Listeners\ShowAgentWait;
 use Domain\Chat\Listeners\WriteQuestionAnswer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -100,7 +100,7 @@ final readonly class ChatDomain implements Domain
         return [
             HookCalled::class => [
                 MarkToolUse::class,
-                ShowAgentToolCall::class,
+                LogAgentToolCall::class,
             ],
             HookCallRefused::class => [
                 MarkRefusedTool::class,
@@ -109,13 +109,13 @@ final readonly class ChatDomain implements Domain
                 ClearAgentActivity::class,
             ],
             ShellSegmentStarted::class => [
-                ShowAgentActivity::class,
+                LogAgentShellSegment::class,
             ],
             AgentWaitEvent::class => [
-                ShowAgentWait::class,
+                FlagAgentWait::class,
             ],
             ActorActivity::class => [
-                MarkActorActivity::class,
+                MarkJournalAction::class,
             ],
             DriverRunStopRequested::class => [
                 MarkStoppedRun::class,

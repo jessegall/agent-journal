@@ -13,7 +13,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Events\AgentWaitDeleted;
+use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 
 /**
@@ -64,13 +64,12 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
-
     /**
-     * @return iterable<AgentWaitDeleted>
+     * @return iterable<AgentWaitEnded>
      */
     public function onExit(): iterable
     {
-        yield new AgentWaitDeleted($this->actorId);
+        yield new AgentWaitEnded($this->actorId);
     }
 
     // ----------[ Hooks ]----------

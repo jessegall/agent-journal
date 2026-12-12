@@ -13,7 +13,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
-use Domain\Chat\Listeners\ShowAgentToolCall;
+use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Models\Agent;
@@ -22,8 +22,8 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[Tests(ShowAgentToolCall::class)]
-final class ShowAgentToolCallTest extends EngineTestCase
+#[Tests(LogAgentToolCall::class)]
+final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsToolCalls;
 

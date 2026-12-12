@@ -16,7 +16,7 @@ use PhpOption\None;
 /**
  * Writes what an actor did, such as saving a memory, as a mark in the chat the actor's newest run works for.
  */
-final readonly class MarkActorActivity
+final readonly class MarkJournalAction
 {
     public function __construct(private DriverRunStore $runs, private CommandBus $commands) {}
 

@@ -12,7 +12,7 @@ use Domain\Chat\Support\AgentActivityFeed;
  * Shows each tool an agent requests in the status line of its chats; a shell call shows through the commands it
  * starts instead.
  */
-final readonly class ShowAgentToolCall
+final readonly class LogAgentToolCall
 {
     public function __construct(private AgentActivityFeed $feed) {}
 

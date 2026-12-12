@@ -11,15 +11,15 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\Icon;
-use Domain\Chat\Listeners\MarkActorActivity;
+use Domain\Chat\Listeners\MarkJournalAction;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 
-#[Tests(MarkActorActivity::class)]
-final class MarkActorActivityTest extends EngineTestCase
+#[Tests(MarkJournalAction::class)]
+final class MarkJournalActionTest extends EngineTestCase
 {
     public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_with_its_details(): void
     {

@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Listeners;
+namespace Domain\Chat\Support;
 
-use Domain\Core\Agents\Events\AgentWaitEvent;
-use Domain\Core\Agents\Events\AgentWaitStarted;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\Option;
 
 /**
- * Keeps what each agent says it waits for, so the chat's agent bar can show it until the wait ends.
+ * What each agent says it waits for, kept while it waits.
  */
-final readonly class ShowAgentWait
+final readonly class AgentWaitCache
 {
     /**
      * How long a wait is kept, in seconds, should its end never arrive.
@@ -22,19 +20,19 @@ final readonly class ShowAgentWait
     public function __construct(private Repository $cache) {}
 
     /**
-     * Keeps the title of a wait that began, and forgets it when the wait ends.
+     * Keeps the title of what the agent waits for.
      */
-    public function handle(AgentWaitEvent $event): void
+    public function put(string $actorId, string $title): void
     {
-        $key = $this->waitKey($event->actorId);
+        $this->cache->put($this->waitKey($actorId), $title, self::KEPT_SECONDS_LIMIT);
+    }
 
-        if ($event instanceof AgentWaitStarted) {
-            $this->cache->put($key, $event->title, self::KEPT_SECONDS_LIMIT);
-
-            return;
-        }
-
-        $this->cache->forget($key);
+    /**
+     * Forgets what the agent waited for.
+     */
+    public function forget(string $actorId): void
+    {
+        $this->cache->forget($this->waitKey($actorId));
     }
 
     /**

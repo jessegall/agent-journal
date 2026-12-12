@@ -19,7 +19,7 @@ use PhpOption\Option;
  * arguments, for the chat's status line; the whole list rides each broadcast, so commands started in one instant all
  * arrive although a live prop keeps only its newest value.
  */
-final readonly class ShowAgentActivity
+final readonly class LogAgentShellSegment
 {
     public function __construct(
         private ShellSegmentCache $segments,

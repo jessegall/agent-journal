@@ -14,14 +14,15 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Listeners\ShowAgentWait;
+use Domain\Chat\Listeners\FlagAgentWait;
+use Domain\Chat\Support\AgentWaitCache;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use PhpOption\None;
 
-#[Tests(ShowAgentWait::class)]
-final class ShowAgentWaitTest extends EngineTestCase
+#[Tests(FlagAgentWait::class)]
+final class FlagAgentWaitTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
@@ -29,7 +30,7 @@ final class ShowAgentWaitTest extends EngineTestCase
 
     private const string TITLE = 'the test suite';
 
-    public function test_the_chat_shows_what_an_agent_waits_for_until_the_wait_ends(): void
+    public function test_what_an_agent_waits_for_is_kept_until_the_wait_ends(): void
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
@@ -40,7 +41,7 @@ final class ShowAgentWaitTest extends EngineTestCase
             'at' => 1.0,
         ])));
 
-        $waits = $this->app->make(ShowAgentWait::class);
+        $waits = $this->app->make(AgentWaitCache::class);
 
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
