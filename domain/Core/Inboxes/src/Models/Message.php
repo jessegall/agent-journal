@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @property string $actor_id
  * @property int $number
  * @property string $body
- * @property Option<string> $answers_message_id
+ * @property Option<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, MessageReaction> $reactions
@@ -72,16 +72,15 @@ final class Message extends ChildModel
     protected function casts(): array
     {
         return [
-            'answers_message_id' => OptionCast::class,
+            'replies_to_message_id' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new message by a member of the inbox, given the uploads the Data names.
      *
-     * @param  Option<string>  $answersMessageId
+     * @param  Option<string>  $repliesToMessageId
      * @param  list<string>  $uploadIds
      * @return self
      */
@@ -89,7 +88,7 @@ final class Message extends ChildModel
         Inbox $inbox,
         Actor $actor,
         CreateMessageData $data,
-        Option $answersMessageId,
+        Option $repliesToMessageId,
         array $uploadIds,
     ): self {
         $inbox->assertMember($actor);
@@ -99,7 +98,7 @@ final class Message extends ChildModel
         $message->actor_id = $actor->getKey();
         $message->number = $inbox->nextMessageNumber();
         $message->body = $data->body;
-        $message->answers_message_id = $answersMessageId;
+        $message->replies_to_message_id = $repliesToMessageId;
         $message->save();
 
         foreach ($inbox->uploads()->findMany($uploadIds) as $upload) {

@@ -110,14 +110,6 @@ allow:answer domain/Questions/
 allow:answers domain/Questions/
 allow:answered domain/Questions/
 allow:answering domain/Questions/
-allow:answer with:question
-allow:answer with:questions
-allow:answers with:question
-allow:answers with:questions
-allow:answered with:question
-allow:answered with:questions
-allow:answering with:question
-allow:answering with:questions
 name:ask	vague: say what is requested or read (a request, a query, a question)
 name:asked	vague: say what was requested
 name:this	vague: a name says which one it means (the current process, the open tab), never "this"

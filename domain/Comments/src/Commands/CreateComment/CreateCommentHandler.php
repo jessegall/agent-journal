@@ -18,6 +18,6 @@ final readonly class CreateCommentHandler extends CommandHandler
      */
     public function handle(CreateCommentCommand $command, Actor $actor, CreateCommentData $data): Comment
     {
-        return Comment::create($actor, $data, $command->answersCommentId);
+        return Comment::create($actor, $data, $command->repliesToCommentId);
     }
 }

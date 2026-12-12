@@ -34,7 +34,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$stopped->decision, $next->decision]);
     }
 
-    public function test_a_new_turn_forgets_a_stop_asked_for_before_it(): void
+    public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
     {
         $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
         $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
@@ -42,9 +42,9 @@ final class AgentsRootStateTest extends EngineTestCase
         $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
         $this->dispatch(new ListenHookCommand($authenticatedActorId, $call));
 
-        $answer = $this->toolRequestOf($authenticatedActorId);
+        $reply = $this->toolRequestOf($authenticatedActorId);
 
-        $this->assertSame(HookDecision::Neutral, $answer->decision);
+        $this->assertSame(HookDecision::Neutral, $reply->decision);
     }
 
     /**

@@ -21,7 +21,7 @@ use PhpOption\Some;
  * Sends a message to the agent's program and writes its answer to the inbox as the agent. A turn that does not
  * complete writes no answer.
  */
-final readonly class AnswerMessage implements ShouldQueue
+final readonly class ReplyToMessage implements ShouldQueue
 {
     /**
      * The folder the agent works in inside its container: the agent image's scratch folder.
@@ -37,20 +37,20 @@ final readonly class AnswerMessage implements ShouldQueue
     {
         $agent = Agent::query()->findOrFail($this->agentId);
         $actor = $actors->actorOf($agent->actor_id);
-        $answer = $this->answerOf($agent, $actor, $inboxes, $sessions);
+        $sessionReply = $this->replyOf($agent, $actor, $inboxes, $sessions);
 
-        if (! $answer->isCompleted) {
+        if (! $sessionReply->isCompleted) {
             return;
         }
 
-        $reply = new CreateMessageData($answer->text);
-        $inboxes->createAnswer($actor, $this->inboxId, $this->messageId, $reply);
+        $reply = new CreateMessageData($sessionReply->text);
+        $inboxes->createReply($actor, $this->inboxId, $this->messageId, $reply);
     }
 
     /**
      * The agent's answer to the message, after it has read every message waiting for it in the inbox.
      */
-    private function answerOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionReply
+    private function replyOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionReply
     {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $this->markWaitingMessagesRead($inboxes, $actor);
@@ -65,11 +65,11 @@ final readonly class AnswerMessage implements ShouldQueue
      */
     private function promptOf(Message $message, InboxesStore $inboxes): string
     {
-        $answered = $message->answers_message_id->map(
-            fn (string $answeredId): Message => $inboxes->messageOf($this->inboxId, $answeredId),
+        $replied = $message->replies_to_message_id->map(
+            fn (string $repliedId): Message => $inboxes->messageOf($this->inboxId, $repliedId),
         );
 
-        $quote = $answered->map(self::quoteOf(...));
+        $quote = $replied->map(self::quoteOf(...));
         $body = $message->body;
         $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
         $attachments = array_map(self::attachmentOf(...), $message->attachedUploads()->all());
@@ -93,9 +93,9 @@ final readonly class AnswerMessage implements ShouldQueue
     /**
      * A message's text as Markdown quote lines.
      */
-    private static function quoteOf(Message $answered): string
+    private static function quoteOf(Message $replied): string
     {
-        $lines = explode("\n", $answered->body);
+        $lines = explode("\n", $replied->body);
         $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
 
         return implode("\n", $quotedLines);

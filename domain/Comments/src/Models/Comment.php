@@ -42,7 +42,7 @@ use Spatie\LaravelData\Optional;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $answers_comment_id
+ * @property Option<string> $replies_to_comment_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -65,7 +65,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
 
     private const string READER_RECORD = 'Record';
 
-    private const string READER_ANSWERS = 'Answers';
+    private const string READER_REPLIES_TO = 'Answers';
 
     /**
      * @return array<string, string>
@@ -73,19 +73,18 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     protected function casts(): array
     {
         return [
-            'answers_comment_id' => OptionCast::class,
+            'replies_to_comment_id' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new comment with the next comment number.
      *
-     * @param  Option<string>  $answersCommentId
+     * @param  Option<string>  $repliesToCommentId
      * @return self
      */
-    public static function create(Actor $actor, CreateCommentData $data, Option $answersCommentId): self
+    public static function create(Actor $actor, CreateCommentData $data, Option $repliesToCommentId): self
     {
         $label = trim($data->text);
         self::assertValidText($label);
@@ -95,7 +94,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->text = $label;
         $comment->record = RecordReference::fromText($data->record)->toText();
-        $comment->answers_comment_id = $answersCommentId;
+        $comment->replies_to_comment_id = $repliesToCommentId;
         $comment->save();
         $comment->raise(new CommentCreated($comment->id, $comment->number));
 
@@ -142,13 +141,13 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $answered = $this->answeredNumber()->map(self::commentLabel(...));
+        $replied = $this->repliedNumber()->map(self::commentLabel(...));
         $reply = CommentReplyForm::of($this->asResource());
 
         return RecordReaderData::titled($this->text)
             ->withMeta("Comment {$this->number}")
             ->withField(self::READER_RECORD, $this->record)
-            ->withFieldWhenSet(self::READER_ANSWERS, $answered)
+            ->withFieldWhenSet(self::READER_REPLIES_TO, $replied)
             ->withPrimaryFormAction(CommentReplyForm::LABEL, $reply);
     }
 
@@ -168,11 +167,11 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toReaderLine(array $numbers): ReaderLineData
     {
-        $answerKey = $this->answers_comment_id->getOrElse('');
-        $answered = Option::fromArraysValue($numbers, $answerKey);
-        $answers = $answered->map(self::answersNote(...))->getOrElse('');
+        $replyKey = $this->replies_to_comment_id->getOrElse('');
+        $replied = Option::fromArraysValue($numbers, $replyKey);
+        $replies = $replied->map(self::repliesNote(...))->getOrElse('');
 
-        return new ReaderLineData($this->text, "Comment {$this->number}{$answers}");
+        return new ReaderLineData($this->text, "Comment {$this->number}{$replies}");
     }
 
     // ----------[ Asserts ]----------
@@ -192,9 +191,9 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<int>
      */
-    private function answeredNumber(): Option
+    private function repliedNumber(): Option
     {
-        return $this->answers_comment_id->flatMap(self::numberOf(...));
+        return $this->replies_to_comment_id->flatMap(self::numberOf(...));
     }
 
     /**
@@ -220,7 +219,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     /**
      * The part of a reader line that names the comment answered.
      */
-    private static function answersNote(int $number): string
+    private static function repliesNote(int $number): string
     {
         return " · answers comment {$number}";
     }

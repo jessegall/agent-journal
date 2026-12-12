@@ -43,7 +43,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->get($href)->assertDownload('notes.txt');
     }
 
-    public function test_a_reply_answers_the_message_it_names(): void
+    public function test_a_reply_replies_the_message_it_names(): void
     {
         $chat = $this->chat();
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);

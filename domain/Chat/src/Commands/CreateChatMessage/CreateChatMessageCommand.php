@@ -18,7 +18,7 @@ use PhpOption\Option;
 final readonly class CreateChatMessageCommand extends ChatCommand implements AuthenticatedCommand
 {
     /**
-     * @param  Option<string>  $answersMessageId  the message it answers; none for a message that answers none
+     * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      */
     public function __construct(
         #[AuthenticatedActor]
@@ -26,6 +26,6 @@ final readonly class CreateChatMessageCommand extends ChatCommand implements Aut
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateChatMessageData $data,
-        public Option $answersMessageId,
+        public Option $repliesToMessageId,
     ) {}
 }

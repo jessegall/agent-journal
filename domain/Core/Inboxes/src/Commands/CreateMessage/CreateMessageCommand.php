@@ -18,7 +18,7 @@ use PhpOption\Option;
 final readonly class CreateMessageCommand extends MessageCommand implements AuthenticatedCommand
 {
     /**
-     * @param  Option<string>  $answersMessageId  the message it answers; none for a message that answers none
+     * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      * @param  list<string>  $uploadIds  the files stored before it, which it carries
      */
     public function __construct(
@@ -27,7 +27,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateMessageData $data,
-        public Option $answersMessageId,
+        public Option $repliesToMessageId,
         public array $uploadIds = [],
     ) {}
 }

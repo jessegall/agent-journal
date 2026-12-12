@@ -102,7 +102,7 @@ const turns = computed(() => {
             entry,
             marks: [entry],
             continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
-            showsReplyTo: !isAnswerToPreviousMessage(index, entry),
+            showsReplyTo: !isReplyToPreviousMessage(index, entry),
         });
     });
 
@@ -129,7 +129,7 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
 }
 
 // A reply to the message just before it, marks between them aside, needs no line saying what it answers.
-function isAnswerToPreviousMessage(index: number, entry: ChatEntryData): boolean {
+function isReplyToPreviousMessage(index: number, entry: ChatEntryData): boolean {
     const earlier = props.entries.slice(0, index).filter((candidate) => candidate.type === "message");
 
     return entry.replyTo !== null && earlier.at(-1)?.id === entry.replyTo.id;

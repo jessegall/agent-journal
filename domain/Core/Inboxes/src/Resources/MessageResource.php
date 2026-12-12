@@ -20,7 +20,7 @@ use Spatie\LaravelData\Resource;
 final class MessageResource extends Resource implements ActionNotice
 {
     /**
-     * @param  Option<string>  $answersMessageId
+     * @param  Option<string>  $repliesToMessageId
      */
     public function __construct(
         #[Ulid]
@@ -32,7 +32,7 @@ final class MessageResource extends Resource implements ActionNotice
         public readonly int $number,
         public readonly string $body,
         #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $answersMessageId,
+        public readonly Option $repliesToMessageId,
     ) {}
 
     /**

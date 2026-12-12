@@ -14,9 +14,9 @@ const question = {
     number: 7,
     title: "Which database?",
     context: "Postgres or SQLite.",
-    answer: null,
+    reply: null,
     isOpen: true,
-    answerUrl: "/chats/c1/questions/q1/answer",
+    replyUrl: "/chats/c1/questions/q1/answer",
 };
 
 describe("ChatQuestionCard", () => {
@@ -31,7 +31,7 @@ describe("ChatQuestionCard", () => {
 
     it("shows the answer of a question already answered", () => {
         const card = mount(ChatQuestionCard, {
-            props: { question: { ...question, answer: "Postgres", isOpen: false } },
+            props: { question: { ...question, reply: "Postgres", isOpen: false } },
         });
 
         expect(card.find("[data-chat-question-form]").exists()).toBe(false);

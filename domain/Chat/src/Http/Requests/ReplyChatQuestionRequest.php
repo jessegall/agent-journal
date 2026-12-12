@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * An answer to a question an agent asked in a chat.
  */
-final class AnswerChatQuestionRequest extends FormRequest
+final class ReplyChatQuestionRequest extends FormRequest
 {
     /**
      * The rules the answer follows.
@@ -30,7 +30,7 @@ final class AnswerChatQuestionRequest extends FormRequest
     /**
      * The answer's text.
      */
-    public function answer(): string
+    public function reply(): string
     {
         return $this->string('answer')->toString();
     }

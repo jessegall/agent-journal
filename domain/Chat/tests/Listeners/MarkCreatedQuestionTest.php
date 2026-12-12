@@ -9,17 +9,17 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Listeners\MarkAskedQuestion;
+use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\QuestionsStore;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(MarkAskedQuestion::class)]
-final class MarkAskedQuestionTest extends EngineTestCase
+#[Tests(MarkCreatedQuestion::class)]
+final class MarkCreatedQuestionTest extends EngineTestCase
 {
-    public function test_a_question_asked_from_a_chat_shows_there_as_its_card(): void
+    public function test_a_question_requested_from_a_chat_shows_there_as_its_card(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
@@ -34,7 +34,7 @@ final class MarkAskedQuestionTest extends EngineTestCase
             ->where('entries.0.question.isOpen', true));
     }
 
-    public function test_a_question_asked_from_no_chat_shows_nowhere(): void
+    public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $this->domain(QuestionsStore::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
 

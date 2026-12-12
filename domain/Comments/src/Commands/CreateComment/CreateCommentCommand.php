@@ -16,12 +16,12 @@ use PhpOption\Option;
 final readonly class CreateCommentCommand extends CommentCommand implements AuthenticatedCommand
 {
     /**
-     * @param  Option<string>  $answersCommentId  the comment it answers; none for a comment that answers none
+     * @param  Option<string>  $repliesToCommentId  the comment it answers; none for a comment that answers none
      */
     public function __construct(
         #[AuthenticatedActor]
         public string $authenticatedActorId,
         public CreateCommentData $data,
-        public Option $answersCommentId,
+        public Option $repliesToCommentId,
     ) {}
 }

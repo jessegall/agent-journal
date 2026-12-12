@@ -30,9 +30,9 @@ final readonly class WriteChatMessageController
     {
         $authenticatedActorId = $this->current->actor()->getKey();
         $data = new CreateChatMessageData($request->body(), $request->files());
-        $answersMessageId = $request->answersMessageId();
+        $repliesToMessageId = $request->repliesToMessageId();
         $this->commands->dispatch(
-            new CreateChatMessageCommand($authenticatedActorId, $request->inboxId(), $data, $answersMessageId),
+            new CreateChatMessageCommand($authenticatedActorId, $request->inboxId(), $data, $repliesToMessageId),
         );
 
         return $this->redirect->back();

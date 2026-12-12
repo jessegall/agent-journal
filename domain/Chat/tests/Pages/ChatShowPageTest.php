@@ -199,7 +199,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('activity.1.output', $output)));
     }
 
-    public function test_the_panels_list_the_tools_subagents_and_commands_only_when_asked_for(): void
+    public function test_the_panels_list_the_tools_subagents_and_commands_only_when_requested_for(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
@@ -223,7 +223,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('terminal.0.line', 'ls')));
     }
 
-    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines_only_when_asked_for(): void
+    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines_only_when_requested_for(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);

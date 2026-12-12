@@ -20,16 +20,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatQuestionData extends Data
 {
     /**
-     * @param  Option<string>  $answer
+     * @param  Option<string>  $reply
      */
     public function __construct(
         public readonly int $number,
         public readonly string $title,
         public readonly string $context,
         #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $answer,
+        public readonly Option $reply,
         public readonly bool $isOpen,
-        public readonly string $answerUrl,
+        public readonly string $replyUrl,
     ) {}
 
     /**
@@ -38,10 +38,10 @@ final class ChatQuestionData extends Data
     public static function ofQuestion(Question $question, string $inboxId): self
     {
         $isOpen = $question->status === QuestionStatus::Open;
-        $answerUrl = route('chats.questions.answer', [$inboxId, $question->id]);
+        $replyUrl = route('chats.questions.answer', [$inboxId, $question->id]);
 
-        $answer = $question->answer;
+        $reply = $question->answer;
 
-        return new self($question->number, $question->title, $question->context, $answer, $isOpen, $answerUrl);
+        return new self($question->number, $question->title, $question->context, $reply, $isOpen, $replyUrl);
     }
 }

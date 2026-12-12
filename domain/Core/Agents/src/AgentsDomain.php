@@ -14,7 +14,7 @@ use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
-use Domain\Core\Agents\Listeners\AnswerNewMessage;
+use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
@@ -58,7 +58,7 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function listeners(): array
     {
-        return [MessageCreated::class => [AnswerNewMessage::class]];
+        return [MessageCreated::class => [ReplyToNewMessage::class]];
     }
 
     public function migrations(): string

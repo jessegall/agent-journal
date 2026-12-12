@@ -58,7 +58,7 @@ final class WriteChatMessageRequest extends FormRequest
      *
      * @return Option<string>
      */
-    public function answersMessageId(): Option
+    public function repliesToMessageId(): Option
     {
         return $this->optionalString('answersMessageId');
     }

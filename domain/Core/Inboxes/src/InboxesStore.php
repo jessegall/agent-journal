@@ -247,19 +247,19 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Creates the actor's message in the inbox as the answer to another message.
      */
-    public function createAnswer(
+    public function createReply(
         Actor $actor,
         string $inboxId,
-        string $answeredMessageId,
+        string $repliedMessageId,
         CreateMessageData $data,
     ): MessageResource {
-        $answersMessageId = new Some($answeredMessageId);
+        $repliesToMessageId = new Some($repliedMessageId);
 
         return $this->commands->dispatch(new CreateMessageCommand(
             $actor->getKey(),
             $inboxId,
             $data,
-            $answersMessageId,
+            $repliesToMessageId,
         ));
     }
 

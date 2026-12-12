@@ -9,18 +9,18 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerHandler;
-use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
+use Domain\Chat\Commands\CreateQuestionReply\CreateQuestionReplyHandler;
+use Domain\Chat\Http\Controllers\ReplyChatQuestionController;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\QuestionsStore;
 
-#[Tests(AnswerChatQuestionController::class)]
-final class AnswerChatQuestionControllerTest extends EngineTestCase
+#[Tests(ReplyChatQuestionController::class)]
+final class ReplyChatQuestionControllerTest extends EngineTestCase
 {
-    public function test_an_answer_closes_the_question_and_is_written_in_the_chat(): void
+    public function test_an_reply_closes_the_question_and_is_written_in_the_chat(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
@@ -32,9 +32,9 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
             ->post("/chats/{$chat->id}/questions/{$question->id}/answer", ['answer' => 'Postgres'])
             ->assertRedirect("/chats/{$chat->id}");
 
-        $answered = $questions->findOrFail($question->id);
-        $this->assertSame([QuestionStatus::Answered, 'Postgres'], [$answered->status, $answered->answer->get()]);
-        $answerText = CreateChatAnswerHandler::answerTextOf($question->number, 'Postgres');
-        $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => $answerText]);
+        $replied = $questions->findOrFail($question->id);
+        $this->assertSame([QuestionStatus::Answered, 'Postgres'], [$replied->status, $replied->answer->get()]);
+        $replyText = CreateQuestionReplyHandler::replyTextOf($question->number, 'Postgres');
+        $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => $replyText]);
     }
 }

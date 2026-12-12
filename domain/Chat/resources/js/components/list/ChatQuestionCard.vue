@@ -14,13 +14,13 @@ const props = defineProps<{ question: ChatQuestionData }>();
 
 // The words of the card's own parts.
 const QUESTION_LABEL = "Question";
-const ANSWER_PLACEHOLDER = "Write your answer";
-const ANSWER_LABEL = "Answer";
+const REPLY_PLACEHOLDER = "Write your answer";
+const REPLY_LABEL = "Answer";
 
-const form = useForm({ answer: "" });
+const form = useForm({ reply: "" });
 
-function answer(): void {
-    form.post(props.question.answerUrl, { preserveScroll: true, onSuccess: () => form.reset() });
+function reply(): void {
+    form.post(props.question.replyUrl, { preserveScroll: true, onSuccess: () => form.reset() });
 }
 </script>
 
@@ -33,24 +33,24 @@ function answer(): void {
         <p class="text-body font-medium text-text">{{ question.title }}</p>
         <p class="text-body whitespace-pre-wrap text-text-2">{{ question.context }}</p>
         <template v-if="question.isOpen">
-            <form class="flex flex-col gap-2" data-chat-question-form @submit.prevent="answer">
+            <form class="flex flex-col gap-2" data-chat-question-form @submit.prevent="reply">
                 <Textarea
-                    v-model="form.answer"
+                    v-model="form.reply"
                     :rows="2"
-                    :placeholder="ANSWER_PLACEHOLDER"
-                    :aria-label="ANSWER_PLACEHOLDER"
+                    :placeholder="REPLY_PLACEHOLDER"
+                    :aria-label="REPLY_PLACEHOLDER"
                 />
-                <template v-if="form.errors.answer">
-                    <FieldError>{{ form.errors.answer }}</FieldError>
+                <template v-if="form.errors.reply">
+                    <FieldError>{{ form.errors.reply }}</FieldError>
                 </template>
                 <Button type="submit" size="small" variant="primary" class="self-end" :pending="form.processing">
-                    {{ ANSWER_LABEL }}
+                    {{ REPLY_LABEL }}
                 </Button>
             </form>
         </template>
-        <template v-else-if="question.answer !== null">
-            <p class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text" data-chat-question-answer>
-                {{ question.answer }}
+        <template v-else-if="question.reply !== null">
+            <p class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text" data-chat-question-reply>
+                {{ question.reply }}
             </p>
         </template>
     </article>

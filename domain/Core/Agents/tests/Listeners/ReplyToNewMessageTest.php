@@ -12,15 +12,15 @@ use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Listeners\AnswerNewMessage;
+use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesStore;
 
-#[Tests(AnswerNewMessage::class)]
-final class AnswerNewMessageTest extends EngineTestCase
+#[Tests(ReplyToNewMessage::class)]
+final class ReplyToNewMessageTest extends EngineTestCase
 {
-    public function test_an_agent_in_the_inbox_answers_a_message(): void
+    public function test_an_agent_in_the_inbox_replies_a_message(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
@@ -37,13 +37,13 @@ final class AnswerNewMessageTest extends EngineTestCase
             'inbox_id' => $inbox->id,
             'actor_id' => $agentActor->getKey(),
             'body' => 'apple',
-            'answers_message_id' => $question->id,
+            'replies_to_message_id' => $question->id,
         ]);
         $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => StreamJsonDriver::key()]);
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
-    public function test_an_agent_answering_a_reply_gets_the_answered_message_as_a_quote(): void
+    public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-reply.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
@@ -53,11 +53,11 @@ final class AnswerNewMessageTest extends EngineTestCase
         $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user]);
-        $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
+        $replied = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
         $inboxes->addMember($inbox->id, $agentActor);
 
         $reply = new CreateMessageData('Reply with exactly the word: apple');
-        $inboxes->createAnswer($user, $inbox->id, $answered->id, $reply);
+        $inboxes->createReply($user, $inbox->id, $replied->id, $reply);
 
         $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agentActor->getKey(), 'body' => 'apple']);
     }

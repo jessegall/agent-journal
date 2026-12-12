@@ -16,7 +16,7 @@ use Domain\Questions\QuestionsStore;
 /**
  * Puts a question an agent asked in the chat the agent works in, where it is drawn as a card to answer.
  */
-final readonly class MarkAskedQuestion
+final readonly class MarkCreatedQuestion
 {
     public function __construct(
         private DriverRunStore $runs,

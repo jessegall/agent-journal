@@ -129,9 +129,9 @@ export type ChatQuestionData = {
 readonly number: number,
 readonly title: string,
 readonly context: string,
-readonly answer: string | null,
+readonly reply: string | null,
 readonly isOpen: boolean,
-readonly answerUrl: string,
+readonly replyUrl: string,
 };
 export type ChatReactionData = {
 readonly reaction: string,
@@ -181,9 +181,6 @@ frame?: ListFrameData,
 filters?: ListFiltersData,
 selectedKey: string | null,
 };
-export type CreateChatAnswerData = {
-readonly answer: string,
-};
 export type CreateChatData = {
 readonly label: string,
 readonly model: string,
@@ -198,6 +195,9 @@ readonly details?: Record<string, string>,
 export type CreateChatMessageData = {
 readonly body: string,
 readonly files: undefined[],
+};
+export type CreateQuestionReplyData = {
+readonly reply: string,
 };
 export type NewChatAccountData = {
 readonly id: string,

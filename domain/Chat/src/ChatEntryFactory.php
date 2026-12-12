@@ -49,7 +49,7 @@ final readonly class ChatEntryFactory
     {
         $author = $this->authorOf($message->actor_id);
         $isOwn = $this->isViewer($message->actor_id);
-        $replyTo = $message->answers_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
+        $replyTo = $message->replies_to_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
         $isRead = ! in_array($message->id, $this->unreadIds, true);
         $attachments = $this->attachmentsOf($message);
         $reactions = $this->reactionsOf($message);
@@ -64,7 +64,7 @@ final readonly class ChatEntryFactory
     {
         $question = $this->questionOfMark($mark);
 
-        return $question->map(fn (Question $asked): ChatEntryData => $this->entryOfQuestion($mark, $asked))
+        return $question->map(fn (Question $requested): ChatEntryData => $this->entryOfQuestion($mark, $requested))
             ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
     }
 
@@ -97,11 +97,11 @@ final readonly class ChatEntryFactory
     /**
      * The reply line of an answered message.
      */
-    private function replyOf(Message $answered): ChatReplyData
+    private function replyOf(Message $replied): ChatReplyData
     {
-        $authorName = $this->authorOf($answered->actor_id)->name;
+        $authorName = $this->authorOf($replied->actor_id)->name;
 
-        return ChatReplyData::ofMessage($answered->id, $authorName, $answered->body);
+        return ChatReplyData::ofMessage($replied->id, $authorName, $replied->body);
     }
 
     /**

@@ -13,7 +13,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 #[Tests(MarkStoppedRun::class)]
 final class MarkStoppedRunTest extends EngineTestCase
 {
-    public function test_a_chat_run_asked_to_stop_draws_a_stopped_mark(): void
+    public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void
     {
         $actorId = $this->actor()->getKey();
 

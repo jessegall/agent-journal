@@ -51,7 +51,7 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        return $this->stopAnswers();
+        return $this->stopReplies();
     }
 
     /**
@@ -62,7 +62,7 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
     {
-        return $this->stopAnswers();
+        return $this->stopReplies();
     }
 
     // ----------[ Events ]----------
@@ -89,7 +89,7 @@ final class AgentsRootState extends ActorState
      *
      * @return list<StateResponse>
      */
-    private function stopAnswers(): array
+    private function stopReplies(): array
     {
         if (! $this->isStopRequested) {
             return [];

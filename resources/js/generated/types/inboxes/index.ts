@@ -58,7 +58,7 @@ readonly inboxId: string,
 readonly actorId: string,
 readonly number: number,
 readonly body: string,
-readonly answersMessageId: string | null,
+readonly repliesToMessageId: string | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type UpdateInboxData = {

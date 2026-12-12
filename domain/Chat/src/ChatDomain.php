@@ -14,13 +14,13 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
-use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
+use Domain\Chat\Commands\CreateQuestionReply\CreateQuestionReplyCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Listeners\MarkActorActivity;
-use Domain\Chat\Listeners\MarkAskedQuestion;
+use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
@@ -59,7 +59,7 @@ final readonly class ChatDomain implements Domain
         return [
             CreateChatCommand::class,
             CreateChatMessageCommand::class,
-            CreateChatAnswerCommand::class,
+            CreateQuestionReplyCommand::class,
             UpdateChatReactionCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
@@ -81,7 +81,7 @@ final readonly class ChatDomain implements Domain
             ActorActivity::class => [MarkActorActivity::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             MessageCreated::class => [MarkTurnDone::class],
-            QuestionCreated::class => [MarkAskedQuestion::class],
+            QuestionCreated::class => [MarkCreatedQuestion::class],
         ];
     }
 
