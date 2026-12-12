@@ -91,7 +91,7 @@ final class MessagesRootStateTest extends EngineTestCase
 
     private function startTurnIn(string $inboxId): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), InboxSubject::of($inboxId), DriverRun::hashOf('token'), StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), InboxSubject::of($inboxId), DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
     }
 
     private function write(string $inboxId): void

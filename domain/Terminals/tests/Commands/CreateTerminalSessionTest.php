@@ -47,6 +47,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
 
         $created = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
         $this->assertSame("project:{$project->id}", $run->subject);
+        $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => $project->folder]);
 
         $this->assertSame([
             'Grace',

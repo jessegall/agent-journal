@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Requests;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Mcp\JournalServer;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\UpdateProfileData;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * The filled form of a profile, a new one or a changed one.
+ */
+final class ProfileFormRequest extends FormRequest
+{
+    /**
+     * What an agent starts with is filled in; what it may use is left empty to allow everything.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $toolTypes = array_column(ToolType::cases(), 'value');
+
+        return [
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+            'program' => [
+                'required',
+                'string',
+                'max:32',
+            ],
+            'model' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'brief' => [
+                'required',
+                'string',
+            ],
+            'tools' => [
+                'array',
+            ],
+            'tools.*' => [
+                Rule::in($toolTypes),
+            ],
+            'journalTools' => [
+                'array',
+            ],
+            'journalTools.*' => [
+                Rule::in(JournalServer::toolNames()),
+            ],
+            'folders' => [
+                'nullable',
+                'string',
+            ],
+        ];
+    }
+
+    /**
+     * The new profile the form describes.
+     */
+    public function profile(): CreateProfileData
+    {
+        return CreateProfileData::from([...$this->startValues(), 'access' => $this->access()]);
+    }
+
+    /**
+     * The changes the form makes to a profile: every value it holds.
+     */
+    public function changes(): UpdateProfileData
+    {
+        return UpdateProfileData::from([...$this->startValues(), 'access' => $this->access()]);
+    }
+
+    /**
+     * What an agent of the profile starts with.
+     *
+     * @return array<string, mixed>
+     */
+    private function startValues(): array
+    {
+        return $this->safe(['name', 'program', 'model', 'brief']);
+    }
+
+    /**
+     * What an agent of the profile may use, its folders one on each line.
+     */
+    private function access(): ProfileAccessData
+    {
+        $lines = $this->string('folders')->explode("\n");
+
+        return ProfileAccessData::from([
+            'tools' => $this->array('tools'),
+            'journalTools' => $this->array('journalTools'),
+            'folders' => $lines->map(static fn (string $line): string => trim($line))->filter()->values()->all(),
+        ]);
+    }
+}

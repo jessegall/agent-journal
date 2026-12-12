@@ -42,6 +42,7 @@ final readonly class HookCall
      * @param  Option<ShellCall>  $shellCall
      * @param  array<string, mixed>  $payload
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
+     * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
      */
     public function __construct(
         public string $event,
@@ -50,6 +51,7 @@ final readonly class HookCall
         public array $payload,
         public ToolType $toolType,
         public Option $toolSummary,
+        public array $targetFiles = [],
     ) {}
 
     /**

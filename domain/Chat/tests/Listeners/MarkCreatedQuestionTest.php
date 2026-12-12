@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\QuestionsApi;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 
 #[Tests(MarkCreatedQuestion::class)]
 final class MarkCreatedQuestionTest extends EngineTestCase
@@ -23,7 +24,7 @@ final class MarkCreatedQuestionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $question = $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',

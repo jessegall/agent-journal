@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
@@ -18,7 +20,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash']);
+        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
 
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_CLASSIFY_IT));
 
@@ -32,7 +34,7 @@ final class HookProtocolTest extends EngineTestCase
         $types = [];
 
         foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search'] as $toolName) {
-            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName])->toolType;
+            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName], None::create())->toolType;
         }
 
         $this->assertSame([
@@ -41,5 +43,27 @@ final class HookProtocolTest extends EngineTestCase
             'mcp__journal__memory_weigh' => ToolType::Journal,
             'web_search' => ToolType::Other,
         ], $types);
+    }
+
+    public function test_a_patch_names_every_file_it_touches(): void
+    {
+        $patch = implode("\n", [
+            '*** Begin Patch',
+            '*** Update File: docs/notes.md',
+            '@@',
+            '-old',
+            '+new',
+            '*** Update File: src/Task.php',
+            '*** Move to: src/Tasks/Task.php',
+            '@@',
+            '-old',
+            '+new',
+            '*** End Patch',
+        ]);
+        $payload = ['hook_event_name' => 'PreToolUse', 'cwd' => '/work/app', 'tool_name' => 'apply_patch', 'tool_input' => ['command' => $patch]];
+
+        $call = new HookProtocol()->callOf($payload, new Some('/work/app'));
+
+        $this->assertSame(['docs/notes.md', 'src/Tasks/Task.php', 'src/Task.php'], $call->targetFiles);
     }
 }

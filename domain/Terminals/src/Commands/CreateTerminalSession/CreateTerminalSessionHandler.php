@@ -16,6 +16,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Projects\Models\Project;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -30,11 +31,11 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
      *
      * @return Generator<int, AtomicCommandBatch, DriverRunResource, DriverRunResource>
      */
-    public function handle(CreateTerminalSessionCommand $command): Generator
+    public function handle(CreateTerminalSessionCommand $command, Project $project): Generator
     {
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
 
-        return yield $this->atomic(self::stepsOf($command, $local));
+        return yield $this->atomic(self::stepsOf($command, $project, $local));
     }
 
     /**
@@ -44,7 +45,7 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
      * @param  Option<Account>  $local
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateTerminalSessionCommand $command, Option $local): Generator
+    private static function stepsOf(CreateTerminalSessionCommand $command, Project $project, Option $local): Generator
     {
         if ($local->isEmpty()) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);
@@ -58,12 +59,14 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
         yield new CreateAgentCommand($participant->id, $accountId, $command->data, None::create());
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
+        $workingFolder = Option::fromValue($project->folder, '');
 
         yield new CreateDriverRunCommand(
             $participant->id,
             $subject,
             $command->tokenHash,
             $command->data->driver,
+            $workingFolder,
             DriverRunType::Terminal,
         );
     }

@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use PhpOption\Option;
 
 /**
  * A provider's hooks: how its native hook payload reads as a call, and how an answer is written as the reply its hook
@@ -17,9 +18,10 @@ interface ProviderHookProtocol
      * The hook call the program's payload stands for.
      *
      * @param  array<string, mixed>  $payload
+     * @param  Option<string>  $projectFolder  the root of the project the program works in, when it is known
      * @return HookCall
      */
-    public function callOf(array $payload): HookCall;
+    public function callOf(array $payload, Option $projectFolder): HookCall;
 
     /**
      * What the hook script prints and exits with to give the program the answer.

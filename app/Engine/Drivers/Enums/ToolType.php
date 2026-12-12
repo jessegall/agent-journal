@@ -18,6 +18,21 @@ enum ToolType: string
     case Other = 'other';
 
     /**
+     * The tools of the type in words, as a sentence names them.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Read => 'reading',
+            self::Write => 'editing files',
+            self::Shell => 'the shell',
+            self::Journal => "the journal's tools",
+            self::Subagent => 'subagents',
+            self::Other => 'other tools',
+        };
+    }
+
+    /**
      * Whether a state that counts tool uses lets this tool through uncounted: reading and the journal's own tools.
      */
     public function isAlwaysAllowed(): bool

@@ -23,4 +23,14 @@ final class ProfileRefused extends RuntimeException
     {
         return new self('profile.invalid_name', "A profile's name holds 1 to 120 characters, not \"{$value}\".");
     }
+
+    /**
+     * The refusal for a folder that lies outside the project.
+     */
+    public static function folderOutsideProject(string $folder): self
+    {
+        $message = "A folder of a profile is named from the root of the project, such as docs, not \"{$folder}\".";
+
+        return new self('profile.folder_outside_project', $message);
+    }
 }

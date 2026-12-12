@@ -30,8 +30,8 @@ const form: CreationFormData = {
     dialog: "notes.create",
     title: "New note",
     fields: [
-        { name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "" },
-        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", value: "" },
+        { name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "", options: [], chosen: [], hint: "" },
+        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", value: "", options: [], chosen: [], hint: "" },
     ],
     submit: "Create note",
     cancel: "Cancel",

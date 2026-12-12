@@ -16,6 +16,7 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PhpOption\None;
 
 #[Tests(ShellLineController::class)]
 final class ShellLineControllerTest extends EngineTestCase
@@ -94,7 +95,7 @@ final class ShellLineControllerTest extends EngineTestCase
     private function runWithRewrite(): void
     {
         $actorId = $this->actor()->getKey();
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
         $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci')];
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::WRAPPED, $segments));
     }

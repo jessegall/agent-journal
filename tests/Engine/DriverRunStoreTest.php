@@ -13,6 +13,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 
 #[EngineTest(DriverRunStore::class)]
 final class DriverRunStoreTest extends EngineTestCase
@@ -63,7 +64,7 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        return $this->dispatch(new CreateDriverRunCommand($actorId, $subject, DriverRun::hashOf($token), StreamJsonDriver::class))->id;
+        return $this->dispatch(new CreateDriverRunCommand($actorId, $subject, DriverRun::hashOf($token), StreamJsonDriver::class, None::create()))->id;
     }
 
     private function runs(): DriverRunStore

@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Enums\DriverRunType;
+use PhpOption\Option;
 
 /**
  * Opens a run of an actor's program, named by the hash of the token its hooks call with.
@@ -17,6 +18,7 @@ final readonly class CreateDriverRunCommand extends Command
 {
     /**
      * @param  class-string<Driver>  $driver
+     * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -24,6 +26,7 @@ final readonly class CreateDriverRunCommand extends Command
         public string $subject,
         public string $tokenHash,
         public string $driver,
+        public Option $workingFolder,
         public DriverRunType $type = DriverRunType::Turn,
     ) {}
 }

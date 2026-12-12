@@ -6,6 +6,7 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Optional;
 
 /**
  * What a new profile is made with.
@@ -21,5 +22,6 @@ final class CreateProfileData extends JournalData
         public readonly string $model,
         public readonly string $brief,
         public readonly bool $isMainAgent = false,
+        public readonly ProfileAccessData|Optional $access = new Optional(),
     ) {}
 }

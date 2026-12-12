@@ -27,7 +27,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
+        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
 
@@ -37,7 +37,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_stop_ends_the_turn_with_its_reason(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
+        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
 
@@ -53,7 +53,7 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
             'tool_use_id' => 'toolu_1',
             'tool_input' => ['command' => 'ls', 'description' => self::SAMPLE_LIST_FILES],
-        ]);
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), self::SAMPLE_READ_THE_NOTE, Some::create(self::SAMPLE_WRAPPED_LS)));
 
@@ -67,7 +67,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_tool_requests_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
+        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
 
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
 
@@ -79,7 +79,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash']);
+        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
 
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
 
@@ -90,7 +90,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_context_lines_go_to_standard_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit']);
+        $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit'], None::create());
 
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
 
@@ -103,7 +103,7 @@ final class HookProtocolTest extends EngineTestCase
         $types = [];
 
         foreach (['Read', 'ToolSearch', 'Task', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {
-            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName])->toolType;
+            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName], None::create())->toolType;
         }
 
         $this->assertSame([
@@ -115,5 +115,31 @@ final class HookProtocolTest extends EngineTestCase
             'mcp__journal__memory_weigh' => ToolType::Journal,
             'TodoWrite' => ToolType::Other,
         ], $types);
+    }
+
+    public function test_an_edit_names_its_file_from_the_root_of_the_project_wherever_the_agent_is(): void
+    {
+        $hooks = new HookProtocol();
+        $project = new Some('/work/app');
+        $targets = [];
+
+        foreach ([
+            'Edit' => ['file_path' => '/work/app/docs/notes.md'],
+            'Write' => ['file_path' => 'notes.md'],
+            'MultiEdit' => ['file_path' => '/work/app/docs/../src/Task.php'],
+            'NotebookEdit' => ['notebook_path' => '/work/application/plan.ipynb'],
+            'Read' => ['file_path' => '/work/app/docs/notes.md'],
+        ] as $toolName => $input) {
+            $payload = ['hook_event_name' => 'PreToolUse', 'cwd' => '/work/app/docs', 'tool_name' => $toolName, 'tool_input' => $input];
+            $targets[$toolName] = $hooks->callOf($payload, $project)->targetFiles;
+        }
+
+        $this->assertSame([
+            'Edit' => ['docs/notes.md'],
+            'Write' => ['docs/notes.md'],
+            'MultiEdit' => ['src/Task.php'],
+            'NotebookEdit' => ['/work/application/plan.ipynb'],
+            'Read' => [],
+        ], $targets);
     }
 }

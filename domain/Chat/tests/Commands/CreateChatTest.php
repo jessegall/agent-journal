@@ -75,7 +75,7 @@ final class CreateChatTest extends EngineTestCase
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $chatData, None::create(), new Some($profile->id)));
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent)->get()->id);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
     }
 
     private function account(): void

@@ -44,7 +44,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()));
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
         $this->app->make(ProgramLauncher::class)->start($start);
 

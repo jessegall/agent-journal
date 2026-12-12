@@ -12,6 +12,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\DB;
+use PhpOption\None;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[EngineTest(AbandonedTurnCleaner::class)]
@@ -58,7 +59,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     private function openRun(DriverRunType $type): string
     {
         $tokenHash = DriverRun::hashOf(uniqid());
-        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'inbox:chat', $tokenHash, StreamJsonDriver::class, $type);
+        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'inbox:chat', $tokenHash, StreamJsonDriver::class, None::create(), $type);
 
         return $this->dispatch($command)->id;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Drivers\JournalTool;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 
@@ -13,8 +14,6 @@ use PhpOption\Option;
  */
 final class ToolUseLabel
 {
-    private const string JOURNAL_PREFIX = 'mcp__journal__';
-
     /**
      * The words of journal tools that read better than their verb and subject.
      */
@@ -71,8 +70,8 @@ final class ToolUseLabel
      */
     public static function of(string $toolName): string
     {
-        if (str_starts_with($toolName, self::JOURNAL_PREFIX)) {
-            $journalTool = Str::after($toolName, self::JOURNAL_PREFIX);
+        if (JournalTool::isNamed($toolName)) {
+            $journalTool = JournalTool::nameOf($toolName);
 
             return self::JOURNAL_WORDS[$journalTool] ?? self::journalWordsOf($journalTool);
         }
@@ -85,7 +84,7 @@ final class ToolUseLabel
      */
     public static function nameOf(string $toolName): string
     {
-        return Str::chopStart($toolName, self::JOURNAL_PREFIX);
+        return JournalTool::nameOf($toolName);
     }
 
     /**

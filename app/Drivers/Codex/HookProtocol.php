@@ -32,6 +32,16 @@ final readonly class HookProtocol extends JsonHookProtocol
 
     public const string PROVIDER = 'codex';
 
+    /**
+     * The files an apply_patch names in its patch, also when the shell runs it.
+     *
+     * @return list<string>
+     */
+    protected function targetPathsOf(HookPayload $hook): array
+    {
+        return CodexPatch::of($hook)->paths();
+    }
+
     protected function outputOf(HookPayload $hook): string
     {
         return $hook->responseText();

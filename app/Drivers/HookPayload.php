@@ -13,6 +13,8 @@ final readonly class HookPayload
 
     private const string TOOL_NAME = 'tool_name';
 
+    private const string CURRENT_FOLDER = 'cwd';
+
     private const string SHELL_TOOL = 'Bash';
 
     private const string TOOL_INPUT = 'tool_input';
@@ -58,6 +60,14 @@ final readonly class HookPayload
     public function eventName(): string
     {
         return $this->line->text(self::EVENT);
+    }
+
+    /**
+     * The folder the agent is in; empty when the program does not say.
+     */
+    public function currentFolder(): string
+    {
+        return $this->line->text(self::CURRENT_FOLDER);
     }
 
     /**

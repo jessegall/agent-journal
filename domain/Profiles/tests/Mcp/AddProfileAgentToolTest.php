@@ -21,7 +21,10 @@ final class AddProfileAgentToolTest extends EngineTestCase
         $profile = $this->profile();
         $agent = $this->agentActor();
 
-        JournalServer::tool(AddProfileAgentTool::class, ['profile' => $profile->id, 'actor' => $agent->getKey()])->assertHasNoErrors();
+        JournalServer::tool(AddProfileAgentTool::class, [
+            'profile' => $profile->id,
+            'actor' => $agent->getKey(),
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('agent_profiles', ['profile_id' => $profile->id, 'actor_id' => $agent->getKey()]);
     }

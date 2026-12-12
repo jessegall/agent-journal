@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+import { ToolType, PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -10,6 +10,12 @@ readonly program: string,
 readonly model: string,
 readonly brief: string,
 readonly isMainAgent: boolean,
+readonly access?: ProfileAccessData,
+};
+export type ProfileAccessData = {
+readonly tools: ToolType[],
+readonly journalTools: string[],
+readonly folders: string[],
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],
@@ -45,6 +51,7 @@ readonly name: string,
 readonly program: string,
 readonly model: string,
 readonly brief: string,
+readonly access: ProfileAccessData,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
@@ -76,4 +83,5 @@ readonly name?: string,
 readonly program?: string,
 readonly model?: string,
 readonly brief?: string,
+readonly access?: ProfileAccessData,
 };

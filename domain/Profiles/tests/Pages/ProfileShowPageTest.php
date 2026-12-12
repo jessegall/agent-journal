@@ -31,6 +31,31 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('reader.forms.0.fields.0.value', 'Worker'));
     }
 
+    public function test_what_the_profile_allows_shows_and_fills_its_form(): void
+    {
+        $this->actor();
+
+        $data = CreateProfileData::from([
+            'name' => 'Writer',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write.',
+            'access' => [
+                'tools' => ['read'],
+                'folders' => ['docs'],
+            ],
+        ]);
+
+        $profile = $this->domain(ProfilesApi::class)->create($data);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.2.value', 'Reading')
+            ->where('reader.fields.4.value', 'docs')
+            ->where('reader.forms.0.fields.4.chosen', ['read'])
+            ->where('reader.forms.0.fields.6.value', 'docs')
+            ->etc());
+    }
+
     public function test_an_unknown_profile_is_not_found(): void
     {
         $this->actor();

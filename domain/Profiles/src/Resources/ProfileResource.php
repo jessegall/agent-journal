@@ -6,6 +6,7 @@ namespace Domain\Profiles\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Profiles\Data\ProfileAccessData;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -26,6 +27,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $program,
         public readonly string $model,
         public readonly string $brief,
+        public readonly ProfileAccessData $access,
     ) {}
 
     /**

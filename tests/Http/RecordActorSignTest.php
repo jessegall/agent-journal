@@ -13,6 +13,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\RecordActorSign;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 
 #[Tests(RecordActorSign::class)]
 final class RecordActorSignTest extends EngineTestCase
@@ -46,7 +47,7 @@ final class RecordActorSignTest extends EngineTestCase
     {
         $this->actor();
         $actorId = $this->newActor()->getKey();
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $recording['payloads']['shell command'])->assertOk();

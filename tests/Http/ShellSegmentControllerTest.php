@@ -17,6 +17,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use Illuminate\Support\Facades\Event;
+use PhpOption\None;
 
 #[Tests(ShellSegmentController::class)]
 final class ShellSegmentControllerTest extends EngineTestCase
@@ -61,7 +62,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
     {
         $this->runWithSegment('seg_3');
         $other = $this->newActor();
-        $this->dispatch(new CreateDriverRunCommand($other->getKey(), 'inbox:other', DriverRun::hashOf('other-token'), StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($other->getKey(), 'inbox:other', DriverRun::hashOf('other-token'), StreamJsonDriver::class, None::create()));
 
         $this->postJson('/shell-segments/seg_3', ['signal' => 'started'], ['Authorization' => 'Bearer other-token'])->assertUnauthorized();
     }
@@ -89,7 +90,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
     private function runWithSegment(string $segmentId): void
     {
         $actorId = $this->actor()->getKey();
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
         $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
     }
 }

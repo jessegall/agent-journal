@@ -80,9 +80,6 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     public function navigation(): Navigation
     {
         return Navigation::none();

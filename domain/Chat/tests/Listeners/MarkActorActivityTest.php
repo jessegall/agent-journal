@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 
 #[Tests(MarkActorActivity::class)]
 final class MarkActorActivityTest extends EngineTestCase
@@ -24,7 +25,7 @@ final class MarkActorActivityTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->app->make(Dispatcher::class)->dispatch($this->activityOf($actor->getKey()));
 

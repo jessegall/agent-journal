@@ -15,9 +15,9 @@ final readonly class AddProfileAgentHandler extends CommandHandler
     /**
      * Takes the agent off the profile it had and puts it on this one.
      */
-    public function handle(Profile $profile, Actor $actor): Profile
+    public function handle(AddProfileAgentCommand $command, Profile $profile, Actor $actor): Profile
     {
-        foreach (Profile::query()->ofAgent($actor)->get() as $previous) {
+        foreach (Profile::query()->ofAgent($command->actorId)->get() as $previous) {
             $previous->removeAgent($actor);
         }
 

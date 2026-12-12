@@ -19,6 +19,7 @@ trait SeedsProfiles
      * A saved profile, with the given values in place of its usual ones.
      *
      * @param  array<string, mixed>  $values
+     * @return ProfileResource
      */
     protected function profile(array $values = []): ProfileResource
     {

@@ -19,6 +19,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\TasksApi;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
+use PhpOption\None;
 
 #[Tests(HookController::class)]
 final class HookControllerTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))
@@ -43,7 +44,7 @@ final class HookControllerTest extends EngineTestCase
     {
         foreach (['claude', 'codex'] as $provider) {
             $token = self::TOKEN.$provider;
-            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class));
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();
@@ -63,7 +64,7 @@ final class HookControllerTest extends EngineTestCase
         $tasks = $this->domain(TasksApi::class);
         $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.'])));
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();

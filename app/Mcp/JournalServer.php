@@ -53,9 +53,33 @@ final class JournalServer extends Server
      */
     public function createContext(): ServerContext
     {
-        $this->tools = self::domainTools();
+        $this->tools = self::toolClasses();
 
         return parent::createContext();
+    }
+
+    /**
+     * The name of every tool the server offers, in the order of the alphabet.
+     *
+     * @return list<string>
+     */
+    public static function toolNames(): array
+    {
+        $names = array_map(self::nameOf(...), self::toolClasses());
+        sort($names);
+
+        return $names;
+    }
+
+    /**
+     * The name an agent calls the tool by.
+     *
+     * @param  class-string<Tool>  $tool
+     * @return string
+     */
+    private static function nameOf(string $tool): string
+    {
+        return Container::getInstance()->make($tool)->name();
     }
 
     /**
@@ -63,7 +87,7 @@ final class JournalServer extends Server
      *
      * @return list<class-string<Tool>>
      */
-    private static function domainTools(): array
+    private static function toolClasses(): array
     {
         $domains = Container::getInstance()->make(DomainRegistry::class)->domains();
         $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);

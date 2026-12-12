@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\QuestionsApi;
+use PhpOption\None;
 
 #[Tests(AnswerChatQuestionController::class)]
 final class AnswerChatQuestionControllerTest extends EngineTestCase
@@ -24,7 +25,7 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $questions = $this->domain(QuestionsApi::class);
 
         $question = $questions->create(CreateQuestionData::from([

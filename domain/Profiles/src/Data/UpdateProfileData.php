@@ -21,5 +21,6 @@ final class UpdateProfileData extends JournalData
         #[Max(64)]
         public readonly string|Optional $model = new Optional(),
         public readonly string|Optional $brief = new Optional(),
+        public readonly ProfileAccessData|Optional $access = new Optional(),
     ) {}
 }

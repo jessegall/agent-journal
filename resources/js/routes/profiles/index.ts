@@ -107,7 +107,7 @@ show.head = (args: { profile: string | number } | [profile: string | number ] | 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
 * @route '/profiles'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +122,7 @@ store.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
 * @route '/profiles'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:26
+* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:32
 * @route '/profiles'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -139,10 +139,63 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @route '/profiles/{profile}'
+*/
+export const update = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+update.definition = {
+    methods: ["post"],
+    url: '/profiles/{profile}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @route '/profiles/{profile}'
+*/
+update.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return update.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:32
+* @route '/profiles/{profile}'
+*/
+update.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
 const profiles = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     store: Object.assign(store, store),
+    update: Object.assign(update, update),
 }
 
 export default profiles

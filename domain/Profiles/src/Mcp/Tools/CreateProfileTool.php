@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Mcp\ProfileAccessSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,6 +28,7 @@ final class CreateProfileTool extends CommandTool
             'program' => $schema->string()->description('The program the agent runs on: claude or codex.')->required(),
             'model' => $schema->string()->description('The model the agent runs on.')->required(),
             'brief' => $schema->string()->description('The text the agent starts from.')->required(),
+            'access' => ProfileAccessSchema::of($schema),
         ];
     }
 

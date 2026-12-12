@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\States\Enums\HookType;
 use PhpOption\None;
@@ -34,11 +35,6 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     protected const array TOOL_DETAILS = [];
 
     /**
-     * How every program names a tool of the journal's own MCP server.
-     */
-    private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
-
-    /**
      * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
      */
     private const array JOURNAL_DETAIL_KEYS = [
@@ -51,7 +47,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * Makes the hook call out of a hook payload.
      */
-    public function callOf(array $payload): HookCall
+    public function callOf(array $payload, Option $projectFolder): HookCall
     {
         $hook = HookPayload::fromArray($payload);
 
@@ -60,6 +56,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $toolSummary = $this->detailOf($hook);
         $event = $hook->eventName();
         $shellCall = $this->shellCallOf($hook);
+        $targetFiles = $this->targetFilesOf($hook, $projectFolder);
 
         return new HookCall(
             $event,
@@ -68,7 +65,40 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $payload,
             $toolType,
             $toolSummary,
+            $targetFiles,
         );
+    }
+
+    /**
+     * The files the tool is about to change, from the root of the project; from the agent's own folder while the root is
+     * not known.
+     *
+     * @param  Option<string>  $projectFolder
+     * @return list<string>
+     */
+    private function targetFilesOf(HookPayload $hook, Option $projectFolder): array
+    {
+        $currentFolder = $hook->currentFolder();
+        $paths = new ProjectPathResolver($projectFolder->getOrElse($currentFolder), $currentFolder);
+
+        return array_map($paths->resolve(...), $this->targetPathsOf($hook));
+    }
+
+    /**
+     * The files the tool is about to change, as the program names them: the one path an edit tool is given; none for a
+     * tool that changes no file.
+     *
+     * @return list<string>
+     */
+    protected function targetPathsOf(HookPayload $hook): array
+    {
+        if ($this->toolTypeOf($hook->toolName()) !== ToolType::Write) {
+            return [];
+        }
+
+        $paths = array_map($hook->toolInputText(...), $this->detailKeysOf($hook->toolName()));
+
+        return array_values(array_filter($paths));
     }
 
     /**
@@ -97,7 +127,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function detailKeysOf(string $toolName): array
     {
-        if (str_starts_with($toolName, self::JOURNAL_TOOL_PREFIX)) {
+        if (JournalTool::isNamed($toolName)) {
             return self::JOURNAL_DETAIL_KEYS;
         }
 
@@ -123,7 +153,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function toolTypeOf(string $toolName): ToolType
     {
-        if (str_starts_with($toolName, self::JOURNAL_TOOL_PREFIX)) {
+        if (JournalTool::isNamed($toolName)) {
             return ToolType::Journal;
         }
 

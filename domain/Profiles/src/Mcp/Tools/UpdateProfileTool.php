@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Mcp\ProfileAccessSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,6 +29,7 @@ final class UpdateProfileTool extends CommandTool
             'program' => $schema->string()->description('The program the agent runs on: claude or codex.'),
             'model' => $schema->string()->description('The model the agent runs on.'),
             'brief' => $schema->string()->description('The text the agent starts from.'),
+            'access' => ProfileAccessSchema::of($schema),
         ];
     }
 

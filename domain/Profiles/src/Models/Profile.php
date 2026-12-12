@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
@@ -48,6 +49,7 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_main_agent
+ * @property ProfileAccessData $access
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  *
@@ -57,7 +59,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(\App\Engine\Actors\Contracts\Actor $agent)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -84,15 +86,19 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     protected $attributes = [
         'is_main_agent' => false,
+        'access' => '{}',
     ];
 
     /**
+     * @column access ProfileAccessData
+     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'is_main_agent' => 'boolean',
+            'access' => ProfileAccessData::class,
         ];
     }
 
@@ -114,6 +120,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->model = $data->model;
         $profile->brief = $data->brief;
         $profile->is_main_agent = $data->isMainAgent;
+        $profile->fillAccess($data->access);
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -144,6 +151,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
             $this->brief = $data->brief;
         }
 
+        $this->fillAccess($data->access);
         $this->save();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
@@ -218,7 +226,34 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         RequiredText::assertFits($value, self::NAME_MAX_LENGTH, ProfileRefused::invalidName(...));
     }
 
+    /**
+     * Refuses a folder that starts at the root of the machine or steps out of the project.
+     */
+    private static function assertFoldersInProject(ProfileAccessData $access): void
+    {
+        foreach ($access->folders as $folder) {
+            $isOutside = str_starts_with($folder, '/') || in_array('..', explode('/', $folder), true);
+
+            if ($isOutside) {
+                throw ProfileRefused::folderOutsideProject($folder);
+            }
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Takes the access, its folders written one way; one left out stays as it is.
+     */
+    private function fillAccess(ProfileAccessData|Optional $access): void
+    {
+        if ($access instanceof Optional) {
+            return;
+        }
+
+        self::assertFoldersInProject($access);
+        $this->access = $access->withPlainFolders();
+    }
 
     /**
      * Orders the profiles by number, newest first.
@@ -261,9 +296,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofAgent(Builder $query, Actor $agent): void
+    protected function ofAgent(Builder $query, string $actorId): void
     {
-        $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $agent->getKey()));
+        $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $actorId));
     }
 
     /**

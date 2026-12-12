@@ -21,6 +21,7 @@ use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\States\ProfileRootState;
 
 /**
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
@@ -102,7 +103,9 @@ final readonly class ProfilesDomain implements Domain
 
     public function states(): array
     {
-        return [];
+        return [
+            ProfileRootState::class,
+        ];
     }
 
     /**

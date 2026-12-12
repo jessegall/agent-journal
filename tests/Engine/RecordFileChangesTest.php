@@ -15,6 +15,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 
 #[EngineTest(RecordFileChangesCommand::class)]
 final class RecordFileChangesTest extends EngineTestCase
@@ -22,7 +23,7 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class));
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
         $items = [new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line')];
         $changes = [
             new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $items),

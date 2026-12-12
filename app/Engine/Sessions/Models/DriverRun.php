@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
+use App\Casts\OptionCast;
 use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -46,6 +47,7 @@ use PhpOption\Option;
  * @property bool $is_ended
  * @property class-string<Driver> $driver
  * @property DriverRunType $type
+ * @property Option<string> $working_folder
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
@@ -86,6 +88,7 @@ final class DriverRun extends RootModel
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
+            'working_folder' => OptionCast::class,
         ];
     }
 
@@ -95,6 +98,7 @@ final class DriverRun extends RootModel
      * Creates the driver run on the driver with the hash of its token.
      *
      * @param  class-string<Driver>  $driver
+     * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
      * @return self
      */
     public static function create(
@@ -103,6 +107,7 @@ final class DriverRun extends RootModel
         string $tokenHash,
         string $driver,
         DriverRunType $type,
+        Option $workingFolder,
     ): self {
         $run = new self();
         $run->actor_id = $actor->getKey();
@@ -110,6 +115,7 @@ final class DriverRun extends RootModel
         $run->token_hash = $tokenHash;
         $run->driver = $driver;
         $run->type = $type;
+        $run->working_folder = $workingFolder;
         $run->save();
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject));
 

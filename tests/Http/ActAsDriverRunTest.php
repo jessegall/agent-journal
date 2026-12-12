@@ -10,6 +10,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\ActAsDriverRun;
+use PhpOption\None;
 
 #[Tests(ActAsDriverRun::class)]
 final class ActAsDriverRunTest extends EngineTestCase
@@ -20,7 +21,7 @@ final class ActAsDriverRunTest extends EngineTestCase
 
     public function test_a_run_s_token_reaches_the_journal_s_tools(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)
             ->assertOk()

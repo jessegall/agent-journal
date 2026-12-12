@@ -51,7 +51,7 @@ final readonly class HookController
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
-        $call = $hooks->callOf($request->json()->all());
+        $call = $hooks->callOf($request->json()->all(), $run->working_folder);
         $response = $this->responseTo($run, $call);
 
         return new JsonResponse($hooks->replyOf($call, $response));

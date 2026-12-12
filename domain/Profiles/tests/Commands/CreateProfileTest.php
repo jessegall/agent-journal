@@ -41,6 +41,7 @@ final class CreateProfileTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateProfileCommand(CreateProfileData::from([
             'name' => '  ',
             'program' => 'claude',
@@ -50,5 +51,25 @@ final class CreateProfileTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
         $this->assertDatabaseCount('profiles', 0);
+    }
+
+    public function test_a_folder_outside_the_project_is_refused(): void
+    {
+        $this->actor();
+
+        foreach ([
+            '/etc',
+            'docs/../../other',
+        ] as $folder) {
+            $data = CreateProfileData::from([
+                'name' => 'Worker',
+                'program' => 'claude',
+                'model' => 'sonnet',
+                'brief' => '',
+                'access' => ['folders' => [$folder]],
+            ]);
+
+            $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ProfileRefused::class);
+        }
     }
 }

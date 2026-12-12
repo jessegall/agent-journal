@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -69,9 +68,9 @@ final readonly class ProfilesApi implements DomainApi
      *
      * @return Option<Profile>
      */
-    public function ofAgent(Actor $agent): Option
+    public function ofAgent(string $actorId): Option
     {
-        return Profile::query()->ofAgent($agent)->option();
+        return Profile::query()->ofAgent($actorId)->option();
     }
 
     // ----------[ Writes ]----------

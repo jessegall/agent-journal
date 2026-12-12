@@ -3,8 +3,9 @@ import { router, useForm } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
+import ChoiceField from "@components/form/ChoiceField.vue";
 import Field from "@components/form/Field.vue";
-import type { CreationFormData, DialogDraftData } from "@/generated/types/core";
+import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 import { store as storeDraft } from "@generated/routes/drafts";
 
 /**
@@ -21,7 +22,11 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ close: [] }>();
 
-const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, field.value])));
+const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
+
+function startValueOf(field: CreationFieldData): string | string[] {
+    return field.type === "choices" ? [...field.chosen] : field.value;
+}
 
 function send(): void {
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
@@ -94,15 +99,29 @@ watch(
         </template>
         <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
             <template v-for="field in form.fields" :key="field.name">
-                <Field
-                    v-model="values[field.name]"
-                    :label="field.label"
-                    :multiline="field.type === 'multiline'"
-                    :error="values.errors[field.name]"
-                    :placeholder="field.placeholder"
-                    :data-creation-field="field.name"
-                    @submit="send"
-                />
+                <template v-if="field.type === 'choices'">
+                    <ChoiceField
+                        v-model="values[field.name] as string[]"
+                        :label="field.label"
+                        :options="field.options"
+                        :placeholder="field.placeholder"
+                        :hint="field.hint"
+                        :error="values.errors[field.name]"
+                        :data-creation-field="field.name"
+                    />
+                </template>
+                <template v-else>
+                    <Field
+                        v-model="values[field.name] as string"
+                        :label="field.label"
+                        :multiline="field.type === 'multiline'"
+                        :hint="field.hint"
+                        :error="values.errors[field.name]"
+                        :placeholder="field.placeholder"
+                        :data-creation-field="field.name"
+                        @submit="send"
+                    />
+                </template>
             </template>
         </form>
         <template #footer>
