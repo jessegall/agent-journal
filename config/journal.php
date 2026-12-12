@@ -122,7 +122,7 @@ return [
     'owner' => [
         'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
         'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),
-        'password' => env('JOURNAL_OWNER_PASSWORD', 'journal-owner'),
+        'password' => env('JOURNAL_OWNER_PASSWORD', 'password'),
     ],
 
     'secrets' => [
