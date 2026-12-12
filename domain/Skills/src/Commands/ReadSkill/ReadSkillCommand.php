@@ -17,7 +17,7 @@ final readonly class ReadSkillCommand extends SkillCommand implements Authentica
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Skill::class)]
         public string $skillId,
     ) {}

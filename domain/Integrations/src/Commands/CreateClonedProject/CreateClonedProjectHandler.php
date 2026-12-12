@@ -36,7 +36,7 @@ final readonly class CreateClonedProjectHandler extends CommandHandler
      */
     private static function stepsOf(CreateClonedProjectCommand $command): Generator
     {
-        $project = yield new CreateProjectCommand($command->actorId, $command->data);
+        $project = yield new CreateProjectCommand($command->authenticatedActorId, $command->data);
 
         $changes = new UpdateRepositoryImportData(RepositoryImportStatus::Cloned);
         $projectId = new Some($project->id);

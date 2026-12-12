@@ -18,7 +18,7 @@ final readonly class CreateUploadCommand extends MessageCommand implements Authe
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateUploadData $data,

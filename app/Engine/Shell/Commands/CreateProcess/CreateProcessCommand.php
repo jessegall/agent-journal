@@ -16,7 +16,7 @@ final readonly class CreateProcessCommand extends Command implements Authenticat
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public string $runId,
         public ShellCall $call,
     ) {}

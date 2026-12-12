@@ -20,7 +20,7 @@ final readonly class CreateTerminalSessionCommand extends TerminalCommand implem
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Project::class)]
         public string $projectId,
         public CreateAgentData $data,

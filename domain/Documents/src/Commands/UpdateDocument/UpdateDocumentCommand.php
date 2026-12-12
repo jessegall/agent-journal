@@ -18,7 +18,7 @@ final readonly class UpdateDocumentCommand extends DocumentCommand implements Au
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Document::class)]
         public string $documentId,
         public UpdateDocumentData $data,

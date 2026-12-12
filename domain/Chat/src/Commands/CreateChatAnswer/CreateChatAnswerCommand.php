@@ -18,7 +18,7 @@ final readonly class CreateChatAnswerCommand extends ChatCommand implements Auth
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         public string $questionId,

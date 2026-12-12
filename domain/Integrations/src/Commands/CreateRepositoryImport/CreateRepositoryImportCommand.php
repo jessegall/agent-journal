@@ -18,7 +18,7 @@ final readonly class CreateRepositoryImportCommand extends RepositoryImportComma
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(IntegrationAccount::class)]
         public string $accountId,
         public CreateRepositoryImportData $data,

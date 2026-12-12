@@ -20,7 +20,7 @@ final readonly class RemoveMessageReactionCommand extends MessageCommand impleme
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Child(Message::class)]

@@ -55,7 +55,7 @@ final readonly class CreateChatAnswerHandler extends CommandHandler
         $body = self::answerTextOf($question->number, $command->data->answer);
 
         yield new CreateMessageCommand(
-            $command->actorId,
+            $command->authenticatedActorId,
             $command->inboxId,
             new CreateMessageData($body),
             None::create(),

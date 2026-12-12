@@ -53,8 +53,8 @@ example. Read both whole before writing or changing a domain. These are its rule
 ## Commands and handlers
 
 - A command whose handler uses the actor implements `AuthenticatedCommand` and holds
-  `#[AuthenticatedActor] public string $actorId` (owner 72162, 72182, 72216); a command whose handler does not use it
-  carries none, and keeps no other property its handler does not use (`UnusedCommandPropertyValidator`,
+  `#[AuthenticatedActor] public string $authenticatedActorId` (owner 72162, 72182, 72216); a command whose handler does not use it
+  carries none, and keeps no other property its handler does not use; the acting actor travels only that way, never read from CurrentActor in a handler (`AuthenticatedActorValidator`) (`UnusedCommandPropertyValidator`,
   `php tools/refactor unused-command-properties --apply`). Its root targets
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
   `public string $<role>Id`, and at most one Data of plain values checked by attributes.

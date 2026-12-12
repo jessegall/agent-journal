@@ -16,7 +16,7 @@ final readonly class CreateNotificationCommand extends NotificationCommand imple
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateNotificationData $data,
     ) {}
 }

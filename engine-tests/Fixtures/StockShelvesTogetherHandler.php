@@ -20,7 +20,7 @@ final readonly class StockShelvesTogetherHandler extends CommandHandler
      */
     public function handle(StockShelvesTogetherCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command->actorId));
+        return yield $this->atomic(self::stepsOf($command->authenticatedActorId));
     }
 
     /**

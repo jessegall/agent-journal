@@ -16,7 +16,7 @@ final readonly class CreateRuleCommand extends RuleCommand implements Authentica
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateRuleData $data,
     ) {}
 }

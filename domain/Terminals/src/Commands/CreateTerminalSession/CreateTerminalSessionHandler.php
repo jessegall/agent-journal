@@ -31,7 +31,7 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
      */
     public function handle(CreateTerminalSessionCommand $command): Generator
     {
-        $local = Account::query()->localOf($command->actorId, $command->provider)->option();
+        $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
 
         return yield $this->atomic(self::stepsOf($command, $local));
     }
@@ -48,7 +48,7 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
         if ($local->isEmpty()) {
             $data = new CreateLocalAccountData($command->provider);
 
-            yield new CreateLocalAccountCommand($command->actorId, $command->localAccountId, $data);
+            yield new CreateLocalAccountCommand($command->authenticatedActorId, $command->localAccountId, $data);
         }
 
         $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);

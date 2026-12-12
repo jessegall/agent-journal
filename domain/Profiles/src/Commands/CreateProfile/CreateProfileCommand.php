@@ -16,7 +16,7 @@ final readonly class CreateProfileCommand extends ProfileCommand implements Auth
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateProfileData $data,
     ) {}
 }

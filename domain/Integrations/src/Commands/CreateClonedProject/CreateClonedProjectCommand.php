@@ -18,7 +18,7 @@ final readonly class CreateClonedProjectCommand extends RepositoryImportCommand 
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(RepositoryImport::class)]
         public string $importId,
         public CreateProjectData $data,

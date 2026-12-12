@@ -15,7 +15,7 @@ final readonly class CreateLinkCommand extends LinkCommand implements Authentica
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public string $source,
         public string $target,
     ) {}

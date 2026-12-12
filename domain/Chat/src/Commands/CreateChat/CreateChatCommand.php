@@ -23,7 +23,7 @@ final readonly class CreateChatCommand extends ChatCommand implements Authentica
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Account::class)]
         public string $accountId,
         public CreateChatData $data,

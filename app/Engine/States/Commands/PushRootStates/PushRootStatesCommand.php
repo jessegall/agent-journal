@@ -15,6 +15,6 @@ final readonly class PushRootStatesCommand extends Command implements Authentica
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
     ) {}
 }

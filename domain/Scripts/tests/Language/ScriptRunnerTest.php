@@ -55,7 +55,7 @@ final class ScriptRunnerTest extends EngineTestCase
         $yields = $this->runScript('StopRequested', ['stop' => ['closingWords' => 'done']]);
 
         $this->assertInstanceOf(CreateTaskCommand::class, $yields[0]);
-        $this->assertSame('agent-id', $yields[0]->actorId);
+        $this->assertSame('agent-id', $yields[0]->authenticatedActorId);
     }
 
     /**

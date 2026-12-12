@@ -14,7 +14,7 @@ use Spatie\LaravelData\Data;
  */
 final readonly class ScriptRun
 {
-    private const string ACTOR_ID = 'actorId';
+    private const string AUTHENTICATED_ACTOR_ID = 'authenticatedActorId';
 
     /**
      * @param  array<string, mixed>  $objects
@@ -32,7 +32,7 @@ final readonly class ScriptRun
     public function buildCommand(string $class, array $values): Command
     {
         $withActor = [
-            self::ACTOR_ID => $this->actorId,
+            self::AUTHENTICATED_ACTOR_ID => $this->actorId,
             ...$values,
         ];
 

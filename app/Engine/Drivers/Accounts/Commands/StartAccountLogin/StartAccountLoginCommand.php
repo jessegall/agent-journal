@@ -16,7 +16,7 @@ final readonly class StartAccountLoginCommand extends Command implements Authent
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public StartAccountLoginData $data,
     ) {}
 }

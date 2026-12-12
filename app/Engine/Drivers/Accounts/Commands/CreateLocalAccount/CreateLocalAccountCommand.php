@@ -16,7 +16,7 @@ final readonly class CreateLocalAccountCommand extends Command implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public string $accountId,
         public CreateLocalAccountData $data,
     ) {}

@@ -15,6 +15,6 @@ final readonly class FadeMemoriesCommand extends MemoryCommand implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
     ) {}
 }

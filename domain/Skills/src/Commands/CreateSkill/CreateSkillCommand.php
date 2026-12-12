@@ -16,7 +16,7 @@ final readonly class CreateSkillCommand extends SkillCommand implements Authenti
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateSkillData $data,
     ) {}
 }

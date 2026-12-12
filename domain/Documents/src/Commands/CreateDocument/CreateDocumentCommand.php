@@ -16,7 +16,7 @@ final readonly class CreateDocumentCommand extends DocumentCommand implements Au
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateDocumentData $data,
     ) {}
 }

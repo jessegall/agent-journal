@@ -20,7 +20,7 @@ final readonly class StockThenFailTogetherHandler extends CommandHandler
      */
     public function handle(StockThenFailTogetherCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command->actorId));
+        return yield $this->atomic(self::stepsOf($command->authenticatedActorId));
     }
 
     /**

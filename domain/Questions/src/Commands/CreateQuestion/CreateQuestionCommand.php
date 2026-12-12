@@ -16,7 +16,7 @@ final readonly class CreateQuestionCommand extends QuestionCommand implements Au
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateQuestionData $data,
     ) {}
 }

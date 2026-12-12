@@ -16,7 +16,7 @@ final readonly class CreateScriptCommand extends ScriptCommand implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateScriptData $data,
     ) {}
 }

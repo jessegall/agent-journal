@@ -126,6 +126,7 @@ use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
+use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
@@ -367,6 +368,7 @@ final class ArchitectureTester
         StoreQueryValidator::class,
         DomainBoundaryValidator::class,
         CoreDomainRequirementValidator::class,
+        AuthenticatedActorValidator::class,
         DomainListValidator::class,
         DomainRequirementValidator::class,
         StoreContractValidator::class,

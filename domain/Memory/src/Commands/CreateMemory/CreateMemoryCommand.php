@@ -16,7 +16,7 @@ final readonly class CreateMemoryCommand extends MemoryCommand implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateMemoryData $data,
     ) {}
 }

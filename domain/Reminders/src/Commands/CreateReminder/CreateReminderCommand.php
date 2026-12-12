@@ -16,7 +16,7 @@ final readonly class CreateReminderCommand extends ReminderCommand implements Au
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateReminderData $data,
     ) {}
 }

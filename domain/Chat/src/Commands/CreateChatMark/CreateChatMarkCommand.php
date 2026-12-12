@@ -16,7 +16,7 @@ final readonly class CreateChatMarkCommand extends ChatCommand implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public string $inboxId,
         public CreateChatMarkData $data,
     ) {}

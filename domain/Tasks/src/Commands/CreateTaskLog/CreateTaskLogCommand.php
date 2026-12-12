@@ -18,7 +18,7 @@ final readonly class CreateTaskLogCommand extends TaskCommand implements Authent
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Task::class)]
         public string $taskId,
         public CreateTaskLogData $data,

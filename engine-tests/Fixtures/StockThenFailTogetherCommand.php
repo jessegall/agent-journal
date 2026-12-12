@@ -15,6 +15,6 @@ final readonly class StockThenFailTogetherCommand extends Command implements Aut
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
     ) {}
 }

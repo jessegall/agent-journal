@@ -13,5 +13,5 @@ use App\Engine\Bus\Attributes\AuthenticatedActor;
 interface AuthenticatedCommand
 {
     #[AuthenticatedActor]
-    public string $actorId { get; }
+    public string $authenticatedActorId { get; }
 }

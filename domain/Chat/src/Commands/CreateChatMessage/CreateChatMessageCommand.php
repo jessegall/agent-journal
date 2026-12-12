@@ -22,7 +22,7 @@ final readonly class CreateChatMessageCommand extends ChatCommand implements Aut
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateChatMessageData $data,

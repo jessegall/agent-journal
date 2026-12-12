@@ -16,7 +16,7 @@ final readonly class CreatePlanCommand extends PlanCommand implements Authentica
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreatePlanData $data,
     ) {}
 }

@@ -20,7 +20,7 @@ final readonly class UpdateChatReactionCommand extends ChatCommand implements Au
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Child(Message::class)]

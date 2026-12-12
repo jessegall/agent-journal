@@ -16,7 +16,7 @@ final readonly class CreateIntegrationAccountCommand extends IntegrationAccountC
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateIntegrationAccountData $data,
     ) {}
 }

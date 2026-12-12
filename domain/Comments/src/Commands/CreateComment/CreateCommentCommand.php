@@ -20,7 +20,7 @@ final readonly class CreateCommentCommand extends CommentCommand implements Auth
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public CreateCommentData $data,
         public Option $answersCommentId,
     ) {}

@@ -18,7 +18,7 @@ final readonly class PushActorStateCommand extends Command implements Authentica
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public string $type,
         public array $values,
     ) {}

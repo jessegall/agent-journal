@@ -16,7 +16,7 @@ final readonly class ListenHookCommand extends Command implements AuthenticatedC
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         public HookCall $call,
     ) {}
 }

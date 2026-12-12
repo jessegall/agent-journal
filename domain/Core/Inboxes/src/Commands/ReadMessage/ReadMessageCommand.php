@@ -19,7 +19,7 @@ final readonly class ReadMessageCommand extends MessageCommand implements Authen
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorId,
+        public string $authenticatedActorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Child(Message::class)]
