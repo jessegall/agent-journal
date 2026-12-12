@@ -10,9 +10,11 @@ use App\Engine\Domains\RootModel;
 use App\Http\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
+use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\ToolUseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -44,6 +46,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -83,6 +86,20 @@ final class ChatMark extends RootModel
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
 
         return $mark;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
+     */
+    public function updateWith(UpdateChatMarkData $data): void
+    {
+        $details = array_column($this->details->toArray(), 'value', 'label');
+        $details[$data->label] = $data->value;
+        $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+        $this->save();
+        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -195,6 +212,17 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The mark of one tool call.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofToolCall(Builder $query, string $toolCallId): void
+    {
+        $query->where('tool_call_id', $toolCallId);
+    }
 
     /**
      * Limits the query to the newest mark of each of the inboxes.

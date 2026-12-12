@@ -19,6 +19,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
@@ -67,6 +68,7 @@ final readonly class ChatDomain implements Domain
             UpdateChatReactionCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
+            UpdateChatMarkCommand::class,
         ];
     }
 

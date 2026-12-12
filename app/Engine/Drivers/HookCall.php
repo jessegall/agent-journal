@@ -32,6 +32,13 @@ final readonly class HookCall
     private const string COMPACTION_SOURCE = 'compact';
 
     /**
+     * The payload keys of the tool call's id and of the tool's answer.
+     */
+    private const string TOOL_USE_ID = 'tool_use_id';
+
+    private const string TOOL_RESPONSE = 'tool_response';
+
+    /**
      * @param  Option<ShellCall>  $shellCall
      * @param  array<string, mixed>  $payload
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
@@ -103,6 +110,34 @@ final readonly class HookCall
     }
 
     /**
+     * The id of the tool call the hook is about; none for a hook that is not about a tool call.
+     *
+     * @return Option<string>
+     */
+    public function toolUseId(): Option
+    {
+        return Option::fromValue($this->payload[self::TOOL_USE_ID] ?? null)->filter(is_string(...));
+    }
+
+    /**
+     * The text the tool answered with: the answer itself, or its text blocks joined; none before the tool answered.
+     *
+     * @return Option<string>
+     */
+    public function responseText(): Option
+    {
+        $response = $this->payload[self::TOOL_RESPONSE] ?? null;
+
+        if (is_string($response)) {
+            return new Some($response);
+        }
+
+        $texts = array_column(self::blocksOf($response), 'text');
+
+        return Option::fromValue(implode('', $texts))->filterNot(static fn (string $text): bool => $text === '');
+    }
+
+    /**
      * Whether the call starts a session again right after its context was compacted.
      */
     public function isAfterCompaction(): bool
@@ -168,5 +203,19 @@ final readonly class HookCall
     private function isUnusableSize(mixed $tokens, mixed $window): bool
     {
         return ! is_int($tokens) || ! is_int($window) || $window <= 0;
+    }
+
+    /**
+     * The blocks of a tool's answer; none for an answer that is not a list of blocks.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function blocksOf(mixed $response): array
+    {
+        if (is_array($response)) {
+            return $response;
+        }
+
+        return [];
     }
 }

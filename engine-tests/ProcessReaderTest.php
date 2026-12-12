@@ -45,7 +45,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     private function listen(string $event, ShellCall $call): void
     {
-        $hookCalled = new HookCalled(self::RUN_ID, $this->actor()->getKey(), 'box:x', $event, 'Bash', new Some($call), None::create());
+        $hookCalled = new HookCalled(self::RUN_ID, $this->actor()->getKey(), 'box:x', $event, 'Bash', new Some($call), None::create(), None::create(), None::create());
 
         $this->app->make(Dispatcher::class)->dispatch($hookCalled);
     }

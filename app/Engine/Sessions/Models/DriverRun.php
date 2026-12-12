@@ -136,6 +136,8 @@ final class DriverRun extends RootModel
             $call->toolName,
             $call->shellCall,
             $call->toolSummary,
+            $call->toolUseId(),
+            $call->responseText(),
         ));
     }
 
