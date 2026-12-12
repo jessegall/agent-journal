@@ -6,11 +6,13 @@ namespace Tests\Fixtures\RecordData;
 
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 
 /**
  * A shelf that builds its own reader and hands its list item to its Data class.
  */
-final class Shelf
+final class Shelf implements ListedRecord, ReadableRecord
 {
     public string $name = 'Top shelf';
 

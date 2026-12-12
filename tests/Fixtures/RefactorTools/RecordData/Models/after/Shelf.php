@@ -6,13 +6,15 @@ namespace Tests\Fixtures\RefactorTools\RecordData\Models;
 
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Tests\Fixtures\RefactorTools\RecordData\Data\ShelfListItemData;
 use Tests\Fixtures\RefactorTools\RecordData\Data\ShelfReaderData;
 
 /**
  * A shelf that builds its own reader and list item.
  */
-final class Shelf
+final class Shelf implements ListedRecord, ReadableRecord
 {
     public const string LABEL = 'Shelf';
 

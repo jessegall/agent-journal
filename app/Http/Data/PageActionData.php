@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Enums\Icon;
+use App\Http\Enums\PageActionMethod;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,6 +31,8 @@ final class PageActionData extends JournalData
         public readonly bool $isDrafted,
         public readonly string|null $optionsLabel,
         public readonly array $only,
+        public readonly PageActionMethod $method = PageActionMethod::Get,
+        public readonly string|null $confirm = null,
     ) {}
 
     /**
@@ -64,5 +67,31 @@ final class PageActionData extends JournalData
             'optionsLabel' => null,
             'only' => [],
         ]);
+    }
+
+    /**
+     * An action that deletes the record at the address once its question is confirmed.
+     */
+    public static function delete(string $label, string $href, string $confirm): self
+    {
+        return self::from([
+            'label' => $label,
+            'icon' => null,
+            'href' => $href,
+            'dialog' => null,
+            'options' => [],
+            'isDrafted' => false,
+            'optionsLabel' => null,
+            'only' => [],
+            'method' => PageActionMethod::Delete,
+        ])->withConfirm($confirm);
+    }
+
+    /**
+     * The action with the question confirmed before it runs.
+     */
+    public function withConfirm(string $confirm): self
+    {
+        return clone ($this, ['confirm' => $confirm]);
     }
 }

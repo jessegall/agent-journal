@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type ConnectProjectSetupPage = {
 skipLabel: string,
 skipHref: string,
@@ -65,6 +65,9 @@ skipHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type ProjectActionsData = {
+readonly actions: PageActionData[],
+};
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -73,6 +76,29 @@ readonly folder: string | null,
 readonly remote: string | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'linked';
+export type ProjectListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly hasActions: boolean,
+};
+export type ProjectReaderData = {
+readonly title: string,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly fields: ReaderFieldData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly sections: ReaderSectionData[],
+};
 export type ProjectResource = {
 readonly id: string,
 readonly actorId: string,
@@ -85,6 +111,7 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ProjectsConnectedSetupPage = {
@@ -101,12 +128,14 @@ export type ProjectsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ProjectsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ReadySetupPage = {

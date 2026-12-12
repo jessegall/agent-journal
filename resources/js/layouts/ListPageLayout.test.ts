@@ -31,6 +31,7 @@ const rows = [
         icon: "agents",
         mark: null,
         markLabel: null,
+        hasActions: false,
     },
     {
         key: "subagent",
@@ -40,6 +41,7 @@ const rows = [
         icon: "agents",
         mark: "failed",
         markLabel: "Failed",
+        hasActions: false,
     },
 ] as const;
 
@@ -70,11 +72,15 @@ describe("ListPageLayout", () => {
                             isDrafted: false,
                             optionsLabel: null,
                             only: [],
+                            method: "get" as const,
+                            confirm: null,
                         },
                     ],
                     isDrafted: false,
                     optionsLabel: "More ways to add a profile",
                     only: [],
+                    method: "get" as const,
+                    confirm: null,
                 },
                 secondary: [],
                 menu: {
@@ -89,6 +95,8 @@ describe("ListPageLayout", () => {
                             isDrafted: false,
                             optionsLabel: null,
                             only: [],
+                            method: "get" as const,
+                            confirm: null,
                         },
                     ],
                 },
@@ -126,6 +134,8 @@ describe("ListPageLayout", () => {
             isDrafted: false,
             optionsLabel: null,
             only: [],
+            method: "get" as const,
+            confirm: null,
         };
         const primary = {
             label: "Add profile",
@@ -136,6 +146,8 @@ describe("ListPageLayout", () => {
             isDrafted: false,
             optionsLabel: "More ways",
             only: [],
+            method: "get" as const,
+            confirm: null,
         };
         const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
@@ -169,6 +181,8 @@ describe("ListPageLayout", () => {
             isDrafted: false,
             optionsLabel: null,
             only: [],
+            method: "get" as const,
+            confirm: null,
         };
         const actions = { primary, secondary: [] };
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
@@ -216,6 +230,8 @@ describe("ListPageLayout", () => {
             isDrafted: false,
             optionsLabel: null,
             only: [],
+            method: "get" as const,
+            confirm: null,
         };
         const form: CreationFormData = {
             dialog: "notes.create",

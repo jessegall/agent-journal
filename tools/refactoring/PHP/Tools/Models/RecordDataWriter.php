@@ -55,6 +55,7 @@ final class RecordDataWriter extends RefactorTool
     private const array SUFFIXES = [
         'toRecordReader' => 'ReaderData',
         'toListItem' => 'ListItemData',
+        'recordActions' => 'ActionsData',
     ];
 
     /**
@@ -73,7 +74,7 @@ final class RecordDataWriter extends RefactorTool
     private function moveBuilders(CodebaseTree $tree): void
     {
         foreach ($tree->files(RecordDataValidator::BUILDERS) as $file) {
-            foreach ($file->nodesOf(Class_::class) as $class) {
+            foreach (array_filter($file->nodesOf(Class_::class), RecordDataValidator::isRecord(...)) as $class) {
                 foreach (self::SUFFIXES as $name => $suffix) {
                     $builder = $class->getMethod($name);
 

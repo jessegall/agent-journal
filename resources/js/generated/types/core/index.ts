@@ -398,6 +398,9 @@ readonly isHosted: boolean,
 readonly isDevelopment: boolean,
 };
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
+export type JournalData = object;
+export type JournalDto = object;
+export type JournalResource = object;
 export type KnownOptionData = {
 readonly names: string[],
 readonly takesValue: boolean,
@@ -472,11 +475,13 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
+readonly hasActions: boolean,
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ListPagePagerData = {
@@ -598,7 +603,10 @@ readonly options: PageActionData[],
 readonly isDrafted: boolean,
 readonly optionsLabel: string | null,
 readonly only: string[],
+readonly method: PageActionMethod,
+readonly confirm: string | null,
 };
+export type PageActionMethod = 'get' | 'post' | 'delete';
 export type PageActionSetData = {
 readonly primary?: PageActionData,
 readonly secondary: PageActionData[],
@@ -668,6 +676,9 @@ readonly lines: ReaderLineData[],
 export type ReaderStateData = {
 readonly label: string,
 readonly tone: StateTone,
+};
+export type RecordActionsData = {
+readonly actions: PageActionData[],
 };
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
@@ -775,6 +786,7 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
+readonly hasActions: boolean,
 };
 export type SetupOptionData = {
 readonly choice: string,
@@ -812,6 +824,7 @@ export type SetupsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ShellData = {

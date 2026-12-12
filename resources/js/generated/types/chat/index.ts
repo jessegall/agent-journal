@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, CreationOptionData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -126,6 +126,7 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
+readonly hasActions: boolean,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -227,12 +228,14 @@ export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ChatsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type CreateChatData = {
@@ -263,17 +266,20 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
+readonly hasActions: boolean,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type FilesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type NewChatAccountData = {

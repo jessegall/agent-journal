@@ -20,8 +20,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 
 /**
- * A model never builds its reader or its list item: toRecordReader() is return XReaderData::from($this) and
- * toListItem() is return XListItemData::from($this), the building in the Data's from<Model>() method.
+ * A model never builds its reader, its list item or its actions: toRecordReader(), toListItem() and recordActions() are
+ * each return X::from($this), the building in the Data's from<Model>() method.
  *
  * @extends CodeValidator<string>
  */
@@ -35,11 +35,21 @@ final readonly class RecordDataValidator extends CodeValidator
     public const array BUILDERS = [
         'toRecordReader',
         'toListItem',
+        'recordActions',
+    ];
+
+    /**
+     * The contracts of a record a page shows.
+     */
+    private const array RECORD_CONTRACTS = [
+        'ListedRecord',
+        'ReadableRecord',
+        'ActionableRecord',
     ];
 
     public function key(): string
     {
-        return 'record-data:1';
+        return 'record-data:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -47,6 +57,10 @@ final readonly class RecordDataValidator extends CodeValidator
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if (! self::isRecord($class)) {
+                continue;
+            }
+
             foreach (self::BUILDERS as $name) {
                 $builder = $class->getMethod($name);
 
@@ -67,6 +81,20 @@ final readonly class RecordDataValidator extends CodeValidator
     public function fixingTool(): RefactorTool
     {
         return new RecordDataWriter();
+    }
+
+    /**
+     * Whether the class is a record a page shows: it implements ListedRecord, ReadableRecord or ActionableRecord.
+     */
+    public static function isRecord(Class_ $class): bool
+    {
+        foreach ($class->implements as $interface) {
+            if (in_array($interface->getLast(), self::RECORD_CONTRACTS, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -115,7 +143,7 @@ final readonly class RecordDataValidator extends CodeValidator
                         'a reader built in the model is found and a list item handed to its Data class passes',
                         ['tests/Fixtures/RecordData/Shelf.php'],
                         [
-                            "20\tShelf::toRecordReader() builds its value itself",
+                            "22\tShelf::toRecordReader() builds its value itself",
                         ],
                     ),
                 ];

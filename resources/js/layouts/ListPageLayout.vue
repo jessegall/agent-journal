@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, useSlots, watch } from "vue";
 import Button from "@components/button/Button.vue";
+import ContextMenu from "@components/menu/ContextMenu.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
@@ -188,6 +189,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                     <template v-if="pager.lastPage > 1">
                         <ListPager v-bind="pager" :only="PAGING_ONLY" />
                     </template>
+                    <ContextMenu />
                 </template>
             </template>
             <template v-if="hasReader()" #reader>

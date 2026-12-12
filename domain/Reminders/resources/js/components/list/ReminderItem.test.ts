@@ -15,6 +15,7 @@ it("shows when the reminder is due and its state", () => {
         icon: "clock",
         mark: null,
         markLabel: null,
+        hasActions: false,
         dueAt: "2026-11-03T12:19:00+00:00",
         state: "Waiting",
     } as const;

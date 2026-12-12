@@ -35,14 +35,19 @@ final class ProjectShowPage extends ProjectsPageLayout
     public ClosureLazy|RecordReaderData $reader;
 
     /**
-     * Linking a folder of the user's machine to the project.
+     * Linking a folder of the user's machine to the project, then the project's own actions.
      *
      * @return list<PageActionData>
      */
     protected function recordActions(): array
     {
+        $link = PageActionData::dialog(self::LINK_LABEL, self::LINK_DIALOG);
+        $project = $this->request->record();
+        $actions = $project->recordActions()->actions;
+
         return [
-            PageActionData::dialog(self::LINK_LABEL, self::LINK_DIALOG),
+            $link,
+            ...$actions,
         ];
     }
 

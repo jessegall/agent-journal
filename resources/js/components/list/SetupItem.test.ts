@@ -18,6 +18,7 @@ const item: SetupListItemData = {
     icon: "settings",
     mark: "busy",
     markLabel: "In progress",
+    hasActions: false,
     actions: [
         { label: "Continue", href: "/setup/connect", change: null },
         { label: "Restart", href: "/setups/welcome", change: "restart" },

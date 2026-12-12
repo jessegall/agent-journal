@@ -9,8 +9,8 @@ use App\Http\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One item of a list page: its key, its label, the line under it, the address it opens, its icon and the mark beside
- * it, such as busy or done.
+ * One item of a list page: its key, its label, the line under it, the address it opens, its icon, the mark beside it,
+ * such as busy or done, and whether its record offers actions in a context menu.
  */
 #[TypeScript]
 class ListPageItemData extends JournalData
@@ -23,6 +23,7 @@ class ListPageItemData extends JournalData
         public readonly Icon $icon,
         public readonly string|null $mark = null,
         public readonly string|null $markLabel = null,
+        public readonly bool $hasActions = false,
     ) {}
 
     /**
@@ -47,5 +48,13 @@ class ListPageItemData extends JournalData
     public function withMark(string $mark, string $label): static
     {
         return clone ($this, ['mark' => $mark, 'markLabel' => $label]);
+    }
+
+    /**
+     * The item whose record offers actions, read when its context menu opens.
+     */
+    public function withActions(): static
+    {
+        return clone ($this, ['hasActions' => true]);
     }
 }

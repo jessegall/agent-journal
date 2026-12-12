@@ -18,6 +18,7 @@ const item: FileListItemData = {
     icon: "file",
     mark: null,
     markLabel: null,
+    hasActions: false,
     shareHref: "/chats/a/uploads/b/share",
     shareLabel: "Move to shared",
 };

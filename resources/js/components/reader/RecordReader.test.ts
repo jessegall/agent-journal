@@ -64,6 +64,8 @@ describe("RecordReader", () => {
             isDrafted: false,
             optionsLabel: null,
             only: [],
+            method: "get" as const,
+            confirm: null,
         };
         const view = mount(RecordReader, {
             attachTo: document.body,

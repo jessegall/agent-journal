@@ -236,6 +236,90 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 store.form = storeForm
 
 /**
+* @see \Domain\Projects\Http\Controllers\DeleteProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/DeleteProjectController.php:35
+* @route '/projects/{project}'
+*/
+export const deleteMethod = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'delete',
+})
+
+deleteMethod.definition = {
+    methods: ["delete"],
+    url: '/projects/{project}',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\DeleteProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/DeleteProjectController.php:35
+* @route '/projects/{project}'
+*/
+deleteMethod.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { project: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            project: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        project: args.project,
+    }
+
+    return deleteMethod.definition.url
+            .replace('{project}', parsedArgs.project.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\DeleteProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/DeleteProjectController.php:35
+* @route '/projects/{project}'
+*/
+deleteMethod.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'delete',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\DeleteProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/DeleteProjectController.php:35
+* @route '/projects/{project}'
+*/
+const deleteMethodForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: deleteMethod.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\DeleteProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/DeleteProjectController.php:35
+* @route '/projects/{project}'
+*/
+deleteMethodForm.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: deleteMethod.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+deleteMethod.form = deleteMethodForm
+
+/**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
@@ -468,6 +552,7 @@ const projects = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     store: Object.assign(store, store),
+    delete: Object.assign(deleteMethod, deleteMethod),
     link: Object.assign(link, link),
     linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),

@@ -1,4 +1,4 @@
-import { Icon, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
@@ -13,6 +13,20 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
+readonly hasActions: boolean,
+};
+export type ReminderReaderData = {
+readonly title: string,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly fields: ReaderFieldData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly sections: ReaderSectionData[],
 };
 export type ReminderResource = {
 readonly id: string,
@@ -27,6 +41,7 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type ReminderStatus = 'waiting' | 'done' | 'cancelled';
@@ -34,12 +49,14 @@ export type RemindersIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type RemindersPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type UpdateReminderData = {

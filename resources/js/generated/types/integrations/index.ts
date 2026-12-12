@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
 readonly token: string | null,
@@ -70,6 +70,29 @@ backHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type IntegrationAccountListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly hasActions: boolean,
+};
+export type IntegrationAccountReaderData = {
+readonly title: string,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly fields: ReaderFieldData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly sections: ReaderSectionData[],
+};
 export type IntegrationAccountResource = {
 readonly id: string,
 readonly actorId: string,
@@ -87,18 +110,21 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type IntegrationsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type IntegrationsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
+recordActions?: PageActionData[],
 selectedKey: string | null,
 };
 export type RepositoryImportResource = {

@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -57,7 +60,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-final class Project extends RootModel implements ListedRecord, ReadableRecord
+final class Project extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use ProjectRelationApi;
@@ -213,6 +216,14 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     public function currentLink(): Option
     {
         return $this->link()->option();
+    }
+
+    /**
+     * The project's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return ProjectActionsData::from($this);
     }
 
     /**

@@ -14,18 +14,21 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
 use App\Http\Data\ListSearchData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Inertia\OptionalProp;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -63,6 +66,11 @@ abstract class ListPageLayout extends PageObject
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
     /**
+     * The request value that names the record a context menu opened on.
+     */
+    private const string RECORD_PARAMETER = 'record';
+
+    /**
      * The first part of every domain class's namespace; the second names the domain's folder.
      */
     #[Hidden, FromContainer(Request::class)]
@@ -90,6 +98,16 @@ abstract class ListPageLayout extends PageObject
     #[Computed]
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
+    }
+
+    /**
+     * The actions of the record a context menu opened on, read only when the menu asks for them.
+     *
+     * @var OptionalProp|list<PageActionData>
+     */
+    #[Computed]
+    public OptionalProp|array $recordActions {
+        get => new OptionalProp($this->readRecordActions(...));
     }
 
     /**
@@ -262,7 +280,7 @@ abstract class ListPageLayout extends PageObject
     private function readResults(): ListResultsData
     {
         $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
-        $items = array_values(array_map($this->itemOf(...), $paginator->items()));
+        $items = array_values(array_map($this->itemWithActionsOf(...), $paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
@@ -270,6 +288,49 @@ abstract class ListPageLayout extends PageObject
         $isBlank = $total === 0 && ! $isNarrowed;
 
         return ListResultsData::from(['items' => $items, 'pager' => $pager, 'total' => $total, 'isBlank' => $isBlank]);
+    }
+
+    /**
+     * The record's item, marked when the record offers actions of its own.
+     *
+     * @param  TModel  $record
+     * @return ListPageItemData
+     */
+    private function itemWithActionsOf(Model $record): ListPageItemData
+    {
+        $item = $this->itemOf($record);
+
+        if ($record instanceof ActionableRecord) {
+            return $item->withActions();
+        }
+
+        return $item;
+    }
+
+    /**
+     * The actions of the listed record the request names; none for a record that offers none.
+     *
+     * @return list<PageActionData>
+     */
+    private function readRecordActions(): array
+    {
+        $key = $this->layoutRequest->string(self::RECORD_PARAMETER)->toString();
+
+        return $this->query()->find($key)->map(self::actionsOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The actions the record offers; none for a record without actions of its own.
+     *
+     * @return list<PageActionData>
+     */
+    private static function actionsOf(Model $record): array
+    {
+        if ($record instanceof ActionableRecord) {
+            return $record->recordActions()->actions;
+        }
+
+        return [];
     }
 
     /**

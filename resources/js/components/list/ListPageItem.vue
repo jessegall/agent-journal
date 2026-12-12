@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import { iconStatusOf } from "@components/icon/iconStatus";
@@ -19,11 +20,16 @@ withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { se
         class="block"
         preserve-scroll
         :data-list-page-row="item.key"
+        :data-context-menu="item.hasActions ? item.key : undefined"
     >
         <ListItem variant="two" :opens="Boolean(item.href)" :static="!item.href" :selected="selected">
             <template v-if="item.icon || $slots.lead" #lead>
                 <slot name="lead">
-                    <ListItemIcon :name="item.icon!" :mark="iconStatusOf(item.mark)" :mark-label="item.markLabel ?? undefined" />
+                    <ListItemIcon
+                        :name="item.icon!"
+                        :mark="iconStatusOf(item.mark)"
+                        :mark-label="item.markLabel ?? undefined"
+                    />
                 </slot>
             </template>
             <template #title
@@ -32,7 +38,11 @@ withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { se
             <template #subline
                 ><slot name="subline">{{ item.line }}</slot></template
             >
-            <template v-if="$slots.trail" #trail><slot name="trail" /></template>
+            <template v-if="$slots.trail || item.hasActions" #trail>
+                <slot name="trail">
+                    <ItemMenuButton />
+                </slot>
+            </template>
         </ListItem>
     </component>
 </template>

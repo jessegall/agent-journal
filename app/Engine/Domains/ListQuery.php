@@ -9,6 +9,7 @@ use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use PhpOption\Option;
 
 /**
  * The records a list page shows, in their order: its own domain's query, which the page narrows and pages, or one page
@@ -39,6 +40,32 @@ final readonly class ListQuery
         $filter($query);
 
         return $query->paginate($size);
+    }
+
+    /**
+     * The record with the key; none when the records hold no such record.
+     *
+     * @return Option<TModel>
+     */
+    public function find(string $key): Option
+    {
+        if ($this->records instanceof LengthAwarePaginator) {
+            $record = array_find($this->records->items(), static fn (Model $item): bool => self::hasKey($item, $key));
+
+            return Option::fromValue($record);
+        }
+
+        $query = clone $this->records;
+
+        return Option::fromValue($query->find($key));
+    }
+
+    /**
+     * Whether the record's key is the key given.
+     */
+    private static function hasKey(Model $record, string $key): bool
+    {
+        return (string) $record->getKey() === $key;
     }
 
     /**
