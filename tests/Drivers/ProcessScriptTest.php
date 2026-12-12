@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use App\Drivers\DockerProcessLauncher;
+use App\Engine\Testing\EngineTestCase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+
+/**
+ * The script in the agent image that runs a process for DockerProcessLauncher, run for real beside the segment script.
+ *
+ * @see DockerProcessLauncher
+ */
+final class ProcessScriptTest extends EngineTestCase
+{
+    private const string SCRIPTS = 'app/Drivers/resources';
+
+    private const string PRINTED = "out\nwrong\n";
+
+    public function test_a_process_keeps_its_output_and_its_group_and_reports_its_end(): void
+    {
+        $folder = $this->scriptFolder();
+
+        $this->runCommand($folder, 'echo out; echo wrong >&2; exit 3');
+
+        $calls = File::get("{$folder}/curl.log");
+        $this->assertSame(self::PRINTED, File::get("{$folder}/processes/process-1.log"));
+        $this->assertMatchesRegularExpression('/^\d+\n$/', File::get("{$folder}/processes/process-1.group"));
+        $this->assertStringContainsString('/shell-segments/process-1', $calls);
+        $this->assertStringContainsString('{"signal":"stopped","exitCode":3}', $calls);
+    }
+
+    public function test_a_stop_ends_the_process_and_what_it_started(): void
+    {
+        $folder = $this->scriptFolder();
+        $script = base_path(self::SCRIPTS.'/journal-process.sh');
+        $running = Process::env($this->environmentIn($folder))->start([
+            'setsid',
+            '--wait',
+            'sh',
+            $script,
+            'process-1',
+            "{$folder}/processes",
+            'sleep 60 & sleep 60',
+        ]);
+
+        Process::run(['sh', base_path(self::SCRIPTS.'/journal-process-stop.sh'), 'process-1', "{$folder}/processes"]);
+
+        $group = trim(File::get("{$folder}/processes/process-1.group"));
+        $this->assertFalse($running->running());
+        $this->assertTrue(Process::run(['sh', '-c', "kill -s 0 -- -{$group}"])->failed());
+    }
+
+    /**
+     * A folder with the segment script on its path, an origin, and a curl that writes down its calls.
+     */
+    private function scriptFolder(): string
+    {
+        $folder = sys_get_temp_dir().'/process-script-'.Str::random(8);
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::put("{$folder}/origin", "http://journal.test\n");
+        File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+        File::copy(base_path(self::SCRIPTS.'/journal-segment.sh'), "{$folder}/bin/journal-segment");
+        File::chmod("{$folder}/bin/curl", 0755);
+        File::chmod("{$folder}/bin/journal-segment", 0755);
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        return $folder;
+    }
+
+    private function runCommand(string $folder, string $command): void
+    {
+        Process::env($this->environmentIn($folder))->run([
+            'sh',
+            base_path(self::SCRIPTS.'/journal-process.sh'),
+            'process-1',
+            "{$folder}/processes",
+            $command,
+        ]);
+    }
+
+    /**
+     * What the scripts find in an agent's container.
+     *
+     * @return array<string, string>
+     */
+    private function environmentIn(string $folder): array
+    {
+        return [
+            'PATH' => "{$folder}/bin:".getenv('PATH'),
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => 'the-token',
+        ];
+    }
+}

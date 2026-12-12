@@ -29,10 +29,13 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\StartProcess\StartProcessCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -73,6 +76,9 @@ final class HandlerRegistry
         RecordFileChangesCommand::class,
         CreateProcessCommand::class,
         FinishProcessCommand::class,
+        CreateBackgroundProcessCommand::class,
+        StartProcessCommand::class,
+        StopProcessCommand::class,
         CreateShellSegmentsCommand::class,
         UpdateShellSegmentCommand::class,
         UpdateActorPresenceCommand::class,

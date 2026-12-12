@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -16,9 +18,11 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
@@ -32,10 +36,15 @@ use PhpOption\Some;
  * @property ProcessStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $name
+ * @property Option<int> $exit_code
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
  * @mixin \Eloquent
@@ -60,6 +69,8 @@ final class Process extends RootModel
         return [
             'status' => ProcessStatus::class,
             'output' => OptionCast::class,
+            'name' => OptionCast::class,
+            'exit_code' => OptionCast::class,
         ];
     }
 
@@ -81,16 +92,51 @@ final class Process extends RootModel
         return $process;
     }
 
+    /**
+     * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
+     */
+    public static function createInBackground(Actor $actor, string $runId, CreateBackgroundProcessData $data): self
+    {
+        $process = new self();
+        $process->id = $process->newUniqueId();
+        $process->actor_id = $actor->getKey();
+        $process->run_id = $runId;
+        $process->tool_call_id = $process->id;
+        $process->name = new Some($data->name);
+        $process->command = $data->command;
+        $process->save();
+        $process->raise(new ProcessCreated($process->id, $process->actor_id));
+
+        return $process;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
-     * Finishes the process with its output.
+     * Finishes the process with its output and the code it ended with.
      */
-    public function finish(ShellCall $call): void
+    public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
-        $this->output = new Some($call->output);
+        $this->output = new Some($data->output);
         $this->status = ProcessStatus::Finished;
+
+        if (! $data->exitCode instanceof Optional) {
+            $this->exit_code = new Some($data->exitCode);
+        }
+
+        $this->save();
+        $this->raise(new ProcessFinished($this->id, $this->actor_id));
+    }
+
+    /**
+     * Stops the process, with what it printed until then.
+     */
+    public function stop(string $output): void
+    {
+        $this->assertRunning();
+        $this->output = new Some($output);
+        $this->status = ProcessStatus::Stopped;
         $this->save();
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
@@ -105,16 +151,64 @@ final class Process extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a process that has finished already.
+     * Refuses a process that has ended already.
      */
     private function assertRunning(): void
     {
-        if ($this->status === ProcessStatus::Finished) {
+        if ($this->status !== ProcessStatus::Running) {
             throw ProcessRefused::finished($this->id);
         }
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to those an agent started in the background that still run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function runningInBackground(Builder $query): void
+    {
+        $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+    }
+
+    /**
+     * Limits the processes to those an agent started in the background in a run for the subject.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inBackgroundOf(Builder $query, string $subject): void
+    {
+        $query->whereNotNull('name')->whereExists(
+            static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'processes.run_id')
+                ->where('driver_runs.subject', $subject),
+        );
+    }
+
+    /**
+     * Orders the processes by when they started, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
+
+    /**
+     * Limits the processes to the actor's.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
 
     /**
      * Limits the processes to those of the tool call in the run.

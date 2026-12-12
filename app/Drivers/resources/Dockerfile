@@ -21,6 +21,11 @@ RUN chmod 0755 /usr/local/bin/journal-file-scan
 
 COPY journal-segment.sh /usr/local/bin/journal-segment
 RUN chmod 0755 /usr/local/bin/journal-segment
+# Runs a process an agent started with the journal's tool, beside its turns.
+COPY journal-process.sh /usr/local/bin/journal-process
+RUN chmod 0755 /usr/local/bin/journal-process
+COPY journal-process-stop.sh /usr/local/bin/journal-process-stop
+RUN chmod 0755 /usr/local/bin/journal-process-stop
 
 # driver
 

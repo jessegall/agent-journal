@@ -20,16 +20,14 @@ final readonly class ShellSegmentController
     public function __construct(private CommandBus $commands, private ShellSegmentCache $segments) {}
 
     /**
-     * Records the report for a segment of the run the token names, refusing an unknown token or another actor's
-     * segment.
+     * Records the report for a segment of the run the token names, or of the background process it was made for,
+     * refusing an unknown token or another actor's segment.
      */
     public function __invoke(Request $request, string $segment): Response
     {
-        $run = DriverRun::query()->issuedToken((string) $request->bearerToken())->option();
-        $owner = $this->segments->actorOf($segment);
-        $isRefused = $run->isEmpty() || $owner->isEmpty() || $owner->get() !== $run->get()->actor_id;
+        $token = (string) $request->bearerToken();
 
-        if ($isRefused) {
+        if (! $this->isAllowedToReport($segment, $token)) {
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
@@ -37,5 +35,24 @@ final readonly class ShellSegmentController
         $this->commands->dispatch(new UpdateShellSegmentCommand($segment, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * Whether the token was made for the segment itself, or for a run of its owner.
+     */
+    private function isAllowedToReport(string $segment, string $token): bool
+    {
+        return $this->segments->acceptsToken($segment, $token) || $this->isFromRunOfOwner($segment, $token);
+    }
+
+    /**
+     * Whether the token names a run of the actor whose tool call holds the segment.
+     */
+    private function isFromRunOfOwner(string $segment, string $token): bool
+    {
+        $run = DriverRun::query()->issuedToken($token)->option();
+        $owner = $this->segments->actorOf($segment);
+
+        return $run->isDefined() && $owner->isDefined() && $owner->get() === $run->get()->actor_id;
     }
 }

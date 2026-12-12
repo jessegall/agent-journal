@@ -16,9 +16,11 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\ProgramStartOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -47,7 +49,10 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         'infinity',
     ];
 
-    private const string AGENT_CONTAINER_PREFIX = 'journal-agent-';
+    /**
+     * The label with the digest of what the container's image was built from, so a changed image replaces it.
+     */
+    private const string IMAGE_LABEL = 'journal.image';
 
     private const int STOP_GRACE_SECONDS = 5;
 
@@ -75,6 +80,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private Filesystem $files,
         private LoginFileWriter $logins,
         private AccountProviderRegistry $providers,
+        private Dispatcher $events,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -93,25 +99,29 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * Stops and removes the actor's agent container; nothing when it has none.
+     * When the actor's running agent container started; none when it has none.
      */
     public function agentContainerStartedAt(string $actorId): Option
     {
-        $name = self::agentContainerName($actorId);
+        $name = new AgentContainer($actorId)->name();
         $container = Option::fromValue($this->docker->inspectNamed($name));
         $running = $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
 
         return $running->map(static fn (ContainerInspection $found): CarbonImmutable => $found->startedAt());
     }
 
+    /**
+     * Stops and removes the actor's agent container; nothing when it has none.
+     */
     public function stopAgentContainer(string $actorId): void
     {
-        $name = self::agentContainerName($actorId);
+        $name = new AgentContainer($actorId)->name();
         $container = Option::fromValue($this->docker->inspectNamed($name));
 
         foreach ($container as $found) {
             $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);
             $this->docker->removeContainer($found->id);
+            $this->events->dispatch(new AgentContainerStopped($actorId));
         }
     }
 
@@ -166,14 +176,14 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $this->docker->buildImage($image);
 
         $stdio = Mount::from([
-            'source' => $this->agentFolderOf($start->actorId),
+            'source' => new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot),
             'target' => Mount::DRIVER_STDIO_FOLDER,
             'isReadOnly' => false,
         ]);
 
         $this->files->ensureDirectoryExists($stdio->source);
         $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
-        $name = self::agentContainerName($start->actorId);
+        $name = new AgentContainer($start->actorId)->name();
 
         $wanted = ContainerStart::from([
             'image' => $image->name(),
@@ -181,6 +191,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             'command' => self::IDLE_COMMAND,
             'hosts' => [self::JOURNAL_HOST => $this->journalAddress],
             'mounts' => [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
+            'labels' => [self::IMAGE_LABEL => basename($image->contextFolder())],
             'workingFolder' => $start->workingFolder,
         ])->withDigestLabel();
 
@@ -205,7 +216,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function startTurn(string $containerId, ProgramStartOptions $start): UnixSocket
     {
         $turnId = strtolower((string) Str::ulid());
-        $source = $this->agentFolderOf($start->actorId)."/{$turnId}";
+        $source = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot)."/{$turnId}";
         $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
         $this->writeArgv($source, $start);
 
@@ -232,24 +243,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         // The program runs as the agent image's own user, which must be able to make its socket in the folder.
         $this->files->chmod($source, self::SHARED_FOLDER_MODE);
         $this->files->put("{$source}/argv.json", $argv);
-    }
-
-    /**
-     * The folder the journal shares with an actor's agent container, one folder inside it per turn.
-     */
-    private function agentFolderOf(string $actorId): string
-    {
-        $folder = strtolower($actorId);
-
-        return "{$this->stdioRoot}/agent-{$folder}";
-    }
-
-    /**
-     * The name of an actor's agent container.
-     */
-    private static function agentContainerName(string $actorId): string
-    {
-        return self::AGENT_CONTAINER_PREFIX.strtolower($actorId);
     }
 
     /**

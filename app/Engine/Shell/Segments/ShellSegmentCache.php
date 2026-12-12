@@ -55,6 +55,28 @@ final readonly class ShellSegmentCache
     }
 
     /**
+     * Keeps a background process as the one segment of a call of its own, with the hash of the token it reports with.
+     */
+    public function registerProcess(string $actorId, string $processId, string $command, string $token): void
+    {
+        $segment = WrappedSegmentData::from(['id' => $processId, 'text' => $command]);
+        $this->register($actorId, $processId, [$segment]);
+        $this->change($processId, ['tokenHash' => self::hashOf($token)]);
+    }
+
+    /**
+     * Whether the token is the one the segment was started with to report its start and end.
+     */
+    public function acceptsToken(string $segmentId, string $token): bool
+    {
+        $record = $this->cache->get($this->segmentKey($segmentId));
+
+        $kept = Option::fromValue($record['tokenHash'] ?? null);
+
+        return $kept->filter(static fn (string $hash): bool => hash_equals($hash, self::hashOf($token)))->isDefined();
+    }
+
+    /**
      * The newest of an actor's recent segments that reads as the command, or starts with it, such as the command with
      * its redirections, and may still be waited for; none when no such segment runs.
      *
@@ -170,7 +192,7 @@ final readonly class ShellSegmentCache
     /**
      * Writes values into a kept segment's record; a segment no longer kept stays unknown.
      *
-     * @param  array<string, float|int>  $values
+     * @param  array<string, float|int|string>  $values
      */
     private function change(string $segmentId, array $values): void
     {
@@ -250,6 +272,14 @@ final readonly class ShellSegmentCache
     private function segmentKey(string $segmentId): string
     {
         return "shell-segment:{$segmentId}";
+    }
+
+    /**
+     * The hash a token is kept as.
+     */
+    private static function hashOf(string $token): string
+    {
+        return hash('sha256', $token);
     }
 
     /**

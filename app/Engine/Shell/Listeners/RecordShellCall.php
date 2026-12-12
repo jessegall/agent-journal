@@ -9,6 +9,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\States\Enums\HookType;
 
@@ -49,7 +50,8 @@ final readonly class RecordShellCall
     private function finish(HookCalled $call, ShellCall $shell): void
     {
         foreach ($this->processes->findByToolCall($call->runId, $shell->toolCallId) as $process) {
-            $this->commands->dispatch(new FinishProcessCommand($process->id, $shell));
+            $data = FinishProcessData::from(['output' => $shell->output]);
+            $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
     }
 }

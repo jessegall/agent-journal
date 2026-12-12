@@ -15,6 +15,7 @@ use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
@@ -26,8 +27,11 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\LoadClassificationDatabase;
 use App\Engine\Shell\Listeners\RecordShellCall;
+use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -78,6 +82,8 @@ final class EngineServiceProvider extends ServiceProvider
         Looping::class => [RecordWorkerHeartbeat::class],
         ActorPresenceUpdated::class => [StopOfflineAgentContainer::class],
         WorkerStarting::class => [LoadClassificationDatabase::class],
+        ShellSegmentStopped::class => [FinishBackgroundProcess::class],
+        AgentContainerStopped::class => [StopProcessesOfContainer::class],
     ];
 
     public function register(): void

@@ -17,10 +17,18 @@ final class ProcessRefused extends RuntimeException
     }
 
     /**
-     * Refuses a process that has finished already.
+     * Refuses a process that has ended already.
      */
     public static function finished(string $processId): self
     {
-        return new self('process.finished', "Process {$processId} has finished already.");
+        return new self('process.finished', "Process {$processId} has ended already.");
+    }
+
+    /**
+     * Refuses a background process of an agent the journal runs no container for.
+     */
+    public static function noContainer(): self
+    {
+        return new self('process.no_container', 'The journal starts processes in an agent\'s own container, and you have none: run the command in the background of your own shell.');
     }
 }

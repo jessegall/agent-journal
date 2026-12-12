@@ -73,6 +73,16 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $this->postJson('/shell-segments/unknown', ['signal' => 'started'], ['Authorization' => 'Bearer '.self::TOKEN])->assertUnauthorized();
     }
 
+    public function test_a_background_process_reports_only_with_the_token_made_for_it(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $this->app->make(ShellSegmentCache::class)->registerProcess($actorId, 'process_1', 'npm', 'process-token');
+
+        $this->postJson('/shell-segments/process_1', ['signal' => 'started'], ['Authorization' => 'Bearer process-token'])->assertNoContent();
+        $this->postJson('/shell-segments/process_1', ['signal' => 'started'], ['Authorization' => 'Bearer wrong'])->assertUnauthorized();
+        $this->postJson('/shell-segments/process_1', ['signal' => 'started'])->assertUnauthorized();
+    }
+
     /**
      * A run of the acting actor with one kept segment of a shell tool call.
      */

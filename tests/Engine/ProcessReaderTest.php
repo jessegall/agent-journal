@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
@@ -40,7 +41,7 @@ final class ProcessReaderTest extends TestDomainTestCase
         $this->listen('PreToolUse', $call);
         $this->listen('PostToolUse', $call);
         $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-2')->get();
-        $finish = new FinishProcessCommand($process->id, $call);
+        $finish = new FinishProcessCommand($process->id, new FinishProcessData(''));
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
     }

@@ -1,33 +1,30 @@
 # Processes
 
-Use `start_process` for work the user should be able to watch. Use your shell for short reads.
+Start a process with `processes_start` for work that keeps running while you go on, so the user can watch it. Use your
+shell for short reads.
 
 ## Starting a process
 
-- Give the process a short name that describes the work, such as “frontend test suite”. Choose the group that
-  describes the command.
-- If no reader matches and you can write one now, follow the Shell readers skill. Start each command
-  separately. Leave off output filters and read the output with `outputs_read`.
+Give the process a short name that describes the work, such as “frontend test suite”. Write the command as you would in
+your shell, without a filter on its output and without `&` at the end.
 
-## Running processes
+## While it runs
 
-Continue other work or end your turn. When the run finishes, use `outputs_read` to check the recorded result.
-Use that result when reporting a test, check or build.
-
-- Use `processes_move_output` when a timed command outlasts its foreground wait and you need its output number.
-- Use `processes_retry` for a lost run you need to start again. Send its original command with a fresh request key.
+Continue other work. When you have nothing left to do until it ends, call `agents_await` with the command and end your
+turn: you are called back when it ends. Read it with `processes_read` before you report its result. Stop a server you
+no longer need with `processes_stop`.
 
 ## Shell or process
 
 Check these questions in order and stop at the first yes.
 
-1. Is it a test, check or build? Use `start_process` and choose the matching group.
-2. Could it run longer than a few seconds, such as a download, an install, a migration or a server? Use `start_process`.
-3. Did the user ask to watch the work, or will they need its result separately? Use `start_process`.
-4. Does it print progress or steps worth showing? Use `start_process`; give an inline reader when no reader matches it.
-5. Is it a quick read you only need for yourself, such as `ls`, `cat`, `rg` or `git status`? Run it in your shell.
-6. Still unsure? Use `start_process`.
+1. Is it a test, a check or a build? Use `processes_start`.
+2. Could it run longer than a few seconds, such as a download, an install, a migration or a server? Use
+   `processes_start`.
+3. Did the user ask to watch the work? Use `processes_start`.
+4. Is it a quick read you only need for yourself, such as `ls`, `cat`, `rg` or `git status`? Run it in your shell.
+5. Still unsure? Use `processes_start`.
 
-## Reading output
+## Reading earlier work
 
-Use `outputs_read` to inspect an existing run. Read the Shell readers skill before writing a reader.
+Use `processes_read` with the id of a process that ended to read what it printed and the code it ended with.

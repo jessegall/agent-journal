@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use App\Drivers\AgentContainer;
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ExecStart;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\Testing\EngineTestCase;
+use Illuminate\Support\Facades\File;
+use PhpOption\None;
+
+/**
+ * A test of what runs in an agent's container, against the Docker mock and shared folders under the test storage.
+ */
+abstract class AgentContainerTestCase extends EngineTestCase
+{
+    protected SeenDocker $docker;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $root = storage_path('framework/testing/driver-stdio-'.uniqid());
+        config(['journal.accounts.driver_stdio_root' => $root]);
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($root));
+
+        $this->docker = new SeenDocker();
+        $this->app->instance(DockerService::class, $this->docker);
+    }
+
+    /**
+     * Signs in an agent whose turn runs in its container and gives the agent's id.
+     */
+    protected function workingAgent(): string
+    {
+        $actorId = $this->actor()->getKey();
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class));
+        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
+        $this->app->make(ProgramLauncher::class)->start($start);
+
+        return $actorId;
+    }
+
+    /**
+     * Starts a process as the agent that is signed in.
+     */
+    protected function startProcess(string $command = 'npm test'): ProcessResource
+    {
+        $data = new CreateBackgroundProcessData('tests', $command);
+
+        return $this->dispatch(new CreateBackgroundProcessCommand($data));
+    }
+
+    /**
+     * Writes what the process printed into the folder it shares with the journal, as its script does in the container.
+     */
+    protected function writeOutput(ProcessResource $process, string $text): void
+    {
+        $root = config()->string('journal.accounts.driver_stdio_root');
+        $folder = new AgentContainer($process->actorId)->sharedFolderIn($root).'/processes';
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/{$process->id}.log", $text);
+    }
+
+    /**
+     * The last command run in the container.
+     */
+    protected function lastExec(): ExecStart
+    {
+        return $this->docker->execs[array_key_last($this->docker->execs)]['start'];
+    }
+}

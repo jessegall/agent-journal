@@ -20,7 +20,11 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void
     {
         $docker = $this->dockerMock();
-        $start = new ProgramStartOptions(self::ACTOR, 'claude', ['--print', '--model', 'haiku'], '/projects/scratch', None::create(), ['JOURNAL_TOKEN' => 't1']);
+        $start = new ProgramStartOptions(self::ACTOR, 'claude', [
+            '--print',
+            '--model',
+            'haiku',
+        ], '/projects/scratch', None::create(), ['JOURNAL_TOKEN' => 't1']);
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $launcher->start($start);
@@ -67,6 +71,16 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame(['container-1'], $docker->removedContainers);
     }
 
+    public function test_an_agent_container_names_what_its_image_was_built_from_so_a_changed_image_replaces_it(): void
+    {
+        $docker = $this->dockerMock();
+
+        $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
+
+        $builtFrom = basename(dirname($docker->builtImages[0]->dockerfile()));
+        $this->assertSame($builtFrom, $docker->startedContainers[0]->labels['journal.image']);
+    }
+
     public function test_stopping_an_agents_container_removes_it(): void
     {
         $docker = $this->dockerMock();
@@ -82,7 +96,11 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_a_separate_session(): void
     {
         $docker = $this->dockerMock();
-        $start = new ProgramStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', 'claude', ['--model', 'haiku', 'Hello'], '/projects/scratch', None::create());
+        $start = new ProgramStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', 'claude', [
+            '--model',
+            'haiku',
+            'Hello',
+        ], '/projects/scratch', None::create());
 
         $this->app->make(DockerProgramLauncher::class)->startTerminal($start);
 

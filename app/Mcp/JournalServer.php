@@ -9,8 +9,11 @@ use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\CreateShellClassificationTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\StartProcessTool;
+use App\Mcp\Tools\StopProcessTool;
 use App\Mcp\Tools\UpdateSettingTool;
 use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
@@ -34,6 +37,9 @@ final class JournalServer extends Server
         SearchTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
+        StartProcessTool::class,
+        ReadProcessTool::class,
+        StopProcessTool::class,
     ];
 
     protected string $name = 'Agent Journal';

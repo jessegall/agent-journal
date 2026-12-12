@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -55,6 +56,7 @@ final class DriverServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
+        $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
     }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Resources\ProcessResource;
 use PhpOption\Option;
 
 /**
@@ -12,6 +14,56 @@ use PhpOption\Option;
  */
 final readonly class ProcessReader
 {
+    /**
+     * The most processes listed at once, and the most lines shown of each.
+     */
+    private const int PROCESSES_LIMIT = 50;
+
+    private const int LINES_LIMIT = 200;
+
+    public function __construct(private ProcessLauncher $launcher) {}
+
+    /**
+     * The process with what it printed so far, cut to its last lines.
+     */
+    public function read(string $processId, int $linesLimit): ProcessResource
+    {
+        $process = Process::query()->findOrFail($processId);
+
+        return $this->withOutput($process->asResource())->withLastLines($linesLimit);
+    }
+
+    /**
+     * The processes agents started in the background while they worked for the subject, each with the last lines it
+     * printed, the newest first.
+     *
+     * @return list<ProcessResource>
+     */
+    public function inBackgroundOf(string $subject): array
+    {
+        return Process::query()
+            ->inBackgroundOf($subject)
+            ->newestFirst()
+            ->limit(self::PROCESSES_LIMIT)
+            ->get()
+            ->map(fn (Process $process): ProcessResource => $this->withOutput($process->asResource()))
+            ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The process with what it printed until now, when it still runs; a process that ended holds its output.
+     */
+    private function withOutput(ProcessResource $process): ProcessResource
+    {
+        if ($process->output->isDefined()) {
+            return $process;
+        }
+
+        return $process->withOutput($this->launcher->outputOf($process->actorId, $process->id));
+    }
+
     /**
      * The process of one shell tool call of a run.
      *

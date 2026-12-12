@@ -58,6 +58,8 @@ services:
             - process-output-data:/app/storage/app/process-output
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
+            # The folders shared with the agents' containers, where the output of their processes is read.
+            - driver-stdio-data:/srv/journal/driver-stdio:ro
             # The system bridge: the machine's folder the installer shared, read only (journal.system_bridge).
             - ${JOURNAL_BRIDGE_FOLDER:-./installer/bridge-off}:/srv/journal/host:ro
             # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
@@ -138,6 +140,8 @@ services:
         command: ["php", "artisan", "schedule:work"]
         volumes:
             - agent-docker-socket:/run/agent-docker
+            # An agent that goes offline has its processes stopped, with their output read from here.
+            - driver-stdio-data:/srv/journal/driver-stdio:ro
         healthcheck:
             test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
             interval: 10s

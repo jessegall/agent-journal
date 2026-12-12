@@ -53,6 +53,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
+ * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
@@ -346,6 +347,17 @@ final class DriverRun extends RootModel
     protected function withSubjects(Builder $query, array $subjects): void
     {
         $query->whereIn('subject', $subjects);
+    }
+
+    /**
+     * Limits the runs to the actor's that have not ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openOfActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId)->where('is_ended', false);
     }
 
     /**

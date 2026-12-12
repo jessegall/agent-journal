@@ -61,6 +61,16 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The newest run of the actor that has not ended; none while the actor runs nothing.
+     *
+     * @return Option<DriverRun>
+     */
+    public function openRunOfActor(string $actorId): Option
+    {
+        return DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
+    }
+
+    /**
      * The subjects among these that a turn works for now.
      *
      * @param  list<string>  $subjects

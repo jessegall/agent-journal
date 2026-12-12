@@ -6,17 +6,17 @@ namespace App\Engine\Shell\Commands\FinishProcess;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Drivers\ShellCall;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 
 /**
- * Finishes a process with what its shell command printed.
+ * Finishes a process with what its command printed and the code it ended with.
  */
 final readonly class FinishProcessCommand extends Command
 {
     public function __construct(
         #[Target(Process::class)]
         public string $processId,
-        public ShellCall $call,
+        public FinishProcessData $data,
     ) {}
 }

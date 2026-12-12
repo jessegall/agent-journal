@@ -6,6 +6,10 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
@@ -53,6 +57,22 @@ final class ChatTerminalPageTest extends EngineTestCase
             ->where('items.0.output', 'a.txt')
             ->where('items.1.output', null)
             ->where('items.1.refusal', 'Not allowed.'));
+    }
+
+    public function test_a_process_the_agent_started_stands_between_its_commands_with_what_it_printed(): void
+    {
+        [$chatId, $runId] = $this->chatWithRun();
+        $agent = $this->current()->actor();
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
+        $process = Process::createInBackground($agent, $runId, new CreateBackgroundProcessData('server', 'npm start'));
+        $this->dispatch(new FinishProcessCommand($process->id, new FinishProcessData('ready')));
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'pwd');
+
+        $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', 3)
+            ->where('items.1.key', $process->id)
+            ->where('items.1.text', $process->command)
+            ->where('items.1.output', 'ready'));
     }
 
     /**
