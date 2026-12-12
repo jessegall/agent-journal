@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Setup;
 
 use App\Http\Exceptions\SetupClosed;
+use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Requests\CreateFirstUserRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -19,7 +20,8 @@ final readonly class CreateFirstUserController
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
     /**
-     * Creates the first user, signs them in and goes on to the accounts step, refusing once a user exists.
+     * Creates the first user from the setup's draft and the password, signs them in and shows the last step, refusing
+     * once a user exists.
      */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
     {
@@ -27,9 +29,12 @@ final readonly class CreateFirstUserController
             throw SetupClosed::firstUserExists();
         }
 
-        $user = User::createFirst($request->name(), $request->email(), $request->password());
+        $session = $request->session();
+        $draft = FirstAccountDraftData::fromSession($session);
+        $user = User::createFirst($draft->firstName, $draft->lastName, $draft->email, $request->password());
         $this->guard->login($user);
+        FirstAccountDraftData::forgetIn($session);
 
-        return $this->redirect->route('setup.accounts');
+        return $this->redirect->route('setup.done');
     }
 }

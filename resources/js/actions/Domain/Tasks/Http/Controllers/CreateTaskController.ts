@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
 * @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
@@ -32,5 +32,27 @@ CreateTaskController.post = (options?: RouteQueryOptions): RouteDefinition<'post
     url: CreateTaskController.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @route '/tasks'
+*/
+const CreateTaskControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateTaskController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
+* @route '/tasks'
+*/
+CreateTaskControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateTaskController.url(options),
+    method: 'post',
+})
+
+CreateTaskController.form = CreateTaskControllerForm
 
 export default CreateTaskController

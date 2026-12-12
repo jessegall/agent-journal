@@ -5,7 +5,7 @@ import Button from "@components/button/Button.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import Field from "@components/form/Field.vue";
 import Icon from "@components/icon/Icon.vue";
-import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { store } from "@/routes/setup/accounts";
 import type { AccountsSetupPage, SetupOptionData } from "@generated/types/core";
 
@@ -29,7 +29,7 @@ function connect(): void {
 </script>
 
 <template>
-    <SetupPageLayout
+    <SetupStepPageLayout
         :header="header"
         :layout="layout"
         is-form
@@ -51,5 +51,5 @@ function connect(): void {
         <template #actions>
             <Button href="/">{{ doneLabel }}</Button>
         </template>
-    </SetupPageLayout>
+    </SetupStepPageLayout>
 </template>

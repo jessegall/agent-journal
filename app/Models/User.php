@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string $first_name
+ * @property string $last_name
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -48,10 +50,12 @@ final class User extends Auth\User implements Actor
     /**
      * The journal's first user.
      */
-    public static function createFirst(string $name, string $email, string $password): self
+    public static function createFirst(string $firstName, string $lastName, string $email, string $password): self
     {
         $user = new self();
-        $user->name = $name;
+        $user->first_name = $firstName;
+        $user->last_name = $lastName;
+        $user->name = trim("{$firstName} {$lastName}");
         $user->email = $email;
         $user->password = $password;
         $user->save();

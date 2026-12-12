@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
 * @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
@@ -32,5 +32,27 @@ CreateChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post
     url: CreateChatController.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @route '/chats'
+*/
+const CreateChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateChatController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @route '/chats'
+*/
+CreateChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateChatController.url(options),
+    method: 'post',
+})
+
+CreateChatController.form = CreateChatControllerForm
 
 export default CreateChatController

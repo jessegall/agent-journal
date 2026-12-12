@@ -21,7 +21,7 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_the_step_offers_both_providers_and_lists_connected_accounts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-        $user = User::createFirst('Ada', 'ada@example.com', 'secret-words');
+        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $data = new CreateAccountData(new ClaudeAccountProvider(), 'Work', 'a-setup-token');
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 

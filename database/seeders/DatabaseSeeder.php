@@ -25,6 +25,6 @@ final class DatabaseSeeder extends Seeder
         $email = (string) config('journal.owner.email');
         $password = (string) config('journal.owner.password');
 
-        User::createFirst($name, $email, $password);
+        User::createFirst($name, '', $email, $password);
     }
 }

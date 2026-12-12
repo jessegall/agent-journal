@@ -5,7 +5,7 @@ import NoteBox from "@components/feedback/NoteBox.vue";
 import Field from "@components/form/Field.vue";
 import Toggle from "@components/form/Toggle.vue";
 import Icon from "@components/icon/Icon.vue";
-import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { store } from "@/routes/login";
 import type { LoginPage } from "@generated/types/core";
 
@@ -38,7 +38,7 @@ function signIn(): void {
 </script>
 
 <template>
-    <SetupPageLayout
+    <SetupStepPageLayout
         :header="header"
         :layout="layout"
         is-form
@@ -88,5 +88,5 @@ function signIn(): void {
                 {{ rememberLabel }}
             </label>
         </div>
-    </SetupPageLayout>
+    </SetupStepPageLayout>
 </template>

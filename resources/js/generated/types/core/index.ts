@@ -231,6 +231,11 @@ readonly position: number,
 readonly reason: string,
 };
 export type DockerImage = object;
+export type DoneSetupPage = {
+nextHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
 readonly label: string,
@@ -264,6 +269,14 @@ readonly subject: string,
 export type DriverRunToolCall = {
 readonly request: DriverRunHookCallResource,
 readonly finish: DriverRunHookCallResource | null,
+};
+export type EmailSetupPage = {
+emailLabel: string,
+email: string,
+backHref: string,
+saveHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type ExecConfigData = {
 readonly Cmd: string[],
@@ -300,6 +313,11 @@ readonly type: string,
 readonly text: string,
 };
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
+export type FirstAccountDraftData = {
+readonly firstName: string,
+readonly lastName: string,
+readonly email: string,
+};
 export type GroupSignal = 'TERM' | 'KILL';
 export type HereDocument = {
 readonly delimiter: string,
@@ -471,6 +489,16 @@ readonly ReadOnly: boolean,
 readonly BindOptions?: BindOptionData,
 };
 export type MountType = 'bind' | 'volume' | 'tmpfs';
+export type NameSetupPage = {
+firstNameLabel: string,
+lastNameLabel: string,
+firstName: string,
+lastName: string,
+backHref: string,
+saveHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type NavigationData = {
 readonly items: NavigationItemData[],
 readonly groups: NavigationGroupData[],
@@ -546,6 +574,15 @@ readonly text: string,
 };
 export type PageObject = object;
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PasswordSetupPage = {
+passwordLabel: string,
+passwordHint: string,
+creatingLabel: string,
+backHref: string,
+createHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
@@ -678,6 +715,10 @@ readonly options: SetupOptionData[],
 readonly isCentred: boolean,
 readonly isWide: boolean,
 };
+export type SetupStepPageLayout = {
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type ShellData = {
 readonly breadcrumbLabel: string,
 readonly actionsLabel: string,
@@ -762,6 +803,11 @@ readonly canShare: boolean,
 export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
+};
+export type WelcomeSetupPage = {
+nextHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type WrappedLine = {
 readonly source: string,

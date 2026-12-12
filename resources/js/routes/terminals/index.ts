@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
 * @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
@@ -42,6 +42,43 @@ bundleDigest.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: bundleDigest.url(options),
     method: 'head',
 })
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
+* @route '/terminal/bundle'
+*/
+const bundleDigestForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundleDigest.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
+* @route '/terminal/bundle'
+*/
+bundleDigestForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundleDigest.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
+* @route '/terminal/bundle'
+*/
+bundleDigestForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundleDigest.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+bundleDigest.form = bundleDigestForm
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
@@ -106,6 +143,43 @@ bundle.head = (args: { digest: string | number } | [digest: string | number ] | 
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
+* @route '/terminal/bundle/{digest}'
+*/
+const bundleForm = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundle.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
+* @route '/terminal/bundle/{digest}'
+*/
+bundleForm.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundle.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
+* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
+* @route '/terminal/bundle/{digest}'
+*/
+bundleForm.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: bundle.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+bundle.form = bundleForm
+
+/**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
 * @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
 * @route '/terminal/sessions'
@@ -138,6 +212,28 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: sessions.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
+* @route '/terminal/sessions'
+*/
+const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: sessions.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
+* @route '/terminal/sessions'
+*/
+sessionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: sessions.url(options),
+    method: 'post',
+})
+
+sessions.form = sessionsForm
 
 const terminals = {
     bundleDigest: Object.assign(bundleDigest, bundleDigest),

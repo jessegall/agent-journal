@@ -17,7 +17,7 @@ final class CreateAccountControllerTest extends EngineTestCase
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
         config(['journal.accounts.root' => $root]);
-        $user = User::createFirst('Ada', 'ada@example.com', 'secret-words');
+        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $account = ['provider' => 'codex', 'label' => 'Work', 'secret' => ' an-api-key '];
 
         $response = $this->actingAs($user)->from('/setup/accounts')->post('/setup/accounts', $account);
@@ -30,7 +30,7 @@ final class CreateAccountControllerTest extends EngineTestCase
 
     public function test_a_provider_the_journal_does_not_run_is_refused(): void
     {
-        $user = User::createFirst('Ada', 'ada@example.com', 'secret-words');
+        $user = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $this->withExceptionHandling();
         $account = ['provider' => 'gemini', 'label' => 'Work', 'secret' => 'a-key'];
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import SetupPageLayout from "./SetupPageLayout.vue";
+import SetupStepPageLayout from "./SetupStepPageLayout.vue";
 import { SLIDE_BACK_FLASH } from "./setupSlide";
 
 const page = vi.hoisted(() => ({ flash: {} as Record<string, unknown> }));
@@ -21,7 +21,7 @@ const layout = {
 
 describe("the setup frame", () => {
     it("draws the bar with its dots, the heading and both buttons", async () => {
-        const view = mount(SetupPageLayout, { props: { header, layout }, global: { stubs: { transition: false } } });
+        const view = mount(SetupStepPageLayout, { props: { header, layout }, global: { stubs: { transition: false } } });
 
         expect(view.get("[data-setup-title]").text()).toBe(header.title);
         expect(view.findAll("[data-step-bar]")).toHaveLength(header.stageCount);
@@ -33,7 +33,7 @@ describe("the setup frame", () => {
     });
 
     it("submits a form page from its primary button and leaves the dots off a page outside the stages", async () => {
-        const view = mount(SetupPageLayout, {
+        const view = mount(SetupStepPageLayout, {
             props: { header: { ...header, stage: null }, layout, isForm: true },
             global: { stubs: { transition: false } },
         });
@@ -46,7 +46,7 @@ describe("the setup frame", () => {
     });
 
     it("holds Back and shows the spinner while the page is pending, and leaves an empty line out", () => {
-        const view = mount(SetupPageLayout, {
+        const view = mount(SetupStepPageLayout, {
             props: { header, layout: { ...layout, line: "" }, isPending: true, pendingLabel: "Creating your account" },
             global: { stubs: { transition: false } },
         });
@@ -58,7 +58,7 @@ describe("the setup frame", () => {
 
     it("puts the leading buttons before the gap and slides in from the left after a Back", () => {
         page.flash = SLIDE_BACK_FLASH;
-        const view = mount(SetupPageLayout, {
+        const view = mount(SetupStepPageLayout, {
             props: { header, layout },
             slots: { leading: "<button data-leading>Copy</button>" },
         });

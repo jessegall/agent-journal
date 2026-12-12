@@ -18,7 +18,7 @@ final class ActorNameReaderTest extends EngineTestCase
 {
     public function test_people_and_agents_are_named_and_an_unknown_actor_is_left_out(): void
     {
-        $person = User::createFirst('Ada', 'ada@example.com', 'secret-words');
+        $person = User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
@@ -26,6 +26,6 @@ final class ActorNameReaderTest extends EngineTestCase
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 
-        $this->assertSame([$person->getKey() => 'Ada', $participant->getKey() => 'Grace'], $names);
+        $this->assertSame([$person->getKey() => 'Ada Lovelace', $participant->getKey() => 'Grace'], $names);
     }
 }

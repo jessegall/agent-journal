@@ -7,36 +7,47 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\CreateFirstUserController;
-use App\Http\Exceptions\SetupClosed;
 use App\Models\User;
 
 #[Tests(CreateFirstUserController::class)]
 final class CreateFirstUserControllerTest extends EngineTestCase
 {
-    private const array FIRST_USER = [
-        'name' => 'Ada',
-        'email' => 'ada@example.com',
-        'password' => 'secret-words',
-        'password_confirmation' => 'secret-words',
-    ];
+    private const string STRONG_PASSWORD = 'Correct-Horse-9';
 
     public function test_without_a_user_every_page_sends_to_the_setup(): void
     {
         $this->get('/login')->assertRedirect('/setup');
     }
 
-    public function test_the_setup_makes_the_first_user_and_signs_them_in(): void
+    public function test_the_password_creates_the_first_user_from_the_draft_and_signs_them_in(): void
     {
-        $this->post('/setup', self::FIRST_USER)->assertRedirect('/setup/accounts');
+        $this->post('/setup/name', ['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+        $this->post('/setup/email', ['email' => 'ada@example.com']);
 
-        $this->assertAuthenticatedAs(User::query()->firstOrFail());
+        $this->post('/setup', ['password' => self::STRONG_PASSWORD])->assertRedirect('/setup/done');
+
+        $user = User::query()->firstOrFail();
+        $this->assertSame(['Ada', 'Lovelace', 'ada@example.com'], [$user->first_name, $user->last_name, $user->email]);
+        $this->assertSame(implode(' ', [$user->first_name, $user->last_name]), $user->name);
+        $this->assertAuthenticatedAs($user);
     }
 
-    public function test_once_a_user_exists_the_setup_is_closed(): void
+    public function test_a_password_that_is_too_easy_to_guess_is_refused(): void
     {
-        User::createFirst('Ada', 'ada@example.com', 'secret-words');
+        $this->post('/setup/name', ['first_name' => 'Ada']);
+        $this->post('/setup/email', ['email' => 'ada@example.com']);
+
+        $this->withExceptionHandling();
+        $this->post('/setup', ['password' => 'short'])->assertSessionHasErrors('password');
+
+        $this->assertFalse(User::query()->exists());
+    }
+
+    public function test_once_a_user_exists_the_setup_sends_to_sign_in(): void
+    {
+        User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
 
         $this->get('/setup')->assertRedirect('/login');
-        $this->assertThrows(fn () => $this->post('/setup', self::FIRST_USER), SetupClosed::class);
+        $this->post('/setup', ['password' => self::STRONG_PASSWORD])->assertRedirect('/login');
     }
 }

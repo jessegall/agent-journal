@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\CreateAccountController::__invoke
 * @see Http/Controllers/Setup/CreateAccountController.php:33
@@ -32,5 +32,27 @@ CreateAccountController.post = (options?: RouteQueryOptions): RouteDefinition<'p
     url: CreateAccountController.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Setup\CreateAccountController::__invoke
+* @see Http/Controllers/Setup/CreateAccountController.php:33
+* @route '/setup/accounts'
+*/
+const CreateAccountControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateAccountController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setup\CreateAccountController::__invoke
+* @see Http/Controllers/Setup/CreateAccountController.php:33
+* @route '/setup/accounts'
+*/
+CreateAccountControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: CreateAccountController.url(options),
+    method: 'post',
+})
+
+CreateAccountController.form = CreateAccountControllerForm
 
 export default CreateAccountController

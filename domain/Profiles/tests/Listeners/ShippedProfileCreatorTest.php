@@ -16,8 +16,8 @@ final class ShippedProfileCreatorTest extends EngineTestCase
 {
     public function test_the_first_user_gets_the_shipped_profiles_once(): void
     {
-        User::createFirst('Ada', 'ada@example.com', 'secret-words');
-        User::createFirst('Grace', 'grace@example.com', 'secret-words');
+        User::createFirst('Ada', 'Lovelace', 'ada@example.com', 'secret-words');
+        User::createFirst('Grace', 'Hopper', 'grace@example.com', 'secret-words');
 
         $names = $this->domain(ProfilesStore::class)->all()->pluck('name')->all();
 
