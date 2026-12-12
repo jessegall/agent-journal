@@ -17,6 +17,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
@@ -54,9 +55,9 @@ final readonly class SessionRunner
 
         return new DriverStartOptions(
             $agent->getKey(),
-            $settings->accountId,
+            new Some($settings->accountId),
             $settings->model,
-            $settings->effort,
+            new Some($settings->effort),
             $settings->workingFolder,
             $resumedSessionId,
             $newSessionId,

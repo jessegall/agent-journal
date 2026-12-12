@@ -46,6 +46,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone.
 - A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
   the model's Resource keeps the same `Option` property through the same cast.
+- An `Option` parameter that every call fills with `new Some(...)` is the plain value (owner 72118); calls in the tests
+  count, so a test that passes `None` keeps it an `Option`. `FilledOptionValidator` lists each, and
+  `php tools/refactor filled-options --apply` makes it plain at its declaration, its calls and its reads.
 - A model makes its Resource with `asResource()`, which is `XResource::from($this)`; every Resource extends Spatie's
   `Resource` and maps its input from snake case.
 - A root's `delete()` removes its children in the same transaction, through cascading foreign keys.

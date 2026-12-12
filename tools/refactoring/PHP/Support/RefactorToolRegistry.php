@@ -20,6 +20,7 @@ use Tools\Refactoring\PHP\Tools\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\EnumCaseReplacer;
+use Tools\Refactoring\PHP\Tools\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\FindAttribute;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
@@ -132,6 +133,7 @@ final class RefactorToolRegistry
         'name-closures' => ClosureNamer::class,
         'name-ternaries' => TernaryNamer::class,
         'ternary-locals' => TernaryLocalWriter::class,
+        'filled-options' => FilledOptionWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'rename-member' => RenameMember::class,
         'hoist-arguments' => ArgumentHoister::class,

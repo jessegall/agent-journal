@@ -111,6 +111,7 @@ use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
+use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
@@ -393,6 +394,7 @@ final class ArchitectureTester
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
         StandaloneTernaryValidator::class,
+        FilledOptionValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

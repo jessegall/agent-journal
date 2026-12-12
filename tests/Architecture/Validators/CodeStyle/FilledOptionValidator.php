@@ -1,0 +1,355 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\CodeStyle;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ProjectNameReader;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\FilledOptionWriter;
+
+/**
+ * An Option parameter of a constructor or static method that every call fills with new Some(...) or Some::create(...)
+ * is needless: it is the plain value. A class of Laravel Data, built from arrays too, is left out.
+ *
+ * @phpstan-type ParameterFact array{type: 'parameter', target: string, position: int, name: string, line: int, path: string}
+ * @phpstan-type CallFact array{type: 'call', target: string, position: int, arguments: list<string>, named: array<string, string>}
+ *
+ * @extends ArchitectureValidator<ParameterFact|CallFact>
+ */
+final readonly class FilledOptionValidator extends ArchitectureValidator
+{
+    private const string OPTION = 'PhpOption\\Option';
+
+    private const string SOME = 'PhpOption\\Some';
+
+    /**
+     * The base classes whose objects are also built from arrays, so not every construction is a call in the code.
+     */
+    private const array BUILT_FROM_ARRAYS = ['Spatie\\LaravelData\\Data', 'Spatie\\LaravelData\\Dto', 'Spatie\\LaravelData\\Resource'];
+
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'filled-option:1';
+    }
+
+    /**
+     * The code and its tests, since a test that passes None is a call the Option serves.
+     */
+    public function paths(): array
+    {
+        return [
+            base_path('app'),
+            ...self::domainCode(),
+            ...array_values(array_filter(self::pathsMatching('tests/*'), self::isOutsideFixtures(...))),
+            base_path('engine-tests'),
+            ...self::domainFolders('tests'),
+        ];
+    }
+
+    /**
+     * Whether a path of the tests folder lies outside its fixtures, which keep their own faults.
+     */
+    private static function isOutsideFixtures(string $path): bool
+    {
+        return basename(rtrim($path, '/')) !== 'Fixtures';
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $path = ProjectNameReader::projectPath($file->path, base_path());
+
+        return [
+            ...self::parametersIn($path, $file->statements),
+            ...self::callsIn($file->statements),
+        ];
+    }
+
+    public function validate(array $facts): array
+    {
+        $findings = [];
+
+        foreach (self::filledOf(array_merge([], ...array_values($facts))) as $parameter) {
+            $findings[] = "{$parameter['path']}:{$parameter['line']}\t{$parameter['target']} \${$parameter['name']}";
+        }
+
+        sort($findings);
+
+        return $findings;
+    }
+
+    public function fixingTool(): RefactorTool
+    {
+        return new FilledOptionWriter();
+    }
+
+    /**
+     * The Option parameters among the facts that every call fills with a Some.
+     *
+     * @param  list<ParameterFact|CallFact>  $facts
+     * @return list<ParameterFact>
+     */
+    public static function filledOf(array $facts): array
+    {
+        $parameters = [];
+        $calls = [];
+
+        foreach ($facts as $fact) {
+            if ($fact['type'] === 'parameter') {
+                $parameters[] = $fact;
+            } else {
+                $calls[$fact['target']][] = $fact;
+            }
+        }
+
+        $filled = [];
+
+        foreach ($parameters as $parameter) {
+            $targetCalls = $calls[$parameter['target']] ?? [];
+
+            if ($targetCalls !== [] && self::isAlwaysFilled($parameter, $targetCalls)) {
+                $filled[] = $parameter;
+            }
+        }
+
+        return $filled;
+    }
+
+    public function message(): string
+    {
+        return 'Take the plain value: every call fills this Option with new Some(...). Fix them all with php tools/'
+            .'refactor filled-options --apply';
+    }
+
+    /**
+     * Each Option parameter of a constructor or static method of the file's classes, outside classes built from arrays.
+     *
+     * @param  array<Node>  $statements
+     * @return list<ParameterFact>
+     */
+    public static function parametersIn(string $path, array $statements): array
+    {
+        $facts = [];
+
+        if (self::isTestPath($path)) {
+            return [];
+        }
+
+        foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
+            $className = $class->namespacedName?->toString();
+
+            if ($className === null || self::isBuiltFromArrays($class)) {
+                continue;
+            }
+
+            foreach ($class->getMethods() as $method) {
+                if ($method->name->toString() !== '__construct' && ! $method->isStatic()) {
+                    continue;
+                }
+
+                foreach ($method->params as $position => $parameter) {
+                    if (self::isOption($parameter)) {
+                        $facts[] = [
+                            'type' => 'parameter',
+                            'target' => self::targetOf($className, $method),
+                            'position' => $position,
+                            'name' => self::nameOf($parameter),
+                            'line' => $parameter->getStartLine(),
+                            'path' => $path,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * Each construction with new and each static call on a named class in the file, with what fills each argument.
+     *
+     * @param  array<Node>  $statements
+     * @return list<CallFact>
+     */
+    public static function callsIn(array $statements): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, New_::class) as $new) {
+            if ($new->class instanceof Name) {
+                $facts[] = self::callFact(self::resolvedOf($new->class).'::__construct', $new->getArgs());
+            }
+        }
+
+        foreach (NodeIndex::findInstanceOf($statements, StaticCall::class) as $call) {
+            $isNamed = $call->class instanceof Name && $call->name instanceof Node\Identifier && ! $call->isFirstClassCallable();
+
+            if ($isNamed && ! in_array(strtolower($call->class->toString()), ['self', 'static', 'parent'], true)) {
+                $target = self::resolvedOf($call->class).'::'.strtolower($call->name->toString());
+                $facts[] = self::callFact($target, $call->getArgs());
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * One call's fact: what fills each argument by its place, and each named one by its name.
+     *
+     * @param  array<Arg>  $arguments
+     * @return CallFact
+     */
+    private static function callFact(string $target, array $arguments): array
+    {
+        $byPosition = [];
+        $byName = [];
+
+        foreach ($arguments as $argument) {
+            $filling = $argument->unpack ? 'spread' : self::fillingOf($argument);
+
+            if ($argument->name !== null) {
+                $byName[$argument->name->toString()] = $filling;
+            } else {
+                $byPosition[] = $filling;
+            }
+        }
+
+        return [
+            'type' => 'call',
+            'target' => $target,
+            'position' => 0,
+            'arguments' => $byPosition,
+            'named' => $byName,
+        ];
+    }
+
+    /**
+     * Whether every call fills the parameter with a Some, and no call spreads its arguments.
+     *
+     * @param  ParameterFact  $parameter
+     * @param  list<CallFact>  $calls
+     * @return bool
+     */
+    private static function isAlwaysFilled(array $parameter, array $calls): bool
+    {
+        foreach ($calls as $call) {
+            $arguments = $call['arguments'];
+            $filling = $call['named'][$parameter['name']] ?? $arguments[$parameter['position']] ?? 'missing';
+
+            if ($filling !== 'some' || in_array('spread', $arguments, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * What fills the argument: a Some made in place, or anything else.
+     */
+    private static function fillingOf(Arg $argument): string
+    {
+        $value = $argument->value;
+        $isNewSome = $value instanceof New_ && $value->class instanceof Name && self::resolvedOf($value->class) === self::SOME;
+        $isSomeCreate = $value instanceof StaticCall && $value->class instanceof Name
+            && self::resolvedOf($value->class) === self::SOME && $value->name instanceof Node\Identifier
+            && $value->name->toString() === 'create';
+
+        return $isNewSome || $isSomeCreate ? 'some' : 'other';
+    }
+
+    /**
+     * Whether the file is a test or a fixture, whose calls count but whose own parameters are not judged.
+     */
+    private static function isTestPath(string $path): bool
+    {
+        $isTest = str_starts_with($path, 'tests/') || str_starts_with($path, 'engine-tests/') || str_contains($path, '/tests/');
+
+        return $isTest && ! str_contains($path, 'tests/Fixtures/');
+    }
+
+    /**
+     * Whether the parameter is typed as an Option.
+     */
+    private static function isOption(Param $parameter): bool
+    {
+        return $parameter->type instanceof Name && self::resolvedOf($parameter->type) === self::OPTION;
+    }
+
+    /**
+     * Whether the class extends a base whose objects are built from arrays too.
+     */
+    private static function isBuiltFromArrays(ClassLike $class): bool
+    {
+        return $class instanceof Class_ && $class->extends !== null
+            && in_array(self::resolvedOf($class->extends), self::BUILT_FROM_ARRAYS, true);
+    }
+
+    /**
+     * The method a call reaches, as Class::method.
+     */
+    private static function targetOf(string $className, ClassMethod $method): string
+    {
+        return $className.'::'.strtolower($method->name->toString());
+    }
+
+    /**
+     * The parameter's name without its dollar sign.
+     */
+    private static function nameOf(Param $parameter): string
+    {
+        return $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+    }
+
+    /**
+     * The full name the name stands for in its file.
+     */
+    public static function resolvedOf(Name $name): string
+    {
+        return $name->getAttribute('resolvedName', $name)->toString();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An Option every call fills with a Some is found; one some call fills with None or an option it has passes.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'an Option every call fills with a Some is found, one filled otherwise somewhere passes',
+                        ['tests/Fixtures/FilledOptions'],
+                        [
+                            "tests/Fixtures/FilledOptions/Greeting.php:18\t"
+                                .'Tests\\Fixtures\\FilledOptions\\Greeting::__construct $sender',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

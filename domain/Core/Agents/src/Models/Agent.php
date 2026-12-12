@@ -37,9 +37,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -217,9 +215,9 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
         return new SessionSettings(
             $this->driver,
-            new Some($this->account_id),
+            $this->account_id,
             $this->model,
-            new Some($this->effort),
+            $this->effort,
             self::WORKING_FOLDER,
             $subject,
             $mounts,
