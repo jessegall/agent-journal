@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors;
 
+use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
+use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Models\Actor;
 
 /**
  * The Actors domain: who acts.
  */
-final readonly class ActorsDomain implements Domain
+final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
 {
     // ----------[ Registration ]----------
 
@@ -25,7 +27,10 @@ final readonly class ActorsDomain implements Domain
 
     public function commands(): array
     {
-        return [CreateActorCommand::class];
+        return [
+            CreateActorCommand::class,
+            UpdateActorCommand::class,
+        ];
     }
 
     public function mcpTools(): array
@@ -74,5 +79,10 @@ final readonly class ActorsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::none();
+    }
+
+    public function actorNameSources(): array
+    {
+        return [ActorsNameSource::class];
     }
 }

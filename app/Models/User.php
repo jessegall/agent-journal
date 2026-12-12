@@ -110,6 +110,11 @@ final class User extends Auth\User implements Actor
 
     // ----------[ Getters ]----------
 
+    public function name(): string
+    {
+        return $this->name;
+    }
+
     public function getKey(): string
     {
         return (string) parent::getKey();

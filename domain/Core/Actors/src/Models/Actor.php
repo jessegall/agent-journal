@@ -6,7 +6,9 @@ namespace Domain\Core\Actors\Models;
 
 use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
+use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Events\ActorCreated;
+use Domain\Core\Actors\Events\ActorUpdated;
 use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
@@ -17,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string $name
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -27,6 +30,15 @@ use Illuminate\Support\Carbon;
 #[Table('actors')]
 final class Actor extends RootModel implements Contracts\Actor
 {
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'name' => '',
+    ];
+
     // ----------[ Constructors ]----------
 
     /**
@@ -41,11 +53,28 @@ final class Actor extends RootModel implements Contracts\Actor
         return $actor;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the actor the name it goes by.
+     */
+    public function updateWith(UpdateActorData $data): void
+    {
+        $this->name = trim($data->name);
+        $this->save();
+        $this->raise(new ActorUpdated($this->getKey()));
+    }
+
     // ----------[ Getters ]----------
 
     public function getKey(): string
     {
         return (string) parent::getKey();
+    }
+
+    public function name(): string
+    {
+        return $this->name;
     }
 
     public function asResource(): ActorResource

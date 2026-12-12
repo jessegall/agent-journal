@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -17,7 +16,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Events\AgentCreated;
+use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
+use Domain\Core\Agents\Listeners\UpdateActorName;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -32,7 +34,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
+final readonly class AgentsDomain implements Domain
 {
     // ----------[ Registration ]----------
 
@@ -66,7 +68,11 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function listeners(): array
     {
-        return [MessageCreated::class => [ReplyToNewMessage::class]];
+        return [
+            MessageCreated::class => [ReplyToNewMessage::class],
+            AgentCreated::class => [UpdateActorName::class],
+            AgentUpdated::class => [UpdateActorName::class],
+        ];
     }
 
     public function migrations(): string
@@ -123,10 +129,5 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
                 Icon::Accounts,
             ),
         );
-    }
-
-    public function actorNameSources(): array
-    {
-        return [AgentNameSource::class];
     }
 }

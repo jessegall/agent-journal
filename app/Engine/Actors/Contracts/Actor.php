@@ -13,4 +13,9 @@ interface Actor
      * The id that names the actor in every table that records it.
      */
     public function getKey(): string;
+
+    /**
+     * The actor's name as people read it.
+     */
+    public function name(): string;
 }

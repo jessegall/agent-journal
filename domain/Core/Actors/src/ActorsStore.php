@@ -7,6 +7,8 @@ namespace Domain\Core\Actors;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
+use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
+use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
 use PhpOption\Option;
@@ -46,5 +48,13 @@ final readonly class ActorsStore implements ResourceStore
     public function create(): ActorResource
     {
         return $this->commands->dispatch(new CreateActorCommand());
+    }
+
+    /**
+     * Gives an actor the name it goes by.
+     */
+    public function update(string $actorId, UpdateActorData $data): ActorResource
+    {
+        return $this->commands->dispatch(new UpdateActorCommand($actorId, $data));
     }
 }

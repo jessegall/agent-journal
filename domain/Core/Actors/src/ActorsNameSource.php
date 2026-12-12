@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Actors;
+
+use App\Engine\Actors\Contracts\ActorNameSource;
+use Domain\Core\Actors\Models\Actor;
+
+/**
+ * The names the actors go by, kept on the actors themselves.
+ */
+final readonly class ActorsNameSource implements ActorNameSource
+{
+    public function namesOf(array $actorIds): array
+    {
+        return Actor::query()->whereKey($actorIds)->pluck('name', 'id')->all();
+    }
+}
