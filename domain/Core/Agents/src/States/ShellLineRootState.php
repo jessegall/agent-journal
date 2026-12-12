@@ -53,7 +53,7 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     public int $toolUses = 0;
 
     /**
-     * The segments of the running tool call the agent is told about once it finishes.
+     * The segments of the running tool call announced to the agent once it finishes.
      *
      * @var list<string>
      */
@@ -115,7 +115,8 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($call->shellCall as $shell) {
-            yield from $this->wrapped($shell);
+            yield from $this->wrapped($shell, $call->workingFolder()->getOrElse(''));
+
             $this->keepUnclassified($shell);
         }
     }
@@ -178,13 +179,19 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * The rewrite of a shell call's line and the command that keeps its segments; nothing when no segment is wrapped.
+     * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's
+     * working folder; nothing when no segment is wrapped.
      *
      * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell): iterable
+    private function wrapped(ShellCall $shell, string $folder): iterable
     {
         $wrapped = $this->wrapper->wrapCommand($shell->command);
+        $segments = [];
+
+        foreach ($wrapped->segments as $segment) {
+            $segments[] = $segment->withoutFolder($folder);
+        }
 
         if (! $wrapped->isWrapped()) {
             return;
@@ -197,7 +204,7 @@ final class ShellLineRootState extends ActorState implements ToolUseCounter
             $shell->toolCallId,
             $shell->command,
             $wrapped->source,
-            $wrapped->segments,
+            $segments,
         );
     }
 

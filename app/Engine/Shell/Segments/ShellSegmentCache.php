@@ -103,15 +103,30 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * Writes values into a kept segment's record.
+     * Writes values into a kept segment's record; a segment no longer kept stays unknown.
      *
      * @param  array<string, float|int>  $values
      */
     private function change(string $segmentId, array $values): void
     {
         $key = $this->segmentKey($segmentId);
-        $record = [...$this->cache->get($key, []), ...$values];
-        $this->cache->put($key, $record, self::KEPT_SECONDS_LIMIT);
+        $record = $this->cache->get($key);
+
+        if ($record === null) {
+            return;
+        }
+
+        $this->cache->put($key, [...$record, ...$values], self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * One kept segment with its times, or none when it is no longer kept.
+     *
+     * @return Option<ShellSegmentTime>
+     */
+    public function segment(string $segmentId): Option
+    {
+        return Option::fromValue($this->timeOf($segmentId));
     }
 
     /**

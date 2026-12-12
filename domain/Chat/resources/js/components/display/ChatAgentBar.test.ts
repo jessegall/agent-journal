@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { expect, it, vi } from "vitest";
 
 const post = vi.fn();
@@ -15,6 +16,7 @@ const bar = {
     active: "npm test",
     isWorking: true,
     agent: {
+        actorId: "01JACTORAAAAAAAAAAAAAAAAAA",
         name: "Ada",
         mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
         line: "Claude · sonnet",
@@ -30,6 +32,7 @@ const bar = {
     openAgentLabel: "Open the agent",
     activityLabel: "Recent activity",
     terminalLabel: "Terminal",
+    thinkingLabel: "thinking",
     stop: {
         url: "/actions/StopDriverRunCommand/r1",
         label: "Stop",
@@ -73,4 +76,23 @@ it("stops the working agent once the question is confirmed", async () => {
         { preserveScroll: true, preserveState: true },
     );
     view.unmount();
+});
+
+it("rolls each command the agent starts into place, program and arguments apart, then shows thinking", async () => {
+    vi.useFakeTimers();
+    const view = mount(ChatAgentBar, { props: { bar }, attachTo: document.body });
+    const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test --watch" };
+
+    await view.setProps({ activity: started });
+    await nextTick();
+    expect(view.get("[data-chat-activity-program]").text()).toBe("npm");
+    expect(view.get("[data-chat-activity-arguments]").text()).toBe("test --watch");
+
+    await vi.advanceTimersByTimeAsync(5300);
+    expect(view.get("[data-chat-activity-line]").text()).toBe("thinking");
+
+    await view.setProps({ activity: { ...started, key: "seg_2", actorId: "01JOTHERAAAAAAAAAAAAAAAAAA" } });
+    expect(view.get("[data-chat-activity-line]").text()).toBe("thinking");
+    view.unmount();
+    vi.useRealTimers();
 });

@@ -23,7 +23,7 @@ import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "
  */
 const props = defineProps<
     Required<Pick<ChatShowPage, "layout" | "entries">> &
-        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "edits" | "agentBar">>
+        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "edits" | "agentBar" | "agentActivity">>
 >();
 
 const form = useForm({ body: "", repliesToMessageId: null as string | null, files: [] as File[] });
@@ -266,6 +266,7 @@ watch(() => props.entries, markRead, { immediate: true });
                 <template v-if="agentBar">
                     <ChatAgentBar
                         :bar="agentBar"
+                        :activity="agentActivity"
                         @activity="openPanelOf('activity')"
                         @terminal="openPanelOf('terminal')"
                     />

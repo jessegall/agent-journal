@@ -39,6 +39,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     private const string TERMINAL_LABEL = 'Terminal';
 
+    private const string THINKING_LABEL = 'thinking';
+
     private const string MODEL_LABEL = 'Model';
 
     private const string EFFORT_LABEL = 'Effort';
@@ -71,6 +73,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,
             self::TERMINAL_LABEL,
+            self::THINKING_LABEL,
             $stop,
         );
     }
@@ -119,7 +122,9 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
         )->getOrElse([]);
 
-        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model->key()}", $href, $settings);
+        $line = "{$mark->label} · {$agent->model->key()}";
+
+        return new ChatAgentData($agent->actor_id, $agent->name, $mark, $line, $href, $settings);
     }
 
     /**

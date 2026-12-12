@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,8 @@ final class ChatAgentData extends Data
      * @param  list<ChatAgentSettingData>  $settings
      */
     public function __construct(
+        #[Ulid]
+        public readonly string $actorId,
         public readonly string $name,
         public readonly DriverMarkData $mark,
         public readonly string $line,

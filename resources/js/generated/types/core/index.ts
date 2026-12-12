@@ -180,6 +180,10 @@ readonly secret: string,
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
+export type CreateShellClassificationData = {
+readonly segment: string,
+readonly actions: Action[],
+};
 export type CreationFieldData = {
 readonly name: string,
 readonly label: string,
@@ -326,6 +330,12 @@ readonly takesValue: boolean,
 readonly isRequired: boolean,
 readonly actions: Action[],
 readonly isUncertain: boolean,
+};
+export type LearnedClassificationResource = {
+readonly id: string,
+readonly shape: string,
+readonly program: string,
+readonly actions: string,
 };
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],

@@ -12,6 +12,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Http\Enums\Icon;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -24,6 +25,7 @@ use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
+use Domain\Chat\Listeners\ShowAgentActivity;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Actors\ActorsDomain;
@@ -78,6 +80,7 @@ final readonly class ChatDomain implements Domain
     {
         return [
             HookCalled::class => [MarkToolUse::class],
+            ShellSegmentStarted::class => [ShowAgentActivity::class],
             ActorActivity::class => [MarkActorActivity::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             MessageCreated::class => [MarkTurnDone::class],

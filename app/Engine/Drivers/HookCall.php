@@ -46,6 +46,18 @@ final readonly class HookCall
     ) {}
 
     /**
+     * The folder the program works in, as its hook reports it; none when it reports none.
+     *
+     * @return Option<string>
+     */
+    public function workingFolder(): Option
+    {
+        $folder = $this->payload['cwd'] ?? null;
+
+        return Option::fromValue(is_string($folder) ? $folder : null);
+    }
+
+    /**
      * The shell command of the call; null when the call is not about the shell.
      */
     public function shellCommand(): string|null

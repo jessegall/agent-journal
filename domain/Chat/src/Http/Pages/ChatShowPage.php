@@ -7,13 +7,16 @@ namespace Domain\Chat\Http\Pages;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
+use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Resolvers\ChatActivityDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
@@ -47,6 +50,9 @@ final class ChatShowPage extends ChatPageLayout
 
     #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class])]
     public LiveProp|ChatAgentBarData $agentBar;
+
+    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class])]
+    public LiveProp|ChatAgentActivityData $agentActivity;
 
     /**
      * @var list<ChatActivityData>

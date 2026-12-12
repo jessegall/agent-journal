@@ -17,4 +17,18 @@ final class WrappedSegmentData extends Data
         public readonly string $id,
         public readonly string $text,
     ) {}
+
+    /**
+     * This segment with the agent's working folder taken out of its text, so it reads as written in that folder.
+     */
+    public function withoutFolder(string $folder): self
+    {
+        if ($folder === '') {
+            return $this;
+        }
+
+        $text = str_replace([rtrim($folder, '/').'/', rtrim($folder, '/')], ['', '.'], $this->text);
+
+        return new self($this->id, $text);
+    }
 }

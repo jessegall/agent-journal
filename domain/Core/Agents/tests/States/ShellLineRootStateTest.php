@@ -33,6 +33,8 @@ final class ShellLineRootStateTest extends EngineTestCase
 
     private const string SAMPLE_NPM_TEST = 'npm test';
 
+    private const string SAMPLE_CAT_NOTES = 'cat notes.md';
+
     private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void
@@ -125,6 +127,18 @@ final class ShellLineRootStateTest extends EngineTestCase
         $this->dispatch(new CreateShellClassificationCommand($actorId, $data));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    public function test_the_kept_segments_read_as_written_in_the_agents_working_folder(): void
+    {
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $shell = new ShellCall('toolu_6', 'cat /work/app/notes.md', '');
+        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
+
+        $this->dispatch(new ListenHookCommand($actorId, $call));
+
+        $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_6')[0];
+        $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->text);
     }
 
     /**

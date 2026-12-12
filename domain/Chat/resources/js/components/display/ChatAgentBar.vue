@@ -1,25 +1,65 @@
 <script setup lang="ts">
 import ChatStopButton from "../button/ChatStopButton.vue";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import type { ChatAgentBarData } from "@generated/types/chat";
+import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
 import ChatAgentMenu from "./ChatAgentMenu.vue";
+import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
- * The bar under a chat's composer: on the left what the agent is doing now, the command it runs or that it is idle;
- * on the right the agent and its menu.
+ * The bar under a chat's composer: on the left what the agent is doing now, each command it starts rolling up into
+ * place, thinking after a quiet while, or idle; on the right the agent and its menu.
  */
-const props = defineProps<{ bar: ChatAgentBarData }>();
+const props = defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData }>();
 const emit = defineEmits<{ activity: []; terminal: [] }>();
 
+const queue = useActivityQueue();
 const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
+const isRolling = computed(() => props.bar.isWorking && (queue.shown.value !== null || queue.isThinking.value));
+const lineKey = computed(() => (queue.isThinking.value ? "thinking" : (queue.shown.value?.key ?? "none")));
+
+watch(
+    () => props.activity?.key,
+    () => {
+        const activity = props.activity;
+        const isOwnAgent = activity !== undefined && activity.key !== "" && activity.actorId === props.bar.agent?.actorId;
+
+        if (isOwnAgent) {
+            queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
+        }
+    },
+);
+
+watch(
+    () => props.bar.isWorking,
+    (isWorking) => {
+        if (!isWorking) {
+            queue.clear();
+        }
+    },
+);
 </script>
 
 <template>
     <div class="flex min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
         <span class="flex min-w-0 items-center gap-2">
-            <span class="min-w-0 truncate font-mono" data-running-command>
-                <StateBadge :label="bar.active" :tone="tone" />
+            <span class="relative flex min-w-0 items-center overflow-hidden font-mono" data-running-command>
+                <template v-if="isRolling">
+                    <Transition name="roll" mode="out-in">
+                        <span :key="lineKey" class="min-w-0 truncate text-small text-text-2" data-chat-activity-line>
+                            <template v-if="queue.isThinking.value">{{ bar.thinkingLabel }}</template>
+                            <template v-else>
+                                <span data-chat-activity-program>{{ queue.shown.value?.program }}</span>
+                                <span class="text-[10.5px] text-text-3" data-chat-activity-arguments>
+                                    {{ queue.shown.value?.arguments }}</span
+                                >
+                            </template>
+                        </span>
+                    </Transition>
+                </template>
+                <template v-else>
+                    <StateBadge :label="bar.active" :tone="tone" />
+                </template>
             </span>
             <template v-if="bar.stop !== null">
                 <ChatStopButton :stop="bar.stop" />
@@ -30,3 +70,28 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
         </template>
     </div>
 </template>
+
+<style scoped>
+/* A new command rolls up into place: the old one leaves upward, then the new one rises from below. */
+.roll-enter-active {
+    transition:
+        opacity 180ms ease,
+        transform 180ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+.roll-leave-active {
+    transition:
+        opacity 150ms ease,
+        transform 150ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+.roll-enter-from {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.roll-leave-to {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+</style>

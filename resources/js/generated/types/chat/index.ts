@@ -7,6 +7,12 @@ readonly icon: Icon,
 readonly input: string,
 readonly output: string | null,
 };
+export type ChatAgentActivityData = {
+readonly key: string,
+readonly actorId: string,
+readonly program: string,
+readonly arguments: string | null,
+};
 export type ChatAgentBarData = {
 readonly active: string,
 readonly isWorking: boolean,
@@ -15,9 +21,11 @@ readonly menuLabel: string,
 readonly openAgentLabel: string,
 readonly activityLabel: string,
 readonly terminalLabel: string,
+readonly thinkingLabel: string,
 readonly stop: ChatStopData | null,
 };
 export type ChatAgentData = {
+readonly actorId: string,
 readonly name: string,
 readonly mark: DriverMarkData,
 readonly line: string,
@@ -154,6 +162,7 @@ readonly exitCode: number | null,
 export type ChatShowPage = {
 entries: ChatEntryData[],
 agentBar?: ChatAgentBarData,
+agentActivity?: ChatAgentActivityData,
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
 terminal: ChatActivityData[],
@@ -199,7 +208,6 @@ readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
-readonly toolCallId?: string,
 };
 export type CreateChatMessageData = {
 readonly body: string,

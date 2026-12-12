@@ -127,6 +127,18 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ProcessEvent', $listeners);
     }
 
+    public function test_the_agents_activity_starts_empty_and_is_delivered_by_its_broadcast(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+
+        $page = $this->get("/chats/{$chat->id}")->viewData('page');
+        $listeners = json_encode($page['liveProps']['agentActivity'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('.ChatAgentActivityShown', $listeners);
+        $this->assertSame('', $page['props']['agentActivity']['key']);
+    }
+
     public function test_the_tabs_show_the_viewers_chats_oldest_first_so_a_new_chat_is_last(): void
     {
         $actor = $this->actor();
