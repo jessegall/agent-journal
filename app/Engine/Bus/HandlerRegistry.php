@@ -26,6 +26,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
+use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
@@ -69,6 +70,7 @@ final class HandlerRegistry
         FinishProcessCommand::class,
         CreateShellSegmentsCommand::class,
         UpdateShellSegmentCommand::class,
+        CreateShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,
         PushActorStateCommand::class,

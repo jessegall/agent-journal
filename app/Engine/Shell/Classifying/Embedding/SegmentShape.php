@@ -6,6 +6,8 @@ namespace App\Engine\Shell\Classifying\Embedding;
 
 use App\Engine\Shell\Parsing\Dtos\Argument;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Parsing\ShellLineReader;
 
 /**
  * Writes a segment's shape: its program, then each argument as itself when it is an option or a plain word, and as
@@ -24,6 +26,29 @@ final readonly class SegmentShape
      * The most digits a plain word holds; one with more is a value such as a key or an id.
      */
     private const int WORD_DIGIT_LIMIT = 4;
+
+    public function __construct(private ShellLineReader $reader) {}
+
+    /**
+     * The shape of the first segment of a command, its program as written; the command itself when it runs no
+     * program the line writes out.
+     */
+    public function ofCommand(string $command): string
+    {
+        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
+
+        if ($segments === []) {
+            return $command;
+        }
+
+        $name = $segments[0]->programName()->filterNot(self::isBlank(...));
+
+        if ($name->isEmpty()) {
+            return $command;
+        }
+
+        return $this->of($segments[0], basename($name->get()));
+    }
 
     /**
      * The shape of the segment run by this program.
@@ -104,5 +129,13 @@ final readonly class SegmentShape
         $digits = strlen((string) preg_replace('/\D/', '', $text));
 
         return preg_match(self::PLAIN_WORD, $text) === 1 && $digits <= self::WORD_DIGIT_LIMIT;
+    }
+
+    /**
+     * Whether a program name is empty.
+     */
+    private static function isBlank(string $name): bool
+    {
+        return $name === '';
     }
 }

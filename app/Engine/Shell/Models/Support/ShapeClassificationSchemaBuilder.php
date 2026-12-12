@@ -80,6 +80,7 @@ final readonly class ShapeClassificationSchemaBuilder
                 nearest_similarity double precision
             )
             SQL);
+        $this->createLearnedTableIfMissing($connection);
         $this->createNearestShapeFunction($connection);
     }
 
@@ -94,6 +95,24 @@ final readonly class ShapeClassificationSchemaBuilder
     }
 
     /**
+     * Creates the table of the classifications agents gave, which a rebuild never clears.
+     */
+    private function createLearnedTableIfMissing(Connection $connection): void
+    {
+        $connection->statement(<<<'SQL'
+            create table if not exists shell_dynamic_learned_classifications (
+                id char(26) primary key,
+                shape text not null unique,
+                program text not null,
+                actions text not null,
+                actor_id text not null,
+                created_at timestamp(0) without time zone,
+                updated_at timestamp(0) without time zone
+            )
+            SQL);
+    }
+
+    /**
      * Creates the function that reads a shape's actions, or those of its nearest labelled shape.
      */
     private function createNearestShapeFunction(Connection $connection): void
@@ -103,12 +122,18 @@ final readonly class ShapeClassificationSchemaBuilder
             returns table (shape text, program text, actions text, similarity double precision)
             language sql stable
             as $$
+                select learned.shape, learned.program, learned.actions, 1.0 as similarity
+                from shell_dynamic_learned_classifications as learned
+                where learned.shape = target_shape
+                union all
                 select labelled.shape, labelled.program, labelled.actions,
                     case when labelled.shape = target.shape then 1.0 else target.nearest_similarity end as similarity
                 from shell_dynamic_shape_classifications as target
                 join shell_dynamic_shape_classifications as labelled
                     on labelled.shape = coalesce(target.nearest_shape, target.shape) and labelled.actions is not null
                 where target.shape = target_shape
+                order by similarity desc nulls last
+                limit 1
             $$
             SQL);
     }

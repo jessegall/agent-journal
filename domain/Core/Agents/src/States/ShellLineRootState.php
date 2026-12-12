@@ -6,40 +6,132 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Settings\Settings;
+use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
+use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Embedding\SegmentShape;
+use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
+use App\Engine\Shell\Events\ShellClassificationCreated;
+use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Shell\Wrapping\LineWrapper;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
+use App\Mcp\Tools\CreateShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
 
 /**
  * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
- * the journal.
+ * the journal, and has the agent classify the segments the journal could not, holding its tools after a few uses.
  */
 #[RootState(Actor::class)]
 #[StateType('agents.shell_line')]
-final class ShellLineRootState extends ActorState
+final class ShellLineRootState extends ActorState implements ToolUseCounter
 {
-    public function __construct(private readonly LineWrapper $wrapper) {}
+    public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
+
+    private const string REFUSAL = 'Classify the shell commands the journal could not classify with '
+        .CreateShellClassificationTool::NAME.' first.';
+
+    /**
+     * The segments the agent ran that the journal could not classify, by their shape.
+     *
+     * @var array<string, string>
+     */
+    public array $unclassified = [];
+
+    /**
+     * The tools the agent used while a segment waited for its classification.
+     */
+    public int $toolUses = 0;
+
+    public function __construct(
+        private readonly LineWrapper $wrapper,
+        private readonly ShellLineReader $reader,
+        private readonly CommandClassifier $classifier,
+        private readonly SegmentShape $shapes,
+        private readonly Settings $settings,
+    ) {}
+
+    /**
+     * The countdown that holds the agent's tools while a segment waits for its classification.
+     *
+     * @return list<ToolUseCountdown>
+     */
+    public function behaviours(): array
+    {
+        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
+
+        return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
+    }
+
+    /**
+     * Whether a segment the agent ran waits for its classification.
+     */
+    public function isCounting(): bool
+    {
+        return $this->unclassified !== [];
+    }
+
+    /**
+     * The tools the agent used while a segment waited for its classification.
+     */
+    public function countedToolUses(): int
+    {
+        return $this->toolUses;
+    }
+
+    /**
+     * Counts one more tool use while a segment waits for its classification.
+     */
+    public function countToolUse(): void
+    {
+        $this->toolUses++;
+    }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, and keeps those
-     * segments.
+     * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
+     * segments, and asks the agent to classify each segment the journal could not.
      *
-     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand>
+     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand|ContextLine>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($call->shellCall as $shell) {
             yield from $this->wrapped($shell);
+            yield from $this->classificationRequests($shell);
         }
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Forgets a segment once any agent classified its shape, and starts the count again once none waits.
+     *
+     * @return iterable<never>
+     */
+    public function onShellClassificationCreated(ShellClassificationCreated $event): iterable
+    {
+        unset($this->unclassified[$event->shape]);
+
+        if (! $this->isCounting()) {
+            $this->toolUses = 0;
+        }
+
+        return [];
     }
 
     // ----------[ Internals ]----------
@@ -66,5 +158,51 @@ final class ShellLineRootState extends ActorState
             $wrapped->source,
             $wrapped->segments,
         );
+    }
+
+    /**
+     * Keeps each segment of the line the journal could not classify, and asks the agent to classify it.
+     *
+     * @return iterable<ContextLine>
+     */
+    private function classificationRequests(ShellCall $shell): iterable
+    {
+        $line = $this->reader->read($shell->command, ShellDialect::Bash);
+        $classification = $this->classifier->classify($line);
+
+        foreach ($line->segments as $index => $segment) {
+            yield from $this->requestFor($line, $segment, $classification->segments[$index]);
+        }
+    }
+
+    /**
+     * Asks the agent to classify one segment the journal could not, unless it already waits for that.
+     *
+     * @return iterable<ContextLine>
+     */
+    private function requestFor(ShellLine $line, CommandSegment $segment, SegmentClassification $classified): iterable
+    {
+        $isUnknownToRules = ! $classified->isKnown() && array_all($classified->unresolved, self::isUnknownToRules(...));
+        $text = $line->textOf($segment);
+        $shape = $this->shapes->ofCommand($text);
+
+        if (! $isUnknownToRules || array_key_exists($shape, $this->unclassified)) {
+            return;
+        }
+
+        $this->unclassified[$shape] = $text;
+        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
+
+        $tool = CreateShellClassificationTool::NAME;
+
+        yield new ContextLine("The journal could not classify the command `{$text}`. Classify it with {$tool} (the command as shown here and every action it takes) within your next {$limit} tool uses.");
+    }
+
+    /**
+     * Whether a reason only says the rules lack the program, subcommand or option.
+     */
+    private static function isUnknownToRules(UnresolvedReason $reason): bool
+    {
+        return $reason->isUnknownToRules();
     }
 }

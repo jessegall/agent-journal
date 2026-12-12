@@ -11,6 +11,7 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\States\Enums\HookType;
 
 /**
  * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
@@ -67,21 +68,23 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
-     * Claude runs a rewritten shell line it is handed in place of the one it asked for, with the context lines.
+     * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it asked for, only
+     * from the hook's own output.
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
-        if ($response->shellCommand->isEmpty()) {
+        $isToolRequest = HookType::tryFrom($call->event) === HookType::ToolRequested;
+        $hasHookOutput = $response->shellCommand->isDefined() || $response->context !== '';
+
+        if (! $isToolRequest || ! $hasHookOutput) {
             return parent::passedReplyOf($call, $response);
         }
 
-        $input = [...$call->payload['tool_input'], 'command' => $response->shellCommand->get()];
         $output = [
-            'hookEventName' => 'PreToolUse',
-            'permissionDecision' => 'allow',
-            'updatedInput' => $input,
+            'hookEventName' => HookType::ToolRequested->value,
+            ...$this->rewriteOf($call, $response),
             'additionalContext' => $response->context,
         ];
         $reply = ['hookSpecificOutput' => array_filter($output, self::isFilled(...))];
@@ -91,6 +94,22 @@ final readonly class HookProtocol extends JsonHookProtocol
             'stderr' => '',
             'exitCode' => 0,
         ];
+    }
+
+    /**
+     * The part of the reply that has Claude run the rewritten shell line; nothing when the line was not rewritten.
+     *
+     * @return array<string, mixed>
+     */
+    private function rewriteOf(HookCall $call, HookResponse $response): array
+    {
+        if ($response->shellCommand->isEmpty()) {
+            return [];
+        }
+
+        $input = [...$call->payload['tool_input'], 'command' => $response->shellCommand->get()];
+
+        return ['permissionDecision' => 'allow', 'updatedInput' => $input];
     }
 
     /**

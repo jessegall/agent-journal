@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Settings\Settings;
+use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
+use App\Engine\Shell\Data\CreateShellClassificationData;
+use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\Tools\CreateShellClassificationTool;
 use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\States\ShellLineRootState;
 use PhpOption\None;
@@ -25,6 +32,8 @@ final class ShellLineRootStateTest extends EngineTestCase
     private const string SAMPLE_NPM_CI = 'npm ci';
 
     private const string SAMPLE_NPM_TEST = 'npm test';
+
+    private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void
     {
@@ -68,6 +77,51 @@ final class ShellLineRootStateTest extends EngineTestCase
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
         $this->assertTrue($reply->shellCommand->isEmpty());
+    }
+
+    public function test_a_command_the_journal_cannot_classify_is_requested_once(): void
+    {
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $first = $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out');
+        $again = $this->shellRequestOf($actorId, 'toolu_5', 'zork --fast other/out');
+
+        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context);
+        $this->assertStringContainsString(CreateShellClassificationTool::NAME, $first->context);
+        $this->assertSame('', $again->context);
+    }
+
+    public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void
+    {
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineRootState::TOOL_USES_BEFORE_CLASSIFYING);
+
+        $replies = [];
+
+        foreach (range(1, $limit + 1) as $use) {
+            $replies[] = $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out')->decision;
+        }
+
+        $this->assertSame(HookDecision::Neutral, $replies[$limit - 1]);
+        $this->assertSame(HookDecision::Deny, $replies[$limit]);
+    }
+
+    public function test_tools_pass_again_once_the_command_is_classified(): void
+    {
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineRootState::TOOL_USES_BEFORE_CLASSIFYING);
+
+        foreach (range(1, $limit) as $use) {
+            $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
+        }
+
+        $data = new CreateShellClassificationData('zork --fast build/out', [Action::Read]);
+        $this->dispatch(new CreateShellClassificationCommand($actorId, $data));
+
+        $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
     }
 
     /**

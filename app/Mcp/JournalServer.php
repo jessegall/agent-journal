@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Tools\CreateLinkTool;
+use App\Mcp\Tools\CreateShellClassificationTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
@@ -28,6 +29,7 @@ final class JournalServer extends Server
      */
     private const array ENGINE_TOOLS = [
         CreateLinkTool::class,
+        CreateShellClassificationTool::class,
         DeleteLinkTool::class,
         SearchTool::class,
         UpdateSettingTool::class,

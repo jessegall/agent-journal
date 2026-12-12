@@ -9,6 +9,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -84,7 +86,14 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(
+                ShellLineRootState::TOOL_USES_BEFORE_CLASSIFYING,
+                'Tool uses an agent may make before it classifies a shell command the journal could not',
+                SettingType::Number,
+                5,
+            ),
+        ];
     }
 
     public function states(): array
