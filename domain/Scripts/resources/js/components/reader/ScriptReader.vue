@@ -6,7 +6,7 @@
 import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
 import { EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { EditorView } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -19,6 +19,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { scriptColorSchemes } from "../../scriptColorSchemes";
+import { scriptKeys } from "../../scriptKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
 
@@ -217,7 +218,7 @@ onMounted(() => {
             scriptMarks,
             syntaxHighlighting(scriptColors),
             autocompletion({ override: [scriptCompletion(vocabulary)], icons: false }),
-            keymap.of([{ key: "Mod-s", run: save }]),
+            scriptKeys(save),
             EditorView.updateListener.of((change) => {
                 const head = change.state.selection.main.head;
                 const line = change.state.doc.lineAt(head);
