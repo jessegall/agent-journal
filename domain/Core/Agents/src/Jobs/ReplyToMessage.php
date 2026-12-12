@@ -41,7 +41,7 @@ final readonly class ReplyToMessage implements ShouldQueue
     }
 
     /**
-     * Runs the turn on the waiting messages and posts its reply once the turn completes.
+     * Runs the turn on the waiting messages and writes the agent's reply in the chat.
      */
     private function reply(
         InboxesApi $inboxes,
@@ -61,14 +61,12 @@ final readonly class ReplyToMessage implements ShouldQueue
         $prompt = $this->promptOf($messages, $writer);
         $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
         $settings = $agent->sessionSettingsFor($this->inboxId, $uploads->mountsFor($actor));
-        $sessionReply = $sessions->request($actor, $settings, $prompt);
+        $reply = $sessions->request($actor, $settings, $prompt);
+        $newestId = $waitingIds[array_key_last($waitingIds)];
 
-        if (! $sessionReply->isCompleted) {
-            return;
+        foreach ($reply as $text) {
+            $inboxes->createReply($this->inboxId, $newestId, CreateMessageData::from(['body' => $text]));
         }
-
-        $data = CreateMessageData::from(['body' => $sessionReply->text]);
-        $inboxes->createReply($this->inboxId, $waitingIds[array_key_last($waitingIds)], $data);
     }
 
     /**

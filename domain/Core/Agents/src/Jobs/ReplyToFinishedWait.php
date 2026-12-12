@@ -59,13 +59,10 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
         $actor = $actors->actorOf($this->actorId);
         $mounts = $uploads->mountsFor($actor);
         $settings = $agent->sessionSettingsFor($inboxId, $mounts);
-        $sessionReply = $sessions->request($actor, $settings, $this->notice);
+        $reply = $sessions->request($actor, $settings, $this->notice);
 
-        if (! $sessionReply->isCompleted) {
-            return;
+        foreach ($reply as $text) {
+            $inboxes->createMessage($inboxId, CreateMessageData::from(['body' => $text]));
         }
-
-        $reply = CreateMessageData::from(['body' => $sessionReply->text]);
-        $inboxes->createMessage($inboxId, $reply);
     }
 }

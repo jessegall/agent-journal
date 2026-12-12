@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Drivers\Listeners\StopOfflineAgentContainer;
+use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
@@ -27,6 +28,7 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
@@ -82,6 +84,7 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ActorPresenceUpdated::class => [StopOfflineAgentContainer::class],
+        DriverRunStopRequested::class => [StopRequestedTurn::class],
         WorkerStarting::class => [LoadClassificationDatabase::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],

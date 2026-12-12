@@ -10,15 +10,18 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Collects one turn of a program: how it ended and its final text.
  */
 final class TurnCollector implements DriverListener
 {
-    public string $finalText = '';
+    private string $finalText = '';
 
-    public bool $isCompleted = false;
+    private bool $isCompleted = false;
 
     /**
      * What the agent wrote at each stop the journal refused, in order.
@@ -54,14 +57,21 @@ final class TurnCollector implements DriverListener
     public function ended(DriverExit $exit): void {}
 
     /**
-     * The turn's reply: all the agent wrote when it wanted to stop, the last time included, each text once.
+     * The agent's reply: all it wrote when it wanted to stop, the last time included, each text once; none for a
+     * turn that failed or ended without a word.
+     *
+     * @return Option<string>
      */
-    public function reply(): SessionReply
+    public function reply(): Option
     {
         $written = $this->writtenTexts();
-        $text = implode("\n\n", $written);
+        $hasReply = $this->isCompleted && $written !== [];
 
-        return new SessionReply($text, $this->isCompleted);
+        if (! $hasReply) {
+            return None::create();
+        }
+
+        return new Some(implode("\n\n", $written));
     }
 
     /**

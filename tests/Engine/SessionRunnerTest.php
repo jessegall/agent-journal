@@ -16,6 +16,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
@@ -57,32 +58,57 @@ final class SessionRunnerTest extends EngineTestCase
     public function test_the_reply_of_a_turn_holds_what_the_agent_wrote_at_a_refused_stop(): void
     {
         $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
-        $this->app->instance(ProgramLauncher::class, $this->launcherRefusingStops($recording, [self::REFUSED_STOP_TEXT, self::REFUSED_STOP_TEXT, '']));
+
+        $this->app->instance(ProgramLauncher::class, $this->launcherRefusingStops($recording, [
+            self::REFUSED_STOP_TEXT,
+            self::REFUSED_STOP_TEXT,
+            '',
+        ]));
+
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, Agent::WORKING_FOLDER, 'inbox:chat');
 
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
 
-        $this->assertTrue($reply->isCompleted);
-        $texts = explode("\n\n", $reply->text);
+        $texts = explode("\n\n", $reply->get());
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
+    }
+
+    public function test_a_turn_stopped_while_its_program_starts_never_gets_the_prompt(): void
+    {
+        $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $stopRun = fn () => $this->dispatch(new StopDriverRunCommand(DriverRun::query()->sole()->id));
+        $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, $stopRun));
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, Agent::WORKING_FOLDER, 'inbox:chat');
+
+        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
+
+        $this->assertTrue($reply->isEmpty());
+        $this->assertDatabaseCount('agent_sessions', 0);
     }
 
     /**
      * A launcher that plays the recording after the run's agent wanted to stop with each of the words and was refused.
      *
      * @param  list<string>  $words
+     * @return ProgramLauncher
      */
     private function launcherRefusingStops(RecordedProgram $recording, array $words): ProgramLauncher
     {
-        $refuseStops = fn () => array_map($this->refuseStop(...), $words);
+        return $this->launcherAfter($recording, fn () => array_map($this->refuseStop(...), $words));
+    }
 
-        return new readonly class($recording, $refuseStops) implements ProgramLauncher
+    /**
+     * A launcher that does the work as the program starts, and then plays the recording.
+     */
+    private function launcherAfter(RecordedProgram $recording, Closure $work): ProgramLauncher
+    {
+        return new readonly class($recording, $work) implements ProgramLauncher
         {
-            public function __construct(private RecordedProgram $recording, private Closure $refuseStops) {}
+            public function __construct(private RecordedProgram $recording, private Closure $work) {}
 
             public function start(ProgramStartOptions $start): ProgramConnection
             {
-                ($this->refuseStops)();
+                ($this->work)();
 
                 return $this->recording->start($start);
             }

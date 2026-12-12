@@ -64,7 +64,7 @@ final class StreamJsonRun extends JsonLinesRun
 
             yield $event;
 
-            if ($event->is($type)) {
+            if ($event->ends($type)) {
                 return;
             }
         }

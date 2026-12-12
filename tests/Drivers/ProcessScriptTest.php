@@ -55,6 +55,28 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertTrue(Process::run(['sh', '-c', "kill -s 0 -- -{$group}"])->failed());
     }
 
+    public function test_a_stop_ends_the_program_of_a_turn(): void
+    {
+        $folder = $this->scriptFolder();
+        File::ensureDirectoryExists("{$folder}/turn-1");
+        File::put("{$folder}/turn-1/argv.json", '["sh", "-c", "sleep 60 & sleep 60"]');
+        File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+        File::chmod("{$folder}/bin/journal-trust-folder", 0755);
+
+        $running = Process::env($this->environmentIn($folder))->start([
+            'setsid',
+            '--wait',
+            'bash',
+            base_path(self::SCRIPTS.'/journal-provider.sh'),
+            "{$folder}/turn-1",
+        ]);
+
+        Process::run(['sh', base_path(self::SCRIPTS.'/journal-process-stop.sh'), 'turn', "{$folder}/processes"]);
+
+        $this->assertFileExists("{$folder}/processes/turn.group");
+        $this->assertFalse($running->running());
+    }
+
     /**
      * A folder with the segment script on its path, an origin, and a curl that writes down its calls.
      */

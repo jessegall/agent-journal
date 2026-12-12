@@ -40,6 +40,19 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 
+    public function test_a_turn_ends_on_its_result_and_not_on_that_of_a_command_that_ended_in_the_background(): void
+    {
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-finished-task.jsonl'));
+        $events = new EventRecorder();
+        $driver = new StreamJsonDriver($launcher);
+
+        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), $events);
+        $run->send('Answer with the word banana.');
+
+        $this->assertSame(['banana', 'banana'], $events->texts);
+        $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
+    }
+
     public function test_a_resumed_session_starts_with_resume(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));

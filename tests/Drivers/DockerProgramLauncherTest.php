@@ -42,7 +42,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $turn = $docker->execs[1]['start'];
         $this->assertSame(['JOURNAL_TOKEN' => 't1'], $turn->environment);
         $provider = $turn->command[array_key_last($turn->command)];
-        $turnPath = substr($provider, strrpos($provider, ' ') + 1);
+        $turnPath = substr($provider, strrpos($provider, ' ') + 1, -strlen(',setsid'));
         $this->assertMatchesRegularExpression('#^/run/journal-driver/[0-9a-z]{26}$#', $turnPath);
         $turnFolder = $container->mounts[0]->source.substr($turnPath, strlen(Mount::DRIVER_STDIO_FOLDER));
         $argv = json_decode((string) file_get_contents($turnFolder.'/argv.json'), true);

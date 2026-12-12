@@ -25,6 +25,10 @@ final readonly class StreamJsonEvent
 
     private const string RESULT = 'result';
 
+    private const string ORIGIN = 'origin';
+
+    private const string ORIGIN_TYPE = 'kind';
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -52,11 +56,26 @@ final readonly class StreamJsonEvent
     }
 
     /**
-     * Whether the event is the turn's result.
+     * Whether the event is the result of the turn the journal requested. A turn Claude starts by itself, to note that a
+     * command in the background ended, names its origin.
      */
     public function isResult(): bool
     {
-        return $this->is(StreamJsonEventType::Result);
+        $hasOrigin = $this->line->text(self::ORIGIN, self::ORIGIN_TYPE) !== '';
+
+        return $this->is(StreamJsonEventType::Result) && ! $hasOrigin;
+    }
+
+    /**
+     * Whether the event ends the wait for one of this type.
+     */
+    public function ends(StreamJsonEventType $type): bool
+    {
+        if ($type === StreamJsonEventType::Result) {
+            return $this->isResult();
+        }
+
+        return $this->is($type);
     }
 
     /**
