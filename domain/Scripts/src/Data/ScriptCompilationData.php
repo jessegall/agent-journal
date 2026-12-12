@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Scripts\Language\ParsedScript;
-use Domain\Scripts\Language\ScriptParser;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -41,25 +40,9 @@ final class ScriptCompilationData extends JournalData
             return self::from(['problems' => [self::problemOf($error)], 'flows' => []]);
         }
 
-        return self::from(['problems' => self::problemsOf($parsed), 'flows' => $parsed->handlers]);
-    }
+        $problems = array_map(self::problemOf(...), ScriptValidator::problemsOf($parsed));
 
-    /**
-     * The problems validating the parsed script finds; none when it is runnable.
-     *
-     * @return list<ScriptProblemData>
-     */
-    private static function problemsOf(ParsedScript $parsed): array
-    {
-        try {
-            ScriptValidator::validate($parsed);
-        } catch (ScriptSyntaxError $error) {
-            return [
-                self::problemOf($error),
-            ];
-        }
-
-        return [];
+        return self::from(['problems' => $problems, 'flows' => $parsed->handlers]);
     }
 
     /**

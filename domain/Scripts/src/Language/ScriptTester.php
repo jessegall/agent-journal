@@ -10,6 +10,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an agent, but nothing it gives is carried out.

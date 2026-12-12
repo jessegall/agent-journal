@@ -6,8 +6,8 @@ namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptLanguageGuide;
-use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 
 #[Tests(ScriptLanguageGuide::class)]

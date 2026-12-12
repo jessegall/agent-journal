@@ -10,7 +10,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Responses\RefusalResponder;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Language\ScriptParser;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;

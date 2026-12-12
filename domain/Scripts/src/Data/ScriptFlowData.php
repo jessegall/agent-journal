@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Scripts\Language\Nodes\ScriptHandler;
+use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -29,11 +29,11 @@ final class ScriptFlowData extends JournalData
     /**
      * The flow of the handler.
      */
-    public static function fromHandler(ScriptHandler $handler): self
+    public static function fromHandler(HandlerNode $handler): self
     {
         return self::from([
             'trigger' => $handler->trigger,
-            'line' => $handler->line,
+            'line' => $handler->position->line,
             'endLine' => $handler->endLine,
             'steps' => $handler->statements,
         ]);

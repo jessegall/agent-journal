@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language\Lexing\TokenReaders;
+
+use Domain\Scripts\Language\Lexing\ScriptCursor;
+use Domain\Scripts\Language\Lexing\ScriptToken;
+use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use PhpOption\Option;
+
+/**
+ * Reads what compares two values, and the brackets and marks around the values of a command.
+ */
+final readonly class SymbolReader implements TokenReader
+{
+    private const array SYMBOLS = [
+        '==',
+        '!=',
+        '(',
+        ')',
+        ',',
+        ':',
+    ];
+
+    public function reads(ScriptCursor $cursor): bool
+    {
+        return $this->symbolAt($cursor)->isDefined();
+    }
+
+    public function read(ScriptCursor $cursor): ScriptToken
+    {
+        $start = $cursor->position();
+        $symbol = $this->symbolAt($cursor)->getOrElse('');
+        $cursor->advance(strlen($symbol));
+
+        return $cursor->tokenFrom($start, ScriptTokenType::Symbol);
+    }
+
+    /**
+     * The symbol at the cursor, or none.
+     *
+     * @return Option<string>
+     */
+    private function symbolAt(ScriptCursor $cursor): Option
+    {
+        return Option::fromValue(array_find(self::SYMBOLS, $cursor->startsWith(...)));
+    }
+}

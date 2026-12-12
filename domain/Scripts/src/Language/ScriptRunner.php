@@ -22,12 +22,12 @@ final readonly class ScriptRunner
      */
     public function run(ParsedScript $script, string $trigger, array $objects): iterable
     {
-        $run = new ScriptRun($objects);
+        $evaluation = new ScriptEvaluation($objects);
 
         foreach ($script->handlersOf($trigger) as $handler) {
             foreach ($handler->statements as $statement) {
-                foreach ($statement->run($run) as $given) {
-                    yield $statement->line => $given;
+                foreach ($statement->run($evaluation) as $given) {
+                    yield $statement->position->line => $given;
                 }
             }
         }

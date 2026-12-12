@@ -9,7 +9,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Language\ScriptParser;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 

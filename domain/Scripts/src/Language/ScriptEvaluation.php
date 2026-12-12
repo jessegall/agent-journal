@@ -7,17 +7,82 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\ContextLine;
+use App\Engine\States\StateResponse;
 use Spatie\LaravelData\Data;
+use Throwable;
 
 /**
- * One run of a script's handlers: the objects its statements read and the agent its commands are dispatched as.
+ * What a script reads while it runs, and what its statements give: lines, refusals and commands.
+ *
+ * @phpstan-type ScriptOutput ContextLine|StateResponse|Command
  */
-final readonly class ScriptRun
+final readonly class ScriptEvaluation
 {
     /**
      * @param  array<string, mixed>  $objects
      */
-    public function __construct(public array $objects) {}
+    public function __construct(private array $objects) {}
+
+    /**
+     * The value of the field at the path; a path nothing holds reads as null.
+     *
+     * @param  list<string>  $path
+     * @return mixed
+     */
+    public function valueAt(array $path): mixed
+    {
+        $value = $this->objects;
+
+        foreach ($path as $name) {
+            $value = is_array($value) && array_key_exists($name, $value) ? $value[$name] : null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * The text as a line the agent reads.
+     */
+    public function lineOf(string $text): ContextLine
+    {
+        return new ContextLine($text);
+    }
+
+    /**
+     * The refusal of the hook for a condition that does not hold.
+     */
+    public function refusalOf(string $conditionText): StateResponse
+    {
+        return StateResponse::deny("Required: {$conditionText}");
+    }
+
+    /**
+     * The command, which the agent runs, or a line saying why it could not be built.
+     *
+     * @param  array<string, mixed>  $values
+     * @return Command|ContextLine
+     */
+    public function commandOf(string $class, array $values): Command|ContextLine
+    {
+        if (! Reflector::isStrictSubtype($class, Command::class)) {
+            return $this->failureOf($class, "No command {$class} exists.");
+        }
+
+        try {
+            return $this->buildCommand($class, $values);
+        } catch (Throwable $failure) {
+            return $this->failureOf($class, $failure->getMessage());
+        }
+    }
+
+    /**
+     * The line that says why a command could not be built.
+     */
+    private function failureOf(string $class, string $reason): ContextLine
+    {
+        return new ContextLine("The script could not dispatch {$class}: {$reason}");
+    }
 
     /**
      * The command built from its named values; a Data parameter is filled from the values the command
@@ -27,7 +92,7 @@ final readonly class ScriptRun
      * @param  array<string, mixed>  $values
      * @return Command
      */
-    public function buildCommand(string $class, array $values): Command
+    private function buildCommand(string $class, array $values): Command
     {
         $parameters = self::parametersOf($class);
         $arguments = self::argumentsOf($parameters, $values);

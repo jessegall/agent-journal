@@ -13,8 +13,8 @@ use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Language\EventObject;
+use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\HookObject;
-use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 
