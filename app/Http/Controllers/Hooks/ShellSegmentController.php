@@ -25,7 +25,7 @@ final readonly class ShellSegmentController
      */
     public function __invoke(Request $request, string $segment): Response
     {
-        $run = DriverRun::query()->withToken((string) $request->bearerToken())->option();
+        $run = DriverRun::query()->issuedToken((string) $request->bearerToken())->option();
         $owner = $this->segments->actorOf($segment);
         $isRefused = $run->isEmpty() || $owner->isEmpty() || $owner->get() !== $run->get()->actor_id;
 

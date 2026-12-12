@@ -46,6 +46,7 @@ use PhpOption\Option;
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -358,6 +359,18 @@ final class DriverRun extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The run, open or ended, whose token this is: a command the run started in the background reports with it after
+     * the run ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function issuedToken(Builder $query, string $token): void
+    {
+        $query->where('token_hash', self::hashOf($token));
     }
 
     /**

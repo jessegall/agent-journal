@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -36,6 +37,17 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $this->assertSame(3, $segment->exitCode->get());
         Event::assertDispatched(ShellSegmentStarted::class);
         Event::assertDispatched(ShellSegmentStopped::class);
+    }
+
+    public function test_a_background_command_reports_its_stop_after_its_run_ended(): void
+    {
+        $this->runWithSegment('seg_9');
+        $run = DriverRun::query()->issuedToken(self::TOKEN)->firstOrFail();
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->postJson('/shell-segments/seg_9', ['signal' => 'stopped', 'exitCode' => 0], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
+
+        $this->assertTrue($this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0]->stoppedAt->isDefined());
     }
 
     public function test_a_report_without_the_run_token_is_refused(): void
