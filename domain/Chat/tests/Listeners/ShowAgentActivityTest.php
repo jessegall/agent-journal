@@ -35,7 +35,7 @@ final class ShowAgentActivityTest extends EngineTestCase
             && $shown->recent[0]->actorId === $actorId
             && $shown->recent[0]->program === 'npm'
             && $shown->recent[0]->arguments->get() === self::SAMPLE_ARGUMENTS
-            && $shown->broadcastWith()['__inertia']['props'][ChatAgentActivityShown::PROP][0]['program'] === 'npm');
+            && $shown->broadcastWith()['__inertia']['props'][ChatAgentActivityShown::PAGE_FIELD][0]['program'] === 'npm');
     }
 
     public function test_each_broadcast_carries_the_agents_latest_commands_newest_last(): void

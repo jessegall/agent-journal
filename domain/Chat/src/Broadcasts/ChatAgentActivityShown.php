@@ -15,7 +15,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
  */
 final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
 {
-    public const string PROP = 'agentActivity';
+    public const string PAGE_FIELD = 'agentActivity';
 
     /**
      * @param  list<ChatAgentActivityData>  $recent
@@ -47,7 +47,7 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     {
         $recent = array_map(self::arrayOf(...), $this->recent);
 
-        return ['__inertia' => ['props' => [self::PROP => $recent]]];
+        return ['__inertia' => ['props' => [self::PAGE_FIELD => $recent]]];
     }
 
     /**
