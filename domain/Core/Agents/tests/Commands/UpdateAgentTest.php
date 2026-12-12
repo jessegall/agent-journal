@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude\Effort;
+use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -38,7 +40,7 @@ final class UpdateAgentTest extends EngineTestCase
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
         $stored = $this->domain(AgentsStore::class)->findOrFail($agent->id);
-        $this->assertSame(['opus', 'high'], [$stored->model, $stored->effort->get()]);
+        $this->assertSame([Model::Opus, Effort::High], [$stored->model, $stored->effort]);
     }
 
     public function test_the_same_name_changes_nothing(): void

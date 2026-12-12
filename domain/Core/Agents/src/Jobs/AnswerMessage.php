@@ -121,7 +121,7 @@ final readonly class AnswerMessage implements ShouldQueue
             $agent->driver,
             new Some($agent->account_id),
             $agent->model,
-            $agent->effort,
+            new Some($agent->effort),
             self::WORKING_FOLDER,
             $subject,
         );

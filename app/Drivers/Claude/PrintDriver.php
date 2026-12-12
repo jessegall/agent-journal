@@ -34,6 +34,11 @@ final readonly class PrintDriver implements Driver
         return 'claude.hooks';
     }
 
+    public static function provider(): string
+    {
+        return ClaudeAccountProvider::class;
+    }
+
     public function mark(): DriverMarkData
     {
         return new ClaudeAccountProvider()->mark();

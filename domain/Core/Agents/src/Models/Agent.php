@@ -11,8 +11,13 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Casts\DriverCast;
+use App\Engine\Drivers\Casts\DriverEffortCast;
+use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
@@ -32,7 +37,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -43,11 +47,11 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $name
  * @property class-string<Driver> $driver
- * @property string $model
+ * @property DriverModel $model
  * @property string $account_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $effort
+ * @property DriverEffort $effort
  * @property Option<string> $project_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -82,6 +86,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     * @column model \App\Engine\Drivers\Contracts\DriverModel
+     * @column effort \App\Engine\Drivers\Contracts\DriverEffort
      *
      * @return array<string, string>
      */
@@ -89,7 +95,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     {
         return [
             'driver' => DriverCast::class,
-            'effort' => OptionCast::class,
+            'model' => DriverModelCast::class,
+            'effort' => DriverEffortCast::class,
             'project_id' => OptionCast::class,
         ];
     }
@@ -128,11 +135,11 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->model instanceof Optional) {
-            $this->model = $data->model;
+            $this->model = $this->provider()->modelOf($data->model);
         }
 
         if (! $data->effort instanceof Optional) {
-            $this->effort = new Some($data->effort);
+            $this->effort = $this->provider()->effortOf($data->effort);
         }
 
         if (! $this->isDirty()) {
@@ -179,8 +186,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         return RecordReaderData::titled($this->name)
             ->withMeta("Agent {$this->number}")
             ->withField(self::READER_DRIVER, $this->driver::key())
-            ->withField(self::READER_MODEL, $this->model)
-            ->withFieldWhenSet(self::READER_EFFORT, $this->effort)
+            ->withField(self::READER_MODEL, $this->model->key())
+            ->withField(self::READER_EFFORT, $this->effort->key())
             ->withPrimaryFormAction(AgentFormFactory::RENAME, AgentFormFactory::rename($agent))
             ->withSecondaryFormAction(AgentFormFactory::DELETE, AgentFormFactory::delete($agent));
     }
@@ -193,7 +200,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $href = route('agents.show', $this->id);
 
         return ListPageItemData::of($this->id, $this->name, Icon::Agents, $href)
-            ->withLine("{$this->driver::key()} · {$this->model}");
+            ->withLine("{$this->driver::key()} · {$this->model->key()}");
     }
 
     // ----------[ Asserts ]----------
@@ -227,8 +234,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $this->number = NumberAllocator::of(self::class)->next();
         $this->name = self::nameOf($data, $this->number);
         $this->driver = $data->driver;
-        $this->model = $data->model;
-        $this->effort = self::optionOf($data->effort);
+        $this->model = $this->provider()->modelOf($data->model);
+        $this->effort = $this->provider()->effortOf($data->effort);
     }
 
     /**
@@ -259,17 +266,13 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
-     * A value the data may leave out, as an option.
-     *
-     * @return Option<string>
+     * The provider whose program the agent's driver runs.
      */
-    private static function optionOf(string|Optional $value): Option
+    private function provider(): AccountProvider
     {
-        if ($value instanceof Optional) {
-            return None::create();
-        }
+        $provider = $this->driver::provider();
 
-        return new Some($value);
+        return new $provider();
     }
 
     // ----------[ Scopes ]----------

@@ -19,7 +19,9 @@ final readonly class DriverKeyTransformer implements Transformer
      */
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): string
     {
-        /** @var class-string<Driver> $value */
+        /**
+         * @var class-string<Driver> $value
+         */
         return $value::key();
     }
 }

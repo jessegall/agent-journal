@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Resources;
 
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Http\Pages\Contracts\ActionNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -31,7 +32,7 @@ final class AgentResource extends Resource implements ActionNotice
         public readonly string $name,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
-        public readonly string $model,
+        public readonly DriverModel $model,
     ) {}
 
     /**

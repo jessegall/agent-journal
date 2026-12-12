@@ -30,3 +30,8 @@
   sends it out through `DriverKeyTransformer`, and a value sent over the wire asks the driver (`StreamJsonDriver::key()`).
   A provider names its agent and terminal drivers (`agentDriver()`, `terminalDriver()`). `DriverKeyValidator` flags a key
   written elsewhere; `php tools/refactor driver-classes --apply` moves them (`--list` keeps the key at wire places).
+- Each provider's models and efforts are an enum of its own (`Claude\Model`, `Claude\Effort`, `Codex\Model`,
+  `Codex\Effort`) implementing `DriverModel` or `DriverEffort`; a model is named without a version where the program
+  picks the newest (sonnet, opus), otherwise by its full name. A driver names its provider (`provider()`), so an agent's
+  `model` and `effort` columns read back as its provider's cases (`DriverModelCast`, `DriverEffortCast`), and a name the
+  provider does not offer is refused (`modelOf`, `effortOf`). Data from outside carries the plain names.

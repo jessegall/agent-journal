@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -197,7 +198,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
                 $words = [];
 
                 foreach (ParsedFile::fromPath($file)->classNames() as $class) {
-                    if (is_a($class, Driver::class, true)) {
+                    if (Reflector::isTypeAssignableTo($class, Driver::class)) {
                         $words[] = $class::key();
                     }
 

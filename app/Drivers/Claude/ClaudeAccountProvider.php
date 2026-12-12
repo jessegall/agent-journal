@@ -49,21 +49,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     public function models(): array
     {
-        return [
-            'sonnet',
-            'haiku',
-            'opus',
-            'fable',
-        ];
+        return Model::cases();
     }
 
     public function efforts(): array
     {
-        return [
-            'medium',
-            'low',
-            'high',
-        ];
+        return Effort::cases();
     }
 
     public function signIns(): array

@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
+use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 
@@ -75,9 +76,9 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     public static function effortArguments(DriverStartOptions $start): array
     {
-        return $start->effort->map(static fn (string $effort): array => [
+        return $start->effort->map(static fn (DriverEffort $effort): array => [
             '--effort',
-            $effort,
+            $effort->key(),
         ])->getOrElse([]);
     }
 }

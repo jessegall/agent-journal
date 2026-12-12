@@ -57,7 +57,7 @@ final class AppServerRequest
     public static function startThread(DriverStartOptions $start): array
     {
         return self::request(self::THREAD_ID, 'thread/start', [
-            'model' => $start->model,
+            'model' => $start->model->key(),
             'cwd' => $start->workingDirectory,
             ...self::POLICY,
         ]);

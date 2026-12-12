@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\Effort;
+use App\Drivers\Claude\Model;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -93,7 +95,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
         $events = new RecordedEvents();
-        $start = new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry');
@@ -152,7 +154,7 @@ final class TerminalDriverTest extends EngineTestCase
      */
     private function newStart(): DriverStartOptions
     {
-        return new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        return new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
     }
 
     /**
@@ -178,7 +180,7 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
-        $start = new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');

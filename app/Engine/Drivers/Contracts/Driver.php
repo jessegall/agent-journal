@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 
@@ -16,6 +17,13 @@ interface Driver
      * The key the driver is stored under, such as claude.stream-json.
      */
     public static function key(): string;
+
+    /**
+     * The provider whose program the driver runs.
+     *
+     * @return class-string<AccountProvider>
+     */
+    public static function provider(): string;
 
     /**
      * Starts the driver's program and reports its output, hook calls and end to the events.

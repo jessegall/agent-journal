@@ -36,7 +36,10 @@ final class NewChatAccountData extends Data
     public static function fromAccount(Account $account): self
     {
         $provider = $account->provider;
+        $mark = $provider->mark();
+        $models = $provider->modelKeys();
+        $efforts = $provider->effortKeys();
 
-        return new self($account->id, $account->label, $provider->mark(), $provider->models(), $provider->efforts());
+        return new self($account->id, $account->label, $mark, $models, $efforts);
     }
 }

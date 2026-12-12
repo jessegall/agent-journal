@@ -59,6 +59,11 @@ final readonly class AppServerDriver implements Driver
         return 'codex.app-server';
     }
 
+    public static function provider(): string
+    {
+        return CodexAccountProvider::class;
+    }
+
     public function mark(): DriverMarkData
     {
         return new CodexAccountProvider()->mark();

@@ -119,7 +119,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
         )->getOrElse([]);
 
-        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model}", $href, $settings);
+        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model->key()}", $href, $settings);
     }
 
     /**
@@ -129,12 +129,13 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private static function settingsOf(Agent $agent, AccountProvider $provider): array
     {
-        $currentEffort = $agent->effort->getOrElse('');
-        $models = $provider->models();
-        $efforts = $provider->efforts();
+        $models = $provider->modelKeys();
+        $efforts = $provider->effortKeys();
+        $currentModel = $agent->model->key();
+        $currentEffort = $agent->effort->key();
 
         return [
-            ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $agent->model),
+            ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $currentModel),
             ChatAgentSettingData::ofValues(self::EFFORT_LABEL, $agent->id, 'effort', $efforts, $currentEffort),
         ];
     }

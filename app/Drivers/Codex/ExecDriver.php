@@ -33,6 +33,11 @@ final readonly class ExecDriver implements Driver
         return 'codex.exec';
     }
 
+    public static function provider(): string
+    {
+        return CodexAccountProvider::class;
+    }
+
     public function mark(): DriverMarkData
     {
         return new CodexAccountProvider()->mark();

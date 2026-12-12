@@ -49,21 +49,12 @@ final readonly class CodexAccountProvider extends AccountProvider
 
     public function models(): array
     {
-        return [
-            'gpt-6.2-sol',
-            'gpt-6-luna',
-            'gpt-6.1-terra',
-            'gpt-6.2-astra',
-        ];
+        return Model::cases();
     }
 
     public function efforts(): array
     {
-        return [
-            'medium',
-            'low',
-            'high',
-        ];
+        return Effort::cases();
     }
 
     public function signIns(): array

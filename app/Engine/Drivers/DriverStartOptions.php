@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use PhpOption\Option;
 
 /**
@@ -18,14 +20,14 @@ final readonly class DriverStartOptions
     public const string TOKEN_VARIABLE = 'JOURNAL_TOKEN';
 
     /**
-     * @param  Option<string>  $effort  how hard the model thinks, such as high; none for the program's own
+     * @param  Option<DriverEffort>  $effort  how hard the model thinks, such as high; none for the program's own
      * @param  Option<string>  $resumedSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      */
     public function __construct(
         public Option $accountId,
-        public string $model,
+        public DriverModel $model,
         public Option $effort,
         public string $workingDirectory,
         public Option $resumedSessionId,

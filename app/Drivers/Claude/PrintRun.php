@@ -25,7 +25,7 @@ final class PrintRun extends OneShotRun
         $options = [
             '--print',
             '--model',
-            $this->start->model,
+            $this->start->model->key(),
             ...HookProtocol::effortArguments($this->start),
             ...HookProtocol::SETTINGS,
         ];

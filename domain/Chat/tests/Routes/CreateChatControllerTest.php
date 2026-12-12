@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Codex\Effort;
+use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Testing\Attributes\Tests;
@@ -34,6 +36,6 @@ final class CreateChatControllerTest extends EngineTestCase
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
-        $this->assertSame([new CodexAccountProvider()->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
+        $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [$agent->driver, $agent->model, $agent->effort]);
     }
 }

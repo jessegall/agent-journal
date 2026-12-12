@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\Effort;
+use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
@@ -26,7 +28,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $events = new RecordedEvents();
         $driver = new StreamJsonDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Reply with exactly the word: banana');
         $run->send('Count slowly from 1 to 200, one number per line.');
@@ -42,9 +44,9 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($launcher);
-        $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new RecordedEvents());
 
-        $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', new Some(self::SESSION), 'unused'), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new RecordedEvents());
 
         $this->assertSame(['--resume', self::SESSION], array_slice($launcher->launches[1]->arguments, -2));
     }
@@ -54,7 +56,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
         $driver = new StreamJsonDriver($launcher);
 
-        $driver->start(new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new RecordedEvents());
 
         $arguments = $launcher->launches[0]->arguments;
         $effortAt = array_search('--effort', $arguments, true);

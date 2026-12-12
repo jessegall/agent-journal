@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Claude;
+
+use App\Engine\Drivers\Concerns\KeyedByValue;
+use App\Engine\Drivers\Contracts\DriverModel;
+use Spatie\TypeScriptTransformer\Attributes\Hidden;
+
+/**
+ * The models Claude runs, by the name that picks their newest version; the default first.
+ */
+#[Hidden]
+enum Model: string implements DriverModel
+{
+    use KeyedByValue;
+
+    case Sonnet = 'sonnet';
+    case Haiku = 'haiku';
+    case Opus = 'opus';
+    case Fable = 'fable';
+}

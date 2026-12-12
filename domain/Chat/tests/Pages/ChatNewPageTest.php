@@ -25,8 +25,8 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/New')
             ->where('form.accounts.0.label', 'Main')
-            ->where('form.accounts.0.models', new ClaudeAccountProvider()->models())
-            ->where('form.accounts.0.efforts', new ClaudeAccountProvider()->efforts())
+            ->where('form.accounts.0.models', new ClaudeAccountProvider()->modelKeys())
+            ->where('form.accounts.0.efforts', new ClaudeAccountProvider()->effortKeys())
             ->where('form.url', route('chats.store'))
             ->where('form.defaultProfile', null));
     }

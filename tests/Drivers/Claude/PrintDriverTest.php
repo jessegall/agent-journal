@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\Effort;
+use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
@@ -26,7 +28,7 @@ final class PrintDriverTest extends EngineTestCase
         $events = new RecordedEvents();
         $driver = new PrintDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -41,7 +43,7 @@ final class PrintDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');
 

@@ -29,12 +29,12 @@ final readonly class CreateTerminalSessionController
         $authenticatedActorId = $request->owner()->getKey();
         $projectId = $request->project()->id;
         $provider = $this->providers->of($request->providerKey());
-        $agent = $request->agent($provider);
+        $data = $request->agent($provider);
 
         $command = new CreateTerminalSessionCommand(
             $authenticatedActorId,
             $projectId,
-            $agent,
+            $data,
             $request->tokenHash(),
             $provider,
             $request->newLocalAccountId(),

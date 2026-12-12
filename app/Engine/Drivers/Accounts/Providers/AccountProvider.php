@@ -7,7 +7,10 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
@@ -65,14 +68,14 @@ abstract readonly class AccountProvider implements Castable
     /**
      * The models an agent on the provider may run, the default first.
      *
-     * @return list<string>
+     * @return list<DriverModel>
      */
     abstract public function models(): array;
 
     /**
      * How hard an agent on the provider may think, the default first.
      *
-     * @return list<string>
+     * @return list<DriverEffort>
      */
     abstract public function efforts(): array;
 
@@ -121,6 +124,46 @@ abstract readonly class AccountProvider implements Castable
      * Where the program reads its login inside its container.
      */
     abstract public function loginFilePathInContainer(): string;
+
+    /**
+     * The names of the provider's models, the default first.
+     *
+     * @return list<string>
+     */
+    public function modelKeys(): array
+    {
+        return array_map(static fn (DriverModel $model): string => $model->key(), $this->models());
+    }
+
+    /**
+     * The names of the provider's efforts, the default first.
+     *
+     * @return list<string>
+     */
+    public function effortKeys(): array
+    {
+        return array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->efforts());
+    }
+
+    /**
+     * The provider's model of the name; refused when the provider runs no model of that name.
+     */
+    public function modelOf(string $name): DriverModel
+    {
+        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->value === $name);
+
+        return $model ?? throw DriverSettingRefused::modelUnknown($this->key(), $name);
+    }
+
+    /**
+     * The provider's effort of the name; refused when the provider has no effort of that name.
+     */
+    public function effortOf(string $name): DriverEffort
+    {
+        $effort = array_find($this->efforts(), static fn (DriverEffort $known): bool => $known->value === $name);
+
+        return $effort ?? throw DriverSettingRefused::effortUnknown($this->key(), $name);
+    }
 
     /**
      * The folder the provider's login writes its login file to, inside its image.

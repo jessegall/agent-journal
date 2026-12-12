@@ -38,7 +38,7 @@ final class ExecRun extends OneShotRun
         $options = [
             '--json',
             '--model',
-            $this->start->model,
+            $this->start->model->key(),
             ...HookProtocol::effortArguments($this->start),
             ...self::OPTIONS,
         ];

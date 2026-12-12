@@ -33,6 +33,11 @@ final readonly class TerminalDriver implements Driver
         return 'claude.terminal';
     }
 
+    public static function provider(): string
+    {
+        return ClaudeAccountProvider::class;
+    }
+
     public function mark(): DriverMarkData
     {
         return new ClaudeAccountProvider()->mark();

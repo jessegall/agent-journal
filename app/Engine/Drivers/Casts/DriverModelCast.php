@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Casts;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverModel;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Turns a stored model name into the model of the provider the row's driver runs, and back, for a model column.
+ *
+ * @implements CastsAttributes<DriverModel, DriverModel>
+ */
+final readonly class DriverModelCast implements CastsAttributes
+{
+    /**
+     * @param  string  $value
+     * @param  array<string, mixed>  $attributes
+     * @return DriverModel
+     */
+    public function get(Model $model, string $key, mixed $value, array $attributes): DriverModel
+    {
+        /**
+         * @var class-string<Driver> $driver
+         */
+        $driver = $model->getAttribute('driver');
+        $provider = $driver::provider();
+
+        return new $provider()->modelOf($value);
+    }
+
+    /**
+     * @param  DriverModel  $value
+     * @param  array<string, mixed>  $attributes
+     * @return string
+     */
+    public function set(Model $model, string $key, mixed $value, array $attributes): string
+    {
+        return (string) $value->value;
+    }
+}

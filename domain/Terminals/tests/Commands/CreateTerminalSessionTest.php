@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Commands;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
@@ -27,7 +28,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
         $project = $this->domain(ProjectsStore::class)->create($owner, new CreateProjectData('Journal', '/projects/journal'));
-        $data = new CreateAgentData('Grace', TerminalDriver::class, 'gpt-5.5', effort: 'low');
+        $data = new CreateAgentData('Grace', TerminalDriver::class, 'gpt-6-luna', effort: 'low');
         $tokenHash = DriverRun::hashOf(self::TOKEN);
         $command = new CreateTerminalSessionCommand($owner->getKey(), $project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT);
 
@@ -35,7 +36,7 @@ final class CreateTerminalSessionTest extends EngineTestCase
 
         $created = $this->domain(AgentsStore::class)->forActor(new KeyedActor($run->actorId))->get();
         $this->assertSame("project:{$project->id}", $run->subject);
-        $this->assertSame(['Grace', TerminalDriver::class, 'gpt-5.5'], [$created->name, $created->driver, $created->model]);
+        $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$created->name, $created->driver, $created->model]);
         $this->assertSame(self::LOCAL_ACCOUNT, $created->account_id);
         $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT, 'actor_id' => $owner->getKey(), 'provider' => 'codex']);
     }

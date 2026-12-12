@@ -17,10 +17,9 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Replaces each string that writes a driver's key with the driver's class (StreamJsonDriver::class), or with the
- * driver asked for its key (StreamJsonDriver::key()) where a --list line names the place as "<file>:<line>", such as a
- * value sent over the wire. A piece a key is built from is left to be fixed by hand, and the rules' own tests, which
- * name the keys their fixtures hold, are left alone.
+ * Replaces each string that writes a driver's key with the driver's class, or with StreamJsonDriver::key() where a
+ * --list line names the place as "<file>:<line>", such as a value sent over the wire. A built piece of a key and the
+ * rules' own tests are left alone.
  */
 final class DriverClasses extends RefactorTool implements TakesArguments
 {

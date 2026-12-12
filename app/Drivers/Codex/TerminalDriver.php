@@ -33,6 +33,11 @@ final readonly class TerminalDriver implements Driver
         return 'codex.terminal';
     }
 
+    public static function provider(): string
+    {
+        return CodexAccountProvider::class;
+    }
+
     public function mark(): DriverMarkData
     {
         return new CodexAccountProvider()->mark();

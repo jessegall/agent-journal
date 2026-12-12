@@ -84,7 +84,7 @@ final readonly class StreamJsonDriver implements Driver
         return [
             ...self::ARGUMENTS,
             '--model',
-            $start->model,
+            $start->model->key(),
             ...HookProtocol::effortArguments($start),
             ...self::SETTINGS,
             ...$session,
@@ -94,6 +94,11 @@ final readonly class StreamJsonDriver implements Driver
     public static function key(): string
     {
         return 'claude.stream-json';
+    }
+
+    public static function provider(): string
+    {
+        return ClaudeAccountProvider::class;
     }
 
     public function mark(): DriverMarkData

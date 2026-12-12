@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Casts;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Turns a stored effort name into the effort of the provider the row's driver runs, and back, for a model column.
+ *
+ * @implements CastsAttributes<DriverEffort, DriverEffort>
+ */
+final readonly class DriverEffortCast implements CastsAttributes
+{
+    /**
+     * @param  string  $value
+     * @param  array<string, mixed>  $attributes
+     * @return DriverEffort
+     */
+    public function get(Model $model, string $key, mixed $value, array $attributes): DriverEffort
+    {
+        /**
+         * @var class-string<Driver> $driver
+         */
+        $driver = $model->getAttribute('driver');
+        $provider = $driver::provider();
+
+        return new $provider()->effortOf($value);
+    }
+
+    /**
+     * @param  DriverEffort  $value
+     * @param  array<string, mixed>  $attributes
+     * @return string
+     */
+    public function set(Model $model, string $key, mixed $value, array $attributes): string
+    {
+        return (string) $value->value;
+    }
+}
