@@ -39,6 +39,16 @@ final class CreateAgentWaitTest extends EngineTestCase
             && $created->title === self::TITLE);
     }
 
+    public function test_a_command_named_without_its_redirections_is_found(): void
+    {
+        $actorId = $this->runningCommandOf('npm test > /tmp/test.log');
+        $this->recordEvents();
+
+        $this->dispatch(new CreateAgentWaitCommand($actorId, new CreateAgentWaitData(self::COMMAND, self::TITLE)));
+
+        $this->assertRaised(AgentWaitCreated::class, fn (AgentWaitCreated $created): bool => $created->segmentId === self::SEGMENT);
+    }
+
     public function test_a_command_that_ended_is_refused(): void
     {
         $actorId = $this->runningCommandOf();
@@ -60,13 +70,13 @@ final class CreateAgentWaitTest extends EngineTestCase
     }
 
     /**
-     * A new actor with npm test started in its shell, and gives back the actor's id.
+     * A new actor with the command started in its shell, and gives back the actor's id.
      */
-    private function runningCommandOf(): string
+    private function runningCommandOf(string $text = self::COMMAND): string
     {
         $actorId = $this->domain(ActorsStore::class)->create()->id;
-        $segments = [new WrappedSegmentData(self::SEGMENT, self::COMMAND)];
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
+        $segments = [new WrappedSegmentData(self::SEGMENT, $text)];
+        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', $text, $text, $segments));
         $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, new UpdateShellSegmentData(ShellSegmentSignal::Started, 1.0)));
 
         return $actorId;

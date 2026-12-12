@@ -13,7 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Says you wait for a command you started in the background, so you may end your turn while you hold a started task. The journal wakes you when the command ends.')]
+#[Description('Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own program.')]
 final class CreateAgentWaitTool extends CommandTool
 {
     public const string NAME = 'agents_await';
@@ -27,7 +27,7 @@ final class CreateAgentWaitTool extends CommandTool
     {
         return [
             'command' => $schema->string()
-                ->description('One command of the line you ran, exactly as you wrote it, such as npm test.')
+                ->description('The command as you wrote it, such as nohup npm test; its redirections may be left out.')
                 ->required(),
             'title' => $schema->string()->description('A few words on what it does, such as the test suite.')->required(),
         ];

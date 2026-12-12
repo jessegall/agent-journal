@@ -50,8 +50,8 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * The newest of an actor's recent segments that reads as the command and may still be waited for; none when no
-     * such segment runs.
+     * The newest of an actor's recent segments that reads as the command, or starts with it, such as the command with
+     * its redirections, and may still be waited for; none when no such segment runs.
      *
      * @return Option<ShellSegmentTime>
      */
@@ -66,7 +66,8 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * The first of the segments, newest first, that reads as the text and may still be waited for; none when none does.
+     * The first of the segments, newest first, that reads as the text or starts with it as a whole word and may still be
+     * waited for; none when none does.
      *
      * @param  array<ShellSegmentTime>  $times
      * @return Option<ShellSegmentTime>
@@ -74,7 +75,8 @@ final readonly class ShellSegmentCache
     private static function newestAwaitable(array $times, string $text): Option
     {
         foreach ($times as $time) {
-            $isAwaited = $time->text === $text && $time->allowsAwait();
+            $isNamed = $time->text === $text || str_starts_with($time->text, "{$text} ");
+            $isAwaited = $isNamed && $time->allowsAwait();
 
             if ($isAwaited) {
                 return new Some($time);
