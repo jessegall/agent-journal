@@ -106,3 +106,7 @@ compose.exports.yaml
 
 # A local skill, never committed (owner 73233).
 /.claude/skills/shell-calibration/
+
+# The designs: kept locally to look at, never committed. A designer may still save under docs/designs.
+/designs/
+/docs/designs/
