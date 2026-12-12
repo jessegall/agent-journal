@@ -35,6 +35,12 @@ readonly actorId: string,
 readonly name: string,
 readonly source: string,
 };
+export type ScriptRevisionResource = {
+readonly id: string,
+readonly scriptId: string,
+readonly number: number,
+readonly source: string,
+};
 export type ScriptShowPage = {
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,
@@ -69,4 +75,5 @@ selectedKey: string | null,
 export type UpdateScriptData = {
 readonly name?: string,
 readonly source?: string,
+readonly workingCopy?: string,
 };

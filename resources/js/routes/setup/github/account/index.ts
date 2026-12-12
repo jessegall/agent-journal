@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
 * @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:37
@@ -33,24 +33,3 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-/**
-* @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:37
-* @route '/setup/github/account'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:37
-* @route '/setup/github/account'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -42,43 +42,6 @@ setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: setups.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/settings/setups'
-*/
-const setupsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: setups.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/settings/setups'
-*/
-setupsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: setups.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/settings/setups'
-*/
-setupsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: setups.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-setups.form = setupsForm
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
@@ -133,28 +96,6 @@ update.post = (args: { setting: string | number } | [setting: string | number ] 
 })
 
 /**
-* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
-* @route '/settings/{setting}'
-*/
-const updateForm = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
-* @route '/settings/{setting}'
-*/
-updateForm.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-update.form = updateForm
-
-/**
 * @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
 * @see Http/Controllers/Settings/ResetSettingController.php:32
 * @route '/settings/{setting}/reset'
@@ -205,28 +146,6 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
     url: reset.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
-* @route '/settings/{setting}/reset'
-*/
-const resetForm = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reset.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
-* @route '/settings/{setting}/reset'
-*/
-resetForm.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reset.url(args, options),
-    method: 'post',
-})
-
-reset.form = resetForm
 
 const settings = {
     setups: Object.assign(setups, setups),

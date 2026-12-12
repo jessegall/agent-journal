@@ -1,4 +1,5 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import revisions from './revisions'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -42,43 +43,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts'
-*/
-const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts'
-*/
-indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts'
-*/
-indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -143,43 +107,6 @@ show.head = (args: { script: string | number } | [script: string | number ] | st
 })
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts/{script}'
-*/
-const showForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts/{script}'
-*/
-showForm.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/scripts/{script}'
-*/
-showForm.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: show.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-show.form = showForm
-
-/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
@@ -232,28 +159,6 @@ update.post = (args: { script: string | number } | [script: string | number ] | 
 })
 
 /**
-* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
-* @route '/scripts/{script}'
-*/
-const updateForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
-* @route '/scripts/{script}'
-*/
-updateForm.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-update.form = updateForm
-
-/**
 * @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
 * @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
 * @route '/scripts'
@@ -287,33 +192,12 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
-* @route '/scripts'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/CreateScriptController.php:28
-* @route '/scripts'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm
-
 const scripts = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     update: Object.assign(update, update),
     store: Object.assign(store, store),
+    revisions: Object.assign(revisions, revisions),
 }
 
 export default scripts

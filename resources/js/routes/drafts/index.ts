@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:33
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
 * @route '/drafts'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:33
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
 * @route '/drafts'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,35 +25,13 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:33
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
 * @route '/drafts'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:33
-* @route '/drafts'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:33
-* @route '/drafts'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm
 
 const drafts = {
     store: Object.assign(store, store),

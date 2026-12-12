@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
 * @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
@@ -32,27 +32,5 @@ CreateMemoryController.post = (options?: RouteQueryOptions): RouteDefinition<'po
     url: CreateMemoryController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
-* @route '/memories'
-*/
-const CreateMemoryControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateMemoryController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Memory\Http\Controllers\CreateMemoryController::__invoke
-* @see domain/Memory/src/Http/Controllers/CreateMemoryController.php:28
-* @route '/memories'
-*/
-CreateMemoryControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateMemoryController.url(options),
-    method: 'post',
-})
-
-CreateMemoryController.form = CreateMemoryControllerForm
 
 export default CreateMemoryController

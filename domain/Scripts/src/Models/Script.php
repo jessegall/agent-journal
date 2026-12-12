@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
@@ -26,11 +27,16 @@ use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
+use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -42,6 +48,9 @@ use Spatie\LaravelData\Optional;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $working_copy
+ * @property-read Collection<int, ScriptRevision> $revisions
+ * @property-read int|null $revisions_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -55,10 +64,18 @@ use Spatie\LaravelData\Optional;
 final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use ScriptRelationApi;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    protected function casts(): array
+    {
+        return [
+            'working_copy' => OptionCast::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -98,6 +115,10 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             $this->source = $data->source;
         }
 
+        if (! $data->workingCopy instanceof Optional) {
+            $this->working_copy = new Some($data->workingCopy);
+        }
+
         $this->save();
         $this->raise(new ScriptUpdated($this->id));
     }
@@ -110,7 +131,27 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $deleted;
     }
 
+    /**
+     * Runs the saved revision from now on: its source becomes the script's, and the working copy matches it again.
+     */
+    public function adoptRevision(ScriptRevision $revision): void
+    {
+        self::assertReadable($revision->source);
+        $this->source = $revision->source;
+        $this->working_copy = new Some($revision->source);
+        $this->save();
+        $this->raise(new ScriptUpdated($this->id));
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The text being edited: the working copy kept as it is typed, or the source before anything was typed.
+     */
+    public function workingCopy(): string
+    {
+        return $this->working_copy->getOrElse($this->source);
+    }
 
     public function asResource(): ScriptResource
     {
@@ -131,6 +172,18 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function toListItem(): ListPageItemData
     {
         return ScriptListItemData::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The revisions saved from the script's working copy.
+     *
+     * @return HasMany<ScriptRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ScriptRevision::class);
     }
 
     // ----------[ Asserts ]----------

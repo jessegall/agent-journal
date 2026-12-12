@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 import nameC96a91 from './name'
 import email85aaee from './email'
 import security176da1 from './security'
@@ -51,43 +51,6 @@ connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connect'
-*/
-const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connect.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connect'
-*/
-connectForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connect.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connect'
-*/
-connectForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connect.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-connect.form = connectForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/folder'
 */
 export const folder = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -128,43 +91,6 @@ folder.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: folder.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-const folderForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: folder.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-folderForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: folder.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-folderForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: folder.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-folder.form = folderForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -213,43 +139,6 @@ local.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-const localForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: local.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-localForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: local.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-localForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: local.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-local.form = localForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -290,43 +179,6 @@ connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: connected.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connected'
-*/
-const connectedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connected.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connected'
-*/
-connectedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connected.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/connected'
-*/
-connectedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: connected.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-connected.form = connectedForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -375,43 +227,6 @@ ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/ready'
-*/
-const readyForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ready.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/ready'
-*/
-readyForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ready.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/ready'
-*/
-readyForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ready.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-ready.form = readyForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/github'
 */
 export const github = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -452,43 +267,6 @@ github.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: github.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-const githubForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: github.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-githubForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: github.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-githubForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: github.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-github.form = githubForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -537,43 +315,6 @@ name.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/name'
-*/
-const nameForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: name.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/name'
-*/
-nameForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: name.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/name'
-*/
-nameForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: name.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-name.form = nameForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 export const email = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -614,43 +355,6 @@ email.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: email.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/email'
-*/
-const emailForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: email.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/email'
-*/
-emailForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: email.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/email'
-*/
-emailForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: email.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-email.form = emailForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -697,43 +401,6 @@ password.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/password'
-*/
-const passwordForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: password.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/password'
-*/
-passwordForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: password.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/password'
-*/
-passwordForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: password.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-password.form = passwordForm
-
-/**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
 * @see Http/Controllers/Setup/CreateFirstUserController.php:26
 * @route '/setup'
@@ -766,28 +433,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:26
-* @route '/setup'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:26
-* @route '/setup'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -836,43 +481,6 @@ security.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/security'
-*/
-const securityForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: security.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/security'
-*/
-securityForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: security.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/security'
-*/
-securityForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: security.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-security.form = securityForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 export const scan = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -913,43 +521,6 @@ scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: scan.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/scan'
-*/
-const scanForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: scan.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/scan'
-*/
-scanForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: scan.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/scan'
-*/
-scanForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: scan.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-scan.form = scanForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -998,43 +569,6 @@ codes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/codes'
-*/
-const codesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: codes.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/codes'
-*/
-codesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: codes.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/codes'
-*/
-codesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: codes.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-codes.form = codesForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 export const done = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1079,43 +613,6 @@ done.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/done'
-*/
-const doneForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: done.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/done'
-*/
-doneForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: done.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/done'
-*/
-doneForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: done.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-done.form = doneForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1156,43 +653,6 @@ accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: accounts.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-const accountsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-accountsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-accountsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-accounts.form = accountsForm
 
 const setup = {
     name: Object.assign(name, nameC96a91),

@@ -11,6 +11,7 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsStore;
 
@@ -18,6 +19,8 @@ use Domain\Scripts\ScriptsStore;
 final class UpdateScriptTest extends EngineTestCase
 {
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
+
+    private const string BROKEN_SOURCE = "ON Nowhere\nEND\n";
 
     public function test_the_segments_given_change(): void
     {
@@ -30,6 +33,17 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_CAREFUL_REVIEW, $updated->name);
         $this->assertSame($script->source, $updated->source);
         $this->assertRaised(ScriptUpdated::class);
+    }
+
+    public function test_the_working_copy_changes_without_the_source(): void
+    {
+        $script = $this->script();
+        $data = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
+
+        $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
+
+        $this->assertSame($script->source, $updated->source);
+        $this->assertSame(self::BROKEN_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void

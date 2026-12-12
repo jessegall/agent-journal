@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
 * @see Http/Controllers/SignIn/SignInController.php:28
@@ -32,27 +32,5 @@ SignInController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> =
     url: SignInController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\SignIn\SignInController::__invoke
-* @see Http/Controllers/SignIn/SignInController.php:28
-* @route '/login'
-*/
-const SignInControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SignInController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\SignIn\SignInController::__invoke
-* @see Http/Controllers/SignIn/SignInController.php:28
-* @route '/login'
-*/
-SignInControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SignInController.url(options),
-    method: 'post',
-})
-
-SignInController.form = SignInControllerForm
 
 export default SignInController

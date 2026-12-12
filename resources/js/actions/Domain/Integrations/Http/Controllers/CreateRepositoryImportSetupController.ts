@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
 * @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:34
@@ -32,27 +32,5 @@ CreateRepositoryImportSetupController.post = (options?: RouteQueryOptions): Rout
     url: CreateRepositoryImportSetupController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:34
-* @route '/setup/github/repositories'
-*/
-const CreateRepositoryImportSetupControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateRepositoryImportSetupController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CreateRepositoryImportSetupController.php:34
-* @route '/setup/github/repositories'
-*/
-CreateRepositoryImportSetupControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateRepositoryImportSetupController.url(options),
-    method: 'post',
-})
-
-CreateRepositoryImportSetupController.form = CreateRepositoryImportSetupControllerForm
 
 export default CreateRepositoryImportSetupController

@@ -33,6 +33,11 @@ final class UpdateScriptRequest extends RecordRequest
                 'string',
                 'max:20000',
             ],
+            'workingCopy' => [
+                'sometimes',
+                'string',
+                'max:20000',
+            ],
         ];
     }
 

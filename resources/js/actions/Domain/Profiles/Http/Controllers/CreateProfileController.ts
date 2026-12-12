@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
 * @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
@@ -32,27 +32,5 @@ CreateProfileController.post = (options?: RouteQueryOptions): RouteDefinition<'p
     url: CreateProfileController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
-* @route '/profiles'
-*/
-const CreateProfileControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateProfileController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
-* @see domain/Profiles/src/Http/Controllers/CreateProfileController.php:28
-* @route '/profiles'
-*/
-CreateProfileControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateProfileController.url(options),
-    method: 'post',
-})
-
-CreateProfileController.form = CreateProfileControllerForm
 
 export default CreateProfileController

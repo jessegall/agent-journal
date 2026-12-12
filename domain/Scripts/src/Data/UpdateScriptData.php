@@ -18,5 +18,7 @@ final class UpdateScriptData extends JournalData
         public readonly string|Optional $name = new Optional(),
         #[Max(20000)]
         public readonly string|Optional $source = new Optional(),
+        #[Max(20000)]
+        public readonly string|Optional $workingCopy = new Optional(),
     ) {}
 }
