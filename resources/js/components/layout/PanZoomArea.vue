@@ -4,6 +4,8 @@ import IconButton from "@components/button/IconButton.vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
 import {
     fitDrawing,
+    gridStep,
+    keepInView,
     moveDrawing,
     showDrawing,
     zoomDrawing,
@@ -14,8 +16,8 @@ import {
 
 /**
  * An area that shows a drawing of any size: dragged or scrolled to move it, zoomed with the keys, the buttons or a pinch,
- * and fitted whole with one button. It stays centred when the area changes its width. The drawing is the default slot, at its
- * own size; the slot `tools` takes buttons beside those for zooming.
+ * and fitted whole with one button. It never leaves the area past its own edges, and a grid behind it moves and zooms along.
+ * It stays centred when the area changes its width. The drawing is the default slot, at its own size; the slot `tools` takes buttons beside those for zooming.
  */
 const props = defineProps<{ width: number; height: number; label: string }>();
 
@@ -33,6 +35,11 @@ const isDragging = ref(false);
 let pressed: Point | null = null;
 let observer: ResizeObserver | null = null;
 
+const grid = computed(() => {
+    const step = gridStep(view.value.scale);
+
+    return { backgroundSize: `${step}px ${step}px`, backgroundPosition: `${view.value.x}px ${view.value.y}px` };
+});
 const transform = computed(() => `translate(${view.value.x}px, ${view.value.y}px) scale(${view.value.scale})`);
 
 function measure(): void {
@@ -41,12 +48,16 @@ function measure(): void {
     const next = { width: frame.value.clientWidth, height: frame.value.clientHeight };
     const widened = next.width - area.value.width;
     area.value = next;
-    view.value = isMoved.value ? moveDrawing(view.value, widened / 2, 0) : showDrawing(next, drawing.value);
+    view.value = isMoved.value ? kept(moveDrawing(view.value, widened / 2, 0)) : showDrawing(next, drawing.value);
+}
+
+function kept(next: DrawingView): DrawingView {
+    return keepInView(next, area.value, drawing.value);
 }
 
 function change(next: DrawingView): void {
     isMoved.value = true;
-    view.value = next;
+    view.value = kept(next);
 }
 
 function zoom(factor: number, point: Point = { x: area.value.width / 2, y: area.value.height / 2 }): void {
@@ -128,8 +139,9 @@ watch(drawing, measure);
         ref="frame"
         role="group"
         tabindex="0"
-        class="relative min-h-0 flex-1 touch-none overflow-hidden outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        class="relative min-h-0 flex-1 touch-none bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] overflow-hidden outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
+        :style="grid"
         :aria-label="label"
         data-pan-zoom
         @wheel.prevent="scroll"

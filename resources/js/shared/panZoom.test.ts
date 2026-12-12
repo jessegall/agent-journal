@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { fitDrawing, moveDrawing, showDrawing, zoomDrawing } from "@shared/panZoom";
+import { fitDrawing, gridStep, keepInView, moveDrawing, showDrawing, zoomDrawing } from "@shared/panZoom";
 
 it("shows a small drawing at its own size in the middle", () => {
     expect(showDrawing({ width: 600, height: 400 }, { width: 400, height: 200 })).toEqual({ scale: 1, x: 100, y: 100 });
@@ -28,4 +28,32 @@ it("zooms around a point and stays within its limits", () => {
 
 it("moves the drawing", () => {
     expect(moveDrawing({ scale: 1, x: 10, y: 10 }, 5, -5)).toEqual({ scale: 1, x: 15, y: 5 });
+});
+
+it("keeps a drawing that fits in view whole", () => {
+    const area = { width: 600, height: 400 };
+    const drawing = { width: 400, height: 200 };
+
+    expect(keepInView({ scale: 1, x: 900, y: -300 }, area, drawing)).toEqual({ scale: 1, x: 176, y: 24 });
+    expect(keepInView({ scale: 1, x: 60, y: 90 }, area, drawing)).toEqual({ scale: 1, x: 60, y: 90 });
+});
+
+it("moves a drawing larger than its area no further than its ends", () => {
+    const area = { width: 600, height: 400 };
+    const drawing = { width: 400, height: 1000 };
+
+    expect(keepInView({ scale: 2, x: 500, y: 500 }, area, drawing)).toEqual({ scale: 2, x: 24, y: 24 });
+    expect(keepInView({ scale: 2, x: -900, y: -9000 }, area, drawing)).toEqual({ scale: 2, x: -224, y: -1624 });
+});
+
+it("puts a drawing as wide as its area in the middle", () => {
+    const view = keepInView({ scale: 1, x: 80, y: 0 }, { width: 600, height: 400 }, { width: 580, height: 400 });
+
+    expect(view).toEqual({ scale: 1, x: 10, y: 0 });
+});
+
+it("draws a grid that grows along, and never too close", () => {
+    expect(gridStep(1)).toBe(24);
+    expect(gridStep(2)).toBe(48);
+    expect(gridStep(0.25)).toBe(24);
 });

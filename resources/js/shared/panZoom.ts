@@ -12,6 +12,9 @@ const LARGEST = 2;
 /** The smallest a drawing is first shown, so that its words can still be read. */
 const SMALLEST_READABLE = 0.75;
 const MARGIN = 24;
+const GRID_STEP = 24;
+/** The lines of the grid never stand closer than this, however small the drawing is. */
+const CLOSEST_GRID_STEP = 16;
 
 function limited(scale: number, smallest: number, largest: number): number {
     return Math.min(largest, Math.max(smallest, scale));
@@ -45,6 +48,36 @@ export function zoomDrawing(view: DrawingView, factor: number, point: Point): Dr
     const change = scale / view.scale;
 
     return { scale, x: point.x - (point.x - view.x) * change, y: point.y - (point.y - view.y) * change };
+}
+
+/**
+ * One edge of the drawing kept in its area: a side that fits stays in view whole, and one that does not can be moved until
+ * its end shows, no further.
+ */
+function keptEdge(edge: number, areaSide: number, drawnSide: number): number {
+    const spare = areaSide - drawnSide;
+    const margin = spare >= 0 ? Math.min(MARGIN, spare / 2) : MARGIN;
+    const ends = [margin, spare - margin];
+
+    return limited(edge, Math.min(...ends), Math.max(...ends));
+}
+
+/** The drawing moved back as far as it was moved past the edges of its area. */
+export function keepInView(view: DrawingView, area: Size, drawing: Size): DrawingView {
+    return {
+        scale: view.scale,
+        x: keptEdge(view.x, area.width, drawing.width * view.scale),
+        y: keptEdge(view.y, area.height, drawing.height * view.scale),
+    };
+}
+
+/** How far the lines of the grid behind the drawing stand apart. */
+export function gridStep(scale: number): number {
+    let step = GRID_STEP * scale;
+
+    while (step < CLOSEST_GRID_STEP) step *= 2;
+
+    return step;
 }
 
 /** The drawing moved by this many pixels. */

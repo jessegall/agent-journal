@@ -55,12 +55,20 @@ it("moves with a drag, the wheel and the arrow keys, and keeps its middle when t
     expect(transform()).toBe("translate(100px, 50px) scale(1)");
 
     await view.trigger("keydown", { key: "ArrowDown" });
-    expect(transform()).toBe("translate(100px, 2px) scale(1)");
+    expect(transform()).toBe("translate(100px, 24px) scale(1)");
 
     areaWidth = 700;
     resize();
     await nextTick();
-    expect(transform()).toBe("translate(150px, 2px) scale(1)");
+    expect(transform()).toBe("translate(150px, 24px) scale(1)");
+});
+
+it("stops at the edges of the area, with a grid that moves along", async () => {
+    const { view, transform } = area();
+    await view.trigger("wheel", { deltaX: -5000, deltaY: -5000 });
+
+    expect(transform()).toBe("translate(176px, 176px) scale(1)");
+    expect((view.element as HTMLElement).style.backgroundPosition).toBe("176px 176px");
 });
 
 it("zooms with its buttons and fits the drawing again", async () => {
