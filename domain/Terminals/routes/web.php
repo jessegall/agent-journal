@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Domain\Terminals\Http\Controllers\CreateTerminalSessionController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
+use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -16,5 +16,5 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('th
         ->where('digest', '[0-9a-f]{64}')
         ->name('terminals.bundle');
 
-    Route::post('/terminal/sessions', CreateTerminalSessionController::class)->name('terminals.sessions');
+    Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
 });

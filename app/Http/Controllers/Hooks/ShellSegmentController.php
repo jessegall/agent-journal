@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
-use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,8 +31,8 @@ final readonly class ShellSegmentController
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
-        $data = UpdateShellSegmentData::from([...$request->json()->all(), 'at' => microtime(true)]);
-        $this->commands->dispatch(new UpdateShellSegmentCommand($segment, $data));
+        $data = RecordShellSegmentSignalData::from([...$request->json()->all(), 'at' => microtime(true)]);
+        $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

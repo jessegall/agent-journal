@@ -263,9 +263,6 @@ export type CreateChatMessageData = {
 readonly body: string,
 readonly files: undefined[],
 };
-export type CreateChatQuestionAnswerData = {
-readonly answer: string,
-};
 export type FileListItemData = {
 readonly shareHref: string | null,
 readonly shareLabel: string,

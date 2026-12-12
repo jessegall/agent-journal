@@ -31,4 +31,20 @@ final class QuestionRefused extends RuntimeException
     {
         return new self('question.ended', "Question {$number} has ended; it cannot move to {$status}.");
     }
+
+    /**
+     * The refusal for an answer that says nothing.
+     */
+    public static function emptyAnswer(int $number): self
+    {
+        return new self('question.empty_answer', "The answer to question {$number} is empty.");
+    }
+
+    /**
+     * The refusal for calling a question answered without giving its answer.
+     */
+    public static function withoutAnswer(int $number): self
+    {
+        return new self('question.without_answer', "Question {$number} has no answer. Answer it to end it as answered.");
+    }
 }

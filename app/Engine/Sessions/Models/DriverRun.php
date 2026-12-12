@@ -48,11 +48,11 @@ use PhpOption\Option;
  * @property class-string<Driver> $driver
  * @property DriverRunType $type
  * @property Option<string> $working_folder
+ * @property bool $is_stop_requested
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
- * @property-read bool $is_stop_requested
  *
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

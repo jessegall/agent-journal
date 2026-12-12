@@ -10,6 +10,8 @@ code. Read it before writing or changing a domain.
 - A command has the verb of what really happens, so a domain's own verb is right where it says more than one of these: a
   question is answered (`AnswerQuestion`, `$question->answer(...)`, `QuestionAnswered`), never updated with an answer
   and never given a created answer. The model has the method of that name, and its event says it in the past tense.
+  Create, update and delete are for a record with a model of that name, or the one thing the domain is named after
+  (`RecordVerbValidator`).
 - A command is `<Verb><Model>`, its handler `<Verb><Model>Handler`, its Data `<Verb><Model>Data`, its event
   `<Model><Past tense>`.
 - A read is never a command, only an entry of the domain's API; a `Read<Model>` action exists only where opening a
@@ -89,8 +91,9 @@ code. Read it before writing or changing a domain.
   domain's own command.
 - A domain never writes another domain's records as a consequence of its own. What follows from something that happened
   is a listener on the event of the domain that owns it: Questions answers a question and raises `QuestionAnswered`, and
-  Chat hears it and writes the answer in the chat, wherever the question was answered. A domain the user works through,
-  such as Chat, only checks what is its own and passes the request on.
+  Chat listens to it and writes the answer in the chat, wherever the question was answered. A domain the user works through,
+  such as Chat, only checks what is its own and passes the request on as one command, unless it creates one new thing
+  (`ForeignCommandValidator`).
 - Work that makes one thing out of several records at once, such as creating a chat (an actor, an agent, an inbox), is one command
   whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
   private generator method that yields the commands; each runs at once in the same transaction and its answer is sent

@@ -11,7 +11,7 @@ use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
@@ -26,7 +26,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
-use App\Mcp\Tools\CreateShellClassificationTool;
+use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Models\Agent;
 
@@ -109,7 +109,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.
      *
-     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand>
+     * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
@@ -130,7 +130,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     public function onToolFinished(HookCall $call): iterable
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
-        $tool = CreateShellClassificationTool::NAME;
+        $tool = LearnShellClassificationTool::NAME;
 
         foreach ($this->unannounced as $text) {
             yield new ContextLine("The journal could not classify the command `{$text}`. Classify it with {$tool} (the command as shown here and every action it takes) within your next {$limit} tool uses.");
@@ -162,7 +162,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      */
     private function refusal(): string
     {
-        $tool = CreateShellClassificationTool::NAME;
+        $tool = LearnShellClassificationTool::NAME;
         $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
 
         return "Classify these shell commands with {$tool} first, each as shown: {$commands}.";
@@ -180,7 +180,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's
      * working folder; nothing when no segment is wrapped.
      *
-     * @return iterable<ShellLineRewrite|CreateShellSegmentsCommand>
+     * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */
     private function wrapped(ShellCall $shell, string $folder): iterable
     {
@@ -197,7 +197,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
 
         yield new ShellLineRewrite($wrapped->source);
 
-        yield new CreateShellSegmentsCommand(
+        yield new RecordShellSegmentsCommand(
             $this->actorId,
             $shell->toolCallId,
             $shell->command,

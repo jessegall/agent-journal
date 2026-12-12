@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Commands\RecordShellSegmentSignal;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Events\ShellSegmentStarted;
+use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Segments\ShellSegmentCache;
+
+#[Handles(RecordShellSegmentSignalCommand::class)]
+final readonly class RecordShellSegmentSignalHandler extends CommandHandler
+{
+    public function __construct(private ShellSegmentCache $segments) {}
+
+    /**
+     * Records the segment's start, or its stop and exit code, and raises the matching event.
+     *
+     * @return iterable<ShellSegmentStarted|ShellSegmentStopped>
+     */
+    public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): iterable
+    {
+        if ($data->signal === ShellSegmentSignal::Started) {
+            $this->segments->start($command->segmentId, $data->at);
+
+            yield new ShellSegmentStarted($command->segmentId);
+
+            return;
+        }
+
+        $this->segments->stop($command->segmentId, $data->at, $data->exitCode);
+
+        yield new ShellSegmentStopped($command->segmentId, $data->exitCode);
+    }
+}

@@ -106,8 +106,8 @@ bundle.head = (args: { digest: string | number } | [digest: string | number ] | 
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
+* @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
+* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -121,8 +121,8 @@ sessions.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
+* @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
+* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -130,8 +130,8 @@ sessions.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
+* @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
+* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

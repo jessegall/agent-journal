@@ -11,7 +11,7 @@ use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Projects\ProjectsDomain;
-use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionCommand;
+use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 
 /**
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
@@ -38,7 +38,7 @@ final readonly class TerminalsDomain implements Domain
     public function commands(): array
     {
         return [
-            CreateTerminalSessionCommand::class,
+            StartTerminalSessionCommand::class,
         ];
     }
 

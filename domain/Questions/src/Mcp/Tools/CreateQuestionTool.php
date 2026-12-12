@@ -25,7 +25,6 @@ final class CreateQuestionTool extends CommandTool
         return [
             'title' => $schema->string()->description('The decision, in a short line.')->required(),
             'context' => $schema->string()->description('What is decided, why it came up and what each option means.')->required(),
-            'answer' => $schema->string()->description('The answer, once it is given.')->required(),
         ];
     }
 

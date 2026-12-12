@@ -164,6 +164,20 @@ final class Message extends ChildModel
     }
 
     /**
+     * Adds the actor's reaction, or removes it when the actor gave it before.
+     */
+    public function toggleReaction(Actor $actor, Reaction $reaction): void
+    {
+        if ($this->hasReactionFrom($actor, $reaction)) {
+            $this->removeReaction($actor, $reaction);
+
+            return;
+        }
+
+        $this->addReaction($actor, $reaction);
+    }
+
+    /**
      * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
      */
     public function addReaction(Actor $actor, Reaction $reaction): void

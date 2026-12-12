@@ -9,9 +9,9 @@ use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\ProgramStartOptions;
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
@@ -88,13 +88,13 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     {
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
         $this->app->make(ProgramLauncher::class)->start($start);
-        $this->dispatch(new UpdateActorPresenceCommand($actorId));
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
     }
 
     private function startCommandOf(string $actorId): ShellSegmentCache
     {
         $wrapped = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test'])];
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $wrapped));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $wrapped));
         $segments = $this->app->make(ShellSegmentCache::class);
         $segments->start(self::SEGMENT, Carbon::now()->getTimestamp());
 

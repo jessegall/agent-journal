@@ -40,6 +40,7 @@ final class CreateCommentTest extends EngineTestCase
     public function test_a_blank_text_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateCommentCommand(CreateCommentData::from([
             'text' => '  ',
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',

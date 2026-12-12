@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Controllers;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * Starts a chat in a linked folder: an agent of the project's owner, and the run its hooks and tools call with.
+ */
+final readonly class StartTerminalSessionController
+{
+    public function __construct(
+        private CurrentActor $current,
+        private CommandBus $commands,
+        private AccountProviderRegistry $providers,
+    ) {}
+
+    /**
+     * Creates the chat's agent and its run, and answers the run's name for the chat's own folder.
+     */
+    public function __invoke(StartTerminalSessionRequest $request): JsonResponse
+    {
+        $projectId = $request->project()->id;
+        $provider = $this->providers->of($request->providerKey());
+        $data = $request->agent($provider);
+
+        $command = new StartTerminalSessionCommand(
+            $projectId,
+            $data,
+            $request->tokenHash(),
+            $provider,
+            $request->newLocalAccountId(),
+        );
+
+        /**
+         * @var DriverRunResource $run
+         */
+        $run = $this->current->actingAs(
+            $request->ownerId(),
+            fn (): mixed => $this->commands->dispatch($command),
+        );
+
+        return new JsonResponse(['session' => strtolower($run->id), 'skills' => (object) []]);
+    }
+}

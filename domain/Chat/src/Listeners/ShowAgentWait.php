@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use Domain\Core\Agents\Events\AgentWaitCreated;
 use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Agents\Events\AgentWaitStarted;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\Option;
 
@@ -28,7 +28,7 @@ final readonly class ShowAgentWait
     {
         $key = $this->waitKey($event->actorId);
 
-        if ($event instanceof AgentWaitCreated) {
+        if ($event instanceof AgentWaitStarted) {
             $this->cache->put($key, $event->title, self::KEPT_SECONDS_LIMIT);
 
             return;

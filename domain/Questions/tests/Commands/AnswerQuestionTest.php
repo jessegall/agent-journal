@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Events\QuestionAnswered;
+use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Questions\QuestionsApi;
+use Domain\Questions\Resources\QuestionResource;
+
+#[Tests(AnswerQuestionCommand::class)]
+final class AnswerQuestionTest extends EngineTestCase
+{
+    public function test_the_answer_ends_the_question(): void
+    {
+        $question = $this->question();
+        $this->recordEvents();
+
+        $answered = $this->dispatch($this->answer($question, ' Postgres. '));
+
+        $this->assertSame([QuestionStatus::Answered, 'Postgres.'], [$answered->status, $answered->answer->get()]);
+        $this->assertRaised(QuestionAnswered::class);
+    }
+
+    public function test_a_question_that_ended_takes_no_second_answer(): void
+    {
+        $question = $this->question();
+        $this->dispatch($this->answer($question, 'Postgres.'));
+
+        $this->assertThrows(
+            fn () => $this->dispatch($this->answer($question, 'SQLite.')),
+            fn (QuestionRefused $refused) => $refused->refusal === 'question.ended',
+        );
+    }
+
+    public function test_an_answer_without_a_word_is_refused(): void
+    {
+        $question = $this->question();
+
+        $this->assertThrows(
+            fn () => $this->dispatch($this->answer($question, '  ')),
+            fn (QuestionRefused $refused) => $refused->refusal === 'question.empty_answer',
+        );
+    }
+
+    private function answer(QuestionResource $question, string $text): AnswerQuestionCommand
+    {
+        return new AnswerQuestionCommand($question->id, AnswerQuestionData::from(['answer' => $text]));
+    }
+
+    private function question(): QuestionResource
+    {
+        $this->actor();
+
+        return $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
+            'title' => 'Which database?',
+            'context' => 'Postgres or SQLite.',
+        ]));
+    }
+}

@@ -15,16 +15,18 @@ use Domain\Questions\Resources\QuestionResource;
 #[Tests(UpdateQuestionTool::class)]
 final class UpdateQuestionToolTest extends EngineTestCase
 {
+    private const string CONTEXT = 'Postgres, SQLite or MySQL.';
+
     public function test_the_question_changes(): void
     {
         $question = $this->question();
 
         JournalServer::tool(UpdateQuestionTool::class, [
             'question' => $question->id,
-            'answer' => 'Postgres.',
+            'context' => self::CONTEXT,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('questions', ['id' => $question->id, 'answer' => 'Postgres.']);
+        $this->assertDatabaseHas('questions', ['id' => $question->id, 'context' => self::CONTEXT]);
     }
 
     private function question(): QuestionResource

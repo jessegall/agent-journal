@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
+* @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
+* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 export const update = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -15,8 +15,8 @@ update.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
+* @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
+* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 update.url = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -42,8 +42,8 @@ update.url = (args: { setup: string | number } | [setup: string | number ] | str
 }
 
 /**
-* @see \App\Http\Controllers\Setup\UpdateSetupRunController::__invoke
-* @see Http/Controllers/Setup/UpdateSetupRunController.php:30
+* @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
+* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 update.post = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

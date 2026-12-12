@@ -9,9 +9,11 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
@@ -39,6 +41,7 @@ final readonly class QuestionsDomain implements Domain
         return [
             CreateQuestionCommand::class,
             UpdateQuestionCommand::class,
+            AnswerQuestionCommand::class,
             DeleteQuestionCommand::class,
         ];
     }
@@ -48,6 +51,7 @@ final readonly class QuestionsDomain implements Domain
         return [
             CreateQuestionTool::class,
             UpdateQuestionTool::class,
+            AnswerQuestionTool::class,
             DeleteQuestionTool::class,
         ];
     }

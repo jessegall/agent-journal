@@ -39,6 +39,7 @@ final class CreateProjectTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateProjectCommand(CreateProjectData::from([
             'name' => '  ',
             'folder' => '/Users/someone/projects/agent-journal',

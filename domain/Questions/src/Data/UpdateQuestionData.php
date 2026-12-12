@@ -18,7 +18,6 @@ final class UpdateQuestionData extends JournalData
         #[Max(60)]
         public readonly string|Optional $title = new Optional(),
         public readonly string|Optional $context = new Optional(),
-        public readonly string|Optional $answer = new Optional(),
         public readonly QuestionStatus|Optional $status = new Optional(),
     ) {}
 }

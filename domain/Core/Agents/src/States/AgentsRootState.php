@@ -13,7 +13,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Agents\Events\AgentWaitCreated;
+use Domain\Core\Agents\Events\AgentWaitStarted;
 
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
@@ -100,7 +100,7 @@ final class AgentsRootState extends ActorState
      *
      * @return iterable<WaitingState>
      */
-    public function onAgentWaitCreated(AgentWaitCreated $event): iterable
+    public function onAgentWaitStarted(AgentWaitStarted $event): iterable
     {
         $isAnotherActor = $event->actorId !== $this->actorId;
 

@@ -16,13 +16,12 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Http\Enums\Icon;
+use Domain\Chat\Commands\AnswerChatQuestion\AnswerChatQuestionCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
-use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
-use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
@@ -38,6 +37,7 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\ShowAgentActivity;
 use Domain\Chat\Listeners\ShowAgentToolCall;
 use Domain\Chat\Listeners\ShowAgentWait;
+use Domain\Chat\Listeners\WriteQuestionAnswer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Actors\ActorsDomain;
@@ -47,6 +47,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsDomain;
 
@@ -79,8 +80,7 @@ final readonly class ChatDomain implements Domain
         return [
             CreateChatCommand::class,
             CreateChatMessageCommand::class,
-            CreateChatQuestionAnswerCommand::class,
-            UpdateChatReactionCommand::class,
+            AnswerChatQuestionCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
@@ -125,6 +125,9 @@ final readonly class ChatDomain implements Domain
             ],
             QuestionCreated::class => [
                 MarkCreatedQuestion::class,
+            ],
+            QuestionAnswered::class => [
+                WriteQuestionAnswer::class,
             ],
         ];
     }

@@ -10,7 +10,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
-use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
+use Domain\Autofill\Commands\SettleDraft\SettleDraftCommand;
 use Domain\Autofill\Listeners\ReadDrafterReply;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatDomain;
@@ -41,7 +41,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     {
         return [
             CreateDraftCommand::class,
-            UpdateDraftCommand::class,
+            SettleDraftCommand::class,
         ];
     }
 

@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -91,6 +91,6 @@ final class ShellSegmentControllerTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
     }
 }

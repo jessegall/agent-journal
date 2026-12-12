@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -17,9 +17,9 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
     {
         $staleId = $this->newActor()->getKey();
         $recentId = $this->newActor()->getKey();
-        $this->dispatch(new UpdateActorPresenceCommand($staleId));
+        $this->dispatch(new RecordActorPresenceCommand($staleId));
         $this->travel(10)->minutes();
-        $this->dispatch(new UpdateActorPresenceCommand($recentId));
+        $this->dispatch(new RecordActorPresenceCommand($recentId));
         $this->travel(6)->minutes();
         $this->recordEvents();
 

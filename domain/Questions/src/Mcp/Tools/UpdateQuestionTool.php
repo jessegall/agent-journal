@@ -27,7 +27,6 @@ final class UpdateQuestionTool extends CommandTool
             'question' => $schema->string()->description('The id of the question.')->required(),
             'title' => $schema->string()->description('The decision, in a short line.'),
             'context' => $schema->string()->description('What is decided, why it came up and what each option means.'),
-            'answer' => $schema->string()->description('The answer, once it is given.'),
             'status' => $schema->string()->enum(QuestionStatus::class)->description('The new status.'),
         ];
     }

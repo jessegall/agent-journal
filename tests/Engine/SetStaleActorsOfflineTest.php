@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -36,7 +36,7 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
     private function onlineActor(): Actor
     {
         $actor = $this->actor();
-        $this->dispatch(new UpdateActorPresenceCommand($actor->getKey()));
+        $this->dispatch(new RecordActorPresenceCommand($actor->getKey()));
 
         return $actor;
     }

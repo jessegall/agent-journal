@@ -21,6 +21,7 @@ use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -72,6 +73,7 @@ final readonly class InboxesDomain implements Domain
             ReadMessageCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
+            ToggleMessageReactionCommand::class,
             UpdateMessageCommand::class,
             DeleteMessageCommand::class,
             RemoveMessageReaderCommand::class,

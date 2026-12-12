@@ -6,9 +6,11 @@ namespace Domain\Questions;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
@@ -71,6 +73,14 @@ final readonly class QuestionsApi implements DomainApi
     public function update(string $questionId, UpdateQuestionData $data): QuestionResource
     {
         return $this->commands->dispatch(new UpdateQuestionCommand($questionId, $data));
+    }
+
+    /**
+     * Answers the question and gives back its resource.
+     */
+    public function answer(string $questionId, AnswerQuestionData $data): QuestionResource
+    {
+        return $this->commands->dispatch(new AnswerQuestionCommand($questionId, $data));
     }
 
     /**

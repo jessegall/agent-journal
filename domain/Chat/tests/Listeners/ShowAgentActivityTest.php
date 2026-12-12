@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
-use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
@@ -26,10 +26,10 @@ final class ShowAgentActivityTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login'])];
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
@@ -51,16 +51,16 @@ final class ShowAgentActivityTest extends EngineTestCase
             WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login']),
         ];
 
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
 
-        $this->dispatch(new UpdateShellSegmentCommand($first, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand($first, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
@@ -75,10 +75,10 @@ final class ShowAgentActivityTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'STAGE=test'])];
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
@@ -92,7 +92,7 @@ final class ShowAgentActivityTest extends EngineTestCase
         $this->actor();
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));

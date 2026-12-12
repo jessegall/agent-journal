@@ -15,6 +15,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
+use Domain\Chat\Exceptions\ChatQuestionRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\ToolUseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -46,6 +47,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofQuestion(string $questionId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -172,6 +174,20 @@ final class ChatMark extends RootModel
         return $this->icon->map(Icon::from(...))->getOrElse($this->type->icon());
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a question that was not asked in the inbox.
+     */
+    public static function assertHoldsQuestion(string $inboxId, string $questionId): void
+    {
+        $isInInbox = self::query()->ofQuestion($questionId)->inInboxOldestFirst($inboxId)->exists();
+
+        if (! $isInInbox) {
+            throw ChatQuestionRefused::ofAnotherChat();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -223,6 +239,17 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The mark of one question.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofQuestion(Builder $query, string $questionId): void
+    {
+        $query->where('type', ChatMarkType::Question)->where('subject', $questionId);
+    }
 
     /**
      * The mark of one tool call.

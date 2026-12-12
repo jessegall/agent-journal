@@ -11,14 +11,14 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Settings\Settings;
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
-use App\Engine\Shell\Data\CreateShellClassificationData;
+use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Mcp\Tools\CreateShellClassificationTool;
+use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\States\ShellLineState;
 use PhpOption\None;
@@ -97,7 +97,7 @@ final class ShellLineStateTest extends EngineTestCase
         $again = $this->shellFinishOf($actorId, 'toolu_5', 'zork --fast other/out');
 
         $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context);
-        $this->assertStringContainsString(CreateShellClassificationTool::NAME, $first->context);
+        $this->assertStringContainsString(LearnShellClassificationTool::NAME, $first->context);
         $this->assertSame('', $again->context);
     }
 
@@ -128,12 +128,9 @@ final class ShellLineStateTest extends EngineTestCase
             $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
         }
 
-        $data = CreateShellClassificationData::from([
-            'segment' => 'zork --fast build/out',
-            'actions' => [Action::Read],
-        ]);
+        $data = LearnShellClassificationData::from(['segment' => 'zork --fast build/out', 'actions' => [Action::Read]]);
 
-        $this->asActor($actorId, fn () => $this->dispatch(new CreateShellClassificationCommand($data)));
+        $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
     }

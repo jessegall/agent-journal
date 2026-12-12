@@ -7,7 +7,7 @@ namespace App\Http\Middleware;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
@@ -62,7 +62,7 @@ final readonly class RecordActorSign
         $isFirstInMinute = $this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT);
 
         if ($isFirstInMinute) {
-            $this->commands->dispatch(new UpdateActorPresenceCommand($actorId));
+            $this->commands->dispatch(new RecordActorPresenceCommand($actorId));
         }
     }
 }

@@ -41,6 +41,7 @@ final class CreateNotificationTest extends EngineTestCase
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateNotificationCommand(CreateNotificationData::from([
             'title' => '  ',
             'text' => 'The worker finished it.',

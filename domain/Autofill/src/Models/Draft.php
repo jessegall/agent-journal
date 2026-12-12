@@ -12,7 +12,7 @@ use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Data\DraftFieldData;
 use Domain\Autofill\Data\DraftValueData;
-use Domain\Autofill\Data\UpdateDraftData;
+use Domain\Autofill\Data\SettleDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
@@ -113,7 +113,7 @@ final class Draft extends RootModel
     /**
      * Sets the drafter's answer: the values it gave, or why it was refused.
      */
-    public function updateWith(UpdateDraftData $data): void
+    public function updateWith(SettleDraftData $data): void
     {
         $this->status = $data->status;
         $this->values = DraftValueData::collect($data->values, DataCollection::class);

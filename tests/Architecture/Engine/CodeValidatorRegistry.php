@@ -112,9 +112,11 @@ use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
+use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
+use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
@@ -300,6 +302,8 @@ final class CodeValidatorRegistry
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
+        RecordVerbValidator::class,
+        ForeignCommandValidator::class,
         GlobalEventValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,

@@ -9,12 +9,13 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerHandler;
 use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
+use Domain\Chat\Listeners\WriteQuestionAnswer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\QuestionsApi;
 use PhpOption\None;
 
@@ -39,7 +40,7 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
 
         $answered = $questions->findOrFail($question->id);
         $this->assertSame([QuestionStatus::Answered, 'Postgres'], [$answered->status, $answered->answer->get()]);
-        $answerText = CreateChatQuestionAnswerHandler::answerTextOf($question->number, 'Postgres');
+        $answerText = WriteQuestionAnswer::messageOf(new QuestionAnswered($question->id, $question->number, 'Postgres'));
         $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => $answerText]);
     }
 }

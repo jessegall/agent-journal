@@ -39,6 +39,7 @@ final class CreateQuestionTest extends EngineTestCase
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateQuestionCommand(CreateQuestionData::from([
             'title' => '  ',
             'context' => 'Postgres or SQLite.',

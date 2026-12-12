@@ -8,17 +8,17 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
-use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\Commands\CreateAgentWait\CreateAgentWaitCommand;
-use Domain\Core\Agents\Data\CreateAgentWaitData;
+use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
+use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitDeleted;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Agents\States\WaitingState;
@@ -95,14 +95,14 @@ final class WaitingStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
 
-        $this->asActor($actorId, fn () => $this->dispatch(new CreateAgentWaitCommand(CreateAgentWaitData::from([
+        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
         ]))));
@@ -115,8 +115,13 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function stopCommand(): void
     {
-        $data = UpdateShellSegmentData::from(['signal' => ShellSegmentSignal::Stopped, 'at' => 2.0, 'exitCode' => 3]);
-        $this->dispatch(new UpdateShellSegmentCommand(self::SEGMENT, $data));
+        $data = RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Stopped,
+            'at' => 2.0,
+            'exitCode' => 3,
+        ]);
+
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, $data));
     }
 
     /**

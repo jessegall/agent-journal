@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
-use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
@@ -36,7 +36,7 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         $process = $this->startProcess();
         $this->writeOutput($process, 'one-failed');
 
-        $this->dispatch(new UpdateShellSegmentCommand($process->id, UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Stopped,
             'at' => 1.0,
             'exitCode' => 7,

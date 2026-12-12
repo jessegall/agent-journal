@@ -63,10 +63,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateScriptCommand(CreateScriptData::from([
-            'name' => '  ',
-            'source' => "ON STOP\nEND\n",
-        ]));
+        $command = new CreateScriptCommand(CreateScriptData::from(['name' => '  ', 'source' => "ON STOP\nEND\n"]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
     }

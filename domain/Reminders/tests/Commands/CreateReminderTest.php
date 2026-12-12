@@ -40,6 +40,7 @@ final class CreateReminderTest extends EngineTestCase
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateReminderCommand(CreateReminderData::from([
             'title' => '  ',
             'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),

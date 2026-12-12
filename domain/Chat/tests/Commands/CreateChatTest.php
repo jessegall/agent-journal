@@ -69,7 +69,14 @@ final class CreateChatTest extends EngineTestCase
         $this->actor();
         $this->account();
         $chatData = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
-        $profileData = CreateProfileData::from(['name' => 'Reviewer', 'program' => 'codex', 'model' => 'gpt-6-luna', 'brief' => 'Review.']);
+
+        $profileData = CreateProfileData::from([
+            'name' => 'Reviewer',
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'brief' => 'Review.',
+        ]);
+
         $profile = $this->domain(ProfilesApi::class)->create($profileData);
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $chatData, None::create(), new Some($profile->id)));

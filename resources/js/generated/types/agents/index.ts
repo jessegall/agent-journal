@@ -110,7 +110,7 @@ readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };
-export type CreateAgentWaitData = {
+export type StartAgentWaitData = {
 readonly command: string,
 readonly title: string,
 };

@@ -3,7 +3,7 @@ import SaveSetupEmailController from './SaveSetupEmailController'
 import CreateFirstUserController from './CreateFirstUserController'
 import EnableTwoStepController from './EnableTwoStepController'
 import ConfirmTwoStepController from './ConfirmTwoStepController'
-import UpdateSetupRunController from './UpdateSetupRunController'
+import RecordSetupProgressController from './RecordSetupProgressController'
 import CreateAccountController from './CreateAccountController'
 
 const Setup = {
@@ -12,7 +12,7 @@ const Setup = {
     CreateFirstUserController: Object.assign(CreateFirstUserController, CreateFirstUserController),
     EnableTwoStepController: Object.assign(EnableTwoStepController, EnableTwoStepController),
     ConfirmTwoStepController: Object.assign(ConfirmTwoStepController, ConfirmTwoStepController),
-    UpdateSetupRunController: Object.assign(UpdateSetupRunController, UpdateSetupRunController),
+    RecordSetupProgressController: Object.assign(RecordSetupProgressController, RecordSetupProgressController),
     CreateAccountController: Object.assign(CreateAccountController, CreateAccountController),
 }
 

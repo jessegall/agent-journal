@@ -7,12 +7,12 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
-use App\Engine\Shell\Data\UpdateShellSegmentData;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
@@ -121,7 +121,7 @@ final class ChatShowPageTest extends EngineTestCase
         ]);
 
         $offline = $this->get("/chats/{$chat->id}");
-        $this->dispatch(new UpdateActorPresenceCommand($participant->getKey()));
+        $this->dispatch(new RecordActorPresenceCommand($participant->getKey()));
 
         $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Offline'));
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Idle'));
@@ -270,20 +270,20 @@ final class ChatShowPageTest extends EngineTestCase
             WrappedSegmentData::from(['id' => '01JSEGMENTBBBBBBBBBBBBBBBB', 'text' => 'npm test']),
         ];
 
-        $this->dispatch(new CreateShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm test', 'npm test', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm test', 'npm test', $segments));
 
-        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 10.0,
         ])));
 
-        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Stopped,
             'at' => 12.5,
             'exitCode' => 0,
         ])));
 
-        $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTBBBBBBBBBBBBBBBB', UpdateShellSegmentData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTBBBBBBBBBBBBBBBB', RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 12.5,
         ])));

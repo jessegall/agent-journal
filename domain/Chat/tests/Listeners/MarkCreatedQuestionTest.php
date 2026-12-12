@@ -41,6 +41,7 @@ final class MarkCreatedQuestionTest extends EngineTestCase
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $this->actor();
+
         $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'Postgres or SQLite.',

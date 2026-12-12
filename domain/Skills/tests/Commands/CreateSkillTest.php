@@ -39,6 +39,7 @@ final class CreateSkillTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateSkillCommand(CreateSkillData::from([
             'name' => '  ',
             'description' => 'Read before answering messages.',

@@ -1,4 +1,7 @@
 import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+export type AnswerQuestionData = {
+readonly answer: string,
+};
 export type CreateQuestionData = {
 readonly title: string,
 readonly context: string,
@@ -67,6 +70,5 @@ selectedKey: string | null,
 export type UpdateQuestionData = {
 readonly title?: string,
 readonly context?: string,
-readonly answer?: string,
 readonly status?: QuestionStatus,
 };

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
-use App\Engine\Setups\Data\UpdateSetupRunData;
+use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
+use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -30,8 +30,8 @@ final class SetupsIndexPageTest extends EngineTestCase
     public function test_a_skipped_setup_offers_start_and_restart(): void
     {
         $actorId = $this->actor()->getKey();
-        $data = new UpdateSetupRunData(SetupRunChange::Skip, 1);
-        $this->dispatch(new UpdateSetupRunCommand('welcome', $data));
+        $data = new RecordSetupProgressData(SetupRunChange::Skip, 1);
+        $this->dispatch(new RecordSetupProgressCommand('welcome', $data));
 
         $this->get(route('settings.setups'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'ended')

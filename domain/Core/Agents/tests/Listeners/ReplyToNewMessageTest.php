@@ -84,14 +84,24 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $data = CreateAgentData::from(['name' => 'Ada', 'driver' => StreamJsonDriver::class, 'model' => 'haiku', 'effort' => 'low']);
+
+        $data = CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]);
+
         $this->domain(AgentsApi::class)->create($agent, $this->accountId(), $data);
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
         $first = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $second = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
 
-        foreach ([$first, $second] as $message) {
+        foreach ([
+            $first,
+            $second,
+        ] as $message) {
             $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
         }
 

@@ -16,7 +16,7 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
-use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
@@ -30,15 +30,15 @@ use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
+use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
-use App\Engine\Shell\Commands\CreateShellClassification\CreateShellClassificationCommand;
-use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StartProcess\StartProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
@@ -83,12 +83,12 @@ final class HandlerRegistry
         CreateBackgroundProcessCommand::class,
         StartProcessCommand::class,
         StopProcessCommand::class,
-        CreateShellSegmentsCommand::class,
-        UpdateShellSegmentCommand::class,
-        UpdateActorPresenceCommand::class,
+        RecordShellSegmentsCommand::class,
+        RecordShellSegmentSignalCommand::class,
+        RecordActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,
-        UpdateSetupRunCommand::class,
-        CreateShellClassificationCommand::class,
+        RecordSetupProgressCommand::class,
+        LearnShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,
         PushActorStateCommand::class,

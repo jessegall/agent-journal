@@ -16,12 +16,14 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionActionsData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Events\QuestionUpdated;
@@ -119,17 +121,29 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
             $this->context = $data->context;
         }
 
-        if (! $data->answer instanceof Optional) {
-            $this->answer = new Some($data->answer);
-        }
-
         if (! $data->status instanceof Optional) {
             $this->assertCanChangeTo($data->status);
+            $this->assertAnsweredFor($data->status);
             $this->status = $data->status;
         }
 
         $this->save();
         $this->raise(new QuestionUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Gives the open question its answer, which ends it, and raises its answered event.
+     */
+    public function answer(AnswerQuestionData $data): void
+    {
+        $answer = trim($data->answer);
+        $this->assertOpen();
+        $this->assertSaysSomething($answer);
+
+        $this->answer = new Some($answer);
+        $this->status = QuestionStatus::Answered;
+        $this->save();
+        $this->raise(new QuestionAnswered($this->id, $this->number, $answer));
     }
 
     public function delete(): bool
@@ -171,6 +185,38 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     private function assertCanChangeTo(QuestionStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => QuestionRefused::ended($this->number, $status->value));
+    }
+
+    /**
+     * Refuses an answer once the question has ended.
+     */
+    private function assertOpen(): void
+    {
+        if ($this->status->isEnded()) {
+            throw QuestionRefused::ended($this->number, QuestionStatus::Answered->value);
+        }
+    }
+
+    /**
+     * Refuses an answer without a word in it.
+     */
+    private function assertSaysSomething(string $answer): void
+    {
+        if ($answer === '') {
+            throw QuestionRefused::emptyAnswer($this->number);
+        }
+    }
+
+    /**
+     * Refuses the answered status for a question that has no answer.
+     */
+    private function assertAnsweredFor(QuestionStatus $status): void
+    {
+        $lacksAnswer = $status === QuestionStatus::Answered && $this->answer->isEmpty();
+
+        if ($lacksAnswer) {
+            throw QuestionRefused::withoutAnswer($this->number);
+        }
     }
 
     /**

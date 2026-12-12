@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Autofill\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
+use Domain\Autofill\Commands\SettleDraft\SettleDraftCommand;
 use Domain\Autofill\Data\DraftValueData;
-use Domain\Autofill\Data\UpdateDraftData;
+use Domain\Autofill\Data\SettleDraftData;
 use Domain\Autofill\Dtos\DrafterReply;
 use Domain\Autofill\Models\Draft;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -34,22 +34,22 @@ final readonly class ReadDrafterReply
         foreach ($draft as $replied) {
             $message = $this->inboxes->messageOf($event->inboxId, $event->messageId);
             $data = self::updateOf($replied, $message->body);
-            $this->commands->dispatch(new UpdateDraftCommand($replied->id, $data));
+            $this->commands->dispatch(new SettleDraftCommand($replied->id, $data));
         }
     }
 
     /**
      * The update the reply gives: the values of the draft's fields it names, or the refusal when it names none.
      */
-    private static function updateOf(Draft $draft, string $body): UpdateDraftData
+    private static function updateOf(Draft $draft, string $body): SettleDraftData
     {
         $values = self::valuesIn(self::jsonIn($body), $draft->fieldNames());
 
         if ($values === []) {
-            return UpdateDraftData::refused(self::NO_VALUES);
+            return SettleDraftData::refused(self::NO_VALUES);
         }
 
-        return UpdateDraftData::filled($values);
+        return SettleDraftData::filled($values);
     }
 
     /**

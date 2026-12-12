@@ -231,10 +231,6 @@ readonly command: string,
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
-export type CreateShellClassificationData = {
-readonly segment: string,
-readonly actions: Action[],
-};
 export type CreationFieldData = {
 readonly name: string,
 readonly label: string,
@@ -430,6 +426,10 @@ readonly takesValue: boolean,
 readonly isRequired: boolean,
 readonly actions: Action[],
 readonly isUncertain: boolean,
+};
+export type LearnShellClassificationData = {
+readonly segment: string,
+readonly actions: Action[],
 };
 export type LearnedClassificationResource = {
 readonly id: string,
@@ -722,6 +722,15 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly sections: ReaderSectionData[],
 };
+export type RecordSetupProgressData = {
+readonly change: SetupRunChange,
+readonly stage: number,
+};
+export type RecordShellSegmentSignalData = {
+readonly signal: ShellSegmentSignal,
+readonly at: number,
+readonly exitCode: number,
+};
 export type Redirect = {
 readonly type: RedirectType,
 readonly descriptor: number | null,
@@ -923,15 +932,6 @@ readonly type: UnsupportedConstructType,
 readonly span: undefined,
 };
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
-export type UpdateSetupRunData = {
-readonly change: SetupRunChange,
-readonly stage: number,
-};
-export type UpdateShellSegmentData = {
-readonly signal: ShellSegmentSignal,
-readonly at: number,
-readonly exitCode: number,
-};
 export type ViewerData = {
 readonly type: string,
 readonly id: string,

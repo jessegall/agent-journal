@@ -1,11 +1,11 @@
 import ShowTerminalBundleDigestController from './ShowTerminalBundleDigestController'
 import ShowTerminalBundleController from './ShowTerminalBundleController'
-import CreateTerminalSessionController from './CreateTerminalSessionController'
+import StartTerminalSessionController from './StartTerminalSessionController'
 
 const Controllers = {
     ShowTerminalBundleDigestController: Object.assign(ShowTerminalBundleDigestController, ShowTerminalBundleDigestController),
     ShowTerminalBundleController: Object.assign(ShowTerminalBundleController, ShowTerminalBundleController),
-    CreateTerminalSessionController: Object.assign(CreateTerminalSessionController, CreateTerminalSessionController),
+    StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
 }
 
 export default Controllers

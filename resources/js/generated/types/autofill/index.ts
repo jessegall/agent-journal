@@ -29,7 +29,7 @@ readonly effort: string,
 export type DrafterReply = {
 readonly values: Record<string, any>,
 };
-export type UpdateDraftData = {
+export type SettleDraftData = {
 readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
 readonly refusal?: string,

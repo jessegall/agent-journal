@@ -72,7 +72,11 @@ final class MessagesRootStateTest extends EngineTestCase
 
     public function test_a_message_in_another_inbox_waits_for_a_turn_there(): void
     {
-        $second = $this->inboxes()->create(CreateInboxData::from(['label' => 'Second']), [$this->actor(), $this->agent]);
+        $second = $this->inboxes()->create(CreateInboxData::from(['label' => 'Second']), [
+            $this->actor(),
+            $this->agent,
+        ]);
+
         $this->startTurnIn($this->inboxId);
         $this->write($second->id);
 

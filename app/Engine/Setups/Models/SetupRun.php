@@ -7,7 +7,7 @@ namespace App\Engine\Setups\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
-use App\Engine\Setups\Data\UpdateSetupRunData;
+use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunUpdated;
@@ -66,7 +66,7 @@ final class SetupRun extends RootModel
     /**
      * Creates the actor's run through the setup at its first change.
      */
-    public static function create(Actor $actor, string $setup, UpdateSetupRunData $data): self
+    public static function create(Actor $actor, string $setup, RecordSetupProgressData $data): self
     {
         $run = new self();
         $run->actor_id = $actor->getKey();
@@ -85,7 +85,7 @@ final class SetupRun extends RootModel
      * Applies a change: a step reached moves an open or skipped run on, and a skip, a finish or a restart sets its
      * status. A step reached after the run was completed changes nothing.
      */
-    public function updateWith(UpdateSetupRunData $data): void
+    public function updateWith(RecordSetupProgressData $data): void
     {
         match ($data->change) {
             SetupRunChange::Step => $this->reachStage($data->stage),

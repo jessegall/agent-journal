@@ -19,6 +19,7 @@ final class ReadSkillTest extends EngineTestCase
     public function test_opening_a_skill_records_its_reader_once_and_gives_its_body(): void
     {
         $this->actor();
+
         $skill = $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => 'Messages',
             'description' => 'Read before answering messages.',

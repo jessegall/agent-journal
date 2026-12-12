@@ -41,6 +41,7 @@ final class CreateDocumentTest extends EngineTestCase
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateDocumentCommand(CreateDocumentData::from([
             'title' => '  ',
             'abstract' => 'How every domain is built.',
