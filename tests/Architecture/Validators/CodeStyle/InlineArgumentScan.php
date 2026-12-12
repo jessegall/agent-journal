@@ -35,16 +35,11 @@ final readonly class InlineArgumentScan extends CodeValidator
 {
     private const int BUILT_STRING_VALUE_MINIMUM = 2;
 
-    private const int UNWRAPPED_ARGUMENT_LIMIT = 2;
-
-    private const string UNWRAPPED_NEW = 'a new with more than two arguments in a returned or yielded call: wrap one '
-        .'argument per line with php tools/refactor break-long-calls --apply';
-
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'inline-arguments-3';
+        return 'inline-arguments-4';
     }
 
     public function collect(ParsedFile $file): array
@@ -55,32 +50,7 @@ final readonly class InlineArgumentScan extends CodeValidator
             $inlineArgumentsIn,
         );
 
-        $results = [...$hoistable, ...self::unwrappedNewsIn($file->statements)];
-        usort($results, fn (array $first, array $second) => $first['line'] <=> $second['line']);
-
-        return $results;
-    }
-
-    /**
-     * Every object built with new and more than two arguments, passed to a returned or yielded call, whose arguments do
-     * not stand one per line. Wrapping, not a variable, fixes it, so the argument hoister never sees these.
-     *
-     * @param  array<Node>  $statements
-     * @return list<array{line: int, fault: string}>
-     */
-    public static function unwrappedNewsIn(array $statements): array
-    {
-        $found = [];
-
-        foreach (self::returnedCallsIn($statements) as $call) {
-            foreach ($call->getArgs() as $argument) {
-                if ($argument->value instanceof New_ && ! self::standsOnePerLine($argument->value)) {
-                    $found[] = ['line' => $argument->value->getStartLine(), 'fault' => self::UNWRAPPED_NEW];
-                }
-            }
-        }
-
-        return $found;
+        return $hoistable;
     }
 
     /**
@@ -111,43 +81,6 @@ final readonly class InlineArgumentScan extends CodeValidator
         }
 
         return $found;
-    }
-
-    /**
-     * The calls a return or a yield hands back directly, such as $this->states->make(...) in yield
-     * $this->states->make(new Start(...)); a returned new is its own value, not a call taking one.
-     *
-     * @param  array<Node>  $statements
-     * @return list<CallLike>
-     */
-    private static function returnedCallsIn(array $statements): array
-    {
-        $returned = [
-            ...array_map(fn (Node\Stmt\Return_ $return) => $return->expr, NodeIndex::findInstanceOf($statements, Node\Stmt\Return_::class)),
-            ...array_map(fn (Expr\Yield_ $yield) => $yield->value, NodeIndex::findInstanceOf($statements, Expr\Yield_::class)),
-        ];
-
-        return array_values(array_filter(
-            $returned,
-            fn (Expr|null $value = null) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
-        ));
-    }
-
-    /**
-     * Whether a new takes at most two arguments, or puts each of them on a line of its own below its class name.
-     */
-    private static function standsOnePerLine(New_ $new): bool
-    {
-        $arguments = $new->getArgs();
-
-        if (count($arguments) <= self::UNWRAPPED_ARGUMENT_LIMIT) {
-            return true;
-        }
-
-        $lines = array_map(fn (Node\Arg $argument) => $argument->getStartLine(), $arguments);
-        $isBelowName = min($lines) > $new->class->getEndLine();
-
-        return $isBelowName && count(array_unique($lines)) === count($lines);
     }
 
     private static function faultOf(Expr $value, bool $isInSpreadCall): string|null
@@ -361,7 +294,7 @@ final readonly class InlineArgumentScan extends CodeValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string a call in a spread call and an unwrapped returned new are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool leaves only the unwrapped news it does not hoist', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line with php tools/refactor break-long-calls --apply'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];
+                return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string and a call in a spread call are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool moves every inline argument of the fixture', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];
             }
 
             private const string FIXTURE = 'tests/Fixtures/InlineArguments';
@@ -377,7 +310,7 @@ final readonly class InlineArgumentScan extends CodeValidator
                 $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
             }
 
-            public function test_a_spread_call_a_built_string_a_call_in_a_spread_call_and_an_unwrapped_returned_new_are_listed_and_the_allowed_shapes_are_not(): void
+            public function test_a_spread_call_a_built_string_and_a_call_in_a_spread_call_are_listed_and_the_allowed_shapes_are_not(): void
             {
                 preg_match_all('#InlineArguments/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
@@ -390,21 +323,15 @@ final readonly class InlineArgumentScan extends CodeValidator
                         'CopyService:35',
                         'CopyService:69',
                         'CopyService:77',
-                        'StartedState:33',
-                        'StartedState:38',
                         'StartedState:48',
                     ],
                     $actual,
                 );
             }
 
-            public function test_the_tool_leaves_only_the_unwrapped_news_it_does_not_hoist(): void
+            public function test_the_tool_moves_every_inline_argument_of_the_fixture(): void
             {
-                $found = self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [self::FIXTURE]);
-
-                $unwrapped = array_filter(array_column($found, 'fault'), fn (string $fault) => str_starts_with($fault, 'a new with'));
-
-                $this->assertCount(count($found), $unwrapped);
+                $this->assertSame([], self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [self::FIXTURE]));
             }
 
             /**

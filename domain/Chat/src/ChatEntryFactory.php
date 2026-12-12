@@ -57,7 +57,15 @@ final readonly class ChatEntryFactory
         $attachments = $this->attachmentsOf($message);
         $reactions = $this->reactionsOf($message);
 
-        return ChatEntryData::ofMessage($message, $author, $isByViewer, $replyTo, $isRead, $attachments, $reactions);
+        return ChatEntryData::ofMessage(
+            $message,
+            $author,
+            $isByViewer,
+            $replyTo,
+            $isRead,
+            $attachments,
+            $reactions,
+        );
     }
 
     /**

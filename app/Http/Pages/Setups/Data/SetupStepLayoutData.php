@@ -35,6 +35,14 @@ final class SetupStepLayoutData extends JournalData
      */
     public static function ofHeading(string $title, string $line, bool $isCentred): self
     {
-        return new self($title, $line, Optional::create(), Optional::create(), [], $isCentred, false);
+        return new self(
+            $title,
+            $line,
+            Optional::create(),
+            Optional::create(),
+            [],
+            $isCentred,
+            false,
+        );
     }
 }

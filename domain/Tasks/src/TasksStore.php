@@ -61,10 +61,7 @@ final readonly class TasksStore implements ResourceStore
      */
     public function update(string $taskId, UpdateTaskData $data): TaskResource
     {
-        return $this->commands->dispatch(new UpdateTaskCommand(
-            $taskId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
     }
 
     /**
@@ -80,9 +77,6 @@ final readonly class TasksStore implements ResourceStore
      */
     public function createLog(string $taskId, CreateTaskLogData $data): TaskLogResource
     {
-        return $this->commands->dispatch(new CreateTaskLogCommand(
-            $taskId,
-            $data,
-        ));
+        return $this->commands->dispatch(new CreateTaskLogCommand($taskId, $data));
     }
 }

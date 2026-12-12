@@ -7,8 +7,8 @@ namespace Tests\Fixtures\InlineArguments;
 use Generator;
 
 /**
- * Returned and yielded calls that take an object built with new: kept inline, wrapped one argument per line once the
- * new takes more than two, and still refused when a call with arguments sits inside a wrapped new.
+ * Returned and yielded calls that take an object built with new: kept inline, and still refused when a call with
+ * arguments sits inside a wrapped new.
  */
 final readonly class StartedState
 {

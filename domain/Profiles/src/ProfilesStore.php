@@ -79,10 +79,7 @@ final readonly class ProfilesStore implements ResourceStore
      */
     public function update(string $profileId, UpdateProfileData $data): ProfileResource
     {
-        return $this->commands->dispatch(new UpdateProfileCommand(
-            $profileId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateProfileCommand($profileId, $data));
     }
 
     /**

@@ -61,10 +61,7 @@ final readonly class PlansStore implements ResourceStore
      */
     public function update(string $planId, UpdatePlanData $data): PlanResource
     {
-        return $this->commands->dispatch(new UpdatePlanCommand(
-            $planId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdatePlanCommand($planId, $data));
     }
 
     /**
@@ -80,10 +77,7 @@ final readonly class PlansStore implements ResourceStore
      */
     public function createPhase(string $planId, CreatePhaseData $data): PhaseResource
     {
-        return $this->commands->dispatch(new CreatePhaseCommand(
-            $planId,
-            $data,
-        ));
+        return $this->commands->dispatch(new CreatePhaseCommand($planId, $data));
     }
 
     /**
@@ -91,9 +85,6 @@ final readonly class PlansStore implements ResourceStore
      */
     public function removeTask(string $planId, string $taskId): PlanResource
     {
-        return $this->commands->dispatch(new RemovePlanTaskCommand(
-            $planId,
-            $taskId,
-        ));
+        return $this->commands->dispatch(new RemovePlanTaskCommand($planId, $taskId));
     }
 }

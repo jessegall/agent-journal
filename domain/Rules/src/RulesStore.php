@@ -58,10 +58,7 @@ final readonly class RulesStore implements ResourceStore
      */
     public function update(string $ruleId, UpdateRuleData $data): RuleResource
     {
-        return $this->commands->dispatch(new UpdateRuleCommand(
-            $ruleId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateRuleCommand($ruleId, $data));
     }
 
     /**

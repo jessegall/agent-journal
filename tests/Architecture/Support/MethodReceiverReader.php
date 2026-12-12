@@ -90,7 +90,14 @@ final readonly class MethodReceiverReader
             }
         }
 
-        return new self($type, $records, $method->isStatic(), $assignments, $parameterTypes, $recordMakers);
+        return new self(
+            $type,
+            $records,
+            $method->isStatic(),
+            $assignments,
+            $parameterTypes,
+            $recordMakers,
+        );
     }
 
     /**

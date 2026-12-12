@@ -37,17 +37,9 @@ final readonly class UpdateChatReactionHandler extends CommandHandler
     private static function changeOf(bool $isGiven, UpdateChatReactionCommand $command): Command
     {
         if ($isGiven) {
-            return new RemoveMessageReactionCommand(
-                $command->inboxId,
-                $command->messageId,
-                $command->data,
-            );
+            return new RemoveMessageReactionCommand($command->inboxId, $command->messageId, $command->data);
         }
 
-        return new AddMessageReactionCommand(
-            $command->inboxId,
-            $command->messageId,
-            $command->data,
-        );
+        return new AddMessageReactionCommand($command->inboxId, $command->messageId, $command->data);
     }
 }

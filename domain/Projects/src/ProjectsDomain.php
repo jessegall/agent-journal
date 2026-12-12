@@ -95,13 +95,7 @@ final readonly class ProjectsDomain implements Domain
      */
     public function navigation(): Navigation
     {
-        return Navigation::of(
-            new NavigationItem(
-                'projects.index',
-                'Projects',
-                Icon::Project,
-            ),
-        );
+        return Navigation::of(new NavigationItem('projects.index', 'Projects', Icon::Project));
     }
 
     public function childPages(): array

@@ -91,13 +91,7 @@ final readonly class DocumentsDomain implements Domain
      */
     public function navigation(): Navigation
     {
-        return Navigation::of(
-            new NavigationItem(
-                'documents.index',
-                'Documents',
-                Icon::Documents,
-            ),
-        );
+        return Navigation::of(new NavigationItem('documents.index', 'Documents', Icon::Documents));
     }
 
     public function childPages(): array

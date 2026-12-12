@@ -59,10 +59,7 @@ final readonly class SkillsStore implements ResourceStore
      */
     public function update(string $skillId, UpdateSkillData $data): SkillResource
     {
-        return $this->commands->dispatch(new UpdateSkillCommand(
-            $skillId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateSkillCommand($skillId, $data));
     }
 
     /**

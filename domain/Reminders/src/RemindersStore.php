@@ -58,10 +58,7 @@ final readonly class RemindersStore implements ResourceStore
      */
     public function update(string $reminderId, UpdateReminderData $data): ReminderResource
     {
-        return $this->commands->dispatch(new UpdateReminderCommand(
-            $reminderId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateReminderCommand($reminderId, $data));
     }
 
     /**

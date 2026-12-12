@@ -52,7 +52,14 @@ final class ChatActivityData extends JournalData
         $input = HookPayload::fromArray($request->payload)->toolInputJson();
         $output = $finish->map(self::outputOf(...));
 
-        return new self($request->id, $label, $request->detail, $icon, $input, $output);
+        return new self(
+            $request->id,
+            $label,
+            $request->detail,
+            $icon,
+            $input,
+            $output,
+        );
     }
 
     /**

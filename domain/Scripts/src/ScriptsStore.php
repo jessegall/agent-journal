@@ -57,10 +57,7 @@ final readonly class ScriptsStore implements ResourceStore
      */
     public function update(string $scriptId, UpdateScriptData $data): ScriptResource
     {
-        return $this->commands->dispatch(new UpdateScriptCommand(
-            $scriptId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateScriptCommand($scriptId, $data));
     }
 
     /**

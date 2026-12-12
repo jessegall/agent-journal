@@ -42,6 +42,13 @@ final class ChatStopData extends JournalData
     {
         $url = ReaderActionAddress::of(StopDriverRunCommand::class, $runId);
 
-        return new self($url, self::LABEL, self::TITLE, self::TEXT, self::CONFIRM_LABEL, self::CANCEL_LABEL);
+        return new self(
+            $url,
+            self::LABEL,
+            self::TITLE,
+            self::TEXT,
+            self::CONFIRM_LABEL,
+            self::CANCEL_LABEL,
+        );
     }
 }

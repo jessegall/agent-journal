@@ -49,6 +49,14 @@ final class ChatTabData extends JournalData
         $closeUrl = route('chats.close', $inbox->id);
         $count = Option::fromValue($inbox->unread_count, 0);
 
-        return new self($inbox->id, $inbox->label, $href, $closeUrl, $count, $mark, $isWorking);
+        return new self(
+            $inbox->id,
+            $inbox->label,
+            $href,
+            $closeUrl,
+            $count,
+            $mark,
+            $isWorking,
+        );
     }
 }

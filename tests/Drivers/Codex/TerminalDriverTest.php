@@ -121,7 +121,16 @@ final class TerminalDriverTest extends EngineTestCase
      */
     private function newStart(): DriverStartOptions
     {
-        return new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        return new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            None::create(),
+            Model::Luna,
+            None::create(),
+            '/work',
+            None::create(),
+            self::SESSION,
+            ['JOURNAL_TOKEN' => self::TOKEN],
+        );
     }
 
     /**

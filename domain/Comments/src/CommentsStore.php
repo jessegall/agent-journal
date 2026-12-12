@@ -50,10 +50,7 @@ final readonly class CommentsStore implements ResourceStore
      */
     public function create(CreateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new CreateCommentCommand(
-            $data,
-            None::create(),
-        ));
+        return $this->commands->dispatch(new CreateCommentCommand($data, None::create()));
     }
 
     /**
@@ -61,10 +58,7 @@ final readonly class CommentsStore implements ResourceStore
      */
     public function update(string $commentId, UpdateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new UpdateCommentCommand(
-            $commentId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateCommentCommand($commentId, $data));
     }
 
     /**

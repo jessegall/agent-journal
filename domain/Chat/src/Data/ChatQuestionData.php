@@ -42,6 +42,13 @@ final class ChatQuestionData extends JournalData
 
         $answer = $question->answer;
 
-        return new self($question->number, $question->title, $question->context, $answer, $isOpen, $answerUrl);
+        return new self(
+            $question->number,
+            $question->title,
+            $question->context,
+            $answer,
+            $isOpen,
+            $answerUrl,
+        );
     }
 }

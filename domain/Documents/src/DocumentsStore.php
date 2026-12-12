@@ -58,10 +58,7 @@ final readonly class DocumentsStore implements ResourceStore
      */
     public function update(string $documentId, UpdateDocumentData $data): DocumentResource
     {
-        return $this->commands->dispatch(new UpdateDocumentCommand(
-            $documentId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateDocumentCommand($documentId, $data));
     }
 
     /**

@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MultilineStatementSpacer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
@@ -118,6 +119,7 @@ final class RefactorToolRegistry
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
         'yield-blank-lines' => YieldBlankLineWriter::class,
+        'returned-calls' => ReturnedCallWriter::class,
         'section-dividers' => SectionDividerWriter::class,
         'remove-unused-parameters' => UnusedParameterRemover::class,
         'local-argument-renames' => LocalArgumentRenamer::class,

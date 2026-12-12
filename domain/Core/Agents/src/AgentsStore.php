@@ -94,10 +94,7 @@ final readonly class AgentsStore implements ResourceStore
      */
     public function update(string $agentId, UpdateAgentData $data): AgentResource
     {
-        return $this->commands->dispatch(new UpdateAgentCommand(
-            $agentId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
     }
 
     /**

@@ -9,6 +9,9 @@
 - A returned or yielded array opens one item per line at every level, even with one item; any other array of two or
   more items that share a line goes one to a line, and an argument that fits its line once joined stands on one line
   (`ArrayLineValidator`, `php tools/refactor array-lines --apply`).
+- A returned or yielded call stands on one line when the whole statement fits in 120 characters and no call in it takes
+  more than five arguments; else its arguments go one per line. A chain over several lines and a call with an array, a
+  closure or a comment keep their layout (`ReturnedCallLayoutValidator`, `php tools/refactor returned-calls --apply`).
 - The code style the project keeps beyond Pint is a set of rules with their tools, run by `composer lint`: typed
   constants, attribute order, standalone attributes, ternary returns, model sections, handler steps, blank lines around
   multi-line statements and after blocks, and array lines. No php-cs-fixer.

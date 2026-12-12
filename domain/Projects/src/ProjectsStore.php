@@ -97,10 +97,7 @@ final readonly class ProjectsStore implements ResourceStore
      */
     public function update(string $projectId, UpdateProjectData $data): ProjectResource
     {
-        return $this->commands->dispatch(new UpdateProjectCommand(
-            $projectId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
     }
 
     /**

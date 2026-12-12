@@ -58,10 +58,7 @@ final readonly class MemoryStore implements ResourceStore
      */
     public function update(string $memoryId, UpdateMemoryData $data): MemoryResource
     {
-        return $this->commands->dispatch(new UpdateMemoryCommand(
-            $memoryId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateMemoryCommand($memoryId, $data));
     }
 
     /**

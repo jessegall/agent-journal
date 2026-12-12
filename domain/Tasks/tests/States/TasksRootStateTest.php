@@ -66,6 +66,13 @@ final class TasksRootStateTest extends EngineTestCase
      */
     private function stopCall(bool $isAfterRefusal): HookCall
     {
-        return new HookCall('Stop', '', None::create(), ['stop_hook_active' => $isAfterRefusal], ToolType::Other, None::create());
+        return new HookCall(
+            'Stop',
+            '',
+            None::create(),
+            ['stop_hook_active' => $isAfterRefusal],
+            ToolType::Other,
+            None::create(),
+        );
     }
 }

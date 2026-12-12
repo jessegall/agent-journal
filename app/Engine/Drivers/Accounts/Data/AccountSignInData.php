@@ -37,7 +37,14 @@ final class AccountSignInData extends JournalData
      */
     public static function bySecret(string $title, string $line, string $aside, string $secretLabel): self
     {
-        return new self('secret', false, $title, $line, $aside, new Some($secretLabel));
+        return new self(
+            'secret',
+            false,
+            $title,
+            $line,
+            $aside,
+            new Some($secretLabel),
+        );
     }
 
     /**
@@ -45,6 +52,13 @@ final class AccountSignInData extends JournalData
      */
     public static function byLogin(string $title, string $line): self
     {
-        return new self('login', true, $title, $line, 'Subscription', None::create());
+        return new self(
+            'login',
+            true,
+            $title,
+            $line,
+            'Subscription',
+            None::create(),
+        );
     }
 }

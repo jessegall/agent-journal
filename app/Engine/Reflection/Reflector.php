@@ -534,10 +534,7 @@ final class Reflector implements Contracts\Reflector
      */
     public function uses(string $trait): bool
     {
-        return array_any(
-            $this->classAndParents(),
-            fn (self $class) => $this->usesTrait($class, $trait),
-        );
+        return array_any($this->classAndParents(), fn (self $class) => $this->usesTrait($class, $trait));
     }
 
     /**

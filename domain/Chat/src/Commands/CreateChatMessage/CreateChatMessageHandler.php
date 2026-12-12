@@ -49,11 +49,6 @@ final readonly class CreateChatMessageHandler extends CommandHandler
 
         $repliesToMessageId = $command->repliesToMessageId;
 
-        yield new CreateMessageCommand(
-            $command->inboxId,
-            $data,
-            $repliesToMessageId,
-            $uploadIds,
-        );
+        yield new CreateMessageCommand($command->inboxId, $data, $repliesToMessageId, $uploadIds);
     }
 }

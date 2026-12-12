@@ -63,6 +63,7 @@ use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodStoryScan;
 use Tests\Architecture\Validators\CodeStyle\ReadTimeTypeTestScan;
 use Tests\Architecture\Validators\CodeStyle\RenamingToArrayScan;
+use Tests\Architecture\Validators\CodeStyle\ReturnedCallLayoutValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SectionDividerValidator;
@@ -406,6 +407,7 @@ final class CodeValidatorRegistry
         FindAttributeValidator::class,
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
+        ReturnedCallLayoutValidator::class,
         StandaloneTernaryValidator::class,
         FilledOptionValidator::class,
         CommandIdReadValidator::class,

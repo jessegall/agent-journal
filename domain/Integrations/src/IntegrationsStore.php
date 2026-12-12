@@ -72,10 +72,7 @@ final readonly class IntegrationsStore implements ResourceStore
         string $accountId,
         UpdateIntegrationAccountData $data,
     ): IntegrationAccountResource {
-        return $this->commands->dispatch(new UpdateIntegrationAccountCommand(
-            $accountId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateIntegrationAccountCommand($accountId, $data));
     }
 
     /**

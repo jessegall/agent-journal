@@ -123,10 +123,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function updateMember(string $inboxId, UpdateInboxMemberData $data): InboxResource
     {
-        return $this->commands->dispatch(new UpdateInboxMemberCommand(
-            $inboxId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateInboxMemberCommand($inboxId, $data));
     }
 
     /**
@@ -219,10 +216,7 @@ final readonly class InboxesStore implements ResourceStore
     {
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
-        return $this->commands->dispatch(new CreateInboxCommand(
-            $data,
-            $memberIds,
-        ));
+        return $this->commands->dispatch(new CreateInboxCommand($data, $memberIds));
     }
 
     /**
@@ -230,10 +224,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function update(string $inboxId, UpdateInboxData $data): InboxResource
     {
-        return $this->commands->dispatch(new UpdateInboxCommand(
-            $inboxId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateInboxCommand($inboxId, $data));
     }
 
     /**
@@ -249,10 +240,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function addMember(string $inboxId, Actor $member): InboxResource
     {
-        return $this->commands->dispatch(new AddInboxMemberCommand(
-            $inboxId,
-            $member->getKey(),
-        ));
+        return $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $member->getKey()));
     }
 
     /**
@@ -260,10 +248,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function removeMember(string $inboxId, Actor $member): InboxResource
     {
-        return $this->commands->dispatch(new RemoveInboxMemberCommand(
-            $inboxId,
-            $member->getKey(),
-        ));
+        return $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $member->getKey()));
     }
 
     /**
@@ -271,11 +256,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function createMessage(string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand(
-            $inboxId,
-            $data,
-            None::create(),
-        ));
+        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, None::create()));
     }
 
     /**
@@ -288,11 +269,7 @@ final readonly class InboxesStore implements ResourceStore
     ): MessageResource {
         $repliesToMessageId = new Some($repliedMessageId);
 
-        return $this->commands->dispatch(new CreateMessageCommand(
-            $inboxId,
-            $data,
-            $repliesToMessageId,
-        ));
+        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
     }
 
     /**
@@ -300,10 +277,7 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function readMessage(string $inboxId, string $messageId): MessageResource
     {
-        return $this->commands->dispatch(new ReadMessageCommand(
-            $inboxId,
-            $messageId,
-        ));
+        return $this->commands->dispatch(new ReadMessageCommand($inboxId, $messageId));
     }
 
     /**
@@ -359,9 +333,6 @@ final readonly class InboxesStore implements ResourceStore
      */
     public function createUpload(string $inboxId, CreateUploadData $data): UploadResource
     {
-        return $this->commands->dispatch(new CreateUploadCommand(
-            $inboxId,
-            $data,
-        ));
+        return $this->commands->dispatch(new CreateUploadCommand($inboxId, $data));
     }
 }

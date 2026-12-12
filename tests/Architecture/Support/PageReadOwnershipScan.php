@@ -37,10 +37,7 @@ final class PageReadOwnershipScan implements DependentFileScan
     {
         $this->findings ??= $this->scan();
 
-        return array_map(
-            fn (array $finding) => $finding['line']."\t".$finding['fault'],
-            $this->findings[$file->path],
-        );
+        return array_map(fn (array $finding) => $finding['line']."\t".$finding['fault'], $this->findings[$file->path]);
     }
 
     /** @return array<string, list<array{line: int, fault: string}>> */

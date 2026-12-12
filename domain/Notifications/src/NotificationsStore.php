@@ -58,10 +58,7 @@ final readonly class NotificationsStore implements ResourceStore
      */
     public function update(string $notificationId, UpdateNotificationData $data): NotificationResource
     {
-        return $this->commands->dispatch(new UpdateNotificationCommand(
-            $notificationId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateNotificationCommand($notificationId, $data));
     }
 
     /**

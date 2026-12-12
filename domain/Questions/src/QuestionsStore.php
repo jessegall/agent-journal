@@ -71,10 +71,7 @@ final readonly class QuestionsStore implements ResourceStore
      */
     public function update(string $questionId, UpdateQuestionData $data): QuestionResource
     {
-        return $this->commands->dispatch(new UpdateQuestionCommand(
-            $questionId,
-            $data,
-        ));
+        return $this->commands->dispatch(new UpdateQuestionCommand($questionId, $data));
     }
 
     /**

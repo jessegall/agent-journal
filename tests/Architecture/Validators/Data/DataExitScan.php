@@ -688,10 +688,7 @@ final readonly class DataExitScan extends CodeValidator
 
         $findInstance = NodeIndex::findInstanceOf([$type], Name::class);
 
-        return array_map(
-            fn (Name $name) => $name->toString(),
-            $findInstance,
-        );
+        return array_map(fn (Name $name) => $name->toString(), $findInstance);
     }
 
     /**

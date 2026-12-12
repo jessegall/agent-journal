@@ -7,15 +7,13 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Breaks each PHP line wider than 120 characters, a chain of method calls one call to a line and any other at its
- * widest call or signature, and opens each new with more than two arguments in a returned or yielded call. Lines that
- * are conditions, strings or comments are left for a user.
+ * widest call or signature. Lines that are conditions, strings or comments are left for a user.
  */
 final class LongCallBreaker extends RefactorTool
 {
@@ -49,9 +47,7 @@ final class LongCallBreaker extends RefactorTool
             }
         }
 
-        $newLines = self::unwrappedNewLinesOf($file);
-
-        if ($long === [] && $newLines === []) {
+        if ($long === []) {
             return;
         }
 
@@ -73,10 +69,6 @@ final class LongCallBreaker extends RefactorTool
             if ($open !== null) {
                 $breaks[$open] = true;
             }
-        }
-
-        foreach (self::newOpeningsOn($tokens, $newLines) as $open) {
-            $breaks[$open] = true;
         }
 
         if ($breaks === [] && $chainBreaks === []) {
@@ -193,69 +185,6 @@ final class LongCallBreaker extends RefactorTool
         }
 
         return $rewritten;
-    }
-
-    /**
-     * The lines of each new with more than two arguments, passed to a returned or yielded call, whose arguments do not
-     * stand one per line; none for a file an earlier tool of the run changed, whose tree lines no longer match its code.
-     *
-     * @return list<int>
-     */
-    private static function unwrappedNewLinesOf(TreeFile $file): array
-    {
-        if ($file->committedCode() !== $file->code) {
-            return [];
-        }
-
-        $news = InlineArgumentScan::unwrappedNewsIn($file->statements);
-
-        return array_values(array_unique(array_column($news, 'line')));
-    }
-
-    /**
-     * The opening bracket of the arguments of each new with more than two arguments that starts on one of the lines.
-     *
-     * @param  list<PhpToken>  $tokens
-     * @param  list<int>  $lines
-     * @return list<int>
-     */
-    private static function newOpeningsOn(array $tokens, array $lines): array
-    {
-        $openings = [];
-
-        foreach ($tokens as $index => $token) {
-            $isNewOnLine = $token->id === T_NEW && in_array($token->line, $lines, true);
-            $open = $isNewOnLine ? self::argumentsOpeningAfter($tokens, $index) : null;
-
-            if ($open !== null && count(self::topLevelCommas($tokens, $open, self::closingOf($tokens, $open))) >= 2) {
-                $openings[] = $open;
-            }
-        }
-
-        return $openings;
-    }
-
-    /**
-     * The opening bracket of the arguments of the new at the index: the first round bracket after its class name.
-     *
-     * @param  list<PhpToken>  $tokens
-     * @return int|null
-     */
-    private static function argumentsOpeningAfter(array $tokens, int $new): int|null
-    {
-        foreach (array_slice($tokens, $new + 1, null, true) as $index => $token) {
-            if (self::isCharacter($token, '(')) {
-                return $index;
-            }
-
-            $isName = in_array($token->id, [T_WHITESPACE, T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true);
-
-            if (! $isName) {
-                return null;
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -532,11 +461,6 @@ final class LongCallBreaker extends RefactorTool
                         'a call wider than the limit gets each argument on a line of its own',
                         new LongCallBreaker(),
                         ['tests/Fixtures/RefactorTools/BreakLongCalls/Report.php'],
-                    ),
-                    new ToolFixtureCase(
-                        'a new with more than two arguments in a returned call gets each argument on a line',
-                        new LongCallBreaker(),
-                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Reply.php'],
                     ),
                     new ToolFixtureCase(
                         'a long chain of method calls gets one call to a line',

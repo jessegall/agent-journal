@@ -81,7 +81,14 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             };
         }
 
-        return new self($pairs, $types, $namespace, $paths ?: ProjectNameReader::PROJECT_FOLDERS, $isVerb, $root);
+        return new self(
+            $pairs,
+            $types,
+            $namespace,
+            $paths ?: ProjectNameReader::PROJECT_FOLDERS,
+            $isVerb,
+            $root,
+        );
     }
 
     protected function steps(): array

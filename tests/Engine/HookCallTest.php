@@ -50,6 +50,13 @@ final class HookCallTest extends EngineTestCase
      */
     private function callWith(array $payload): HookCall
     {
-        return new HookCall('SessionStart', '', None::create(), $payload, ToolType::Other, None::create());
+        return new HookCall(
+            'SessionStart',
+            '',
+            None::create(),
+            $payload,
+            ToolType::Other,
+            None::create(),
+        );
     }
 }

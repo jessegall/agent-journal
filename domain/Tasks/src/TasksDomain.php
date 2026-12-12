@@ -101,13 +101,7 @@ final readonly class TasksDomain implements Domain
      */
     public function navigation(): Navigation
     {
-        return Navigation::of(
-            new NavigationItem(
-                'tasks.index',
-                'Tasks',
-                Icon::Todos,
-            ),
-        );
+        return Navigation::of(new NavigationItem('tasks.index', 'Tasks', Icon::Todos));
     }
 
     public function childPages(): array
