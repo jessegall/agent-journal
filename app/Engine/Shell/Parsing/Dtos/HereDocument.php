@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Parsing\Dtos;
+
+use PhpOption\Option;
+use Spatie\LaravelData\Dto;
+
+/**
+ * A here document a redirect opens: its delimiter, how it is read and, once read, its body.
+ */
+final class HereDocument extends Dto
+{
+    /**
+     * @param  Option<SourceSpan>  $body
+     * @param  Option<Argument>  $bodyArgument  the body read as an argument, for an unquoted here document
+     */
+    public function __construct(
+        public readonly string $delimiter,
+        public readonly bool $isQuoted,
+        public readonly bool $stripsTabs,
+        public readonly Option $body,
+        public readonly Option $bodyArgument,
+    ) {}
+
+    /**
+     * This here document with the body read for it.
+     *
+     * @param  Option<Argument>  $bodyArgument
+     * @return self
+     */
+    public function withBody(SourceSpan $body, Option $bodyArgument): self
+    {
+        return clone ($this, ['body' => Option::fromValue($body), 'bodyArgument' => $bodyArgument]);
+    }
+}

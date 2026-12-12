@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
+
+use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
+use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
+use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+
+/**
+ * Reads a parameter: $name, a positional or special parameter such as $1 or $?, or ${...}.
+ */
+final readonly class ParameterReader implements ArgumentValueReader
+{
+    private const string NAME_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_';
+
+    private const string NAME = self::NAME_START.'0123456789';
+
+    private const string SPECIAL = '0123456789@*#?$!-';
+
+    public function reads(LexingCursor $cursor): bool
+    {
+        $next = $cursor->peek(1);
+        $startsParameter = $next !== '' && str_contains('{'.self::NAME_START.self::SPECIAL, $next);
+
+        return $cursor->peek() === '$' && $startsParameter;
+    }
+
+    public function read(LexingCursor $cursor): ArgumentValue
+    {
+        $start = $cursor->position();
+        $cursor->advance();
+        $this->skipParameter($cursor, $start);
+
+        return $cursor->valueFrom($start, ArgumentValueType::Parameter);
+    }
+
+    /**
+     * Moves the cursor past the parameter after its $.
+     */
+    private function skipParameter(LexingCursor $cursor, int $start): void
+    {
+        if ($cursor->peek() === '{') {
+            $cursor->skipBracketed('{', '}', $start, 'The parameter opened here is never closed.');
+
+            return;
+        }
+
+        if (str_contains(self::NAME_START, $cursor->peek())) {
+            $length = strspn($cursor->rest(), self::NAME);
+            $cursor->advance($length);
+
+            return;
+        }
+
+        $cursor->advance();
+    }
+}

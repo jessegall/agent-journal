@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Parsing\Grammar\Nodes;
+
+use App\Engine\Shell\Parsing\Enums\Join;
+use Spatie\LaravelData\Dto;
+
+/**
+ * Pipelines joined by && and ||.
+ */
+final class AndOrNode extends Dto implements Node
+{
+    public function __construct(
+        public readonly NodeSequence $items,
+    ) {}
+
+    /**
+     * The node of pipelines joined by && and ||; a single pipeline stands as itself.
+     */
+    public static function of(NodeSequence $items): Node
+    {
+        if ($items->hasOneNode()) {
+            return $items->first();
+        }
+
+        return new self($items);
+    }
+
+    public function segments(Join $after): array
+    {
+        return $this->items->segments($after);
+    }
+
+    public function isSupported(): bool
+    {
+        return $this->items->isSupported();
+    }
+}

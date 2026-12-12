@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
+
+use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
+use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
+use App\Engine\Shell\Parsing\Lexing\LexingCursor;
+
+/**
+ * Reads a double quoted range, "..." or $"...", where parameters, substitutions and a few escapes still count.
+ */
+final readonly class DoubleQuoteReader implements ArgumentValueReader
+{
+    /**
+     * The characters a backslash escapes inside double quotes.
+     */
+    private const string ESCAPABLE = "\$`\"\\\n";
+
+    public function __construct(
+        private ArithmeticExpansionReader $arithmetic,
+        private CommandSubstitutionReader $commandSubstitutions,
+        private BacktickReader $backticks,
+        private ParameterReader $parameters,
+        private EscapeReader $escapes,
+        private LiteralReader $literals,
+    ) {}
+
+    public function reads(LexingCursor $cursor): bool
+    {
+        return $cursor->peek() === '"' || $cursor->startsWith('$"');
+    }
+
+    public function read(LexingCursor $cursor): ArgumentValue
+    {
+        $start = $cursor->position();
+        $opening = $cursor->peek() === '$' ? 2 : 1;
+        $cursor->advance($opening);
+        $values = $this->readInside($cursor, '"');
+
+        if ($cursor->isAtEnd()) {
+            $cursor->refuse($start, 'The quote opened here is never closed.');
+        }
+
+        $cursor->advance();
+
+        return $cursor->valueFrom($start, ArgumentValueType::DoubleQuoted, $values);
+    }
+
+    /**
+     * Reads the values of double quoted text up to the closing character, or to the end when it is empty, as in the
+     * body of an unquoted here document.
+     *
+     * @return list<ArgumentValue>
+     */
+    public function readInside(LexingCursor $cursor, string $closing): array
+    {
+        $values = [];
+
+        while (! $cursor->isAtEnd() && ($closing === '' || $cursor->peek() !== $closing)) {
+            $values[] = $this->readValue($cursor, $closing);
+        }
+
+        return $values;
+    }
+
+    /**
+     * Reads one value of double quoted text.
+     */
+    private function readValue(LexingCursor $cursor, string $closing): ArgumentValue
+    {
+        foreach ($this->expandingReaders() as $reader) {
+            if ($reader->reads($cursor)) {
+                return $reader->read($cursor);
+            }
+        }
+
+        if ($this->isAtEscape($cursor)) {
+            return $this->escapes->read($cursor);
+        }
+
+        return $this->literals->readUntil($cursor, "\\\$`{$closing}");
+    }
+
+    /**
+     * The readers of the values that still expand inside double quotes, in the order they are tried.
+     *
+     * @return list<ArgumentValueReader>
+     */
+    private function expandingReaders(): array
+    {
+        return [
+            $this->arithmetic,
+            $this->commandSubstitutions,
+            $this->backticks,
+            $this->parameters,
+        ];
+    }
+
+    /**
+     * Whether a backslash at the cursor escapes the character after it.
+     */
+    private function isAtEscape(LexingCursor $cursor): bool
+    {
+        $escaped = $cursor->peek(1);
+
+        return $cursor->peek() === '\\' && $escaped !== '' && str_contains(self::ESCAPABLE, $escaped);
+    }
+}

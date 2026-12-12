@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Parsing\Dtos;
+
+use App\Engine\Shell\Parsing\Enums\RedirectType;
+use PhpOption\Option;
+use Spatie\LaravelData\Dto;
+
+/**
+ * A redirect of a command: its operator, the descriptor it names, its target and the here document it opens.
+ */
+final class Redirect extends Dto
+{
+    /**
+     * @param  Option<int>  $descriptor
+     * @param  Option<HereDocument>  $hereDocument
+     */
+    public function __construct(
+        public readonly RedirectType $type,
+        public readonly Option $descriptor,
+        public readonly Argument $target,
+        public readonly SourceSpan $span,
+        public readonly Option $hereDocument,
+    ) {}
+
+    /**
+     * The arguments of this redirect that may run commands: its target and the body of its here document.
+     *
+     * @return list<Argument>
+     */
+    public function commandArguments(): array
+    {
+        return array_values([
+            $this->target,
+            ...$this->hereDocument->flatMap(self::bodyArgumentOf(...)),
+        ]);
+    }
+
+    /**
+     * The body of a here document read as an argument.
+     *
+     * @return Option<Argument>
+     */
+    private static function bodyArgumentOf(HereDocument $hereDocument): Option
+    {
+        return $hereDocument->bodyArgument;
+    }
+}
