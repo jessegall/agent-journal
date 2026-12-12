@@ -51,6 +51,7 @@ use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StoreCallInliner;
 use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
+use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
 use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
@@ -149,6 +150,7 @@ final class RefactorToolRegistry
         'command-id-reads' => CommandIdReadWriter::class,
         'handler-steps' => HandlerStepSpacer::class,
         'tool-data' => ToolDataWriter::class,
+        'state-sections' => StateSectionSorter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,

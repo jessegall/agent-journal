@@ -85,6 +85,7 @@ use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
+use Tests\Architecture\Validators\Architecture\StateSectionValidator;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
@@ -414,6 +415,7 @@ final class CodeValidatorRegistry
         ArrayLineValidator::class,
         JournalBaseValidator::class,
         HandBuiltValueValidator::class,
+        StateSectionValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

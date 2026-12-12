@@ -83,6 +83,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
+
     /**
      * Keeps a message another actor wrote in one of the agent's inboxes as waiting.
      *
@@ -117,6 +118,8 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
 
         return [];
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * The refusal that names each waiting message with its inbox, so the agent can read it.
