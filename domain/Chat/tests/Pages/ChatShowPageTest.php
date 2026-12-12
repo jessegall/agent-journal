@@ -176,7 +176,7 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci'), new WrappedSegmentData('01JSEGMENTBBBBBBBBBBBBBBBB', 'npm test')];
-        $this->dispatch(new CreateShellSegmentsCommand($actor->getKey(), 'toolu_9', $segments));
+        $this->dispatch(new CreateShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm test', 'npm test', $segments));
         $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Started, 10.0)));
         $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTAAAAAAAAAAAAAAAA', new UpdateShellSegmentData(ShellSegmentSignal::Stopped, 12.5, 0)));
         $this->dispatch(new UpdateShellSegmentCommand('01JSEGMENTBBBBBBBBBBBBBBBB', new UpdateShellSegmentData(ShellSegmentSignal::Started, 12.5)));

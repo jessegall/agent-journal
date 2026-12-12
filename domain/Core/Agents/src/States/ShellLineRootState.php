@@ -58,6 +58,13 @@ final class ShellLineRootState extends ActorState
         }
 
         yield new ShellLineRewrite($wrapped->source);
-        yield new CreateShellSegmentsCommand($this->actorId, $shell->toolCallId, $wrapped->segments);
+
+        yield new CreateShellSegmentsCommand(
+            $this->actorId,
+            $shell->toolCallId,
+            $shell->command,
+            $wrapped->source,
+            $wrapped->segments,
+        );
     }
 }

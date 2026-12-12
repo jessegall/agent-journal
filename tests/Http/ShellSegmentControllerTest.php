@@ -68,6 +68,6 @@ final class ShellSegmentControllerTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class));
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', [new WrappedSegmentData($segmentId, 'npm test')]));
+        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
     }
 }

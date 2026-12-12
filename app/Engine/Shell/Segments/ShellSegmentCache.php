@@ -10,7 +10,8 @@ use Illuminate\Contracts\Cache\Repository;
 use PhpOption\Option;
 
 /**
- * Keeps the wrapped segments of each shell tool call in the cache, with when each started and stopped; no database.
+ * Keeps the wrapped segments of each shell tool call in the cache, with when each started and stopped, and the line
+ * each requested command was rewritten to; no database.
  */
 final readonly class ShellSegmentCache
 {
@@ -35,6 +36,27 @@ final readonly class ShellSegmentCache
             $record = ['actorId' => $actorId, 'text' => $segment->text];
             $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
         }
+    }
+
+    /**
+     * Keeps the line an actor's requested command was rewritten to, for a program that runs its commands through the
+     * journal's shell.
+     */
+    public function rememberLine(string $actorId, string $command, string $line): void
+    {
+        $this->cache->put($this->lineKey($actorId, $command), $line, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * The line an actor's requested command was rewritten to, or none when it was not rewritten.
+     *
+     * @return Option<string>
+     */
+    public function lineOf(string $actorId, string $command): Option
+    {
+        $line = $this->cache->get($this->lineKey($actorId, $command));
+
+        return Option::fromValue($line);
     }
 
     /**
@@ -116,6 +138,16 @@ final readonly class ShellSegmentCache
     private function toolCallKey(string $toolCallId): string
     {
         return "shell-segments:{$toolCallId}";
+    }
+
+    /**
+     * The cache key of the line an actor's command was rewritten to.
+     */
+    private function lineKey(string $actorId, string $command): string
+    {
+        $digest = hash('sha256', $command);
+
+        return "shell-line:{$actorId}:{$digest}";
     }
 
     /**

@@ -10,7 +10,8 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 
 /**
- * Keeps the wrapped segments of an actor's shell tool call, so their times can be recorded as they run.
+ * Keeps the wrapped segments of an actor's shell tool call and the line its command was rewritten to, so the line can
+ * be run and the segments' times recorded.
  */
 final readonly class CreateShellSegmentsCommand extends Command implements AuthenticatedCommand
 {
@@ -21,6 +22,8 @@ final readonly class CreateShellSegmentsCommand extends Command implements Authe
         #[AuthenticatedActor]
         public string $authenticatedActorId,
         public string $toolCallId,
+        public string $command,
+        public string $line,
         public array $segments,
     ) {}
 }

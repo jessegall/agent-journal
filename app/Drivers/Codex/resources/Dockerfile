@@ -9,6 +9,10 @@ COPY --chown=agent:agent config.toml /home/agent/.codex/
 # The provider marks its working folder trusted through this script before the program starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
 RUN chmod 0755 /usr/local/bin/journal-trust-folder
+# Codex runs each command with the agent's login shell as <shell> -c <command>; the journal's shell runs the line the
+# journal rewrote it to, so each segment is timed.
+COPY journal-shell.sh /usr/local/bin/journal-shell
+RUN chmod 0755 /usr/local/bin/journal-shell && usermod -s /usr/local/bin/journal-shell agent
 COPY hooks.json /etc/codex/hooks.json
 RUN chmod 0444 /etc/codex/hooks.json
 COPY context-usage.jq /etc/journal/

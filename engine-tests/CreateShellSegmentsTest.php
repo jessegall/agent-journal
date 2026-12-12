@@ -18,13 +18,15 @@ final class CreateShellSegmentsTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $segments = [new WrappedSegmentData('seg_a', 'npm ci'), new WrappedSegmentData('seg_b', 'npm test')];
 
-        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', $segments));
+        $this->dispatch(new CreateShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $segments));
 
         $cache = $this->app->make(ShellSegmentCache::class);
         $kept = $cache->segmentsOf('toolu_1');
         $this->assertSame(['seg_a', 'seg_b'], array_map(fn ($segment) => $segment->id, $kept));
         $this->assertTrue($kept[0]->startedAt->isEmpty());
         $this->assertSame($actorId, $cache->actorOf('seg_b')->get());
+        $this->assertSame('npm test', $cache->lineOf($actorId, 'npm test')->get());
+        $this->assertTrue($cache->lineOf($actorId, 'ls')->isEmpty());
     }
 
     public function test_a_tool_call_without_kept_segments_has_none(): void

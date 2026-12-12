@@ -15,10 +15,11 @@ final readonly class CreateShellSegmentsHandler extends CommandHandler
     public function __construct(private ShellSegmentCache $segments) {}
 
     /**
-     * Keeps the tool call's segments for the actor.
+     * Keeps the tool call's segments and its rewritten line for the actor.
      */
     public function handle(CreateShellSegmentsCommand $command, Actor $actor): void
     {
         $this->segments->register($actor->getKey(), $command->toolCallId, $command->segments);
+        $this->segments->rememberLine($actor->getKey(), $command->command, $command->line);
     }
 }

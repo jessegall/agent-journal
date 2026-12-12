@@ -373,6 +373,62 @@ hooksForm.post = (args: { provider: string | number } | [provider: string | numb
 hooks.form = hooksForm
 
 /**
+* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
+* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @route '/shell-lines'
+*/
+export const shellLines = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: shellLines.url(options),
+    method: 'post',
+})
+
+shellLines.definition = {
+    methods: ["post"],
+    url: '/shell-lines',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
+* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @route '/shell-lines'
+*/
+shellLines.url = (options?: RouteQueryOptions) => {
+    return shellLines.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
+* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @route '/shell-lines'
+*/
+shellLines.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: shellLines.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
+* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @route '/shell-lines'
+*/
+const shellLinesForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: shellLines.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
+* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @route '/shell-lines'
+*/
+shellLinesForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: shellLines.url(options),
+    method: 'post',
+})
+
+shellLines.form = shellLinesForm
+
+/**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
 * @see Http/Controllers/Hooks/ShellSegmentController.php:26
 * @route '/shell-segments/{segment}'

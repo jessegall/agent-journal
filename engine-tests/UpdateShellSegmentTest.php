@@ -20,7 +20,7 @@ final class UpdateShellSegmentTest extends EngineTestCase
 {
     public function test_a_segment_records_its_start_then_its_stop_and_exit_code(): void
     {
-        $this->dispatch(new CreateShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', [new WrappedSegmentData('seg_a', 'make')]));
+        $this->dispatch(new CreateShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData('seg_a', 'make')]));
         $this->recordEvents();
 
         $this->dispatch(new UpdateShellSegmentCommand('seg_a', new UpdateShellSegmentData(ShellSegmentSignal::Started, 100.25)));
