@@ -21,6 +21,6 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
             ->where('header.stage', 1)
             ->where('header.stageCount', 4)
             ->where('layout.options.1.choice', 'local')
-            ->where('localHref', route('setup.local.store')));
+            ->where('localHref', route('setup.folder')));
     }
 }

@@ -11,6 +11,41 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 };
+export type FolderListingData = {
+readonly path: string,
+readonly folders: string[],
+readonly failure: string | null,
+};
+export type FolderMatchesData = {
+readonly words: string,
+readonly folders: string[],
+readonly label: string,
+readonly noMatchText: string,
+readonly failure: string | null,
+};
+export type FolderSetupPage = {
+skipLabel: string,
+bridgeNote: string,
+pickerTitle: string,
+searchLabel: string,
+loadingText: string,
+emptyText: string,
+noChosenText: string,
+selectLabel: string,
+cancelLabel: string,
+tryAgainLabel: string,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+isBridgeOn: boolean,
+homeFolder: string,
+rootLabel: string,
+connectHref: string,
+commandHref: string,
+backHref: string,
+skipHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type LocalProjectSetupPage = {
 steps?: string[],
 commandLine: string,

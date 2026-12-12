@@ -11,7 +11,7 @@ const props = defineProps<Required<ConnectProjectSetupPage>>();
 
 function choose(option: { choice: string }): void {
     if (option.choice === "local") {
-        router.post(props.localHref);
+        router.visit(props.localHref);
 
         return;
     }

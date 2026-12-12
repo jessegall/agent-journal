@@ -22,6 +22,16 @@ use Domain\Terminals\TerminalsDomain;
 return [
 
     /*
+     * The system bridge: a folder of the user's machine the installer shares with the journal, read only, so the
+     * folder picker can show the machine's folders. The installer turns it on with JOURNAL_SYSTEM_BRIDGE=on.
+     */
+    'system_bridge' => [
+        'enabled' => env('JOURNAL_SYSTEM_BRIDGE', 'off') === 'on',
+        'host_folder' => env('JOURNAL_BRIDGE_FOLDER', ''),
+        'mount' => '/srv/journal/host',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Domains
     |--------------------------------------------------------------------------

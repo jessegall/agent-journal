@@ -1,0 +1,61 @@
+// @vitest-environment happy-dom
+import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
+import PathPickerDialog from "@components/dialog/PathPickerDialog.vue";
+
+const texts = {
+    open: true,
+    title: "Choose a folder",
+    rootPath: "/Users/octo",
+    rootLabel: "Folders in /Users/octo",
+    matches: null,
+    matchesLabel: "",
+    noMatchText: "",
+    searchLabel: "Search folders",
+    loadingText: "Loading folders",
+    emptyText: "No folders inside",
+    noChosenText: "No folder chosen yet",
+    selectLabel: "Select",
+    cancelLabel: "Cancel",
+};
+
+function folderButtons(): HTMLButtonElement[] {
+    return [...document.body.querySelectorAll<HTMLButtonElement>("[data-path-picker-folder]")];
+}
+
+afterEach(() => {
+    document.body.innerHTML = "";
+});
+
+describe("PathPickerDialog", () => {
+    it("asks for a folder's folders when it is opened, and shows them once they arrive", async () => {
+        const view = mount(PathPickerDialog, {
+            attachTo: document.body,
+            props: { ...texts, children: { "/Users/octo": ["/Users/octo/code"] }, loadingPaths: [] },
+        });
+
+        folderButtons()[0]!.click();
+        await flushPromises();
+
+        expect(view.emitted("expand")).toEqual([["/Users/octo/code"]]);
+        expect(document.body.textContent).toContain("Loading folders");
+
+        await view.setProps({ children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": ["/Users/octo/code/site"] } });
+
+        expect(folderButtons().map((button) => button.textContent?.trim())).toEqual(["code", "site"]);
+    });
+
+    it("gives the chosen folder on Select", async () => {
+        const view = mount(PathPickerDialog, {
+            attachTo: document.body,
+            props: { ...texts, children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": [] }, loadingPaths: [] },
+        });
+
+        folderButtons()[0]!.click();
+        await flushPromises();
+        document.body.querySelector<HTMLButtonElement>("[data-path-picker-select]")!.click();
+
+        expect(document.body.querySelector("[data-path-picker-chosen]")?.textContent).toBe("/Users/octo/code");
+        expect(view.emitted("select")).toEqual([["/Users/octo/code"]]);
+    });
+});

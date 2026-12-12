@@ -57,7 +57,7 @@ final class InstallScriptTest extends TestCase
     {
         $docker = $this->installedDocker();
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()], withFolder: false);
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()], hasFolder: false);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($docker->home.'/agent-journal/compose.yaml');
@@ -164,6 +164,30 @@ final class InstallScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/^INTEGRATION_CREDENTIALS_KEY=[A-Za-z0-9+\/]{43}=$/', trim($credentials));
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.env'));
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
+    }
+
+    public function test_the_system_bridge_stays_off_unless_it_is_turned_on(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $settings = $this->settings($docker);
+        $this->assertSame('off', $settings['JOURNAL_SYSTEM_BRIDGE']);
+        $this->assertSame('', $settings['JOURNAL_BRIDGE_FOLDER']);
+    }
+
+    public function test_the_system_bridge_shares_the_home_folder_when_it_is_turned_on(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_SYSTEM_BRIDGE' => 'on']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $settings = $this->settings($docker);
+        $this->assertSame('on', $settings['JOURNAL_SYSTEM_BRIDGE']);
+        $this->assertSame($docker->home, $settings['JOURNAL_BRIDGE_FOLDER']);
     }
 
     // ----------[ Support methods ]----------

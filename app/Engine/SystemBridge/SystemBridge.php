@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\SystemBridge;
+
+use App\Engine\SystemBridge\Exceptions\FolderRefused;
+use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+
+/**
+ * Shows the folders of the user's machine that the installer shared with the journal: the folders in one folder, and
+ * the folders whose names hold some words. Paths in and out are the machine's own paths.
+ */
+final readonly class SystemBridge
+{
+    /**
+     * How deep under the shared folder a search looks.
+     */
+    private const int SEARCH_DEPTH_LIMIT = 4;
+
+    /**
+     * The most folders a search reads before it stops, so a large home folder answers quickly.
+     */
+    private const int SEARCH_FOLDER_LIMIT = 4000;
+
+    /**
+     * The most folders a search gives back.
+     */
+    private const int SEARCH_MATCH_LIMIT = 50;
+
+    /**
+     * Folders a search never goes into: they hold installed packages, not projects.
+     *
+     * @var list<string>
+     */
+    private const array SKIPPED_FOLDERS = [
+        'node_modules',
+        'vendor',
+        'Library',
+    ];
+
+    public function __construct(
+        private Filesystem $files,
+        #[Config('journal.system_bridge.enabled')]
+        private bool $isEnabled,
+        #[Config('journal.system_bridge.host_folder')]
+        private string $hostFolder,
+        #[Config('journal.system_bridge.mount')]
+        private string $mount,
+    ) {}
+
+    /**
+     * Whether the installer shared a folder of the machine with the journal.
+     */
+    public function isOn(): bool
+    {
+        return $this->isEnabled && $this->hostFolder !== '';
+    }
+
+    /**
+     * The shared folder, as the machine names it.
+     */
+    public function homeFolder(): string
+    {
+        return rtrim($this->hostFolder, '/');
+    }
+
+    /**
+     * The folders in a folder, by their paths on the machine, in name order; hidden folders are left out.
+     *
+     * @return list<string>
+     */
+    public function foldersIn(string $path): array
+    {
+        $mounted = $this->mountedPathOf($path);
+        $folders = array_filter($this->files->directories($mounted), self::isShown(...));
+        sort($folders);
+
+        return array_map($this->hostPathOf(...), $folders);
+    }
+
+    /**
+     * The folders under the shared folder whose names hold the words, by their paths on the machine.
+     *
+     * @return list<string>
+     */
+    public function search(string $words): array
+    {
+        $this->assertReachable();
+        $matches = [];
+        $read = 0;
+        $level = [$this->mount];
+
+        for ($depth = 0; $depth < self::SEARCH_DEPTH_LIMIT && $level !== [] && $read < self::SEARCH_FOLDER_LIMIT; $depth++) {
+            $next = [];
+
+            foreach ($level as $folder) {
+                foreach ($this->searchedFoldersIn($folder) as $child) {
+                    $read++;
+                    $next[] = $child;
+
+                    if (self::nameHolds($child, $words)) {
+                        $matches[] = $child;
+                    }
+                }
+            }
+
+            $level = $next;
+        }
+
+        $found = array_slice($matches, 0, self::SEARCH_MATCH_LIMIT);
+
+        return array_map($this->hostPathOf(...), $found);
+    }
+
+    /**
+     * The folder inside the journal where a machine path is read; refused outside the shared folder.
+     */
+    private function mountedPathOf(string $path): string
+    {
+        $this->assertReachable();
+        $home = $this->homeFolder();
+        $isShared = $path === $home || str_starts_with($path, $home.'/');
+
+        if (! $isShared || str_contains($path, '/../')) {
+            throw FolderRefused::forPath($path);
+        }
+
+        return $this->mount.substr($path, strlen($home));
+    }
+
+    /**
+     * The machine's path of a folder read inside the journal.
+     */
+    private function hostPathOf(string $mounted): string
+    {
+        return $this->homeFolder().substr($mounted, strlen($this->mount));
+    }
+
+    /**
+     * The folders a search goes into below a folder.
+     *
+     * @return list<string>
+     */
+    private function searchedFoldersIn(string $folder): array
+    {
+        $children = array_filter($this->files->directories($folder), self::isSearched(...));
+
+        return array_values($children);
+    }
+
+    /**
+     * Refuses when the bridge is off or its folder cannot be read.
+     */
+    private function assertReachable(): void
+    {
+        if (! $this->isOn() || ! $this->files->isDirectory($this->mount)) {
+            throw SystemBridgeUnreachable::create();
+        }
+    }
+
+    /**
+     * Whether a folder is shown: its name does not start with a dot.
+     */
+    private static function isShown(string $folder): bool
+    {
+        return ! str_starts_with(basename($folder), '.');
+    }
+
+    /**
+     * Whether a search goes into a folder: shown, and not one that holds installed packages.
+     */
+    private static function isSearched(string $folder): bool
+    {
+        return self::isShown($folder) && ! in_array(basename($folder), self::SKIPPED_FOLDERS, true);
+    }
+
+    /**
+     * Whether a folder's name holds the words, in any case.
+     */
+    private static function nameHolds(string $folder, string $words): bool
+    {
+        return str_contains(mb_strtolower(basename($folder)), mb_strtolower(trim($words)));
+    }
+}

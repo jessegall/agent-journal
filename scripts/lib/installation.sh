@@ -21,7 +21,19 @@ write_environment() {
     set_setting LOCAL_SIGN_IN_EMAIL ""
     set_setting LOCAL_SIGN_IN_PASSWORD ""
     set_setting JOURNAL_PROJECTS_FOLDER "$folder/projects"
+    write_system_bridge "${JOURNAL_SYSTEM_BRIDGE:-off}"
     chmod 600 .env
+}
+
+# The system bridge shares the home folder with the journal, read only, only when the installer is told on.
+write_system_bridge() {
+    if [ "$1" = on ]; then
+        set_setting JOURNAL_SYSTEM_BRIDGE on
+        set_setting JOURNAL_BRIDGE_FOLDER "$HOME"
+        return
+    fi
+    set_setting JOURNAL_SYSTEM_BRIDGE off
+    set_setting JOURNAL_BRIDGE_FOLDER ""
 }
 
 # Writes the credentials key into .credentials.env, the one file only the credentials service reads.

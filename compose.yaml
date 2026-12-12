@@ -58,6 +58,8 @@ services:
             - process-output-data:/app/storage/app/process-output
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
+            # The system bridge: the machine's folder the installer shared, read only (journal.system_bridge).
+            - ${JOURNAL_BRIDGE_FOLDER:-./installer/bridge-off}:/srv/journal/host:ro
             # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
             - accounts-data:/srv/journal/accounts
             # One folder per session with the skills it was handed (journal.accounts.session_skills_root).

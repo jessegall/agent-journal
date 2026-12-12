@@ -88,6 +88,87 @@ connect.form = connectForm
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+export const folder = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: folder.url(options),
+    method: 'get',
+})
+
+folder.definition = {
+    methods: ["get","head"],
+    url: '/setup/folder',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+folder.url = (options?: RouteQueryOptions) => {
+    return folder.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+folder.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: folder.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+folder.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: folder.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+const folderForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: folder.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+folderForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: folder.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/folder'
+*/
+folderForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: folder.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+folder.form = folderForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/local'
 */
 export const local = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({

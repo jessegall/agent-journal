@@ -31,11 +31,11 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Where the folder card is sent to make the project and its command.
+     * Where the folder card goes: the step that chooses the folder.
      */
     #[Computed]
     public string $localHref {
-        get => route('setup.local.store');
+        get => route('setup.folder');
     }
 
     /**

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(FolderSetupPage::class)]
+final class FolderSetupPageTest extends EngineTestCase
+{
+    private const string HOME = '/Users/octo';
+
+    public function test_with_the_bridge_off_only_the_command_way_is_offered(): void
+    {
+        $this->actor();
+        config(['journal.system_bridge.enabled' => false]);
+
+        $this->get(route('setup.folder'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('setups/Folder')
+            ->where('header.stage', 2)
+            ->where('isBridgeOn', false)
+            ->has('layout.options', 1)
+            ->where('layout.options.0.choice', FolderSetupPage::COMMAND)
+            ->missing('folderListing'));
+    }
+
+    public function test_the_picker_reads_the_folders_of_a_folder_on_a_partial_reload(): void
+    {
+        $this->actor();
+        $home = $this->shareHomeFolder();
+
+        $this->get(route('setup.folder'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('isBridgeOn', true)
+            ->where('layout.options.0.choice', FolderSetupPage::PICKER)
+            ->missing('folderListing')
+            ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload
+                ->where('folderListing.path', $home)
+                ->where('folderListing.folders', [$home.'/code'])
+                ->where('folderListing.failure', null)));
+    }
+
+    public function test_a_folder_outside_the_shared_folder_is_refused_with_its_reason(): void
+    {
+        $this->actor();
+        $this->shareHomeFolder();
+
+        $this->get(route('setup.folder', ['path' => '/Volumes/Backup']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload
+                ->where('folderListing.folders', [])
+                ->where('folderListing.failure', fn (string $failure): bool => str_contains($failure, '/Volumes/Backup'))));
+    }
+
+    public function test_the_picker_finds_folders_by_the_words_typed(): void
+    {
+        $this->actor();
+        $home = $this->shareHomeFolder();
+
+        $this->get(route('setup.folder', ['words' => 'SIT']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('folderMatches', fn (AssertableInertia $reload) => $reload
+                ->where('folderMatches.folders', [$home.'/code/site'])
+                ->where('folderMatches.failure', null)));
+    }
+
+    /**
+     * Shares a test folder holding code/site as the machine's home folder, and gives its path on the machine.
+     */
+    private function shareHomeFolder(): string
+    {
+        $mount = storage_path('framework/testing/bridge-'.uniqid());
+        mkdir($mount.'/code/site', 0777, true);
+        mkdir($mount.'/.hidden');
+        config([
+            'journal.system_bridge.enabled' => true,
+            'journal.system_bridge.host_folder' => self::HOME,
+            'journal.system_bridge.mount' => $mount,
+        ]);
+
+        return self::HOME;
+    }
+}
