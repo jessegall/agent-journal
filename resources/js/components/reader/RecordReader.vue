@@ -16,7 +16,7 @@ import ReaderLines from "@components/reader/ReaderLines.vue";
 import RichText from "@components/Text/RichText.vue";
 import type { PageActionData, RecordReaderData } from "@/generated/types/core";
 
-const props = defineProps<{ reader: RecordReaderData }>();
+const props = defineProps<{ reader: RecordReaderData; fills?: boolean }>();
 
 // The reader's actions as one set: the leading ones stand out, the others beside them.
 const actions = computed(() => ({
@@ -36,15 +36,15 @@ function openDialog(action: PageActionData): void {
 </script>
 
 <template>
-    <div class="h-full overflow-y-auto">
-        <Reader :title="reader.title" :abstract="reader.subtitle">
+    <div class="h-full" :class="fills ? 'overflow-hidden' : 'overflow-y-auto'">
+        <Reader :title="reader.title" :abstract="reader.subtitle" :fills="fills">
             <template v-if="reader.meta" #meta>
                 <span class="font-mono tabular-nums" data-reader-meta>{{ reader.meta }}</span>
             </template>
             <template v-if="hasActions" #actions>
                 <HeaderActions :actions="actions" @dialog="openDialog" />
             </template>
-            <div class="space-y-5 pt-3">
+            <div class="space-y-5 pt-3" :class="{ 'flex min-h-0 flex-1 flex-col': fills }">
                 <template v-if="hasFacts">
                     <FactList>
                         <template v-if="reader.state">

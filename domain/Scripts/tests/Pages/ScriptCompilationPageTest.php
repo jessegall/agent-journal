@@ -6,16 +6,14 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptData;
-use Domain\Scripts\Data\CreateScriptTestRunData;
-use Domain\Scripts\Http\Pages\ScriptShowPage;
+use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ScriptShowPage::class)]
-final class ScriptShowPageTest extends EngineTestCase
+#[Tests(ScriptCompilationPage::class)]
+final class ScriptCompilationPageTest extends EngineTestCase
 {
     public function test_the_script_shows_beside_the_list(): void
     {
@@ -48,41 +46,16 @@ final class ScriptShowPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_newest_test_run_shows_and_another_one_when_it_is_chosen(): void
+    public function test_the_panels_are_listed_in_their_order_with_the_first_open(): void
     {
         $script = $this->script();
 
-        $case = [
-            'trigger' => 'PromptSubmitted',
-            'situation' => 'a question',
-            'expected' => 'output',
-        ];
-
-        $failing = [
-            ...$case,
-            'expected' => 'nothing',
-        ];
-
-        $bothData = CreateScriptTestRunData::from(['cases' => [$case, $failing]]);
-        $oneData = CreateScriptTestRunData::from(['cases' => [$case]]);
-        $first = $this->dispatch(new CreateScriptTestRunCommand($script->id, $bothData));
-        $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
-
-        $this->get(route('scripts.show', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('test.runId', $newest->id)
-            ->has('test.runs', 2)
-            ->has('test.items', 1)
-            ->where('test.failedLabel', '')
-            ->etc());
-
-        $this->get(route('scripts.show', [
-            'script' => $script->id,
-            'testRun' => $first->id,
-        ]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('test.runId', $first->id)
-            ->where('test.items.1.hasPassed', false)
-            ->where('test.items.1.lines', [2])
-            ->etc());
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panels.openKey', 'check')
+            ->where('panels.panels.0.href', route('scripts.show', $script->id))
+            ->where('panels.panels.1.key', 'test')
+            ->where('panels.component.path', 'components/reader/ScriptCompilationPanel')
+            ->missing('test'));
     }
 
     public function test_a_working_copy_that_does_not_parse_shows_its_problem(): void

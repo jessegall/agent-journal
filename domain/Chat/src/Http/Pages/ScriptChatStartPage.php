@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageComponentData;
+use Domain\Chat\Data\ScriptChatStartData;
+use Domain\Chat\Http\Resolvers\ScriptChatStartDataResolver;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A script with the box beside its editor whose first message starts a chat about it.
+ */
+#[TypeScript]
+final class ScriptChatStartPage extends ScriptPanelPageLayout
+{
+    public const string ROUTE = '/scripts/{script}/chat/start';
+
+    /**
+     * What the tab shows and where its first message goes.
+     */
+    #[DataResolver(ScriptChatStartDataResolver::class)]
+    public ClosureLazy|ScriptChatStartData $start;
+
+    public static function key(): string
+    {
+        return 'chat';
+    }
+
+    public static function label(): string
+    {
+        return 'Chat';
+    }
+
+    /**
+     * The address that opens the newest chat about the script, or the box that starts one.
+     */
+    public static function route(): string
+    {
+        return 'scripts.chat';
+    }
+
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    public static function panelComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage(self::class, 'components/conversation/ScriptChatStart');
+    }
+}

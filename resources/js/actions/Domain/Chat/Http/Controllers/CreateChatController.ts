@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 const CreateChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 CreateChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 CreateChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -22,4 +22,7 @@
 - What an agent on a profile may use, where it may edit and which checks must pass before it stops is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on.
 - Only the profile says it. No other state, tool, driver or page asks which profile an agent is on to allow or refuse something.
 - A refusal names what is allowed and what to do instead. An agent it keeps refusing to let stop is let go after a fixed number of refusals, and the profile's owner is notified.
+- A part of the journal that brings an agent of its own gives it a hidden profile: `CreateHiddenProfileCommand` with a key
+  and the values of this version, sent again with each use. No list, page, search or tool offers a hidden profile, and
+  nobody changes one by hand.
 - The journal tools an agent cannot work without, such as reading and answering messages, are allowed on every profile.

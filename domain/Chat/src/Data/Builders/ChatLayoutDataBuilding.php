@@ -23,13 +23,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'title',
         'tabs',
         'currentKey',
-        'firstUnreadKey',
         'tabsLabel',
         'listLabel',
         'listHref',
-        'emptyText',
-        'composerPlaceholder',
-        'sendLabel',
         'panels',
         'openPanelKey',
         'closePanelHref',
@@ -38,9 +34,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'inputLabel',
         'outputLabel',
         'noOutputText',
-        'markWhenLabel',
-        'markSegmentsLabel',
-        'reactions',
         'widthLabel',
         'newChatLabel',
         'newChatHref',
@@ -74,17 +67,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the first unread key set.
-     *
-     * @param  Option<string>  $firstUnreadKey
-     * @return self
-     */
-    public function firstUnreadKey(Option $firstUnreadKey): self
-    {
-        return $this->with('firstUnreadKey', $firstUnreadKey);
-    }
-
-    /**
      * The builder with the tabs label set.
      */
     public function tabsLabel(string $tabsLabel): self
@@ -106,30 +88,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function listHref(string $listHref): self
     {
         return $this->with('listHref', $listHref);
-    }
-
-    /**
-     * The builder with the empty text set.
-     */
-    public function emptyText(string $emptyText): self
-    {
-        return $this->with('emptyText', $emptyText);
-    }
-
-    /**
-     * The builder with the composer placeholder set.
-     */
-    public function composerPlaceholder(string $composerPlaceholder): self
-    {
-        return $this->with('composerPlaceholder', $composerPlaceholder);
-    }
-
-    /**
-     * The builder with the send label set.
-     */
-    public function sendLabel(string $sendLabel): self
-    {
-        return $this->with('sendLabel', $sendLabel);
     }
 
     /**
@@ -200,33 +158,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function noOutputText(string $noOutputText): self
     {
         return $this->with('noOutputText', $noOutputText);
-    }
-
-    /**
-     * The builder with the mark when label set.
-     */
-    public function markWhenLabel(string $markWhenLabel): self
-    {
-        return $this->with('markWhenLabel', $markWhenLabel);
-    }
-
-    /**
-     * The builder with the mark segments label set.
-     */
-    public function markSegmentsLabel(string $markSegmentsLabel): self
-    {
-        return $this->with('markSegmentsLabel', $markSegmentsLabel);
-    }
-
-    /**
-     * The builder with the reactions set.
-     *
-     * @param  list<string>  $reactions
-     * @return self
-     */
-    public function reactions(array $reactions): self
-    {
-        return $this->with('reactions', $reactions);
     }
 
     /**

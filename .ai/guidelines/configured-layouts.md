@@ -121,13 +121,18 @@ shown record has its own route and its own class, and only a list's search words
 values.
 
 - A page that holds child pages is an abstract layout, and each child is a final class that extends it and implements
-  `App\Http\Pages\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `route()` (the route's name) and
+  `App\Http\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `route()` (the route's name) and
   `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
   `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
 - A domain registers its child pages in its domain class's `childPages()`, by the page they extend:
   `[ChatPanelPageLayout::class => [ChatActivityPage::class]]`, and names each child's route in its own routes file. Any
   domain may add a child to another domain's page that way; the parent never names its children, and reads them from
   `ChildPageRegistry::childrenOf()`, by their position. The registry refuses a child that does not extend its parent.
+- A panel beside an editor works the same way: `ScriptPanelPageLayout` sends what every panel needs and the open page's
+  component, and its child pages are the Check and Test panels of Scripts and the Chat panel, which the Chat domain adds.
+  Scripts names no chat.
+- A chat is shown in any page that uses `HasConversation` and names `ChatConversation` as its component, its address
+  naming the inbox. What such a chat is about is its link to a record, which its agent reads above each message.
 - A child's own content is one more prop with its own resolver, read only on that child's page; the parent sends the
   children's addresses, and the frontend visits one to open or switch it and the parent's own address to close it.
 - The record a page is about comes from `<Page>PageTargetDataResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),

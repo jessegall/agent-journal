@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Http\Controllers\OpenScriptChatController;
+use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Chat\Tests\Support\SeedsScript;
+use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\Queue;
+
+#[Tests(OpenScriptChatController::class)]
+final class OpenScriptChatControllerTest extends EngineTestCase
+{
+    use SeedsAccount;
+    use SeedsScript;
+
+    public function test_a_script_without_a_chat_opens_the_box_that_starts_one(): void
+    {
+        $this->actor();
+        $script = $this->script();
+
+        $this->get(route('scripts.chat', $script->id))->assertRedirect(route('scripts.chat.start', $script->id));
+    }
+
+    public function test_the_newest_chat_of_the_script_opens_for_its_member_alone(): void
+    {
+        Queue::fake();
+        $actor = $this->actor();
+        $this->codexAccount();
+        $script = $this->script();
+        $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
+        $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
+
+        $this->get(route('scripts.chat', $script->id))
+            ->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
+
+        $this->actor();
+        $this->get(route('scripts.chat', $script->id))->assertRedirect(route('scripts.chat.start', $script->id));
+    }
+}

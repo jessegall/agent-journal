@@ -13,6 +13,7 @@ use App\Http\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -54,6 +55,7 @@ final readonly class ProfilesDomain implements Domain
             UpdateProfileCommand::class,
             DeleteProfileCommand::class,
             AddProfileAgentCommand::class,
+            CreateHiddenProfileCommand::class,
         ];
     }
 

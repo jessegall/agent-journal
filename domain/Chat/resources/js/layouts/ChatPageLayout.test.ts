@@ -26,13 +26,9 @@ const layout: ChatLayoutData = {
         },
     ],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
-    firstUnreadKey: null,
     tabsLabel: "Open chats",
     listLabel: "All chats",
     listHref: "/chats",
-    emptyText: "No messages yet",
-    composerPlaceholder: "Write a message",
-    sendLabel: "Send",
     panels: [
         {
             key: "activity",
@@ -57,9 +53,6 @@ const layout: ChatLayoutData = {
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",
-    markWhenLabel: "When",
-    markSegmentsLabel: "Each part and how long it ran",
-    reactions: ["👍"],
     newChatLabel: "New chat",
     newChatHref: "/chats/new",
 };

@@ -28,8 +28,6 @@ final class ChatLayoutData extends JournalData
      * @param  list<ChatTabData>  $tabs
      * @param  list<ChatPanelData>  $panels
      * @param  Option<string>  $openPanelKey
-     * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
-     * @param  list<string>  $reactions  the emoji a message can be given
      */
     public function __construct(
         public readonly string $title,
@@ -37,14 +35,9 @@ final class ChatLayoutData extends JournalData
         public readonly array $tabs,
         #[Ulid]
         public readonly string $currentKey,
-        #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $firstUnreadKey,
         public readonly string $tabsLabel,
         public readonly string $listLabel,
         public readonly string $listHref,
-        public readonly string $emptyText,
-        public readonly string $composerPlaceholder,
-        public readonly string $sendLabel,
         #[DataCollectionOf(ChatPanelData::class)]
         public readonly array $panels,
         #[WithCastAndTransformer(OptionCast::class)]
@@ -55,9 +48,6 @@ final class ChatLayoutData extends JournalData
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,
-        public readonly string $markWhenLabel,
-        public readonly string $markSegmentsLabel,
-        public readonly array $reactions,
         public readonly string $widthLabel,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,

@@ -29,9 +29,18 @@ abstract class CommandTool extends Tool
     {
         $command = $this->commandFor($request);
         $result = $commands->dispatch($command);
-        $json = json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $output = $this->outputOf($result);
+        $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return Response::text($json);
+    }
+
+    /**
+     * What the tool answers with: what its command gave back, unless the tool says more.
+     */
+    protected function outputOf(mixed $result): mixed
+    {
+        return $result;
     }
 
     /**

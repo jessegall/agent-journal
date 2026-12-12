@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Http\Pages;
+
+use App\Http\Data\PageComponentData;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A script with the check of its working copy beside it: its problems and the flow of the compiled script. It is the
+ * page the address of the script alone opens.
+ */
+#[TypeScript]
+final class ScriptCompilationPage extends ScriptPanelPageLayout
+{
+    public const string ROUTE = '/scripts/{script}';
+
+    public static function key(): string
+    {
+        return 'check';
+    }
+
+    public static function label(): string
+    {
+        return 'Check';
+    }
+
+    public static function route(): string
+    {
+        return 'scripts.show';
+    }
+
+    public static function position(): int
+    {
+        return 10;
+    }
+
+    public static function panelComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage(self::class, 'components/reader/ScriptCompilationPanel');
+    }
+}

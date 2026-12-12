@@ -6,6 +6,8 @@ import ToggleChatReactionController from './ToggleChatReactionController'
 import DownloadChatUploadController from './DownloadChatUploadController'
 import ShareChatUploadController from './ShareChatUploadController'
 import AnswerChatQuestionController from './AnswerChatQuestionController'
+import OpenScriptChatController from './OpenScriptChatController'
+import StartScriptChatController from './StartScriptChatController'
 
 const Controllers = {
     CreateChatController: Object.assign(CreateChatController, CreateChatController),
@@ -16,6 +18,8 @@ const Controllers = {
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
     ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),
     AnswerChatQuestionController: Object.assign(AnswerChatQuestionController, AnswerChatQuestionController),
+    OpenScriptChatController: Object.assign(OpenScriptChatController, OpenScriptChatController),
+    StartScriptChatController: Object.assign(StartScriptChatController, StartScriptChatController),
 }
 
 export default Controllers

@@ -15,9 +15,13 @@ use Domain\Scripts\Commands\CreateScriptRevision\CreateScriptRevisionCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\Http\Pages\ScriptCompilationPage;
+use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
+use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\States\ScriptsRootState;
@@ -57,6 +61,7 @@ final readonly class ScriptsDomain implements Domain
         return [
             CreateScriptTool::class,
             UpdateScriptTool::class,
+            ReadScriptTool::class,
             DeleteScriptTool::class,
             CreateScriptTestRunTool::class,
         ];
@@ -113,6 +118,11 @@ final readonly class ScriptsDomain implements Domain
 
     public function childPages(): array
     {
-        return [];
+        return [
+            ScriptPanelPageLayout::class => [
+                ScriptCompilationPage::class,
+                ScriptTestPage::class,
+            ],
+        ];
     }
 }

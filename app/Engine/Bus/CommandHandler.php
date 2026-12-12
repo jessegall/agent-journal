@@ -14,7 +14,7 @@ abstract readonly class CommandHandler
 {
     /**
      * Steps whose commands run in this command's transaction, each answer sent back to the steps; a handler yields
-     * them and gets back the last command's answer: $record = yield $this->atomic(self::stepsOf(...)).
+     * them and gets back what they return, or else the last command's answer: $record = yield $this->atomic(self::stepsOf(...)).
      *
      * @param  Generator<int, BusMessage, mixed, mixed>  $steps
      * @return AtomicCommandBatch

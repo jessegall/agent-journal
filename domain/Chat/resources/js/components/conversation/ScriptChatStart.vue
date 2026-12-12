@@ -1,0 +1,49 @@
+<script setup lang="ts">
+import { useForm } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import FieldError from "@components/form/FieldError.vue";
+import ChatComposer from "../form/ChatComposer.vue";
+import type { ScriptChatStartData } from "@generated/types/chat";
+
+/**
+ * The Chat tab of a script nobody talked about yet: what it is for, and the box whose first message starts the chat.
+ */
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ start: ScriptChatStartData }>();
+
+const form = useForm({ body: "", files: [] as File[] });
+
+function send(): void {
+    form.post(props.start.url, { preserveScroll: true, preserveState: true });
+}
+</script>
+
+<template>
+    <div class="flex min-h-0 flex-1 flex-col gap-2 px-3 pb-3.5" data-script-chat-start>
+        <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+            <EmptyState
+                density="panel"
+                :icon="start.notice.icon"
+                :title="start.notice.title"
+                :text="start.notice.text"
+            />
+            <template v-if="!start.hasAccount">
+                <Button variant="bordered" :href="start.addAccountHref">{{ start.addAccountLabel }}</Button>
+            </template>
+        </div>
+        <template v-if="start.hasAccount">
+            <template v-if="form.errors.body">
+                <FieldError>{{ form.errors.body }}</FieldError>
+            </template>
+            <ChatComposer
+                v-model="form.body"
+                v-model:files="form.files"
+                :placeholder="start.placeholder"
+                :send-label="start.sendLabel"
+                :is-sending="form.processing"
+                @send="send"
+            />
+        </template>
+    </div>
+</template>

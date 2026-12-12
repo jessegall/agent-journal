@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
@@ -37,6 +38,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 use Spatie\LaravelData\Optional;
 
@@ -55,16 +58,19 @@ use Spatie\LaravelData\Optional;
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
+ * @property Option<string> $key
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -103,6 +109,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function casts(): array
     {
         return [
+            'key' => OptionCast::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::class.':'.ProfileRequirementData::class,
@@ -132,6 +139,18 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return $profile;
     }
 
+    /**
+     * A new profile the journal uses itself, found by its key.
+     */
+    public static function createHidden(Actor $actor, string $key, CreateProfileData $data): self
+    {
+        $profile = self::create($actor, $data);
+        $profile->key = new Some($key);
+        $profile->save();
+
+        return $profile;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -139,30 +158,22 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateWith(UpdateProfileData $data): void
     {
-        if (! $data->name instanceof Optional) {
-            $this->name = self::validNameOf($data->name);
-        }
+        $this->assertOffered();
+        $this->fillWith($data);
+    }
 
-        if (! $data->program instanceof Optional) {
-            $this->program = $data->program;
-        }
-
-        if (! $data->model instanceof Optional) {
-            $this->model = $data->model;
-        }
-
-        if (! $data->brief instanceof Optional) {
-            $this->brief = $data->brief;
-        }
-
-        $this->fillAccess($data->access);
-        $this->fillRequirements($data->requirements);
-        $this->save();
-        $this->raise(new ProfileUpdated($this->id, $this->number));
+    /**
+     * Gives the hidden profile the values its part of the journal brings.
+     */
+    public function updateHidden(CreateProfileData $data): void
+    {
+        $this->fillWith(UpdateProfileData::from($data));
     }
 
     public function delete(): bool
     {
+        $this->assertOffered();
+
         $deleted = (bool) parent::delete();
         $this->raise(new ProfileDeleted($this->id, $this->number));
 
@@ -222,6 +233,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to change or delete a profile the journal uses itself.
+     */
+    private function assertOffered(): void
+    {
+        if ($this->key->isDefined()) {
+            throw ProfileRefused::hidden();
+        }
+    }
 
     /**
      * Refuses a name that is empty or too long.
@@ -295,6 +316,33 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Changes the profile by the given values and raises its update event.
+     */
+    private function fillWith(UpdateProfileData $data): void
+    {
+        if (! $data->name instanceof Optional) {
+            $this->name = self::validNameOf($data->name);
+        }
+
+        if (! $data->program instanceof Optional) {
+            $this->program = $data->program;
+        }
+
+        if (! $data->model instanceof Optional) {
+            $this->model = $data->model;
+        }
+
+        if (! $data->brief instanceof Optional) {
+            $this->brief = $data->brief;
+        }
+
+        $this->fillAccess($data->access);
+        $this->fillRequirements($data->requirements);
+        $this->save();
+        $this->raise(new ProfileUpdated($this->id, $this->number));
+    }
+
+    /**
      * The name without the blanks around it, refused when it is empty or too long.
      */
     private static function validNameOf(string $name): string
@@ -330,6 +378,28 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the profiles a user can choose, leaving out those the journal uses itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function offered(Builder $query): void
+    {
+        $query->whereNull('key');
+    }
+
+    /**
+     * Keeps the hidden profile of the key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hiddenAs(Builder $query, string $key): void
+    {
+        $query->where('key', $key);
+    }
 
     /**
      * Puts the coordinator, the main agent's profile, before every other profile.

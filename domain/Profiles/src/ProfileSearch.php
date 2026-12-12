@@ -15,7 +15,7 @@ final readonly class ProfileSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        return Profile::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Profile::query()->offered()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
     }
 
     /**

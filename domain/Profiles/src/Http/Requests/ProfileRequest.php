@@ -17,7 +17,7 @@ final class ProfileRequest extends RecordRequest
      */
     public function record(): Profile
     {
-        return Profile::query()->findOrFail($this->recordId());
+        return Profile::query()->offered()->findOrFail($this->recordId());
     }
 
     /**

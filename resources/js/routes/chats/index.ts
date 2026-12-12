@@ -92,7 +92,7 @@ newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -107,7 +107,7 @@ store.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -116,7 +116,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:29
 * @route '/chats'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

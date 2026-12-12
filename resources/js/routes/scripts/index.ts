@@ -1,6 +1,69 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import chatB2e4da from './chat'
 import revisions from './revisions'
 import testRuns from './test-runs'
+/**
+* @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
+* @route '/scripts/{script}/chat'
+*/
+export const chat = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(args, options),
+    method: 'get',
+})
+
+chat.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
+* @route '/scripts/{script}/chat'
+*/
+chat.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return chat.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
+* @route '/scripts/{script}/chat'
+*/
+chat.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
+* @route '/scripts/{script}/chat'
+*/
+chat.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: chat.url(args, options),
+    method: 'head',
+})
+
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -108,6 +171,68 @@ show.head = (args: { script: string | number } | [script: string | number ] | st
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/test'
+*/
+export const test = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: test.url(args, options),
+    method: 'get',
+})
+
+test.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/test',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/test'
+*/
+test.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return test.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/test'
+*/
+test.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: test.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/test'
+*/
+test.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: test.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
@@ -194,8 +319,10 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 const scripts = {
+    chat: Object.assign(chat, chatB2e4da),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    test: Object.assign(test, test),
     update: Object.assign(update, update),
     store: Object.assign(store, store),
     revisions: Object.assign(revisions, revisions),

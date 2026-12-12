@@ -26,21 +26,21 @@ final readonly class ProfilesApi implements DomainApi
     // ----------[ Reads ]----------
 
     /**
-     * The profile with the id, if there is one.
+     * The profile with the id, if there is one users can choose.
      *
      * @return Option<Profile>
      */
     public function find(string $id): Option
     {
-        return Profile::findById($id);
+        return Profile::query()->offered()->whereKey($id)->option();
     }
 
     /**
-     * Returns the profile with the id, and fails when there is none.
+     * Returns the profile with the id, and fails when there is none users can choose.
      */
     public function findOrFail(string $id): Profile
     {
-        return Profile::query()->findOrFail($id);
+        return Profile::query()->offered()->findOrFail($id);
     }
 
     /**
@@ -50,17 +50,17 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function shippedDefault(): Option
     {
-        return Profile::query()->named(Profile::DEFAULT_NAME)->option();
+        return Profile::query()->offered()->named(Profile::DEFAULT_NAME)->option();
     }
 
     /**
-     * Every profile, in the list's order.
+     * Every profile users can choose, in the list's order.
      *
      * @return Collection<int, Profile>
      */
     public function all(): Collection
     {
-        return Profile::query()->mainAgentFirst()->newestNumberFirst()->get();
+        return Profile::query()->offered()->mainAgentFirst()->newestNumberFirst()->get();
     }
 
     /**

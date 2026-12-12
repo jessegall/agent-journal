@@ -30,6 +30,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> held()
  * @method static \App\Engine\Domains\ModelQuery<static> heldFor(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
@@ -200,6 +201,17 @@ final class Account extends RootModel
     protected function localOf(Builder $query, string $actorId, AccountProvider $provider): void
     {
         $query->where('actor_id', $actorId)->where('provider', $provider->key());
+    }
+
+    /**
+     * Limits the accounts to the logins the journal holds, not the local ones of a user's machine.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function held(Builder $query): void
+    {
+        $query->whereNull('actor_id');
     }
 
     /**

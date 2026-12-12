@@ -13,16 +13,24 @@ use Domain\Core\Inboxes\Models\Upload;
  */
 final readonly class MessageTextWriter
 {
-    public function __construct(private UploadMountResolver $uploads) {}
+    public function __construct(private UploadMountResolver $uploads, private LinkedRecordWriter $records) {}
 
     /**
-     * A message as the agent reads it, after the message it answers as Markdown quote lines when it answers one.
+     * A message as the agent reads it, after the line naming the record its chat is about and the message it answers as
+     * Markdown quote lines.
      */
     public function textOf(Message $message): string
     {
         $quote = $message->repliedMessage()->map(self::quoteOf(...))->getOrElse('');
         $files = $message->attachedUploads()->map($this->attachmentOf(...))->all();
-        $texts = array_filter([$quote, $message->body, ...$files], static fn (string $text): bool => $text !== '');
+        $subject = $this->records->lineOf($message->root);
+
+        $texts = array_filter([
+            $subject,
+            $quote,
+            $message->body,
+            ...$files,
+        ], static fn (string $text): bool => $text !== '');
 
         return implode("\n\n", $texts);
     }

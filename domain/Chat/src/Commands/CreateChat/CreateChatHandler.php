@@ -9,6 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -22,6 +24,8 @@ use Generator;
 #[Handles(CreateChatCommand::class)]
 final readonly class CreateChatHandler extends CommandHandler
 {
+    private const string INBOX_TYPE = 'inbox';
+
     /**
      * Creates the chat's agent and its inbox in one transaction, and gives back the inbox.
      *
@@ -33,9 +37,10 @@ final readonly class CreateChatHandler extends CommandHandler
     }
 
     /**
-     * Creates the agent's actor, the agent on the account and on its profile, and the inbox between the actor and the agent.
+     * Creates the agent's actor, the agent on the account and on its profile, the inbox between the actor and the agent,
+     * and the inbox's link to the record it is about.
      *
-     * @return Generator<int, BusMessage, mixed, void>
+     * @return Generator<int, BusMessage, mixed, InboxResource>
      */
     private static function stepsOf(CreateChatCommand $command, Account $account): Generator
     {
@@ -53,7 +58,15 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $inboxData = CreateInboxData::from(['label' => $command->data->label]);
 
-        yield new CreateInboxCommand($inboxData, [$actorId, $participant->id]);
+        $inbox = yield new CreateInboxCommand($inboxData, [$actorId, $participant->id]);
+
+        foreach ($command->subject as $subject) {
+            $source = new RecordReference(self::INBOX_TYPE, $inbox->id);
+
+            yield new CreateLinkCommand($source->toText(), $subject->toText());
+        }
+
+        return $inbox;
     }
 
     /**

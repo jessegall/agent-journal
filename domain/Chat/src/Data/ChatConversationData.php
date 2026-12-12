@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Casts\OptionCast;
+use App\Engine\Data\Attributes\Buildable;
+use App\Engine\Data\JournalData;
+use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A chat's conversation as a page draws it, alone or in a panel: which chat it is, its texts and the panels its agent's
+ * menu opens.
+ */
+#[Buildable]
+#[TypeScript]
+final class ChatConversationData extends JournalData
+{
+    use ChatConversationDataBuilder;
+
+    /**
+     * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
+     * @param  list<ChatPanelData>  $panels
+     * @param  list<string>  $reactions  the emoji a message can be given
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $key,
+        public readonly string $title,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $firstUnreadKey,
+        #[DataCollectionOf(ChatPanelData::class)]
+        public readonly array $panels,
+        public readonly array $reactions,
+        public readonly string $emptyText,
+        public readonly string $composerPlaceholder,
+        public readonly string $sendLabel,
+        public readonly string $markWhenLabel,
+        public readonly string $markSegmentsLabel,
+    ) {}
+}

@@ -143,7 +143,7 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Runs each command the steps yield now, in the running transaction, and sends its answer back to the steps; any
-     * other message is sent after the commit. Gives back the last command's answer.
+     * other message is sent after the commit. Gives back what the steps return, or else the last command's answer.
      *
      * @param  Generator<int, BusMessage, mixed, mixed>  $steps
      * @return mixed
@@ -166,7 +166,7 @@ final class CommandBus implements Contracts\CommandBus
             $steps->next();
         }
 
-        return $response;
+        return $steps->getReturn() ?? $response;
     }
 
     /**

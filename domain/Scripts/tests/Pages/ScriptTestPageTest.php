@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\CreateScriptTestRunData;
+use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Resources\ScriptResource;
+use Domain\Scripts\ScriptsApi;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ScriptTestPage::class)]
+final class ScriptTestPageTest extends EngineTestCase
+{
+    public function test_a_script_without_a_run_sends_none(): void
+    {
+        $script = $this->script();
+
+        $this->get("/scripts/{$script->id}/test")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panels.openKey', 'test')
+            ->where('test', null)
+            ->etc());
+    }
+
+    public function test_the_newest_test_run_shows_and_another_one_when_it_is_chosen(): void
+    {
+        $script = $this->script();
+
+        $case = [
+            'trigger' => 'PromptSubmitted',
+            'situation' => 'a question',
+            'expected' => 'output',
+        ];
+
+        $failing = [
+            ...$case,
+            'expected' => 'nothing',
+        ];
+
+        $bothData = CreateScriptTestRunData::from(['cases' => [$case, $failing]]);
+        $oneData = CreateScriptTestRunData::from(['cases' => [$case]]);
+        $first = $this->dispatch(new CreateScriptTestRunCommand($script->id, $bothData));
+        $newest = $this->dispatch(new CreateScriptTestRunCommand($script->id, $oneData));
+
+        $this->get(route('scripts.test', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panels.openKey', 'test')
+            ->where('test.runId', $newest->id)
+            ->has('test.runs', 2)
+            ->has('test.items', 1)
+            ->where('test.failedLabel', '')
+            ->etc());
+
+        $this->get(route('scripts.test', [
+            'script' => $script->id,
+            'testRun' => $first->id,
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('test.runId', $first->id)
+            ->where('test.items.1.hasPassed', false)
+            ->where('test.items.1.lines', [2])
+            ->etc());
+    }
+
+    private function script(): ScriptResource
+    {
+        $this->actor();
+
+        return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Review',
+            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+        ]));
+    }
+}

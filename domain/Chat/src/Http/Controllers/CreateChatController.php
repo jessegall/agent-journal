@@ -10,6 +10,7 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Http\Requests\CreateChatRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use PhpOption\None;
 
 /**
  * Starts a new chat with a new agent on the viewer's choices, and opens it.
@@ -34,6 +35,7 @@ final readonly class CreateChatController
             $request->chat(),
             $request->projectId(),
             $request->profileId(),
+            None::create(),
         );
 
         $chat = $this->commands->dispatch($command);

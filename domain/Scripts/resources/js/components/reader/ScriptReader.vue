@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the revision it
- * saves, and a side panel whose Check tab shows the check's problems and the flow of the compiled script.
+ * saves, and beside it the panel the page opened, whose tab and component any domain adds.
  */
 import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
@@ -9,21 +9,24 @@ import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { update } from "@generated/routes/scripts";
 import { store as storeRevision } from "@generated/routes/scripts/revisions";
-import type { ScriptShowPage } from "@generated/types/scripts";
+import { pageComponent } from "@layouts/pageComponents";
+import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
-import ScriptCompilationPanel from "./ScriptCompilationPanel.vue";
-import ScriptTestPanel from "./ScriptTestPanel.vue";
 
-const props = defineProps<
-    Pick<Required<ScriptShowPage>, "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber"> &
-        Pick<ScriptShowPage, "test">
->();
+defineOptions({ inheritAttrs: false });
+const props =
+    defineProps<
+        Pick<
+            Required<ScriptCompilationPage>,
+            "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber" | "panels"
+        >
+    >();
 
 /** How long the editor waits after the last key before it keeps and checks the working copy. */
 const KEEP_AFTER_MS = 600;
@@ -31,11 +34,6 @@ const KEEP_AFTER_MS = 600;
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
-const activeTab = ref("check");
-const tabs = [
-    { key: "check", label: "Check" },
-    { key: "test", label: "Test" },
-];
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -46,7 +44,7 @@ const problemLine = computed(() => {
 
     return `${problemCount.value} problems`;
 });
-const isChanged = computed(() => (props.script.workingCopy ?? props.script.source) !== props.script.source);
+const isChanged = computed(() => workingText() !== props.script.source);
 const savedLine = computed(() =>
     props.revisionNumber === 0 ? "No revision saved yet" : `Revision ${props.revisionNumber} saved`,
 );
@@ -60,13 +58,41 @@ function vocabularyOf(): ScriptVocabulary {
     };
 }
 
+// The text the server has, as the editor last sent or took it; anything else in the editor is typed since.
+let keptText = workingText();
+// A text someone else wrote while this editor held typing that was not kept yet.
+const offeredText = ref<string | null>(null);
+
+function workingText(): string {
+    return props.script.workingCopy ?? props.script.source;
+}
+
+function takeOver(text: string): void {
+    if (view === null) return;
+
+    keptText = text;
+    offeredText.value = null;
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+}
+
+// An agent that changes the working copy shows in the open editor at once, unless something was typed since.
+watch(workingText, (text) => {
+    if (view === null || text === keptText) return;
+
+    if (view.state.doc.toString() === keptText) return takeOver(text);
+
+    offeredText.value = text;
+});
+
 /** Keeps the working copy on the server, which checks it and sends back the check. */
 function keep(): void {
     if (view === null) return;
 
+    keptText = view.state.doc.toString();
+
     router.post(
         update.url(props.script.id),
-        { workingCopy: view.state.doc.toString() },
+        { workingCopy: keptText },
         { preserveScroll: true, preserveState: true, only: ["compilation", "script"] },
     );
 }
@@ -101,7 +127,7 @@ function goToLine(line: number): void {
 onMounted(() => {
     const vocabulary = vocabularyOf();
     const state = EditorState.create({
-        doc: props.script.workingCopy ?? props.script.source,
+        doc: keptText,
         extensions: [
             basicSetup,
             scriptHighlighting(vocabulary),
@@ -113,7 +139,7 @@ onMounted(() => {
                 const line = change.state.doc.lineAt(head);
                 cursor.value = { line: line.number, column: head - line.from + 1 };
 
-                if (change.docChanged) keepSoon();
+                if (change.docChanged && change.state.doc.toString() !== keptText) keepSoon();
             }),
         ],
     });
@@ -128,8 +154,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <RecordReader :reader="reader">
-        <div class="flex min-h-[32rem] flex-col" data-script-editor>
+    <RecordReader :reader="reader" fills>
+        <div class="flex min-h-0 flex-1 flex-col" data-script-editor>
             <header class="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
                 <div class="flex flex-col">
                     <p class="text-small text-text-2" data-script-status>
@@ -158,6 +184,23 @@ onBeforeUnmount(() => {
             </header>
             <div class="flex min-h-0 flex-1">
                 <div class="flex min-w-0 flex-1 flex-col p-3">
+                    <template v-if="offeredText !== null">
+                        <div
+                            class="mb-2 flex items-center gap-3 text-small text-text-2"
+                            role="status"
+                            data-script-offered
+                        >
+                            <span class="min-w-0 flex-1">This script was changed while you were typing.</span>
+                            <Button
+                                variant="bordered"
+                                size="small"
+                                data-script-take-over
+                                @click="takeOver(offeredText)"
+                            >
+                                Take that version
+                            </Button>
+                        </div>
+                    </template>
                     <div
                         ref="host"
                         class="script-source min-h-0 flex-1 overflow-hidden rounded-t-lg border border-line font-mono text-small"
@@ -169,22 +212,21 @@ onBeforeUnmount(() => {
                         <span class="min-w-0 truncate">Ctrl Space completes · Checks as you type</span>
                     </div>
                 </div>
-                <aside class="flex w-96 shrink-0 flex-col border-l border-line">
-                    <Tabs v-model="activeTab" :tabs="tabs" label="Script panels">
-                        <template #check>
-                            <ScriptCompilationPanel :compilation="compilation" @line="goToLine" />
-                        </template>
-                        <template #test>
-                            <template v-if="test">
-                                <ScriptTestPanel :test="test" @line="goToLine" />
-                            </template>
-                            <template v-else>
-                                <p class="p-4 text-small text-text-2" data-script-test-empty>
-                                    No test run yet. An agent makes one: ask it to test this script.
-                                </p>
-                            </template>
-                        </template>
-                    </Tabs>
+                <aside class="flex min-h-0 w-96 shrink-0 flex-col border-l border-line">
+                    <div class="px-4">
+                        <Tabs
+                            :model-value="panels.openKey"
+                            :tabs="panels.panels"
+                            :has-panels="false"
+                            keeps-page-state
+                            label="Script panels"
+                        />
+                    </div>
+                    <component
+                        :is="pageComponent(panels.component)"
+                        v-bind="{ ...$attrs, script, compilation }"
+                        @line="goToLine"
+                    />
                 </aside>
             </div>
         </div>

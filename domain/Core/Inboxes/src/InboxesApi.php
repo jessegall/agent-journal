@@ -77,6 +77,17 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The newest of these inboxes the actor is a member of, if there is one.
+     *
+     * @param  list<string>  $ids
+     * @return Option<Inbox>
+     */
+    public function newestOf(array $ids, Actor $member): Option
+    {
+        return Inbox::query()->withMember($member)->whereKey($ids)->newestFirst()->option();
+    }
+
+    /**
      * One page of the inboxes the member is in whose label holds the words, newest first, each with its unread count.
      *
      * @return LengthAwarePaginator<int, Inbox>

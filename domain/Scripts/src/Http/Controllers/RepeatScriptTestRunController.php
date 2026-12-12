@@ -42,7 +42,7 @@ final readonly class RepeatScriptTestRunController
             return $this->responder->backWithError(self::WORKING_COPY_FIELD, $refused->getMessage());
         }
 
-        $address = route('scripts.show', $run->script_id);
+        $address = route('scripts.test', $run->script_id);
 
         return $this->responder->redirectWithNotice($address, self::DONE);
     }

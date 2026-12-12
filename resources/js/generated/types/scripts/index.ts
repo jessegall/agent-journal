@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon, PageComponentData, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -12,6 +12,20 @@ readonly actions: PageActionData[],
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],
 readonly flows: ScriptFlowData[],
+};
+export type ScriptCompilationPage = {
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+revisionNumber?: number,
+panels?: ScriptPanelSetData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type ScriptFlowData = {
 readonly trigger: string,
@@ -36,6 +50,30 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly hasActions: boolean,
 };
+export type ScriptPanelData = {
+readonly key: string,
+readonly label: string,
+readonly href: string,
+};
+export type ScriptPanelPageLayout = {
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+revisionNumber?: number,
+panels?: ScriptPanelSetData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ScriptPanelSetData = {
+readonly openKey: string,
+readonly component: PageComponentData,
+readonly panels: ScriptPanelData[],
+};
 export type ScriptProblemData = {
 readonly line: number,
 readonly message: string,
@@ -53,6 +91,14 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly sections: ReaderSectionData[],
 };
+export type ScriptReadingData = {
+readonly id: string,
+readonly name: string,
+readonly source: string,
+readonly workingCopy: string,
+readonly problems: ScriptProblemData[],
+readonly language: string,
+};
 export type ScriptResource = {
 readonly id: string,
 readonly actorId: string,
@@ -65,20 +111,6 @@ readonly id: string,
 readonly scriptId: string,
 readonly number: number,
 readonly source: string,
-};
-export type ScriptShowPage = {
-reader?: RecordReaderData,
-vocabulary?: ScriptVocabularyData,
-script?: ScriptResource,
-compilation?: ScriptCompilationData,
-revisionNumber?: number,
-test?: ScriptTestPanelData | null,
-results?: ListResultsData,
-frame?: ListFrameData,
-filters?: ListFiltersData,
-recordActions?: PageActionData[],
-dialogDraft?: DialogDraftData | null,
-selectedKey: string | null,
 };
 export type ScriptTestCaseData = {
 readonly trigger: string,
@@ -102,6 +134,21 @@ readonly commands: string,
 readonly lines: number[],
 };
 export type ScriptTestOutcome = 'nothing' | 'output' | 'refusal';
+export type ScriptTestPage = {
+test?: ScriptTestPanelData | null,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+revisionNumber?: number,
+panels?: ScriptPanelSetData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type ScriptTestPanelData = {
 readonly runId: string,
 readonly title: string,

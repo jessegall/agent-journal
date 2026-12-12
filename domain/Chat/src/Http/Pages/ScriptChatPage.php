@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageComponentData;
+use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\ChatAgentActivityData;
+use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A script with a chat about it beside its editor.
+ */
+#[TypeScript]
+final class ScriptChatPage extends ScriptPanelPageLayout
+{
+    use HasConversation;
+
+    public const string ROUTE = '/scripts/{script}/chat/{inbox}';
+
+    /**
+     * The messages and marks of the conversation, in their order.
+     *
+     * @var list<ChatEntryData>
+     */
+    #[DataCollectionOf(ChatEntryData::class)]
+    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|array $entries;
+
+    /**
+     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
+     *
+     * @var list<ChatAgentActivityData>
+     */
+    #[DataCollectionOf(ChatAgentActivityData::class)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
+    public LiveProp|array $agentActivity;
+
+    public static function key(): string
+    {
+        return 'chat';
+    }
+
+    public static function label(): string
+    {
+        return 'Chat';
+    }
+
+    /**
+     * The address that opens the newest chat about the script, or the box that starts one.
+     */
+    public static function route(): string
+    {
+        return 'scripts.chat';
+    }
+
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    public static function panelComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage(self::class, 'components/conversation/ChatConversation');
+    }
+}

@@ -1,4 +1,5 @@
-import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { ScriptVocabularyData, ScriptResource, ScriptCompilationData, ScriptPanelSetData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -10,9 +11,10 @@ readonly output: string | null,
 export type ChatActivityPage = {
 items: ChatActivityData[],
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatAgentActivityData = {
 readonly key: string,
@@ -64,6 +66,18 @@ readonly label: string,
 readonly url: string,
 readonly isCurrent: boolean,
 };
+export type ChatConversationData = {
+readonly key: string,
+readonly title: string,
+readonly firstUnreadKey: string | null,
+readonly panels: ChatPanelData[],
+readonly reactions: string[],
+readonly emptyText: string,
+readonly composerPlaceholder: string,
+readonly sendLabel: string,
+readonly markWhenLabel: string,
+readonly markSegmentsLabel: string,
+};
 export type ChatEntryData = {
 readonly id: string,
 readonly type: ChatEntryType,
@@ -90,21 +104,18 @@ readonly change: DriverRunFileChangeResource,
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatLayoutData = {
 readonly title: string,
 readonly tabs: ChatTabData[],
 readonly currentKey: string,
-readonly firstUnreadKey: string | null,
 readonly tabsLabel: string,
 readonly listLabel: string,
 readonly listHref: string,
-readonly emptyText: string,
-readonly composerPlaceholder: string,
-readonly sendLabel: string,
 readonly panels: ChatPanelData[],
 readonly openPanelKey: string | null,
 readonly closePanelHref: string,
@@ -113,9 +124,6 @@ readonly inspectorLabel: string,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
-readonly markWhenLabel: string,
-readonly markSegmentsLabel: string,
-readonly reactions: string[],
 readonly widthLabel: string,
 readonly newChatLabel: string,
 readonly newChatHref: string,
@@ -149,9 +157,10 @@ form?: NewChatFormData,
 };
 export type ChatPageLayout = {
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatPanelData = {
 readonly key: string,
@@ -162,9 +171,10 @@ readonly emptyNotice: PageNoticeData,
 };
 export type ChatPanelPageLayout = {
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatQuestionData = {
 readonly number: number,
@@ -192,9 +202,10 @@ readonly exitCode: number | null,
 };
 export type ChatShowPage = {
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatStopData = {
 readonly url: string,
@@ -204,9 +215,10 @@ readonly isRequested: boolean,
 export type ChatSubagentsPage = {
 items: ChatActivityData[],
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatTabData = {
 readonly key: string,
@@ -227,9 +239,10 @@ readonly refusal: string | null,
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
 entries: ChatEntryData[],
-agentBar?: ChatAgentBarData,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatsIndexPage = {
@@ -247,6 +260,11 @@ filters?: ListFiltersData,
 recordActions?: PageActionData[],
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type ChosenAccount = {
+readonly accountId: string,
+readonly model: string,
+readonly effort: string,
 };
 export type CreateChatData = {
 readonly label: string,
@@ -324,6 +342,48 @@ readonly value: string,
 readonly label: string,
 readonly program: string,
 readonly model: string,
+};
+export type ScriptChatPage = {
+entries: ChatEntryData[],
+agentActivity: ChatAgentActivityData[],
+agentBar?: ChatAgentBarData,
+conversation?: ChatConversationData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+revisionNumber?: number,
+panels?: ScriptPanelSetData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ScriptChatStartData = {
+readonly notice: PageNoticeData,
+readonly placeholder: string,
+readonly sendLabel: string,
+readonly url: string,
+readonly hasAccount: boolean,
+readonly addAccountLabel: string,
+readonly addAccountHref: string,
+};
+export type ScriptChatStartPage = {
+start?: ScriptChatStartData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+revisionNumber?: number,
+panels?: ScriptPanelSetData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type SearchToolHit = {
 readonly record: string,

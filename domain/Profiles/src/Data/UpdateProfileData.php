@@ -29,4 +29,19 @@ final class UpdateProfileData extends JournalData
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array|Optional $requirements = new Optional(),
     ) {}
+
+    /**
+     * Every value of a new profile, as a change.
+     */
+    public static function fromCreateProfileData(CreateProfileData $data): self
+    {
+        return new self(
+            $data->name,
+            $data->program,
+            $data->model,
+            $data->brief,
+            $data->access,
+            $data->requirements,
+        );
+    }
 }

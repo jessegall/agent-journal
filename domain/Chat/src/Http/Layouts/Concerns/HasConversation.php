@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Layouts\Concerns;
+
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Http\Attributes\DataResolver;
+use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatConversationData;
+use Domain\Chat\Events\ChatEvent;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
+use Domain\Chat\Support\ChatPanelReader;
+use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxesApi;
+use Inertia\LiveProp;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+
+/**
+ * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
+ * page declares its two lists itself, the entries and the agent's activity, so their types reach the frontend.
+ */
+trait HasConversation
+{
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    #[Hidden, FromContainer(ChatRequest::class)]
+    public ChatRequest $chatRequest;
+
+    #[Hidden, FromContainer(ChatPanelReader::class)]
+    public ChatPanelReader $chatPanels;
+
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [
+        ChatEvent::class,
+        DriverRunEvent::class,
+        AgentWaitEvent::class,
+        PresenceEvent::class,
+    ])]
+    public LiveProp|ChatAgentBarData $agentBar;
+
+    /**
+     * Which chat the conversation is, its texts and the panels its agent's menu opens.
+     */
+    #[Computed]
+    public ClosureLazy|ChatConversationData $conversation {
+        get => Lazy::closure($this->conversationOf(...));
+    }
+
+    /**
+     * Builds the conversation of the chat the address names.
+     */
+    private function conversationOf(): ChatConversationData
+    {
+        $inbox = $this->chatRequest->record();
+        $unreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $this->current->actor());
+
+        return ChatConversationData::builder()
+            ->key($inbox->id)
+            ->title($inbox->label)
+            ->firstUnreadKey(Option::fromArraysValue($unreadIds, 0))
+            ->panels($this->chatPanels->panelsOf($inbox->id))
+            ->reactions(array_column(Reaction::cases(), 'value'))
+            ->emptyText('No messages yet. Write the first one below.')
+            ->composerPlaceholder('Write a message')
+            ->sendLabel('Send')
+            ->markWhenLabel('When')
+            ->markSegmentsLabel('Each part and how long it ran')
+            ->build();
+    }
+}

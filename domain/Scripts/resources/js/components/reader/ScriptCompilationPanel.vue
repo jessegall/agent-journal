@@ -7,12 +7,13 @@ import ScriptFlowSteps from "./ScriptFlowSteps.vue";
  * The editor's Check tab: the problems the check of the working copy found, or that it compiles, and the flow of each
  * handler drawn from the compiled script; choosing a problem or a step goes to its line.
  */
+defineOptions({ inheritAttrs: false });
 defineProps<{ compilation: ScriptCompilationData }>();
 const emit = defineEmits<{ line: [line: number] }>();
 </script>
 
 <template>
-    <div class="flex flex-col" data-script-compilation>
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-script-compilation>
         <section class="flex flex-col gap-2 border-b border-line p-4">
             <h3 class="text-small font-semibold">Check</h3>
             <template v-if="compilation.problems.length === 0">

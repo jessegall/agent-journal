@@ -34,7 +34,7 @@ final readonly class ShippedProfileCreator
      */
     public function handle(UserCreated $event): void
     {
-        if (Profile::query()->exists()) {
+        if (Profile::query()->offered()->exists()) {
             return;
         }
 

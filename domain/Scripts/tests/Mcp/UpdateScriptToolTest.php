@@ -17,6 +17,8 @@ final class UpdateScriptToolTest extends EngineTestCase
 {
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
+    private const string BROKEN = "ON PromptSubmitted\n  NOTHING\nEND\n";
+
     public function test_the_script_changes(): void
     {
         $script = $this->script();
@@ -27,6 +29,22 @@ final class UpdateScriptToolTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => self::SAMPLE_CAREFUL_REVIEW]);
+    }
+
+    public function test_only_the_working_copy_changes_and_its_problems_come_back(): void
+    {
+        $script = $this->script();
+
+        JournalServer::tool(UpdateScriptTool::class, [
+            'script' => $script->id,
+            'workingCopy' => self::BROKEN,
+        ])->assertHasNoErrors()->assertSee('"line":2');
+
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $script->source,
+            'working_copy' => self::BROKEN,
+        ]);
     }
 
     private function script(): ScriptResource

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\StartRecordChat;
+
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\ChatCommand;
+use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\CreateChatMessageData;
+use Domain\Profiles\Data\CreateProfileData;
+
+/**
+ * Starts a chat about a record with its first message, with an agent on a hidden profile.
+ */
+final readonly class StartRecordChatCommand extends ChatCommand
+{
+    public function __construct(
+        #[Target(Account::class)]
+        public string $accountId,
+        public RecordReference $subject,
+        public string $profileKey,
+        public CreateProfileData $profile,
+        public CreateChatData $chat,
+        public CreateChatMessageData $message,
+    ) {}
+}

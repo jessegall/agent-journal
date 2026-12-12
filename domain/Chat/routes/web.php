@@ -6,8 +6,10 @@ use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
+use Domain\Chat\Http\Controllers\OpenScriptChatController;
 use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
+use Domain\Chat\Http\Controllers\StartScriptChatController;
 use Domain\Chat\Http\Controllers\ToggleChatReactionController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -18,6 +20,8 @@ use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
+use Domain\Chat\Http\Pages\ScriptChatPage;
+use Domain\Chat\Http\Pages\ScriptChatStartPage;
 use Illuminate\Support\Facades\Route;
 
 Route::page('/chats', ChatsIndexPage::class)->name('chats.index');
@@ -41,3 +45,8 @@ Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::
 
 Route::post('/chats/{inbox}/questions/{question}/answer', AnswerChatQuestionController::class)
     ->name('chats.questions.answer');
+
+Route::get('/scripts/{script}/chat', OpenScriptChatController::class)->name('scripts.chat');
+Route::post('/scripts/{script}/chat', StartScriptChatController::class)->name('scripts.chat.store');
+Route::page(ScriptChatStartPage::ROUTE, ScriptChatStartPage::class)->name('scripts.chat.start');
+Route::page(ScriptChatPage::ROUTE, ScriptChatPage::class)->name('scripts.chat.show');

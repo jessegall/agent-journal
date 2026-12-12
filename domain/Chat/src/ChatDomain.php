@@ -21,12 +21,14 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Http\Pages\ScriptChatPage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -50,6 +52,8 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsDomain;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\ScriptsDomain;
 
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
@@ -67,6 +71,7 @@ final readonly class ChatDomain implements Domain
             ProfilesDomain::class,
             ProjectsDomain::class,
             QuestionsDomain::class,
+            ScriptsDomain::class,
         ];
     }
 
@@ -81,6 +86,7 @@ final readonly class ChatDomain implements Domain
             CreateChatCommand::class,
             CreateChatMessageCommand::class,
             AnswerChatQuestionCommand::class,
+            StartRecordChatCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
@@ -191,6 +197,9 @@ final readonly class ChatDomain implements Domain
                 ChatSubagentsPage::class,
                 ChatTerminalPage::class,
                 ChatFileEditsPage::class,
+            ],
+            ScriptPanelPageLayout::class => [
+                ScriptChatPage::class,
             ],
         ];
     }

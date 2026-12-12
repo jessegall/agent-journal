@@ -48,6 +48,14 @@ final class ProfileRefused extends RuntimeException
     }
 
     /**
+     * The refusal for changing a profile the journal uses itself, which nobody is shown.
+     */
+    public static function hidden(): self
+    {
+        return new self('profile.hidden', 'name', 'There is no such profile.');
+    }
+
+    /**
      * The refusal for two requirements of one name.
      */
     public static function requirementNameTaken(string $name): self
