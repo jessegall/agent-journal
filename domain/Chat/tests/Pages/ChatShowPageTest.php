@@ -11,6 +11,7 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -80,6 +81,20 @@ final class ChatShowPageTest extends EngineTestCase
         $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.stop.url', $stopUrl));
+    }
+
+    public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor, $participant]);
+        $offline = $this->get("/chats/{$chat->id}");
+        $this->dispatch(new UpdateActorPresenceCommand($participant->getKey()));
+
+        $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.active', 'Offline'));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.active', 'Idle'));
     }
 
     public function test_your_message_is_read_once_every_different_member_reads_it(): void

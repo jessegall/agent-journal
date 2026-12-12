@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -33,6 +34,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 {
     private const string IDLE = 'Idle';
 
+    private const string OFFLINE = 'Offline';
+
     private const string MENU_LABEL = 'Agent menu';
 
     private const string OPEN_AGENT_LABEL = 'Open the agent';
@@ -56,6 +59,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private AccountProviderRegistry $providers,
         private ShowAgentWait $waits,
+        private PresenceReader $presence,
     ) {}
 
     /**
@@ -67,7 +71,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $foundAgent = $this->agentOf($inbox);
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $isWorking = ChatMark::isAgentWorkingIn($inbox->id);
-        $active = $this->currentActivityOf($inbox->id, $isWorking);
+        $active = $this->currentActivityOf($inbox->id, $isWorking, $foundAgent);
         $stop = $this->stopButtonOf($inbox->id, $isWorking);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...));
 
@@ -110,15 +114,28 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle.
+     * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle or offline.
+     *
+     * @param  Option<Agent>  $agent
+     * @return string
      */
-    private function currentActivityOf(string $inboxId, bool $isWorking): string
+    private function currentActivityOf(string $inboxId, bool $isWorking, Option $agent): string
     {
         $request = $this->runs->newestToolRequestOf(ChatSubject::PREFIX, $inboxId)->filter(
             static fn (): bool => $isWorking,
         );
+        $isOffline = $agent->filterNot($this->isOnline(...))->isDefined();
+        $resting = $isOffline ? self::OFFLINE : self::IDLE;
 
-        return $request->map(self::toolLabelOf(...))->getOrElse(self::IDLE);
+        return $request->map(self::toolLabelOf(...))->getOrElse($resting);
+    }
+
+    /**
+     * Whether the agent's actor is online, giving signs such as hook calls.
+     */
+    private function isOnline(Agent $agent): bool
+    {
+        return $this->presence->isOnline($agent->actor_id);
     }
 
     /**

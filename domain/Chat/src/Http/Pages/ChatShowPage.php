@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
@@ -49,7 +50,7 @@ final class ChatShowPage extends ChatPageLayout
     ])]
     public LiveProp|array $entries;
 
-    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class, AgentWaitEvent::class])]
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class, AgentWaitEvent::class, PresenceEvent::class])]
     public LiveProp|ChatAgentBarData $agentBar;
 
     /**
