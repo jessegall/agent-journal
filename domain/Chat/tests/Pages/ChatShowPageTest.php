@@ -129,6 +129,18 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.agent.settings.1.choices.0.isCurrent', false));
     }
 
+    public function test_the_tabs_reload_when_a_message_in_any_chat_is_written_or_read(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+
+        $page = $this->get("/chats/{$chat->id}")->viewData('page');
+        $listeners = json_encode($page['liveProps']['layout'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('.MessageEvent', $listeners);
+        $this->assertStringContainsString('.ChatEvent', $listeners);
+    }
+
     public function test_the_conversation_reloads_when_any_message_is_written_or_read(): void
     {
         $actor = $this->actor();

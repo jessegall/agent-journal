@@ -8,24 +8,26 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
+use App\Http\Attributes\DataResolver;
 use App\Http\Enums\Icon;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Inbox;
+use Inertia\LiveProp;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -54,11 +56,12 @@ abstract class ChatPageLayout extends PageObject
     public ChatRequest $chatRequest;
 
     /**
-     * What the page shows around the conversation: its tabs, the composer's texts and the panels.
+     * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a
+     * message in any of the viewer's chats is written or read, so the tabs' unread counts follow.
      */
     #[Computed]
-    public ClosureLazy|ChatLayoutData $layout {
-        get => Lazy::closure($this->layoutOf(...));
+    public LiveProp|ChatLayoutData $layout {
+        get => DataResolver::liveReadOf($this->layoutOf(...), [MessageEvent::class, ChatEvent::class]);
     }
 
     /**

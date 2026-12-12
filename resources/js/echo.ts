@@ -1,6 +1,7 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
+import type { ConnectionStatus } from "laravel-echo";
 
 /**
  * The tab's one Echo connection to Reverb, made when it is first asked for: Inertia's live props listen through it.
@@ -25,7 +26,7 @@ function newEcho(): Echo<"reverb"> {
     const isSecure = window.location.protocol === "https:";
     const port = Number(window.location.port) || (isSecure ? 443 : 80);
 
-    return new Echo({
+    const echo = new Echo({
         broadcaster: "reverb",
         Pusher,
         key: import.meta.env.VITE_REVERB_APP_KEY,
@@ -43,6 +44,36 @@ function newEcho(): Echo<"reverb"> {
                 );
             },
         }),
+    });
+    reconnectEverySecond(echo);
+
+    return echo;
+}
+
+/**
+ * The part of an Echo connection that reconnecting needs: its status changes and a way to open it again.
+ */
+export interface ReconnectingConnection {
+    connector: { onConnectionChange: (follow: (status: ConnectionStatus) => void) => unknown };
+    connect: () => void;
+}
+
+/**
+ * Asks a lost connection to open again every second until it holds, instead of waiting out Pusher's longer pauses, so
+ * the page is live again as soon as the server is back.
+ */
+export function reconnectEverySecond(echo: ReconnectingConnection): void {
+    let retry: ReturnType<typeof setInterval> | null = null;
+
+    echo.connector.onConnectionChange((status) => {
+        if (status === "connected" || status === "connecting") {
+            if (retry !== null) clearInterval(retry);
+            retry = null;
+
+            return;
+        }
+
+        retry ??= setInterval(() => echo.connect(), 1000);
     });
 }
 

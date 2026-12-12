@@ -98,15 +98,27 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
+     * A prop that reads its value with the closure and is reloaded whenever one of the event groups changes, received
+     * on the viewer's channel; for a page that builds a prop itself, such as one computed from its own methods.
+     *
+     * @param  list<class-string>  $invalidatedBy
+     * @return LiveProp
+     */
+    public static function liveReadOf(Closure $read, array $invalidatedBy, int|null $throttle = null): LiveProp
+    {
+        $guard = Container::getInstance()->make(Guard::class);
+        $channel = ViewerChannel::of((string) $guard->id());
+        $events = array_map(self::broadcastNameOf(...), $invalidatedBy);
+
+        return new LiveProp($read, $events, $channel, $throttle);
+    }
+
+    /**
      * A prop reloaded whenever one of its event groups changes, received on the viewer's channel.
      */
     private function liveProperty(Closure $read): LiveProp
     {
-        $guard = Container::getInstance()->make(Guard::class);
-        $channel = ViewerChannel::of((string) $guard->id());
-        $events = array_map(self::broadcastNameOf(...), $this->invalidatedBy);
-
-        return new LiveProp($read, $events, $channel, $this->throttle);
+        return self::liveReadOf($read, $this->invalidatedBy, $this->throttle);
     }
 
     /**
