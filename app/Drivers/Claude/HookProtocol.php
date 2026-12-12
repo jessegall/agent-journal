@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
-use App\Drivers\JsonHooks;
+use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
  * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
  */
-final readonly class Hooks extends JsonHooks
+final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
      * Claude's tools by what they do; Bash may read or write.

@@ -81,9 +81,9 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string SAMPLE_NAMING = 'use App\Drivers\Claude\Hooks;';
+            private const string SAMPLE_NAMING = 'use App\Drivers\Claude\HookProtocol;';
 
-            private const string SAMPLE_TERMINAL = 'use App\Drivers\Codex\Hooks;';
+            private const string SAMPLE_TERMINAL = 'use App\Drivers\Codex\HookProtocol;';
 
             private const string SAMPLE_ABSTRACT = 'use App\Engine\Drivers\Contracts\Driver;';
 

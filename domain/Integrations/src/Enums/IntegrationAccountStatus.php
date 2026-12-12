@@ -6,7 +6,7 @@ namespace Domain\Integrations\Enums;
 
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\StateTone;
-use Domain\Integrations\Http\IntegrationForms;
+use Domain\Integrations\Http\IntegrationFormFactory;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -46,12 +46,12 @@ enum IntegrationAccountStatus: string
      */
     public function withActionsOn(RecordReaderData $reader, IntegrationAccountResource $account): RecordReaderData
     {
-        $disconnect = IntegrationForms::disconnectForm($account);
-        $withDisconnect = $reader->withSecondaryFormAction(IntegrationForms::DISCONNECT, $disconnect);
+        $disconnect = IntegrationFormFactory::disconnectForm($account);
+        $withDisconnect = $reader->withSecondaryFormAction(IntegrationFormFactory::DISCONNECT, $disconnect);
 
         return match ($this) {
             self::Waiting => $withDisconnect,
-            self::Connected => $withDisconnect->withPrimaryFormAction(IntegrationForms::CLONE, IntegrationForms::cloneForm($account)),
+            self::Connected => $withDisconnect->withPrimaryFormAction(IntegrationFormFactory::CLONE, IntegrationFormFactory::cloneForm($account)),
         };
     }
 }

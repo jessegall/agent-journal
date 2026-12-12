@@ -11,7 +11,7 @@ use PhpOption\Option;
 /**
  * Every setting the listed domains declare, by its key.
  */
-final readonly class SettingDeclarations
+final readonly class SettingDeclarationRegistry
 {
     public function __construct(private DomainRegistry $domains) {}
 

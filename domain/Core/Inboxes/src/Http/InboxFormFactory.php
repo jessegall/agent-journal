@@ -16,7 +16,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 /**
  * The forms of an inbox's reader: Write a message, Rename and Delete.
  */
-final readonly class InboxForms
+final readonly class InboxFormFactory
 {
     /**
      * The word on the Write button.

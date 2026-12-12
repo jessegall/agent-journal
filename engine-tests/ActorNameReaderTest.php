@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
-use App\Engine\Actors\ActorNames;
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
@@ -12,8 +12,8 @@ use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Data\CreateAgentData;
 
-#[EngineTest(ActorNames::class)]
-final class ActorNamesTest extends EngineTestCase
+#[EngineTest(ActorNameReader::class)]
+final class ActorNameReaderTest extends EngineTestCase
 {
     public function test_people_and_agents_are_named_and_an_unknown_actor_is_left_out(): void
     {
@@ -23,7 +23,7 @@ final class ActorNamesTest extends EngineTestCase
         $participant = $actors->findOrFail($actors->create($actor)->id);
         $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Grace'));
 
-        $names = $this->app->make(ActorNames::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
+        $names = $this->app->make(ActorNameReader::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 
         $this->assertSame([$person->getKey() => 'Ada', $participant->getKey() => 'Grace'], $names);
     }

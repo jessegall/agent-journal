@@ -17,7 +17,7 @@ use Generator;
 abstract readonly class StateStackHandler extends CommandHandler
 {
     public function __construct(
-        protected StateTypes $types,
+        protected StateTypeRegistry $types,
         protected StateBuilder $builder,
         protected StackWalk $walk,
     ) {}

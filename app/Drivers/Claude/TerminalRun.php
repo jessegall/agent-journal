@@ -22,8 +22,8 @@ final class TerminalRun extends InteractiveRun
         $options = [
             '--model',
             $this->start->model,
-            ...Hooks::effortArguments($this->start),
-            ...Hooks::SETTINGS,
+            ...HookProtocol::effortArguments($this->start),
+            ...HookProtocol::SETTINGS,
         ];
 
         if ($this->sessionId->isEmpty()) {

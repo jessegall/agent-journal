@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Codex;
 
-use App\Drivers\Codex\Hooks;
+use App\Drivers\Codex\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 
-#[Tests(Hooks::class)]
-final class HooksTest extends EngineTestCase
+#[Tests(HookProtocol::class)]
+final class HookProtocolTest extends EngineTestCase
 {
     public function test_each_tool_says_what_it_does_as_recorded_from_codex(): void
     {
-        $hooks = new Hooks();
+        $hooks = new HookProtocol();
         $types = [];
 
         foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search'] as $toolName) {

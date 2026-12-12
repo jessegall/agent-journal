@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
  * engine's service provider from each domain's recordTypes().
  */
-final readonly class RecordTypes
+final readonly class RecordTypeRegistry
 {
     /**
      * The type name that stands for the record's class.

@@ -13,12 +13,12 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The names of actors, from the users who sign in and from every enabled domain that has some.
  */
-final readonly class ActorNames
+final readonly class ActorNameReader
 {
     public function __construct(
         private DomainRegistry $domains,
         private Container $container,
-        private UserNames $users,
+        private UserNameReader $users,
     ) {}
 
     /**

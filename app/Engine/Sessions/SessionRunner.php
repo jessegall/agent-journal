@@ -21,7 +21,7 @@ use PhpOption\Option;
  * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
  * has one, sends the prompt, stores the session the run reports and returns the turn's answer.
  */
-final readonly class Sessions
+final readonly class SessionRunner
 {
     private const int TOKEN_LENGTH = 40;
 

@@ -88,7 +88,7 @@ final readonly class StreamJsonDriver implements Driver
             ...self::ARGUMENTS,
             '--model',
             $start->model,
-            ...Hooks::effortArguments($start),
+            ...HookProtocol::effortArguments($start),
             ...self::SETTINGS,
             ...$session,
         ];

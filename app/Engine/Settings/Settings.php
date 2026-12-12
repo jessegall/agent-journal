@@ -13,7 +13,7 @@ use App\Engine\Settings\Models\SettingValue;
  */
 final readonly class Settings
 {
-    public function __construct(private SettingDeclarations $declarations) {}
+    public function __construct(private SettingDeclarationRegistry $declarations) {}
 
     /**
      * The value of the setting, its default when none is stored.

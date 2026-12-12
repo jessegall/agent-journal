@@ -8,12 +8,12 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\SettingDeclarations;
+use App\Engine\Settings\SettingDeclarationRegistry;
 
 #[Handles(UpdateSettingCommand::class)]
 final readonly class UpdateSettingHandler extends CommandHandler
 {
-    public function __construct(private SettingDeclarations $declarations) {}
+    public function __construct(private SettingDeclarationRegistry $declarations) {}
 
     /**
      * Stores the value of the setting.

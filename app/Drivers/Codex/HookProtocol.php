@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\HookPayload;
-use App\Drivers\JsonHooks;
+use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
  * Codex's hooks: its shell tool reports what it printed as one text.
  */
-final readonly class Hooks extends JsonHooks
+final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
      * Codex's tools by what they do: it edits files through apply_patch and reads them through the shell.

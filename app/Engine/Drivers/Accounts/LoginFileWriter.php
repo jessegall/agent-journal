@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
-final readonly class LoginFiles
+final readonly class LoginFileWriter
 {
     private const string SESSIONS_FOLDER = 'sessions';
 

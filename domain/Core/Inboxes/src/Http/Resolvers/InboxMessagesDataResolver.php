@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Http\Resolvers;
 
-use App\Engine\Actors\ActorNames;
+use App\Engine\Actors\ActorNameReader;
 use App\Http\Data\ScrolledLinesData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
@@ -18,7 +18,7 @@ final readonly class InboxMessagesDataResolver implements PageResolver
 {
     public function __construct(
         private InboxRequest $request,
-        private ActorNames $names,
+        private ActorNameReader $names,
     ) {}
 
     /**

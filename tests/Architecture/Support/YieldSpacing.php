@@ -27,7 +27,9 @@ final class YieldSpacing
         $lines = [];
 
         foreach (NodeIndex::find($statements, self::holdsStatements(...)) as $holder) {
-            array_push($lines, ...self::missingIn(array_values($holder->stmts)));
+            if (property_exists($holder, 'stmts') && is_array($holder->stmts)) {
+                array_push($lines, ...self::missingIn(array_values($holder->stmts)));
+            }
         }
 
         $unique = array_values(array_unique($lines));

@@ -8,14 +8,14 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\States\StateTypes;
+use App\Engine\States\StateTypeRegistry;
 
 /**
  * Sends an event to every stack that holds a state handling it.
  */
 final readonly class NotifyStates
 {
-    public function __construct(private StateTypes $types, private CommandBus $commands) {}
+    public function __construct(private StateTypeRegistry $types, private CommandBus $commands) {}
 
     /**
      * Sends the event to the states of the actors that handle it.

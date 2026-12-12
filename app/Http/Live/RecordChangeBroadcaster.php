@@ -11,7 +11,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Sends a RecordsChanged broadcast for every event group a domain event belongs to, to every signed-in user's channel.
  */
-final readonly class BroadcastRecordChanges
+final readonly class RecordChangeBroadcaster
 {
     public function __construct(private Dispatcher $events) {}
 

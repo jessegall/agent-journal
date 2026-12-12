@@ -22,7 +22,7 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Listeners\RecordShellCall;
-use App\Engine\States\StateListeners;
+use App\Engine\States\StateEventListener;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Queue\Events\Looping;
@@ -101,7 +101,7 @@ final class EngineServiceProvider extends ServiceProvider
         $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
         $this->loadMigrationsFrom($engineMigrations);
         $this->listenAll($events, self::ENGINE_LISTENERS);
-        $this->app->make(StateListeners::class)->registerOn($events);
+        $this->app->make(StateEventListener::class)->registerOn($events);
     }
 
     /**

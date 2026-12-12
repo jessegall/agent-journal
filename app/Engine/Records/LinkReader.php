@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * The links between records: what a page or a tool reads.
  */
-final readonly class Links
+final readonly class LinkReader
 {
     /**
      * Every link that touches the record, either way round.

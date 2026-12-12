@@ -7,7 +7,7 @@ namespace App\Http\Attributes;
 use App\Engine\Domains\RootModel;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
-use App\Http\Support\ReaderAdditions;
+use App\Http\Support\ReaderDecorator;
 use Attribute;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
@@ -46,7 +46,7 @@ final readonly class RecordReader implements InjectsPropertyValue
         $record = $request->record();
         $reader = $record->toRecordReader();
 
-        return Container::getInstance()->make(ReaderAdditions::class)->applyTo($reader, $record);
+        return Container::getInstance()->make(ReaderDecorator::class)->applyTo($reader, $record);
     }
 
     /**

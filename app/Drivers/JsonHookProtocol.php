@@ -18,7 +18,7 @@ use PhpOption\Some;
  * Hooks whose payload is the JSON that Claude and Codex both send: the event, the tool and, for the shell tool, its
  * command. A refused tool call exits with 2 and writes the reason to standard error.
  */
-abstract readonly class JsonHooks implements ProviderHooks
+abstract readonly class JsonHookProtocol implements ProviderHooks
 {
     private const int DENIED_EXIT_CODE = 2;
 

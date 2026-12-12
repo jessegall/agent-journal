@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Testing\Attributes\Tests;
-use App\Http\Live\BroadcastRecordChanges;
+use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
 use EngineTests\Fixtures\ShelfStocked;
 use EngineTests\TestDomainTestCase;
 use Illuminate\Support\Facades\Event;
 
-#[Tests(BroadcastRecordChanges::class)]
-final class BroadcastRecordChangesTest extends TestDomainTestCase
+#[Tests(RecordChangeBroadcaster::class)]
+final class RecordChangeBroadcasterTest extends TestDomainTestCase
 {
     public function test_a_domain_event_is_broadcast_to_every_user_by_its_group(): void
     {

@@ -39,7 +39,7 @@ final readonly class AppServerDriver implements Driver
     {
         $arguments = [
             ...self::ARGUMENTS,
-            ...Hooks::effortArguments($start),
+            ...HookProtocol::effortArguments($start),
         ];
 
         $program = new ProgramStartOptions(

@@ -6,7 +6,7 @@ namespace App\Http;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Http\Controllers\RenderPageController;
-use App\Http\Live\BroadcastRecordChanges;
+use App\Http\Live\RecordChangeBroadcaster;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -23,7 +23,7 @@ final class HttpServiceProvider extends ServiceProvider
      */
     public function boot(Router $router, Dispatcher $events): void
     {
-        $events->listen(BusMessage::class, BroadcastRecordChanges::class);
+        $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
 
         $router->macro('page', function (string $uri, string $page): Route {
             /**

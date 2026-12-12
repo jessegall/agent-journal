@@ -9,7 +9,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
-use App\Engine\Shell\Processes;
+use App\Engine\Shell\ProcessReader;
 use App\Engine\States\Enums\HookMoment;
 
 /**
@@ -17,7 +17,7 @@ use App\Engine\States\Enums\HookMoment;
  */
 final readonly class RecordShellCall
 {
-    public function __construct(private CommandBus $commands, private Processes $processes) {}
+    public function __construct(private CommandBus $commands, private ProcessReader $processes) {}
 
     /**
      * Records the shell calls of a hook, creating a process before a tool runs and finishing it afterwards.

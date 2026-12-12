@@ -13,9 +13,9 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Sends every bus event to the actors whose states handle it, and pushes the root states when an actor is created.
  */
-final readonly class StateListeners
+final readonly class StateEventListener
 {
-    public function __construct(private StateTypes $types) {}
+    public function __construct(private StateTypeRegistry $types) {}
 
     /**
      * Registers the listeners that send events to states and push root states.

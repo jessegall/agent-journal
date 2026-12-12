@@ -9,7 +9,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
-use App\Engine\Drivers\Accounts\LoginFiles;
+use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -59,9 +59,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
     public function __construct(
         private DockerService $docker,
-        private AgentImages $images,
+        private AgentImageBuilder $images,
         private Filesystem $files,
-        private LoginFiles $logins,
+        private LoginFileWriter $logins,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]

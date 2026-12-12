@@ -10,7 +10,7 @@ use PhpOption\Option;
 /**
  * Reads the shell commands agents ran.
  */
-final readonly class Processes
+final readonly class ProcessReader
 {
     /**
      * The process of one shell tool call of a run.

@@ -15,7 +15,7 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 /**
  * The forms of an integration account's reader: Clone a repository into a project, and Disconnect.
  */
-final readonly class IntegrationForms
+final readonly class IntegrationFormFactory
 {
     /**
      * The word on the Clone button.

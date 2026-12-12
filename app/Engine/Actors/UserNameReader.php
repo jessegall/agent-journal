@@ -10,7 +10,7 @@ use App\Models\User;
 /**
  * The names of the users who sign in, by their actor id.
  */
-final readonly class UserNames implements ActorNameSource
+final readonly class UserNameReader implements ActorNameSource
 {
     public function namesOf(array $actorIds): array
     {

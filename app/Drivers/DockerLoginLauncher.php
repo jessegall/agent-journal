@@ -9,7 +9,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
-use App\Engine\Drivers\Accounts\LoginFiles;
+use App\Engine\Drivers\Accounts\LoginFileWriter;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -37,9 +37,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function __construct(
         private DockerService $docker,
-        private AgentImages $images,
+        private AgentImageBuilder $images,
         private Filesystem $files,
-        private LoginFiles $logins,
+        private LoginFileWriter $logins,
         #[Config('journal.accounts.root')]
         private string $root,
     ) {}

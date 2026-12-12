@@ -16,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
 /**
  * Adds to a record's reader what every enabled domain adds to all readers.
  */
-final readonly class ReaderAdditions
+final readonly class ReaderDecorator
 {
     public function __construct(private DomainRegistry $domains, private Container $container) {}
 

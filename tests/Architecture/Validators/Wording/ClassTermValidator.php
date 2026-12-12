@@ -6,10 +6,13 @@ namespace Tests\Architecture\Validators\Wording;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use Attribute;
 use Illuminate\Console\Command as ConsoleCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Resource;
@@ -17,6 +20,9 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
+use Throwable;
+use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Every class is named for what it is: Data (a page object Page or Layout), a model's Resource, a command or an
@@ -46,13 +52,48 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         'handler' => CommandHandler::class,
         'provider' => ServiceProvider::class,
         'model' => Model::class,
+        'exception' => Throwable::class,
+        'tool' => RefactorTool::class,
+        'step' => RefactorStep::class,
+        'test' => TestCase::class,
     ];
+
+    /**
+     * The kinds whose classes are values, conventions or actions rather than working classes named for a role.
+     */
+    private const array NOT_WORKING = [
+        'data',
+        'dto',
+        'resource',
+        'command',
+        'console',
+        'handler',
+        'provider',
+        'model',
+        'exception',
+        'tool',
+        'step',
+        'test',
+        'interface',
+        'enum',
+        'trait',
+        'listener',
+        'middleware',
+        'attribute',
+        'value',
+    ];
+
+    /**
+     * A name whose last word is a plural: it ends in s, but not in ss, us, is or ics, and is not Settings, a word that
+     * names one thing.
+     */
+    private const string PLURAL_ENDING = '/[a-z](?<!s|u|i|ic)s(?<!Settings)$/';
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'class-term:3';
+        return 'class-term:4';
     }
 
     public function collect(ParsedFile $file): array
@@ -64,9 +105,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             $class = $reflector->name();
             $kinds = array_keys(array_filter(self::KINDS, static fn (string $base) => Reflector::matchesType($class, $base)));
 
-            if ($reflector->isInterface()) {
-                $kinds[] = 'interface';
-            }
+            array_push($kinds, ...self::shapesOf($reflector, $class));
             $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $kinds];
         }
 
@@ -144,12 +183,48 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             $faults[] = 'a model or a value is never a Service';
         }
 
+        $isWorking = array_intersect($kinds, self::NOT_WORKING) === [];
+
+        if ($isWorking && self::regexMatch(self::PLURAL_ENDING, $name) === 1) {
+            $faults[] = 'a working class is named for its role, never a plural of the things it handles';
+        }
+
         return $faults;
     }
 
     public function message(): string
     {
         return 'Name the class for what it is in programming terms, such as a Registry, a Resolver or a Collector.';
+    }
+
+    /**
+     * Whether the property is public, as a value's properties are.
+     */
+    private static function isPublic(ReflectedProperty $property): bool
+    {
+        return $property->isPublic();
+    }
+
+    /**
+     * The kinds a class is by its shape or place: an interface, enum, trait or attribute, a listener, a middleware or a
+     * readonly value with public properties.
+     *
+     * @param  Reflector<object>  $reflector
+     * @return list<string>
+     */
+    private static function shapesOf(Reflector $reflector, string $class): array
+    {
+        $shapes = [
+            'interface' => $reflector->isInterface(),
+            'enum' => $reflector->isEnum(),
+            'trait' => $reflector->isTrait(),
+            'attribute' => $reflector->hasAttribute(Attribute::class),
+            'listener' => str_contains($class, '\\Listeners\\'),
+            'middleware' => str_contains($class, '\\Middleware\\'),
+            'value' => $reflector->isReadOnly() && array_filter($reflector->declaredProperties(), self::isPublic(...)) !== [],
+        ];
+
+        return array_keys(array_filter($shapes));
     }
 
     // ----------[ Tests ]----------
@@ -169,12 +244,13 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             {
                 return [
                     new FixtureCase(
-                        'a class whose name hides or misnames its kind is found',
+                        'a class whose name hides or misnames its kind, or a working class named as a plural, is found',
                         ['tests/Fixtures/ClassTerm'],
                         [
                             "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
+                            "tests/Fixtures/ClassTerm/ShelfLabels.php\tShelfLabels\ta working class is named for its role, never a plural of the things it handles",
                         ],
                     ),
                 ];

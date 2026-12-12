@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Claude\Hooks as ClaudeHooks;
+use App\Drivers\Claude\HookProtocol as ClaudeHooks;
 use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver as ClaudeTerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\ExecDriver;
-use App\Drivers\Codex\Hooks as CodexHooks;
+use App\Drivers\Codex\HookProtocol as CodexHooks;
 use App\Drivers\Codex\TerminalDriver as CodexTerminalDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;

@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
  * the states handle.
  */
-final readonly class StateTypes
+final readonly class StateTypeRegistry
 {
     public function __construct(private DomainRegistry $domains) {}
 

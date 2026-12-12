@@ -9,14 +9,14 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Enums\ProcessState;
 use App\Engine\Shell\Exceptions\ProcessRefused;
-use App\Engine\Shell\Processes;
+use App\Engine\Shell\ProcessReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[EngineTest(Processes::class)]
-final class ProcessesTest extends TestDomainTestCase
+#[EngineTest(ProcessReader::class)]
+final class ProcessReaderTest extends TestDomainTestCase
 {
     private const string RUN_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -25,7 +25,7 @@ final class ProcessesTest extends TestDomainTestCase
         $this->listen('PreToolUse', new ShellCall('call-1', 'echo hello', ''));
         $this->listen('PostToolUse', new ShellCall('call-1', 'echo hello', "hello\n"));
 
-        $process = $this->app->make(Processes::class)->findByToolCall(self::RUN_ID, 'call-1')->get();
+        $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-1')->get();
 
         $this->assertSame('echo hello', $process->command);
         $this->assertSame("hello\n", $process->output->get());
@@ -37,7 +37,7 @@ final class ProcessesTest extends TestDomainTestCase
         $call = new ShellCall('call-2', 'true', '');
         $this->listen('PreToolUse', $call);
         $this->listen('PostToolUse', $call);
-        $process = $this->app->make(Processes::class)->findByToolCall(self::RUN_ID, 'call-2')->get();
+        $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-2')->get();
         $finish = new FinishProcessCommand($process->id, $call);
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);

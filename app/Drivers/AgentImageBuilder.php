@@ -12,7 +12,7 @@ use Illuminate\Filesystem\Filesystem;
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
  * with both recipes' files into a build folder.
  */
-final readonly class AgentImages
+final readonly class AgentImageBuilder
 {
     private const string PROVIDER_STEPS_MARKER = '# driver';
 

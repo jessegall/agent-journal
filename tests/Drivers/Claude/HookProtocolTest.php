@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
-use App\Drivers\Claude\Hooks;
+use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
@@ -12,8 +12,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\Some;
 
-#[Tests(Hooks::class)]
-final class HooksTest extends EngineTestCase
+#[Tests(HookProtocol::class)]
+final class HookProtocolTest extends EngineTestCase
 {
     private const string SAMPLE_NO_SHELL_HERE = 'No shell here';
 
@@ -21,7 +21,7 @@ final class HooksTest extends EngineTestCase
 
     public function test_a_denied_tool_ends_with_two_and_its_reason(): void
     {
-        $hooks = new Hooks();
+        $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
         $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
@@ -31,7 +31,7 @@ final class HooksTest extends EngineTestCase
 
     public function test_a_stop_ends_the_turn_with_its_reason(): void
     {
-        $hooks = new Hooks();
+        $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
         $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
@@ -42,7 +42,7 @@ final class HooksTest extends EngineTestCase
 
     public function test_context_lines_go_to_standard_output(): void
     {
-        $hooks = new Hooks();
+        $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit']);
 
         $reply = $hooks->replyOf($call, HookAnswer::neutral(self::SAMPLE_READ_THE_NOTE));
@@ -52,7 +52,7 @@ final class HooksTest extends EngineTestCase
 
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void
     {
-        $hooks = new Hooks();
+        $hooks = new HookProtocol();
         $types = [];
 
         foreach (['Read', 'ToolSearch', 'Task', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {

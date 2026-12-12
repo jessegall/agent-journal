@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Http\IntegrationForms;
+use Domain\Integrations\Http\IntegrationFormFactory;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
@@ -31,7 +31,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.state.label', IntegrationAccountStatus::Waiting->label())
             ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
-            ->where('reader.secondaryActions.0.label', IntegrationForms::DISCONNECT));
+            ->where('reader.secondaryActions.0.label', IntegrationFormFactory::DISCONNECT));
     }
 
     public function test_a_connected_account_shows_its_login_and_its_imports(): void
@@ -47,7 +47,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', IntegrationAccountStatus::Connected->label())
             ->where('reader.fields.0.value', self::FAKE_LOGIN)
-            ->where('reader.primaryActions.0.label', IntegrationForms::CLONE)
+            ->where('reader.primaryActions.0.label', IntegrationFormFactory::CLONE)
             ->where('reader.sections.0.title', 'Imports')
             ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.0.lines.0.note', 'waiting'));

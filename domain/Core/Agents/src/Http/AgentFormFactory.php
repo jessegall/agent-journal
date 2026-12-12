@@ -13,7 +13,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 /**
  * The forms of an agent's reader: Rename, and Delete.
  */
-final readonly class AgentForms
+final readonly class AgentFormFactory
 {
     /**
      * The word on the Rename button.

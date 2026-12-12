@@ -7,13 +7,13 @@ namespace App\Engine\Drivers\Accounts\Commands\CreateAccount;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\LoginFiles;
+use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 
 #[Handles(CreateAccountCommand::class)]
 final readonly class CreateAccountHandler extends CommandHandler
 {
-    public function __construct(private LoginFiles $logins) {}
+    public function __construct(private LoginFileWriter $logins) {}
 
     /**
      * Writes the provider's login from the pasted secret and creates the account once its folder holds it.

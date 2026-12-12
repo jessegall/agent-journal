@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Http\Resolvers;
 
-use App\Engine\Actors\ActorNames;
+use App\Engine\Actors\ActorNameReader;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -26,7 +26,7 @@ final readonly class InboxMembersDataResolver implements PageResolver
 
     public function __construct(
         private InboxRequest $request,
-        private ActorNames $names,
+        private ActorNameReader $names,
     ) {}
 
     /**

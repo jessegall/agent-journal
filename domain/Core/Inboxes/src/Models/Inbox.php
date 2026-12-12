@@ -23,7 +23,7 @@ use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\Http\InboxForms;
+use Domain\Core\Inboxes\Http\InboxFormFactory;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -186,9 +186,9 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
         return RecordReaderData::titled($this->label)
             ->withMeta(self::READER_META)
-            ->withPrimaryFormAction(InboxForms::WRITE, InboxForms::writeForm($inbox))
-            ->withSecondaryFormAction(InboxForms::RENAME, InboxForms::renameForm($inbox))
-            ->withSecondaryFormAction(InboxForms::DELETE, InboxForms::deleteForm($inbox));
+            ->withPrimaryFormAction(InboxFormFactory::WRITE, InboxFormFactory::writeForm($inbox))
+            ->withSecondaryFormAction(InboxFormFactory::RENAME, InboxFormFactory::renameForm($inbox))
+            ->withSecondaryFormAction(InboxFormFactory::DELETE, InboxFormFactory::deleteForm($inbox));
     }
 
     /**

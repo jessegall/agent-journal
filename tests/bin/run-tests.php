@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  *   composer test:run
  *   composer test:run -- tests/Machinery/Hooks
- *   composer test:run -- tests/Drivers/Claude/HooksTest.php tests/Install/UpdateScriptTest.php
+ *   composer test:run -- tests/Drivers/Claude/HookProtocolTest.php tests/Install/UpdateScriptTest.php
  */
 $root = dirname(__DIR__, 2);
 

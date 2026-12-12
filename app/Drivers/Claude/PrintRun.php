@@ -26,8 +26,8 @@ final class PrintRun extends OneShotRun
             '--print',
             '--model',
             $this->start->model,
-            ...Hooks::effortArguments($this->start),
-            ...Hooks::SETTINGS,
+            ...HookProtocol::effortArguments($this->start),
+            ...HookProtocol::SETTINGS,
         ];
 
         if ($this->sessionId->isEmpty()) {

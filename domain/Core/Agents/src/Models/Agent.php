@@ -22,7 +22,7 @@ use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\Http\AgentForms;
+use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -176,8 +176,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
             ->withField(self::READER_DRIVER, $this->driver)
             ->withField(self::READER_MODEL, $this->model)
             ->withFieldWhenSet(self::READER_EFFORT, $this->effort)
-            ->withPrimaryFormAction(AgentForms::RENAME, AgentForms::rename($agent))
-            ->withSecondaryFormAction(AgentForms::DELETE, AgentForms::delete($agent));
+            ->withPrimaryFormAction(AgentFormFactory::RENAME, AgentFormFactory::rename($agent))
+            ->withSecondaryFormAction(AgentFormFactory::DELETE, AgentFormFactory::delete($agent));
     }
 
     /**
