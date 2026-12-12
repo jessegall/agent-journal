@@ -102,4 +102,9 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
     {
         return [CommentsReaderAddition::class];
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

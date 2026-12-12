@@ -101,4 +101,9 @@ final readonly class TasksDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

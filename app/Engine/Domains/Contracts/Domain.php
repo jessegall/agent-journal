@@ -88,4 +88,11 @@ interface Domain
      * The pages the domain puts in the side navigation.
      */
     public function navigation(): Navigation;
+
+    /**
+     * The child pages the domain adds to a page, by the page they extend, such as a tab of a record.
+     *
+     * @return array<class-string, list<class-string>>
+     */
+    public function childPages(): array;
 }

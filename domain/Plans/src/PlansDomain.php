@@ -114,4 +114,9 @@ final readonly class PlansDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

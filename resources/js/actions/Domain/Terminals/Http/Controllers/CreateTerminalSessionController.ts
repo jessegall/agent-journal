@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
 * @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
@@ -32,27 +32,5 @@ CreateTerminalSessionController.post = (options?: RouteQueryOptions): RouteDefin
     url: CreateTerminalSessionController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
-* @route '/terminal/sessions'
-*/
-const CreateTerminalSessionControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateTerminalSessionController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:27
-* @route '/terminal/sessions'
-*/
-CreateTerminalSessionControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateTerminalSessionController.url(options),
-    method: 'post',
-})
-
-CreateTerminalSessionController.form = CreateTerminalSessionControllerForm
 
 export default CreateTerminalSessionController

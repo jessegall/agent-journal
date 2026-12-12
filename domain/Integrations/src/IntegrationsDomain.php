@@ -114,4 +114,9 @@ final readonly class IntegrationsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

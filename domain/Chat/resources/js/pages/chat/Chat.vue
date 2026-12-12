@@ -4,9 +4,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
-import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
-import ChatFileEditList from "../../components/list/ChatFileEditList.vue";
 import ChatMarkGroup from "../../components/list/ChatMarkGroup.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
@@ -14,17 +12,18 @@ import ChatPendingMessage from "../../components/list/ChatPendingMessage.vue";
 import ChatQuestionCard from "../../components/list/ChatQuestionCard.vue";
 import FieldError from "@components/form/FieldError.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
+import { pageComponent } from "@layouts/pageComponents";
 import { read as readChat } from "@generated/routes/chats";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
-import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
+import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * One chat: the tabs of the viewer's chats, its messages and marks in order with a box to write in it, and the tools or
- * subagents its agent used in a panel beside it.
+ * One chat: the tabs of the viewer's chats, its messages and marks in order with a box to write in it, and the open
+ * panel's page beside it, drawn by the component that panel names with the items its page sends.
  */
+defineOptions({ inheritAttrs: false });
 const props = defineProps<
-    Required<Pick<ChatShowPage, "layout" | "entries">> &
-        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "edits" | "agentBar" | "agentActivity">>
+    Required<Pick<ChatShowPage, "layout" | "entries">> & Partial<Pick<ChatShowPage, "agentBar" | "agentActivity">>
 >();
 
 const form = useForm({ body: "", repliesToMessageId: null as string | null, files: [] as File[] });
@@ -32,14 +31,15 @@ const replyingTo = ref<ChatReplyData | null>(null);
 
 // The start of a message the line above the composer shows.
 const REPLY_TEXT_LENGTH = 140;
-const openPanel = ref<ChatPanelData | null>(null);
 
 // The mark whose dialog is open, if any.
 const openMark = ref<ChatEntryData | null>(null);
 
-// The agent menu's Recent activity and Terminal open their panel beside the chat.
-function openPanelOf(property: string): void {
-    openPanel.value = props.layout.panels.find((panel) => panel.property === property) ?? null;
+// The agent menu's Recent activity and Terminal open their panel's page beside the chat.
+function openPanelOf(key: string): void {
+    const panel = props.layout.panels.find((candidate) => candidate.key === key);
+
+    if (panel !== undefined) router.visit(panel.href, { preserveScroll: true, preserveState: true });
 }
 
 // The text of the message on its way, shown as pending until the chat holds it.
@@ -140,22 +140,6 @@ function isContinuedAt(index: number): boolean {
     return turns.value[index + 1]?.continuesRun === true;
 }
 
-function readPanel(): void {
-    if (openPanel.value === null) return;
-
-    router.reload({ only: [openPanel.value.property], preserveErrors: true });
-}
-
-function linesOf(panel: ChatPanelData): ChatShowPage["activity"] | undefined {
-    const linesByPanel: Record<string, ChatShowPage["activity"] | undefined> = {
-        activity: props.activity,
-        subagents: props.subagents,
-        terminal: props.terminal,
-    };
-
-    return linesByPanel[panel.property];
-}
-
 // Showing the chat reads its messages, so its tab's unread count clears as new ones arrive.
 function markRead(): void {
     router.visit(readChat(props.layout.currentKey), { preserveScroll: true, preserveState: true, only: ["layout"] });
@@ -190,14 +174,11 @@ watch(
     () => composer.value?.focus(),
 );
 
-// The panel shows what the agent did, so it reads again each time the conversation changes while it is open.
-watch(openPanel, readPanel);
-watch(() => props.entries, readPanel);
 watch(() => props.entries, markRead, { immediate: true });
 </script>
 
 <template>
-    <ChatPageLayout v-model:panel="openPanel" :layout="layout">
+    <ChatPageLayout :layout="layout">
         <div class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]">
             <div
                 ref="conversation"
@@ -290,25 +271,7 @@ watch(() => props.entries, markRead, { immediate: true });
                 @close="openMark = null" />
         </template>
         <template #panel="{ panel }">
-            <template v-if="panel.property === 'edits'">
-                <ChatFileEditList
-                    :edits="edits"
-                    :empty-text="panel.emptyText"
-                    :empty-line="panel.emptyLine"
-                    :empty-icon="panel.icon"
-                />
-            </template>
-            <template v-else>
-                <ChatActivityList
-                    :lines="linesOf(panel)"
-                    :empty-text="panel.emptyText"
-                    :empty-line="panel.emptyLine"
-                    :empty-icon="panel.icon"
-                    :input-label="layout.inputLabel"
-                    :output-label="layout.outputLabel"
-                    :no-output-text="layout.noOutputText"
-                />
-            </template>
+            <component :is="pageComponent(panel.component)" :panel="panel" :layout="layout" v-bind="$attrs" />
         </template>
     </ChatPageLayout>
 </template>

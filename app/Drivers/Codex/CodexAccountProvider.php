@@ -84,8 +84,9 @@ final readonly class CodexAccountProvider extends AccountProvider
     private static function payloadOf(string $token): string
     {
         $sections = explode('.', $token);
+        $isWebToken = count($sections) === 3;
 
-        if (count($sections) < 3) {
+        if (! $isWebToken) {
             return '{}';
         }
 

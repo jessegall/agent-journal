@@ -21,6 +21,11 @@ use Domain\Chat\Commands\CreateChatQuestionAnswer\CreateChatQuestionAnswerComman
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Pages\ChatActivityPage;
+use Domain\Chat\Http\Pages\ChatFileEditsPage;
+use Domain\Chat\Http\Pages\ChatSubagentsPage;
+use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
@@ -140,5 +145,17 @@ final readonly class ChatDomain implements Domain
                 Icon::File,
             ),
         );
+    }
+
+    public function childPages(): array
+    {
+        return [
+            ChatPanelPageLayout::class => [
+                ChatActivityPage::class,
+                ChatSubagentsPage::class,
+                ChatTerminalPage::class,
+                ChatFileEditsPage::class,
+            ],
+        ];
     }
 }

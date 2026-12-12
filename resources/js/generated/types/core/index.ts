@@ -141,6 +141,12 @@ export type ClassificationRuleSetData = {
 readonly programs: Record<string, ProgramRuleSetData>,
 readonly wrappers: Record<string, WrapperRuleData>,
 };
+export type CodexIdentity = {
+readonly email: string | null,
+};
+export type CodexLogin = {
+readonly tokens: Record<string, any>,
+};
 export type CommandListNode = {
 readonly items: NodeSequence,
 };

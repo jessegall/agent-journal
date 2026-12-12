@@ -150,4 +150,9 @@ final readonly class InboxesDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

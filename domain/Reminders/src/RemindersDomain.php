@@ -95,4 +95,9 @@ final readonly class RemindersDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

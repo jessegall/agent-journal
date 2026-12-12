@@ -130,4 +130,9 @@ final readonly class AgentsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

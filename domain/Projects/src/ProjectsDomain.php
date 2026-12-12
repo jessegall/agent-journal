@@ -99,4 +99,9 @@ final readonly class ProjectsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

@@ -110,4 +110,9 @@ final readonly class SkillsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

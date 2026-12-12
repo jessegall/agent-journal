@@ -35,6 +35,8 @@ const layout = {
     markSegmentsLabel: "Each part and how long it ran",
     reactions: ["👍"],
     widthLabel: "Width of the chat",
+    openPanelKey: null,
+    closePanelHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
     newChatLabel: "New chat",
     newChatHref: "/chats/new",
 };

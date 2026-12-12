@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
 * @see Http/Controllers/Hooks/ShellSegmentController.php:26
@@ -50,27 +50,5 @@ ShellSegmentController.post = (args: { segment: string | number } | [segment: st
     url: ShellSegmentController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
-* @route '/shell-segments/{segment}'
-*/
-const ShellSegmentControllerForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: ShellSegmentController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
-* @route '/shell-segments/{segment}'
-*/
-ShellSegmentControllerForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: ShellSegmentController.url(args, options),
-    method: 'post',
-})
-
-ShellSegmentController.form = ShellSegmentControllerForm
 
 export default ShellSegmentController

@@ -81,4 +81,9 @@ final readonly class TerminalsDomain implements Domain
     {
         return Navigation::none();
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

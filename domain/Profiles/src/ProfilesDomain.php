@@ -98,4 +98,9 @@ final readonly class ProfilesDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

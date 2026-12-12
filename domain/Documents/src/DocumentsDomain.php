@@ -95,4 +95,9 @@ final readonly class DocumentsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

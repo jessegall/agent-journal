@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use Domain\Chat\Data\ChatFileEditData;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One chat with its File edits panel beside it.
+ */
+#[TypeScript]
+final class ChatFileEditsPage extends ChatPanelPageLayout
+{
+    public const string ROUTE = '/chats/{inbox}/file-edits';
+
+    /**
+     * The files the chat's agents changed, the newest first.
+     *
+     * @var list<ChatFileEditData>
+     */
+    #[DataCollectionOf(ChatFileEditData::class)]
+    #[DataResolver(ChatFileEditsDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|array $items;
+
+    public static function key(): string
+    {
+        return 'edits';
+    }
+
+    public static function label(): string
+    {
+        return 'File edits';
+    }
+
+    public static function route(): string
+    {
+        return 'chats.file-edits';
+    }
+
+    public static function position(): int
+    {
+        return 40;
+    }
+
+    public static function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::File, 'No files changed yet', 'Each file the agent changes shows here with the lines it added and removed.');
+    }
+
+    public static function panelComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage(self::class, 'components/display/ChatFileEditPanel');
+    }
+}

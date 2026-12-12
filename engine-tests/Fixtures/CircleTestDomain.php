@@ -93,4 +93,9 @@ abstract readonly class CircleTestDomain implements Domain
     {
         return Navigation::none();
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

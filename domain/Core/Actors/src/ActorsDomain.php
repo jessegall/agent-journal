@@ -85,4 +85,9 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
     {
         return [ActorsNameSource::class];
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

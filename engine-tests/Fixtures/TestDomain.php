@@ -94,4 +94,9 @@ final readonly class TestDomain implements Domain
     {
         return Navigation::none();
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

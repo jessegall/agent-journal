@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:27
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 const ShareChatUploadController = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ShareChatUploadController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:27
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 ShareChatUploadController.url = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions) => {
@@ -42,34 +42,12 @@ ShareChatUploadController.url = (args: { inbox: string | number, upload: string 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:27
+* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:26
 * @route '/chats/{inbox}/uploads/{upload}/share'
 */
 ShareChatUploadController.post = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ShareChatUploadController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:27
-* @route '/chats/{inbox}/uploads/{upload}/share'
-*/
-const ShareChatUploadControllerForm = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: ShareChatUploadController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\ShareChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/ShareChatUploadController.php:27
-* @route '/chats/{inbox}/uploads/{upload}/share'
-*/
-ShareChatUploadControllerForm.post = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: ShareChatUploadController.url(args, options),
-    method: 'post',
-})
-
-ShareChatUploadController.form = ShareChatUploadControllerForm
 
 export default ShareChatUploadController

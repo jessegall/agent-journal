@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
 * @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
@@ -32,27 +32,5 @@ CreateSkillController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
     url: CreateSkillController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
-* @route '/skills'
-*/
-const CreateSkillControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateSkillController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Skills\Http\Controllers\CreateSkillController::__invoke
-* @see domain/Skills/src/Http/Controllers/CreateSkillController.php:28
-* @route '/skills'
-*/
-CreateSkillControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateSkillController.url(options),
-    method: 'post',
-})
-
-CreateSkillController.form = CreateSkillControllerForm
 
 export default CreateSkillController

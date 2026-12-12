@@ -22,6 +22,7 @@ final class ChatLayoutData extends Data
     /**
      * @param  list<ChatTabData>  $tabs
      * @param  list<ChatPanelData>  $panels
+     * @param  Option<string>  $openPanelKey
      * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
      * @param  list<string>  $reactions  the emoji a message can be given
      */
@@ -41,6 +42,9 @@ final class ChatLayoutData extends Data
         public readonly string $sendLabel,
         #[DataCollectionOf(ChatPanelData::class)]
         public readonly array $panels,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $openPanelKey,
+        public readonly string $closePanelHref,
         public readonly string $closePanelLabel,
         public readonly string $inspectorLabel,
         public readonly string $inputLabel,

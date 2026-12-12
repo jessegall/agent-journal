@@ -116,17 +116,20 @@ final class RulesPage extends ListPageLayout
 A list page is abstract, and every address it has is a page class of its own that extends it: the list alone, one
 record beside the list, and each tab of that record. Nothing picks what it shows from a value: a section, tab, view or
 shown record has its own route and its own class, and only a list's search words, filter and page number stay query
-values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `{section}`, `{view}` or
-`{panel}`, on a request that reads a chosen tab, and on a child page that does not extend its provider.
+values.
 
-- `TasksPage` (abstract) lists; `TasksIndexPage` is the list alone; `TaskShowPage` (abstract) is one task beside the
-  list and implements `ChildPage` and `TabPageProvider` with the `ProvidesChildPages` trait; each tab, such as
-  `TaskLogsPage`, is a final class with `ROUTE`, `key()`, `label()`, `route()`, `position()` and `countFor()`.
-- A tab is registered from its owner's service provider: `TaskShowPage::registerChild(TaskLogsPage::class)`. Any domain
-  or plugin may register a child the same way; the parent never names its children.
+- A page that holds child pages is an abstract layout, and each child is a final class that extends it and implements
+  `App\Http\Pages\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `route()` (the route's name) and
+  `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
+  `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
+- A domain registers its child pages in its domain class's `childPages()`, by the page they extend:
+  `[ChatPanelPageLayout::class => [ChatActivityPage::class]]`, and names each child's route in its own routes file. Any
+  domain may add a child to another domain's page that way; the parent never names its children, and reads them from
+  `ChildPageRegistry::childrenOf()`, by their position. The registry refuses a child that does not extend its parent.
+- A child's own content is one more prop with its own resolver, read only on that child's page; the parent sends the
+  children's addresses, and the frontend visits one to open or switch it and the parent's own address to close it.
 - The record a page is about comes from `<Page>PageTargetDataResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
-  sent as the prop `target`, with its tabs from `ChildPageTabData::tabsOf(XShowPage::childPages(), ...)`. A tab's own
-  content is one more prop with its own resolver, read only on that tab's page.
+  sent as the prop `target`.
 - Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
   route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
   the model's own query (never the domain's store) and answered as not found when it does not exist. A page and its resolvers take the request with

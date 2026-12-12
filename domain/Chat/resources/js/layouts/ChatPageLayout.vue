@@ -10,31 +10,38 @@ import TabCount from "@components/tabs/TabCount.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import BesidePanel from "../components/layout/BesidePanel.vue";
 import Splitter from "../components/layout/Splitter.vue";
-import type { ChatLayoutData, ChatPanelData } from "@generated/types/chat";
+import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
  * The chat page's frame as the design draws it: a 38 px bar with a strip of the viewer's chats, each with its agent's
  * mark, state and unread count, the way to every chat and the panel buttons; the conversation in the reading width, and
- * the chosen panel beside it on a splitter. The page fills the conversation and the panel.
+ * the chosen panel beside it on a splitter, each panel a page at its own address. The page fills both.
  */
 const props = defineProps<{ layout: ChatLayoutData }>();
-const openPanel = defineModel<ChatPanelData | null>("panel", { default: null });
+const openPanel = computed(() => props.layout.panels.find((panel) => panel.key === props.layout.openPanelKey) ?? null);
 
 const DEFAULT_SHARE = 0.6;
 const share = ref(DEFAULT_SHARE);
 const page = useTemplateRef<HTMLElement>("page");
 
 const panelTabs = computed(() =>
-    props.layout.panels.map((panel) => ({ key: panel.property, label: panel.label, icon: panel.icon })),
+    props.layout.panels.map((panel) => ({ key: panel.key, label: panel.label, icon: panel.emptyNotice.icon })),
 );
 const openTab = computed({
-    get: () => openPanel.value?.property ?? "",
-    set: (property: string) => (openPanel.value = props.layout.panels.find((panel) => panel.property === property) ?? null),
+    get: () => openPanel.value?.key ?? "",
+    set: (key: string) => visitPanel(props.layout.panels.find((panel) => panel.key === key)?.href ?? props.layout.closePanelHref),
 });
+
+// A panel's address keeps the conversation where it was, so moving between panels never jumps the chat.
+function visitPanel(href: string): void {
+    router.visit(href, { preserveScroll: true, preserveState: true });
+}
 
 // The inspector opens on its first tab and shuts again from the same button.
 function toggleInspector(): void {
-    openPanel.value = openPanel.value === null ? (props.layout.panels[0] ?? null) : null;
+    const firstPanel = props.layout.panels[0];
+    const target = openPanel.value === null && firstPanel !== undefined ? firstPanel.href : props.layout.closePanelHref;
+    visitPanel(target);
 }
 
 // Closing a tab takes the chat out of the bar; opening the chat again brings its tab back.
@@ -47,7 +54,7 @@ function closeTab(key: string): void {
 }
 
 function closePanel(): void {
-    openPanel.value = null;
+    visitPanel(props.layout.closePanelHref);
 }
 </script>
 

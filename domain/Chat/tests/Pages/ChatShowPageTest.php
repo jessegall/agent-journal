@@ -6,16 +6,9 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeEntryData;
-use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
@@ -24,13 +17,18 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Enums\Icon;
+use App\Http\ChildPages\ChildPageRegistry;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Pages\ChatActivityPage;
+use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Support\ToolUseLabel;
+use Domain\Chat\Tests\Fixtures\NotesPanelPage;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsStore;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -38,14 +36,16 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesStore;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
-use PhpOption\Option;
 use PhpOption\Some;
 
 #[Tests(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
+    use SeedsToolCalls;
+
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
     {
         $actor = $this->actor();
@@ -247,94 +247,41 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.1.count', null));
     }
 
-    public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
+    public function test_the_chat_alone_opens_no_panel_and_offers_each_panel_at_its_address(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
-        $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
-        $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');
-        $input = json_encode(['command' => 'ls'], JSON_PRETTY_PRINT);
-        $output = json_encode(['stdout' => 'a.txt'], JSON_PRETTY_PRINT);
+        $activityHref = route('chats.activity', ['inbox' => $chat->id]);
+        $fileEditsHref = route('chats.file-edits', ['inbox' => $chat->id]);
+        $chatHref = route('chats.show', ['inbox' => $chat->id]);
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
-                ->where('activity.0.output', null)
-                ->where('activity.1.input', $input)
-                ->where('activity.1.output', $output)));
+        $this->get($chatHref)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.openPanelKey', null)
+            ->where('layout.closePanelHref', $chatHref)
+            ->has('layout.panels', 4)
+            ->where('layout.panels.0.key', ChatActivityPage::key())
+            ->where('layout.panels.0.href', $activityHref)
+            ->where('layout.panels.3.key', ChatFileEditsPage::key())
+            ->where('layout.panels.3.href', $fileEditsHref)
+            ->missing('items'));
     }
 
-    public function test_the_panels_list_the_tools_subagents_and_commands_only_when_requested_for(): void
+    public function test_a_panel_another_domain_registers_opens_at_its_address_among_the_panels(): void
     {
+        $this->domain(ChildPageRegistry::class)->add(ChatPanelPageLayout::class, NotesPanelPage::class);
+        Route::middleware(['web', 'auth'])->group(fn () => Route::page(NotesPanelPage::ROUTE, NotesPanelPage::class)->name(NotesPanelPage::route()));
+        Route::getRoutes()->refreshNameLookups();
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
+        $runId = $this->startChatRun($actor, $chat->id);
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
-        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
+        $notesHref = route(NotesPanelPage::route(), ['inbox' => $chat->id]);
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('activity')
-            ->missing('subagents')
-            ->missing('terminal')
-            ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
-                ->where('activity.0.label', ToolUseLabel::of('Task'))
-                ->where('activity.1.line', 'ls')
-                ->where('activity.1.icon', Icon::Terminal->value))
-            ->reloadOnly('subagents', fn (AssertableInertia $reload) => $reload
-                ->has('subagents', 1)
-                ->where('subagents.0.line', 'Read the tests'))
-            ->reloadOnly('terminal', fn (AssertableInertia $reload) => $reload
-                ->has('terminal', 1)
-                ->where('terminal.0.line', 'ls')));
-    }
-
-    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines_only_when_requested_for(): void
-    {
-        $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), StreamJsonDriver::class))->id;
-        $items = [
-            new FileChangeEntryData(FileChangeEntryData::KEPT, 'kept'),
-            new FileChangeEntryData(FileChangeEntryData::REMOVED, 'old line'),
-            new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line'),
-        ];
-        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $items)];
-        $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
-
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('edits')
-            ->reloadOnly('edits', fn (AssertableInertia $reload) => $reload
-                ->has('edits', 1)
-                ->where('edits.0.change.path', 'notes.md')
-                ->where('edits.0.change.added', 1)
-                ->where('edits.0.change.removed', 1)
-                ->where('edits.0.change.entries.1.type', FileChangeEntryData::REMOVED)));
-    }
-
-    /**
-     * Records that the run's program asked to use a tool.
-     */
-    private function useTool(string $runId, string $toolName, ToolType $type, string $detail): void
-    {
-        $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
-
-        $this->dispatch(new RecordHookCallCommand($runId, $call));
-    }
-
-    /**
-     * Records a tool request and the call made as it finished, both under the tool call's id.
-     *
-     * @param  array<string, mixed>  $input
-     * @param  array<string, mixed>  $response
-     */
-    private function finishTool(string $runId, string $toolCallId, array $input, array $response): void
-    {
-        $requestPayload = ['tool_use_id' => $toolCallId, 'tool_input' => $input];
-        $finishPayload = ['tool_use_id' => $toolCallId, 'tool_response' => $response];
-        $requestCall = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
-        $finishCall = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
-
-        $this->dispatch(new RecordHookCallCommand($runId, $requestCall));
-        $this->dispatch(new RecordHookCallCommand($runId, $finishCall));
+        $this->get($notesHref)->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('chat/Chat')
+            ->where('layout.openPanelKey', NotesPanelPage::key())
+            ->where('layout.panels.1.key', NotesPanelPage::key())
+            ->where('layout.panels.1.href', $notesHref)
+            ->where('items.0.line', 'ls'));
     }
 }

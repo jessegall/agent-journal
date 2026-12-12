@@ -101,4 +101,9 @@ final readonly class BoxLabelsDomain implements Domain
     {
         return Navigation::none();
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

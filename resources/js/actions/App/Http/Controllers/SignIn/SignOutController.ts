@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
 * @see Http/Controllers/SignIn/SignOutController.php:22
@@ -32,27 +32,5 @@ SignOutController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
     url: SignOutController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:22
-* @route '/logout'
-*/
-const SignOutControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SignOutController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:22
-* @route '/logout'
-*/
-SignOutControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SignOutController.url(options),
-    method: 'post',
-})
-
-SignOutController.form = SignOutControllerForm
 
 export default SignOutController

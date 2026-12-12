@@ -8,30 +8,44 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Enums\Icon;
+use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\PageObject;
+use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\ChatAgentActivityData;
+use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
+use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
- * open beside it.
+ * open beside it, each a child page at an address of its own.
  */
 abstract class ChatPageLayout extends PageObject
 {
@@ -39,6 +53,16 @@ abstract class ChatPageLayout extends PageObject
      * The most chats the tab bar shows.
      */
     private const int TAB_LIMIT = 12;
+
+    /**
+     * The event groups that change the conversation, and with it what a panel beside it shows.
+     */
+    public const array CONVERSATION_EVENTS = [
+        InboxEvent::class,
+        MessageEvent::class,
+        ChatEvent::class,
+        ProcessEvent::class,
+    ];
 
     #[Hidden, FromContainer(InboxesStore::class)]
     public InboxesStore $inboxes;
@@ -54,6 +78,28 @@ abstract class ChatPageLayout extends PageObject
 
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
+
+    #[Hidden, FromContainer(ChildPageRegistry::class)]
+    public ChildPageRegistry $childPages;
+
+    /**
+     * @var list<ChatEntryData>
+     */
+    #[DataCollectionOf(ChatEntryData::class)]
+    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|array $entries;
+
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class, AgentWaitEvent::class, PresenceEvent::class])]
+    public LiveProp|ChatAgentBarData $agentBar;
+
+    /**
+     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
+     *
+     * @var list<ChatAgentActivityData>
+     */
+    #[DataCollectionOf(ChatAgentActivityData::class)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
+    public LiveProp|array $agentActivity;
 
     /**
      * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a
@@ -73,42 +119,30 @@ abstract class ChatPageLayout extends PageObject
     }
 
     /**
-     * The panels that open beside the conversation, each naming the page's prop it shows.
+     * The key of the panel the page shows beside the conversation; none for the chat alone.
+     *
+     * @return Option<string>
+     */
+    protected function openPanelKey(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The panels that open beside the conversation: every child page a domain registered for a chat with a panel.
      *
      * @return list<ChatPanelData>
      */
-    protected function panels(): array
+    private function panelsOf(string $inboxId): array
     {
-        return [
-            new ChatPanelData(
-                'activity',
-                'Activity',
-                Icon::Activity,
-                'No tools used yet',
-                'Each tool the agent uses shows here as it works, with what it was given and what it gave back.',
-            ),
-            new ChatPanelData(
-                'subagents',
-                'Subagents',
-                Icon::Agents,
-                'No subagents started yet',
-                'A subagent the agent starts for a side job shows here with its brief and its answer.',
-            ),
-            new ChatPanelData(
-                'terminal',
-                'Terminal',
-                Icon::Terminal,
-                'No commands run yet',
-                'Each command the agent runs in its shell shows here with what it printed.',
-            ),
-            new ChatPanelData(
-                'edits',
-                'File edits',
-                Icon::File,
-                'No files changed yet',
-                'Each file the agent changes shows here with the lines it added and removed.',
-            ),
-        ];
+        $pages = $this->childPages->childrenOf(ChatPanelPageLayout::class);
+        $panels = [];
+
+        foreach ($pages as $page) {
+            $panels[] = ChatPanelData::ofPage($page, $inboxId);
+        }
+
+        return $panels;
     }
 
     /**
@@ -122,6 +156,8 @@ abstract class ChatPageLayout extends PageObject
         $listHref = route('chats.index');
         $unreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $viewer);
         $firstUnreadKey = Option::fromArraysValue($unreadIds, 0);
+        $panels = $this->panelsOf($inbox->id);
+        $closePanelHref = route('chats.show', ['inbox' => $inbox->id]);
 
         return ChatLayoutData::from([
             'title' => $inbox->label,
@@ -134,7 +170,9 @@ abstract class ChatPageLayout extends PageObject
             'emptyText' => 'No messages yet. Write the first one below.',
             'composerPlaceholder' => 'Write a message',
             'sendLabel' => 'Send',
-            'panels' => $this->panels(),
+            'panels' => $panels,
+            'openPanelKey' => $this->openPanelKey(),
+            'closePanelHref' => $closePanelHref,
             'closePanelLabel' => 'Close the panel',
             'inspectorLabel' => 'Inspector',
             'inputLabel' => 'Input',

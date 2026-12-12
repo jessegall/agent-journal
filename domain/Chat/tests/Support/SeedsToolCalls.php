@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Support;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Seeds a chat's agent run and the tools it used, for the chat pages' tests.
+ */
+trait SeedsToolCalls
+{
+    /**
+     * Starts a run of the chat's agent and gives its id.
+     */
+    protected function startChatRun(Actor $actor, string $inboxId): string
+    {
+        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class);
+
+        return $this->dispatch($command)->id;
+    }
+
+    /**
+     * Records that the run's program asked to use a tool.
+     */
+    protected function useTool(string $runId, string $toolName, ToolType $type, string $detail): void
+    {
+        $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call));
+    }
+
+    /**
+     * Records a tool request and the call made as it finished, both under the tool call's id.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $response
+     */
+    protected function finishTool(string $runId, string $toolCallId, array $input, array $response): void
+    {
+        $requestPayload = ['tool_use_id' => $toolCallId, 'tool_input' => $input];
+        $finishPayload = ['tool_use_id' => $toolCallId, 'tool_response' => $response];
+        $requestCall = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
+        $finishCall = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $requestCall));
+        $this->dispatch(new RecordHookCallCommand($runId, $finishCall));
+    }
+}

@@ -95,4 +95,9 @@ final readonly class QuestionsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

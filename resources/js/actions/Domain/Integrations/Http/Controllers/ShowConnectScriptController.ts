@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
 * @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
@@ -60,42 +60,5 @@ ShowConnectScriptController.head = (args: { code: string | number } | [code: str
     url: ShowConnectScriptController.url(args, options),
     method: 'head',
 })
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
-* @route '/integrations/github/{code}.sh'
-*/
-const ShowConnectScriptControllerForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ShowConnectScriptController.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
-* @route '/integrations/github/{code}.sh'
-*/
-ShowConnectScriptControllerForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ShowConnectScriptController.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
-* @route '/integrations/github/{code}.sh'
-*/
-ShowConnectScriptControllerForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ShowConnectScriptController.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-ShowConnectScriptController.form = ShowConnectScriptControllerForm
 
 export default ShowConnectScriptController

@@ -68,4 +68,9 @@ final readonly class TwoRootsDomain implements Domain
     {
         return Navigation::none();
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

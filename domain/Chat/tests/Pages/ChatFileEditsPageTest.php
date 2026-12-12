@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
+use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Http\Pages\ChatFileEditsPage;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesStore;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ChatFileEditsPage::class)]
+final class ChatFileEditsPageTest extends EngineTestCase
+{
+    use SeedsToolCalls;
+
+    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+        $entries = [
+            new FileChangeEntryData(FileChangeEntryData::KEPT, 'kept'),
+            new FileChangeEntryData(FileChangeEntryData::REMOVED, 'old line'),
+            new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line'),
+        ];
+        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];
+        $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.openPanelKey', ChatFileEditsPage::key())
+            ->has('items', 1)
+            ->where('items.0.change.path', 'notes.md')
+            ->where('items.0.change.added', 1)
+            ->where('items.0.change.removed', 1)
+            ->where('items.0.change.entries.1.type', FileChangeEntryData::REMOVED));
+    }
+}

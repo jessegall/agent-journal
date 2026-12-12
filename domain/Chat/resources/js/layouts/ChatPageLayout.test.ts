@@ -1,9 +1,16 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
-import ChatPageLayout from "./ChatPageLayout.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
+
+const visit = vi.fn();
+vi.mock("@inertiajs/vue3", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
+    router: { visit, post: vi.fn() },
+}));
+
+const { default: ChatPageLayout } = await import("./ChatPageLayout.vue");
 
 const layout: ChatLayoutData = {
     title: "Talk",
@@ -27,15 +34,23 @@ const layout: ChatLayoutData = {
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
     panels: [
-        { property: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet", emptyLine: "Tools" },
         {
-            property: "subagents",
+            key: "activity",
+            label: "Activity",
+            href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
+            component: { owner: "Chat", path: "components/display/ChatActivityPanel" },
+            emptyNotice: { icon: "activity", title: "No tools used yet", text: "Tools" },
+        },
+        {
+            key: "subagents",
             label: "Subagents",
-            icon: "agents",
-            emptyText: "No subagents started yet",
-            emptyLine: "Subagents",
+            href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/subagents",
+            component: { owner: "Chat", path: "components/display/ChatActivityPanel" },
+            emptyNotice: { icon: "agents", title: "No subagents started yet", text: "Subagents" },
         },
     ],
+    openPanelKey: null,
+    closePanelHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
     closePanelLabel: "Close the panel",
     widthLabel: "Width of the chat",
     inspectorLabel: "Inspector",
@@ -49,17 +64,24 @@ const layout: ChatLayoutData = {
     newChatHref: "/chats/new",
 };
 
+const slots = { default: () => h("p", "Conversation"), panel: ({ panel }: { panel: { key: string } }) => h("p", `Lines of ${panel.key}`) };
+
 describe("ChatPageLayout", () => {
-    it("draws the chat's tabs and opens the inspector beside the conversation, its tabs switching the panel", async () => {
-        const page = mount(ChatPageLayout, {
-            props: { layout, "onUpdate:panel": (panel) => page.setProps({ panel }) },
-            slots: { default: () => h("p", "Conversation"), panel: ({ panel }) => h("p", `Lines of ${panel.property}`) },
-        });
+    beforeEach(() => visit.mockClear());
+
+    it("draws the chat alone, and its inspector button visits the first panel's address", async () => {
+        const page = mount(ChatPageLayout, { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-chat-split]").exists()).toBe(false);
 
         await page.get("[data-chat-inspector-button]").trigger("click");
+
+        expect(visit).toHaveBeenCalledWith(layout.panels[0]?.href, expect.objectContaining({ preserveScroll: true }));
+    });
+
+    it("draws the open panel beside the conversation, its tabs visiting the other panel and its close the chat", async () => {
+        const page = mount(ChatPageLayout, { props: { layout: { ...layout, openPanelKey: "activity" } }, slots });
 
         expect(page.get("[data-chat-split]").text()).toContain("Lines of activity");
 
@@ -68,6 +90,10 @@ describe("ChatPageLayout", () => {
             .find((tab) => tab.text() === "Subagents");
         await subagentsTab?.trigger("click");
 
-        expect(page.get("[data-chat-split]").text()).toContain("Lines of subagents");
+        expect(visit).toHaveBeenCalledWith(layout.panels[1]?.href, expect.objectContaining({ preserveState: true }));
+
+        await page.get("[data-chat-inspector-button]").trigger("click");
+
+        expect(visit).toHaveBeenLastCalledWith(layout.closePanelHref, expect.objectContaining({ preserveScroll: true }));
     });
 });

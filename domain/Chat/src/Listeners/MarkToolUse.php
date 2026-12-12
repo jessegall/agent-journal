@@ -124,7 +124,9 @@ final readonly class MarkToolUse
      */
     private static function resultCountOf(string $response): int
     {
-        if (! str_starts_with(ltrim($response), '[')) {
+        $isList = str_starts_with(ltrim($response), '[');
+
+        if (! $isList) {
             return 0;
         }
 

@@ -97,4 +97,9 @@ final readonly class ScriptsDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

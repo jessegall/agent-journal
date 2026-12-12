@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
 * @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
@@ -49,28 +49,6 @@ answer.post = (args: { inbox: string | number, question: string | number } | [in
     url: answer.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
-* @route '/chats/{inbox}/questions/{question}/answer'
-*/
-const answerForm = (args: { inbox: string | number, question: string | number } | [inbox: string | number, question: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\AnswerChatQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerChatQuestionController.php:26
-* @route '/chats/{inbox}/questions/{question}/answer'
-*/
-answerForm.post = (args: { inbox: string | number, question: string | number } | [inbox: string | number, question: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(args, options),
-    method: 'post',
-})
-
-answer.form = answerForm
 
 const questions = {
     answer: Object.assign(answer, answer),

@@ -97,4 +97,9 @@ final readonly class RulesDomain implements Domain
             ),
         );
     }
+
+    public function childPages(): array
+    {
+        return [];
+    }
 }

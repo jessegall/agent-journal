@@ -4,21 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Enums\Icon;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\PageNoticeData;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A panel the chat page opens beside the conversation: the prop it shows, its button and the text shown while it is empty.
+ * One panel that opens beside a chat: its tab, the address that opens it, the component that draws it and what it
+ * shows while it is empty.
  */
 #[TypeScript]
 final class ChatPanelData extends Data
 {
     public function __construct(
-        public readonly string $property,
+        public readonly string $key,
         public readonly string $label,
-        public readonly Icon $icon,
-        public readonly string $emptyText,
-        public readonly string $emptyLine,
+        public readonly string $href,
+        public readonly PageComponentData $component,
+        public readonly PageNoticeData $emptyNotice,
     ) {}
+
+    /**
+     * A panel page's tab, its address for the chat, its component and its empty notice.
+     *
+     * @param  class-string<ChatPanelPageLayout>  $page
+     * @return self
+     */
+    public static function ofPage(string $page, string $inboxId): self
+    {
+        $href = route($page::route(), ['inbox' => $inboxId]);
+
+        return new self($page::key(), $page::label(), $href, $page::panelComponent(), $page::emptyNotice());
+    }
 }
