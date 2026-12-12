@@ -27,5 +27,5 @@ launch_program() {
     # The bundle supplies the hooks and the chat directory is the project root for config discovery.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$config" \
         --add-dir "$JOURNAL_PROJECT_ROOT" --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
-    exec env CODEX_HOME="$config" "$@"
+    exec env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" "$@"
 }

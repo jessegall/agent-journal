@@ -9,6 +9,8 @@ use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
@@ -63,6 +65,41 @@ final readonly class HookProtocol extends JsonHookProtocol
         '--setting-sources',
         'project',
     ];
+
+    /**
+     * Claude runs a rewritten shell line it is handed in place of the one it asked for, with the context lines.
+     *
+     * @return array{stdout: string, stderr: string, exitCode: int}
+     */
+    protected function passedReplyOf(HookCall $call, HookResponse $response): array
+    {
+        if ($response->shellCommand->isEmpty()) {
+            return parent::passedReplyOf($call, $response);
+        }
+
+        $input = [...$call->payload['tool_input'], 'command' => $response->shellCommand->get()];
+        $output = [
+            'hookEventName' => 'PreToolUse',
+            'permissionDecision' => 'allow',
+            'updatedInput' => $input,
+            'additionalContext' => $response->context,
+        ];
+        $reply = ['hookSpecificOutput' => array_filter($output, self::isFilled(...))];
+
+        return [
+            'stdout' => json_encode($reply, JSON_THROW_ON_ERROR),
+            'stderr' => '',
+            'exitCode' => 0,
+        ];
+    }
+
+    /**
+     * Whether a value of the reply holds something.
+     */
+    private static function isFilled(mixed $value): bool
+    {
+        return $value !== '';
+    }
 
     protected function outputOf(HookPayload $hook): string
     {

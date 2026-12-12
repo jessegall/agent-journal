@@ -7,6 +7,7 @@ use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
+use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
@@ -37,6 +38,9 @@ Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
 Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
 Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
+Route::post('/shell-segments/{segment}', ShellSegmentController::class)
+    ->withoutMiddleware([PreventRequestForgery::class])
+    ->name('shell-segments');
 Route::post('/file-changes', FileChangesController::class)
     ->withoutMiddleware([PreventRequestForgery::class])
     ->name('file-changes');

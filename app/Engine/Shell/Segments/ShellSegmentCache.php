@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Segments;
+
+use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Contracts\Cache\Repository;
+use PhpOption\Option;
+
+/**
+ * Keeps the wrapped segments of each shell tool call in the cache, with when each started and stopped; no database.
+ */
+final readonly class ShellSegmentCache
+{
+    /**
+     * How long a tool call's segments are kept, in seconds.
+     */
+    private const int KEPT_SECONDS_LIMIT = 86400;
+
+    public function __construct(private Repository $cache) {}
+
+    /**
+     * Keeps the segments of an actor's shell tool call, none of them started yet.
+     *
+     * @param  list<WrappedSegmentData>  $segments
+     */
+    public function register(string $actorId, string $toolCallId, array $segments): void
+    {
+        $ids = array_map(self::idOf(...), $segments);
+        $this->cache->put($this->toolCallKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
+
+        foreach ($segments as $segment) {
+            $record = ['actorId' => $actorId, 'text' => $segment->text];
+            $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
+        }
+    }
+
+    /**
+     * The actor whose tool call holds the segment, or none when the segment is not kept.
+     *
+     * @return Option<string>
+     */
+    public function actorOf(string $segmentId): Option
+    {
+        $record = $this->cache->get($this->segmentKey($segmentId));
+
+        return Option::fromValue($record['actorId'] ?? null);
+    }
+
+    /**
+     * Records when the segment started.
+     */
+    public function start(string $segmentId, float $at): void
+    {
+        $this->change($segmentId, ['startedAt' => $at]);
+    }
+
+    /**
+     * Records when the segment stopped and the code it ended with.
+     */
+    public function stop(string $segmentId, float $at, int $exitCode): void
+    {
+        $this->change($segmentId, ['stoppedAt' => $at, 'exitCode' => $exitCode]);
+    }
+
+    /**
+     * The segments of a tool call in the order of its line, with their times; none when it has none.
+     *
+     * @return list<ShellSegmentTime>
+     */
+    public function segmentsOf(string $toolCallId): array
+    {
+        $ids = $this->cache->get($this->toolCallKey($toolCallId), []);
+
+        $times = array_map($this->timeOf(...), $ids);
+        $kept = array_filter($times);
+
+        return array_values($kept);
+    }
+
+    /**
+     * Writes values into a kept segment's record.
+     *
+     * @param  array<string, float|int>  $values
+     */
+    private function change(string $segmentId, array $values): void
+    {
+        $key = $this->segmentKey($segmentId);
+        $record = [...$this->cache->get($key, []), ...$values];
+        $this->cache->put($key, $record, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * The time of one kept segment, or null when it is no longer kept.
+     */
+    private function timeOf(string $segmentId): ShellSegmentTime|null
+    {
+        $record = $this->cache->get($this->segmentKey($segmentId));
+
+        if ($record === null) {
+            return null;
+        }
+
+        $startedAt = Option::fromValue($record['startedAt'] ?? null);
+        $stoppedAt = Option::fromValue($record['stoppedAt'] ?? null);
+        $exitCode = Option::fromValue($record['exitCode'] ?? null);
+
+        return new ShellSegmentTime($segmentId, $record['text'], $startedAt, $stoppedAt, $exitCode);
+    }
+
+    /**
+     * The cache key of a tool call's segment ids.
+     */
+    private function toolCallKey(string $toolCallId): string
+    {
+        return "shell-segments:{$toolCallId}";
+    }
+
+    /**
+     * The cache key of one segment's record.
+     */
+    private function segmentKey(string $segmentId): string
+    {
+        return "shell-segment:{$segmentId}";
+    }
+
+    /**
+     * The id of a wrapped segment.
+     */
+    private static function idOf(WrappedSegmentData $segment): string
+    {
+        return $segment->id;
+    }
+}

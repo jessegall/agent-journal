@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Exceptions\StateRefused;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push,
@@ -37,6 +38,13 @@ final class WalkResult
     public array $children = [];
 
     /**
+     * The line the requested shell tool runs in place of the one asked for, when a state rewrote it.
+     *
+     * @var Option<string>
+     */
+    public Option $shellCommand;
+
+    /**
      * @var list<BusMessage>
      */
     public array $messages = [];
@@ -52,6 +60,7 @@ final class WalkResult
     {
         $this->reason = None::create();
         $this->frameReason = None::create();
+        $this->shellCommand = None::create();
     }
 
     /**
@@ -62,6 +71,7 @@ final class WalkResult
         match (true) {
             $yielded instanceof StateResponse => $this->decideFrame($yielded),
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
+            $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
             $yielded instanceof ActorState => $this->children[] = $yielded,
             $yielded instanceof BusMessage => $this->messages[] = $yielded,
             default => throw StateRefused::strangeYield($receiver::class, get_debug_type($yielded)),
@@ -91,7 +101,7 @@ final class WalkResult
     {
         $context = implode("\n", $this->context);
 
-        return new HookResponse($this->decision, $this->reason, $context);
+        return new HookResponse($this->decision, $this->reason, $context, $this->shellCommand);
     }
 
     /**

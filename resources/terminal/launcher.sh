@@ -154,6 +154,8 @@ write_chat_config() (
     config="$JOURNAL_SERVER_FOLDER/$session"
     umask 077
     mkdir "$config" || return 1
+    # The archive keeps no file modes, so the segment wrapper the rewritten shell lines run is made runnable here.
+    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-segment" || return 1
     prepare_program "$config" "$origin" "$reply" || return 1
     printf '%s\n' "$config"
 )

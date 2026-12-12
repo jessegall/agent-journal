@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 use PhpOption\Some;
 
 #[Tests(HookProtocol::class)]
@@ -19,12 +20,16 @@ final class HookProtocolTest extends EngineTestCase
 
     private const string SAMPLE_READ_THE_NOTE = 'Read the note';
 
+    private const string SAMPLE_WRAPPED_LS = 'journal-segment 1 ls';
+
+    private const string SAMPLE_LIST_FILES = 'List files';
+
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
 
         $this->assertSame(['stdout' => '', 'stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
     }
@@ -34,10 +39,29 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
 
         $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
         $this->assertSame(['stdout' => $stop, 'stderr' => '', 'exitCode' => 0], $reply);
+    }
+
+    public function test_a_rewritten_shell_line_replaces_the_command_of_the_tool_input(): void
+    {
+        $hooks = new HookProtocol();
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['command' => 'ls', 'description' => self::SAMPLE_LIST_FILES],
+        ]);
+
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), self::SAMPLE_READ_THE_NOTE, Some::create(self::SAMPLE_WRAPPED_LS)));
+
+        $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
+        $this->assertSame('allow', $output['permissionDecision']);
+        $this->assertSame(['command' => self::SAMPLE_WRAPPED_LS, 'description' => self::SAMPLE_LIST_FILES], $output['updatedInput']);
+        $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);
+        $this->assertSame(0, $reply['exitCode']);
     }
 
     public function test_context_lines_go_to_standard_output(): void

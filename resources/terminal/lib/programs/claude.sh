@@ -17,6 +17,7 @@ prepare_program() {
 launch_program() {
     local config=$1 model=$2 effort=$3
     shift 3
-    exec env CLAUDE_CONFIG_DIR="$config" claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" \
+    # The journal's segment wrapper, which the rewritten shell lines run, is found on the program's path.
+    exec env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" \
         --add-dir "$JOURNAL_PROJECT_ROOT" --model "$model" --effort "$effort" "$@"
 }

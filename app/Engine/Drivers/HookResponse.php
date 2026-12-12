@@ -15,14 +15,20 @@ final readonly class HookResponse
 {
     /**
      * @param  Option<string>  $reason
+     * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
      */
-    public function __construct(public HookDecision $decision, public Option $reason, public string $context = '') {}
+    public function __construct(
+        public HookDecision $decision,
+        public Option $reason,
+        public string $context,
+        public Option $shellCommand,
+    ) {}
 
     /**
      * An answer that neither allows nor denies, with the context lines the program reads.
      */
     public static function neutral(string $context = ''): self
     {
-        return new self(HookDecision::Neutral, None::create(), $context);
+        return new self(HookDecision::Neutral, None::create(), $context, None::create());
     }
 }

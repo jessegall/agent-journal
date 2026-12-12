@@ -19,6 +19,9 @@ RUN chmod 0755 /usr/local/bin/journal-hook
 COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
 RUN chmod 0755 /usr/local/bin/journal-file-scan
 
+COPY journal-segment.sh /usr/local/bin/journal-segment
+RUN chmod 0755 /usr/local/bin/journal-segment
+
 # driver
 
 USER agent

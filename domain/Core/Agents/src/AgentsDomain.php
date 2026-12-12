@@ -20,6 +20,7 @@ use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Agents\States\ShellLineRootState;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 
@@ -88,7 +89,7 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function states(): array
     {
-        return [AgentsRootState::class];
+        return [AgentsRootState::class, ShellLineRootState::class];
     }
 
     /**

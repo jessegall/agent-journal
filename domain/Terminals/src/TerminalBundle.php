@@ -21,6 +21,7 @@ final readonly class TerminalBundle
      */
     private const array ADDED_FILES = [
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
+        'bin/journal-segment' => 'app/Drivers/resources/journal-segment.sh',
         'codex-hooks.json' => 'app/Drivers/Codex/resources/hooks.json',
         'claude-context-usage.jq' => 'app/Drivers/Claude/resources/context-usage.jq',
         'codex-context-usage.jq' => 'app/Drivers/Codex/resources/context-usage.jq',

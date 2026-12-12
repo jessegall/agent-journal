@@ -373,6 +373,80 @@ hooksForm.post = (args: { provider: string | number } | [provider: string | numb
 hooks.form = hooksForm
 
 /**
+* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
+* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @route '/shell-segments/{segment}'
+*/
+export const shellSegments = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: shellSegments.url(args, options),
+    method: 'post',
+})
+
+shellSegments.definition = {
+    methods: ["post"],
+    url: '/shell-segments/{segment}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
+* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @route '/shell-segments/{segment}'
+*/
+shellSegments.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { segment: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            segment: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        segment: args.segment,
+    }
+
+    return shellSegments.definition.url
+            .replace('{segment}', parsedArgs.segment.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
+* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @route '/shell-segments/{segment}'
+*/
+shellSegments.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: shellSegments.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
+* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @route '/shell-segments/{segment}'
+*/
+const shellSegmentsForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: shellSegments.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
+* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @route '/shell-segments/{segment}'
+*/
+shellSegmentsForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: shellSegments.url(args, options),
+    method: 'post',
+})
+
+shellSegments.form = shellSegmentsForm
+
+/**
 * @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
 * @see Http/Controllers/Hooks/FileChangesController.php:24
 * @route '/file-changes'
