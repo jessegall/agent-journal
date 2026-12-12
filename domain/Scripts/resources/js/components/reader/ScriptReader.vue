@@ -9,7 +9,7 @@ import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
@@ -65,6 +65,9 @@ const schemeKey = useStoredChoice(
     scriptColorSchemes.map((scheme) => scheme.key),
 );
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
+// The flow stands beside the editor or large in its place, as the viewer left it in this browser.
+const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
+const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
 const viewOptions = computed(() => [{ label: "Colours", choices: scriptColorSchemes, chosen: schemeKey.value }]);
 
 function vocabularyOf(): ScriptVocabulary {
@@ -178,8 +181,14 @@ function store(): void {
     );
 }
 
-function goToLine(line: number): void {
+/** Goes to the line in the editor, which comes back beside a flow that was shown large. */
+async function goToLine(line: number): Promise<void> {
     if (view === null || line < 1 || line > view.state.doc.lines) return;
+
+    if (isFlowLarge.value) {
+        flowPosition.value = "beside";
+        await nextTick();
+    }
 
     const position = view.state.doc.line(line).from;
     view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
@@ -262,7 +271,7 @@ onBeforeUnmount(() => {
                 Save
             </Button>
         </template>
-        <PagePanelLayout v-model:share="share" :panel="panel" data-script-editor>
+        <PagePanelLayout v-model:share="share" :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
                 <template v-if="offeredText !== null">
                     <div
@@ -326,8 +335,9 @@ onBeforeUnmount(() => {
             <template v-if="panel.component" #panel>
                 <component
                     :is="pageComponent(panel.component)"
-                    v-bind="{ ...$attrs, script, compilation }"
+                    v-bind="{ ...$attrs, script, compilation, isLarge: isFlowLarge }"
                     @line="goToLine"
+                    @large="(isLarge: boolean) => (flowPosition = isLarge ? 'large' : 'beside')"
                 />
             </template>
         </PagePanelLayout>

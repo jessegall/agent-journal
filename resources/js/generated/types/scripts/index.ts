@@ -34,6 +34,19 @@ readonly line: number,
 readonly endLine: number,
 readonly steps: ScriptFlowStepData[],
 };
+export type ScriptFlowPage = {
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: RecordActionsData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type ScriptFlowStepData = {
 readonly keyword: string,
 readonly text: string,

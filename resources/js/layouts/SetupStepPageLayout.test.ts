@@ -21,7 +21,10 @@ const layout = {
 
 describe("the setup frame", () => {
     it("draws the bar with its dots, the heading and both buttons", async () => {
-        const view = mount(SetupStepPageLayout, { props: { header, layout }, global: { stubs: { transition: false } } });
+        const view = mount(SetupStepPageLayout, {
+            props: { header, layout },
+            global: { stubs: { transition: false } },
+        });
 
         expect(view.get("[data-setup-title]").text()).toBe(header.title);
         expect(view.findAll("[data-step-bar]")).toHaveLength(header.stageCount);
@@ -67,7 +70,9 @@ describe("the setup frame", () => {
         const leading = view.get("[data-leading]").element;
         const gap = bar.querySelector("span.flex-1");
 
-        expect(Array.from(bar.children).indexOf(leading)).toBeLessThan(Array.from(bar.children).indexOf(gap as Element));
+        expect(Array.from(bar.children).indexOf(leading)).toBeLessThan(
+            Array.from(bar.children).indexOf(gap as Element),
+        );
         expect(view.findComponent({ name: "Transition" }).props("name")).toBe("slide-back");
     });
 });

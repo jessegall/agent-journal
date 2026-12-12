@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { hasCommandKey } from "@shared/hasCommandKey";
 
 const isHelpOpen = ref(false);
 const isSearchOpen = ref(false);
@@ -22,7 +23,7 @@ export function useShellOverlays() {
  */
 export function useShellShortcuts(): void {
     function press(event: KeyboardEvent): void {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        if (hasCommandKey(event) && event.key.toLowerCase() === "k") {
             event.preventDefault();
 
             if (!isHelpOpen.value) {
@@ -32,7 +33,7 @@ export function useShellShortcuts(): void {
             return;
         }
 
-        const requestsForHelp = event.key === "?" && !event.ctrlKey && !event.metaKey;
+        const requestsForHelp = event.key === "?" && !hasCommandKey(event);
         const isTypingInField = event.target instanceof Element && event.target.closest(FIELD) !== null;
         const togglesProblems = event.altKey && event.shiftKey && event.code === "KeyI";
 

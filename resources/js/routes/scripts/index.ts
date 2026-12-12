@@ -172,6 +172,68 @@ show.head = (args: { script: string | number } | [script: string | number ] | st
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+export const flow = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: flow.url(args, options),
+    method: 'get',
+})
+
+flow.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/flow',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+flow.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return flow.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+flow.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: flow.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+flow.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: flow.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 export const test = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -287,6 +349,7 @@ const scripts = {
     chat: Object.assign(chat, chatB2e4da),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),

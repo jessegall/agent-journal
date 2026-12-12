@@ -9,9 +9,10 @@ import type { PagePanelData } from "@/generated/types/core";
 
 /**
  * A page with its child pages in one panel beside it: each a tab at its own address, the open one drawn below, and a
- * splitter between the two. A panel that can close has its button; a page with none open is drawn alone.
+ * splitter between the two. A panel that can close has its button; a page with none open is drawn alone, and so is a
+ * panel whose content takes the page's place.
  */
-const props = defineProps<{ panel: PagePanelData }>();
+const props = defineProps<{ panel: PagePanelData; isPanelAlone?: boolean }>();
 /** The page's share of the width, from 0 to 1. */
 const share = defineModel<number>("share", { default: 0.6 });
 
@@ -26,14 +27,16 @@ function visit(href: string | undefined): void {
 <template>
     <div ref="frame" class="relative flex h-full min-h-0 flex-1">
         <div
-            class="flex min-h-0 min-w-0 flex-col"
-            :class="{ 'flex-1': !isOpen }"
+            class="min-h-0 min-w-0 flex-col"
+            :class="[isPanelAlone ? 'hidden' : 'flex', { 'flex-1': !isOpen }]"
             :style="isOpen ? { flex: `0 0 ${share * 100}%` } : undefined"
         >
             <slot />
         </div>
         <template v-if="isOpen">
-            <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
+            <template v-if="!isPanelAlone">
+                <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
+            </template>
             <BesidePanel :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
                 <header class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border bg-bg pr-3">
                     <Tabs

@@ -8,7 +8,10 @@ vi.mock("@inertiajs/vue3", () => ({ router: { visit: vi.fn() } }));
 
 it("visits the address once the condition holds", async () => {
     const isLinked = ref(false);
-    visitWhen(() => isLinked.value, () => "/setup/connected");
+    visitWhen(
+        () => isLinked.value,
+        () => "/setup/connected",
+    );
 
     expect(router.visit).not.toHaveBeenCalled();
 

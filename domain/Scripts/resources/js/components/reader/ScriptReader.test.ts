@@ -38,12 +38,24 @@ const panels = [
         href: "/scripts/s1",
     },
     {
+        key: "flow",
+        label: "Flow",
+        icon: "sequence" as const,
+        href: "/scripts/s1/flow",
+    },
+    {
         key: "test",
         label: "Test",
         icon: "activity" as const,
         href: "/scripts/s1/test",
     },
 ];
+
+const panelFiles: Record<string, string> = {
+    check: "ScriptCompilationPanel",
+    flow: "ScriptFlowPanel",
+    test: "ScriptTestPanel",
+};
 
 type Opened = { openKey?: string; test?: ScriptTestPanelData | null };
 
@@ -63,7 +75,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                 openKey: opened.openKey ?? "check",
                 component: {
                     owner: "Scripts",
-                    path: `components/reader/${opened.openKey === "test" ? "ScriptTestPanel" : "ScriptCompilationPanel"}`,
+                    path: `components/reader/${panelFiles[opened.openKey ?? "check"]}`,
                 },
                 tabs: panels,
             },
@@ -79,15 +91,15 @@ afterEach(() => {
     posts.length = 0;
     sent.length = 0;
     document.body.innerHTML = "";
+    localStorage.clear();
 });
 
-it("edits the working copy, shows the check and its flow, and saves the text that is seen", async () => {
+it("edits the working copy, shows the check, and saves the text that is seen", async () => {
     const view = await editor();
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("PromptSubmitted");
     expect(view.get("[data-script-status]").text()).toBe("Saved");
     expect(view.find("[data-script-no-problems]").exists()).toBe(true);
-    expect(view.find('[data-script-flow-step="2"]').exists()).toBe(true);
 
     await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: `${source}\n` } });
     expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
@@ -170,6 +182,7 @@ it("offers each panel at its own address", async () => {
 
     expect(view.findAll('[role="tab"]').map((tab) => tab.attributes("href"))).toEqual([
         "/scripts/s1",
+        "/scripts/s1/flow",
         "/scripts/s1/test",
     ]);
     view.unmount();
@@ -208,8 +221,23 @@ it("takes over what someone else wrote, says which line changed, and puts the ol
     view.unmount();
 });
 
+it("shows the flow large in the editor's place, and goes back to the editor for a line", async () => {
+    const view = await editor([], { openKey: "flow" });
+    const page = () => view.get("[data-script-editor]").element.firstElementChild;
+
+    await view.get("[data-script-flow-large]").trigger("click");
+    expect(page()?.classList.contains("hidden")).toBe(true);
+    expect(localStorage.getItem("script-flow-position")).toBe("large");
+
+    await view.get('[data-script-flow-step="2"]').trigger("click");
+    await flushPromises();
+    expect(page()?.classList.contains("hidden")).toBe(false);
+    expect(view.get("[data-script-cursor]").text()).toContain("Ln 2");
+    view.unmount();
+});
+
 it("keeps the flow of before a problem in view", async () => {
-    const view = await editor();
+    const view = await editor([], { openKey: "flow" });
     await view.setProps({ compilation: { problems: [{ line: 1, message: "Unknown trigger Nowhere." }], flows: [] } });
 
     expect(view.find('[data-script-flow-step="2"]').exists()).toBe(true);

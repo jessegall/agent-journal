@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Http\Pages\ScriptFlowPage;
+use Domain\Scripts\ScriptsApi;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ScriptFlowPage::class)]
+final class ScriptFlowPageTest extends EngineTestCase
+{
+    public function test_the_page_opens_the_flow_of_the_script_beside_it(): void
+    {
+        $this->actor();
+
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Review',
+            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+        ]));
+
+        $this->get(route('scripts.flow', $script->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panel.openKey', 'flow')
+            ->where('panel.component.path', 'components/reader/ScriptFlowPanel')
+            ->has('compilation.flows', 1)
+            ->etc());
+    }
+}

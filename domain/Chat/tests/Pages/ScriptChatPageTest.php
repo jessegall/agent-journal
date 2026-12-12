@@ -35,7 +35,7 @@ final class ScriptChatPageTest extends EngineTestCase
             ->component('scripts/Index')
             ->where('panel.openKey', 'chat')
             ->where('panel.component.owner', 'Chat')
-            ->where('panel.tabs.2.href', route('scripts.chat', $script->id))
+            ->where('panel.tabs.3.href', route('scripts.chat', $script->id))
             ->where('conversation.key', $chat->id)
             ->where('entries.0.text', 'Hello')
             ->where('script.id', $script->id)

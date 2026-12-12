@@ -1,4 +1,5 @@
 import type { Ref } from "vue";
+import { hasCommandKey } from "@shared/hasCommandKey";
 
 const TYPE_AHEAD_RESET_MILLISECONDS = 500;
 const ENABLED_ITEM = ':not(:disabled):not([aria-disabled="true"])';
@@ -64,7 +65,7 @@ export function useMenuKeys(panel: Ref<HTMLElement | null>) {
             return;
         }
 
-        if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (event.key.length === 1 && event.key !== " " && !event.altKey && !hasCommandKey(event)) {
             focusTyped(event.key);
         }
     }

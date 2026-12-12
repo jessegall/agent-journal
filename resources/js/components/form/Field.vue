@@ -5,6 +5,7 @@ import FieldHint from "@components/form/FieldHint.vue";
 import FieldLabel from "@components/form/FieldLabel.vue";
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
+import { hasCommandKey } from "@shared/hasCommandKey";
 
 /**
  * Typed input: its label above, an Input, a Textarea or the slot's control, and the hint and error below. A code field
@@ -92,7 +93,7 @@ function submitFromKeys(event: KeyboardEvent): void {
     }
 
     const inForm = (event.target as HTMLInputElement).form !== null;
-    const allowed = props.multiline ? event.metaKey || event.ctrlKey : !inForm;
+    const allowed = props.multiline ? hasCommandKey(event) : !inForm;
 
     if (allowed) {
         event.preventDefault();
@@ -104,8 +105,11 @@ function submitFromKeys(event: KeyboardEvent): void {
 <template>
     <div
         :class="inline ? 'flex items-center gap-3' : 'flex flex-col'"
-        :style="width ? { width: `${width}px` } : undefined">
-        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>{{ label }}</FieldLabel>
+        :style="width ? { width: `${width}px` } : undefined"
+    >
+        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>{{
+            label
+        }}</FieldLabel>
         <slot :id="inputId" :described-by="describedBy" :invalid="invalid">
             <div class="relative flex">
                 <template v-if="multiline">

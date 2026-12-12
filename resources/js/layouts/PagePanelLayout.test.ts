@@ -23,8 +23,8 @@ const panel: PagePanelData = {
 };
 const slots = { default: "<p>The page</p>", panel: "<p>The child page</p>" };
 
-function draw(given: Partial<PagePanelData> = {}) {
-    return mount(PagePanelLayout, { props: { panel: { ...panel, ...given } }, slots });
+function draw(given: Partial<PagePanelData> = {}, isPanelAlone = false) {
+    return mount(PagePanelLayout, { props: { panel: { ...panel, ...given }, isPanelAlone }, slots });
 }
 
 describe("PagePanelLayout", () => {
@@ -42,6 +42,14 @@ describe("PagePanelLayout", () => {
 
         const tabs = view.findAll("[data-page-panel-tabs] [role=tab]");
         expect(tabs.map((tab) => tab.attributes("href"))).toEqual(["/pages/1/first", "/pages/1/second"]);
+    });
+
+    it("gives the open child page the place of the page, which stays as it is", () => {
+        const view = draw({ openKey: "first" }, true);
+
+        expect(view.get("p").element.parentElement?.classList.contains("hidden")).toBe(true);
+        expect(view.find('[role="separator"]').exists()).toBe(false);
+        expect(view.get("[data-page-panel]").text()).toContain("The child page");
     });
 
     it("closes to the page without its panel, and offers no close where there is none", async () => {

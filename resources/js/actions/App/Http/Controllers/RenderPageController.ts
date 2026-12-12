@@ -2871,6 +2871,68 @@ RenderPageController0ad67968511ca3af21ee49a65d71d031.head = (args: { script: str
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+const RenderPageController890da67d8425b1d323bdc349d5d69e33 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController890da67d8425b1d323bdc349d5d69e33.url(args, options),
+    method: 'get',
+})
+
+RenderPageController890da67d8425b1d323bdc349d5d69e33.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/flow',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+RenderPageController890da67d8425b1d323bdc349d5d69e33.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return RenderPageController890da67d8425b1d323bdc349d5d69e33.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+RenderPageController890da67d8425b1d323bdc349d5d69e33.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController890da67d8425b1d323bdc349d5d69e33.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/scripts/{script}/flow'
+*/
+RenderPageController890da67d8425b1d323bdc349d5d69e33.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController890da67d8425b1d323bdc349d5d69e33.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 const RenderPageController6bae3b6f446a228a511880f38855677c = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3608,6 +3670,7 @@ const RenderPageController = {
     '/memories/{memory}': RenderPageControllerad0526064a106252f744c24040219d8b,
     '/scripts': RenderPageControllere01f7fa0166704d728762cc90ac64200,
     '/scripts/{script}': RenderPageController0ad67968511ca3af21ee49a65d71d031,
+    '/scripts/{script}/flow': RenderPageController890da67d8425b1d323bdc349d5d69e33,
     '/scripts/{script}/test': RenderPageController6bae3b6f446a228a511880f38855677c,
     '/login': RenderPageControllerb6041c76e8e1cd791f8f89d035d48611,
     '/login/code': RenderPageController9e779959ab583f8eda7eff35e243b367,

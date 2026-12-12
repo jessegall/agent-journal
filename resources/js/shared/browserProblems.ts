@@ -11,7 +11,9 @@ const problems = shallowRef<readonly BrowserProblem[]>([]);
 export const browserProblems = readonly(problems);
 
 export function recordBrowserProblem(problem: BrowserProblem): void {
-    const others = problems.value.filter(({ message, source }) => message !== problem.message || source !== problem.source);
+    const others = problems.value.filter(
+        ({ message, source }) => message !== problem.message || source !== problem.source,
+    );
     problems.value = [problem, ...others].slice(0, BROWSER_PROBLEM_LIMIT);
 }
 

@@ -16,6 +16,7 @@ use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
+use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
@@ -119,6 +120,7 @@ final readonly class ScriptsDomain implements Domain
         return [
             ScriptPanelPageLayout::class => [
                 ScriptCompilationPage::class,
+                ScriptFlowPage::class,
                 ScriptTestPage::class,
             ],
         ];

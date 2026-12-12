@@ -10,8 +10,8 @@ use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A script with the check of its working copy beside it: its problems and the flow of the compiled script. It is the
- * page the address of the script alone opens.
+ * A script with the check of its working copy beside it: its problems, when it has any. It is the page the address of the
+ * script alone opens.
  */
 #[TypeScript]
 final class ScriptCompilationPage extends ScriptPanelPageLayout
