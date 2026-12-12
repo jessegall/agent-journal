@@ -87,6 +87,7 @@ use Tools\Refactoring\PHP\Tools\Names\RenameMember;
 use Tools\Refactoring\PHP\Tools\Names\ScreenTextAccepter;
 use Tools\Refactoring\PHP\Tools\Names\SharedPrefixRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
+use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
 use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
 use Tools\Refactoring\PHP\Tools\Tests\ToolFixtureRecorder;
@@ -143,6 +144,7 @@ final class RefactorToolRegistry
         'rename' => NameRenamer::class,
         'accept-screen-texts' => ScreenTextAccepter::class,
         'rename-member' => RenameMember::class,
+        'text-keys' => TextKeyWriter::class,
 
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
