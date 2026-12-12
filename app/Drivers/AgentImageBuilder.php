@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Docker\Contracts\DockerImage as DockerImageContract;
+use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Dtos\DockerImage;
 use Illuminate\Filesystem\Filesystem;
 
@@ -23,7 +23,7 @@ final readonly class AgentImageBuilder
     /**
      * Gives the Docker image for a provider's agent program, built from the shared and the provider's own files.
      */
-    public function imageFor(string $provider): DockerImageContract
+    public function imageFor(string $provider): Contracts\DockerImage
     {
         $contents = $this->contentsFor($provider);
         $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));

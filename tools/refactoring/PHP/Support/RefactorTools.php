@@ -30,6 +30,7 @@ use Tools\Refactoring\PHP\Tools\MoveClasses;
 use Tools\Refactoring\PHP\Tools\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\NameClosures;
 use Tools\Refactoring\PHP\Tools\NameIfConditions;
+use Tools\Refactoring\PHP\Tools\NamespaceImports;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\QueryOptionCalls;
@@ -92,6 +93,7 @@ final class RefactorTools
         'local-argument-renames' => LocalArgumentRenames::class,
         'domain-commands' => DomainCommands::class,
         'driver-classes' => DriverClasses::class,
+        'namespace-imports' => NamespaceImports::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

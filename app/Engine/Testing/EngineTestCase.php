@@ -7,8 +7,8 @@ namespace App\Engine\Testing;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
@@ -111,7 +111,7 @@ abstract class EngineTestCase extends TestCase
 
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);
-        $this->app->forgetInstance(EngineCommandBus::class);
+        $this->app->forgetInstance(Bus\CommandBus::class);
     }
 
     /**

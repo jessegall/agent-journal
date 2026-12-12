@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors\Models;
 
-use App\Engine\Actors\Contracts\Actor as ActorContract;
+use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
 use Domain\Core\Actors\Events\ActorCreated;
 use Domain\Core\Actors\Resources\ActorResource;
@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Table('actors')]
-final class Actor extends RootModel implements ActorContract
+final class Actor extends RootModel implements Contracts\Actor
 {
     // ----------[ Constructors ]----------
 

@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use Attribute;
-use Illuminate\Console\Command as ConsoleCommand;
+use Illuminate\Console;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         'dto' => Dto::class,
         'resource' => Resource::class,
         'command' => Command::class,
-        'console' => ConsoleCommand::class,
+        'console' => Console\Command::class,
         'handler' => CommandHandler::class,
         'provider' => ServiceProvider::class,
         'model' => Model::class,

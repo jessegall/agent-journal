@@ -18,7 +18,7 @@ use Domain\Chat\Support\ToolUseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use PhpOption\None;
 use PhpOption\Option;
@@ -200,7 +200,7 @@ final class ChatMark extends RootModel
     protected function newestPerInbox(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds)->whereNotExists(
-            static fn (QueryBuilder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'),
+            static fn (Query\Builder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'),
         );
     }
 

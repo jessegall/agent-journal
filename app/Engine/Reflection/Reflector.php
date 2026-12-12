@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Reflection;
 
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
-use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use App\Engine\Reflection\Exceptions\MethodMissing;
@@ -33,9 +32,9 @@ use UnitEnum;
  *
  * @template-covariant T of object
  *
- * @implements ReflectorContract<T>
+ * @implements Contracts\Reflector<T>
  */
-final class Reflector implements ReflectorContract
+final class Reflector implements Contracts\Reflector
 {
     use InspectsDeclaredAttributes;
 

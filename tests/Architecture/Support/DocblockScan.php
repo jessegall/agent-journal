@@ -9,7 +9,7 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitorAbstract;
-use PHPStan\PhpDocParser\Ast\NodeTraverser as DocblockTraverser;
+use PHPStan\PhpDocParser\Ast;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\ConstExprParser;
 use PHPStan\PhpDocParser\Parser\PhpDocParser;
@@ -80,7 +80,7 @@ final class DocblockScan extends NodeVisitorAbstract
             $this->resolver->getNameContext(),
         );
 
-        new DocblockTraverser([$typeCollector])->traverse([$docblock]);
+        new Ast\NodeTraverser([$typeCollector])->traverse([$docblock]);
 
         return $typeCollector->uses;
     }

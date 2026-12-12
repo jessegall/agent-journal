@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
+use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
@@ -54,7 +54,7 @@ final class DriverServiceProvider extends ServiceProvider
         );
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
-        $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);
+        $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
     }
 
     /**

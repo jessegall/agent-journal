@@ -6,7 +6,6 @@ namespace App\Engine\Docker;
 
 use App\Engine\Docker\Concerns\RunsTemporaryContainers;
 use App\Engine\Docker\Contracts\DockerImage;
-use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\Container;
@@ -21,7 +20,7 @@ use Illuminate\Log\LogManager;
  * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
  * duration.
  */
-final readonly class LoggingDockerService implements DockerServiceContract
+final readonly class LoggingDockerService implements Contracts\DockerService
 {
     use RunsTemporaryContainers;
 

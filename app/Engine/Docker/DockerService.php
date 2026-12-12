@@ -6,7 +6,6 @@ namespace App\Engine\Docker;
 
 use App\Engine\Docker\Concerns\RunsTemporaryContainers;
 use App\Engine\Docker\Contracts\DockerImage;
-use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\Container;
@@ -22,7 +21,7 @@ use App\Engine\Docker\Exceptions\MountsRefused;
 /**
  * Docker for the journal: decides what to request from the Docker Engine API and sends it through the DockerClient.
  */
-final readonly class DockerService implements DockerServiceContract
+final readonly class DockerService implements Contracts\DockerService
 {
     use RunsTemporaryContainers;
 

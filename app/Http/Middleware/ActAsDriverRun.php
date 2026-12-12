@@ -10,7 +10,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpFoundation\Response as SentResponse;
+use Symfony\Component\HttpFoundation;
 
 /**
  * Lets a running program reach the journal as its run's actor, named by the token its run was opened with; a request
@@ -23,7 +23,7 @@ final readonly class ActAsDriverRun
     /**
      * Acts as the run's actor for the request, or refuses it.
      */
-    public function handle(Request $request, Closure $next): SentResponse
+    public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
         $token = (string) $request->bearerToken();
         $run = DriverRun::query()->withToken($token)->first();

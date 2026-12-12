@@ -10,11 +10,11 @@ use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PHPUnit\Framework\Assert;
+use Tests\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\TestCase as ArchitectureTestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -146,7 +146,7 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
 
         // The architecture tests' own assertion takes its failure message as PHPUnit's do.
         if (! $assert->hasMethod($name)) {
-            $assert = ParsedFile::reflectionOf(ArchitectureTestCase::class);
+            $assert = ParsedFile::reflectionOf(Architecture\TestCase::class);
         }
 
         if (! $assert->hasMethod($name)) {

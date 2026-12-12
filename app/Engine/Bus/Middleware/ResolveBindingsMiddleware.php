@@ -11,7 +11,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandEnvelope;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
+use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\RootModel;
 use App\Engine\Reflection\DeclaredType;
@@ -25,7 +25,7 @@ use Closure;
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to the parameters of handle().
  */
-final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContract
+final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddleware
 {
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.

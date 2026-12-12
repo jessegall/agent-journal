@@ -19,7 +19,7 @@ use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Illuminate\Contracts\Queue\Queue as JobQueue;
+use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 
@@ -90,7 +90,7 @@ final class RunAccountLoginTest extends EngineTestCase
      */
     private function runLogin(AccountLogin $login): void
     {
-        $queue = $this->app->make(JobQueue::class);
+        $queue = $this->app->make(Contracts\Queue\Queue::class);
         $launcher = $this->app->make(LoginLauncher::class);
         new RunAccountLogin($login->id)->handle($launcher, $queue);
         Queue::assertPushed(WatchAccountLogin::class, function (WatchAccountLogin $watch) use ($launcher, $queue): bool {

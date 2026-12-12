@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
-use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
+use Illuminate\Foundation\Testing;
 use PhpParser\Node\Stmt\Class_;
-use PHPUnit\Framework\TestCase as PhpUnitTestCase;
+use PHPUnit\Framework;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
@@ -88,7 +88,7 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
                 return [new FixtureCase('method collisions are reported without loading the test class', ['tests/Fixtures/TestMethods/NoteCase.php'], [['class' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'parent' => 'Illuminate\Foundation\Testing\TestCase', 'methods' => []], ['class' => 'Tests\Fixtures\TestMethods\NoteCase', 'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'methods' => [['name' => 'post', 'line' => 13, 'protected' => false], ['name' => 'AssertSame', 'line' => 15, 'protected' => true], ['name' => 'setUp', 'line' => 17, 'protected' => true], ['name' => 'postNote', 'line' => 19, 'protected' => false]]]])];
             }
 
-            private const array FRAMEWORK_TEST_CASES = [LaravelTestCase::class, PhpUnitTestCase::class];
+            private const array FRAMEWORK_TEST_CASES = [Testing\TestCase::class, Framework\TestCase::class];
 
             private const array LIFECYCLE_HOOKS = [
                 'setUp',

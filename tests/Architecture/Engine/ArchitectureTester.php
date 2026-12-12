@@ -113,6 +113,7 @@ use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
+use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
@@ -388,6 +389,7 @@ final class ArchitectureTester
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
         DriverKeyValidator::class,
+        ImportAliasValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,

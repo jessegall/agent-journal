@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
 
@@ -362,7 +362,7 @@ final readonly class ModelWriteRule
         }
 
         // A call on an unknown object that a query builder answers without writing, such as select, is a read.
-        if (! ModelWriteScan::isWrite($method) && Reflector::of(QueryBuilder::class)->hasMethod($method)) {
+        if (! ModelWriteScan::isWrite($method) && Reflector::of(Query\Builder::class)->hasMethod($method)) {
             return null;
         }
 

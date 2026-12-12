@@ -14,3 +14,6 @@
   and the hooks in `tools/model-docs`) and the scopes stub file. State a column type the generator cannot know with an
   `@column <name> <type>` line in the model's `casts()` doc comment, and declare a count a scope selects as an integer
   cast. After changing a model, a scope or a name, run `composer models:docs` and `composer ide:helpers`.
+- A class is imported under its own name. Two classes of one name are told apart by importing their namespaces
+  (`use App\Drivers\Claude;` and `Claude\TerminalDriver`), never by an alias (`ImportAliasValidator`,
+  `php tools/refactor namespace-imports --apply`).

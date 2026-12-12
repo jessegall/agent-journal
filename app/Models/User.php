@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Events\UserCreated;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Foundation\Auth;
 use Illuminate\Support\Carbon;
 
 /**
@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Table('users')]
-final class User extends Authenticatable implements Actor
+final class User extends Auth\User implements Actor
 {
     use HasUlids;
 

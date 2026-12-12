@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use App\Engine\Actors\Contracts\CurrentActor as CurrentActorContract;
+use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
-use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
-use App\Engine\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
@@ -38,7 +37,7 @@ final class EngineServiceProvider extends ServiceProvider
     /**
      * The middleware every command passes on its way to its handler, in order.
      *
-     * @var list<class-string<CommandMiddlewareContract>>
+     * @var list<class-string<Bus\Contracts\CommandMiddleware>>
      */
     private const array MIDDLEWARE = [
         ResolveBindingsMiddleware::class,
@@ -154,9 +153,9 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
-        $this->app->alias(CurrentActor::class, CurrentActorContract::class);
+        $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
         $this->app->scoped(CommandBus::class);
-        $this->app->alias(CommandBus::class, CommandBusContract::class);
+        $this->app->alias(CommandBus::class, Bus\Contracts\CommandBus::class);
     }
 
     /**
@@ -184,7 +183,7 @@ final class EngineServiceProvider extends ServiceProvider
     /**
      * The command middleware, made in their order.
      *
-     * @return list<CommandMiddlewareContract>
+     * @return list<Bus\Contracts\CommandMiddleware>
      */
     private function middleware(): array
     {

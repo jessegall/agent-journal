@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Foundation\Testing;
 use Tests\Architecture\Engine\ArchitectureAssertions;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\TimeLimits\TestAlarm;
@@ -15,7 +15,7 @@ use Tests\Support\TimeLimits\TestAlarm;
  * The base of an architecture test that checks the whole project: the application as it boots, on the engine and the
  * domains built on it, with no database.
  */
-abstract class TestCase extends BaseTestCase
+abstract class TestCase extends Testing\TestCase
 {
     use ArchitectureAssertions;
 

@@ -11,7 +11,7 @@ use ParaTest\RunnerInterface;
 use ParaTest\WrapperRunner\SuiteLoader;
 use ParaTest\WrapperRunner\WrapperRunner;
 use ParaTest\WrapperRunner\WrapperWorker;
-use PHPUnit\TestRunner\TestResult\Facade as TestResultFacade;
+use PHPUnit\TestRunner\TestResult;
 use PHPUnit\Util\ExcludeList;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -115,7 +115,7 @@ final class CrashTolerantRunner implements RunnerInterface
         return Closure::bind(function (Closure $crashed, Closure $forget): int {
             ExcludeList::addDirectory(InstalledVersions::getInstallPath('brianium/paratest').'/src');
             $suiteLoader = new SuiteLoader($this->options, $this->output, $this->codeCoverageFilterRegistry);
-            $result = TestResultFacade::result();
+            $result = TestResult\Facade::result();
 
             $this->pending = $suiteLoader->tests;
             $this->printer->setTestCount($suiteLoader->testCount);

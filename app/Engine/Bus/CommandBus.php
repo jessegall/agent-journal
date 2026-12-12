@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use Generator;
-use Illuminate\Contracts\Bus\Dispatcher as JobDispatcher;
+use Illuminate\Contracts\Bus;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
+use Illuminate\Contracts\Events;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Pipeline\Pipeline;
@@ -22,7 +21,7 @@ use Throwable;
  * Runs a command through its middleware to its handler in its own transaction, then, once the transaction has
  * committed, sends in order what the command's models raised and what its handler yielded.
  */
-final class CommandBus implements CommandBusContract
+final class CommandBus implements Contracts\CommandBus
 {
     private Command|null $running = null;
 
@@ -35,8 +34,8 @@ final class CommandBus implements CommandBusContract
         private readonly HandlerRegistry $handlers,
         private readonly MessageCollector $messages,
         private readonly ConnectionInterface $database,
-        private readonly EventDispatcher $events,
-        private readonly JobDispatcher $jobs,
+        private readonly Events\Dispatcher $events,
+        private readonly Bus\Dispatcher $jobs,
         private readonly array $middleware,
     ) {}
 

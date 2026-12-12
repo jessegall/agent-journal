@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
-use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Contracts\TypeReflector;
 use Closure;
@@ -17,7 +16,7 @@ use PhpOption\Some;
  */
 final readonly class CachedReflectorFactory implements ReflectorFactory, TypeReflector
 {
-    public function of(string|object $type): ReflectorContract
+    public function of(string|object $type): Contracts\Reflector
     {
         return $this->make($type);
     }
