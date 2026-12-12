@@ -81,6 +81,14 @@ final class ToolUseLabel
     }
 
     /**
+     * The tool's own name, a journal tool's without the journal's prefix: tasks_create.
+     */
+    public static function nameOf(string $toolName): string
+    {
+        return Str::chopStart($toolName, self::JOURNAL_PREFIX);
+    }
+
+    /**
      * A journal tool's words from its name, subject first and verb last: tasks_create is Created a task.
      *
      * @return string

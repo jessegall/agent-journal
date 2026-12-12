@@ -15,6 +15,7 @@ use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Presence\Listeners\SetStaleActorsOffline;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
@@ -22,6 +23,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\DriverRunHookLog;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Listeners\LoadClassificationDatabase;
 use App\Engine\Shell\Listeners\RecordShellCall;
@@ -69,6 +71,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
+        DriverRunStarted::class => [RecordRunStartSign::class],
         Looping::class => [
             RecordWorkerHeartbeat::class,
             SetStaleActorsOffline::class,

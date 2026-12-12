@@ -9,7 +9,6 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,26 +62,24 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The newest tool the runs of the subject asked to use; none when they asked for none.
-     *
-     * @return Option<DriverRunHookCallResource>
-     */
-    public function newestToolRequestOf(string $prefix, string $id): Option
-    {
-        $runs = self::runsOf($prefix, $id);
-        $requests = $runs->flatMap->toolRequests(1)->values()->all();
-
-        return Option::fromArraysValue($requests, 0);
-    }
-
-    /**
-     * The newest run of the subject that is still open; none when every run ended.
+     * The run whose turn works for the subject now; none when no turn runs.
      *
      * @return Option<DriverRun>
      */
-    public function openRunOf(string $prefix, string $id): Option
+    public function workingRunOf(string $prefix, string $id): Option
     {
-        return DriverRun::query()->withSubject($prefix, $id)->open()->newestFirst()->option();
+        return DriverRun::query()->withSubject($prefix, $id)->working()->option();
+    }
+
+    /**
+     * The subjects among these that a turn works for now.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public function workingSubjectsOf(string $prefix, array $ids): array
+    {
+        return DriverRun::query()->withSubjects($prefix, $ids)->working()->pluck('subject')->values()->all();
     }
 
     /**

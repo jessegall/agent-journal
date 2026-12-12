@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Wrapping\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Shell\Support\FolderRemover;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -19,16 +20,13 @@ final class WrappedSegmentData extends JournalData
     ) {}
 
     /**
-     * This segment with the agent's working folder taken out of its text, so it reads as written in that folder.
+     * This segment with the folders taken out of its text, so it reads as written inside them.
+     *
+     * @param  list<string>  $folders
+     * @return self
      */
-    public function withoutFolder(string $folder): self
+    public function withoutFolders(array $folders): self
     {
-        if ($folder === '') {
-            return $this;
-        }
-
-        $text = str_replace([rtrim($folder, '/').'/', rtrim($folder, '/')], ['', '.'], $this->text);
-
-        return new self($this->id, $text);
+        return new self($this->id, FolderRemover::remove($this->text, $folders));
     }
 }

@@ -22,9 +22,9 @@ trait SeedsToolCalls
     /**
      * Starts a run of the chat's agent and gives its id.
      */
-    protected function startChatRun(Actor $actor, string $inboxId): string
+    protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class);
+        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf($token), driver: StreamJsonDriver::class);
 
         return $this->dispatch($command)->id;
     }

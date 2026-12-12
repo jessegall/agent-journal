@@ -22,14 +22,15 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      */
     public function __construct(
-        public readonly string $active,
         public readonly bool $isWorking,
+        public readonly string $restingLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agent,
         public readonly string $menuLabel,
         public readonly string $openAgentLabel,
         public readonly string $activityLabel,
         public readonly string $terminalLabel,
+        public readonly string $workingLabel,
         public readonly string $thinkingLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $stop,

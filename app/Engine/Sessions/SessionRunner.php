@@ -36,10 +36,7 @@ final readonly class SessionRunner
     {
         $start = $this->driverStartFor($agent, $settings);
         $collector = new TurnCollector();
-        $token = Str::random(self::TOKEN_LENGTH);
-        $driverRun = $this->openDriverRun($agent, $settings, $token);
-        $sessionId = $this->runTurn($start, $settings, $token, $prompt, $collector);
-        $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
+        $sessionId = $this->runTurn($agent, $start, $settings, $prompt, $collector);
         $this->recordSession($agent, $settings, $sessionId);
 
         return $collector->reply();
@@ -77,17 +74,40 @@ final readonly class SessionRunner
     }
 
     /**
-     * Runs one turn of the prompt on the driver with the run's token, and gives the session the program ran in.
+     * Runs one turn of the prompt under a driver run of its own, which ends with the turn also when the program fails,
+     * and gives the session the program ran in.
      */
     private function runTurn(
+        Actor $agent,
         DriverStartOptions $start,
         SessionSettings $settings,
-        string $token,
         string $prompt,
         TurnCollector $collector,
     ): string {
+        $token = Str::random(self::TOKEN_LENGTH);
+        $driverRun = $this->openDriverRun($agent, $settings, $token);
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
-        $run = $this->drivers->driverFor($settings->driver)->start($tokenedStart, $collector);
+
+        try {
+            return $this->runProgram($tokenedStart, $settings->driver, $prompt, $collector);
+        } finally {
+            $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
+        }
+    }
+
+    /**
+     * Runs the driver's program on the prompt until it stops, and gives the session it ran in.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return string
+     */
+    private function runProgram(
+        DriverStartOptions $start,
+        string $driver,
+        string $prompt,
+        TurnCollector $collector,
+    ): string {
+        $run = $this->drivers->driverFor($driver)->start($start, $collector);
         $run->send($prompt);
         $run->stop();
 

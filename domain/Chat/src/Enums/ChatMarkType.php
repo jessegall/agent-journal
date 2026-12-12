@@ -34,12 +34,4 @@ enum ChatMarkType: string
             self::Question => Icon::Question,
         };
     }
-
-    /**
-     * Whether a chat whose newest mark is of this type has its agent at work.
-     */
-    public function isWorking(): bool
-    {
-        return $this === self::Working || $this === self::Using;
-    }
 }

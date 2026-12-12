@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Models\User;
+use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\ChatAgentActivityData;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Events\Dispatcher;
+
+/**
+ * What each agent ran in its current turn, the newest last, kept for a page that opens and sent to every open chat page.
+ */
+final readonly class AgentActivityFeed
+{
+    /**
+     * How many of an agent's latest activities each broadcast carries.
+     */
+    private const int RECENT_LIMIT = 20;
+
+    /**
+     * How long one activity may hold, and wait for, the agent's list, in seconds; the commands of one pipeline start
+     * together.
+     */
+    private const int LOCK_SECONDS_LIMIT = 5;
+
+    /**
+     * How long an agent's latest activities are kept, in seconds.
+     */
+    private const int KEPT_SECONDS_LIMIT = 3600;
+
+    public function __construct(private Dispatcher $events, private CacheManager $cache) {}
+
+    /**
+     * Adds the activity to its agent's latest and sends them to every user's chat pages.
+     */
+    public function add(ChatAgentActivityData $activity): void
+    {
+        $lock = $this->cache->lock(self::keyOf($activity->actorId).':lock', self::LOCK_SECONDS_LIMIT);
+        $recent = $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->appended($activity));
+
+        foreach (User::query()->pluck('id') as $userId) {
+            $this->events->dispatch(new ChatAgentActivityShown((string) $userId, $recent));
+        }
+    }
+
+    /**
+     * The latest activities of the agent's turn, the newest last; none when it ran nothing yet.
+     *
+     * @return list<ChatAgentActivityData>
+     */
+    public function recentOf(string $actorId): array
+    {
+        /**
+         * @var list<array{key: string, actorId: string, program: string, arguments: string|null}> $kept
+         */
+        $kept = $this->cache->get(self::keyOf($actorId), []);
+
+        $recent = ChatAgentActivityData::collect($kept);
+
+        return array_values($recent);
+    }
+
+    /**
+     * Forgets what the agent ran, as a new turn starts.
+     */
+    public function clear(string $actorId): void
+    {
+        $this->cache->forget(self::keyOf($actorId));
+    }
+
+    /**
+     * Adds an activity to the agent's kept latest ones, for a caller that holds the agent's lock.
+     *
+     * @return list<ChatAgentActivityData>
+     */
+    private function appended(ChatAgentActivityData $activity): array
+    {
+        $recent = array_slice([...$this->recentOf($activity->actorId), $activity], -self::RECENT_LIMIT);
+        $stored = array_map(self::arrayOf(...), $recent);
+        $this->cache->put(self::keyOf($activity->actorId), $stored, self::KEPT_SECONDS_LIMIT);
+
+        return $recent;
+    }
+
+    /**
+     * An activity as the cache keeps it: plain values, since the cache restores no objects.
+     *
+     * @return array<string, mixed>
+     */
+    private static function arrayOf(ChatAgentActivityData $activity): array
+    {
+        return $activity->toArray();
+    }
+
+    /**
+     * The cache key of an agent's latest activities.
+     */
+    private static function keyOf(string $actorId): string
+    {
+        return "chat-agent-activity:{$actorId}";
+    }
+}

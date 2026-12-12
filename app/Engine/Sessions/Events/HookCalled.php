@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Events;
 
 use App\Engine\Drivers\ShellCall;
+use App\Engine\States\Enums\HookType;
 use PhpOption\Option;
 
 /**
@@ -30,6 +31,14 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $toolUseId,
         public Option $response,
     ) {}
+
+    /**
+     * Whether the agent requests to use a tool with this call.
+     */
+    public function isToolRequest(): bool
+    {
+        return HookType::tryFrom($this->event) === HookType::ToolRequested;
+    }
 
     /**
      * The id of the shell call the hook carries, or none for any other tool.

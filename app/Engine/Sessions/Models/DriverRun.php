@@ -14,6 +14,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
 
@@ -51,10 +53,11 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
- * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $prefix, string $id)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(string $prefix, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
+ * @method static \App\Engine\Domains\ModelQuery<static> working()
  *
  * @mixin \Eloquent
  */
@@ -96,6 +99,7 @@ final class DriverRun extends RootModel
         $run->token_hash = $tokenHash;
         $run->driver = $driver;
         $run->save();
+        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject));
 
         return $run;
     }
@@ -348,14 +352,33 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those that have not ended.
+     * Limits the runs to those whose turn runs now: the newest run of its subject, not ended, of an actor that is
+     * online. A run a lost worker left open is none of these once its agent is offline or runs again.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function open(Builder $query): void
+    protected function working(Builder $query): void
     {
-        $query->where('is_ended', false);
+        $query->where('is_ended', false)->whereNotExists(
+            static fn (Query\Builder $newer) => $newer->from('driver_runs as newer')->whereColumn('newer.subject', 'driver_runs.subject')->whereColumn('newer.id', '>', 'driver_runs.id'),
+        )->whereExists(
+            static fn (Query\Builder $presence) => $presence->from('actor_presences')->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')->where('is_online', true),
+        );
+    }
+
+    /**
+     * Limits the runs to those of the subjects the prefix and ids name.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withSubjects(Builder $query, string $prefix, array $ids): void
+    {
+        $subjects = array_map(static fn (string $id): string => $prefix.$id, $ids);
+
+        $query->whereIn('subject', $subjects);
     }
 
     /**

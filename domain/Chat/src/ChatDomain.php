@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -26,12 +27,14 @@ use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\ShowAgentActivity;
+use Domain\Chat\Listeners\ShowAgentToolCall;
 use Domain\Chat\Listeners\ShowAgentWait;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -90,6 +93,10 @@ final readonly class ChatDomain implements Domain
         return [
             HookCalled::class => [
                 MarkToolUse::class,
+                ShowAgentToolCall::class,
+            ],
+            DriverRunStarted::class => [
+                ClearAgentActivity::class,
             ],
             ShellSegmentStarted::class => [
                 ShowAgentActivity::class,

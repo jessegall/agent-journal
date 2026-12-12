@@ -7,8 +7,8 @@ import ChatAgentMenu from "./ChatAgentMenu.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
- * The bar under a chat's composer: on the left what the agent is doing now, each command it starts rolling up into
- * place, thinking after a quiet while, or idle; on the right the agent and its menu.
+ * The bar under a chat's composer: on the left that the agent works, with each tool and command it runs rolling up into place, that
+ * it thinks after a quiet while, what it waits for, or that it is idle or offline; on the right the agent and its menu.
  */
 const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatAgentActivityData[] }>(), {
     activity: () => [],
@@ -16,36 +16,32 @@ const props = withDefaults(defineProps<{ bar: ChatAgentBarData; activity?: ChatA
 const emit = defineEmits<{ activity: []; terminal: [] }>();
 
 const queue = useActivityQueue();
-const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
-// A started command means the agent works, even before the bar's own reload says so.
-const isRolling = computed(() => queue.shown.value !== null || (queue.isThinking.value && props.bar.isWorking));
-const lineKey = computed(() => (queue.isThinking.value ? "thinking" : (queue.shown.value?.key ?? "none")));
+const turnLabel = computed(() => (queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel));
+const command = computed(() => (queue.isThinking.value ? null : queue.shown.value));
+const queuedKeys = new Set<string>();
 
-// The commands already queued or seen when the page loaded, so a list delivered again adds only what is new.
-const queuedKeys = new Set<string>(props.activity.map((activity) => activity.key));
+/** Queues the activities of this chat's agent it has not queued before: a list is delivered again with each new one. */
+function queueNew(activities: ChatAgentActivityData[]): void {
+    for (const activity of activities) {
+        const isNew = activity.actorId === props.bar.agent?.actorId && !queuedKeys.has(activity.key);
 
-watch(
-    () => props.activity,
-    (activities) => {
-        for (const activity of activities) {
-            const isNew = activity.actorId === props.bar.agent?.actorId && !queuedKeys.has(activity.key);
-
-            if (isNew) {
-                queuedKeys.add(activity.key);
-                queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
-            }
+        if (isNew) {
+            queuedKeys.add(activity.key);
+            queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
         }
-    },
-    { deep: true },
-);
+    }
+}
+
+// A page opened in the middle of a turn shows the turn's latest activity at once, never the ones before it.
+props.activity.slice(0, -1).forEach((activity) => queuedKeys.add(activity.key));
+queueNew(props.activity);
+
+watch(() => props.activity, queueNew, { deep: true });
 
 watch(
     () => props.bar.isWorking,
-    (isWorking) => {
-        if (!isWorking) {
-            queue.clear();
-        }
-    },
+    (isWorking) => (isWorking ? queue.start() : queue.clear()),
+    { immediate: true },
 );
 </script>
 
@@ -53,18 +49,23 @@ watch(
     <div class="flex min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
         <span class="flex min-w-0 items-center gap-2">
             <span class="relative flex min-w-0 items-center overflow-hidden font-mono" data-running-command>
-                <template v-if="isRolling">
-                    <Transition name="roll" mode="out-in">
-                        <span :key="lineKey" class="min-w-0 truncate text-small text-text-2" data-chat-activity-line>
-                            <template v-if="queue.isThinking.value">{{ bar.thinkingLabel }}</template>
-                            <template v-else>
-                                <span data-chat-activity-program>{{ queue.shown.value?.program }}</span>
-                                <span class="ml-1.5 text-[10.5px] text-text-3" data-chat-activity-arguments>
-                                    {{ queue.shown.value?.arguments }}</span
-                                >
-                            </template>
-                        </span>
-                    </Transition>
+                <template v-if="bar.isWorking">
+                    <span class="flex min-w-0 items-center gap-2">
+                        <StateBadge :label="turnLabel" tone="busy" data-chat-turn />
+                        <Transition name="roll" mode="out-in">
+                            <span
+                                v-if="command !== null"
+                                :key="command.key"
+                                class="min-w-0 truncate text-small text-text"
+                                data-chat-activity-line
+                            >
+                                <span data-chat-activity-program>{{ command.program }}</span>
+                                <span class="ml-1.5 text-[10.5px] text-text-3" data-chat-activity-arguments>{{
+                                    command.arguments
+                                }}</span>
+                            </span>
+                        </Transition>
+                    </span>
                 </template>
                 <template v-else-if="bar.waitingFor !== null">
                     <span class="flex min-w-0 items-center" data-chat-waiting>
@@ -75,7 +76,7 @@ watch(
                     </span>
                 </template>
                 <template v-else>
-                    <StateBadge :label="bar.active" :tone="tone" />
+                    <StateBadge :label="bar.restingLabel" tone="quiet" />
                 </template>
             </span>
             <template v-if="bar.stop !== null">

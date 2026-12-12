@@ -140,7 +140,9 @@ function isContinuedAt(index: number): boolean {
     return turns.value[index + 1]?.continuesRun === true;
 }
 
-// Showing the chat reads its messages, so its tab's unread count clears as new ones arrive.
+const newestMessageId = computed(() => props.entries.findLast((entry) => entry.type === "message")?.id);
+
+// Showing the chat reads its messages, so its tab's unread count clears as each new one arrives.
 function markRead(): void {
     router.visit(readChat(props.layout.currentKey), { preserveScroll: true, preserveState: true, only: ["layout"] });
 }
@@ -174,7 +176,7 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(() => props.entries, markRead, { immediate: true });
+watch([() => props.layout.currentKey, newestMessageId], markRead, { immediate: true });
 </script>
 
 <template>
@@ -266,9 +268,12 @@ watch(() => props.entries, markRead, { immediate: true });
             </div>
         </div>
         <template v-if="openMark !== null">
-            <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel"
+            <ChatMarkDialog
+                :mark="openMark"
+                :when-label="layout.markWhenLabel"
                 :segments-label="layout.markSegmentsLabel"
-                @close="openMark = null" />
+                @close="openMark = null"
+            />
         </template>
         <template #panel="{ panel }">
             <component :is="pageComponent(panel.component)" :panel="panel" :layout="layout" :items="$attrs.items" />

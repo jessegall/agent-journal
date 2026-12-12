@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Support;
+
+/**
+ * Takes folders out of a text, so its paths read as written inside them.
+ */
+final readonly class FolderRemover
+{
+    /**
+     * The text without the folders, the longest first: a path inside one loses it, and the folder itself becomes a dot.
+     *
+     * @param  list<string>  $folders
+     * @return string
+     */
+    public static function remove(string $text, array $folders): string
+    {
+        $names = self::longestFirst($folders);
+
+        return array_reduce($names, self::withoutFolder(...), $text);
+    }
+
+    /**
+     * The names of the folders without their last slash, the longest first; a blank one names no folder.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function longestFirst(array $folders): array
+    {
+        $names = array_map(static fn (string $folder): string => rtrim($folder, '/'), $folders);
+        $named = array_filter($names, static fn (string $name): bool => $name !== '');
+        usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));
+
+        return $named;
+    }
+
+    /**
+     * The text without one folder, never touching a longer name that starts the same.
+     */
+    private static function withoutFolder(string $text, string $name): string
+    {
+        $folder = preg_quote($name, '~');
+        $relative = (string) preg_replace("~(?<![\\w./-]){$folder}/(?=[\\w.*-])~", '', $text);
+
+        return (string) preg_replace("~(?<![\\w./-]){$folder}/?(?![\\w./-])~", '.', $relative);
+    }
+}

@@ -8,8 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Shell\Commands\CreateShellSegments\CreateShellSegmentsCommand;
 use App\Engine\Shell\Commands\UpdateShellSegment\UpdateShellSegmentCommand;
 use App\Engine\Shell\Data\UpdateShellSegmentData;
@@ -65,23 +64,28 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.1.type', 'mark')
             ->where('entries.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.2.text', 'Done')
-            ->where('agentBar.isWorking', true)
-            ->has('agentBar.active'));
+            ->where('agentBar.isWorking', false));
     }
 
     public function test_the_bar_offers_to_stop_the_agent_only_while_it_works(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
-        $idle = $this->get("/chats/{$chat->id}");
-        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
+        $runId = $this->startChatRun($actor, $chat->id);
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
+        $working = $this->get("/chats/{$chat->id}");
+        $this->dispatch(new EndDriverRunCommand($runId));
         $stopUrl = ChatStopData::ofRun($runId)->url;
 
-        $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
+        $working->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentBar.isWorking', true)
+            ->where('agentBar.stop.url', $stopUrl)
+            ->where('layout.tabs.0.isWorking', true));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.stop.url', $stopUrl));
+            ->where('agentBar.isWorking', false)
+            ->where('agentBar.stop', null)
+            ->where('layout.tabs.0.isWorking', false));
     }
 
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void
@@ -105,8 +109,8 @@ final class ChatShowPageTest extends EngineTestCase
         $offline = $this->get("/chats/{$chat->id}");
         $this->dispatch(new UpdateActorPresenceCommand($participant->getKey()));
 
-        $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.active', 'Offline'));
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.active', 'Idle'));
+        $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Offline'));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Idle'));
     }
 
     public function test_your_message_is_read_once_every_different_member_reads_it(): void

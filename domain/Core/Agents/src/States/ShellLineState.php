@@ -28,6 +28,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Mcp\Tools\CreateShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Models\Agent;
 
 /**
  * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
@@ -187,7 +188,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
         $segments = [];
 
         foreach ($wrapped->segments as $segment) {
-            $segments[] = $segment->withoutFolder($folder);
+            $segments[] = $segment->withoutFolders([$folder, Agent::WORKING_FOLDER]);
         }
 
         if (! $wrapped->isWrapped()) {

@@ -5,7 +5,10 @@ import { onBeforeUnmount, ref, type Ref } from "vue";
  */
 export type ShownActivity = { key: string; program: string; arguments: string };
 
-/** The least time a command shows, not counting its animation. */
+/** How long a command takes to roll into place: the old one leaves, then the new one rises. */
+export const ROLL_MS = 330;
+
+/** The least time a command shows once it has rolled into place. */
 export const LONGEST_SHOWING_MS = 250;
 
 /** The least time a command shows however full the queue is. */
@@ -38,12 +41,13 @@ export function showingTime(waiting: number): number {
 }
 
 /**
- * The commands an agent started, shown one at a time for a least time each, and whether it is thinking: nothing new
- * came for five seconds after the last one.
+ * What an agent runs in its turn, shown one at a time for a least time each, and whether it is thinking: nothing new
+ * came for five seconds after the turn started or after the last one.
  */
 export function useActivityQueue(): {
     shown: Ref<ShownActivity | null>;
     isThinking: Ref<boolean>;
+    start: () => void;
     push: (activity: ShownActivity) => void;
     clear: () => void;
 } {
@@ -52,6 +56,13 @@ export function useActivityQueue(): {
     const waiting: ShownActivity[] = [];
     let showingTimer: ReturnType<typeof setTimeout> | null = null;
     let thinkingTimer: ReturnType<typeof setTimeout> | null = null;
+
+    /** Starts a turn in which the agent ran nothing yet. */
+    function start(): void {
+        if (shown.value === null) {
+            startThinkingTimer();
+        }
+    }
 
     function push(activity: ShownActivity): void {
         waiting.push(activity);
@@ -78,7 +89,7 @@ export function useActivityQueue(): {
         shown.value = next;
         isThinking.value = false;
         stopThinkingTimer();
-        showingTimer = setTimeout(showNext, showingTime(waiting.length));
+        showingTimer = setTimeout(showNext, ROLL_MS + showingTime(waiting.length));
     }
 
     function startThinkingTimer(): void {
@@ -109,5 +120,5 @@ export function useActivityQueue(): {
 
     onBeforeUnmount(clear);
 
-    return { shown, isThinking, push, clear };
+    return { shown, isThinking, start, push, clear };
 }

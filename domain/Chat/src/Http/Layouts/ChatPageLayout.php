@@ -9,12 +9,14 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatEntryData;
@@ -26,7 +28,6 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Models\Agent;
@@ -64,6 +65,15 @@ abstract class ChatPageLayout extends PageObject
         ProcessEvent::class,
     ];
 
+    /**
+     * The events that change what the page shows around the conversation.
+     */
+    private const array LAYOUT_EVENTS = [
+        MessageEvent::class,
+        ChatEvent::class,
+        DriverRunEvent::class,
+    ];
+
     #[Hidden, FromContainer(InboxesStore::class)]
     public InboxesStore $inboxes;
 
@@ -72,6 +82,9 @@ abstract class ChatPageLayout extends PageObject
 
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;
+
+    #[Hidden, FromContainer(DriverRunStore::class)]
+    public DriverRunStore $runs;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -112,7 +125,7 @@ abstract class ChatPageLayout extends PageObject
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadOf($this->layoutOf(...), [MessageEvent::class, ChatEvent::class]);
+        get => DataResolver::liveReadOf($this->layoutOf(...), self::LAYOUT_EVENTS);
     }
 
     /**
@@ -205,7 +218,7 @@ abstract class ChatPageLayout extends PageObject
          * @var list<string> $inboxIds
          */
         $inboxIds = $inboxes->modelKeys();
-        $newestMarks = ChatMark::query()->newestPerInbox($inboxIds)->get()->keyBy('inbox_id')->all();
+        $workingSubjects = $this->runs->workingSubjectsOf(ChatSubject::PREFIX, $inboxIds);
         /**
          * @var list<string> $memberIds
          */
@@ -216,12 +229,7 @@ abstract class ChatPageLayout extends PageObject
         foreach (array_reverse($inboxes->all()) as $inbox) {
             $agent = self::agentOf($inbox, $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
-            $newestMark = Option::fromArraysValue($newestMarks, $inbox->id);
-
-            $isWorking = $newestMark->map(
-                static fn (ChatMark $last): bool => $last->type->isWorking(),
-            )->getOrElse(false);
-
+            $isWorking = in_array(ChatSubject::PREFIX.$inbox->id, $workingSubjects, true);
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
         }
 

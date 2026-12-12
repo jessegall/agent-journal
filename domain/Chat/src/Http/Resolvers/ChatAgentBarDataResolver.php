@@ -10,7 +10,6 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -19,7 +18,6 @@ use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Listeners\ShowAgentWait;
-use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentsStore;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -43,6 +41,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     private const string ACTIVITY_LABEL = 'Recent activity';
 
     private const string TERMINAL_LABEL = 'Terminal';
+
+    private const string WORKING_LABEL = 'working';
 
     private const string THINKING_LABEL = 'thinking';
 
@@ -70,19 +70,20 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $inbox = $this->request->record();
         $foundAgent = $this->agentOf($inbox);
         $agent = $foundAgent->map($this->chatAgentOf(...));
-        $isWorking = ChatMark::isAgentWorkingIn($inbox->id);
-        $active = $this->currentActivityOf($inbox->id, $isWorking, $foundAgent);
-        $stop = $this->stopButtonOf($inbox->id, $isWorking);
+        $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...));
+        $isWorking = $stop->isDefined();
+        $restingLabel = $this->restingLabelOf($foundAgent);
 
         return new ChatAgentBarData(
-            $active,
             $isWorking,
+            $restingLabel,
             $agent,
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,
             self::TERMINAL_LABEL,
+            self::WORKING_LABEL,
             self::THINKING_LABEL,
             $stop,
             self::WAITING_LABEL,
@@ -114,21 +115,32 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle or offline.
+     * The way to stop the turn that works for the chat; none when no turn runs.
+     *
+     * @return Option<ChatStopData>
+     */
+    private function stopButtonOf(string $inboxId): Option
+    {
+        $run = $this->runs->workingRunOf(ChatSubject::PREFIX, $inboxId);
+
+        return $run->map(static fn (DriverRun $working): ChatStopData => ChatStopData::ofRun($working->id));
+    }
+
+    /**
+     * What an agent without a running turn is: idle, or offline when it gave no sign for a while.
      *
      * @param  Option<Agent>  $agent
      * @return string
      */
-    private function currentActivityOf(string $inboxId, bool $isWorking, Option $agent): string
+    private function restingLabelOf(Option $agent): string
     {
-        $request = $this->runs->newestToolRequestOf(ChatSubject::PREFIX, $inboxId)->filter(
-            static fn (): bool => $isWorking,
-        );
-
         $isOffline = $agent->filterNot($this->isOnline(...))->isDefined();
-        $resting = $isOffline ? self::OFFLINE : self::IDLE;
 
-        return $request->map(self::toolLabelOf(...))->getOrElse($resting);
+        if ($isOffline) {
+            return self::OFFLINE;
+        }
+
+        return self::IDLE;
     }
 
     /**
@@ -137,26 +149,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     private function isOnline(Agent $agent): bool
     {
         return $this->presence->isOnline($agent->actor_id);
-    }
-
-    /**
-     * The words of a tool request: its detail, such as the command it runs, or the tool's name.
-     */
-    private static function toolLabelOf(DriverRunHookCallResource $request): string
-    {
-        return $request->detail->getOrElse($request->toolName->get());
-    }
-
-    /**
-     * The way to stop the chat's agent: its open run while it works; none while it is idle.
-     *
-     * @return Option<ChatStopData>
-     */
-    private function stopButtonOf(string $inboxId, bool $isWorking): Option
-    {
-        $run = $this->runs->openRunOf(ChatSubject::PREFIX, $inboxId)->filter(static fn (): bool => $isWorking);
-
-        return $run->map(static fn (DriverRun $open): ChatStopData => ChatStopData::ofRun($open->id));
     }
 
     /**

@@ -196,14 +196,6 @@ final class ChatMark extends RootModel
     // ----------[ Queries ]----------
 
     /**
-     * Whether the chat's agent is at work, by the chat's newest mark.
-     */
-    public static function isAgentWorkingIn(string $inboxId): bool
-    {
-        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type->isWorking())->getOrElse(false);
-    }
-
-    /**
      * Whether the chat's newest mark says its agent's turn was stopped.
      */
     public static function isTurnStoppedIn(string $inboxId): bool

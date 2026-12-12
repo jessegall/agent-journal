@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
-import { showingTime, useActivityQueue } from "./useActivityQueue";
+import { ROLL_MS, showingTime, useActivityQueue } from "./useActivityQueue";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -35,14 +35,14 @@ it("shows each command for 250 ms, shorter by 50 ms for each from the fifth wait
     expect(showingTime(19)).toBe(50);
 });
 
-it("shows the commands one after another for their least time", () => {
+it("shows the commands one after another for their least time after they rolled into place", () => {
     const queue = mountedQueue();
 
     queue.push(command("a"));
     queue.push(command("b"));
     expect(queue.shown.value?.key).toBe("a");
 
-    vi.advanceTimersByTime(249);
+    vi.advanceTimersByTime(ROLL_MS + 249);
     expect(queue.shown.value?.key).toBe("a");
 
     vi.advanceTimersByTime(1);
@@ -55,7 +55,7 @@ it("drops the oldest waiting command past twenty", () => {
     for (const key of ["shown", ...Array.from({ length: 21 }, (_, index) => `w${index}`)]) {
         queue.push(command(key));
     }
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(ROLL_MS + 250);
 
     expect(queue.shown.value?.key).toBe("w1");
 });
@@ -64,7 +64,7 @@ it("turns to thinking five seconds after the last command with nothing new", () 
     const queue = mountedQueue();
 
     queue.push(command("a"));
-    vi.advanceTimersByTime(250 + 4999);
+    vi.advanceTimersByTime(ROLL_MS + 250 + 4999);
     expect(queue.isThinking.value).toBe(false);
 
     vi.advanceTimersByTime(1);

@@ -86,7 +86,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The folder the agent works in inside its container: the agent image's scratch folder.
      */
-    private const string WORKING_FOLDER = '/projects/scratch';
+    public const string WORKING_FOLDER = '/projects/scratch';
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
