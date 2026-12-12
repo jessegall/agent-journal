@@ -56,9 +56,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     final protected function actions(): PageActionSetData
     {
-        $create = PageActionData::dialog('New project', 'projects.create');
+        $primary = PageActionData::dialog('New project', 'projects.create');
 
-        return new PageActionSetData($create, $this->recordActions(), [], '');
+        return new PageActionSetData($primary, $this->recordActions(), [], '');
     }
 
     /**

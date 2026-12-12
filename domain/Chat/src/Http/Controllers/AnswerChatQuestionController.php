@@ -25,10 +25,10 @@ final readonly class AnswerChatQuestionController
      */
     public function __invoke(AnswerChatQuestionRequest $request): RedirectResponse
     {
-        $actorId = $this->current->actor()->getKey();
+        $authenticatedActorId = $this->current->actor()->getKey();
         $data = new CreateChatAnswerData($request->answer());
         $this->commands->dispatch(
-            new CreateChatAnswerCommand($actorId, $request->inboxId(), $request->questionId(), $data),
+            new CreateChatAnswerCommand($authenticatedActorId, $request->inboxId(), $request->questionId(), $data),
         );
 
         return $this->redirect->back();

@@ -27,9 +27,9 @@ final class CreateClonedProjectTest extends EngineTestCase
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
         $import = $this->dispatch(new CreateRepositoryImportCommand($owner->getKey(), $account->id, new CreateRepositoryImportData(self::READABLE_REPOSITORY)));
-        $project = new CreateProjectData('hello', $import->folder);
+        $data = new CreateProjectData('hello', $import->folder);
 
-        $cloned = $this->dispatch(new CreateClonedProjectCommand($owner->getKey(), $import->id, $project));
+        $cloned = $this->dispatch(new CreateClonedProjectCommand($owner->getKey(), $import->id, $data));
 
         $this->assertSame(RepositoryImportStatus::Cloned, $cloned->status);
         $this->assertDatabaseHas('projects', ['id' => $cloned->projectId->get(), 'name' => 'hello', 'folder' => $import->folder]);

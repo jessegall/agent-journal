@@ -27,12 +27,12 @@ final readonly class TaskSearch implements SearchProvider
     {
         $address = route('tasks.show', $task->id);
         $record = RecordReference::of($task);
-        $statusLine = Some::create($task->status->value);
+        $line = Some::create($task->status->value);
 
         return new SearchHit(
             $record,
             "#{$task->number} {$task->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

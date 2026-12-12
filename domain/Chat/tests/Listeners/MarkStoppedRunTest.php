@@ -15,9 +15,9 @@ final class MarkStoppedRunTest extends EngineTestCase
 {
     public function test_a_chat_run_asked_to_stop_draws_a_stopped_mark(): void
     {
-        $agent = $this->actor()->getKey();
+        $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $agent, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA'));
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'type' => 'stopped']);
     }

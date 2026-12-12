@@ -27,12 +27,12 @@ final readonly class DocumentSearch implements SearchProvider
     {
         $address = route('documents.show', $document->id);
         $record = RecordReference::of($document);
-        $statusLine = Some::create($document->status->value);
+        $line = Some::create($document->status->value);
 
         return new SearchHit(
             $record,
             "#{$document->number} {$document->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

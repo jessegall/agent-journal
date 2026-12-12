@@ -79,20 +79,20 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
             return [];
         }
 
-        $module = pathinfo($path, PATHINFO_FILENAME);
+        $name = pathinfo($path, PATHINFO_FILENAME);
 
         if (! str_ends_with($path, '.vue')) {
-            return self::namesIn($module, $path, $file->code, 0);
+            return self::namesIn($name, $path, $file->code, 0);
         }
 
-        $names = [new DeclaredName('component', $module, "{$path}:1")];
+        $names = [new DeclaredName('component', $name, "{$path}:1")];
 
         self::regexMatchAll(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
         foreach ($blocks as $block) {
             $offset = substr_count($file->code, "\n", 0, $block[0][1]);
 
-            array_push($names, ...self::namesIn($module, $path, $block[1][0], $offset));
+            array_push($names, ...self::namesIn($name, $path, $block[1][0], $offset));
         }
 
         return $names;

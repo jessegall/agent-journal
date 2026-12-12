@@ -48,7 +48,7 @@ final readonly class SessionRunner
      */
     private function driverStartFor(Actor $agent, SessionSettings $settings): DriverStartOptions
     {
-        $resumed = $this->providerSessionIdOf($agent, $settings->driver);
+        $resumedSessionId = $this->providerSessionIdOf($agent, $settings->driver);
         $newSessionId = (string) Str::uuid();
 
         return new DriverStartOptions(
@@ -56,7 +56,7 @@ final readonly class SessionRunner
             $settings->model,
             $settings->effort,
             $settings->workingDirectory,
-            $resumed,
+            $resumedSessionId,
             $newSessionId,
         );
     }

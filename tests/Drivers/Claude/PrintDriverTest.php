@@ -22,9 +22,9 @@ final class PrintDriverTest extends EngineTestCase
 
     public function test_the_first_prompt_names_the_session_and_the_next_resumes_it(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
         $events = new RecordedEvents();
-        $driver = new PrintDriver($program);
+        $driver = new PrintDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
@@ -40,11 +40,11 @@ final class PrintDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_claude(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new PrintDriver($program)->start(new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');
 
-        $this->assertContains('--effort', $program->launches[0]->arguments);
+        $this->assertContains('--effort', $launcher->launches[0]->arguments);
     }
 }

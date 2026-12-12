@@ -462,13 +462,13 @@ final class RenameNames extends RefactorTool implements TakesArguments
 
             private function listingOfRun(string $map): string
             {
-                $files = DomainFileReader::in([base_path(self::FIXTURE)]);
+                $paths = DomainFileReader::in([base_path(self::FIXTURE)]);
                 $tool = RenameNames::fromArguments([$map, '--path='.self::FIXTURE]);
 
                 ob_start();
 
                 try {
-                    $tool->run(new CodebaseTree($files), new Committer(false), new Container());
+                    $tool->run(new CodebaseTree($paths), new Committer(false), new Container());
                 } finally {
                     $listing = (string) ob_get_clean();
                 }

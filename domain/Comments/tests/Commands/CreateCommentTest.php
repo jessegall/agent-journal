@@ -20,10 +20,10 @@ final class CreateCommentTest extends EngineTestCase
     public function test_a_comment_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
-        $second = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $first = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $second = $this->dispatch(new CreateCommentCommand($authenticatedActorId, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
 
         $this->assertSame(self::SAMPLE_THIS_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);

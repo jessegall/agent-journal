@@ -239,10 +239,10 @@ final class Reflector implements ReflectorContract
     private static function functionParameters(ReflectionFunction $function): array
     {
         $parameters = [];
-        $name = $function->getName();
+        $method = $function->getName();
 
         foreach ($function->getParameters() as $parameter) {
-            $parameters[] = new ReflectedParameter($parameter, $name);
+            $parameters[] = new ReflectedParameter($parameter, $method);
         }
 
         return $parameters;

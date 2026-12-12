@@ -27,12 +27,12 @@ final readonly class MemorySearch implements SearchProvider
     {
         $address = route('memories.show', $memory->id);
         $record = RecordReference::of($memory);
-        $statusLine = Some::create($memory->status->value);
+        $line = Some::create($memory->status->value);
 
         return new SearchHit(
             $record,
             "#{$memory->number} {$memory->text}",
-            $statusLine,
+            $line,
             $address,
         );
     }

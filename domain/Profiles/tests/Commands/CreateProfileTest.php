@@ -17,10 +17,10 @@ final class CreateProfileTest extends EngineTestCase
     public function test_a_profile_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProfileCommand($actor, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
-        $second = $this->dispatch(new CreateProfileCommand($actor, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
+        $first = $this->dispatch(new CreateProfileCommand($authenticatedActorId, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
+        $second = $this->dispatch(new CreateProfileCommand($authenticatedActorId, new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.')));
 
         $this->assertSame('Worker', $first->name);
         $this->assertSame($first->number + 1, $second->number);

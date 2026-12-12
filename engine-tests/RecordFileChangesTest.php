@@ -20,8 +20,8 @@ final class RecordFileChangesTest extends EngineTestCase
 {
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
-        $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), 'claude.stream-json'));
+        $authenticatedActorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), 'claude.stream-json'));
         $rows = [new FileChangeRowData(FileChangeRowData::ADDED, 'new line')];
         $changes = [
             new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $rows),

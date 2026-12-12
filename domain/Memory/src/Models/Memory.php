@@ -142,16 +142,16 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     public static function weigh(Actor $actor, array $memories, WeighMemoriesData $data): void
     {
-        $weighedIds = [];
+        $memoryIds = [];
 
         foreach ($memories as $memory) {
             if ($memory->weighWith($actor, $data)) {
-                $weighedIds[] = $memory->id;
+                $memoryIds[] = $memory->id;
             }
         }
 
         $actorId = $actor->getKey();
-        new self()->raise(new MemoriesWeighed($actorId, $weighedIds));
+        new self()->raise(new MemoriesWeighed($actorId, $memoryIds));
     }
 
     /**

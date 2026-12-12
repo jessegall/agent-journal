@@ -56,9 +56,9 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
 
         $toolName = $hook->toolName();
         $toolType = $this->toolTypeOf($toolName);
-        $detail = $this->detailOf($hook);
+        $toolSummary = $this->detailOf($hook);
 
-        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType, $detail);
+        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType, $toolSummary);
     }
 
     /**

@@ -19,10 +19,10 @@ final class CreateMemoryTest extends EngineTestCase
     public function test_a_memory_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateMemoryCommand($actor, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
-        $second = $this->dispatch(new CreateMemoryCommand($actor, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
+        $first = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
+        $second = $this->dispatch(new CreateMemoryCommand($authenticatedActorId, new CreateMemoryData(self::SAMPLE_RUN_ONLY_THE, 9)));
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $first->text);
         $this->assertSame($first->number + 1, $second->number);

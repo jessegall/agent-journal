@@ -265,10 +265,10 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $requestPayload = ['tool_use_id' => $toolCallId, 'tool_input' => $input];
         $finishPayload = ['tool_use_id' => $toolCallId, 'tool_response' => $response];
-        $request = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
-        $finish = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
+        $requestCall = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
+        $finishCall = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $request));
-        $this->dispatch(new RecordHookCallCommand($runId, $finish));
+        $this->dispatch(new RecordHookCallCommand($runId, $requestCall));
+        $this->dispatch(new RecordHookCallCommand($runId, $finishCall));
     }
 }

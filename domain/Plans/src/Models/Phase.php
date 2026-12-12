@@ -169,9 +169,9 @@ final class Phase extends ChildModel
     private static function taskLineOf(PhaseTask $place): ReaderLineData
     {
         $task = $place->task;
-        $standing = $task->status->label();
+        $note = $task->status->label();
 
-        return new ReaderLineData("Task {$task->number} · {$task->title}", $standing);
+        return new ReaderLineData("Task {$task->number} · {$task->title}", $note);
     }
 
     // ----------[ Scopes ]----------

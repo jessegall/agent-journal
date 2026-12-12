@@ -23,8 +23,8 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         Queue::fake();
         $root = storage_path('framework/testing/accounts-'.uniqid());
         config(['journal.accounts.root' => $root]);
-        $actorId = $this->actor()->getKey();
-        $login = $this->dispatch(new StartAccountLoginCommand($actorId, new StartAccountLoginData(AccountProvider::Claude, 'Main')));
+        $authenticatedActorId = $this->actor()->getKey();
+        $login = $this->dispatch(new StartAccountLoginCommand($authenticatedActorId, new StartAccountLoginData(AccountProvider::Claude, 'Main')));
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 

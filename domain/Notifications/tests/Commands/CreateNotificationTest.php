@@ -19,10 +19,10 @@ final class CreateNotificationTest extends EngineTestCase
     public function test_a_notification_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
-        $second = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $first = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $second = $this->dispatch(new CreateNotificationCommand($authenticatedActorId, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
         $this->assertSame($first->number + 1, $second->number);

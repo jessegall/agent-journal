@@ -27,12 +27,12 @@ final readonly class ReminderSearch implements SearchProvider
     {
         $address = route('reminders.show', $reminder->id);
         $record = RecordReference::of($reminder);
-        $statusLine = Some::create($reminder->status->value);
+        $line = Some::create($reminder->status->value);
 
         return new SearchHit(
             $record,
             "#{$reminder->number} {$reminder->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

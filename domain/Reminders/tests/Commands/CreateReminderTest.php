@@ -20,10 +20,10 @@ final class CreateReminderTest extends EngineTestCase
     public function test_a_reminder_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
-        $second = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
+        $first = $this->dispatch(new CreateReminderCommand($authenticatedActorId, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
+        $second = $this->dispatch(new CreateReminderCommand($authenticatedActorId, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
 
         $this->assertSame(self::SAMPLE_CHECK_THE_RELEASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);

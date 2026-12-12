@@ -19,10 +19,10 @@ final class CreateRuleTest extends EngineTestCase
     public function test_a_rule_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
-        $second = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
+        $first = $this->dispatch(new CreateRuleCommand($authenticatedActorId, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
+        $second = $this->dispatch(new CreateRuleCommand($authenticatedActorId, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
 
         $this->assertSame(self::SAMPLE_WRITE_PLAIN_ENGLISH, $first->text);
         $this->assertSame($first->number + 1, $second->number);

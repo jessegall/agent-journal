@@ -635,13 +635,13 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
             public function test_reaching_into_a_domain_and_reading_its_output_are_refused(): void
             {
-                $fixture = base_path('tests/Fixtures/FrontendBoundary');
-                $validator = new FrontendImportValidator($fixture, [
+                $project = base_path('tests/Fixtures/FrontendBoundary');
+                $validator = new FrontendImportValidator($project, [
                     'importing-domain' => 'domain/ImportingDomain/resources/js',
                     'imported-domain' => 'domain/ImportedDomain/resources/js',
                 ]);
                 $found = FrontendImportValidator::ofKind(
-                    $validator->validate(ArchitectureTester::findingsByFile($validator, [$fixture])),
+                    $validator->validate(ArchitectureTester::findingsByFile($validator, [$project])),
                     FrontendImportValidator::BOUNDARY,
                 );
                 $imports = array_map(fn (array $fault) => array_slice(explode(': ', $fault['text']), 0, 2), $found);

@@ -56,9 +56,9 @@ abstract class RulesPageLayout extends ListPageLayout
      */
     final protected function actions(): PageActionSetData
     {
-        $create = PageActionData::dialog('New rule', 'rules.create');
+        $primary = PageActionData::dialog('New rule', 'rules.create');
 
-        return new PageActionSetData($create, [], [], '');
+        return new PageActionSetData($primary, [], [], '');
     }
 
     /**

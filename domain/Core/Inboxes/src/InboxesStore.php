@@ -253,13 +253,13 @@ final readonly class InboxesStore implements ResourceStore
         string $answeredMessageId,
         CreateMessageData $data,
     ): MessageResource {
-        $answered = new Some($answeredMessageId);
+        $answersMessageId = new Some($answeredMessageId);
 
         return $this->commands->dispatch(new CreateMessageCommand(
             $actor->getKey(),
             $inboxId,
             $data,
-            $answered,
+            $answersMessageId,
         ));
     }
 

@@ -53,9 +53,9 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
 
-        $refusal = $this->refusal();
+        $reason = $this->refusal();
 
-        return [new ToolUseCountdown($this, $limit, $refusal)];
+        return [new ToolUseCountdown($this, $limit, $reason)];
     }
 
     /**

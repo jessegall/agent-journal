@@ -122,9 +122,9 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function delete(): bool
     {
-        $id = $this->id;
+        $inboxId = $this->id;
         $deleted = (bool) parent::delete();
-        $this->raise(new InboxDeleted($id));
+        $this->raise(new InboxDeleted($inboxId));
 
         return $deleted;
     }

@@ -128,9 +128,9 @@ final class Message extends ChildModel
     public function delete(): bool
     {
         $inboxId = $this->inbox_id;
-        $id = $this->id;
+        $messageId = $this->id;
         $deleted = (bool) parent::delete();
-        $this->raise(new MessageDeleted($inboxId, $id));
+        $this->raise(new MessageDeleted($inboxId, $messageId));
 
         return $deleted;
     }

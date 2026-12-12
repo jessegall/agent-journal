@@ -17,10 +17,10 @@ final class CreateSkillTest extends EngineTestCase
     public function test_a_skill_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateSkillCommand($actor, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
-        $second = $this->dispatch(new CreateSkillCommand($actor, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
+        $first = $this->dispatch(new CreateSkillCommand($authenticatedActorId, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
+        $second = $this->dispatch(new CreateSkillCommand($authenticatedActorId, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages')));
 
         $this->assertSame('Messages', $first->name);
         $this->assertSame($first->number + 1, $second->number);

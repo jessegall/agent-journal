@@ -22,8 +22,8 @@ final class RemoveMessageReactionTool extends MessageReactionTool
     {
         $inboxId = self::inboxIdOf($request);
         $messageId = self::messageIdOf($request);
-        $reaction = self::reactionOf($request);
+        $data = self::reactionOf($request);
 
-        return new RemoveMessageReactionCommand($actor->getKey(), $inboxId, $messageId, $reaction);
+        return new RemoveMessageReactionCommand($actor->getKey(), $inboxId, $messageId, $data);
     }
 }

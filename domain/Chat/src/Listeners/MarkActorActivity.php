@@ -24,16 +24,16 @@ final readonly class MarkActorActivity
      */
     public function handle(ActorActivity $activity): void
     {
-        $actorId = $activity->actorId();
+        $authenticatedActorId = $activity->actorId();
 
-        $chat = $this->runs->lastSubjectOf($actorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+        $chat = $this->runs->lastSubjectOf($authenticatedActorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
 
         foreach ($chat as $inboxId) {
-            $line = $activity->activityLine();
+            $subject = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();
-            $mark = new CreateChatMarkData(ChatMarkType::Activity, $line, $icon, $details);
-            $this->commands->dispatch(new CreateChatMarkCommand($actorId, $inboxId, $mark));
+            $data = new CreateChatMarkData(ChatMarkType::Activity, $subject, $icon, $details);
+            $this->commands->dispatch(new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data));
         }
     }
 }

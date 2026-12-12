@@ -19,10 +19,10 @@ final class CreateProjectTest extends EngineTestCase
     public function test_a_project_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
-        $second = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
+        $first = $this->dispatch(new CreateProjectCommand($authenticatedActorId, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
+        $second = $this->dispatch(new CreateProjectCommand($authenticatedActorId, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $first->name);
         $this->assertSame($first->number + 1, $second->number);

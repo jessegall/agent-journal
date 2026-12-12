@@ -40,8 +40,8 @@ final readonly class InboxMembersDataResolver implements PageResolver
         $lines = [];
 
         foreach ($memberIds as $memberId) {
-            $name = Option::fromArraysValue($names, $memberId)->getOrElse($memberId);
-            $lines[] = new ReaderLineData($name, Optional::create());
+            $text = Option::fromArraysValue($names, $memberId)->getOrElse($memberId);
+            $lines[] = new ReaderLineData($text, Optional::create());
         }
 
         return ReaderSectionData::from(['title' => self::TITLE, 'lines' => $lines]);

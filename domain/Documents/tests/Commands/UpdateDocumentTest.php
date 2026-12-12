@@ -33,12 +33,12 @@ final class UpdateDocumentTest extends EngineTestCase
     public function test_a_text_change_keeps_a_revision_and_a_status_change_does_not(): void
     {
         $document = $this->document();
-        $actorId = $this->actor()->getKey();
-        $revised = new UpdateDocumentData(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
-        $settled = new UpdateDocumentData(status: DocumentStatus::Settled);
+        $authenticatedActorId = $this->actor()->getKey();
+        $revisedData = new UpdateDocumentData(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
+        $settledData = new UpdateDocumentData(status: DocumentStatus::Settled);
 
-        $this->dispatch(new UpdateDocumentCommand($actorId, $document->id, $revised));
-        $this->dispatch(new UpdateDocumentCommand($actorId, $document->id, $settled));
+        $this->dispatch(new UpdateDocumentCommand($authenticatedActorId, $document->id, $revisedData));
+        $this->dispatch(new UpdateDocumentCommand($authenticatedActorId, $document->id, $settledData));
 
         $this->assertDatabaseCount('document_revisions', 2);
         $this->assertDatabaseHas('document_revisions', ['document_id' => $document->id, 'number' => 2, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);

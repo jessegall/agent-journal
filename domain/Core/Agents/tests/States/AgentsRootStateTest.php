@@ -23,25 +23,25 @@ final class AgentsRootStateTest extends EngineTestCase
 {
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->dispatch(new StopDriverRunCommand($run->id));
 
-        $stopped = $this->toolRequestOf($actorId);
-        $next = $this->toolRequestOf($actorId);
+        $stopped = $this->toolRequestOf($authenticatedActorId);
+        $next = $this->toolRequestOf($authenticatedActorId);
 
         $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$stopped->decision, $next->decision]);
     }
 
     public function test_a_new_turn_forgets_a_stop_asked_for_before_it(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create()->id;
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->dispatch(new StopDriverRunCommand($run->id));
-        $start = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
-        $this->dispatch(new ListenHookCommand($actorId, $start));
+        $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
+        $this->dispatch(new ListenHookCommand($authenticatedActorId, $call));
 
-        $answer = $this->toolRequestOf($actorId);
+        $answer = $this->toolRequestOf($authenticatedActorId);
 
         $this->assertSame(HookDecision::Neutral, $answer->decision);
     }

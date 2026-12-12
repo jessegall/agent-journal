@@ -328,8 +328,8 @@ abstract class ListPageLayout extends PageObject
      */
     private function buildFrame(): ListFrameData
     {
-        $slot = $this->slotComponent()->getOrCall(Optional::create(...));
-        $item = $this->itemComponent()->getOrCall(Optional::create(...));
+        $slotComponent = $this->slotComponent()->getOrCall(Optional::create(...));
+        $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
 
         return new ListFrameData(
@@ -339,8 +339,8 @@ abstract class ListPageLayout extends PageObject
             $this->note()->getOrElse(null),
             $this->emptyNotice(),
             $start,
-            $item,
-            $slot,
+            $itemComponent,
+            $slotComponent,
             $this->creationForms(),
         );
     }
@@ -368,7 +368,7 @@ abstract class ListPageLayout extends PageObject
             return None::create();
         }
 
-        $searchHref = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
+        $href = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
 
         $search = new ListSearchData(
             label: "Search {$this->lowerTitle()}",
@@ -376,7 +376,7 @@ abstract class ListPageLayout extends PageObject
             noMatch: "No {$this->lowerTitle()} match",
             clearLabel: 'Clear search',
             parameter: self::SEARCH_PARAMETER,
-            href: $searchHref,
+            href: $href,
         );
 
         return new Some($search);

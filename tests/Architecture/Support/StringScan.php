@@ -31,12 +31,12 @@ final class StringScan
                 continue;
             }
 
-            $startLine = $string->getStartLine();
-            $withoutLeadingBackslash = ProjectRootList::withoutLeadingBackslash($string->value);
+            $line = $string->getStartLine();
+            $name = ProjectRootList::withoutLeadingBackslash($string->value);
             $uses[] = new NameUse(
                 $file->path,
-                $startLine,
-                $withoutLeadingBackslash,
+                $line,
+                $name,
                 NameType::String,
             );
         }

@@ -35,8 +35,8 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $task = $this->task();
         $actor = $this->actor()->getKey();
-        $done = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
-        $ended = $this->dispatch(new UpdateTaskCommand($task->id, $done));
+        $data = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
+        $ended = $this->dispatch(new UpdateTaskCommand($task->id, $data));
         $restarted = new UpdateTaskCommand($task->id, new UpdateTaskData(status: TaskStatus::Started));
 
         $this->assertSame('Fixed.', $ended->outcome->get());

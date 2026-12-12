@@ -42,12 +42,12 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $participant = yield new CreateActorCommand();
 
-        $agentData = self::agentDataOf($command->data, $account);
+        $data = self::agentDataOf($command->data, $account);
 
         yield new CreateAgentCommand(
             $participant->id,
             $command->accountId,
-            $agentData,
+            $data,
             $command->projectId
         );
 

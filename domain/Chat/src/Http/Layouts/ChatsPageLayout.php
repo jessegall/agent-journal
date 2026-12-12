@@ -52,9 +52,9 @@ abstract class ChatsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        $inboxes = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
+        $records = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
 
-        return new ListQuery($inboxes);
+        return new ListQuery($records);
     }
 
     /**

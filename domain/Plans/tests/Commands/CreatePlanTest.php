@@ -17,10 +17,10 @@ final class CreatePlanTest extends EngineTestCase
     public function test_a_plan_starts_as_a_draft_with_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreatePlanCommand($actor, new CreatePlanData('Ship it', 'Release 6.')));
-        $second = $this->dispatch(new CreatePlanCommand($actor, new CreatePlanData('Then rest', '')));
+        $first = $this->dispatch(new CreatePlanCommand($authenticatedActorId, new CreatePlanData('Ship it', 'Release 6.')));
+        $second = $this->dispatch(new CreatePlanCommand($authenticatedActorId, new CreatePlanData('Then rest', '')));
 
         $this->assertSame([PlanStatus::Draft, $first->number + 1], [$first->status, $second->number]);
         $this->assertRaised(PlanCreated::class);

@@ -95,12 +95,12 @@ final class AcceptScreenTexts extends RefactorTool
 
             public function test_the_validation_passes_once_the_texts_are_accepted(): void
             {
-                $list = $this->folder.'/reviewed-texts.txt';
+                $listPath = $this->folder.'/reviewed-texts.txt';
                 $tree = new CodebaseTree([]);
 
-                new AcceptScreenTexts($list, [$this->folder])->run($tree, new Committer(false), new Container());
+                new AcceptScreenTexts($listPath, [$this->folder])->run($tree, new Committer(false), new Container());
 
-                $reviewed = explode("\n", trim($tree->textFile($list)->committedCode()));
+                $reviewed = explode("\n", trim($tree->textFile($listPath)->committedCode()));
 
                 $this->assertSame([], ScreenTextValidator::unreviewedOf($this->facts(), $reviewed));
                 $this->assertCount(3, $reviewed);

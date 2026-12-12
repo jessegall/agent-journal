@@ -20,9 +20,9 @@ final class ExecDriverTest extends EngineTestCase
 {
     public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
         $events = new RecordedEvents();
-        $driver = new ExecDriver($program);
+        $driver = new ExecDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
@@ -33,19 +33,19 @@ final class ExecDriverTest extends EngineTestCase
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
-        $this->assertSame('resume', $program->launches[1]->arguments[1]);
+        $this->assertSame('resume', $launcher->launches[1]->arguments[1]);
         $this->assertNotSame('', $run->sessionId());
     }
 
     public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
-        $driver = new ExecDriver($program);
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
+        $driver = new ExecDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), 'unused'), new RecordedEvents());
         $run->send('Reply with exactly the word: apple');
         $run->stop();
 
-        $this->assertContains('model_reasoning_effort="high"', $program->launches[0]->arguments);
+        $this->assertContains('model_reasoning_effort="high"', $launcher->launches[0]->arguments);
     }
 }

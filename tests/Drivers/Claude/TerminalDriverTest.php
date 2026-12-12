@@ -34,16 +34,16 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_the_first_prompt_is_the_last_argument_and_the_next_is_typed_while_idle(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
         $events = new RecordedEvents();
-        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
         $run->stop();
 
-        $this->assertCount(1, $program->launches);
+        $this->assertCount(1, $launcher->launches);
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
@@ -52,7 +52,7 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_a_prompt_sent_while_the_program_is_busy_is_refused(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
         $refusals = [];
         $events = new class($refusals) implements DriverListener
         {
@@ -81,7 +81,7 @@ final class TerminalDriverTest extends EngineTestCase
 
             public function ended(DriverExit $exit): void {}
         };
-        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
         $events->run = $run;
 
         $run->send('Reply with exactly the word: apple');
@@ -91,10 +91,10 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_a_resumed_conversation_names_its_session_and_ends_its_turn_on_the_stop_hook(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
         $events = new RecordedEvents();
         $start = new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
-        $run = new TerminalDriver($program, $program->hookLog)->start($start, $events);
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry');
 
@@ -104,14 +104,14 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_a_program_that_exits_before_its_stop_hook_fails_the_turn(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
         $events = new RecordedEvents();
-        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
         $run->send('/exit');
 
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
-        $this->assertTrue($program->terminals[0]->isClosed);
+        $this->assertTrue($launcher->terminals[0]->isClosed);
     }
 
     public function test_its_status_line_keeps_the_percent_and_window_claude_reports_for_the_relay(): void
@@ -177,12 +177,12 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_claude(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
         $start = new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
-        $run = new TerminalDriver($program, $program->hookLog)->start($start, new RecordedEvents());
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');
 
-        $this->assertContains('--effort', $program->launches[0]->arguments);
+        $this->assertContains('--effort', $launcher->launches[0]->arguments);
     }
 }

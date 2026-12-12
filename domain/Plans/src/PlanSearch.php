@@ -27,12 +27,12 @@ final readonly class PlanSearch implements SearchProvider
     {
         $address = route('plans.show', $plan->id);
         $record = RecordReference::of($plan);
-        $statusLine = Some::create($plan->status->value);
+        $line = Some::create($plan->status->value);
 
         return new SearchHit(
             $record,
             "#{$plan->number} {$plan->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

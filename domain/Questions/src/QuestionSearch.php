@@ -27,12 +27,12 @@ final readonly class QuestionSearch implements SearchProvider
     {
         $address = route('questions.show', $question->id);
         $record = RecordReference::of($question);
-        $statusLine = Some::create($question->status->value);
+        $line = Some::create($question->status->value);
 
         return new SearchHit(
             $record,
             "#{$question->number} {$question->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

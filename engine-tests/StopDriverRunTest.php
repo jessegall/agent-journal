@@ -18,8 +18,8 @@ final class StopDriverRunTest extends EngineTestCase
 {
     public function test_an_open_run_is_asked_to_stop(): void
     {
-        $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $authenticatedActorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->recordEvents();
 
         $this->dispatch(new StopDriverRunCommand($run->id));
@@ -29,8 +29,8 @@ final class StopDriverRunTest extends EngineTestCase
 
     public function test_a_run_that_ended_is_refused(): void
     {
-        $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $authenticatedActorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->expectExceptionObject(DriverRunRefused::ended($run->id));

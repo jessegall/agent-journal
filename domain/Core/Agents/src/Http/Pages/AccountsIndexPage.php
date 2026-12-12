@@ -81,9 +81,9 @@ final class AccountsIndexPage extends ListPageLayout
     protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('accounts.index');
-        $provider = $record->provider->label();
+        $line = $record->provider->label();
 
-        return new ListPageItemData($record->id, $record->label, $provider, $href, Icon::Accounts);
+        return new ListPageItemData($record->id, $record->label, $line, $href, Icon::Accounts);
     }
 
     /**

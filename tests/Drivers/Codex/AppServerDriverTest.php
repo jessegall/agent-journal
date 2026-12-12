@@ -39,15 +39,15 @@ final class AppServerDriverTest extends EngineTestCase
 
     public function test_a_resumed_thread_answers_from_its_history(): void
     {
-        $program = $this->recordedCodex();
-        $driver = new AppServerDriver($program);
+        $launcher = $this->recordedCodex();
+        $driver = new AppServerDriver($launcher);
         $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), 'fake-cwd', None::create(), 'unused'), new RecordedEvents());
         $events = new RecordedEvents();
 
         $run = $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
         $run->send('Which fruit word did you reply with first? Reply with that one word only.');
 
-        $this->assertSame(['app-server', '--stdio'], $program->launches[1]->arguments);
+        $this->assertSame(['app-server', '--stdio'], $launcher->launches[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
     }
 
@@ -58,11 +58,11 @@ final class AppServerDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
     {
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
         $start = new DriverStartOptions(None::create(), 'gpt-6-luna', new Some('high'), 'fake-cwd', None::create(), 'unused');
 
-        new AppServerDriver($program)->start($start, new RecordedEvents());
+        new AppServerDriver($launcher)->start($start, new RecordedEvents());
 
-        $this->assertContains('model_reasoning_effort="high"', $program->launches[0]->arguments);
+        $this->assertContains('model_reasoning_effort="high"', $launcher->launches[0]->arguments);
     }
 }

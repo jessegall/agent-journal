@@ -100,14 +100,14 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $this->docker->buildImage($image);
 
         $launchId = strtolower((string) Str::ulid());
-        $folder = "{$this->stdioRoot}/{$launchId}";
+        $source = "{$this->stdioRoot}/{$launchId}";
         $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-        $this->files->ensureDirectoryExists($folder);
+        $this->files->ensureDirectoryExists($source);
         // The program runs as the agent image's own user, which must be able to make its socket in the folder.
-        $this->files->chmod($folder, self::SHARED_FOLDER_MODE);
-        $this->files->put("{$folder}/argv.json", $argv);
+        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
+        $this->files->put("{$source}/argv.json", $argv);
 
-        $stdio = new Mount($folder, Mount::DRIVER_STDIO_FOLDER, false);
+        $stdio = new Mount($source, Mount::DRIVER_STDIO_FOLDER, false);
 
         $containerStart = new ContainerStart(
             image: $image->name(),
@@ -121,7 +121,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $container = $this->docker->startContainer($containerStart);
 
-        return new ContainerSocket("{$folder}/stdio.sock", $this->docker, $container->id);
+        return new ContainerSocket("{$source}/stdio.sock", $this->docker, $container->id);
     }
 
     /**
@@ -141,12 +141,12 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $missing = AccountRefused::loginMissing($accountId, $start->program);
         $account = Account::findById($accountId)->getOrThrow($missing);
         $account->assertProvider($provider);
-        $loginPath = $this->logins->loginPathOf($account->id, $provider);
-        $sessionsPath = $this->logins->sessionsPathOf($account->id);
+        $loginPathSource = $this->logins->loginPathOf($account->id, $provider);
+        $sessionsPathSource = $this->logins->sessionsPathOf($account->id);
 
         return [
-            new Mount($loginPath, $provider->loginFilePathInContainer(), true),
-            new Mount($sessionsPath, $provider->sessionsPathInContainer(), false),
+            new Mount($loginPathSource, $provider->loginFilePathInContainer(), true),
+            new Mount($sessionsPathSource, $provider->sessionsPathInContainer(), false),
         ];
     }
 }

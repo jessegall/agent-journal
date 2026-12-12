@@ -17,9 +17,9 @@ final class MarkToolUseTest extends EngineTestCase
 {
     public function test_a_tool_call_of_an_inbox_run_draws_a_using_mark(): void
     {
-        $agent = $this->actor()->getKey();
+        $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $agent, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create(), new Some('npm test')));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create(), new Some('npm test')));
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'type' => 'using', 'subject' => 'Bash']);
     }

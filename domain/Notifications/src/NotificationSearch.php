@@ -29,12 +29,12 @@ final readonly class NotificationSearch implements SearchProvider
     {
         $address = route('notifications.show', $notification->id);
         $record = RecordReference::of($notification);
-        $statusLine = Some::create($notification->status->value);
+        $line = Some::create($notification->status->value);
 
         return new SearchHit(
             $record,
             "#{$notification->number} {$notification->title}",
-            $statusLine,
+            $line,
             $address,
         );
     }

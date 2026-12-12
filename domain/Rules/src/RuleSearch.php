@@ -27,12 +27,12 @@ final readonly class RuleSearch implements SearchProvider
     {
         $address = route('rules.show', $rule->id);
         $record = RecordReference::of($rule);
-        $statusLine = Some::create($rule->status->value);
+        $line = Some::create($rule->status->value);
 
         return new SearchHit(
             $record,
             "#{$rule->number} {$rule->text}",
-            $statusLine,
+            $line,
             $address,
         );
     }

@@ -201,6 +201,7 @@ use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
+use Tests\Architecture\Validators\Wording\LocalArgumentNameValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
 use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
@@ -308,6 +309,7 @@ final class ArchitectureTester
         NamedIfScan::class,
         NegatedFilterScan::class,
         CoreDomainWordValidator::class,
+        LocalArgumentNameValidator::class,
         PagePollValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,

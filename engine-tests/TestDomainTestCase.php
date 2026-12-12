@@ -27,9 +27,9 @@ abstract class TestDomainTestCase extends EngineTestCase
     {
         parent::setUp();
 
-        $registry = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
-        $this->app->instance(DomainRegistry::class, $registry);
-        $this->app->instance(HandlerRegistry::class, new HandlerRegistry($registry));
+        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
+        $this->app->instance(DomainRegistry::class, $domains);
+        $this->app->instance(HandlerRegistry::class, new HandlerRegistry($domains));
         $this->app->forgetScopedInstances();
 
         Schema::create('engine_shelves', function (Blueprint $table): void {

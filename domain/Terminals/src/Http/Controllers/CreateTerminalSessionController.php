@@ -24,11 +24,11 @@ final readonly class CreateTerminalSessionController
      */
     public function __invoke(CreateTerminalSessionRequest $request): JsonResponse
     {
-        $ownerId = $request->owner()->getKey();
+        $authenticatedActorId = $request->owner()->getKey();
         $projectId = $request->project()->id;
 
         $command = new CreateTerminalSessionCommand(
-            $ownerId,
+            $authenticatedActorId,
             $projectId,
             $request->agent(),
             $request->tokenHash(),

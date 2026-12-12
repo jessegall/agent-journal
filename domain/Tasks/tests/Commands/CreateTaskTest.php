@@ -20,10 +20,10 @@ final class CreateTaskTest extends EngineTestCase
     public function test_a_task_opens_with_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData(' Fix the socket ', 'It drops.')));
-        $second = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData('Write the docs', '')));
+        $first = $this->dispatch(new CreateTaskCommand($authenticatedActorId, new CreateTaskData(' Fix the socket ', 'It drops.')));
+        $second = $this->dispatch(new CreateTaskCommand($authenticatedActorId, new CreateTaskData('Write the docs', '')));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Open], [$first->title, $first->status]);
         $this->assertTrue($first->outcome->isEmpty());

@@ -29,13 +29,13 @@ final readonly class MarkAskedQuestion
      */
     public function handle(QuestionCreated $created): void
     {
-        $askerId = $this->questions->findOrFail($created->questionId)->actor_id;
+        $authenticatedActorId = $this->questions->findOrFail($created->questionId)->actor_id;
 
-        $chat = $this->runs->lastSubjectOf($askerId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+        $chat = $this->runs->lastSubjectOf($authenticatedActorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
 
         foreach ($chat as $inboxId) {
-            $mark = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
-            $this->commands->dispatch(new CreateChatMarkCommand($askerId, $inboxId, $mark));
+            $data = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
+            $this->commands->dispatch(new CreateChatMarkCommand($authenticatedActorId, $inboxId, $data));
         }
     }
 }

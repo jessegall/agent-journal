@@ -19,10 +19,10 @@ final class CreateQuestionTest extends EngineTestCase
     public function test_a_question_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
-        $second = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
+        $first = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
+        $second = $this->dispatch(new CreateQuestionCommand($authenticatedActorId, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
 
         $this->assertSame(self::SAMPLE_WHICH_DATABASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);

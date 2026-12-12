@@ -72,9 +72,9 @@ final class DocumentRevision extends ChildModel
      */
     public function toReaderLine(): ReaderLineData
     {
-        $savedAt = $this->created_at->toDayDateTimeString();
+        $note = $this->created_at->toDayDateTimeString();
 
-        return new ReaderLineData("Revision {$this->number}", $savedAt);
+        return new ReaderLineData("Revision {$this->number}", $note);
     }
 
     // ----------[ Relations ]----------

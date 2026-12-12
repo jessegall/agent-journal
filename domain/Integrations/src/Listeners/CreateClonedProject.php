@@ -30,9 +30,9 @@ final readonly class CreateClonedProject
 
         $actor = new KeyedActor($event->actorId);
         $name = basename($event->repository);
-        $project = new CreateProjectData($name, $event->folder);
+        $data = new CreateProjectData($name, $event->folder);
 
-        $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $event->importId, $project));
+        $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $event->importId, $data));
     }
 
     /**

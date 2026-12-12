@@ -255,14 +255,14 @@ final readonly class TestNameValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                $misnamed = [
+                $expected = [
                     self::FIXTURES.'/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest',
                     self::FIXTURES.'/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest',
                 ];
 
                 $name = 'a test named for something else is listed and a well named one passes';
 
-                return [new FixtureCase($name, [self::FIXTURES], $misnamed)];
+                return [new FixtureCase($name, [self::FIXTURES], $expected)];
             }
 
             /**

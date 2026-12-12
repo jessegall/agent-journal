@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InlineLocals;
 use Tools\Refactoring\PHP\Tools\InlineStoreCalls;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
+use Tools\Refactoring\PHP\Tools\LocalArgumentRenames;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAttributeDefaults;
 use Tools\Refactoring\PHP\Tools\MoveClasses;
@@ -86,6 +87,7 @@ final class RefactorTools
         'store-interfaces' => StoreInterfaces::class,
         'yield-blank-lines' => YieldBlankLines::class,
         'remove-unused-parameters' => RemoveUnusedParameters::class,
+        'local-argument-renames' => LocalArgumentRenames::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

@@ -245,25 +245,25 @@ final readonly class BindingRuleValidator
         $definitions = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
-            $name = $type->namespacedName?->toString();
+            $abstract = $type->namespacedName?->toString();
 
-            if ($name === null || ! self::exists($name)) {
+            if ($abstract === null || ! self::exists($abstract)) {
                 continue;
             }
 
-            $class = Reflector::of($name);
+            $class = Reflector::of($abstract);
             $line = $type->getStartLine();
             $isScoped = $class->hasAttribute(Scoped::class);
             $isSingleton = $class->hasAttribute(Singleton::class);
-            $target = self::bindTargetOf($name);
+            $concrete = self::bindTargetOf($abstract);
 
-            if ($target !== null || $isScoped || $isSingleton) {
+            if ($concrete !== null || $isScoped || $isSingleton) {
                 $definitions[] = new BindingDefinition(
                     $file->path,
                     $line,
-                    $name,
-                    $target,
-                    $isScoped || self::isScopedClass($target),
+                    $abstract,
+                    $concrete,
+                    $isScoped || self::isScopedClass($concrete),
                     $isSingleton,
                 );
             }
@@ -297,12 +297,12 @@ final readonly class BindingRuleValidator
             }
 
             $concrete = self::classStringOf($call->getArgs()[1]->value ?? null);
-            $startLine = $call->getStartLine();
+            $line = $call->getStartLine();
             $isScoped = in_array($method, self::SCOPED_METHODS, true);
             $isSingleton = in_array($method, self::SINGLETON_METHODS, true);
             $definitions[] = new BindingDefinition(
                 $file->path,
-                $startLine,
+                $line,
                 $abstract,
                 $concrete,
                 $isScoped,

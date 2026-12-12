@@ -15,11 +15,11 @@ final class CreateLinkTest extends EngineTestCase
 {
     public function test_two_records_are_linked_once_either_way(): void
     {
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
         $this->recordEvents();
 
-        $link = $this->dispatch(new CreateLinkCommand($actor, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
-        $again = new CreateLinkCommand($actor, 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $link = $this->dispatch(new CreateLinkCommand($authenticatedActorId, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
+        $again = new CreateLinkCommand($authenticatedActorId, 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->assertSame('task:01JAAAAAAAAAAAAAAAAAAAAAAA', $link->source);
         $this->assertRaised(LinkCreated::class);

@@ -64,9 +64,9 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     final protected function actions(): PageActionSetData
     {
-        $create = PageActionData::dialog('New task', 'tasks.create');
+        $primary = PageActionData::dialog('New task', 'tasks.create');
 
-        return new PageActionSetData($create, [], [], '');
+        return new PageActionSetData($primary, [], [], '');
     }
 
     /**

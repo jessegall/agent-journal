@@ -41,11 +41,11 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
     public function test_actor_targets_are_bound_as_actors(): void
     {
-        $readers = [KeyedActor::fresh()->getKey(), KeyedActor::fresh()->getKey()];
+        $readerIds = [KeyedActor::fresh()->getKey(), KeyedActor::fresh()->getKey()];
 
-        $ids = $this->dispatch(new NameReadersCommand($readers));
+        $ids = $this->dispatch(new NameReadersCommand($readerIds));
 
-        $this->assertSame($readers, $ids);
+        $this->assertSame($readerIds, $ids);
     }
 
     public function test_an_actor_of_another_kind_is_refused(): void

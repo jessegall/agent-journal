@@ -99,7 +99,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         ];
 
         $actorIds = array_values(array_unique($allActorIds));
-        $authors = $this->authorsOf($actorIds);
+        $authorsByActorId = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
         $unreadIds = $this->messageIdsUnreadByOthers($inbox, $viewer);
         $uploadsByMessage = $inbox->uploadsByMessage();
@@ -108,7 +108,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $viewerId = $viewer->getKey();
 
         return new ChatEntryFactory(
-            $authors,
+            $authorsByActorId,
             $viewerId,
             $messagesById,
             $unreadIds,

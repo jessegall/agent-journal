@@ -61,8 +61,8 @@ final class CloneRepository implements BusMessage, ShouldQueue
         }
 
         $status = $isCloned ? RepositoryImportStatus::Cloned : RepositoryImportStatus::Failed;
-        $changes = new UpdateRepositoryImportData($status);
+        $data = new UpdateRepositoryImportData($status);
 
-        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $changes, None::create()));
+        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data, None::create()));
     }
 }

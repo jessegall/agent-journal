@@ -19,10 +19,10 @@ final class CreateDocumentTest extends EngineTestCase
     public function test_a_document_gets_the_next_number(): void
     {
         $this->recordEvents();
-        $actor = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
-        $second = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
+        $first = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
+        $second = $this->dispatch(new CreateDocumentCommand($authenticatedActorId, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT, $first->title);
         $this->assertSame($first->number + 1, $second->number);

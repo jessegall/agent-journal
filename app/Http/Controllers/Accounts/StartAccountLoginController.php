@@ -27,9 +27,9 @@ final readonly class StartAccountLoginController
      */
     public function __invoke(StartAccountLoginRequest $request): RedirectResponse
     {
-        $login = $request->login();
-        $actorId = $this->current->actor()->getKey();
-        $this->commands->dispatch(new StartAccountLoginCommand($actorId, $login));
+        $data = $request->login();
+        $authenticatedActorId = $this->current->actor()->getKey();
+        $this->commands->dispatch(new StartAccountLoginCommand($authenticatedActorId, $data));
 
         return $this->redirect->back();
     }
