@@ -50,14 +50,13 @@ final class ProjectsIndexPageTest extends EngineTestCase
     public function test_an_item_offers_its_project_s_actions_only_on_its_menu_s_reload(): void
     {
         $project = $this->project();
-        $href = route('projects.delete', $project->id);
 
         $this->get("/projects?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.hasActions', true)
             ->missing('recordActions')
             ->reloadOnly('recordActions', fn (AssertableInertia $reload) => $reload
-                ->where('recordActions.0.href', $href)
-                ->where('recordActions.0.method', 'delete')));
+                ->where('recordActions.0.label', 'Delete')
+                ->where('recordActions.0.method', 'post')));
     }
 
     private function project(): ProjectResource

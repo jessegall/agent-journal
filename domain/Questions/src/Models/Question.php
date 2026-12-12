@@ -11,10 +11,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Data\QuestionActionsData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
@@ -54,7 +57,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('questions')]
-final class Question extends RootModel implements ListedRecord, ReadableRecord
+final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -189,5 +192,13 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The question's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return QuestionActionsData::from($this);
     }
 }

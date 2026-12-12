@@ -13,9 +13,12 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Data\CommentActionsData;
 use Domain\Comments\Data\CommentListItemData;
 use Domain\Comments\Data\CommentReaderData;
 use Domain\Comments\Data\CreateCommentData;
@@ -55,7 +58,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('comments')]
-final class Comment extends RootModel implements ListedRecord, ReadableRecord
+final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -217,5 +220,13 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     protected function oldestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * The comment's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return CommentActionsData::from($this);
     }
 }

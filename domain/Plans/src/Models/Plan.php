@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\PlanActionsData;
 use Domain\Plans\Data\PlanListItemData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
@@ -62,7 +65,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('plans')]
-final class Plan extends RootModel implements ListedRecord, ReadableRecord
+final class Plan extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use PlanRelationApi;
@@ -317,5 +320,13 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     protected function withTaskProgress(Builder $query): void
     {
         $query->withCount($this->taskProgressCounts());
+    }
+
+    /**
+     * The plan's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return PlanActionsData::from($this);
     }
 }

@@ -1,7 +1,10 @@
-import { ListResultsData, ListFrameData, ListFiltersData, PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, ListResultsData, ListFrameData, ListFiltersData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
+};
+export type MemoryActionsData = {
+readonly actions: PageActionData[],
 };
 export type MemoryIndexPage = {
 results?: ListResultsData,

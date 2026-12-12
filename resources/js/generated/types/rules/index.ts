@@ -1,8 +1,11 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateRuleData = {
 readonly text: string,
 };
 export type RuleAction = 'approve' | 'deny' | 'remove';
+export type RuleActionsData = {
+readonly actions: PageActionData[],
+};
 export type RuleListItemData = {
 readonly key: string,
 readonly label: string,

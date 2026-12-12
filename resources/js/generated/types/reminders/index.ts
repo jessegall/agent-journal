@@ -1,7 +1,10 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
+};
+export type ReminderActionsData = {
+readonly actions: PageActionData[],
 };
 export type ReminderListItemData = {
 readonly dueAt: string,

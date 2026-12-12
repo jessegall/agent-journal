@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -7,6 +7,9 @@ readonly body: string,
 };
 export type CreateUploadData = {
 readonly file: undefined,
+};
+export type InboxActionsData = {
+readonly actions: PageActionData[],
 };
 export type InboxListItemData = {
 readonly key: string,

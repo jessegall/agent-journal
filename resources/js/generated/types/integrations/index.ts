@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
 readonly token: string | null,
@@ -69,6 +69,9 @@ connectHref: string,
 backHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type IntegrationAccountActionsData = {
+readonly actions: PageActionData[],
 };
 export type IntegrationAccountListItemData = {
 readonly key: string,

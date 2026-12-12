@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -53,7 +56,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('profiles')]
-final class Profile extends RootModel implements ListedRecord, ReadableRecord
+final class Profile extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -213,5 +216,13 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     protected function named(Builder $query, string $name): void
     {
         $query->where('name', $name);
+    }
+
+    /**
+     * The profile's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return ProfileActionsData::from($this);
     }
 }

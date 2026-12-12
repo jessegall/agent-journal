@@ -45,6 +45,7 @@ use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
+use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
@@ -159,6 +160,7 @@ final class RefactorToolRegistry
         'scope-stubs' => ScopeStubWriter::class,
         'buildable-values' => BuildableValueWriter::class,
         'data-builder' => DataBuilderWriter::class,
+        'delete-actions' => DeleteActionWriter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,

@@ -11,10 +11,13 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\RuleActionsData;
 use Domain\Rules\Data\RuleListItemData;
 use Domain\Rules\Data\RuleReaderData;
 use Domain\Rules\Data\UpdateRuleData;
@@ -51,7 +54,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('rules')]
-final class Rule extends RootModel implements ListedRecord, ReadableRecord
+final class Rule extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -197,5 +200,13 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     protected function activeOldestFirst(Builder $query): void
     {
         $query->where('status', RuleStatus::Active)->orderBy('number');
+    }
+
+    /**
+     * The rule's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return RuleActionsData::from($this);
     }
 }

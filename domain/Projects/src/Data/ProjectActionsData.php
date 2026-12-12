@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Models\Project;
 
 /**
@@ -17,13 +18,27 @@ final class ProjectActionsData extends RecordActionsData
 
     private const string DELETE_QUESTION = 'Delete this project? Its folder on your machine stays.';
 
+    private const string DELETED = 'Project deleted.';
+
     /**
      * Deleting the project, once it is confirmed.
      */
     public static function fromProject(Project $project): self
     {
-        $href = route('projects.delete', $project->id);
-        $delete = PageActionData::delete(self::DELETE_LABEL, $href, self::DELETE_QUESTION);
+        $after = route('projects.index', absolute: false);
+
+        $values = [
+            'after' => $after,
+        ];
+
+        $delete = PageActionData::deleteThrough(
+            self::DELETE_LABEL,
+            DeleteProjectCommand::class,
+            $project->id,
+            self::DELETE_QUESTION,
+            self::DELETED,
+            $values,
+        );
 
         return self::of([$delete]);
     }

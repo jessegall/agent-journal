@@ -38,6 +38,9 @@ readonly sendCodeLabel: string,
 readonly waitingText: string,
 readonly failedTitle: string,
 };
+export type AgentActionsData = {
+readonly actions: PageActionData[],
+};
 export type AgentListItemData = {
 readonly key: string,
 readonly label: string,

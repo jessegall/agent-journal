@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { ListPageProps } from "@layouts/listPageProps";
 import { ref } from "vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import AddAccountDialog from "../../components/addAccount/AddAccountDialog.vue";
 import type { AgentsIndexPage } from "@generated/types/agents";
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps<ListPageProps<AgentsIndexPage>>();
+const props = defineProps<Required<Omit<AgentsIndexPage, "recordActions">>>();
 
 const isAddingAccount = ref(false);
 

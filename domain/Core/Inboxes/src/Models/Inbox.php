@@ -9,11 +9,14 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrollListData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
@@ -64,7 +67,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends RootModel implements ListedRecord, ReadableRecord
+final class Inbox extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -453,5 +456,13 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     protected function withUnreadCount(Builder $query, Actor $actor): void
     {
         $query->withCount(['messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)]);
+    }
+
+    /**
+     * The inbox's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return InboxActionsData::from($this);
     }
 }

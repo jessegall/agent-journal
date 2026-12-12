@@ -11,10 +11,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -64,7 +67,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ListedRecord, ReadableRecord
+final class Task extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use TaskRelationApi;
@@ -295,5 +298,13 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     private function isChangedAfterEnd(TaskStatus $status): bool
     {
         return $this->status->isEnded() && $status !== TaskStatus::Open;
+    }
+
+    /**
+     * The task's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return TaskActionsData::from($this);
     }
 }

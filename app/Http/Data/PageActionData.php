@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\Icon;
 use App\Http\Enums\PageActionMethod;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -70,10 +72,23 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * An action that deletes the record at the address once its question is confirmed.
+     * An action that runs the record's delete command through the reader action route once its question is confirmed,
+     * shows the notice, and goes back, or to the address the values name after it.
+     *
+     * @param  class-string<Command>  $command
+     * @param  array<string, string>  $values
+     * @return self
      */
-    public static function delete(string $label, string $href, string $confirm): self
-    {
+    public static function deleteThrough(
+        string $label,
+        string $command,
+        string $recordId,
+        string $confirm,
+        string $notice,
+        array $values = [],
+    ): self {
+        $href = ReaderActionAddress::of($command, $recordId, ['notice' => $notice, ...$values]);
+
         return self::from([
             'label' => $label,
             'icon' => null,
@@ -83,7 +98,7 @@ final class PageActionData extends JournalData
             'isDrafted' => false,
             'optionsLabel' => null,
             'only' => [],
-            'method' => PageActionMethod::Delete,
+            'method' => PageActionMethod::Post,
         ])->withConfirm($confirm);
     }
 

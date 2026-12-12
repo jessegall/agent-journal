@@ -606,7 +606,7 @@ readonly only: string[],
 readonly method: PageActionMethod,
 readonly confirm: string | null,
 };
-export type PageActionMethod = 'get' | 'post' | 'delete';
+export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {
 readonly primary?: PageActionData,
 readonly secondary: PageActionData[],

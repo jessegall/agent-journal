@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { ListPageProps } from "@layouts/listPageProps";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { SkillsIndexPage } from "@generated/types/skills";
 
 defineOptions({ inheritAttrs: false });
-defineProps<ListPageProps<SkillsIndexPage>>();
+defineProps<Required<Omit<SkillsIndexPage, "recordActions">>>();
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreatePhaseData = {
 readonly title: string,
 readonly goal: string,
@@ -20,6 +20,9 @@ readonly id: string,
 readonly phaseId: string,
 readonly taskId: string,
 readonly position: number,
+};
+export type PlanActionsData = {
+readonly actions: PageActionData[],
 };
 export type PlanListItemData = {
 readonly key: string,

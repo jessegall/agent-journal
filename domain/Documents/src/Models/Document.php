@@ -11,10 +11,13 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\DocumentActionsData;
 use Domain\Documents\Data\DocumentListItemData;
 use Domain\Documents\Data\DocumentReaderData;
 use Domain\Documents\Data\UpdateDocumentData;
@@ -57,7 +60,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-final class Document extends RootModel implements ListedRecord, ReadableRecord
+final class Document extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use DocumentRelationApi;
     use MatchesWords;
@@ -239,5 +242,13 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     public function revisions(): HasMany
     {
         return $this->hasMany(DocumentRevision::class);
+    }
+
+    /**
+     * The document's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return DocumentActionsData::from($this);
     }
 }

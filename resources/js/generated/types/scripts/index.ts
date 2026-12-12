@@ -1,7 +1,10 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
+};
+export type ScriptActionsData = {
+readonly actions: PageActionData[],
 };
 export type ScriptListItemData = {
 readonly key: string,

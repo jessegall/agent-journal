@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Data\NotificationActionsData;
 use Domain\Notifications\Data\NotificationListItemData;
 use Domain\Notifications\Data\NotificationReaderData;
 use Domain\Notifications\Data\UpdateNotificationData;
@@ -54,7 +57,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('notifications')]
-final class Notification extends RootModel implements ListedRecord, ReadableRecord
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -224,5 +227,13 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     protected function unreadFor(Builder $query, string $recipient): void
     {
         $query->where('recipient', $recipient)->where('status', NotificationStatus::Unread);
+    }
+
+    /**
+     * The notification's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return NotificationActionsData::from($this);
     }
 }

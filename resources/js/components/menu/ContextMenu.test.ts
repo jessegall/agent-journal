@@ -21,7 +21,7 @@ const DELETE = {
     isDrafted: false,
     optionsLabel: null,
     only: [],
-    method: "delete" as const,
+    method: "post" as const,
     confirm: "Delete this project?",
 };
 
@@ -76,6 +76,6 @@ describe("ContextMenu", () => {
         confirm?.click();
         await flushPromises();
 
-        expect(visit).toHaveBeenCalledWith("/projects/p1", { method: "delete" });
+        expect(visit).toHaveBeenCalledWith("/projects/p1", { method: "post" });
     });
 });

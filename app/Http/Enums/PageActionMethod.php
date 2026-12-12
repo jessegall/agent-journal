@@ -14,5 +14,4 @@ enum PageActionMethod: string
 {
     case Get = 'get';
     case Post = 'post';
-    case Delete = 'delete';
 }

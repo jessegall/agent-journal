@@ -1,10 +1,13 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateDocumentData = {
 readonly title: string,
 readonly abstract: string,
 readonly body: string,
 };
 export type DocumentAction = 'edit' | 'settle' | 'reopen';
+export type DocumentActionsData = {
+readonly actions: PageActionData[],
+};
 export type DocumentListItemData = {
 readonly key: string,
 readonly label: string,

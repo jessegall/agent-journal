@@ -12,10 +12,13 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
@@ -71,7 +74,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('integration_accounts')]
-final class IntegrationAccount extends RootModel implements ListedRecord, ReadableRecord
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use HoldsOneTimeCode;
     use IntegrationAccountRelationApi;
@@ -354,5 +357,13 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
     private function isNotAcceptingCode(string $code): bool
     {
         return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
+    }
+
+    /**
+     * The integration account's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return IntegrationAccountActionsData::from($this);
     }
 }

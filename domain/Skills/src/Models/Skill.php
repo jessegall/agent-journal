@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;
 use Domain\Skills\Data\SkillReaderData;
 use Domain\Skills\Data\UpdateSkillData;
@@ -59,7 +62,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('skills')]
-final class Skill extends RootModel implements ListedRecord, ReadableRecord
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use SkillRelationApi;
@@ -244,5 +247,13 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The skill's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return SkillActionsData::from($this);
     }
 }

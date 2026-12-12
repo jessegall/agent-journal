@@ -1,10 +1,13 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateProfileData = {
 readonly name: string,
 readonly program: string,
 readonly model: string,
 readonly brief: string,
 readonly isMainAgent: boolean,
+};
+export type ProfileActionsData = {
+readonly actions: PageActionData[],
 };
 export type ProfileListItemData = {
 readonly key: string,

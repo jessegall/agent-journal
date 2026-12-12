@@ -10,10 +10,13 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\MemoryActionsData;
 use Domain\Memory\Data\MemoryListItemData;
 use Domain\Memory\Data\MemoryReaderData;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -58,7 +61,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('memories')]
-final class Memory extends RootModel implements ListedRecord, ReadableRecord
+final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -374,5 +377,13 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     private function isDifferentActor(Actor $actor): bool
     {
         return $this->actor_id !== $actor->getKey();
+    }
+
+    /**
+     * The memory's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return MemoryActionsData::from($this);
     }
 }

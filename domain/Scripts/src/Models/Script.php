@@ -9,10 +9,13 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
@@ -49,7 +52,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('scripts')]
-final class Script extends RootModel implements ListedRecord, ReadableRecord
+final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -163,5 +166,13 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The script's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return ScriptActionsData::from($this);
     }
 }

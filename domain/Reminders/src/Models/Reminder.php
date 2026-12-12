@@ -10,11 +10,14 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
+use Domain\Reminders\Data\ReminderActionsData;
 use Domain\Reminders\Data\ReminderListItemData;
 use Domain\Reminders\Data\ReminderReaderData;
 use Domain\Reminders\Data\UpdateReminderData;
@@ -51,7 +54,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('reminders')]
-final class Reminder extends RootModel implements ListedRecord, ReadableRecord
+final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -182,5 +185,13 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The reminder's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return ReminderActionsData::from($this);
     }
 }

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { ListPageProps } from "@layouts/listPageProps";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { RemindersIndexPage } from "@generated/types/reminders";
 
 defineOptions({ inheritAttrs: false });
-defineProps<ListPageProps<RemindersIndexPage>>();
+defineProps<Required<Omit<RemindersIndexPage, "recordActions">>>();
 </script>
 
 <template>

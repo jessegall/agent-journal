@@ -21,9 +21,12 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -66,7 +69,7 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ListedRecord, ReadableRecord
+final class Agent extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesWords;
@@ -302,5 +305,13 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The agent's actions: deleting it.
+     */
+    public function recordActions(): RecordActionsData
+    {
+        return AgentActionsData::from($this);
     }
 }

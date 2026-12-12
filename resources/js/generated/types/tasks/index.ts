@@ -14,6 +14,9 @@ export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
 };
+export type TaskActionsData = {
+readonly actions: PageActionData[],
+};
 export type TaskListFilter = '' | 'open' | 'done';
 export type TaskListItemData = {
 readonly key: string,

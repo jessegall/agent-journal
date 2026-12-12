@@ -1,10 +1,13 @@
-import { ListPageItemData, Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, ListPageItemData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,
 readonly recipient: string,
 };
 export type NotificationAction = 'read' | 'unread';
+export type NotificationActionsData = {
+readonly actions: PageActionData[],
+};
 export type NotificationBellData = {
 readonly label: string,
 readonly unreadLabel: string,

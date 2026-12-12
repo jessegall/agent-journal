@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { ListPageProps } from "@layouts/listPageProps";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { ChatsIndexPage } from "@generated/types/chat";
 
 /**
  * Every chat the viewer is in, the newest first; each opens its chat page.
  */
-defineProps<ListPageProps<ChatsIndexPage>>();
+defineProps<Required<Omit<ChatsIndexPage, "recordActions">>>();
 </script>
 
 <template>

@@ -1,9 +1,12 @@
-import { Icon, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
 readonly body: string,
 readonly isRequired: boolean,
+};
+export type SkillActionsData = {
+readonly actions: PageActionData[],
 };
 export type SkillListItemData = {
 readonly key: string,

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { ListPageProps } from "@layouts/listPageProps";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { MemoryIndexPage } from "@generated/types/memory";
 
 defineOptions({ inheritAttrs: false });
-defineProps<ListPageProps<MemoryIndexPage>>();
+defineProps<Required<Omit<MemoryIndexPage, "recordActions">>>();
 </script>
 
 <template>
