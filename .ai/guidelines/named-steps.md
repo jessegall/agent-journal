@@ -16,6 +16,9 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
   start of a chain (`($a ? $b : $c)->run()`) or an operand. Write it as a local named for what it holds just before the
   statement: `StandaloneTernaryValidator` lists each, and `php tools/refactor ternary-locals --list=<names file> --apply`
   writes them, each line of the file `<file>:<line> <name>`.
+- **Pass the object.** A private method that every call hands two or more properties of one object takes the object
+  and reads them itself: `UnpackedObjectValidator` lists each, and `php tools/refactor object-parameters --apply` makes
+  the change at the method, its reads and its calls.
 - A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
 - A fallback is never made only to be tested away in the next statement: write `getOrThrow(...)` or `?? throw` in
   place of the fallback and the if that throws, and a map that ends in the return where the if returns

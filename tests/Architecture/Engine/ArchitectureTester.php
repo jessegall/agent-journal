@@ -122,6 +122,7 @@ use Tests\Architecture\Validators\CodeStyle\SectionDividerValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
 use Tests\Architecture\Validators\CodeStyle\TestedFallbackValidator;
+use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\CodeStyle\YieldSpacingValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
@@ -397,6 +398,7 @@ final class ArchitectureTester
         StandaloneTernaryValidator::class,
         FilledOptionValidator::class,
         CommandIdReadValidator::class,
+        UnpackedObjectValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

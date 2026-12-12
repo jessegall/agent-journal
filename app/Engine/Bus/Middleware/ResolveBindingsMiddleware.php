@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Middleware;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
-use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\RootModel;
@@ -35,7 +33,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      */
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        $arguments = $this->argumentsFor($call->command, $call->handler);
+        $arguments = $this->argumentsFor($call);
 
         return $next($call->withArguments($arguments));
     }
@@ -43,18 +41,17 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * The arguments of the handler's handle() for the command, in order.
      *
-     * @param  class-string<CommandHandler>  $handler
      * @return list<mixed>
      */
-    private function argumentsFor(Command $command, string $handler): array
+    private function argumentsFor(CommandCall $call): array
     {
-        $values = $this->valuesOf($command);
-        $parameters = $this->reflectors->make($handler)->method('handle')->parameters();
-
+        $values = $this->valuesOf($call->command);
+        $handler = $this->reflectors->make($call->handler);
+        $parameters = $handler->method('handle')->parameters();
         $arguments = [];
 
         foreach ($parameters as $parameter) {
-            $arguments[] = $this->argumentFor($parameter, $command, $values, $handler);
+            $arguments[] = $this->argumentFor($parameter, $call, $values);
         }
 
         return $arguments;
@@ -110,7 +107,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      * @param  array<string, mixed>  $values
      * @return mixed
      */
-    private function argumentFor(ReflectedParameter $parameter, Command $command, array $values, string $handler): mixed
+    private function argumentFor(ReflectedParameter $parameter, CommandCall $call, array $values): mixed
     {
         $name = $parameter->name();
 
@@ -121,21 +118,21 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $class = $parameter->type()
             ->filter(self::namesClass(...))
             ->map(self::classOf(...))
-            ->getOrThrow(TargetUnresolved::unboundParameter($handler, $name));
+            ->getOrThrow(TargetUnresolved::unboundParameter($call->handler, $name));
 
-        if ($command instanceof $class) {
-            return $command;
+        if ($call->command instanceof $class) {
+            return $call->command;
         }
 
-        foreach ($this->publicPropertiesOf($command) as $property) {
-            $value = $property->readFrom($command);
+        foreach ($this->publicPropertiesOf($call->command) as $property) {
+            $value = $property->readFrom($call->command);
 
             if ($value instanceof $class) {
                 return $value;
             }
         }
 
-        throw TargetUnresolved::unboundParameter($handler, $name);
+        throw TargetUnresolved::unboundParameter($call->handler, $name);
     }
 
     /**

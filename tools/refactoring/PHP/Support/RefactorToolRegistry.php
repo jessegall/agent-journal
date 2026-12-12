@@ -41,6 +41,7 @@ use Tools\Refactoring\PHP\Tools\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\NameRenamer;
 use Tools\Refactoring\PHP\Tools\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\NameWordPrinter;
+use Tools\Refactoring\PHP\Tools\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\RelationApi;
@@ -136,6 +137,7 @@ final class RefactorToolRegistry
         'ternary-locals' => TernaryLocalWriter::class,
         'filled-options' => FilledOptionWriter::class,
         'command-id-reads' => CommandIdReadWriter::class,
+        'object-parameters' => ObjectParameterWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'rename-member' => RenameMember::class,
         'hoist-arguments' => ArgumentHoister::class,
