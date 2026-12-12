@@ -57,6 +57,7 @@ const dialog = {
     sendCodeLabel: "Send code",
     waitingText: "Waiting",
     failedTitle: "Failed",
+    tryAgainLabel: "Try again",
 };
 
 const waitingLogin = {
@@ -90,13 +91,33 @@ describe("AddAccountDialog", () => {
     });
 
     it("starts the provider's login at once, asking no name, and shows its device code once it waits", async () => {
-        post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
-        const view = mount(AddAccountDialog, { props: { dialog, logins: [waitingLogin] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, {
+            props: { dialog, logins: [] as (typeof waitingLogin)[] },
+            attachTo: document.body,
+        });
+        post.mockImplementation(async (_url: string, options: { onSuccess?: () => void }) => {
+            await view.setProps({ logins: [waitingLogin] });
+            options.onSuccess?.();
+        });
 
         await chooseSignIn(0);
+        await flushPromises();
 
         expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
         expect(document.body.querySelector("[data-device-code]")?.textContent).toBe("FAKE-CODE1");
+        view.unmount();
+    });
+
+    it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
+        const view = mount(AddAccountDialog, { props: { dialog, logins: [waitingLogin] }, attachTo: document.body });
+
+        expect(document.body.querySelector("[data-device-code]")?.textContent?.trim()).toBe("FAKE-CODE1");
+
+        await view.setProps({ logins: [{ ...waitingLogin, status: "failed" as const, failure: "Refused" }] });
+        document.body.querySelector<HTMLElement>("[data-try-again]")?.click();
+        await flushPromises();
+
+        expect(document.body.querySelectorAll("[role='radio']").length).toBeGreaterThan(0);
         view.unmount();
     });
 });

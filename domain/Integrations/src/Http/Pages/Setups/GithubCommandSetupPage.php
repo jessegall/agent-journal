@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -26,6 +25,8 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
+
+    public string $continueLabel = 'Continue';
 
     public string $commandLine = 'Run this on your machine, where the GitHub CLI is signed in:';
 
@@ -68,15 +69,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.github.repositories');
-    }
-
-    /**
-     * Where Back goes: the ways to connect to GitHub.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.github');
+        get => route('setup.connect.github.repositories');
     }
 
     /**
@@ -97,16 +90,6 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
         return 'Run one command where the GitHub CLI is signed in.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function isWide(): bool
     {
         return true;
@@ -114,7 +97,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
 
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return new Some(route('setup.connect.github'));
     }
 
     // ----------[ Internals ]----------

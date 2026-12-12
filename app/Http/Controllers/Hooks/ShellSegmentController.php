@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -17,7 +17,11 @@ use Illuminate\Http\Response;
  */
 final readonly class ShellSegmentController
 {
-    public function __construct(private CommandBus $commands, private ShellSegmentCache $segments) {}
+    public function __construct(
+        private CommandBus $commands,
+        private ShellSegmentCache $segments,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
      * Records the report for a segment of the run the token names, or of the background process it was made for,
@@ -50,7 +54,7 @@ final readonly class ShellSegmentController
      */
     private function isFromRunOfOwner(string $segment, string $token): bool
     {
-        $run = DriverRun::query()->issuedToken($token)->option();
+        $run = $this->runs->runWithToken($token);
         $owner = $this->segments->actorOf($segment);
 
         return $run->isDefined() && $owner->isDefined() && $owner->get() === $run->get()->actor_id;

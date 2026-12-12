@@ -1,9 +1,5 @@
 import { SetupHeaderData, SetupStepLayoutData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
 export type ConnectProjectSetupPage = {
-skipLabel: string,
-skipHref: string,
-localHref: string,
-githubHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -24,7 +20,6 @@ readonly noMatchText: string,
 readonly failure: string | null,
 };
 export type FolderSetupPage = {
-skipLabel: string,
 bridgeNote: string,
 pickerTitle: string,
 searchLabel: string,
@@ -41,27 +36,23 @@ homeFolder: string,
 rootLabel: string,
 connectHref: string,
 commandHref: string,
-backHref: string,
-skipHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type LocalProjectSetupPage = {
 steps?: string[],
+continueLabel: string,
 commandLine: string,
 showLabel: string,
 copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
 bridgeNote: string,
-skipLabel: string,
 expiresLabel: string,
 command: string,
 expiresAt: string,
 isLinked?: boolean,
 nextHref: string,
-backHref: string,
-skipHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -120,11 +111,9 @@ selectedKey: string | null,
 };
 export type ProjectsConnectedSetupPage = {
 anotherLabel: string,
-skipLabel: string,
 projectNames?: string[],
 anotherHref: string,
 nextHref: string,
-skipHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };

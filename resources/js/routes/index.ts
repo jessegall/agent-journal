@@ -253,7 +253,7 @@ shellLines.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 export const shellSegments = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -268,7 +268,7 @@ shellSegments.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 shellSegments.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -295,7 +295,7 @@ shellSegments.url = (args: { segment: string | number } | [segment: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 shellSegments.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

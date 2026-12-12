@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Setups;
 
-use App\Engine\Setups\SetupRegistry;
 use App\Enums\Icon;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,14 +28,12 @@ final class GithubSetupPage extends SetupStepPageLayout
      */
     public const string TOKEN = 'token';
 
-    public string $skipLabel = 'Skip';
-
     /**
      * Where the command card starts the account that waits for the command.
      */
     #[Computed]
     public string $commandHref {
-        get => route('setup.github.account.store');
+        get => route('setup.connect.github.account.store');
     }
 
     /**
@@ -46,23 +41,7 @@ final class GithubSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $tokenHref {
-        get => route('setup.github.token');
-    }
-
-    /**
-     * Where Back goes: the ways to connect a project.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.connect');
-    }
-
-    /**
-     * Where Skip posts its skip of the welcome setup.
-     */
-    #[Computed]
-    public string $skipHref {
-        get => route('setups.update', SetupRegistry::WELCOME);
+        get => route('setup.connect.github.token');
     }
 
     /**
@@ -83,19 +62,9 @@ final class GithubSetupPage extends SetupStepPageLayout
         return 'Choose how to connect.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return $this->stageBefore();
     }
 
     protected function options(): array

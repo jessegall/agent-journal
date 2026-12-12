@@ -6,7 +6,7 @@ import { visitWhen } from "@shared/visitWhen";
 
 vi.mock("@inertiajs/vue3", () => ({ router: { visit: vi.fn() } }));
 
-it("visits the address once the condition holds", async () => {
+it("visits the address once, as soon as the condition holds", async () => {
     const isLinked = ref(false);
     visitWhen(
         () => isLinked.value,
@@ -19,4 +19,11 @@ it("visits the address once the condition holds", async () => {
     await nextTick();
 
     expect(router.visit).toHaveBeenCalledWith("/setup/connected");
+
+    isLinked.value = false;
+    await nextTick();
+    isLinked.value = true;
+    await nextTick();
+
+    expect(router.visit).toHaveBeenCalledTimes(1);
 });

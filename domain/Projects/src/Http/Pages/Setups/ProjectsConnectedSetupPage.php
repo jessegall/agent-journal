@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\Setups;
 
-use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Projects\Models\Project;
@@ -22,8 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 {
     public string $anotherLabel = 'Connect another project';
-
-    public string $skipLabel = 'Skip';
 
     /**
      * The names of the connected projects.
@@ -48,15 +45,7 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.accounts');
-    }
-
-    /**
-     * Where Skip posts its skip of the welcome setup.
-     */
-    #[Computed]
-    public string $skipHref {
-        get => route('setups.update', SetupRegistry::WELCOME);
+        get => $this->stageAfter();
     }
 
     /**
@@ -75,16 +64,6 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
     protected function line(): string
     {
         return 'Agents can now work on it.';
-    }
-
-    protected function stage(): Option
-    {
-        return new Some(3);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
     }
 
     protected function primary(): Option

@@ -18,6 +18,8 @@ final class ProfileReaderData extends RecordReaderData
 
     private const string READER_MODEL = 'Model';
 
+    private const string READER_EFFORT = 'Effort';
+
     private const string READER_TOOLS = 'Tools';
 
     private const string READER_JOURNAL_TOOLS = 'Journal tools';
@@ -31,7 +33,7 @@ final class ProfileReaderData extends RecordReaderData
     private const string NO_REQUIREMENTS = 'None';
 
     /**
-     * The profile with its program, its model, what it allows and its brief.
+     * The profile with its program, its model and effort, what it allows and its brief.
      */
     public static function fromProfile(Profile $profile): RecordReaderData
     {
@@ -42,6 +44,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withMeta("Profile {$profile->number}")
             ->withField(self::READER_PROGRAM, $profile->program)
             ->withField(self::READER_MODEL, $profile->model)
+            ->withField(self::READER_EFFORT, $profile->effort)
             ->withField(self::READER_TOOLS, Str::ucfirst(self::listOf($tools)))
             ->withField(self::READER_JOURNAL_TOOLS, self::listOf($access->journalTools))
             ->withField(self::READER_FOLDERS, self::listOf($access->folders))

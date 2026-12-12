@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Dtos\HookToolUse;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -67,6 +68,21 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $toolSummary,
             $targetFiles,
         );
+    }
+
+    /**
+     * What the payload says about the tool it is about.
+     */
+    public function toolUseOf(array $payload): HookToolUse
+    {
+        $hook = HookPayload::fromArray($payload);
+
+        return HookToolUse::from([
+            'toolUseId' => Option::fromValue($hook->toolCallId(), ''),
+            'input' => $hook->toolInputJson(),
+            'output' => $hook->responseJson(),
+            'printed' => $hook->printedText(),
+        ]);
     }
 
     /**
@@ -197,9 +213,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
-        $isToolFinished = HookType::tryFrom($call->event) === HookType::ToolFinished;
-
-        $hasToolFinishedContext = $isToolFinished && $response->context !== '';
+        $hasToolFinishedContext = $call->isOf(HookType::ToolFinished) && $response->context !== '';
 
         if ($hasToolFinishedContext) {
             return $this->toolFinishedReplyOf($response);

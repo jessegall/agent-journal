@@ -6,6 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\Codex\Dtos\CodexIdentity;
 use App\Drivers\Codex\Dtos\CodexLogin;
+use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -164,7 +165,7 @@ final readonly class CodexAccountProvider extends AccountProvider
 
     public function loginChallengeIn(string $output): Option
     {
-        $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
+        $plain = EscapeRemover::plainTextOf($output);
         $hasAddress = preg_match('~https://auth\.openai\.com/codex/device\S*~', $plain, $address) === 1;
         $hasCode = preg_match('/\b[A-Z0-9]{4}-[A-Z0-9]{4,5}\b/', $plain, $code) === 1;
         $isFound = $hasAddress && $hasCode;

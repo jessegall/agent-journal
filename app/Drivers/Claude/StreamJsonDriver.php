@@ -12,7 +12,6 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
@@ -20,8 +19,6 @@ use App\Engine\Drivers\ProgramStartOptions;
  */
 final readonly class StreamJsonDriver implements Driver
 {
-    private const string PROGRAM = 'claude';
-
     private const array ARGUMENTS = [
         '--print',
         '--verbose',
@@ -33,15 +30,6 @@ final readonly class StreamJsonDriver implements Driver
         '--replay-user-messages',
     ];
 
-    /**
-     * The agent image holds the journal's own MCP servers and settings as Claude's managed configuration, which Claude
-     * refuses to combine with a strict MCP configuration of its own.
-     */
-    private const array SETTINGS = [
-        '--setting-sources',
-        'project',
-    ];
-
     public function __construct(private ProgramLauncher $launcher) {}
 
     /**
@@ -49,17 +37,7 @@ final readonly class StreamJsonDriver implements Driver
      */
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $arguments = self::argumentsFor($start);
-
-        $program = new ProgramStartOptions(
-            $start->actorId,
-            self::PROGRAM,
-            $arguments,
-            $start->workingFolder,
-            $start->accountId,
-            $start->environment,
-            $start->mounts,
-        );
+        $program = $start->programStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
 
         $connection = $this->launcher->start($program);
         $run = new StreamJsonRun($connection, $events);
@@ -77,18 +55,11 @@ final readonly class StreamJsonDriver implements Driver
     private static function argumentsFor(DriverStartOptions $start): array
     {
         $session = $start->resumedSessionId
-            ->map(static fn (string $id): array => [
-                '--resume',
-                $id,
-            ])
-            ->getOrElse(['--session-id', $start->newSessionId]);
+            ->map(static fn (string $id): array => ClaudeProgram::resuming($start, $id))
+            ->getOrCall(static fn (): array => ClaudeProgram::opening($start, $start->newSessionId));
 
         return [
             ...self::ARGUMENTS,
-            '--model',
-            $start->model->key(),
-            ...HookProtocol::effortArguments($start),
-            ...self::SETTINGS,
             ...$session,
         ];
     }

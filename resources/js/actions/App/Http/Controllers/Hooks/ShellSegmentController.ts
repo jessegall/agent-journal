@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 const ShellSegmentController = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ShellSegmentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 ShellSegmentController.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ShellSegmentController.url = (args: { segment: string | number } | [segment: str
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see Http/Controllers/Hooks/ShellSegmentController.php:26
+* @see Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 ShellSegmentController.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

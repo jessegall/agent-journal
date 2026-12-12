@@ -53,11 +53,6 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
         return 'Two-step sign-in asks for a code from your phone each time you sign in. You can also turn it on later in Settings.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(4);
-    }
-
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Turn it on']));

@@ -16,9 +16,11 @@ final class GithubTokenSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get(route('setup.github.token'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.github.token'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/GithubToken')
-            ->where('connectHref', route('setup.github.account.store'))
+            ->where('header.stage', 2)
+            ->where('layout.back.href', route('setup.connect.github'))
+            ->where('connectHref', route('setup.connect.github.account.store'))
             ->has('layout.primary'));
     }
 }

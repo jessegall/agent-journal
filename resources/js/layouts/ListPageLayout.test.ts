@@ -274,6 +274,7 @@ describe("ListPageLayout", () => {
                     columns: [],
                     entries: [],
                     addLabel: "",
+                    parentName: null,
                 },
             ],
             submit: "Create note",

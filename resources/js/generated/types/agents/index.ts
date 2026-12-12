@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, Icon } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, SetupStepLayoutData, SetupHeaderData, Icon } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -48,6 +48,22 @@ recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type AccountsSetupPage = {
+skipLabel: string,
+connectedState: string,
+anotherLabel: string,
+continueLabel: string,
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+connectedLayout?: SetupStepLayoutData,
+accounts?: {
+name: string,
+program: string,
+}[],
+nextHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+};
 export type AddAccountDialogData = {
 readonly dialog: string,
 readonly title: string,
@@ -72,6 +88,7 @@ readonly codeHint: string,
 readonly sendCodeLabel: string,
 readonly waitingText: string,
 readonly failedTitle: string,
+readonly tryAgainLabel: string,
 };
 export type AgentActionsData = {
 readonly actions: PageActionData[],

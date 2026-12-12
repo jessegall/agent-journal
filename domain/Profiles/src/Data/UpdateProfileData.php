@@ -24,6 +24,8 @@ final class UpdateProfileData extends JournalData
         public readonly string|Optional $program = new Optional(),
         #[Max(64)]
         public readonly string|Optional $model = new Optional(),
+        #[Max(32)]
+        public readonly string|Optional $effort = new Optional(),
         public readonly string|Optional $brief = new Optional(),
         public readonly ProfileAccessData|Optional $access = new Optional(),
         #[DataCollectionOf(ProfileRequirementData::class)]
@@ -39,6 +41,7 @@ final class UpdateProfileData extends JournalData
             $data->name,
             $data->program,
             $data->model,
+            $data->effort,
             $data->brief,
             $data->access,
             $data->requirements,

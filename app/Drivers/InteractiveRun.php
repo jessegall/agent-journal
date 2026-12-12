@@ -16,8 +16,8 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\States\Enums\HookType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -30,8 +30,6 @@ use PhpOption\Some;
 abstract class InteractiveRun implements RunningDriver
 {
     use HasSessionId;
-
-    private const string STOP_EVENT = 'Stop';
 
     private const string ENTER = "\r";
 
@@ -121,17 +119,7 @@ abstract class InteractiveRun implements RunningDriver
      */
     private function startWith(string $prompt): TerminalConnection
     {
-        $arguments = $this->argumentsFor($prompt);
-
-        $program = new ProgramStartOptions(
-            $this->start->actorId,
-            $this->program(),
-            $arguments,
-            $this->start->workingFolder,
-            $this->start->accountId,
-            $this->start->environment,
-            $this->start->mounts,
-        );
+        $program = $this->start->programStart($this->program(), $this->argumentsFor($prompt));
 
         return $this->launcher->startTerminal($program);
     }
@@ -177,7 +165,8 @@ abstract class InteractiveRun implements RunningDriver
                 $this->lastCallNumber = $call->number;
                 $this->learnSessionFrom($call);
 
-                $isTurnOver = $call->event === self::STOP_EVENT && ! $this->wasRefused($call, $terminal, $token);
+                $isStop = $call->event === HookType::StopRequested->value;
+                $isTurnOver = $isStop && ! $this->wasRefused($call, $terminal, $token);
 
                 if ($isTurnOver) {
                     $this->completeTurn($call);

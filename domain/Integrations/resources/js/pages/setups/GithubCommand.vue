@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import { visitWhen } from "@shared/visitWhen";
@@ -10,11 +10,14 @@ import type { GithubCommandSetupPage } from "@generated/types/integrations";
  */
 const props = defineProps<Required<GithubCommandSetupPage>>();
 
-visitWhen(() => props.isConnected, () => props.nextHref);
+visitWhen(
+    () => props.isConnected,
+    () => props.nextHref,
+);
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @back="router.visit(props.backHref)">
+    <SetupStepPageLayout :header="header" :layout="layout">
         <WaitingCommand
             :line="commandLine"
             :command="command"
@@ -25,5 +28,8 @@ visitWhen(() => props.isConnected, () => props.nextHref);
             :expires-label="expiresLabel"
             :expires-at="expiresAt"
         />
+        <template v-if="isConnected" #actions>
+            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+        </template>
     </SetupStepPageLayout>
 </template>

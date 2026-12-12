@@ -11,6 +11,7 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\States\Enums\HookType;
 
 /**
  * The file watcher of Claude running on the user's own machine: the file an edit tool changed, read from the patch
@@ -18,11 +19,9 @@ use App\Engine\Drivers\HookCall;
  */
 final readonly class ClaudeHookWatcher implements FileWatcher
 {
-    private const string FINISHED = 'PostToolUse';
-
     public function changesOf(HookCall $call): array
     {
-        $isFinishedEdit = $call->event === self::FINISHED && $call->toolType === ToolType::Write;
+        $isFinishedEdit = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;
 
         if (! $isFinishedEdit) {
             return [];

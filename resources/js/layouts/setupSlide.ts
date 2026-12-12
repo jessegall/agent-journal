@@ -1,20 +1,30 @@
 import { router } from "@inertiajs/vue3";
-import type { RequestPayload } from "@inertiajs/core";
 
 /**
- * Which side the next page of the setup frame slides in from: the right going forward, the left after a Back. A Back
- * visit sends SLIDE_BACK_HEADER, the server flashes SLIDE_BACK_FLASH for it, and the page reads the side from its flash.
+ * Which side the next page of the setup frame slides in from: the left for a stage before the one shown last, or after
+ * a press on Back, and the right for every other.
  */
-export const SLIDE_BACK_FLASH = { setupSlide: "back" } as const;
+export class SetupSlide {
+    private shownStage: number | null = null;
+    private isGoingBack = false;
 
-export const SLIDE_BACK_HEADER = "X-Setup-Slide";
+    /** Visits a setup page by its Back; the page it opens slides in from the left. */
+    public goBack(href: string): void {
+        this.isGoingBack = true;
+        router.visit(href, { onCancel: () => (this.isGoingBack = false) });
+    }
 
-/** Visits a setup page by its Back; the page it opens slides in from the left. */
-export function visitBack(url: string, data: RequestPayload = {}, method: "get" | "post" = "get"): void {
-    router.visit(url, { method, data, headers: { [SLIDE_BACK_HEADER]: SLIDE_BACK_FLASH.setupSlide } });
+    /** The transition of a page that opens at this stage; a page outside the stages has none. */
+    public transitionTo(stage: number | null): "slide-forward" | "slide-back" {
+        const isBefore = stage !== null && this.shownStage !== null && stage < this.shownStage;
+        const transition = this.isGoingBack || isBefore ? "slide-back" : "slide-forward";
+
+        this.shownStage = stage;
+        this.isGoingBack = false;
+
+        return transition;
+    }
 }
 
-/** The transition name of the frame a page with this flash opens. */
-export function slideDirectionOf(flash: Record<string, unknown>): "slide-forward" | "slide-back" {
-    return flash.setupSlide === SLIDE_BACK_FLASH.setupSlide ? "slide-back" : "slide-forward";
-}
+/** The one setup frame of this browser tab. */
+export const setupSlide = new SetupSlide();

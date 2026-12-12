@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Hooks;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -19,18 +19,13 @@ final readonly class FileChangesController
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Records the reported changes under the run the token names, refusing a report without a valid token.
+     * Records the reported changes under the run that reports them.
      */
     public function __invoke(Request $request): Response
     {
-        $run = DriverRun::query()->withToken((string) $request->bearerToken())->option();
-
-        if ($run->isEmpty()) {
-            return new Response('', Response::HTTP_UNAUTHORIZED);
-        }
-
+        $run = ActAsDriverRun::runOf($request);
         $data = RecordFileChangesData::from($request->json()->all());
-        $this->commands->dispatch(new RecordFileChangesCommand($run->get()->id, $data));
+        $this->commands->dispatch(new RecordFileChangesCommand($run->id, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

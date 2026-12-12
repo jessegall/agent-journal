@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Hooks;
 
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -18,18 +18,13 @@ final readonly class ShellLineController
     public function __construct(private ShellSegmentCache $segments) {}
 
     /**
-     * The line to run for the command, for the run the token names; an unknown token is refused.
+     * The line to run for the command, for the run that asks.
      */
     public function __invoke(Request $request): Response
     {
-        $run = DriverRun::query()->withToken((string) $request->bearerToken())->option();
-
-        if ($run->isEmpty()) {
-            return new Response('', Response::HTTP_UNAUTHORIZED);
-        }
-
+        $run = ActAsDriverRun::runOf($request);
         $command = $request->json()->getString('command');
-        $line = $this->segments->lineOf($run->get()->actor_id, $command)->getOrElse($command);
+        $line = $this->segments->lineOf($run->actor_id, $command)->getOrElse($command);
 
         return new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain']);
     }

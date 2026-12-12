@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Http\Pages\Setups;
+
+use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Http\Attributes\DataResolver;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
+use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
+use Inertia\LiveProp;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The setup's accounts step: sign in to a program so agents can run on the server, and see the accounts connected.
+ */
+#[TypeScript]
+final class AccountsSetupPage extends SetupStepPageLayout
+{
+    public string $skipLabel = 'Skip for now';
+
+    public string $connectedState = 'signed in';
+
+    public string $anotherLabel = 'Connect another account';
+
+    public string $continueLabel = 'Continue';
+
+    /**
+     * The sign-in this tab started; none before it started one.
+     *
+     * @var list<AccountLoginResource>
+     */
+    #[DataCollectionOf(AccountLoginResource::class)]
+    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    public LiveProp|array $accountLogins;
+
+    /**
+     * Signing in: its texts and the providers it offers.
+     */
+    #[DataResolver(AddAccountDialogDataResolver::class)]
+    public ClosureLazy|AddAccountDialogData $addAccount;
+
+    /**
+     * The step once an account is connected.
+     */
+    #[Computed]
+    public ClosureLazy|SetupStepLayoutData $connectedLayout {
+        get => Lazy::closure($this->buildConnectedLayout(...));
+    }
+
+    /**
+     * Every account as its name and the program it is for, reloaded as a sign-in changes.
+     *
+     * @var LiveProp|list<array{name: string, program: string}>
+     */
+    #[Computed]
+    public LiveProp|array $accounts {
+        get => DataResolver::liveReadOf($this->readAccounts(...), [AccountLoginEvent::class]);
+    }
+
+    /**
+     * Where Skip for now and Continue go: the setup's last step.
+     */
+    #[Computed]
+    public string $nextHref {
+        get => $this->stageAfter();
+    }
+
+    public function component(): string
+    {
+        return 'setups/Accounts';
+    }
+
+    /**
+     * The step has a skip of its own, which goes on to the last page.
+     */
+    protected function canSkip(): bool
+    {
+        return false;
+    }
+
+    protected function back(): Option
+    {
+        return $this->stageBefore();
+    }
+
+    protected function title(): string
+    {
+        return 'Connect an account';
+    }
+
+    protected function line(): string
+    {
+        return 'Optional. Lets agents run on the server while your machine is off.';
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The step that shows the accounts connected.
+     */
+    private function buildConnectedLayout(): SetupStepLayoutData
+    {
+        return SetupStepLayoutData::ofHeading('Account connected', 'Agents on the server use your account.', false);
+    }
+
+    /**
+     * Every account as its name and the program it is for.
+     *
+     * @return list<array{name: string, program: string}>
+     */
+    private function readAccounts(): array
+    {
+        return Account::query()->get()->map(self::accountLine(...))->values()->all();
+    }
+
+    /**
+     * An account as its name and the program it is for.
+     *
+     * @return array{name: string, program: string}
+     */
+    private static function accountLine(Account $account): array
+    {
+        return [
+            'name' => $account->label,
+            'program' => $account->provider->label(),
+        ];
+    }
+}

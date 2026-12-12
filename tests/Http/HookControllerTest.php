@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
@@ -42,16 +43,25 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_shell_command_of_each_provider_is_kept_with_its_output(): void
     {
-        foreach (['claude', 'codex'] as $provider) {
+        foreach ([
+            'claude' => StreamJsonDriver::class,
+            'codex' => AppServerDriver::class,
+        ] as $provider => $driver) {
             $token = self::TOKEN.$provider;
-            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: None::create()));
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: $driver, workingFolder: None::create()));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();
         }
 
         $this->assertDatabaseCount('processes', 2);
-        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello', 'status' => 'finished']);
+
+        $this->assertDatabaseHas('processes', [
+            'command' => self::SAMPLE_ECHO_HELLO,
+            'output' => 'hello',
+            'status' => 'finished',
+        ]);
+
         $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello
 ', 'status' => 'finished']);
     }
@@ -62,7 +72,12 @@ final class HookControllerTest extends EngineTestCase
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
         $tasks = $this->domain(TasksApi::class);
-        $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.'])));
+
+        $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ])));
+
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();

@@ -30,7 +30,7 @@ final class ExecRun extends OneShotRun
 
     protected function program(): string
     {
-        return 'codex';
+        return CodexAccountProvider::KEY;
     }
 
     protected function argumentsFor(): array

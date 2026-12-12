@@ -8,11 +8,16 @@ const descriptionId = useId();
 provide(dialogTitleIdKey, titleId);
 </script>
 <template>
-    <div role="dialog" aria-modal="true" tabindex="-1" :aria-label="label"
-         :aria-labelledby="header ? titleId : undefined"
-         :aria-describedby="$slots.description ? descriptionId : undefined"
-         class="relative z-(--z-dialog) flex max-h-[calc(100%-96px)] w-full flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-(--shadow-window) outline-none"
-         :class="{ sm: 'max-w-115', md: 'max-w-135', lg: 'max-w-140' }[size]">
+    <div
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        :aria-label="label"
+        :aria-labelledby="header ? titleId : undefined"
+        :aria-describedby="$slots.description ? descriptionId : undefined"
+        class="relative z-(--z-dialog) flex max-h-[calc(100%-96px)] w-full flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-(--shadow-window) outline-none"
+        :class="{ sm: 'max-w-115', md: 'max-w-135', lg: 'max-w-140' }[size]"
+    >
         <slot name="header" :title-id="titleId" />
         <template v-if="$slots.description">
             <DialogDescription :id="descriptionId" class="px-4 pt-3"><slot name="description" /></DialogDescription>

@@ -10,8 +10,6 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -25,6 +23,8 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
+
+    public string $continueLabel = 'Continue';
 
     public string $failedText = 'The repository could not be copied.';
 
@@ -43,7 +43,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.connected');
+        get => $this->stageAfter();
     }
 
     /**
@@ -51,7 +51,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $retryHref {
-        get => route('setup.github.repositories');
+        get => route('setup.connect.github.repositories');
     }
 
     /**
@@ -70,16 +70,6 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     protected function line(): string
     {
         return $this->setup->import()->repository;
-    }
-
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
     }
 
     protected function isCentred(): bool

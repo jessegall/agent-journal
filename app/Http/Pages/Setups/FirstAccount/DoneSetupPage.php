@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Models\User;
@@ -25,11 +27,11 @@ final class DoneSetupPage extends SetupStepPageLayout
     public CurrentActor $current;
 
     /**
-     * Where Connect a project goes.
+     * Where Connect a project goes: the first stage of the welcome setup, or home while it is not offered.
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.connect');
+        get => $this->welcomeHref();
     }
 
     /**
@@ -61,6 +63,16 @@ final class DoneSetupPage extends SetupStepPageLayout
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The first stage of the welcome setup; home while it is not offered.
+     */
+    private function welcomeHref(): string
+    {
+        $welcome = $this->setups->find(SetupRegistry::WELCOME);
+
+        return $welcome->map(static fn (Setup $setup): string => $setup->hrefOf(1))->getOrElse(route('home'));
+    }
 
     /**
      * The first name of the user who set up the journal.

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { watch } from "vue";
 import Button from "@components/button/Button.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import { visitWhen } from "@shared/visitWhen";
 import type { GithubConnectingSetupPage } from "@generated/types/integrations";
 
 /**
@@ -12,12 +12,9 @@ import type { GithubConnectingSetupPage } from "@generated/types/integrations";
  */
 const props = defineProps<Required<GithubConnectingSetupPage>>();
 
-watch(
-    () => props.importStatus,
-    (status) => {
-        if (status === "cloned") router.visit(props.nextHref);
-    },
-    { immediate: true },
+visitWhen(
+    () => props.importStatus === "cloned",
+    () => props.nextHref,
 );
 </script>
 
@@ -29,6 +26,9 @@ watch(
                 <NoteBox tone="danger" role="alert">{{ failedText }}</NoteBox>
                 <Button variant="bordered" @click="router.visit(props.retryHref)">{{ tryAgainLabel }}</Button>
             </div>
+        </template>
+        <template v-if="importStatus === 'cloned'" #actions>
+            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
         </template>
     </SetupStepPageLayout>
 </template>

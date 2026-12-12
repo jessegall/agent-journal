@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Enums;
 
 /**
- * How a field of a creation form is typed: on one line or over several.
+ * How a field of a creation form is filled: typed, chosen from options, or as a list of entries.
  */
 enum CreationFieldType: string
 {
     case Text = 'text';
     case Multiline = 'multiline';
+    case Choice = 'choice';
     case Choices = 'choices';
     case Entries = 'entries';
 }

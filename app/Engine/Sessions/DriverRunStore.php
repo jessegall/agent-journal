@@ -61,6 +61,26 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The run the token was made for, while it has not ended; none for an unknown or an empty token.
+     *
+     * @return Option<DriverRun>
+     */
+    public function openRunWithToken(string $token): Option
+    {
+        return DriverRun::query()->withToken($token)->option();
+    }
+
+    /**
+     * The run the token was made for, also when it has ended: a command it started in the background reports with it later.
+     *
+     * @return Option<DriverRun>
+     */
+    public function runWithToken(string $token): Option
+    {
+        return DriverRun::query()->issuedToken($token)->option();
+    }
+
+    /**
      * The newest run of the actor that has not ended; none while the actor runs nothing.
      *
      * @return Option<DriverRun>

@@ -42,6 +42,7 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'sendCodeLabel',
         'waitingText',
         'failedTitle',
+        'tryAgainLabel',
     ];
 
     /**
@@ -229,6 +230,14 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function failedTitle(string $failedTitle): self
     {
         return $this->with('failedTitle', $failedTitle);
+    }
+
+    /**
+     * The builder with the try again label set.
+     */
+    public function tryAgainLabel(string $tryAgainLabel): self
+    {
+        return $this->with('tryAgainLabel', $tryAgainLabel);
     }
 
     /**

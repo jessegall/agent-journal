@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
 * @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:31

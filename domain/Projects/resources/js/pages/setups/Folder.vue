@@ -11,7 +11,10 @@ import type { FolderSetupPage } from "@generated/types/projects";
  * The step that chooses the project's folder: the picker reads the machine's folders through the system bridge a
  * folder at a time, and Select connects the chosen folder; the command way runs one command in the folder instead.
  */
-const props = defineProps<Required<Omit<FolderSetupPage, "folderListing" | "folderMatches">> & Pick<FolderSetupPage, "folderListing" | "folderMatches">>();
+const props = defineProps<
+    Required<Omit<FolderSetupPage, "folderListing" | "folderMatches">> &
+        Pick<FolderSetupPage, "folderListing" | "folderMatches">
+>();
 
 const page = usePage();
 const isPicking = ref(false);
@@ -19,7 +22,9 @@ const children = ref<Record<string, string[]>>({});
 const loadingPaths = ref<string[]>([]);
 const failure = ref<string | null>(null);
 const searchedWords = ref("");
-const matches = computed(() => (searchedWords.value === "" || props.folderMatches === undefined ? null : props.folderMatches.folders));
+const matches = computed(() =>
+    searchedWords.value === "" || props.folderMatches === undefined ? null : props.folderMatches.folders,
+);
 const connectError = computed(() => (page.props.errors as Record<string, string> | undefined)?.folder ?? null);
 const shownFailure = computed(() => failure.value ?? connectError.value);
 
@@ -70,7 +75,12 @@ function search(words: string): void {
     searchedWords.value = words.trim();
     if (searchedWords.value === "") return;
 
-    router.reload({ only: ["folderMatches"], data: { words: searchedWords.value }, preserveErrors: true, preserveUrl: true });
+    router.reload({
+        only: ["folderMatches"],
+        data: { words: searchedWords.value },
+        preserveErrors: true,
+        preserveUrl: true,
+    });
 }
 
 function connect(folder: string): void {
@@ -80,17 +90,16 @@ function connect(folder: string): void {
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @back="router.visit(props.backHref)" @option="choose">
-        <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
-        </template>
+    <SetupStepPageLayout :header="header" :layout="layout" @option="choose">
         <template v-if="!isBridgeOn">
             <NoteBox data-bridge-note>{{ bridgeNote }}</NoteBox>
         </template>
         <template v-if="shownFailure !== null">
             <div class="flex flex-col gap-2" data-folder-failure>
                 <NoteBox tone="danger" role="alert">{{ shownFailure }}</NoteBox>
-                <Button variant="bordered" size="sm" class="self-start" data-folder-try-again @click="openPicker">{{ tryAgainLabel }}</Button>
+                <Button variant="bordered" size="sm" class="self-start" data-folder-try-again @click="openPicker">{{
+                    tryAgainLabel
+                }}</Button>
             </div>
         </template>
         <PathPickerDialog

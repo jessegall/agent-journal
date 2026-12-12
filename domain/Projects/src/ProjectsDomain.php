@@ -9,11 +9,13 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -22,7 +24,7 @@ use Domain\Projects\Models\Project;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain
+final readonly class ProjectsDomain implements Domain, SetupOptionProvider
 {
     // ----------[ Registration ]----------
 
@@ -106,5 +108,12 @@ final readonly class ProjectsDomain implements Domain
     public function childPages(): array
     {
         return [];
+    }
+
+    public function setupOptions(): array
+    {
+        return [
+            FolderSetupOption::class,
+        ];
     }
 }

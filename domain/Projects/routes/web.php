@@ -18,12 +18,12 @@ use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
-Route::page('/setup/connect', ConnectProjectSetupPage::class)->middleware(RecordSetupStep::class.':welcome,1')->name('setup.connect');
-Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.local.store');
-Route::page('/setup/folder', FolderSetupPage::class)->middleware(RecordSetupStep::class.':welcome,2')->name('setup.folder');
-Route::post('/setup/folder', ConnectFolderSetupController::class)->name('setup.folder.store');
-Route::page('/setup/local', LocalProjectSetupPage::class)->middleware(RecordSetupStep::class.':welcome,2')->name('setup.local');
-Route::page('/setup/connected', ProjectsConnectedSetupPage::class)->middleware(RecordSetupStep::class.':welcome,3')->name('setup.connected');
+Route::page('/setup/connect', ConnectProjectSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connect');
+Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.connect.local.store');
+Route::page('/setup/folder', FolderSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connect.folder');
+Route::post('/setup/folder', ConnectFolderSetupController::class)->name('setup.connect.folder.store');
+Route::page('/setup/local', LocalProjectSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connect.local');
+Route::page('/setup/connected', ProjectsConnectedSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connected');
 Route::page('/setup/ready', ReadySetupPage::class)->name('setup.ready');
 Route::page('/projects', ProjectsIndexPage::class)->name('projects.index');
 Route::page('/projects/{project}', ProjectShowPage::class)->name('projects.show');

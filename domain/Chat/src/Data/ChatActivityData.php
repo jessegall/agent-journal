@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
-use App\Drivers\HookPayload;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Enums\Icon;
 use Domain\Chat\Support\ToolUseLabel;
 use PhpOption\Option;
@@ -41,33 +39,22 @@ final class ChatActivityData extends JournalData
     ) {}
 
     /**
-     * The activity line of a tool call, with the call made when the tool finished, if it has.
+     * The activity line of a tool call, with what the tool answered, if it has finished.
      */
     public static function fromDriverRunToolCall(DriverRunToolCall $call): self
     {
         $request = $call->request;
-        $finish = $call->finish;
         $icon = self::iconOf($request->toolType);
         $label = ToolUseLabel::of($request->toolName->get());
-        $input = HookPayload::fromArray($request->payload)->toolInputJson();
-        $output = $finish->map(self::outputOf(...));
 
         return new self(
             $request->id,
             $label,
             $request->detail,
             $icon,
-            $input,
-            $output,
+            $call->input,
+            $call->output,
         );
-    }
-
-    /**
-     * What the tool answered, as JSON text.
-     */
-    private static function outputOf(DriverRunHookCallResource $finish): string
-    {
-        return HookPayload::fromArray($finish->payload)->responseJson();
     }
 
     /**

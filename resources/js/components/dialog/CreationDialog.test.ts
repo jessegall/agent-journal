@@ -7,22 +7,26 @@ const posts: { url: string; sent: Record<string, string> }[] = [];
 const draftPosts: { url: string; data: Record<string, unknown> }[] = [];
 let refusal: Record<string, string> = {};
 
-vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (url: string, data: Record<string, unknown>) => draftPosts.push({ url, data }) },
-    useForm: (data: Record<string, string>) => {
-        const form: Record<string, unknown> = {
-            ...data,
-            processing: false,
-            errors: refusal,
-            post: (url: string, options: { onSuccess?: () => void }) => {
-                posts.push({ url, sent: { title: form.title as string, brief: form.brief as string } });
-                if (Object.keys(refusal).length === 0) options.onSuccess?.();
-            },
-        };
+vi.mock("@inertiajs/vue3", async () => {
+    const { reactive } = await import("vue");
 
-        return form;
-    },
-}));
+    return {
+        router: { post: (url: string, data: Record<string, unknown>) => draftPosts.push({ url, data }) },
+        useForm: (data: Record<string, string>) => {
+            const form: Record<string, unknown> = {
+                ...data,
+                processing: false,
+                errors: refusal,
+                post: (url: string, options: { onSuccess?: () => void }) => {
+                    posts.push({ url, sent: { title: form.title as string, brief: form.brief as string } });
+                    if (Object.keys(refusal).length === 0) options.onSuccess?.();
+                },
+            };
+
+            return reactive(form);
+        },
+    };
+});
 
 const { default: CreationDialog } = await import("@components/dialog/CreationDialog.vue");
 
@@ -30,8 +34,34 @@ const form: CreationFormData = {
     dialog: "notes.create",
     title: "New note",
     fields: [
-        { name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "", options: [], chosen: [], hint: "", columns: [], entries: [], addLabel: "" },
-        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", value: "", options: [], chosen: [], hint: "", columns: [], entries: [], addLabel: "" },
+        {
+            name: "title",
+            label: "Title",
+            type: "text",
+            placeholder: "What needs doing",
+            value: "",
+            options: [],
+            chosen: [],
+            hint: "",
+            columns: [],
+            entries: [],
+            addLabel: "",
+            parentName: null,
+        },
+        {
+            name: "brief",
+            label: "Brief",
+            type: "multiline",
+            placeholder: "Done looks like",
+            value: "",
+            options: [],
+            chosen: [],
+            hint: "",
+            columns: [],
+            entries: [],
+            addLabel: "",
+            parentName: null,
+        },
     ],
     submit: "Create note",
     cancel: "Cancel",
@@ -122,5 +152,48 @@ describe("CreationDialog", () => {
         await flushPromises();
 
         expect(posts).toEqual([{ url: "/notes", sent: { title: "Fix the socket", brief: "" } }]);
+    });
+
+    it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
+        const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
+        const programs = [
+            { value: "claude", label: "Claude", parentValue: null },
+            { value: "codex", label: "Codex", parentValue: null },
+        ];
+        const models = [
+            { value: "sonnet", label: "sonnet", parentValue: "claude" },
+            { value: "luna", label: "luna", parentValue: "codex" },
+            { value: "sol", label: "sol", parentValue: "codex" },
+        ];
+        const fields: CreationFormData["fields"] = [
+            {
+                ...blank,
+                name: "program",
+                label: "Program",
+                type: "choice",
+                value: "claude",
+                options: programs,
+                parentName: null,
+            },
+            {
+                ...blank,
+                name: "model",
+                label: "Model",
+                type: "choice",
+                value: "sonnet",
+                options: models,
+                parentName: "program",
+            },
+        ];
+        const view = mount(CreationDialog, { attachTo: document.body, props: { form: { ...form, fields } } });
+        const [program, model] = view.findAllComponents({ name: "Select" });
+
+        expect(model!.props("options")).toEqual([models[0]]);
+
+        program!.vm.$emit("update:modelValue", "codex");
+        await flushPromises();
+
+        expect(model!.props("options")).toEqual([models[1], models[2]]);
+        expect(model!.props("modelValue")).toBe("luna");
     });
 });

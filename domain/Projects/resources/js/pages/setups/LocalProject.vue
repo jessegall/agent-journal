@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
@@ -13,14 +12,14 @@ import type { LocalProjectSetupPage } from "@generated/types/projects";
  */
 const props = defineProps<Required<LocalProjectSetupPage>>();
 
-visitWhen(() => props.isLinked, () => props.nextHref);
+visitWhen(
+    () => props.isLinked,
+    () => props.nextHref,
+);
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @back="router.visit(props.backHref)">
-        <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
-        </template>
+    <SetupStepPageLayout :header="header" :layout="layout">
         <NumberedSteps :steps="steps" />
         <WaitingCommand
             :line="commandLine"
@@ -33,5 +32,8 @@ visitWhen(() => props.isLinked, () => props.nextHref);
             :expires-at="expiresAt"
         />
         <NoteBox>{{ bridgeNote }}</NoteBox>
+        <template v-if="isLinked" #actions>
+            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+        </template>
     </SetupStepPageLayout>
 </template>

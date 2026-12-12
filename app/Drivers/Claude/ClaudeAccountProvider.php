@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -140,7 +141,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     public function loginChallengeIn(string $output): Option
     {
-        $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
+        $plain = EscapeRemover::plainTextOf($output);
         $isFound = preg_match('~https://claude\.ai/oauth/authorize\?[^\s\x07]+~', $plain, $match) === 1;
 
         if (! $isFound) {

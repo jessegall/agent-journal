@@ -12,7 +12,6 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
@@ -20,8 +19,6 @@ use App\Engine\Drivers\ProgramStartOptions;
  */
 final readonly class AppServerDriver implements Driver
 {
-    private const string PROGRAM = 'codex';
-
     private const array ARGUMENTS = [
         'app-server',
         '--stdio',
@@ -39,15 +36,7 @@ final readonly class AppServerDriver implements Driver
             ...HookProtocol::effortArguments($start),
         ];
 
-        $program = new ProgramStartOptions(
-            $start->actorId,
-            self::PROGRAM,
-            $arguments,
-            $start->workingFolder,
-            $start->accountId,
-            $start->environment,
-            $start->mounts,
-        );
+        $program = $start->programStart(CodexAccountProvider::KEY, $arguments);
 
         $connection = $this->launcher->start($program);
         $run = new AppServerRun($connection, $events);

@@ -1,25 +1,26 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import SetupStepPageLayout from "./SetupStepPageLayout.vue";
-import { SLIDE_BACK_FLASH } from "./setupSlide";
 
-const page = vi.hoisted(() => ({ flash: {} as Record<string, unknown> }));
+const visit = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
+vi.mock("@inertiajs/vue3", () => ({ router: { visit }, Link: { template: "<a><slot /></a>" } }));
 
 const header = { title: "Journal setup", stage: 2, stageCount: 6 };
 const layout = {
     title: "Nice to meet you, Ada",
     line: "What's your email address?",
-    back: { label: "Back", choice: null },
-    primary: { label: "Continue", choice: null },
+    back: { label: "Back", href: "/setup/name" },
+    primary: { label: "Continue", href: null },
     options: [],
     isCentred: false,
     isWide: false,
 };
 
 describe("the setup frame", () => {
+    beforeEach(() => visit.mockClear());
+
     it("draws the bar with its dots, the heading and both buttons", async () => {
         const view = mount(SetupStepPageLayout, {
             props: { header, layout },
@@ -31,7 +32,7 @@ describe("the setup frame", () => {
         await view.get("[data-setup-back]").trigger("click");
         await view.get("[data-setup-action]").trigger("click");
 
-        expect(view.emitted("back")).toHaveLength(1);
+        expect(visit).toHaveBeenCalledWith("/setup/name", expect.anything());
         expect(view.emitted("primary")).toHaveLength(1);
     });
 
@@ -59,10 +60,36 @@ describe("the setup frame", () => {
         expect(view.get("[data-setup-heading]").find("p").exists()).toBe(false);
     });
 
-    it("puts the leading buttons before the gap and slides in from the left after a Back", () => {
-        page.flash = SLIDE_BACK_FLASH;
+    it("goes to the address of a card that has one and hands the page any other", async () => {
+        const options = [
+            { choice: "github", icon: "github" as const, title: "GitHub", line: "", href: "/setup/github" },
+            { choice: "command", icon: "folder" as const, title: "Command", line: "", href: null },
+        ];
         const view = mount(SetupStepPageLayout, {
-            props: { header, layout },
+            props: { header, layout: { ...layout, options } },
+            global: { stubs: { transition: false } },
+        });
+
+        await view.get("[data-setup-option='github']").trigger("click");
+        await view.get("[data-setup-option='command']").trigger("click");
+
+        expect(visit).toHaveBeenCalledWith("/setup/github");
+        expect(view.emitted("option")).toEqual([[options[1]]]);
+    });
+
+    it("offers the skip of a setup that can be skipped", () => {
+        const skip = { label: "Skip", href: "/setups/welcome?change=skip" };
+        const view = mount(SetupStepPageLayout, {
+            props: { header: { ...header, skip }, layout },
+            global: { stubs: { transition: false } },
+        });
+
+        expect(view.get("[data-setup-skip]").text()).toBe("Skip");
+    });
+
+    it("puts the leading buttons before the gap and slides in from the left for an earlier stage", () => {
+        const view = mount(SetupStepPageLayout, {
+            props: { header: { ...header, stage: 1 }, layout },
             slots: { leading: "<button data-leading>Copy</button>" },
         });
 

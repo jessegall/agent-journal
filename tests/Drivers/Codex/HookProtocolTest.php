@@ -33,8 +33,16 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $types = [];
 
-        foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search'] as $toolName) {
-            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName], None::create())->toolType;
+        foreach ([
+            'apply_patch',
+            'Bash',
+            'mcp__journal__memory_weigh',
+            'web_search',
+        ] as $toolName) {
+            $types[$toolName] = $hooks->callOf([
+                'hook_event_name' => 'PreToolUse',
+                'tool_name' => $toolName,
+            ], None::create())->toolType;
         }
 
         $this->assertSame([
@@ -60,10 +68,29 @@ final class HookProtocolTest extends EngineTestCase
             '+new',
             '*** End Patch',
         ]);
-        $payload = ['hook_event_name' => 'PreToolUse', 'cwd' => '/work/app', 'tool_name' => 'apply_patch', 'tool_input' => ['command' => $patch]];
+
+        $payload = [
+            'hook_event_name' => 'PreToolUse',
+            'cwd' => '/work/app',
+            'tool_name' => 'apply_patch',
+            'tool_input' => ['command' => $patch],
+        ];
 
         $call = new HookProtocol()->callOf($payload, new Some('/work/app'));
 
         $this->assertSame(['docs/notes.md', 'src/Tasks/Task.php', 'src/Task.php'], $call->targetFiles);
+    }
+
+    public function test_the_facts_of_a_finished_command_hold_its_one_text(): void
+    {
+        $facts = new HookProtocol()->toolUseOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_use_id' => 'call_1',
+            'tool_input' => ['command' => 'ls'],
+            'tool_response' => "a.txt\n",
+        ]);
+
+        $this->assertSame('call_1', $facts->toolUseId->get());
+        $this->assertSame('a.txt', $facts->printed->get());
     }
 }

@@ -28,15 +28,7 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $connectHref {
-        get => route('setup.github.account.store');
-    }
-
-    /**
-     * Where Back goes: the ways to connect to GitHub.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.github');
+        get => route('setup.connect.github.account.store');
     }
 
     /**
@@ -57,19 +49,9 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
         return 'Paste a token from GitHub.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return new Some(route('setup.connect.github'));
     }
 
     protected function primary(): Option

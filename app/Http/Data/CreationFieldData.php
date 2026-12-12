@@ -16,18 +16,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CreationFieldData extends JournalData
 {
     /**
-     * @param  list<CreationOptionData>  $options  what a field of choices offers
+     * @param  list<CreationOptionData>  $options  what a field of one choice or of choices offers
      * @param  list<string>  $chosen  the options a field of choices starts with
      * @param  string  $hint  the line under the field; empty for none
      * @param  list<CreationFieldData>  $columns  the fields each entry of a field of entries has
      * @param  list<array<string, string>>  $entries  the entries a field of entries starts with
      * @param  string  $addLabel  the button that adds an entry
+     * @param  string|null  $placeholder  the words an empty field shows; null for a field that is never empty
+     * @param  string|null  $parentName  the field whose choice decides which options are offered; null for none
      */
     public function __construct(
         public readonly string $name,
         public readonly string $label,
         public readonly CreationFieldType $type,
-        public readonly string $placeholder,
+        public readonly string|null $placeholder,
         public readonly string $value = '',
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $options = [],
@@ -37,6 +39,7 @@ final class CreationFieldData extends JournalData
         public readonly array $columns = [],
         public readonly array $entries = [],
         public readonly string $addLabel = '',
+        public readonly string|null $parentName = null,
     ) {}
 
     /**
@@ -64,6 +67,30 @@ final class CreationFieldData extends JournalData
             $placeholder,
             $value,
             hint: $hint,
+        );
+    }
+
+    /**
+     * A field in which one option is chosen. With a parent field, it offers the options of what is chosen there.
+     *
+     * @param  list<CreationOptionData>  $options
+     * @return self
+     */
+    public static function choice(
+        string $name,
+        string $label,
+        array $options,
+        string $value,
+        string|null $parentName = null,
+    ): self {
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Choice,
+            null,
+            $value,
+            options: $options,
+            parentName: $parentName,
         );
     }
 

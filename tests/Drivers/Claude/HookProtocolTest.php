@@ -48,6 +48,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_rewritten_shell_line_replaces_the_command_of_the_tool_input(): void
     {
         $hooks = new HookProtocol();
+
         $call = $hooks->callOf([
             'hook_event_name' => 'PreToolUse',
             'tool_name' => 'Bash',
@@ -59,7 +60,12 @@ final class HookProtocolTest extends EngineTestCase
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
         $this->assertSame('allow', $output['permissionDecision']);
-        $this->assertSame(['command' => self::SAMPLE_WRAPPED_LS, 'description' => self::SAMPLE_LIST_FILES], $output['updatedInput']);
+
+        $this->assertSame([
+            'command' => self::SAMPLE_WRAPPED_LS,
+            'description' => self::SAMPLE_LIST_FILES,
+        ], $output['updatedInput']);
+
         $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);
         $this->assertSame(0, $reply['exitCode']);
     }
@@ -84,7 +90,11 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
-        $this->assertSame(['hookEventName' => 'PostToolUse', 'additionalContext' => self::SAMPLE_READ_THE_NOTE], $output);
+
+        $this->assertSame([
+            'hookEventName' => 'PostToolUse',
+            'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+        ], $output);
     }
 
     public function test_context_lines_go_to_standard_output(): void
@@ -102,8 +112,19 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $types = [];
 
-        foreach (['Read', 'ToolSearch', 'Task', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {
-            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName], None::create())->toolType;
+        foreach ([
+            'Read',
+            'ToolSearch',
+            'Task',
+            'Write',
+            'Bash',
+            'mcp__journal__memory_weigh',
+            'TodoWrite',
+        ] as $toolName) {
+            $types[$toolName] = $hooks->callOf([
+                'hook_event_name' => 'PreToolUse',
+                'tool_name' => $toolName,
+            ], None::create())->toolType;
         }
 
         $this->assertSame([
@@ -130,7 +151,13 @@ final class HookProtocolTest extends EngineTestCase
             'NotebookEdit' => ['notebook_path' => '/work/application/plan.ipynb'],
             'Read' => ['file_path' => '/work/app/docs/notes.md'],
         ] as $toolName => $input) {
-            $payload = ['hook_event_name' => 'PreToolUse', 'cwd' => '/work/app/docs', 'tool_name' => $toolName, 'tool_input' => $input];
+            $payload = [
+                'hook_event_name' => 'PreToolUse',
+                'cwd' => '/work/app/docs',
+                'tool_name' => $toolName,
+                'tool_input' => $input,
+            ];
+
             $targets[$toolName] = $hooks->callOf($payload, $project)->targetFiles;
         }
 
@@ -141,5 +168,31 @@ final class HookProtocolTest extends EngineTestCase
             'NotebookEdit' => ['/work/application/plan.ipynb'],
             'Read' => [],
         ], $targets);
+    }
+
+    public function test_the_facts_of_a_finished_command_hold_its_call_and_what_it_printed(): void
+    {
+        $facts = new HookProtocol()->toolUseOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['command' => 'ls'],
+            'tool_response' => ['stdout' => "a.txt\n", 'stderr' => 'late'],
+        ]);
+
+        $this->assertSame('toolu_1', $facts->toolUseId->get());
+        $this->assertSame(['command' => 'ls'], json_decode($facts->input, true));
+        $this->assertStringContainsString('a.txt', $facts->printed->get());
+        $this->assertStringContainsString('late', $facts->printed->get());
+    }
+
+    public function test_output_of_an_unknown_shape_is_printed_whole_and_an_empty_one_is_none(): void
+    {
+        $hooks = new HookProtocol();
+        $unknown = $hooks->toolUseOf(['tool_response' => ['matches' => 3]]);
+        $silent = $hooks->toolUseOf(['tool_response' => ['stdout' => '', 'stderr' => '']]);
+
+        $this->assertSame(['matches' => 3], json_decode($unknown->printed->get(), true));
+        $this->assertTrue($silent->printed->isEmpty());
+        $this->assertTrue($silent->toolUseId->isEmpty());
     }
 }

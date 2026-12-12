@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\Setups;
 
-use App\Engine\Setups\SetupRegistry;
 use App\Engine\SystemBridge\SystemBridge;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
@@ -17,7 +15,6 @@ use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Inertia\OptionalProp;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -42,8 +39,6 @@ final class FolderSetupPage extends SetupStepPageLayout
 
     #[Hidden, FromContainer(SystemBridge::class)]
     public SystemBridge $bridge;
-
-    public string $skipLabel = 'Skip';
 
     public string $bridgeNote = 'Turn on the system bridge in the installer to let the journal show your folders here.';
 
@@ -104,7 +99,7 @@ final class FolderSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $connectHref {
-        get => route('setup.folder.store');
+        get => route('setup.connect.folder.store');
     }
 
     /**
@@ -112,23 +107,7 @@ final class FolderSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $commandHref {
-        get => route('setup.local.store');
-    }
-
-    /**
-     * Where Back goes: the ways to connect a project.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.connect');
-    }
-
-    /**
-     * Where Skip posts its skip of the welcome setup.
-     */
-    #[Computed]
-    public string $skipHref {
-        get => route('setups.update', SetupRegistry::WELCOME);
+        get => route('setup.connect.local.store');
     }
 
     /**
@@ -149,19 +128,9 @@ final class FolderSetupPage extends SetupStepPageLayout
         return 'Select the folder your project is in.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return $this->stageBefore();
     }
 
     protected function options(): array

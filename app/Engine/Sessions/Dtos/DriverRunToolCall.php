@@ -9,15 +9,20 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use PhpOption\Option;
 
 /**
- * A tool a run asked to use, with the hook call made when the tool finished; none while it has not finished.
+ * A tool a run asked to use: the hook call it asked with, what the tool was given, and what it answered and printed once it
+ * finished.
  */
 final class DriverRunToolCall extends JournalDto
 {
     /**
-     * @param  Option<DriverRunHookCallResource>  $finish
+     * @param  string  $input  everything the tool was given, as JSON text
+     * @param  Option<string>  $output  everything the tool answered, as JSON text; none while it has not finished
+     * @param  Option<string>  $printed  none while it has not finished, and when it printed nothing
      */
     public function __construct(
         public readonly DriverRunHookCallResource $request,
-        public readonly Option $finish,
+        public readonly string $input,
+        public readonly Option $output,
+        public readonly Option $printed,
     ) {}
 }

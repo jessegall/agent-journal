@@ -12,14 +12,13 @@ use App\Engine\Sessions\Models\DriverRun;
  */
 final readonly class DriverRunHookLog implements HookLog
 {
+    public function __construct(private DriverRunStore $runs) {}
+
     public function callsAfter(string $token, int $number): array
     {
-        $run = DriverRun::query()->withToken($token)->first();
+        $calls = $this->runs->openRunWithToken($token)
+            ->map(static fn (DriverRun $run): array => $run->hookCallsAfter($number));
 
-        if ($run === null) {
-            return [];
-        }
-
-        return $run->hookCallsAfter($number);
+        return $calls->getOrElse([]);
     }
 }

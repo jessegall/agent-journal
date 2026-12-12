@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Dtos;
 
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
 /**
- * A setup the journal offers: its key, its title and the route of each of its stages, in order.
+ * A setup of the journal: its key, its title, its stages in order and the page after the last one. An optional setup can
+ * be skipped, and gone through again.
  */
 final readonly class Setup
 {
     /**
-     * @param  list<string>  $stageRoutes
+     * @param  list<SetupStage>  $stages
      */
     public function __construct(
         public string $key,
         public string $title,
-        public array $stageRoutes,
+        public array $stages,
+        public string $endRoute,
+        public bool $isOptional,
     ) {}
 
     /**
@@ -23,7 +30,7 @@ final readonly class Setup
      */
     public function stageCount(): int
     {
-        return count($this->stageRoutes);
+        return count($this->stages);
     }
 
     /**
@@ -33,6 +40,46 @@ final readonly class Setup
     {
         $index = min($stage, $this->stageCount()) - 1;
 
-        return route($this->stageRoutes[max($index, 0)]);
+        return route($this->stages[max($index, 0)]->startRoute);
+    }
+
+    /**
+     * The address after a stage: the next stage, or the setup's last page after the last one.
+     */
+    public function hrefAfter(int $stage): string
+    {
+        $isLast = $stage >= $this->stageCount();
+
+        if ($isLast) {
+            return route($this->endRoute);
+        }
+
+        return $this->hrefOf($stage + 1);
+    }
+
+    /**
+     * The address of the stage before; none before the first.
+     *
+     * @return Option<string>
+     */
+    public function hrefBefore(int $stage): Option
+    {
+        if ($stage <= 1) {
+            return None::create();
+        }
+
+        return new Some($this->hrefOf($stage - 1));
+    }
+
+    /**
+     * The number of the stage the page at the route belongs to, from 1; none for a page outside the stages.
+     *
+     * @return Option<int>
+     */
+    public function stageOf(string $route): Option
+    {
+        $index = array_find_key($this->stages, static fn (SetupStage $stage): bool => $stage->hasPage($route));
+
+        return Option::fromValue($index)->map(static fn (int $found): int => $found + 1);
     }
 }

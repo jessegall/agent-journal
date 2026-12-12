@@ -9,7 +9,7 @@ use Domain\Profiles\Models\Profile;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A profile a new chat may start from: its name, and the program and model it names.
+ * A profile a new chat may start from: its name, and the program, model and effort it names.
  */
 #[TypeScript]
 final class NewChatProfileData extends JournalData
@@ -19,6 +19,7 @@ final class NewChatProfileData extends JournalData
         public readonly string $label,
         public readonly string $program,
         public readonly string $model,
+        public readonly string $effort,
     ) {}
 
     /**
@@ -26,6 +27,6 @@ final class NewChatProfileData extends JournalData
      */
     public static function fromProfile(Profile $profile): self
     {
-        return new self($profile->id, $profile->name, $profile->program, $profile->model);
+        return new self($profile->id, $profile->name, $profile->program, $profile->model, $profile->effort);
     }
 }

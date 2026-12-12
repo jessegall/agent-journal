@@ -46,10 +46,10 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->domain(ProfilesApi::class)->create($data);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields.2.value', 'Reading')
-            ->where('reader.fields.4.value', 'docs')
-            ->where('reader.forms.0.fields.4.chosen', ['read'])
-            ->where('reader.forms.0.fields.6.value', 'docs')
+            ->where('reader.fields.3.value', 'Reading')
+            ->where('reader.fields.5.value', 'docs')
+            ->where('reader.forms.0.fields.5.chosen', ['read'])
+            ->where('reader.forms.0.fields.7.value', 'docs')
             ->etc());
     }
 

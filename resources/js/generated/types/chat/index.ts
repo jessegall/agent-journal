@@ -322,6 +322,7 @@ readonly value: string,
 readonly label: string,
 readonly program: string,
 readonly model: string,
+readonly effort: string,
 };
 export type ScriptChatPage = {
 entries: ChatEntryData[],

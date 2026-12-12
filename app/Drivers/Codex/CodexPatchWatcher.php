@@ -8,6 +8,7 @@ use App\Drivers\HookPayload;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\States\Enums\HookType;
 
 /**
  * The file watcher of Codex running on the user's own machine: the files an apply_patch call changed, read from the
@@ -15,11 +16,9 @@ use App\Engine\Drivers\HookCall;
  */
 final readonly class CodexPatchWatcher implements FileWatcher
 {
-    private const string FINISHED = 'PostToolUse';
-
     public function changesOf(HookCall $call): array
     {
-        $isFinishedPatch = $call->event === self::FINISHED && $call->toolType === ToolType::Write;
+        $isFinishedPatch = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;
 
         if (! $isFinishedPatch) {
             return [];

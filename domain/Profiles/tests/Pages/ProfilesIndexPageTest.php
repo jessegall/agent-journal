@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\CreateProfileData;
@@ -46,5 +47,30 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'profiles.create')
             ->where('frame.forms.0.url', route('profiles.store')));
+    }
+
+    public function test_the_form_offers_the_models_and_efforts_of_each_program(): void
+    {
+        $this->actor();
+        $providers = $this->app->make(AccountProviderRegistry::class)->all();
+        $models = [];
+
+        foreach ($providers as $provider) {
+            foreach ($provider->modelKeys() as $model) {
+                $models[] = [
+                    'value' => $model,
+                    'label' => $model,
+                    'parentValue' => $provider->key(),
+                ];
+            }
+        }
+
+        $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.forms.0.fields.1.type', 'choice')
+            ->where('frame.forms.0.fields.1.value', $providers[0]->key())
+            ->has('frame.forms.0.fields.1.options', count($providers))
+            ->where('frame.forms.0.fields.2.parentName', 'program')
+            ->where('frame.forms.0.fields.2.options', $models)
+            ->where('frame.forms.0.fields.3.value', $providers[0]->effortKeys()[0]));
     }
 }

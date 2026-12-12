@@ -36,13 +36,17 @@ const projectOptions = computed(() =>
 );
 const refusal = computed(() => Object.values(values.errors)[0]);
 
-// A profile names the model it starts with, which the agent takes when its account offers that model.
+// A profile names the model and effort it starts with, which the agent takes when its account offers them.
 function chooseProfile(value: string | null): void {
     values.profile = value ?? "";
     const chosen = props.form.profiles.find((choice) => choice.value === value);
     const account = props.form.accounts.find((choice) => choice.id === values.account);
 
-    if (chosen !== undefined && account?.models.includes(chosen.model) === true) values.model = chosen.model;
+    if (chosen === undefined || account === undefined) return;
+
+    if (account.models.includes(chosen.model)) values.model = chosen.model;
+
+    if (account.efforts.includes(chosen.effort)) values.effort = chosen.effort;
 }
 
 function start(): void {

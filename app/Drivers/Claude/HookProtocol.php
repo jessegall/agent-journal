@@ -6,8 +6,6 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
-use App\Engine\Drivers\Contracts\DriverEffort;
-use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -57,15 +55,6 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
-     * The agent image holds the journal's hooks and settings as Claude's managed configuration, so a call reads the
-     * project's settings only.
-     */
-    public const array SETTINGS = [
-        '--setting-sources',
-        'project',
-    ];
-
-    /**
      * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it asked for, only
      * from the hook's own output.
      *
@@ -73,7 +62,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
-        $isToolRequest = HookType::tryFrom($call->event) === HookType::ToolRequested;
+        $isToolRequest = $call->isOf(HookType::ToolRequested);
         $hasHookOutput = $response->shellCommand->isDefined() || $response->context !== '';
 
         $isPassedOn = ! $isToolRequest || ! $hasHookOutput;
@@ -130,18 +119,5 @@ final readonly class HookProtocol extends JsonHookProtocol
     protected function outputOf(HookPayload $hook): string
     {
         return $hook->responseStdout().$hook->responseStderr();
-    }
-
-    /**
-     * The arguments that set how hard Claude thinks; none when the start leaves it to the program.
-     *
-     * @return list<string>
-     */
-    public static function effortArguments(DriverStartOptions $start): array
-    {
-        return $start->effort->map(static fn (DriverEffort $effort): array => [
-            '--effort',
-            $effort->key(),
-        ])->getOrElse([]);
     }
 }

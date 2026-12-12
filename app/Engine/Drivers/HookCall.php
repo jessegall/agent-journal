@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\States\Enums\HookType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -53,6 +54,14 @@ final readonly class HookCall
         public Option $toolSummary,
         public array $targetFiles = [],
     ) {}
+
+    /**
+     * Whether the call reports this moment; false for an event the journal does not know.
+     */
+    public function isOf(HookType $hookType): bool
+    {
+        return HookType::tryFrom($this->event) === $hookType;
+    }
 
     /**
      * The folder the program works in, as its hook reports it; none when it reports none.

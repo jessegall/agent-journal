@@ -14,33 +14,22 @@ final class TerminalRun extends InteractiveRun
 {
     protected function program(): string
     {
-        return 'claude';
+        return ClaudeAccountProvider::KEY;
     }
 
     protected function argumentsFor(string $prompt): array
     {
-        $options = [
-            '--model',
-            $this->start->model->key(),
-            ...HookProtocol::effortArguments($this->start),
-            ...HookProtocol::SETTINGS,
-        ];
-
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
             return [
-                ...$options,
-                '--session-id',
-                $this->sessionId(),
+                ...ClaudeProgram::opening($this->start, $this->sessionId()),
                 $prompt,
             ];
         }
 
         return [
-            ...$options,
-            '--resume',
-            $this->sessionId(),
+            ...ClaudeProgram::resuming($this->start, $this->sessionId()),
             $prompt,
         ];
     }

@@ -41,17 +41,23 @@ drawn by hand.
 
 ## A setup step is a SetupStepPageLayout
 
-`App\Http\Layouts\Setups\SetupStepPageLayout` is the page object every setup step extends; it sends the run's `cursor` and
-one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepPageLayout.vue` draws: the setup's bar,
-the title, the line, the option cards, the step's own content in the default slot, Back and the way on, and the line
-on finishing later.
+`App\Http\Layouts\Setups\SetupStepPageLayout` is the page object every setup step extends; it sends a `header` (the
+setup's name, its dots and Skip) and one computed `layout` (`SetupStepLayoutData`) that
+`resources/js/layouts/SetupStepPageLayout.vue` draws: the title, the line, the option cards, the step's own content in the
+default slot, Back and the way on.
 
+- The stages of a setup stand in one list, `SetupRegistry`: each with the route it starts at and the routes of the pages
+  that belong to it. The dots, Back, Skip, the next stage and the side a page slides in from follow from it. No page, route
+  or middleware names the number of a stage.
 - `title()` and `line()`: the step's heading and the line under it.
-- `back()` and `primary()`: a `SetupActionData` with its label and the choice it makes, or none. A primary with no
-  choice is handed to the page as `@act`, for a step that acts itself (finishing, opening a folder picker).
-- `options()`: one `SetupOptionData` card per way on, each making its choice.
+- `back()`: the address Back goes to, `stageBefore()` or another page of the same stage, or none. `stageAfter()` is the
+  address of the next stage.
+- `primary()`: a `SetupActionData` with its label, or none; the page acts on it itself.
+- `options()`: one `SetupOptionData` card per way on. A card with an address goes there; the page acts on any other.
 - `isCentred()` for a greeting or a last step, `isWide()` for a step with a long command.
-- A page whose title, line or buttons depend on a live prop lists `layout` among its live props.
+- A domain offers its own way to connect a project with a `SetupOption`, named in its domain class's `setupOptions()`
+  (`SetupOptionProvider`); the page that shows them names no domain.
+- A step that waits for something goes on by itself once (`visitWhen`) and keeps a Continue link to the same address.
 
 ## A list page is a ListPageLayout
 

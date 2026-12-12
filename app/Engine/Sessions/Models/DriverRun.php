@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
-use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Dtos\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -26,6 +27,7 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -224,7 +226,7 @@ final class DriverRun extends RootModel
         $requests = $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit)->get();
         $finishes = $this->hookCalls()->toolFinishesNewestFirst()->ofToolTypes($types)->limit($limit)->get();
 
-        return self::matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
+        return $this->matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
     }
 
     /**
@@ -245,6 +247,27 @@ final class DriverRun extends RootModel
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);
+    }
+
+    /**
+     * The key of the account provider whose program the run is on.
+     */
+    public function providerKey(): string
+    {
+        $provider = $this->driver::provider();
+
+        return new $provider()->key();
+    }
+
+    /**
+     * What a hook payload of the run says about a tool, read by the program the run is on.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return HookToolUse
+     */
+    public function toolUseOf(array $payload): HookToolUse
+    {
+        return Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver)->toolUseOf($payload);
     }
 
     // ----------[ Relations ]----------
@@ -284,32 +307,38 @@ final class DriverRun extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Each tool request with the hook call made when its tool finished, matched by the tool call's id.
+     * Each tool request with what its tool answered when it finished, matched by the tool call's id.
      *
      * @param  array<int, DriverRunHookCallResource>  $requests
      * @param  array<int, DriverRunHookCallResource>  $finishes
      * @return list<DriverRunToolCall>
      */
-    private static function matchedCalls(array $requests, array $finishes): array
+    private function matchedCalls(array $requests, array $finishes): array
     {
         $finishesById = [];
 
         foreach ($finishes as $finish) {
-            $finishId = HookPayload::fromArray($finish->payload)->toolCallId();
+            $toolUse = $this->toolUseOf($finish->payload);
 
-            if ($finishId !== '') {
-                $finishesById[$finishId] = $finish;
+            foreach ($toolUse->toolUseId as $id) {
+                $finishesById[$id] = $toolUse;
             }
         }
 
         $calls = [];
 
         foreach ($requests as $request) {
-            $callId = HookPayload::fromArray($request->payload)->toolCallId();
+            $toolUse = $this->toolUseOf($request->payload);
+
+            $finish = $toolUse->toolUseId->flatMap(
+                static fn (string $id): Option => Option::fromArraysValue($finishesById, $id),
+            );
 
             $calls[] = DriverRunToolCall::from([
                 'request' => $request,
-                'finish' => Option::fromArraysValue($finishesById, $callId),
+                'input' => $toolUse->input,
+                'output' => $finish->map(static fn (HookToolUse $finished): string => $finished->output),
+                'printed' => $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed),
             ]);
         }
 

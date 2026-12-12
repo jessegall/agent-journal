@@ -35,6 +35,6 @@ final readonly class StartLocalProjectSetupController
         $setupProject = SetupProjectData::from(['projectId' => $project->id]);
         $setupProject->keepIn($request->session());
 
-        return $this->redirect->route('setup.local');
+        return $this->redirect->route('setup.connect.local');
     }
 }

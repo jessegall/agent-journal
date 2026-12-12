@@ -7,6 +7,7 @@ export type CreateRepositoryImportData = {
 readonly repository: string,
 };
 export type GithubCommandSetupPage = {
+continueLabel: string,
 commandLine: string,
 showLabel: string,
 copyLabel: string,
@@ -17,11 +18,11 @@ command: string,
 expiresAt: string,
 isConnected?: boolean,
 nextHref: string,
-backHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type GithubConnectingSetupPage = {
+continueLabel: string,
 failedText: string,
 tryAgainLabel: string,
 importStatus?: string,
@@ -44,7 +45,6 @@ repositories: GithubRepositoryData[],
 failure: string | null,
 },
 importHref: string,
-backHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -53,11 +53,8 @@ readonly fullName: string,
 readonly line: string,
 };
 export type GithubSetupPage = {
-skipLabel: string,
 commandHref: string,
 tokenHref: string,
-backHref: string,
-skipHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -66,7 +63,6 @@ tokenLabel: string,
 tokenHint: string,
 connectingLabel: string,
 connectHref: string,
-backHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };

@@ -31,7 +31,7 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
-            ->get(route('setup.github.repositories'))
+            ->get(route('setup.connect.github.repositories'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubRepositories')
                 ->where('layout.line', fn (string $line): bool => str_ends_with($line, self::FAKE_LOGIN))

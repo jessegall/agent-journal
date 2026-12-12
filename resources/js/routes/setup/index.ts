@@ -7,6 +7,50 @@ import accountsDb024e from './accounts'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+accounts.definition = {
+    methods: ["get","head"],
+    url: '/setup/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+accounts.url = (options?: RouteQueryOptions) => {
+    return accounts.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: accounts.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -45,94 +89,6 @@ connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: connect.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-export const folder = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: folder.url(options),
-    method: 'get',
-})
-
-folder.definition = {
-    methods: ["get","head"],
-    url: '/setup/folder',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-folder.url = (options?: RouteQueryOptions) => {
-    return folder.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-folder.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: folder.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/folder'
-*/
-folder.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: folder.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-export const local = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: local.url(options),
-    method: 'get',
-})
-
-local.definition = {
-    methods: ["get","head"],
-    url: '/setup/local',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-local.url = (options?: RouteQueryOptions) => {
-    return local.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-local.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: local.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/local'
-*/
-local.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: local.url(options),
     method: 'head',
 })
 
@@ -221,50 +177,6 @@ ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: ready.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-export const github = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: github.url(options),
-    method: 'get',
-})
-
-github.definition = {
-    methods: ["get","head"],
-    url: '/setup/github',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-github.url = (options?: RouteQueryOptions) => {
-    return github.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-github.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: github.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/github'
-*/
-github.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: github.url(options),
     method: 'head',
 })
 
@@ -607,50 +519,6 @@ done.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 done.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: done.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
-})
-
-accounts.definition = {
-    methods: ["get","head"],
-    url: '/setup/accounts',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-accounts.url = (options?: RouteQueryOptions) => {
-    return accounts.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: accounts.url(options),
     method: 'head',
 })
 

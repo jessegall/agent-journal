@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { NameSetupPage } from "@generated/types/core";
@@ -16,17 +16,21 @@ function save(): void {
 </script>
 
 <template>
-    <SetupStepPageLayout
-        :header="header"
-        :layout="layout"
-        is-form
-        :is-pending="form.processing"
-        @back="router.visit(props.backHref)"
-        @primary="save"
-    >
+    <SetupStepPageLayout :header="header" :layout="layout" is-form :is-pending="form.processing" @primary="save">
         <div class="grid grid-cols-2 gap-3" data-setup-name>
-            <Field v-model="form.first_name" :label="firstNameLabel" :error="form.errors.first_name" autocomplete="given-name" autofocus />
-            <Field v-model="form.last_name" :label="lastNameLabel" :error="form.errors.last_name" autocomplete="family-name" />
+            <Field
+                v-model="form.first_name"
+                :label="firstNameLabel"
+                :error="form.errors.first_name"
+                autocomplete="given-name"
+                autofocus
+            />
+            <Field
+                v-model="form.last_name"
+                :label="lastNameLabel"
+                :error="form.errors.last_name"
+                autocomplete="family-name"
+            />
         </div>
     </SetupStepPageLayout>
 </template>

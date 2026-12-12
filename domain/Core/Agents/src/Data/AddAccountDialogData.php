@@ -14,7 +14,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The add account dialog: its texts, the providers it offers and the address it posts the new account to.
+ * Signing in to a new account, in the add account dialog and in the setup: its texts, the providers it offers and the
+ * addresses it posts to.
  */
 #[Buildable]
 #[TypeScript]
@@ -55,6 +56,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $sendCodeLabel,
         public readonly string $waitingText,
         public readonly string $failedTitle,
+        public readonly string $tryAgainLabel,
     ) {}
 
     /**
@@ -99,6 +101,7 @@ final class AddAccountDialogData extends JournalData
             ->sendCodeLabel('Send code')
             ->waitingText('Waiting for the sign-in to finish…')
             ->failedTitle('The sign-in failed')
+            ->tryAgainLabel('Try again')
             ->build();
     }
 }

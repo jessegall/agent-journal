@@ -23,6 +23,14 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a program no account provider brings.
+     */
+    public static function programUnknown(string $program): self
+    {
+        return new self('profile.program_unknown', "The journal runs no program named \"{$program}\".", 'program');
+    }
+
+    /**
      * The refusal for a folder that lies outside the project.
      */
     public static function folderOutsideProject(string $folder): self

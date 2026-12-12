@@ -54,7 +54,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
 
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::visit('Connect GitHub', route('setup.github'));
+        $primary = PageActionData::visit('Connect GitHub', route('setup.connect.github'));
 
         return PageActionSetData::withPrimary($primary);
     }

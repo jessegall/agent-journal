@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
@@ -26,5 +27,18 @@ final readonly class ProviderHooksRegistry
     public function hooksFor(string $provider): Option
     {
         return Option::fromValue($this->hooks[$provider] ?? null)->map($this->container->make(...));
+    }
+
+    /**
+     * The hooks of the program the driver runs.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return ProviderHookProtocol
+     */
+    public function ofDriver(string $driver): ProviderHookProtocol
+    {
+        $provider = $driver::provider();
+
+        return $this->container->make($this->hooks[new $provider()->key()]);
     }
 }

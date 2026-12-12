@@ -7,12 +7,9 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use Illuminate\Http\Request;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,9 +18,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class NameSetupPage extends SetupStepPageLayout
 {
-    #[Hidden, FromContainer(Request::class)]
-    public Request $request;
-
     public string $firstNameLabel = 'First name';
 
     public string $lastNameLabel = 'Last name';
@@ -42,14 +36,6 @@ final class NameSetupPage extends SetupStepPageLayout
     #[Computed]
     public string $lastName {
         get => $this->draft()->lastName;
-    }
-
-    /**
-     * Where Back goes: the welcome.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup');
     }
 
     /**
@@ -78,14 +64,9 @@ final class NameSetupPage extends SetupStepPageLayout
         return 'What should we call you?';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(1);
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return new Some(route('setup'));
     }
 
     protected function primary(): Option

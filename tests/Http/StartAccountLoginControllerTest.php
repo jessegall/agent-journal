@@ -15,14 +15,15 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(StartAccountLoginController::class)]
 final class StartAccountLoginControllerTest extends EngineTestCase
 {
-    public function test_the_viewer_starts_a_provider_login_and_goes_back(): void
+    public function test_the_viewer_starts_a_provider_login_and_goes_back_to_an_address_that_names_it(): void
     {
         Queue::fake();
         $this->actor();
 
-        $this->from('/agents')->post('/accounts/logins', ['provider' => 'codex'])->assertRedirect('/agents');
+        $response = $this->from('/agents?search=ada')->post('/accounts/logins', ['provider' => 'codex']);
 
         $login = AccountLogin::query()->sole();
+        $response->assertRedirect("/agents?search=ada&login={$login->id}");
         $this->assertSame(AccountLoginStatus::Starting, $login->status);
         Queue::assertPushed(RunAccountLogin::class);
     }

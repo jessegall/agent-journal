@@ -13,12 +13,11 @@ const props = defineProps<Required<ProjectsConnectedSetupPage>>();
 
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" @primary="router.visit(props.nextHref)">
-        <template #header>
-            <Button variant="ghost" size="sm" data-setup-skip @click="router.post(props.skipHref, { change: 'skip' })">{{ skipLabel }}</Button>
-        </template>
         <TickedList :names="projectNames" />
         <template #actions>
-            <Button variant="ghost" data-setup-another @click="router.visit(props.anotherHref)">{{ anotherLabel }}</Button>
+            <Button variant="ghost" data-setup-another @click="router.visit(props.anotherHref)">{{
+                anotherLabel
+            }}</Button>
         </template>
     </SetupStepPageLayout>
 </template>

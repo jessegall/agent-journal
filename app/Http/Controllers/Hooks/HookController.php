@@ -13,9 +13,9 @@ use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -30,17 +30,12 @@ final readonly class HookController
     ) {}
 
     /**
-     * Answers a hook call of a driver run, refusing a call without a valid token.
+     * Answers a hook call of the run that makes it.
      */
-    public function __invoke(Request $request, string $provider): JsonResponse|Response
+    public function __invoke(Request $request, string $provider): JsonResponse
     {
         $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
-        $run = DriverRun::query()->withToken((string) $request->bearerToken())->first();
-
-        if ($run === null) {
-            return new Response('', Response::HTTP_UNAUTHORIZED);
-        }
-
+        $run = ActAsDriverRun::runOf($request);
         $call = $hooks->callOf($request->json()->all(), $run->working_folder);
         $response = $this->responseTo($run, $call);
 

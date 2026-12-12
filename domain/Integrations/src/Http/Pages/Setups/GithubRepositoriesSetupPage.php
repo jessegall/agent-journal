@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
@@ -49,15 +48,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $importHref {
-        get => route('setup.github.repositories.store');
-    }
-
-    /**
-     * Where Back goes: the ways to connect to GitHub.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.github');
+        get => route('setup.connect.github.repositories.store');
     }
 
     /**
@@ -80,18 +71,8 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
         return "Signed in as {$login}";
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return new Some(route('setup.connect.github'));
     }
 }

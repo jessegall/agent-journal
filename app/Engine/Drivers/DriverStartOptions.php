@@ -40,6 +40,25 @@ final readonly class DriverStartOptions
     ) {}
 
     /**
+     * The program to start with these arguments, for the actor and the account of this start, in its folder.
+     *
+     * @param  list<string>  $arguments
+     * @return ProgramStartOptions
+     */
+    public function programStart(string $program, array $arguments): ProgramStartOptions
+    {
+        return new ProgramStartOptions(
+            $this->actorId,
+            $program,
+            $arguments,
+            $this->workingFolder,
+            $this->accountId,
+            $this->environment,
+            $this->mounts,
+        );
+    }
+
+    /**
      * The same start with more in the program's environment.
      *
      * @param  array<string, string>  $environment

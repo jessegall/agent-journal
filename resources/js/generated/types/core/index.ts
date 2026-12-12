@@ -20,27 +20,6 @@ readonly line: string,
 readonly aside: string,
 readonly secretLabel: string | null,
 };
-export type AccountsSetupPage = {
-skipLabel: string,
-openSignInLabel: string,
-deviceCodeLine: string,
-codeHint: string,
-cancelLabel: string,
-codeLabel: string,
-sendCodeLabel: string,
-connectedState: string,
-anotherLabel: string,
-continueLabel: string,
-runningLogins?: AccountLoginResource[],
-signingLayouts?: SetupStepLayoutData[],
-connectedLayout?: SetupStepLayoutData,
-accounts?: AccountResource[],
-signInHref: string,
-backHref: string,
-nextHref: string,
-header?: SetupHeaderData,
-layout?: SetupStepLayoutData,
-};
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
 export type ActorFrameResource = {
 readonly id: string,
@@ -241,7 +220,7 @@ export type CreationFieldData = {
 readonly name: string,
 readonly label: string,
 readonly type: CreationFieldType,
-readonly placeholder: string,
+readonly placeholder: string | null,
 readonly value: string,
 readonly options: CreationOptionData[],
 readonly chosen: string[],
@@ -249,8 +228,9 @@ readonly hint: string,
 readonly columns: CreationFieldData[],
 readonly entries: Record<string, string>[],
 readonly addLabel: string,
+readonly parentName: string | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choices' | 'entries';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,
@@ -262,6 +242,7 @@ readonly url: string,
 export type CreationOptionData = {
 readonly value: string,
 readonly label: string,
+readonly parentValue: string | null,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -332,13 +313,14 @@ readonly subject: string,
 };
 export type DriverRunToolCall = {
 readonly request: DriverRunHookCallResource,
-readonly finish: DriverRunHookCallResource | null,
+readonly input: string,
+readonly output: string | null,
+readonly printed: string | null,
 };
 export type DriverRunType = 'turn' | 'terminal';
 export type EmailSetupPage = {
 emailLabel: string,
 email: string,
-backHref: string,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -406,6 +388,12 @@ readonly hereDocument: HereDocument,
 readonly body: undefined,
 };
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
+export type HookFacts = {
+readonly toolUseId: string | null,
+readonly input: string,
+readonly output: string,
+readonly printed: string | null,
+};
 export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
 export type HostConfigData = {
 readonly Init: boolean,
@@ -581,7 +569,6 @@ firstNameLabel: string,
 lastNameLabel: string,
 firstName: string,
 lastName: string,
-backHref: string,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -677,7 +664,6 @@ export type PasswordSetupPage = {
 passwordLabel: string,
 passwordHint: string,
 creatingLabel: string,
-backHref: string,
 createHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -824,18 +810,20 @@ setupsHref: string,
 };
 export type SetupActionData = {
 readonly label: string,
-readonly choice: string | null,
+readonly href: string | null,
 };
 export type SetupHeaderData = {
 readonly title: string,
 readonly stage: number | null,
 readonly stageCount: number,
+readonly skip?: SetupActionData,
 };
 export type SetupOptionData = {
 readonly choice: string,
 readonly icon: Icon,
 readonly title: string,
 readonly line: string,
+readonly href: string | null,
 };
 export type SetupRunChange = 'step' | 'skip' | 'complete' | 'restart';
 export type SetupRunResource = {

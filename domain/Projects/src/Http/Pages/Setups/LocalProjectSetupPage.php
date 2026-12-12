@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\Setups;
 
-use App\Engine\Setups\SetupRegistry;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
-use Illuminate\Http\Request;
 use Inertia\LiveProp;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -29,9 +24,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
-    #[Hidden, FromContainer(Request::class)]
-    public Request $request;
-
     /**
      * @var list<string>
      */
@@ -52,6 +44,8 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
         get => Lazy::closure(fn (): array => $this->stepLines);
     }
 
+    public string $continueLabel = 'Continue';
+
     public string $commandLine = "Run this in your project's folder:";
 
     public string $showLabel = 'Show';
@@ -63,8 +57,6 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     public string $waitingLabel = 'Waiting for you to run the command';
 
     public string $bridgeNote = 'Turn on the system bridge in the installer to let the journal show your folders here.';
-
-    public string $skipLabel = 'Skip';
 
     public string $expiresLabel = 'Expires at';
 
@@ -97,23 +89,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.connected');
-    }
-
-    /**
-     * Where Back goes.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.connect');
-    }
-
-    /**
-     * Where Skip posts its skip of the welcome setup.
-     */
-    #[Computed]
-    public string $skipHref {
-        get => route('setups.update', SetupRegistry::WELCOME);
+        get => $this->stageAfter();
     }
 
     /**
@@ -134,19 +110,9 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
         return 'Runs on your machine. Nothing is copied.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
-    protected function stageCount(): int
-    {
-        return 4;
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return $this->stageBefore();
     }
 
     protected function isWide(): bool

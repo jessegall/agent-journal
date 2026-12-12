@@ -18,7 +18,15 @@ final class ClaudeHookWatcherTest extends EngineTestCase
 {
     public function test_a_finished_edit_reports_its_file_with_the_patch_items(): void
     {
-        $payload = ['tool_response' => ['filePath' => '/work/notes.md', 'structuredPatch' => [['lines' => [' kept', '-old', '+new']]]]];
+        $payload = ['tool_response' => [
+            'filePath' => '/work/notes.md',
+            'structuredPatch' => [['lines' => [
+                ' kept',
+                '-old',
+                '+new',
+            ]]],
+        ]];
+
         $call = new HookCall('PostToolUse', 'Edit', None::create(), $payload, ToolType::Write, None::create());
 
         $changes = new ClaudeHookWatcher()->changesOf($call);
@@ -32,7 +40,12 @@ final class ClaudeHookWatcherTest extends EngineTestCase
 
     public function test_a_created_file_reports_every_line_as_added(): void
     {
-        $payload = ['tool_response' => ['type' => 'create', 'filePath' => '/work/new.md', 'content' => "one\ntwo\n"]];
+        $payload = ['tool_response' => [
+            'type' => 'create',
+            'filePath' => '/work/new.md',
+            'content' => "one\ntwo\n",
+        ]];
+
         $call = new HookCall('PostToolUse', 'Write', None::create(), $payload, ToolType::Write, None::create());
 
         $changes = new ClaudeHookWatcher()->changesOf($call);
@@ -44,6 +57,18 @@ final class ClaudeHookWatcherTest extends EngineTestCase
     public function test_a_tool_that_changes_no_file_reports_nothing(): void
     {
         $call = new HookCall('PostToolUse', 'Read', None::create(), ['tool_response' => []], ToolType::Read, None::create());
+
+        $this->assertSame([], new ClaudeHookWatcher()->changesOf($call));
+    }
+
+    public function test_an_event_the_journal_does_not_know_reports_nothing(): void
+    {
+        $payload = ['tool_response' => [
+            'filePath' => '/work/notes.md',
+            'structuredPatch' => [['lines' => ['+new']]],
+        ]];
+
+        $call = new HookCall('SomethingNew', 'Edit', None::create(), $payload, ToolType::Write, None::create());
 
         $this->assertSame([], new ClaudeHookWatcher()->changesOf($call));
     }

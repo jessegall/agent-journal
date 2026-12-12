@@ -214,6 +214,50 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.head = (args: { account: st
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+const RenderPageControllercac0c90e1cc3104a927ba448b49c6e16 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
+    method: 'get',
+})
+
+RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.definition = {
+    methods: ["get","head"],
+    url: '/setup/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/accounts'
+*/
+RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 const RenderPageController7b2eda49dbab55e777d154efbde5f8c5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3565,50 +3609,6 @@ RenderPageControllere135de2945b3498e14b26cfa54e64adf.head = (options?: RouteQuer
 })
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-const RenderPageControllercac0c90e1cc3104a927ba448b49c6e16 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
-    method: 'get',
-})
-
-RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.definition = {
-    methods: ["get","head"],
-    url: '/setup/accounts',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url = (options?: RouteQueryOptions) => {
-    return RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/setup/accounts'
-*/
-RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url(options),
-    method: 'head',
-})
-
-/**
 * Multiple routes resolve to \App\Http\Controllers\RenderPageController::RenderPageController, so this export is a
 * dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
 * Call a specific route with `RenderPageController['<key>'](...)`, or import the route by name from your
@@ -3619,6 +3619,7 @@ const RenderPageController = {
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
     '/accounts/{account}': RenderPageControllere130108836210f9a67d38ae76f50612b,
+    '/setup/accounts': RenderPageControllercac0c90e1cc3104a927ba448b49c6e16,
     '/inboxes': RenderPageController7b2eda49dbab55e777d154efbde5f8c5,
     '/inboxes/{inbox}': RenderPageController8a029ea37b546119e74bd8424e069293,
     '/chats': RenderPageController0d958d3c255923e9dcb1e53539810c55,
@@ -3685,7 +3686,6 @@ const RenderPageController = {
     '/setup/scan': RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8,
     '/setup/codes': RenderPageControllercfca07b5735baa0fc71e9ce24e74b463,
     '/setup/done': RenderPageControllere135de2945b3498e14b26cfa54e64adf,
-    '/setup/accounts': RenderPageControllercac0c90e1cc3104a927ba448b49c6e16,
 }
 
 export default RenderPageController

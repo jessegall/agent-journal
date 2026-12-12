@@ -70,11 +70,6 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
         return 'If you lose your phone, each code lets you sign in once.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(6);
-    }
-
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => "I've saved them"]));

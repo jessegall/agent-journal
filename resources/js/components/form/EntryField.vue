@@ -10,7 +10,7 @@ import Input from "@components/form/Input.vue";
  */
 const props = defineProps<{
     label: string;
-    columns: readonly { name: string; label: string; placeholder: string }[];
+    columns: readonly { name: string; label: string; placeholder: string | null }[];
     addLabel: string;
     placeholder?: string;
     hint?: string;
@@ -43,7 +43,7 @@ function write(position: number, name: string, value: string): void {
                         <Input
                             :model-value="entry[column.name]"
                             :aria-label="`${column.label} ${index + 1}`"
-                            :placeholder="column.placeholder"
+                            :placeholder="column.placeholder ?? undefined"
                             class="min-w-0 flex-1 last-of-type:flex-2"
                             :data-entry-column="column.name"
                             @update:model-value="write(index, column.name, $event)"

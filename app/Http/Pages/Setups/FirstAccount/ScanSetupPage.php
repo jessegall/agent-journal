@@ -78,11 +78,6 @@ final class ScanSetupPage extends SetupStepPageLayout
         return 'Use an authenticator app, then type the six-digit code it shows.';
     }
 
-    protected function stage(): Option
-    {
-        return new Some(5);
-    }
-
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Turn on']));

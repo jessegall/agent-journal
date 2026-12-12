@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Drivers\Claude;
+use App\Drivers\Codex;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -51,6 +54,53 @@ final class CreateProfileTest extends EngineTestCase
         ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
+        $this->assertDatabaseCount('profiles', 0);
+    }
+
+    public function test_a_profile_without_an_effort_takes_the_first_of_its_program(): void
+    {
+        $this->actor();
+
+        $values = [
+            'name' => 'Worker',
+            'program' => 'codex',
+            'model' => Codex\Model::Luna->value,
+            'brief' => '',
+        ];
+
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::from($values)));
+
+        $this->assertSame(Codex\Effort::cases()[0]->value, $profile->effort);
+    }
+
+    public function test_a_model_and_an_effort_of_a_different_program_are_refused(): void
+    {
+        $this->actor();
+
+        $values = [
+            'name' => 'Worker',
+            'program' => 'claude',
+            'model' => Claude\Model::Sonnet->value,
+            'brief' => '',
+        ];
+
+        $mistakes = [
+            'program' => 'unknown',
+            'model' => Codex\Model::Luna->value,
+            'effort' => Codex\Effort::Ultra->value,
+        ];
+
+        foreach ($mistakes as $field => $value) {
+            $data = CreateProfileData::from([...$values, $field => $value]);
+
+            try {
+                $this->dispatch(new CreateProfileCommand($data));
+                $this->fail($field);
+            } catch (DomainRefusal $refusal) {
+                $this->assertSame($field, $refusal->field()->getOrElse(null));
+            }
+        }
+
         $this->assertDatabaseCount('profiles', 0);
     }
 

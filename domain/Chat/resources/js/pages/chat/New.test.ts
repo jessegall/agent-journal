@@ -30,15 +30,15 @@ const form = {
     profileLabel: "Profile",
     noProfileLabel: "No profile",
     profiles: [
-        { value: "p1", label: "Coordinator", program: "claude", model: "opus" },
-        { value: "p2", label: "Reviewer", program: "claude", model: "sonnet" },
+        { value: "p1", label: "Coordinator", program: "claude", model: "opus", effort: "high" },
+        { value: "p2", label: "Reviewer", program: "claude", model: "sonnet", effort: "low" },
     ],
     defaultProfile: "p1",
     projectLabel: "Project",
     noProjectLabel: "No project",
     projects: [],
     agentLabel: "Agent",
-    accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["high"] }],
+    accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["high", "low"] }],
     modelLabel: "Model",
     effortLabel: "Effort",
     noAccountText: "Add an account first.",
@@ -60,13 +60,13 @@ it("starts the chat on the profile it offers first", async () => {
     expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat" });
 });
 
-it("sends the chosen profile with the model it names", async () => {
+it("sends the chosen profile with the model and effort it names", async () => {
     const view = page();
     (view.getComponent("[data-new-chat-profile]") as VueWrapper).vm.$emit("update:modelValue", "p2");
 
     await view.get("form").trigger("submit");
 
-    expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet" });
+    expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet", effort: "low" });
 });
 
 it("starts a chat without a profile", async () => {

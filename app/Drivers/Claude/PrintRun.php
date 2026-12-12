@@ -17,33 +17,23 @@ final class PrintRun extends OneShotRun
 {
     protected function program(): string
     {
-        return 'claude';
+        return ClaudeAccountProvider::KEY;
     }
 
     protected function argumentsFor(): array
     {
-        $options = [
-            '--print',
-            '--model',
-            $this->start->model->key(),
-            ...HookProtocol::effortArguments($this->start),
-            ...HookProtocol::SETTINGS,
-        ];
-
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
             return [
-                ...$options,
-                '--session-id',
-                $this->sessionId(),
+                '--print',
+                ...ClaudeProgram::opening($this->start, $this->sessionId()),
             ];
         }
 
         return [
-            ...$options,
-            '--resume',
-            $this->sessionId(),
+            '--print',
+            ...ClaudeProgram::resuming($this->start, $this->sessionId()),
         ];
     }
 

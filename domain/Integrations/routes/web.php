@@ -32,10 +32,10 @@ Route::post('/integrations/github/connect', UpdateIntegrationAccountController::
     ->middleware('throttle:20,1')
     ->name('integrations.connect');
 
-Route::page('/setup/github', GithubSetupPage::class)->middleware(RecordSetupStep::class.':welcome,2')->name('setup.github');
-Route::page('/setup/github/command', GithubCommandSetupPage::class)->name('setup.github.command');
-Route::page('/setup/github/token', GithubTokenSetupPage::class)->name('setup.github.token');
-Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.github.account.store');
-Route::page('/setup/github/repositories', GithubRepositoriesSetupPage::class)->name('setup.github.repositories');
-Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.github.repositories.store');
-Route::page('/setup/github/connecting', GithubConnectingSetupPage::class)->name('setup.github.connecting');
+Route::page('/setup/github', GithubSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connect.github');
+Route::page('/setup/github/command', GithubCommandSetupPage::class)->name('setup.connect.github.command');
+Route::page('/setup/github/token', GithubTokenSetupPage::class)->name('setup.connect.github.token');
+Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.connect.github.account.store');
+Route::page('/setup/github/repositories', GithubRepositoriesSetupPage::class)->name('setup.connect.github.repositories');
+Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.connect.github.repositories.store');
+Route::page('/setup/github/connecting', GithubConnectingSetupPage::class)->name('setup.connect.github.connecting');

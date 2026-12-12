@@ -20,11 +20,11 @@ final class GithubCommandSetupPageTest extends EngineTestCase
         $account = $this->waitingAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
-            ->get(route('setup.github.command'))
+            ->get(route('setup.connect.github.command'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubCommand')
                 ->where('command', fn (string $command): bool => str_contains($command, '/integrations/github/'))
                 ->where('isConnected', false)
-                ->where('nextHref', route('setup.github.repositories')));
+                ->where('nextHref', route('setup.connect.github.repositories')));
     }
 }

@@ -42,6 +42,11 @@ final class ProfileFormRequest extends FormRequest
                 'string',
                 'max:64',
             ],
+            'effort' => [
+                'sometimes',
+                'string',
+                'max:32',
+            ],
             'brief' => [
                 'required',
                 'string',
@@ -102,7 +107,7 @@ final class ProfileFormRequest extends FormRequest
     private function values(): array
     {
         return [
-            ...$this->safe(['name', 'program', 'model', 'brief']),
+            ...$this->safe(['name', 'program', 'model', 'effort', 'brief']),
             'access' => $this->access(),
             'requirements' => $this->array('requirements'),
         ];

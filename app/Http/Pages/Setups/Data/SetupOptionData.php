@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One way on that a setup step offers as a card: the choice it makes, its icon, its title and the line under it.
+ * One way on that a setup step offers as a card: the choice it makes, its icon, its title and the
+ * line under it, and the address it goes to, or none for a choice the page acts on itself.
  */
 #[TypeScript]
 final class SetupOptionData extends JournalData
@@ -20,13 +20,14 @@ final class SetupOptionData extends JournalData
         public readonly Icon $icon,
         public readonly string $title,
         public readonly string $line,
+        public readonly string|null $href = null,
     ) {}
 
     /**
-     * The card that chooses an account provider, under its name.
+     * A card that goes to an address.
      */
-    public static function ofProvider(AccountProvider $provider, Icon $icon, string $line): self
+    public static function linkTo(string $href, string $choice, Icon $icon, string $title, string $line): self
     {
-        return new self($provider->key(), $icon, $provider->label(), $line);
+        return new self($choice, $icon, $title, $line, $href);
     }
 }

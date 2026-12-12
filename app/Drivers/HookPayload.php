@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use PhpOption\Option;
+use PhpOption\Some;
+
 /**
  * The JSON a program sends a hook: the event, the tool, the shell tool's command and what the tool answered.
  */
@@ -188,6 +191,33 @@ final readonly class HookPayload
     public function responseStderr(): string
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDERR);
+    }
+
+    /**
+     * What the tool printed: its one text, or its output and its errors. An answer of a shape the journal does not know
+     * is given whole, as JSON text; none when the tool printed nothing.
+     *
+     * @return Option<string>
+     */
+    public function printedText(): Option
+    {
+        if ($this->isUnknownResponse()) {
+            return new Some($this->responseJson());
+        }
+
+        $printed = implode("\n", [$this->responseText(), $this->responseStdout(), $this->responseStderr()]);
+
+        return Option::fromValue(trim($printed), '');
+    }
+
+    /**
+     * Whether the tool answered with values, and none of them is what it printed.
+     */
+    private function isUnknownResponse(): bool
+    {
+        $keys = $this->line->keys(self::TOOL_RESPONSE);
+
+        return $keys !== [] && array_intersect($keys, [self::STDOUT, self::STDERR]) === [];
     }
 
     /**

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Drivers\Claude\Model;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -49,8 +47,9 @@ final readonly class ProfileForm
      */
     public static function forNew(): CreationFormData
     {
-        $model = Model::Sonnet->value;
-        $fields = self::fieldsOf('', ClaudeAccountProvider::KEY, $model, '', ProfileAccessData::from([]), []);
+        $start = ProfileStartFieldFactory::ofNew();
+        $access = ProfileAccessData::from([]);
+        $fields = self::fieldsOf('', $start, '', $access, []);
 
         return CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));
     }
@@ -63,10 +62,11 @@ final readonly class ProfileForm
         $title = "Edit profile {$profile->number}";
         $url = route('profiles.update', $profile->id);
 
+        $start = ProfileStartFieldFactory::ofProfile($profile);
+
         $fields = self::fieldsOf(
             $profile->name,
-            $profile->program,
-            $profile->model,
+            $start,
             $profile->brief,
             $profile->access,
             $profile->requirements->items(),
@@ -84,14 +84,13 @@ final readonly class ProfileForm
      */
     private static function fieldsOf(
         string $name,
-        string $program,
-        string $model,
+        ProfileStartFieldFactory $start,
         string $brief,
         ProfileAccessData $access,
         array $requirements,
     ): array {
         return [
-            ...self::startFields($name, $program, $model, $brief),
+            ...self::startFields($name, $start, $brief),
             ...self::accessFields($access),
             self::requirementsField($requirements),
         ];
@@ -128,12 +127,11 @@ final readonly class ProfileForm
      *
      * @return list<CreationFieldData>
      */
-    private static function startFields(string $name, string $program, string $model, string $brief): array
+    private static function startFields(string $name, ProfileStartFieldFactory $start, string $brief): array
     {
         return [
             CreationFieldData::text('name', 'Name', 'Reviewer', $name),
-            CreationFieldData::text('program', 'Program', 'claude or codex', $program),
-            CreationFieldData::text('model', 'Model', 'The model it runs on', $model),
+            ...$start->fields(),
             CreationFieldData::multiline('brief', 'Brief', 'How an agent of this profile works', $brief),
         ];
     }

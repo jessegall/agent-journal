@@ -21,7 +21,7 @@ final class TerminalRun extends InteractiveRun
 
     protected function program(): string
     {
-        return 'codex';
+        return CodexAccountProvider::KEY;
     }
 
     protected function argumentsFor(string $prompt): array

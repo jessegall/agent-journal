@@ -24,14 +24,6 @@ final class PasswordSetupPage extends SetupStepPageLayout
     public string $creatingLabel = 'Creating your account';
 
     /**
-     * Where Back goes: the email step.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.email');
-    }
-
-    /**
      * Where the password is sent to create the account.
      */
     #[Computed]
@@ -57,14 +49,9 @@ final class PasswordSetupPage extends SetupStepPageLayout
         return "You'll sign in with it and your email.";
     }
 
-    protected function stage(): Option
-    {
-        return new Some(3);
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return $this->stageBefore();
     }
 
     protected function primary(): Option

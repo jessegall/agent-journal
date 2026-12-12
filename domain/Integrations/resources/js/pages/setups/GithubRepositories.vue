@@ -12,7 +12,9 @@ import type { GithubRepositoriesSetupPage, GithubRepositoryData } from "@generat
 /**
  * The repository picker: the repositories the account reads, searched by name; choosing one starts its import.
  */
-const props = defineProps<Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">>();
+const props = defineProps<
+    Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">
+>();
 const page = usePage();
 const query = ref("");
 const importError = computed(() => (page.props.errors as Record<string, string> | undefined)?.repository ?? null);
@@ -26,7 +28,11 @@ function retry(): void {
 }
 
 function choicesOf(repositories: GithubRepositoryData[]): { key: string; title: string; line: string }[] {
-    return repositories.map((repository) => ({ key: repository.fullName, title: repository.fullName, line: repository.line }));
+    return repositories.map((repository) => ({
+        key: repository.fullName,
+        title: repository.fullName,
+        line: repository.line,
+    }));
 }
 
 function pick(repository: string): void {
@@ -35,9 +41,15 @@ function pick(repository: string): void {
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @back="router.visit(props.backHref)">
+    <SetupStepPageLayout :header="header" :layout="layout">
         <div class="flex flex-col gap-3" data-github-repositories>
-            <SearchField v-model="query" :label="searchLabel" :placeholder="searchLabel" :search-delay="300" @search="search" />
+            <SearchField
+                v-model="query"
+                :label="searchLabel"
+                :placeholder="searchLabel"
+                :search-delay="300"
+                @search="search"
+            />
             <template v-if="importError !== null">
                 <NoteBox tone="danger" role="alert">{{ importError }}</NoteBox>
             </template>
@@ -48,7 +60,9 @@ function pick(repository: string): void {
                 <template v-if="listing !== undefined && listing.failure !== null">
                     <div class="flex flex-col gap-2">
                         <NoteBox tone="danger" role="alert">{{ listing.failure }}</NoteBox>
-                        <Button variant="bordered" size="sm" class="self-start" @click="retry">{{ tryAgainLabel }}</Button>
+                        <Button variant="bordered" size="sm" class="self-start" @click="retry">{{
+                            tryAgainLabel
+                        }}</Button>
                     </div>
                 </template>
                 <template v-else-if="listing !== undefined && listing.repositories.length === 0">

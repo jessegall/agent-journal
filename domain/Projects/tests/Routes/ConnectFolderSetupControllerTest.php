@@ -19,7 +19,7 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
         $this->actor();
         $home = $this->shareHomeFolder();
 
-        $this->post(route('setup.folder.store'), ['folder' => $home.'/code/site'])->assertRedirect(route('setup.connected'));
+        $this->post(route('setup.connect.folder.store'), ['folder' => $home.'/code/site'])->assertRedirect(route('setup.connected'));
 
         $project = Project::query()->firstOrFail();
         $this->assertSame('site', $project->name);
@@ -32,8 +32,8 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
         $this->actor();
         $this->shareHomeFolder();
 
-        $this->from(route('setup.folder'))->post(route('setup.folder.store'), ['folder' => '/Volumes/Backup/site'])
-            ->assertRedirect(route('setup.folder'))
+        $this->from(route('setup.connect.folder'))->post(route('setup.connect.folder.store'), ['folder' => '/Volumes/Backup/site'])
+            ->assertRedirect(route('setup.connect.folder'))
             ->assertSessionHasErrors('folder');
 
         $this->assertSame(0, Project::query()->count());

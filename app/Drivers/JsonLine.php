@@ -98,6 +98,24 @@ final readonly class JsonLine
     }
 
     /**
+     * The names of the values at this path; none when there are no values.
+     *
+     * @return list<string>
+     */
+    public function keys(string ...$path): array
+    {
+        $value = $this->at($path);
+
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $keys = array_keys($value);
+
+        return array_map(strval(...), $keys);
+    }
+
+    /**
      * The list at this path, each entry its own line; none when there is no list.
      *
      * @return list<self>

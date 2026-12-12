@@ -60,9 +60,9 @@ final readonly class ConnectGithubTokenSetupController
     private function nextHrefOf(Option $token): string
     {
         if ($token->isDefined()) {
-            return route('setup.github.repositories');
+            return route('setup.connect.github.repositories');
         }
 
-        return route('setup.github.command');
+        return route('setup.connect.github.command');
     }
 }

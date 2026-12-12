@@ -28,7 +28,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class AgentsPageLayout extends ListPageLayout
 {
     /**
-     * The viewer's newest provider login, which the add account dialog follows while it runs.
+     * The sign-in this tab started, which the add account dialog follows; none before it started one.
      *
      * @var list<AccountLoginResource>
      */

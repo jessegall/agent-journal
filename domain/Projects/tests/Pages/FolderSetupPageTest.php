@@ -19,7 +19,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->actor();
         config(['journal.system_bridge.enabled' => false]);
 
-        $this->get(route('setup.folder'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Folder')
             ->where('header.stage', 2)
             ->where('isBridgeOn', false)
@@ -33,7 +33,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->actor();
         $home = $this->shareHomeFolder();
 
-        $this->get(route('setup.folder'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('isBridgeOn', true)
             ->where('layout.options.0.choice', FolderSetupPage::PICKER)
             ->missing('folderListing')
@@ -48,7 +48,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->actor();
         $this->shareHomeFolder();
 
-        $this->get(route('setup.folder', ['path' => '/Volumes/Backup']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.folder', ['path' => '/Volumes/Backup']))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload
                 ->where('folderListing.folders', [])
                 ->where('folderListing.failure', fn (string $failure): bool => str_contains($failure, '/Volumes/Backup'))));
@@ -59,7 +59,7 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->actor();
         $home = $this->shareHomeFolder();
 
-        $this->get(route('setup.folder', ['words' => 'SIT']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.folder', ['words' => 'SIT']))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('folderMatches', fn (AssertableInertia $reload) => $reload
                 ->where('folderMatches.folders', [$home.'/code/site'])
                 ->where('folderMatches.failure', null)));

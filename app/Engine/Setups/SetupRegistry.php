@@ -5,61 +5,128 @@ declare(strict_types=1);
 namespace App\Engine\Setups;
 
 use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dtos\SetupPosition;
+use App\Engine\Setups\Dtos\SetupStage;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The setups the journal offers whose first stage is served: the welcome setup connects a project and an account.
+ * The setups of the journal and their stages, declared once: the count, the way back, the way on and the skip of each
+ * step follow from this list. A stage whose route nobody serves is left out.
  */
 final readonly class SetupRegistry
 {
+    /**
+     * The key of the setup that makes the first account.
+     */
+    public const string FIRST_ACCOUNT = 'first-account';
+
     /**
      * The key of the setup that follows the first account.
      */
     public const string WELCOME = 'welcome';
 
-    /**
-     * The route of each stage of the welcome setup: connect a project, link its folder, the projects connected and
-     * the accounts. Its second stage starts again from the first, which makes the project it links.
-     *
-     * @var list<string>
-     */
-    private const array WELCOME_STAGES = [
-        'setup.connect',
-        'setup.connect',
-        'setup.connected',
-        'setup.accounts',
-    ];
-
     public function __construct(private Router $router) {}
 
     /**
-     * Every setup the journal offers, in order.
+     * Every setup a user can start from the settings, in order.
      *
      * @return list<Setup>
      */
     public function all(): array
     {
-        return array_filter([new Setup(self::WELCOME, 'Welcome setup', self::WELCOME_STAGES)], $this->isServed(...));
+        $optional = array_filter($this->served(), static fn (Setup $setup): bool => $setup->isOptional);
+
+        return array_values($optional);
     }
 
     /**
-     * The setup of the key; none for a key the journal does not offer.
+     * The setup of the key a user can start; none for a key the journal does not offer.
      *
      * @return Option<Setup>
      */
     public function find(string $key): Option
     {
-        $matches = array_filter($this->all(), static fn (Setup $setup): bool => $setup->key === $key);
+        $setup = array_find($this->all(), static fn (Setup $setup): bool => $setup->key === $key);
 
-        return Option::fromValue($matches[array_key_first($matches)] ?? null);
+        return Option::fromValue($setup);
     }
 
     /**
-     * Whether every stage of the setup has its route.
+     * Where the page of a request stands in its setup; none for a page outside the stages.
+     *
+     * @return Option<SetupPosition>
+     */
+    public function positionOf(Request $request): Option
+    {
+        $matched = $request->route();
+        $route = (string) $matched?->getName();
+
+        foreach ($this->served() as $setup) {
+            $stage = $setup->stageOf($route);
+
+            if ($stage->isDefined()) {
+                return $stage->map(static fn (int $number): SetupPosition => new SetupPosition($setup, $number));
+            }
+        }
+
+        return None::create();
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Every setup with the stages whose routes are served, without one that has no stage or no last page.
+     *
+     * @return list<Setup>
+     */
+    private function served(): array
+    {
+        $accountStages = [
+            SetupStage::at('setup.name'),
+            SetupStage::at('setup.email'),
+            SetupStage::at('setup.password'),
+            SetupStage::at('setup.security'),
+            SetupStage::at('setup.scan'),
+            SetupStage::at('setup.codes'),
+        ];
+
+        // The second stage makes the project, so it starts again from the first.
+        $welcomeStages = [
+            SetupStage::at('setup.connect'),
+            SetupStage::ofPages('setup.connect.*', startRoute: 'setup.connect'),
+            SetupStage::at('setup.connected'),
+            SetupStage::at('setup.accounts'),
+        ];
+
+        $setups = [
+            new Setup(self::FIRST_ACCOUNT, 'First account', $this->servedOf($accountStages), 'setup.done', isOptional: false),
+            new Setup(self::WELCOME, 'Welcome setup', $this->servedOf($welcomeStages), 'setup.ready', isOptional: true),
+        ];
+
+        return array_values(array_filter($setups, $this->isServed(...)));
+    }
+
+    /**
+     * The stages whose start is served.
+     *
+     * @param  list<SetupStage>  $stages
+     * @return list<SetupStage>
+     */
+    private function servedOf(array $stages): array
+    {
+        $served = array_filter($stages, fn (SetupStage $stage): bool => $this->router->has($stage->startRoute));
+
+        return array_values($served);
+    }
+
+    /**
+     * Whether the setup has a stage and its last page.
      */
     private function isServed(Setup $setup): bool
     {
-        return $this->router->has($setup->stageRoutes);
+        return $setup->stages !== [] && $this->router->has($setup->endRoute);
     }
 }

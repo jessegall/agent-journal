@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Dtos\HookToolUse;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use PhpOption\Option;
@@ -22,6 +23,14 @@ interface ProviderHookProtocol
      * @return HookCall
      */
     public function callOf(array $payload, Option $projectFolder): HookCall;
+
+    /**
+     * What the program's payload says about the tool it used, also for a payload that was stored before.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return HookToolUse
+     */
+    public function toolUseOf(array $payload): HookToolUse;
 
     /**
      * What the hook script prints and exits with to give the program the answer.

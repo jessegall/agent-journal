@@ -25,6 +25,8 @@ final class CreateProfileData extends JournalData
         #[Max(64)]
         public readonly string $model,
         public readonly string $brief,
+        #[Max(32)]
+        public readonly string|Optional $effort = new Optional(),
         public readonly bool $isMainAgent = false,
         public readonly ProfileAccessData|Optional $access = new Optional(),
         #[DataCollectionOf(ProfileRequirementData::class)]

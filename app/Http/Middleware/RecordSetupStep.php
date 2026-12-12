@@ -7,13 +7,15 @@ namespace App\Http\Middleware;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
+use App\Engine\Setups\Dtos\SetupPosition;
 use App\Engine\Setups\Enums\SetupRunChange;
+use App\Engine\Setups\SetupRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation;
 
 /**
- * Records that the signed-in actor reached a stage of a setup when it opens that stage's page.
+ * Records that the signed-in actor reached a stage of a setup when it opens a page of that stage.
  */
 final readonly class RecordSetupStep
 {
@@ -24,23 +26,30 @@ final readonly class RecordSetupStep
 
     public function __construct(
         private CommandBus $commands,
+        private SetupRegistry $setups,
     ) {}
 
     /**
-     * Handles the request, then records the stage reached of the setup the route names.
+     * Handles the request, then records the stage its page belongs to.
      */
-    public function handle(Request $request, Closure $next, string $setup, string $stage): HttpFoundation\Response
+    public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
         $response = $next($request);
         $isStepShown = ! $request->headers->has(self::PARTIAL_RELOAD_HEADER) && $response->isSuccessful();
 
-        if (! $isStepShown) {
-            return $response;
+        if ($isStepShown) {
+            $this->setups->positionOf($request)->forAll($this->recordStage(...));
         }
 
-        $data = RecordSetupProgressData::from(['change' => SetupRunChange::Step, 'stage' => (int) $stage]);
-        $this->commands->dispatch(new RecordSetupProgressCommand($setup, $data));
-
         return $response;
+    }
+
+    /**
+     * Records that the signed-in actor came this far.
+     */
+    private function recordStage(SetupPosition $position): void
+    {
+        $data = RecordSetupProgressData::from(['change' => SetupRunChange::Step, 'stage' => $position->stage]);
+        $this->commands->dispatch(new RecordSetupProgressCommand($position->setup->key, $data));
     }
 }

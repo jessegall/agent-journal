@@ -7,12 +7,9 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use Illuminate\Http\Request;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,9 +18,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class EmailSetupPage extends SetupStepPageLayout
 {
-    #[Hidden, FromContainer(Request::class)]
-    public Request $request;
-
     public string $emailLabel = 'Email';
 
     /**
@@ -32,14 +26,6 @@ final class EmailSetupPage extends SetupStepPageLayout
     #[Computed]
     public string $email {
         get => $this->draft()->email;
-    }
-
-    /**
-     * Where Back goes: the name step.
-     */
-    #[Computed]
-    public string $backHref {
-        get => route('setup.name');
     }
 
     /**
@@ -68,14 +54,9 @@ final class EmailSetupPage extends SetupStepPageLayout
         return "What's your email address? You'll use it to sign in.";
     }
 
-    protected function stage(): Option
-    {
-        return new Some(2);
-    }
-
     protected function back(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Back']));
+        return $this->stageBefore();
     }
 
     protected function primary(): Option

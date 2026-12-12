@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
-use App\Drivers\HookPayload;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -89,7 +88,7 @@ final class DriverRunHookCall extends ChildModel
     {
         $this->refusal = Option::fromValue($reason);
         $this->save();
-        $toolUseId = Option::fromValue(HookPayload::fromArray($this->payload)->toolCallId(), '');
+        $toolUseId = $run->toolUseOf($this->payload)->toolUseId;
         $this->raise(new HookCallRefused($run->id, $run->actor_id, $run->subject, $toolUseId, $reason));
     }
 

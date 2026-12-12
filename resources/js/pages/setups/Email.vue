@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { EmailSetupPage } from "@generated/types/core";
@@ -16,14 +16,14 @@ function save(): void {
 </script>
 
 <template>
-    <SetupStepPageLayout
-        :header="header"
-        :layout="layout"
-        is-form
-        :is-pending="form.processing"
-        @back="router.visit(props.backHref)"
-        @primary="save"
-    >
-        <Field v-model="form.email" :label="emailLabel" :error="form.errors.email" email autocomplete="email" autofocus />
+    <SetupStepPageLayout :header="header" :layout="layout" is-form :is-pending="form.processing" @primary="save">
+        <Field
+            v-model="form.email"
+            :label="emailLabel"
+            :error="form.errors.email"
+            email
+            autocomplete="email"
+            autofocus
+        />
     </SetupStepPageLayout>
 </template>

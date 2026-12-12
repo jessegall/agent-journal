@@ -13,7 +13,6 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * A run made of one program call per prompt: each call reads the prompt, answers and exits, and the next call
@@ -35,17 +34,7 @@ abstract class OneShotRun implements RunningDriver
 
     final public function send(string $prompt): void
     {
-        $arguments = $this->argumentsFor();
-
-        $program = new ProgramStartOptions(
-            $this->start->actorId,
-            $this->program(),
-            $arguments,
-            $this->start->workingFolder,
-            $this->start->accountId,
-            $this->start->environment,
-            $this->start->mounts,
-        );
+        $program = $this->start->programStart($this->program(), $this->argumentsFor());
 
         $connection = $this->launcher->start($program);
         $connection->write($prompt);

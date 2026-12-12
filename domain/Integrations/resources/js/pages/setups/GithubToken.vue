@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import type { GithubTokenSetupPage } from "@generated/types/integrations";
@@ -22,9 +22,15 @@ function connect(): void {
         is-form
         :is-pending="form.processing"
         :pending-label="connectingLabel"
-        @back="router.visit(props.backHref)"
         @primary="connect"
     >
-        <Field v-model="form.token" :label="tokenLabel" :hint="tokenHint" :error="form.errors.token" code data-github-token />
+        <Field
+            v-model="form.token"
+            :label="tokenLabel"
+            :hint="tokenHint"
+            :error="form.errors.token"
+            code
+            data-github-token
+        />
     </SetupStepPageLayout>
 </template>

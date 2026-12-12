@@ -16,11 +16,11 @@ final class GithubSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get(route('setup.github'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('setup.connect.github'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Github')
             ->where('header.stage', 2)
             ->where('layout.options.0.choice', GithubSetupPage::COMMAND)
             ->where('layout.options.1.choice', GithubSetupPage::TOKEN)
-            ->where('backHref', route('setup.connect')));
+            ->where('layout.back.href', route('setup.connect')));
     }
 }

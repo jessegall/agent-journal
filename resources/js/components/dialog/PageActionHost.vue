@@ -32,9 +32,7 @@ onUnmounted(router.on("navigate", cancel));
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
                 <Button variant="ghost" data-action-cancel @click="cancel">Cancel</Button>
-                <Button variant="danger-solid" data-action-confirm @click="confirm">{{
-                    pendingAction.label
-                }}</Button>
+                <Button variant="danger-solid" data-action-confirm @click="confirm">{{ pendingAction.label }}</Button>
             </template>
         </AlertDialog>
     </template>

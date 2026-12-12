@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -44,7 +45,7 @@ use Spatie\LaravelData\DataCollection;
 use Spatie\LaravelData\Optional;
 
 /**
- * The settings an agent starts with: which program and model it runs on, and the brief it starts from. The root of the Profiles domain.
+ * The settings an agent starts with: which program, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
  *
  * @property string $id
  * @property string $actor_id
@@ -52,6 +53,7 @@ use Spatie\LaravelData\Optional;
  * @property string $name
  * @property string $program
  * @property string $model
+ * @property string $effort
  * @property string $brief
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -127,8 +129,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->actor_id = $actor->getKey();
         $profile->number = NumberAllocator::of(self::class)->next();
         $profile->name = self::validNameOf($data->name);
-        $profile->program = $data->program;
-        $profile->model = $data->model;
+        $profile->fillStart($data);
         $profile->brief = $data->brief;
         $profile->is_main_agent = $data->isMainAgent;
         $profile->fillAccess($data->access);
@@ -199,6 +200,14 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    /**
+     * The account providers, which know the models and efforts of their program.
+     */
+    public static function providers(): AccountProviderRegistry
+    {
+        return Container::getInstance()->make(AccountProviderRegistry::class);
+    }
+
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
@@ -242,6 +251,22 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         if ($this->key->isDefined()) {
             throw ProfileRefused::hidden();
         }
+    }
+
+    /**
+     * Refuses a program the journal does not run, and a model or an effort the program does not have.
+     */
+    private function assertStarts(): void
+    {
+        $providers = self::providers();
+
+        if (! in_array($this->program, $providers->keys(), true)) {
+            throw ProfileRefused::programUnknown($this->program);
+        }
+
+        $provider = $providers->of($this->program);
+        $provider->modelOf($this->model);
+        $provider->effortOf($this->effort);
     }
 
     /**
@@ -298,6 +323,44 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+    /**
+     * Takes what an agent starts with; what is left out stays, and a new profile without an effort takes the first of its
+     * program. A choice the program offered before stays valid until it changes.
+     */
+    private function fillStart(CreateProfileData|UpdateProfileData $data): void
+    {
+        $chosen = [
+            'program' => $data->program,
+            'model' => $data->model,
+            'effort' => $data->effort,
+        ];
+
+        $given = array_filter($chosen, static fn (string|Optional $value): bool => is_string($value));
+        $this->forceFill($given);
+        $isEffortMissing = $data->effort instanceof Optional && ! $this->exists;
+
+        if ($isEffortMissing) {
+            $this->effort = $this->firstEffort();
+        }
+
+        if ($this->isDirty(['program', 'model', 'effort'])) {
+            $this->assertStarts();
+        }
+    }
+
+    /**
+     * The effort the program starts with; empty for a program the journal does not run, which is refused after.
+     */
+    private function firstEffort(): string
+    {
+        $providers = self::providers();
+
+        if (! in_array($this->program, $providers->keys(), true)) {
+            return '';
+        }
+
+        return $providers->of($this->program)->effortKeys()[0];
+    }
 
     /**
      * Takes the requirements; those left out stay as they are.
@@ -324,13 +387,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
             $this->name = self::validNameOf($data->name);
         }
 
-        if (! $data->program instanceof Optional) {
-            $this->program = $data->program;
-        }
-
-        if (! $data->model instanceof Optional) {
-            $this->model = $data->model;
-        }
+        $this->fillStart($data);
 
         if (! $data->brief instanceof Optional) {
             $this->brief = $data->brief;

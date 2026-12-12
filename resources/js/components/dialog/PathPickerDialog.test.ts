@@ -40,7 +40,9 @@ describe("PathPickerDialog", () => {
         expect(view.emitted("expand")).toEqual([["/Users/octo/code"]]);
         expect(document.body.textContent).toContain("Loading folders");
 
-        await view.setProps({ children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": ["/Users/octo/code/site"] } });
+        await view.setProps({
+            children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": ["/Users/octo/code/site"] },
+        });
 
         expect(folderButtons().map((button) => button.textContent?.trim())).toEqual(["code", "site"]);
     });
@@ -48,7 +50,11 @@ describe("PathPickerDialog", () => {
     it("gives the chosen folder on Select", async () => {
         const view = mount(PathPickerDialog, {
             attachTo: document.body,
-            props: { ...texts, children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": [] }, loadingPaths: [] },
+            props: {
+                ...texts,
+                children: { "/Users/octo": ["/Users/octo/code"], "/Users/octo/code": [] },
+                loadingPaths: [],
+            },
         });
 
         folderButtons()[0]!.click();

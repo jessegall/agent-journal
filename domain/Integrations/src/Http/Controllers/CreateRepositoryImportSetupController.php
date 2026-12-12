@@ -34,7 +34,7 @@ final readonly class CreateRepositoryImportSetupController
 
         $setupGithub->withImport($import->id)->keepIn($request->session());
 
-        return $this->redirect->route('setup.github.connecting');
+        return $this->redirect->route('setup.connect.github.connecting');
     }
 
     /**

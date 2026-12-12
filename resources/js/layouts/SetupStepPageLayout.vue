@@ -4,9 +4,9 @@ import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import ActionCard from "@components/list/ActionCard.vue";
-import { usePage } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { useAppearance } from "@/composables/useAppearance";
-import { slideDirectionOf } from "@/layouts/setupSlide";
+import { setupSlide } from "@/layouts/setupSlide";
 import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
 
 /**
@@ -25,14 +25,14 @@ const props = withDefaults(
     }>(),
     { isForm: false, isPending: false, pendingLabel: undefined, isDisabled: false },
 );
-const emit = defineEmits<{ back: []; primary: []; option: [option: SetupOptionData] }>();
+const emit = defineEmits<{ primary: []; option: [option: SetupOptionData] }>();
 
 // The setup shows before the shell does, so it follows the chosen light or dark itself.
 useAppearance();
 
 const slots = useSlots();
 // Back alone never takes a row of its own: it sits below the column, so a page without a way on keeps its height.
-const hasActions = computed(() => props.layout.primary !== undefined || slots.actions !== undefined);
+const hasActions = computed(() => primary.value !== undefined || slots.actions !== undefined);
 const buttonBarClasses = computed(() => {
     if (!hasActions.value) return "absolute top-full left-0 mt-5";
 
@@ -40,7 +40,21 @@ const buttonBarClasses = computed(() => {
 });
 const columnElement = computed(() => (props.isForm ? "form" : "div"));
 const primaryType = computed(() => (props.isForm ? "submit" : "button"));
-const slide = slideDirectionOf(usePage().flash);
+const slide = setupSlide.transitionTo(props.header.stage);
+const skip = computed(() => props.header.skip);
+const back = computed(() => props.layout.back);
+const primary = computed(() => props.layout.primary);
+
+// A card with an address goes there; the page acts on any other.
+function choose(option: SetupOptionData): void {
+    if (option.href === null) {
+        emit("option", option);
+
+        return;
+    }
+
+    router.visit(option.href);
+}
 
 function pressPrimary(): void {
     if (props.isForm) return;
@@ -59,6 +73,11 @@ function pressPrimary(): void {
             </template>
             <span class="flex-1" />
             <slot name="header" />
+            <template v-if="skip !== undefined && skip.href !== null">
+                <Button variant="ghost" size="sm" :href="{ url: skip.href, method: 'post' }" data-setup-skip>{{
+                    skip.label
+                }}</Button>
+            </template>
         </header>
         <main class="flex min-h-0 flex-1 flex-col items-center justify-center">
             <Transition appear :name="slide">
@@ -94,18 +113,23 @@ function pressPrimary(): void {
                                     :title="option.title"
                                     :line="option.line"
                                     :data-setup-option="option.choice"
-                                    @click="emit('option', option)"
+                                    @click="choose(option)"
                                 />
                             </template>
                         </nav>
                     </template>
                     <slot />
-                    <template v-if="hasActions || layout.back !== undefined">
+                    <template v-if="hasActions || back !== undefined">
                         <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
-                            <template v-if="layout.back !== undefined">
-                                <Button variant="ghost" :disabled="isPending" data-setup-back @click="emit('back')">
+                            <template v-if="back !== undefined">
+                                <Button
+                                    variant="ghost"
+                                    :disabled="isPending"
+                                    data-setup-back
+                                    @click="setupSlide.goBack(back.href ?? '')"
+                                >
                                     <template #icon><Icon name="chevron-back" :size="14" /></template>
-                                    {{ layout.back.label }}
+                                    {{ back.label }}
                                 </Button>
                             </template>
                             <slot name="leading" />
@@ -113,7 +137,7 @@ function pressPrimary(): void {
                                 <span class="flex-1" />
                             </template>
                             <slot name="actions" />
-                            <template v-if="layout.primary !== undefined">
+                            <template v-if="primary !== undefined">
                                 <Button
                                     variant="primary"
                                     :type="primaryType"
@@ -123,7 +147,7 @@ function pressPrimary(): void {
                                     data-setup-action
                                     @click="pressPrimary"
                                 >
-                                    {{ layout.primary.label }}
+                                    {{ primary.label }}
                                 </Button>
                             </template>
                         </div>

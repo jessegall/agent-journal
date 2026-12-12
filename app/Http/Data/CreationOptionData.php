@@ -8,7 +8,8 @@ use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One option of a choice field: the value the form sends and the label it shows.
+ * One option of a choice field: the value the form sends, the label it shows, and the choice of another field it belongs to,
+ * null when it is always offered.
  */
 #[TypeScript]
 final class CreationOptionData extends JournalData
@@ -16,5 +17,22 @@ final class CreationOptionData extends JournalData
     public function __construct(
         public readonly string $value,
         public readonly string $label,
+        public readonly string|null $parentValue = null,
     ) {}
+
+    /**
+     * An option that shows its own value, offered while the parent field has this choice.
+     */
+    public static function under(string $parentValue, string $value): self
+    {
+        return new self($value, $value, $parentValue);
+    }
+
+    /**
+     * Whether the other option sends the same value for the same parent choice.
+     */
+    public function isSameAs(self $option): bool
+    {
+        return $this->value === $option->value && $this->parentValue === $option->parentValue;
+    }
 }

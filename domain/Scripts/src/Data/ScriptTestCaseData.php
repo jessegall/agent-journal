@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Drivers\HookPayload;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -53,14 +52,13 @@ final class ScriptTestCaseData extends JournalData
         $shellCall = self::textIn($this->command)
             ->map(static fn (string $command): ShellCall => ShellCall::requested('test', $command));
 
-        $payload = $this->payload();
-        $toolName = HookPayload::fromArray($payload)->toolName();
+        $toolName = self::textIn($this->tool)->getOrElse('');
 
         return new HookCall(
             $this->eventName(),
             $toolName,
             $shellCall,
-            $payload,
+            $this->payload(),
             ToolType::Other,
             None::create(),
         );

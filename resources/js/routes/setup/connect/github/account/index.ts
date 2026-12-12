@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
 * @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:32

@@ -8,25 +8,37 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\FollowedAccountLoginRequest;
 
 /**
- * Reads the viewer's newest provider login, which the add account dialog follows.
+ * Reads the sign-in this tab follows: the one its address names, when the viewer started it. Two tabs each follow their
+ * own.
  *
  * @implements PageResolver<list<AccountLoginResource>>
  */
 final readonly class AccountLoginsResolver implements PageResolver
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, private FollowedAccountLoginRequest $request) {}
 
     /**
-     * The viewer's newest provider login; none before the viewer started one.
+     * The sign-in the address names; none without one, and none for somebody else's.
      *
      * @return list<AccountLoginResource>
      */
     public function resolve(): array
     {
-        $viewer = $this->current->actor();
+        return $this->request->loginId()->map($this->loginsWith(...))->getOrElse([]);
+    }
 
-        return AccountLogin::query()->ofActorNewestFirst($viewer)->limit(1)->get()->map->asResource()->values()->all();
+    /**
+     * The viewer's sign-in of this id, in a list; an empty one for somebody else's.
+     *
+     * @return list<AccountLoginResource>
+     */
+    private function loginsWith(string $id): array
+    {
+        $logins = AccountLogin::query()->ofActorNewestFirst($this->current->actor())->whereKey($id)->get();
+
+        return $logins->map->asResource()->values()->all();
     }
 }

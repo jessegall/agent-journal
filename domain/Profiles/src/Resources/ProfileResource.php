@@ -31,6 +31,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $name,
         public readonly string $program,
         public readonly string $model,
+        public readonly string $effort,
         public readonly string $brief,
         public readonly ProfileAccessData $access,
         #[DataCollectionOf(ProfileRequirementData::class)]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { PasswordSetupPage } from "@generated/types/core";
@@ -22,7 +22,6 @@ function create(): void {
         is-form
         :is-pending="form.processing"
         :pending-label="creatingLabel"
-        @back="router.visit(props.backHref)"
         @primary="create"
     >
         <Field

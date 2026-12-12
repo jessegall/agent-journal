@@ -4,16 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ArrayType;
 use Illuminate\JsonSchema\Types\ObjectType;
+use Illuminate\JsonSchema\Types\StringType;
 
 /**
  * How a tool describes what a profile allows and what it requirements.
  */
 final class ProfileSchema
 {
+    /**
+     * The program, the model and the effort as arguments of a tool, with what each program offers.
+     *
+     * @return array<string, StringType>
+     */
+    public static function start(JsonSchema $schema, AccountProviderRegistry $providers): array
+    {
+        $models = [];
+        $efforts = [];
+
+        foreach ($providers->all() as $provider) {
+            $models[] = "{$provider->key()}: ".implode(', ', $provider->modelKeys());
+            $efforts[] = "{$provider->key()}: ".implode(', ', $provider->effortKeys());
+        }
+
+        $modelText = 'The model the agent runs on. '.implode('. ', $models).'.';
+        $effortText = 'How hard the agent thinks. '.implode('. ', $efforts).'.';
+
+        return [
+            'program' => $schema->string()->enum($providers->keys())->description('The program the agent runs on.'),
+            'model' => $schema->string()->description($modelText),
+            'effort' => $schema->string()->description($effortText),
+        ];
+    }
+
     /**
      * The access as the argument of a tool.
      */
