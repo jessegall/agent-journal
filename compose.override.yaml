@@ -96,10 +96,17 @@ services:
             - test-cache-data:/app/storage/framework/testing
             - /app/node_modules
 
-
-
-
-
+    scheduler:
+        # The mounted project's .env is read by Laravel itself, as in the other services.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "schedule:work"]
+        # In development the watcher is the first process, and it starts the schedule again whenever it ends.
+        healthcheck:
+            test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
+        volumes:
+            - .:/app
+            - /app/node_modules
 
     postgres:
         ports:

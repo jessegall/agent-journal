@@ -152,10 +152,6 @@ return [
         'container_root' => '/uploads',
     ],
 
-    'presence' => [
-        'offline_after_minutes' => (int) env('JOURNAL_OFFLINE_AFTER_MINUTES', 15),
-    ],
-
     'owner' => [
         'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
         'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),

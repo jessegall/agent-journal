@@ -17,6 +17,7 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStartOptions;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -94,6 +95,15 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Stops and removes the actor's agent container; nothing when it has none.
      */
+    public function agentContainerStartedAt(string $actorId): Option
+    {
+        $name = self::agentContainerName($actorId);
+        $container = Option::fromValue($this->docker->inspectNamed($name));
+        $running = $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
+
+        return $running->map(static fn (ContainerInspection $found): CarbonImmutable => $found->startedAt());
+    }
+
     public function stopAgentContainer(string $actorId): void
     {
         $name = self::agentContainerName($actorId);

@@ -15,8 +15,8 @@ use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
-use App\Engine\Presence\Listeners\SetStaleActorsOffline;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -28,6 +28,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Listeners\LoadClassificationDatabase;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\States\StateEventListener;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Queue\Events\Looping;
@@ -72,10 +73,7 @@ final class EngineServiceProvider extends ServiceProvider
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
         DriverRunStarted::class => [RecordRunStartSign::class],
-        Looping::class => [
-            RecordWorkerHeartbeat::class,
-            SetStaleActorsOffline::class,
-        ],
+        Looping::class => [RecordWorkerHeartbeat::class],
         ActorPresenceUpdated::class => [StopOfflineAgentContainer::class],
         WorkerStarting::class => [LoadClassificationDatabase::class],
     ];
@@ -116,6 +114,15 @@ final class EngineServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom($engineMigrations);
         $this->listenAll($events, self::ENGINE_LISTENERS);
         $this->app->make(StateEventListener::class)->registerOn($events);
+        $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
+    }
+
+    /**
+     * Schedules the engine's jobs that run by the clock; the scheduler service runs them, so no turn holds them up.
+     */
+    private function scheduleEngineJobs(Schedule $schedule): void
+    {
+        $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
     }
 
     /**

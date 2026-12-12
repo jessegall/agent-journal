@@ -4,25 +4,58 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
-use App\Engine\Presence\Listeners\SetStaleActorsOffline;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
+use App\Engine\Presence\PresenceReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Illuminate\Queue\Events\Looping;
-use Illuminate\Support\Facades\Event;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 
 #[EngineTest(SetStaleActorsOffline::class)]
 final class SetStaleActorsOfflineTest extends EngineTestCase
 {
-    public function test_the_worker_loop_takes_an_actor_offline_after_the_configured_minutes_once_a_minute(): void
+    public function test_the_schedule_takes_an_actor_offline_after_the_minutes_of_the_setting(): void
     {
-        config(['journal.presence.offline_after_minutes' => 15]);
-        $actorId = $this->actor()->getKey();
-        $this->dispatch(new UpdateActorPresenceCommand($actorId));
-        $this->travel(16)->minutes();
+        $actor = $this->onlineActor();
 
-        Event::dispatch(new Looping('redis', 'default'));
+        $this->travel(14)->minutes();
+        $this->runSchedule();
+        $isOnlineBefore = $this->isOnline($actor);
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => false]);
+        $this->travel(2)->minutes();
+        $this->runSchedule();
+
+        $this->assertTrue($isOnlineBefore);
+        $this->assertFalse($this->isOnline($actor));
+    }
+
+    private function onlineActor(): Actor
+    {
+        $actor = $this->actor();
+        $this->dispatch(new UpdateActorPresenceCommand($actor->getKey()));
+
+        return $actor;
+    }
+
+    private function runSchedule(): void
+    {
+        $events = array_filter(
+            $this->app->make(Schedule::class)->events(),
+            static fn (Event $event): bool => $event->description === 'set-stale-actors-offline',
+        );
+
+        $this->assertCount(1, $events);
+
+        foreach ($events as $event) {
+            $this->assertSame('* * * * *', $event->expression);
+            $event->run($this->app);
+        }
+    }
+
+    private function isOnline(Actor $actor): bool
+    {
+        return $this->app->make(PresenceReader::class)->isOnline($actor->getKey());
     }
 }

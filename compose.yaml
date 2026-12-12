@@ -123,6 +123,32 @@ services:
             redis:
                 condition: service_healthy
 
+    # Runs the jobs that go by the clock, such as taking stale actors offline every minute: the queue may be busy with an
+    # agent's turn for hours.
+    scheduler:
+        labels:
+            journal.role: Scheduler
+        restart: unless-stopped
+        env_file:
+            - path: .env
+              required: false
+        environment: *journal-environment
+        image: ${COMPOSE_PROJECT_NAME}-app
+        pull_policy: never
+        command: ["php", "artisan", "schedule:work"]
+        volumes:
+            - agent-docker-socket:/run/agent-docker
+        healthcheck:
+            test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
     queue:
         labels:

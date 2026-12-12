@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Dtos;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Records\Attributes\ExternalId;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -35,6 +36,14 @@ final class ContainerInspection extends JournalDto
     public function isRunning(): bool
     {
         return $this->state->isRunning;
+    }
+
+    /**
+     * When the container last started.
+     */
+    public function startedAt(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->state->startedAt);
     }
 
     /**

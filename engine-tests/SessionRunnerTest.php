@@ -16,6 +16,8 @@ use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
+use PhpOption\Option;
 use RuntimeException;
 
 #[EngineTest(SessionRunner::class)]
@@ -54,6 +56,11 @@ final class SessionRunnerTest extends EngineTestCase
             public function startTerminal(ProgramStartOptions $start): TerminalConnection
             {
                 throw $this->failure;
+            }
+
+            public function agentContainerStartedAt(string $actorId): Option
+            {
+                return None::create();
             }
 
             public function stopAgentContainer(string $actorId): void {}

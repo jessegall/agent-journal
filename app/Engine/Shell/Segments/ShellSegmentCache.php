@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Segments;
 
 use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\None;
 use PhpOption\Option;
@@ -67,6 +68,18 @@ final readonly class ShellSegmentCache
         $kept = array_filter($times);
 
         return self::newestAwaitable($kept, trim($command));
+    }
+
+    /**
+     * Whether a command the actor started since the time still runs; one whose container is gone never reports its end.
+     */
+    public function hasRunningSegmentSince(string $actorId, CarbonInterface $since): bool
+    {
+        $recentIds = $this->cache->get($this->actorKey($actorId), []);
+        $times = array_map($this->timeOf(...), $recentIds);
+        $kept = array_filter($times);
+
+        return array_any($kept, static fn (ShellSegmentTime $time): bool => $time->isRunningSince($since));
     }
 
     /**

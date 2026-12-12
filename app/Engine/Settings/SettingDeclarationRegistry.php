@@ -6,6 +6,8 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
+use App\Engine\Settings\Enums\SettingType;
 use PhpOption\Option;
 
 /**
@@ -35,10 +37,28 @@ final readonly class SettingDeclarationRegistry
     public function all(): array
     {
         $perDomain = array_map(self::settingsOf(...), $this->domains->domains());
+        $perDomain[] = self::engineSettings();
         $declarations = array_merge([], ...$perDomain);
         $keys = array_map(static fn (SettingDeclaration $declaration): string => $declaration->key, $declarations);
 
         return array_combine($keys, $declarations);
+    }
+
+    /**
+     * The settings the engine's own parts read.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private static function engineSettings(): array
+    {
+        return [
+            new SettingDeclaration(
+                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
+                'Minutes without a sign after which an agent goes offline and its container stops',
+                SettingType::Number,
+                15,
+            ),
+        ];
     }
 
     /**

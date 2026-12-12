@@ -15,6 +15,7 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\ExecOutput;
+use Carbon\CarbonImmutable;
 use Closure;
 use LogicException;
 
@@ -171,7 +172,8 @@ final class SeenDocker implements DockerService
     {
         $mounts = array_map(self::reportedMountOf(...), $start->mounts);
         $config = ['Image' => $start->image, 'Cmd' => $start->command, 'WorkingDir' => (string) $start->workingFolder, 'Labels' => $start->labels];
-        $state = ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => ''];
+        $startedAt = CarbonImmutable::now()->toIso8601ZuluString();
+        $state = ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => $startedAt];
 
         return ContainerInspection::from(['Id' => $containerId, 'State' => $state, 'Config' => $config, 'Mounts' => $mounts]);
     }

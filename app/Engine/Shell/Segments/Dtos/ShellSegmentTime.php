@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Segments\Dtos;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\States\Contracts\Awaitable;
+use Carbon\CarbonInterface;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -27,6 +28,16 @@ final class ShellSegmentTime extends JournalDto implements Awaitable
         public readonly Option $stoppedAt,
         public readonly Option $exitCode,
     ) {}
+
+    /**
+     * Whether the segment started at the time or after it, and did not stop yet.
+     */
+    public function isRunningSince(CarbonInterface $since): bool
+    {
+        $startedAt = $this->startedAt->filter(static fn (float $at): bool => $at >= $since->getTimestamp());
+
+        return $startedAt->isDefined() && $this->stoppedAt->isEmpty();
+    }
 
     public function allowsAwait(): bool
     {
