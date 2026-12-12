@@ -12,7 +12,7 @@ use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
@@ -114,13 +114,13 @@ final class MemoryRootState extends ActorState
     /**
      * Holds the agent once when it worked long without making or weighing a memory.
      *
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
     {
         if ($this->mustDemandWeighing($call)) {
-            yield StateAnswer::deny(self::HOLD_UNTIL_WEIGHED);
+            yield StateResponse::deny(self::HOLD_UNTIL_WEIGHED);
 
             return;
         }
@@ -128,7 +128,7 @@ final class MemoryRootState extends ActorState
         if ($this->mustRefuseStop()) {
             $this->wasStopRefused = true;
 
-            yield StateAnswer::deny(self::HOLD_UNTIL_KEPT);
+            yield StateResponse::deny(self::HOLD_UNTIL_KEPT);
         }
     }
 

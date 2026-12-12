@@ -68,7 +68,7 @@ final readonly class AppServerMessage
     /**
      * Whether the message answers the request with this id.
      */
-    public function isAnswerTo(string $id): bool
+    public function isResponseTo(string $id): bool
     {
         return $this->line->text(self::ID) === $id;
     }

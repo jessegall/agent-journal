@@ -8,8 +8,8 @@ use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * Collects one turn of a program: how it ended and its final text.
@@ -36,9 +36,9 @@ final class TurnCollector implements DriverListener
     /**
      * Answers a hook call with no decision.
      */
-    public function hook(HookCall $call): HookAnswer
+    public function hook(HookCall $call): HookResponse
     {
-        return HookAnswer::neutral();
+        return HookResponse::neutral();
     }
 
     /**
@@ -49,8 +49,8 @@ final class TurnCollector implements DriverListener
     /**
      * The answer the turn gave.
      */
-    public function answer(): SessionAnswer
+    public function reply(): SessionReply
     {
-        return new SessionAnswer($this->finalText, $this->isCompleted);
+        return new SessionReply($this->finalText, $this->isCompleted);
     }
 }

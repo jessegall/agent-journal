@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * A provider's hooks: how its native hook payload reads as a call, and how an answer is written as the reply its hook
@@ -26,5 +26,5 @@ interface ProviderHooks
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
-    public function replyOf(HookCall $call, HookAnswer $answer): array;
+    public function replyOf(HookCall $call, HookResponse $response): array;
 }

@@ -7,8 +7,8 @@ namespace Domain\Memory\Tests\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
@@ -166,9 +166,9 @@ final class MemoryRootStateTest extends EngineTestCase
 
     /**
      * @param  array<string, mixed>  $payload
-     * @return HookAnswer
+     * @return HookResponse
      */
-    private function hook(Actor $agent, string $event, array $payload = []): HookAnswer
+    private function hook(Actor $agent, string $event, array $payload = []): HookResponse
     {
         $call = new HookCall($event, 'Bash', None::create(), $payload, ToolType::Shell, None::create());
 

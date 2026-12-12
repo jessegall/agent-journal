@@ -8,7 +8,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Enums\HookType;
 
@@ -46,9 +46,8 @@ final class ShelfCheckState extends ActorState
     }
 
     // ----------[ Hooks ]----------
-
     /**
-     * @return iterable<ContextLine|StateAnswer>
+     * @return iterable<ContextLine|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
@@ -58,7 +57,7 @@ final class ShelfCheckState extends ActorState
         yield new ContextLine("Tool use {$this->toolUses}");
 
         if ($this->isForbiddenTool($call)) {
-            yield StateAnswer::deny("No {$call->toolName}");
+            yield StateResponse::deny("No {$call->toolName}");
         }
     }
 

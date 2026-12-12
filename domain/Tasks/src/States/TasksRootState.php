@@ -10,7 +10,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Tasks\Models\Task;
 
@@ -23,11 +23,10 @@ use Domain\Tasks\Models\Task;
 final class TasksRootState extends ActorState
 {
     // ----------[ Hooks ]----------
-
     /**
      * Refuses the stop while the agent has a task started, unless it was refused just before.
      *
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
@@ -39,7 +38,7 @@ final class TasksRootState extends ActorState
         $started = Task::query()->ownedBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
 
         if ($started !== []) {
-            yield StateAnswer::deny(self::refusalFor($started));
+            yield StateResponse::deny(self::refusalFor($started));
         }
     }
 

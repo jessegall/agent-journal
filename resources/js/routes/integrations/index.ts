@@ -280,7 +280,7 @@ script.form = scriptForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:29
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
 * @route '/integrations/github/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -295,7 +295,7 @@ connect.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:29
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
 * @route '/integrations/github/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ connect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:29
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
 * @route '/integrations/github/connect'
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -314,7 +314,7 @@ connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:29
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
 * @route '/integrations/github/connect'
 */
 const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -324,7 +324,7 @@ const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:29
+* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:28
 * @route '/integrations/github/connect'
 */
 connectForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

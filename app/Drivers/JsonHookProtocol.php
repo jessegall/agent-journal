@@ -7,8 +7,8 @@ namespace App\Drivers;
 use App\Engine\Drivers\Contracts\ProviderHooks;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use PhpOption\None;
 use PhpOption\Option;
@@ -130,12 +130,12 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
     /**
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
-    public function replyOf(HookCall $call, HookAnswer $answer): array
+    public function replyOf(HookCall $call, HookResponse $response): array
     {
-        if ($answer->decision === HookDecision::Stop) {
+        if ($response->decision === HookDecision::Stop) {
             $stop = [
                 'continue' => false,
-                'stopReason' => $answer->reason->get(),
+                'stopReason' => $response->reason->get(),
             ];
 
             return [
@@ -145,16 +145,16 @@ abstract readonly class JsonHookProtocol implements ProviderHooks
             ];
         }
 
-        if ($answer->decision === HookDecision::Deny) {
+        if ($response->decision === HookDecision::Deny) {
             return [
                 'stdout' => '',
-                'stderr' => $answer->reason->get(),
+                'stderr' => $response->reason->get(),
                 'exitCode' => self::DENIED_EXIT_CODE,
             ];
         }
 
         return [
-            'stdout' => $answer->context,
+            'stdout' => $response->context,
             'stderr' => '',
             'exitCode' => 0,
         ];

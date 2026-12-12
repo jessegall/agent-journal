@@ -15,8 +15,8 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
@@ -76,9 +76,9 @@ final class TerminalDriverTest extends EngineTestCase
                 $this->run = null;
             }
 
-            public function hook(HookCall $call): HookAnswer
+            public function hook(HookCall $call): HookResponse
             {
-                return HookAnswer::neutral();
+                return HookResponse::neutral();
             }
 
             public function ended(DriverExit $exit): void {}

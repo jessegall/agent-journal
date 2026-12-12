@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Nodes;
 
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use Domain\Scripts\Language\ScriptRun;
 
 /**
@@ -21,7 +21,7 @@ final readonly class RequireStatement implements Statement
     public function run(ScriptRun $run): iterable
     {
         if (! $this->condition->holds($run->objects)) {
-            yield StateAnswer::deny("Required: {$this->conditionText}");
+            yield StateResponse::deny("Required: {$this->conditionText}");
         }
     }
 

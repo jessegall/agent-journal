@@ -233,7 +233,7 @@ readonly text: string,
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
 export type GroupSignal = 'TERM' | 'KILL';
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
-export type HookMoment = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
+export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
 export type HostConfigData = {
 readonly Init: boolean,
 readonly ExtraHosts: string[],

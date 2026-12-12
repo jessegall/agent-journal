@@ -33,7 +33,7 @@ final readonly class ReflectorNegation
     {
         $isTrue = $this->type->{$method}(...$arguments);
 
-        if (! $this->isBooleanAnswer($isTrue)) {
+        if (! $this->isBooleanResult($isTrue)) {
             throw QuestionNotNegatable::for($method);
         }
 
@@ -47,7 +47,7 @@ final readonly class ReflectorNegation
      *
      * @return bool
      */
-    private function isBooleanAnswer(mixed $isTrue): bool
+    private function isBooleanResult(mixed $isTrue): bool
     {
         return is_bool($isTrue);
     }

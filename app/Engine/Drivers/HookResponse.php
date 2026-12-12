@@ -11,7 +11,7 @@ use PhpOption\Option;
 /**
  * The journal's answer to a hook call, with its reason and the context lines the program reads with it.
  */
-final readonly class HookAnswer
+final readonly class HookResponse
 {
     /**
      * @param  Option<string>  $reason

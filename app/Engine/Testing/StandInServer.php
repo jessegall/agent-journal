@@ -30,7 +30,7 @@ final readonly class StandInServer
         $process = new Process(['php', '-S', "127.0.0.1:{$port}", $router], null, $environment);
         $process->start();
 
-        for ($try = 0; $try < self::TRIES && ! self::answers($port); $try++) {
+        for ($try = 0; $try < self::TRIES && ! self::isListening($port); $try++) {
             usleep(self::WAIT_MICROSECONDS);
         }
 
@@ -73,7 +73,7 @@ final readonly class StandInServer
     /**
      * Whether something answers on the port.
      */
-    private static function answers(int $port): bool
+    private static function isListening(int $port): bool
     {
         return @fsockopen('127.0.0.1', $port) !== false;
     }

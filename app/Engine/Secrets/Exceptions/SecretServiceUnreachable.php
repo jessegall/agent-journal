@@ -23,7 +23,7 @@ final class SecretServiceUnreachable extends RuntimeException
     /**
      * The failure for an operation the container answered with an error status.
      */
-    public static function answering(string $operation, int $status): self
+    public static function failedWith(string $operation, int $status): self
     {
         return new self("The credentials container failed the {$operation} operation with status {$status}.");
     }

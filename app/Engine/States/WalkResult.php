@@ -6,7 +6,7 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Drivers\HookAnswer;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Exceptions\StateRefused;
 use PhpOption\None;
 use PhpOption\Option;
@@ -60,7 +60,7 @@ final class WalkResult
     public function add(StateReceiver $receiver, mixed $yielded): void
     {
         match (true) {
-            $yielded instanceof StateAnswer => $this->decideFrame($yielded),
+            $yielded instanceof StateResponse => $this->decideFrame($yielded),
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
             $yielded instanceof ActorState => $this->children[] = $yielded,
             $yielded instanceof BusMessage => $this->messages[] = $yielded,
@@ -87,20 +87,20 @@ final class WalkResult
     /**
      * The answer the walk gave, with its decision, reason and context.
      */
-    public function answer(): HookAnswer
+    public function response(): HookResponse
     {
         $context = implode("\n", $this->context);
 
-        return new HookAnswer($this->decision, $this->reason, $context);
+        return new HookResponse($this->decision, $this->reason, $context);
     }
 
     /**
      * A stop of any receiver of the frame wins over a deny, and a deny over an allow; the first refusal keeps its reason.
      */
-    private function decideFrame(StateAnswer $answer): void
+    private function decideFrame(StateResponse $response): void
     {
-        $isOutranked = $answer->decision->rank() < $this->frameDecision->rank();
-        $isRefusedAlready = $answer->decision === $this->frameDecision && $this->frameDecision->isRefusal();
+        $isOutranked = $response->decision->rank() < $this->frameDecision->rank();
+        $isRefusedAlready = $response->decision === $this->frameDecision && $this->frameDecision->isRefusal();
 
         $keepsFrameDecision = $isOutranked || $isRefusedAlready;
 
@@ -108,7 +108,7 @@ final class WalkResult
             return;
         }
 
-        $this->frameDecision = $answer->decision;
-        $this->frameReason = $answer->reason;
+        $this->frameDecision = $response->decision;
+        $this->frameReason = $response->reason;
     }
 }

@@ -50,9 +50,9 @@ final readonly class HookController
 
         $call = $hooks->callOf($request->json()->all());
         $this->record($run, $call);
-        $answer = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
-        return new JsonResponse($hooks->replyOf($call, $answer));
+        return new JsonResponse($hooks->replyOf($call, $response));
     }
 
     /**

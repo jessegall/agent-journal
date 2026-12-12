@@ -21,11 +21,11 @@ final class AppServerRun extends JsonLinesRun
     public function initialize(DriverStartOptions $start): void
     {
         $this->writeJson(AppServerRequest::initialize());
-        $this->answerTo(AppServerRequest::INITIALIZE_ID);
+        $this->responseTo(AppServerRequest::INITIALIZE_ID);
         $this->writeJson(AppServerRequest::initialized());
 
         $this->writeJson($this->threadRequestOf($start));
-        $threadId = $this->answerTo(AppServerRequest::THREAD_ID)->threadId();
+        $threadId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
         $this->sessionId = Some::create($threadId);
     }
 
@@ -50,7 +50,7 @@ final class AppServerRun extends JsonLinesRun
     /**
      * The answer to the request with this id; an empty message once the program has ended.
      */
-    private function answerTo(string $id): AppServerMessage
+    private function responseTo(string $id): AppServerMessage
     {
         while (true) {
             $line = $this->readJson();
@@ -61,7 +61,7 @@ final class AppServerRun extends JsonLinesRun
 
             $message = AppServerMessage::of($line->get());
 
-            if ($message->isAnswerTo($id)) {
+            if ($message->isResponseTo($id)) {
                 return $message;
             }
         }

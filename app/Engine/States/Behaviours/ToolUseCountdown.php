@@ -9,7 +9,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Behaviour;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 
 /**
  * While its state counts, lets an agent use a few more tools, then refuses every tool that may change something until
@@ -24,11 +24,10 @@ final class ToolUseCountdown extends Behaviour
     ) {}
 
     // ----------[ Hooks ]----------
-
     /**
      * Counts the tool use, or refuses it once the allowed uses are spent.
      *
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
@@ -43,7 +42,7 @@ final class ToolUseCountdown extends Behaviour
             return;
         }
 
-        yield StateAnswer::deny($this->reason);
+        yield StateResponse::deny($this->reason);
     }
 
     /**

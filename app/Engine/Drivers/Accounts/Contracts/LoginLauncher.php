@@ -30,7 +30,7 @@ interface LoginLauncher
     /**
      * Hands the login's program the code the user pasted back.
      */
-    public function answer(string $loginId, #[\SensitiveParameter] string $code): void;
+    public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void;
 
     /**
      * Keeps the login file the program wrote as the account's, removes the container, and says whether a login came.

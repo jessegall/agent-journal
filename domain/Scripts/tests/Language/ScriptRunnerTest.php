@@ -6,7 +6,7 @@ namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\States\ContextLine;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Language\ScriptParser;
@@ -45,7 +45,7 @@ final class ScriptRunnerTest extends EngineTestCase
     {
         $yields = $this->runScript('StopRequested', ['stop' => ['closingWords' => 'later']]);
 
-        $this->assertInstanceOf(StateAnswer::class, $yields[0]);
+        $this->assertInstanceOf(StateResponse::class, $yields[0]);
         $this->assertSame(HookDecision::Deny, $yields[0]->decision);
         $this->assertSame(self::SAMPLE_REQUIRED_HOOK_STOP, $yields[0]->reason->get());
     }

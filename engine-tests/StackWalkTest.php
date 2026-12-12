@@ -7,8 +7,8 @@ namespace EngineTests;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
 use App\Engine\States\Models\ActorFrame;
@@ -88,7 +88,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertDatabaseHas('engine_shelves', ['label' => 'Checked shelf']);
     }
 
-    private function listen(string $event, string $toolName = ''): HookAnswer
+    private function listen(string $event, string $toolName = ''): HookResponse
     {
         $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());
 

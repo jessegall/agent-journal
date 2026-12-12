@@ -6,7 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
 use App\Engine\States\ContextLine;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 
 /**
  * Runs a script's handlers for one trigger and yields lines for the agent, a deny when a REQUIRE fails, and the
@@ -18,7 +18,7 @@ final readonly class ScriptRunner
      * Runs the statements of the script's handlers for the trigger.
      *
      * @param  array<string, mixed>  $objects
-     * @return iterable<ContextLine|StateAnswer|Command>
+     * @return iterable<ContextLine|StateResponse|Command>
      */
     public function run(ParsedScript $script, string $trigger, array $objects, string $actorId): iterable
     {

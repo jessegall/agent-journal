@@ -9,8 +9,8 @@ use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * What a test receives from a running program.
@@ -44,9 +44,9 @@ final class RecordedEvents implements DriverListener
         $this->texts[] = $output->text;
     }
 
-    public function hook(HookCall $call): HookAnswer
+    public function hook(HookCall $call): HookResponse
     {
-        return HookAnswer::neutral();
+        return HookResponse::neutral();
     }
 
     public function ended(DriverExit $exit): void

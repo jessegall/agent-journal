@@ -11,7 +11,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 
 /**
@@ -46,7 +46,7 @@ final class AgentsRootState extends ActorState
     /**
      * Ends the turn as the program asks to use a tool, once a stop was asked for.
      *
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
@@ -57,7 +57,7 @@ final class AgentsRootState extends ActorState
     /**
      * Ends the turn as a tool finishes, once a stop was asked for.
      *
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
@@ -84,11 +84,10 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The answer that ends the turn, once, when a stop was asked for; none otherwise.
      *
-     * @return list<StateAnswer>
+     * @return list<StateResponse>
      */
     private function stopAnswers(): array
     {
@@ -98,6 +97,6 @@ final class AgentsRootState extends ActorState
 
         $this->isStopRequested = false;
 
-        return [StateAnswer::stop(self::STOPPED)];
+        return [StateResponse::stop(self::STOPPED)];
     }
 }

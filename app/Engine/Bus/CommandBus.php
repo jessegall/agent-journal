@@ -65,13 +65,13 @@ final class CommandBus implements Contracts\CommandBus
             $this->send($message);
         }
 
-        return self::answerOf($result);
+        return self::receiptOf($result);
     }
 
     /**
      * What a command gives back for its handler's result: a model as its resource, anything else as it is.
      */
-    private static function answerOf(mixed $result): mixed
+    private static function receiptOf(mixed $result): mixed
     {
         if ($result instanceof DomainModel) {
             return $result->asResource();
@@ -149,14 +149,14 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function runAtomic(Generator $steps): mixed
     {
-        $answer = null;
+        $response = null;
 
         while ($steps->valid()) {
             $yielded = $steps->current();
 
             if ($yielded instanceof Command) {
-                $answer = $this->runNow($yielded);
-                $steps->send($answer);
+                $response = $this->runNow($yielded);
+                $steps->send($response);
 
                 continue;
             }
@@ -165,7 +165,7 @@ final class CommandBus implements Contracts\CommandBus
             $steps->next();
         }
 
-        return $answer;
+        return $response;
     }
 
     /**
@@ -175,7 +175,7 @@ final class CommandBus implements Contracts\CommandBus
     {
         $result = $this->sendThroughMiddleware($command);
 
-        return self::answerOf($result);
+        return self::receiptOf($result);
     }
 
     /**

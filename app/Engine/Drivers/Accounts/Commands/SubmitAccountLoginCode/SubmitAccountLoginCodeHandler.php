@@ -20,7 +20,7 @@ final readonly class SubmitAccountLoginCodeHandler extends CommandHandler
     public function handle(SubmitAccountLoginCodeCommand $command, AccountLogin $login): AccountLogin
     {
         $login->assertTakesCode();
-        $this->launcher->answer($login->id, $command->code);
+        $this->launcher->submitCode($login->id, $command->code);
 
         return $login;
     }

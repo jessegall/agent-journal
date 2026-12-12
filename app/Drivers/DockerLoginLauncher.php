@@ -63,7 +63,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         return $this->docker->isRunning($containerId);
     }
 
-    public function answer(string $loginId, #[\SensitiveParameter] string $code): void
+    public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void
     {
         $folder = $this->makeSharedFolder($this->replyFolderOf($loginId));
         $path = $folder.'/'.self::REPLY_NAME;

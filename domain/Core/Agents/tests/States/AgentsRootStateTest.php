@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -50,7 +50,7 @@ final class AgentsRootStateTest extends EngineTestCase
     /**
      * The answer to the actor's program asking to use the shell.
      */
-    private function toolRequestOf(string $actorId): HookAnswer
+    private function toolRequestOf(string $actorId): HookResponse
     {
         $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 

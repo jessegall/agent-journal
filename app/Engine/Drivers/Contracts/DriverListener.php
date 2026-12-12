@@ -6,8 +6,8 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * What receives a running program's output, its hook calls (answered at once) and its end.
@@ -22,7 +22,7 @@ interface DriverListener
     /**
      * Answers a hook call of the program.
      */
-    public function hook(HookCall $call): HookAnswer;
+    public function hook(HookCall $call): HookResponse;
 
     /**
      * Receives the end of the program.

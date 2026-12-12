@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Sessions\SessionAnswer;
+use App\Engine\Sessions\SessionReply;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Models\Agent;
@@ -50,7 +50,7 @@ final readonly class AnswerMessage implements ShouldQueue
     /**
      * The agent's answer to the message, after it has read every message waiting for it in the inbox.
      */
-    private function answerOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionAnswer
+    private function answerOf(Agent $agent, Actor $actor, InboxesStore $inboxes, SessionRunner $sessions): SessionReply
     {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $this->markWaitingMessagesRead($inboxes, $actor);

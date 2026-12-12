@@ -31,7 +31,7 @@ final readonly class SessionRunner
     /**
      * Sends the agent the prompt and returns its answer, resuming its session on the driver when it has one.
      */
-    public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
+    public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionReply
     {
         $start = $this->driverStartFor($agent, $settings);
         $collector = new TurnCollector();
@@ -41,7 +41,7 @@ final readonly class SessionRunner
         $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
         $this->recordSession($agent, $settings, $sessionId);
 
-        return $collector->answer();
+        return $collector->reply();
     }
 
     /**

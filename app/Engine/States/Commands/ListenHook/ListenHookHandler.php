@@ -7,7 +7,7 @@ namespace App\Engine\States\Commands\ListenHook;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Drivers\HookAnswer;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateStackHandler;
 use Generator;
@@ -18,7 +18,7 @@ final readonly class ListenHookHandler extends StateStackHandler
     /**
      * Sends the hook call to the actor's states and returns their answer.
      *
-     * @return Generator<int, BusMessage, mixed, HookAnswer>
+     * @return Generator<int, BusMessage, mixed, HookResponse>
      */
     public function handle(ListenHookCommand $command, Actor $actor): Generator
     {
@@ -27,11 +27,11 @@ final readonly class ListenHookHandler extends StateStackHandler
         $hookType = HookType::tryFrom($command->call->event);
 
         if ($hookType === null) {
-            return HookAnswer::neutral();
+            return HookResponse::neutral();
         }
 
         $result = yield from $this->walkStack($actor, $hookType, $command->call);
 
-        return $result->answer();
+        return $result->response();
     }
 }

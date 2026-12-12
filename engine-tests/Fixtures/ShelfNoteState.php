@@ -7,7 +7,7 @@ namespace EngineTests\Fixtures;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\StateType;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Enums\HookType;
 
@@ -18,11 +18,11 @@ use App\Engine\States\Enums\HookType;
 final class ShelfNoteState extends ActorState
 {
     /**
-     * @return iterable<StateAnswer>
+     * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        yield StateAnswer::allow();
+        yield StateResponse::allow();
     }
 }

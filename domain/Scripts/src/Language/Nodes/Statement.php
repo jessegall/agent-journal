@@ -6,7 +6,7 @@ namespace Domain\Scripts\Language\Nodes;
 
 use App\Engine\Bus\Command;
 use App\Engine\States\ContextLine;
-use App\Engine\States\StateAnswer;
+use App\Engine\States\StateResponse;
 use Domain\Scripts\Language\ScriptRun;
 
 /**
@@ -17,7 +17,7 @@ interface Statement
     /**
      * Runs the statement and gives what it says to the agent or does.
      *
-     * @return iterable<ContextLine|StateAnswer|Command>
+     * @return iterable<ContextLine|StateResponse|Command>
      */
     public function run(ScriptRun $run): iterable;
 

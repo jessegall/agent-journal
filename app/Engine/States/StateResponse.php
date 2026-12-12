@@ -12,7 +12,7 @@ use PhpOption\Some;
 /**
  * What a state yields to decide a hook: it lets the program go on, or stops it with a reason.
  */
-final readonly class StateAnswer
+final readonly class StateResponse
 {
     /**
      * @param  Option<string>  $reason

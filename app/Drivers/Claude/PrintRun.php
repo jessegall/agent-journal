@@ -53,15 +53,15 @@ final class PrintRun extends OneShotRun
     protected function readTurn(ProgramConnection $connection): void
     {
         $lines = [...self::linesOf($connection)];
-        $answer = implode("\n", $lines);
+        $response = implode("\n", $lines);
 
-        if ($answer === '') {
+        if ($response === '') {
             $this->deliver(DriverOutputType::TurnFailed, '');
 
             return;
         }
 
-        $this->deliver(DriverOutputType::Text, $answer);
-        $this->deliver(DriverOutputType::TurnCompleted, $answer);
+        $this->deliver(DriverOutputType::Text, $response);
+        $this->deliver(DriverOutputType::TurnCompleted, $response);
     }
 }
