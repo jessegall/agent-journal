@@ -132,11 +132,11 @@ return [
     | an agent's container stops when its actor goes offline.
     */
     /*
-    | The uploads volume as the agent daemon sees it, and where an agent's container finds it: its own chats' folders
-    | and the shared folder.
+    | The uploads volume, at the same path in the app, the workers and the agent daemon, and where an agent's container
+    | finds the folders of it that it holds.
     */
     'uploads' => [
-        'daemon_root' => env('JOURNAL_UPLOADS_DAEMON_ROOT', '/srv/journal/uploads'),
+        'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads'),
         'container_root' => '/uploads',
     ],
 

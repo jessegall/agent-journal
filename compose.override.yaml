@@ -31,8 +31,6 @@ services:
             - .:/app
             # In development the output stays in the checkout, where every service already reads it.
             - ./storage/app/process-output:/app/storage/app/process-output
-            # In development the uploaded files stay in the checkout too.
-            - ./storage/app/uploads:/app/storage/app/uploads
             - /app/node_modules
             # The test caches (parsed trees, architecture findings) live on the Docker VM's own disk, not across the
             # shared folder from the host, so a test run reads and writes them at disk speed.
@@ -94,7 +92,6 @@ services:
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output
-            - ./storage/app/uploads:/app/storage/app/uploads
             # The same test caches as the app's, on the Docker VM's own disk.
             - test-cache-data:/app/storage/framework/testing
             - /app/node_modules

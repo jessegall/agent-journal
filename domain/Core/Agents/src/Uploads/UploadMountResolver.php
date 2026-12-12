@@ -9,6 +9,7 @@ use App\Engine\Docker\Dtos\Mount;
 use Domain\Core\Inboxes\InboxesStore;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
@@ -18,15 +19,16 @@ final readonly class UploadMountResolver
 {
     public function __construct(
         private InboxesStore $inboxes,
-        #[Config('journal.uploads.daemon_root')]
-        private string $daemonRoot,
+        private Filesystem $files,
+        #[Config('journal.uploads.root')]
+        private string $root,
         #[Config('journal.uploads.container_root')]
         private string $containerRoot,
     ) {}
 
     /**
-     * The mounts for the folders the agent's files lie in; every turn of the agent asks the same, so its container stays
-     * while its files do.
+     * The mounts for the folders the agent's files lie in, each made when it is not there yet, as Docker binds only a
+     * folder that exists; every turn of the agent asks the same, so its container stays while its files do.
      *
      * @return list<Mount>
      */
@@ -50,6 +52,8 @@ final readonly class UploadMountResolver
      */
     private function folderMount(string $folder): Mount
     {
-        return new Mount("{$this->daemonRoot}/{$folder}", "{$this->containerRoot}/{$folder}", false);
+        $this->files->ensureDirectoryExists("{$this->root}/{$folder}");
+
+        return new Mount("{$this->root}/{$folder}", "{$this->containerRoot}/{$folder}", false);
     }
 }

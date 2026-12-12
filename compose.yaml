@@ -62,9 +62,9 @@ services:
             - accounts-data:/srv/journal/accounts
             # One folder per session with the skills it was handed (journal.accounts.session_skills_root).
             - session-skills-data:/srv/journal/session-skills
-            # Every file a user attached in the chat, one private volume the web app and the workers share
-            # (journal.files.places.uploads).
-            - uploads-data:/app/storage/app/uploads
+            # Every file a user gave in a chat, one volume the web app, the workers and the agent daemon share, at the
+            # same path everywhere (journal.uploads.root).
+            - uploads-data:/srv/journal/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials
         depends_on:
@@ -144,7 +144,7 @@ services:
             # The kept drivers' stdio folders, where the real Docker suite starts its generations
             # (journal.accounts.driver_stdio_root).
             - driver-stdio-data:/srv/journal/driver-stdio
-            - uploads-data:/app/storage/app/uploads
+            - uploads-data:/srv/journal/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials
         tmpfs: ["/tmp/journal-worker"]
