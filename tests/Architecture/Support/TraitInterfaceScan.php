@@ -6,7 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 
 final class TraitInterfaceScan
 {
@@ -69,7 +70,7 @@ final class TraitInterfaceScan
             fn (string $file) => array_fill_keys(
                 array_column(
                     array_filter(
-                        ArchitectureTester::findings(PublicMethodDeclarationScan::class, [$file]),
+                        CodeValidatorRegistry::findings(PublicMethodDeclarationScan::class, [$file]),
                         fn (array $declaration) => $declaration['class'] === $type->name(),
                     ),
                     'method',

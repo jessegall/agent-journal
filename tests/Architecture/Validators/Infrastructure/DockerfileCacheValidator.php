@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * install without a cache mount or after the whole checkout was copied, "after-code" for a step that runs in a stage
  * holding the code, and "frontend" for a copy into the frontend-sources stage of more than the frontend's inputs.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class DockerfileCacheValidator extends ArchitectureValidator
+final readonly class DockerfileCacheValidator extends CodeValidator
 {
     private const string PACKAGE_INSTALL = '~\b(?:apt-get install|npm ci|npm install|composer install|go mod download|pip install)\b~';
 
@@ -193,9 +193,9 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
      * checkout, and no step runs once a stage holds the code, so a code change only copies the code again. A stage named
      * -sources may gather files by name, as the stage after it compares them by content.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -254,7 +254,7 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
             {
                 $faults = [];
 
-                foreach (ArchitectureTester::findingsByFile(DockerfileCacheValidator::class, [$path]) as $file => $found) {
+                foreach (CodeValidatorRegistry::findingsByFile(DockerfileCacheValidator::class, [$path]) as $file => $found) {
                     $relative = substr($file, strlen(base_path()) + 1);
 
                     foreach ($found as $fault) {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * own folder under .docker/drivers. Each fault is "path:line:text" under its rule: "buildkit", "instruction" or
  * "configuration".
  *
- * @extends ArchitectureValidator<array{rule: string, location: string}>
+ * @extends CodeValidator<array{rule: string, location: string}>
  */
-final readonly class ImageInstructionValidator extends ArchitectureValidator
+final readonly class ImageInstructionValidator extends CodeValidator
 {
     /**
      * A step only BuildKit runs: the agents' Docker builds agent images through the Engine API's classic builder.
@@ -141,9 +141,9 @@ final readonly class ImageInstructionValidator extends ArchitectureValidator
      * own folder under .docker/drivers: every other image holds programs and packages only. Every Dockerfile and
      * build script under .docker is read, so a new one is judged without being listed.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_no_agent_image_step_needs_buildkit_which_the_agents_docker_builds_without(): void
             {
@@ -196,7 +196,7 @@ final readonly class ImageInstructionValidator extends ArchitectureValidator
             private function faultPlacesOf(string $rule): array
             {
                 $found = array_filter(
-                    ArchitectureTester::findingsOf(ImageInstructionValidator::class),
+                    CodeValidatorRegistry::findingsOf(ImageInstructionValidator::class),
                     fn (array $fault) => $fault['rule'] === $rule,
                 );
 

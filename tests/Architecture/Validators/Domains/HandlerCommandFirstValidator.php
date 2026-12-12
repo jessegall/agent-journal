@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -21,9 +21,9 @@ use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
  * A command handler whose handle() takes the command it handles anywhere but first. Each fault is
  * "line<TAB>Handler::handle".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class HandlerCommandFirstValidator extends ArchitectureValidator
+final readonly class HandlerCommandFirstValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -119,9 +119,9 @@ final readonly class HandlerCommandFirstValidator extends ArchitectureValidator
     /**
      * A handler that takes its command after another parameter is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

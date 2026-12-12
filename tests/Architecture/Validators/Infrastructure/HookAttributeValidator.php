@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\HookHandlerReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
  * A state or behavior answers a hook through a method marked #[Hook(HookType::X)] and named onX; the stack walk finds
  * handlers by the attribute. Each fault is "line<TAB>" with the unmarked or misnamed method.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class HookAttributeValidator extends ArchitectureValidator
+final readonly class HookAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -85,9 +85,9 @@ final readonly class HookAttributeValidator extends ArchitectureValidator
     /**
      * An unmarked handler is found; a marked one is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

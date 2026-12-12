@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use Symfony\Component\Yaml\Yaml;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * given the credentials key, or mounts the sealed credentials' volume. The app containers may mount the service's
  * socket, and nothing more of it. Each fault is "service<TAB>what it holds".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ComposeCredentialValidator extends ArchitectureValidator
+final readonly class ComposeCredentialValidator extends CodeValidator
 {
     private const string CREDENTIAL_SERVICE = 'credentials';
 
@@ -76,9 +76,9 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

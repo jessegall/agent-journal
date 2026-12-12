@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use PhpParser\Node\Scalar\String_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DriverKeyReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -19,9 +19,9 @@ use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
  *
  * @phpstan-type Fact array{0: 'key', 1: string}|array{0: 'string', 1: string, 2: string}
  *
- * @extends ArchitectureValidator<Fact>
+ * @extends CodeValidator<Fact>
  */
-final readonly class DriverKeyValidator extends ArchitectureValidator
+final readonly class DriverKeyValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -107,9 +107,9 @@ final readonly class DriverKeyValidator extends ArchitectureValidator
     /**
      * A written key and a piece a key is built from are found; a sentence that mentions one and the key() method are not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * more than scalars or is not stated: an array shape, a nested list or a mixed value. Such a column is cast to a Data
  * class, or DataCollection::class.':'.ItemData::class for a list of them. Each fault is "line<TAB>column <name> ...".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ArrayCastValidator extends ArchitectureValidator
+final readonly class ArrayCastValidator extends CodeValidator
 {
     /**
      * The array casts Laravel writes as a plain string.
@@ -85,9 +85,9 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
      * A model column whose items are not plain scalars is cast to Laravel Data, the Data class or a collection of one,
      * never to an array of shapes. tools/refactoring/array-casts.php lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

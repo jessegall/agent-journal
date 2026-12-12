@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Foreach_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -19,9 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A loop over a property's attributes that reads the property itself, where the attribute is handed its property and
  * answers for it. Each fault is "line<TAB>$variable".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PropertyAttributeValidator extends ArchitectureValidator
+final readonly class PropertyAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -96,9 +96,9 @@ final readonly class PropertyAttributeValidator extends ArchitectureValidator
     /**
      * A loop over attributes that reads their property is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

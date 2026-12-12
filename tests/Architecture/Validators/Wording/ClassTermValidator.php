@@ -16,8 +16,8 @@ use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Resource;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Throwable;
@@ -31,9 +31,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  *
  * @phpstan-type Declared array{fact: 'class', path: string, class: string, kinds: list<string>}
  *
- * @extends ArchitectureValidator<Declared>
+ * @extends CodeValidator<Declared>
  */
-final readonly class ClassTermValidator extends ArchitectureValidator
+final readonly class ClassTermValidator extends CodeValidator
 {
     /**
      * The endings that hide what kind of class a class is.
@@ -233,9 +233,9 @@ final readonly class ClassTermValidator extends ArchitectureValidator
      * A Map and a Data class named Service are found; a registry and a Data named Data are not, and a file marked
      * `@deprecated` is not judged.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

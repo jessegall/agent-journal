@@ -16,7 +16,9 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
+use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -220,7 +222,7 @@ final readonly class BindingRuleValidator
     {
         $definitions = [];
 
-        foreach (ArchitectureTester::findings(BindingDefinitionScan::class, $this->files) as $definition) {
+        foreach (CodeValidatorRegistry::findings(BindingDefinitionScan::class, $this->files) as $definition) {
             $definitions[] = $definition;
         }
 
@@ -360,7 +362,7 @@ final readonly class BindingRuleValidator
 
     private static function namespaceOf(string $file): string
     {
-        return ArchitectureTester::findings(NamespacesDeclared::class, [$file])[0]['name'] ?? '';
+        return CodeValidatorRegistry::findings(NamespacesDeclared::class, [$file])[0]['name'] ?? '';
     }
 
     /**

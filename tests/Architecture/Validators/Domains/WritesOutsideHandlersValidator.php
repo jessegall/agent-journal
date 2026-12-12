@@ -13,8 +13,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -23,9 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A method outside a command handler that calls more than one write: a dispatch of a command, or a store's write. A
  * loop of one write counts once. Each fault is "line<TAB>Class::method".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class WritesOutsideHandlersValidator extends ArchitectureValidator
+final readonly class WritesOutsideHandlersValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -150,9 +150,9 @@ final readonly class WritesOutsideHandlersValidator extends ArchitectureValidato
     /**
      * Several writes outside a command handler are found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

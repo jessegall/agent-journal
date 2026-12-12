@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestsIntoValidators\Validators;
 
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A line of a file that runs past 120 characters; each fault is "line<TAB>text".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class LineLengthValidator extends ArchitectureValidator
+final readonly class LineLengthValidator extends CodeValidator
 {
     public function key(): string
     {
@@ -33,8 +33,8 @@ final readonly class LineLengthValidator extends ArchitectureValidator
         return $faults;
     }
 
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

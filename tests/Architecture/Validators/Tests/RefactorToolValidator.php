@@ -11,9 +11,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -29,9 +29,9 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  * is final, extends RefactorTool and is listed in RefactorToolRegistry::ALL; every class in PHP/Steps implements RefactorStep;
  * and no tool or step builds the tree, the committer or the runner, or commits, runs or writes itself.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class RefactorToolValidator extends ArchitectureValidator
+final readonly class RefactorToolValidator extends CodeValidator
 {
     /**
      * The calls only the runner makes: a tool's or step's change reaches the files through them alone.
@@ -196,9 +196,9 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
      * The refactoring tools keep their framework: nothing loose beside tools/refactoring/PHP, every tool final, on
      * RefactorTool and listed by name, every step a RefactorStep, and no tool or step that commits, runs or writes itself.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -213,7 +213,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
             public function test_every_way_out_of_the_framework_is_found_and_a_kept_step_passes(): void
             {
                 $validator = new RefactorToolValidator(base_path(self::FIXTURE));
-                $findings = ArchitectureTester::findingsByFile($validator, $this->fixtureFiles());
+                $findings = CodeValidatorRegistry::findingsByFile($validator, $this->fixtureFiles());
                 $faults = array_merge([], ...array_values($findings));
                 $locations = array_map(static fn (string $fault) => explode(' ', $fault, 2)[0], $faults);
                 sort($locations);
@@ -231,7 +231,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
 
             public function test_the_refactoring_tools_keep_their_framework(): void
             {
-                $findings = ArchitectureTester::findingsInFolders(RefactorToolValidator::class, [base_path('tools/refactoring')]);
+                $findings = CodeValidatorRegistry::findingsInFolders(RefactorToolValidator::class, [base_path('tools/refactoring')]);
 
                 $this->assertNoResults(array_merge([], ...array_values($findings)));
             }

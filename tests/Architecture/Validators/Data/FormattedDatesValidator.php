@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Data;
 
 use Spatie\LaravelData\Contracts\BaseData;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\FormattedDateArgumentScan;
+use Tests\Architecture\Validators\Pages\FormattedDateArgumentScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A value class takes a date as a date, and its transformer writes the ISO text; a Data, Dto or Resource built with a
  * date formatted into text is kept as path:line.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class FormattedDatesValidator extends ArchitectureValidator
+final readonly class FormattedDatesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -30,7 +30,7 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/FormattedDateArgumentScan.php')];
+        return [base_path('tests/Architecture/Validators/Pages/FormattedDateArgumentScan.php')];
     }
 
     public function collect(ParsedFile $file): array
@@ -59,9 +59,9 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
     /**
      * A Data, Dto or Resource is built with its dates as dates; the configured transformer writes their ISO text.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -83,7 +83,7 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
             {
                 $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
 
-                $this->assertNoResults($found, ArchitectureTester::messageOf(FormattedDatesValidator::class));
+                $this->assertNoResults($found, CodeValidatorRegistry::messageOf(FormattedDatesValidator::class));
             }
 
             /**
@@ -94,7 +94,7 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(FormattedDatesValidator::class, $folders) as $locations) {
+                foreach (CodeValidatorRegistry::findingsInFolders(FormattedDatesValidator::class, $folders) as $locations) {
                     array_push($found, ...$locations);
                 }
 

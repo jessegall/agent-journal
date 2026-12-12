@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Support\LiveValueScan;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Pages\LiveValueScan;
 
 /**
  * A live field reads a real domain value: one made from a clock or a hash of what it shows is found, and a deferred
@@ -19,7 +19,7 @@ final class LiveValueTokensTest extends TestCase
         $clock = "{$folder}/ClockPage.php";
         $script = "{$folder}/DeferredScript.php";
 
-        $found = ArchitectureTester::findingsByFile(LiveValueScan::class, [$clock, $script]);
+        $found = CodeValidatorRegistry::findingsByFile(LiveValueScan::class, [$clock, $script]);
 
         $this->assertArrayHasKey($clock, $found);
         $this->assertSame([19, 24], array_column($found[$clock], 'line'));

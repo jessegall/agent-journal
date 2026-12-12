@@ -12,8 +12,8 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -24,9 +24,9 @@ use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
  * A model scope whose body only calls a method Eloquent's builder already has: whereKey, a where or whereIn on the
  * key, or ordering by created_at alone. Each fault is "line<TAB>Model::scope<TAB>builder method".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class RedundantScopeValidator extends ArchitectureValidator
+final readonly class RedundantScopeValidator extends CodeValidator
 {
     /**
      * The builder calls a scope may only repeat, by the builder method that already does it.
@@ -153,9 +153,9 @@ final readonly class RedundantScopeValidator extends ArchitectureValidator
     /**
      * No scope only repeats a method Eloquent's builder already has.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

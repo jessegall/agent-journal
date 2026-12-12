@@ -10,8 +10,8 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * An architecture test asks a validator for its findings and asserts them; it never reads files, parses, reflects,
  * walks a tree, runs a process or matches a pattern over code itself. Each finding is "line<TAB>what the test does".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ArchitectureTestValidator extends ArchitectureValidator
+final readonly class ArchitectureTestValidator extends CodeValidator
 {
     /**
      * Functions that read or list files, tokenise code or run a process.
@@ -156,9 +156,9 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

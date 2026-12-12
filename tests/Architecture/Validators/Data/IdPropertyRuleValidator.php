@@ -11,8 +11,8 @@ use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Contracts\BaseData;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Every id a Data, Dto or Resource holds as text carries the rule of what it holds: #[Ulid] for a ULID, #[Uuid] for a
  * UUID, #[ExternalId] for an id another program makes.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class IdPropertyRuleValidator extends ArchitectureValidator
+final readonly class IdPropertyRuleValidator extends CodeValidator
 {
     private const string ID_NAME = '/(^id$|Id$)/';
 
@@ -105,9 +105,9 @@ final readonly class IdPropertyRuleValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

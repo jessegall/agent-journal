@@ -8,8 +8,8 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type Fact array{0: 'requires', 1: string, 2: list<string>}|array{0: 'uses', 1: string, 2: string, 3: string}
  *
- * @extends ArchitectureValidator<Fact>
+ * @extends CodeValidator<Fact>
  */
-final readonly class DomainRequirementValidator extends ArchitectureValidator
+final readonly class DomainRequirementValidator extends CodeValidator
 {
     /**
      * The domain a class belongs to, as its first group: Domain\<Name> or Domain\Core\<Name>, also inside a fixture's
@@ -169,9 +169,9 @@ final readonly class DomainRequirementValidator extends ArchitectureValidator
     /**
      * A domain using a domain it does not require is found, and one it requires through another is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

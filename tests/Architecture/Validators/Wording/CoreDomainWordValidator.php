@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * requires another, singular or plural, in a core file's name, code, comment or string. Words core uses for its own concepts are left
  * out. Each fault is "path:line<TAB>word<TAB>the line".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CoreDomainWordValidator extends ArchitectureValidator
+final readonly class CoreDomainWordValidator extends CodeValidator
 {
     /**
      * Words of a domain that are also core's own concepts: memory as a machine's memory and rule as a validation rule
@@ -218,9 +218,9 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
     /**
      * Core names no domain word in a file name, code, comment or string.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

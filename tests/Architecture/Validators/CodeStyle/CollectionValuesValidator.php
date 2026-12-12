@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -21,9 +21,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
  * A collection turned into a list with array_values() around its all(), where ->values()->all() says the same in one
  * chain. Each fault is "line<TAB>array_values(...->all())".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CollectionValuesValidator extends ArchitectureValidator
+final readonly class CollectionValuesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -79,9 +79,9 @@ final readonly class CollectionValuesValidator extends ArchitectureValidator
     /**
      * No collection is listed with array_values() around its all().
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Domains;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -19,9 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type Fact array{0: 'command'|'handler', 1: string, 2: string}
  *
- * @extends ArchitectureValidator<Fact>
+ * @extends CodeValidator<Fact>
  */
-final readonly class CommandHandlerPairValidator extends ArchitectureValidator
+final readonly class CommandHandlerPairValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -131,9 +131,9 @@ final readonly class CommandHandlerPairValidator extends ArchitectureValidator
     /**
      * A command without its handler and a handler of another command are found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NameGrammar;
 use Tests\Support\ScanCache\NodeIndex;
@@ -22,9 +22,9 @@ use Tools\Refactoring\PHP\Tools\Names\SharedPrefixRenamer;
  * free in the method and the context already says the word. A prefix that distinguishes two values stays, and
  * controllers and generated classes are left alone. Each fault is "line<TAB>Class::method<TAB>$old<TAB>$new".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
+final readonly class SharedPrefixNamesValidator extends CodeValidator
 {
     /**
      * Short names too bare to stand alone: the leading word is what says whose they are.
@@ -257,9 +257,9 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

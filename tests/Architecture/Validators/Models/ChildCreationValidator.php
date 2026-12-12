@@ -8,8 +8,8 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -22,9 +22,9 @@ use Tools\Refactoring\PHP\Tools\Models\RelationApi;
  * generated relation traits. Facts are "child<TAB>class" for each child model and "call<TAB>class<TAB>place" for
  * each create call outside a generated trait; each fault is "place<TAB>Child::create".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ChildCreationValidator extends ArchitectureValidator
+final readonly class ChildCreationValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -114,9 +114,9 @@ final readonly class ChildCreationValidator extends ArchitectureValidator
     /**
      * Every child model is created through its parent's generated create method.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

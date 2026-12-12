@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PureValidators;
 
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use ReflectionClass;
 use Symfony\Component\Process\Process;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 use function preg_match as matches;
 
 /**
- * @extends ArchitectureValidator<mixed>
+ * @extends CodeValidator<mixed>
  */
-final readonly class ImpureValidator extends ArchitectureValidator
+final readonly class ImpureValidator extends CodeValidator
 {
     public function collect(ParsedFile $file): array
     {
@@ -40,8 +40,8 @@ final readonly class ImpureValidator extends ArchitectureValidator
         return $found;
     }
 
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

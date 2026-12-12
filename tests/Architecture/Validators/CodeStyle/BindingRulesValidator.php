@@ -7,14 +7,14 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\BindingDefinition;
 use Tests\Architecture\Support\BindingRuleValidator;
-use Tests\Architecture\Support\NamespacesDeclared;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
+use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -24,9 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * and a provider's binding implement what they are bound to and belong to its owner, and no singleton keeps a
  * per-request service alive. A closure binding is not judged; the owners come from the running application.
  *
- * @extends ArchitectureValidator<array{namespace: string, definitions: list<BindingDefinition>}>
+ * @extends CodeValidator<array{namespace: string, definitions: list<BindingDefinition>}>
  */
-final readonly class BindingRulesValidator extends ArchitectureValidator
+final readonly class BindingRulesValidator extends CodeValidator
 {
     /**
      * The owner of a name no area or package of the journal holds, such as a framework's.
@@ -50,7 +50,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
     {
         return [
             base_path('tests/Architecture/Support/BindingRuleValidator.php'),
-            base_path('tests/Architecture/Support/NamespacesDeclared.php'),
+            base_path('tests/Architecture/Validators/Facts/NamespacesDeclared.php'),
         ];
     }
 
@@ -307,9 +307,9 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      * The bindings the code states are sound, Core's parser comes from Processes, and only the authentication sites
      * set who acts in a request. Closures in providers are not judged.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             use RefreshHookDatabase;
 
@@ -319,7 +319,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];
                 $validator = new BindingRulesValidator();
                 $violations = BindingRulesValidator::faultsOf(
-                    $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, $folders)),
+                    $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, $folders)),
                     $owners,
                 );
                 $found = array_map(self::lineOf(...), $violations);
@@ -356,7 +356,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
 
                 $validator = new BindingRulesValidator();
                 $violations = BindingRulesValidator::faultsOf(
-                    $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
+                    $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
                     $owners,
                 );
 

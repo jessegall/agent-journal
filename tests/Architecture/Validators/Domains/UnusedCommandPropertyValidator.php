@@ -16,8 +16,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -28,9 +28,9 @@ use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
  * A command property its handler never uses (neither takes its bound value nor reads it), and a command whose handler
  * uses its actor without implementing AuthenticatedCommand. A target a child is found under is always used.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class UnusedCommandPropertyValidator extends ArchitectureValidator
+final readonly class UnusedCommandPropertyValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -350,9 +350,9 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
     /**
      * An unused command property and a command missing the actor interface are found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

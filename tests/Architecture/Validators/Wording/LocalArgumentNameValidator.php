@@ -8,8 +8,8 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\LocalArgumentNamer;
 use Tests\Support\ScanCache\NodeIndex;
@@ -21,9 +21,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalArgumentRenamer;
  * A local handed to one of the project's constructors takes the name of the parameter it fills, never an invented one.
  * Each fault is "line<TAB>$local is $parameter".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class LocalArgumentNameValidator extends ArchitectureValidator
+final readonly class LocalArgumentNameValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -77,9 +77,9 @@ final readonly class LocalArgumentNameValidator extends ArchitectureValidator
     /**
      * A local named otherwise than the parameter it fills is found, and one already named so is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

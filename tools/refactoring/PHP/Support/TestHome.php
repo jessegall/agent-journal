@@ -44,14 +44,14 @@ final readonly class TestHome
             ['Tests\\Architecture\\TestCase'],
             ['Tests\\Architecture\\Validators', 'Tests\\Architecture\\Support'],
             ['tests/Architecture/Validators', 'tests/Architecture/Support'],
-            'tests/Architecture/Engine/ArchitectureTester.php',
+            'tests/Architecture/Engine/CodeValidatorRegistry.php',
             ['VALIDATORS', 'FACT_SCANS'],
-            'Tests\\Architecture\\Engine\\ArchitectureValidatorTestCase',
+            'Tests\Architecture\Engine\CodeValidatorTestCase',
             false,
             ['Validator', 'Scan'],
             'VALIDATORS',
             '    // ----------[ Rule ]----------',
-            'Tests\\Architecture\\Engine\\ArchitectureValidator',
+            'Tests\Architecture\Engine\CodeValidator',
         );
     }
 

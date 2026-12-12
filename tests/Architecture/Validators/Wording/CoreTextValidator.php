@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Wording;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names no
  * domain. Each fault is "line<TAB>rule".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CoreTextValidator extends ArchitectureValidator
+final readonly class CoreTextValidator extends CodeValidator
 {
     public const string IMPLEMENTS_ACTOR = 'a service implements Actor (a service is not an actor)';
 
@@ -95,9 +95,9 @@ final readonly class CoreTextValidator extends ArchitectureValidator
      * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names
      * no domain; ActorCategoryRuleTest keeps code from choosing by the type of actor. A planted file that breaks a rule is caught.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_core_keeps_every_rule(): void
             {

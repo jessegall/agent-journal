@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ArrayLayoutPlan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,9 +16,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ArrayLineWriter;
  * Arrays are laid out as ArrayLayoutPlan says: a returned or yielded array one entry a line at every level, a cramped
  * array split, and an argument that fits its line joined.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ArrayLineValidator extends ArchitectureValidator
+final readonly class ArrayLineValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -67,9 +67,9 @@ final readonly class ArrayLineValidator extends ArchitectureValidator
      * A returned array with nested ones on one line, a cramped array and a split argument that fits are found; a laid
      * out returned array passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

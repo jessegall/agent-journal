@@ -7,7 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Models\ModelWriteScan;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -186,7 +187,7 @@ final readonly class ModelWriteRule
     {
         $types = [];
 
-        foreach (ArchitectureTester::findingsByFile(ModelWriteScan::class, $paths) as $path => $found) {
+        foreach (CodeValidatorRegistry::findingsByFile(ModelWriteScan::class, $paths) as $path => $found) {
             foreach ($found as $type) {
                 $types[$path.'#'.$type['type']] = $type;
             }

@@ -16,8 +16,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -28,9 +28,9 @@ use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
  * A model query read with first() and then wrapped in Option::fromValue, in one expression or through a local used
  * for nothing else, where the query's option() gives the Option itself. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class FirstWrappedInOptionValidator extends ArchitectureValidator
+final readonly class FirstWrappedInOptionValidator extends CodeValidator
 {
     /**
      * The static and instance calls that start a model query.
@@ -232,9 +232,9 @@ final readonly class FirstWrappedInOptionValidator extends ArchitectureValidator
     /**
      * No model query is read with first() and wrapped in an Option by hand.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

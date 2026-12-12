@@ -7,7 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Engine\Domains\RootModel;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Domains\CommandIdScan;
 
 /**
  * The models of a set of folders by short name, to find the model an id name such as inboxIds or sessionId names.
@@ -27,7 +28,7 @@ final readonly class ModelIndex
     {
         $models = [];
 
-        foreach (ArchitectureTester::findingsInFolders(CommandIdScan::class, $folders) as $facts) {
+        foreach (CodeValidatorRegistry::findingsInFolders(CommandIdScan::class, $folders) as $facts) {
             foreach ($facts as $fact) {
                 if ($fact['fact'] === 'model') {
                     $models[class_basename($fact['class'])] = $fact['class'];

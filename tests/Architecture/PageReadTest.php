@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Support\PageReadScan;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Support\PagerMetadataScan;
+use Tests\Architecture\Validators\Pages\PageReadScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -21,7 +21,7 @@ final class PageReadTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses PHP sources in core and domains.')]
     public function test_page_reads_do_not_dispatch_on_headers_persist_refusal_codes_or_read_at_once(): void
     {
-        $findings = array_filter(ArchitectureTester::findingsInFolders(PageReadScan::class, self::productionPaths()));
+        $findings = array_filter(CodeValidatorRegistry::findingsInFolders(PageReadScan::class, self::productionPaths()));
 
         $this->assertNoResults(self::faultLines($findings));
     }
@@ -30,7 +30,7 @@ final class PageReadTest extends TestCase
     public function test_paginator_metadata_is_not_rebuilt_by_hand_outside_the_pager_data(): void
     {
         $findings = array_filter(
-            ArchitectureTester::findingsInFolders(new PagerMetadataScan(), self::productionPaths()),
+            CodeValidatorRegistry::findingsInFolders(new PagerMetadataScan(), self::productionPaths()),
         );
 
         $this->assertNoResults(self::faultLines($findings));
@@ -46,7 +46,7 @@ final class PageReadTest extends TestCase
                 "{$folder}/PanelLoader.php" => [13],
                 "{$folder}/RefusalShare.php" => [16, 21, 27, 34],
             ],
-            ArchitectureTester::findingsInFolders(PageReadScan::class, [$folder]),
+            CodeValidatorRegistry::findingsInFolders(PageReadScan::class, [$folder]),
         );
     }
 
@@ -54,7 +54,7 @@ final class PageReadTest extends TestCase
     {
         $eager = base_path(self::FIXTURES.'/EagerShare.php');
         $selected = base_path(self::FIXTURES.'/SelectedShare.php');
-        $found = ArchitectureTester::findingsByFile(PageReadScan::class, [$eager, $selected]);
+        $found = CodeValidatorRegistry::findingsByFile(PageReadScan::class, [$eager, $selected]);
 
         $this->assertArrayHasKey($eager, $found);
         $this->assertSame([20, 28, 29], $found[$eager]);
@@ -66,7 +66,7 @@ final class PageReadTest extends TestCase
     {
         $paging = base_path(self::FIXTURES.'/Paging.php');
         $native = base_path(self::FIXTURES.'/NativePager.php');
-        $found = ArchitectureTester::findingsByFile(new PagerMetadataScan(), [$paging, $native]);
+        $found = CodeValidatorRegistry::findingsByFile(new PagerMetadataScan(), [$paging, $native]);
 
         $this->assertArrayHasKey($paging, $found);
         $this->assertSame([17, 20, 21], $found[$paging]);

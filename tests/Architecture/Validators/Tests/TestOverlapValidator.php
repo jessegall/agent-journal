@@ -16,8 +16,8 @@ use PhpParser\Node\Scalar\Float_;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -29,9 +29,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  * sets are near-identical (Jaccard at or above the threshold) and the tests a command test's set holds whole. Per file
  * of tests it gives each test method of enough facts with them.
  *
- * @extends ArchitectureValidator<array{string, list<string>}>
+ * @extends CodeValidator<array{string, list<string>}>
  */
-final readonly class TestOverlapValidator extends ArchitectureValidator
+final readonly class TestOverlapValidator extends CodeValidator
 {
     /**
      * The fewest facts a test needs before it is compared.
@@ -319,9 +319,9 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      * TestOverlapValidator lists tests that rest on near-identical facts and tests a command test already
      * covers, each with its score, so a removal is a calculated choice.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

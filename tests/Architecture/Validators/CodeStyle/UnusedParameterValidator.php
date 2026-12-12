@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -19,9 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A method parameter its body never reads goes, with its arguments; a signature a parent, an interface or a
  * listener's event sets keeps it, as do an abstract class's defaults. Each fault is "line<TAB>Class::method $parameter".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class UnusedParameterValidator extends ArchitectureValidator
+final readonly class UnusedParameterValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -123,9 +123,9 @@ final readonly class UnusedParameterValidator extends ArchitectureValidator
     /**
      * A parameter a method never reads is found, and one that fills an interface's signature is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

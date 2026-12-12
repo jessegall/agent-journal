@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\DeclaredNameReader;
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type Fact array{0: 'php', 1: mixed}|array{0: 'name', 1: DeclaredName}
  *
- * @extends ArchitectureValidator<Fact>
+ * @extends CodeValidator<Fact>
  */
-final readonly class NameGrammarValidator extends ArchitectureValidator
+final readonly class NameGrammarValidator extends CodeValidator
 {
     /**
      * The words no name may hold, and the grammar's other word lists.
@@ -134,9 +134,9 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
     /**
      * A part: word standing alone passes, and the same word inside a longer name is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

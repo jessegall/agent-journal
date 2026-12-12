@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * sees is written File::name, and a component is named by its file. NamesFollowTheRulesTest judges them with every
  * other name of the project.
  *
- * @extends ArchitectureValidator<DeclaredName>
+ * @extends CodeValidator<DeclaredName>
  */
-final readonly class FrontendNamesValidator extends ArchitectureValidator
+final readonly class FrontendNamesValidator extends CodeValidator
 {
     private const array SKIPPED_FOLDERS = [
         'node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata',
@@ -1019,8 +1019,8 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

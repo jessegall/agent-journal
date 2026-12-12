@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DataExitRule;
-use Tests\Architecture\Support\DataExitScan;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;
@@ -30,9 +29,9 @@ use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
  * out otherwise or is stored and read back, and a Dto never leaves the server and is never named Data. A file keeps
  * the shape of each class it declares; the validator follows what the crossing values hold across files.
  *
- * @extends ArchitectureValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
+ * @extends CodeValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
-final readonly class DataExitValidator extends ArchitectureValidator
+final readonly class DataExitValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -242,9 +241,9 @@ final readonly class DataExitValidator extends ArchitectureValidator
      * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out,
      * a Data goes out otherwise or is stored, and a Dto never leaves the server and is never named Data.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -282,9 +281,9 @@ final readonly class DataExitValidator extends ArchitectureValidator
 
             public function test_every_value_class_of_the_project_extends_the_base_its_values_need(): void
             {
-                $found = ArchitectureTester::findingsOf(DataExitValidator::class);
+                $found = CodeValidatorRegistry::findingsOf(DataExitValidator::class);
 
-                $this->assertNoResults($found, ArchitectureTester::messageOf(DataExitValidator::class));
+                $this->assertNoResults($found, CodeValidatorRegistry::messageOf(DataExitValidator::class));
             }
 
             /**
@@ -294,7 +293,7 @@ final readonly class DataExitValidator extends ArchitectureValidator
              */
             private static function fixtureFindings(): array
             {
-                $facts = ArchitectureTester::findingsByFile(DataExitValidator::class, [base_path(self::FIXTURE)]);
+                $facts = CodeValidatorRegistry::findingsByFile(DataExitValidator::class, [base_path(self::FIXTURE)]);
 
                 return new DataExitValidator()->validate($facts);
             }

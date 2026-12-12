@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelAccessorReader;
 use Tests\Architecture\Support\ModelClassReader;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A model's accessor, built with Laravel's Attribute, writes, dispatches, runs and reads no rows, and gives a plain
  * value. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ModelAccessorValidator extends ArchitectureValidator
+final readonly class ModelAccessorValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -50,9 +50,9 @@ final readonly class ModelAccessorValidator extends ArchitectureValidator
      * A model's accessor has no side effect, reads no rows and gives a plain value; ModelAccessorValidator lists every
      * accessor that does otherwise.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

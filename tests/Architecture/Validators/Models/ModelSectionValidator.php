@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Architecture\Support\ModelSectionReader;
@@ -18,9 +18,9 @@ use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
  * gives the faults of each model's sections, the row builders only one constructor calls, and how often each
  * Class::method( is written; across files it names a builder only when nothing outside the model calls it.
  *
- * @extends ArchitectureValidator<list<mixed>>
+ * @extends CodeValidator<list<mixed>>
  */
-final readonly class ModelSectionValidator extends ArchitectureValidator
+final readonly class ModelSectionValidator extends CodeValidator
 {
     private const string STATIC_CALL = '/\b([A-Z]\w*)::([a-z]\w*)\(/';
 
@@ -149,9 +149,9 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
      * constructors named create and Queries statics named by what they answer. The sections and names are in
      * tools/refactoring/naming/model-sections.md; ModelSectionValidator lists every fault and the model-sections tool sorts the methods.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

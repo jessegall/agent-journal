@@ -6,7 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -23,7 +24,7 @@ final class CopyingFactoryRule
      */
     public static function in(array $folders): array
     {
-        $findings = ArchitectureTester::findings(CopyingFactoryScan::class, DomainFileReader::in($folders));
+        $findings = CodeValidatorRegistry::findings(CopyingFactoryScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
         sort($locations);
 

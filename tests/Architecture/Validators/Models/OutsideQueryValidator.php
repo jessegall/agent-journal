@@ -12,8 +12,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Trait_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -28,9 +28,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  * @phpstan-type Chain array{0: 'chain', 1: int, 2: string|null, 3: string|null, 4: string|null, 5: list<string|null>}
  * @phpstan-type Fact Chain|array{'traitTraits'|'modelTraits', string, list<string>}|array{'traitScope'|'scope'|'parent', string, string}|array{'relation', string}
  *
- * @extends ArchitectureValidator<Fact>
+ * @extends CodeValidator<Fact>
  */
-final readonly class OutsideQueryValidator extends ArchitectureValidator
+final readonly class OutsideQueryValidator extends CodeValidator
 {
     /**
      * The calls a query outside its model may end in or pass through: reads, bounds, locks and aggregates, and the key
@@ -478,9 +478,9 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
      * Outside its own model, a query chains only the model's scopes and then a read, so every way a model is filtered or
      * ordered is named on the model. OutsideQueryValidator lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Domains;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * and a command that holds the acting actor's id outside the #[AuthenticatedActor] property, go round it. Each fault
  * is "line<TAB>Class why".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class AuthenticatedActorValidator extends ArchitectureValidator
+final readonly class AuthenticatedActorValidator extends CodeValidator
 {
     /**
      * The interface that gives the signed-in actor, which a handler never reads.
@@ -119,9 +119,9 @@ final readonly class AuthenticatedActorValidator extends ArchitectureValidator
     /**
      * A handler reading the current actor and a command holding the actor without the attribute are found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

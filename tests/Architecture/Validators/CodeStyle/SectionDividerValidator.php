@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\SectionDividerSyntax;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,9 +16,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
  * A comment that divides a class into sections is written // ----------[ Name ]----------, its name one word, two at
  * most. Each fault is "line<TAB>why".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class SectionDividerValidator extends ArchitectureValidator
+final readonly class SectionDividerValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -63,9 +63,9 @@ final readonly class SectionDividerValidator extends ArchitectureValidator
     /**
      * A divider of another form and a divider whose name is a sentence are found; the one form with a short name is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

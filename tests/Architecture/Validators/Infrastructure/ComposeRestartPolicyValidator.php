@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use Symfony\Component\Yaml\Yaml;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * each one says restart: unless-stopped, in compose.yaml or, for a development service, in compose.override.yaml. The
  * services without it are the findings.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
+final readonly class ComposeRestartPolicyValidator extends CodeValidator
 {
     private const string RESTART_POLICY = 'unless-stopped';
 
@@ -115,9 +115,9 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
      * Every service of the journal comes back by itself after a crash or a reboot, unless someone stopped it on purpose:
      * each one says restart: unless-stopped, in compose.yaml or, for a development service, in compose.override.yaml.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -129,13 +129,13 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
 
             public function test_every_service_restarts_unless_it_was_stopped(): void
             {
-                $this->assertNoResults(ArchitectureTester::findingsOf(ComposeRestartPolicyValidator::class));
+                $this->assertNoResults(CodeValidatorRegistry::findingsOf(ComposeRestartPolicyValidator::class));
             }
 
             public function test_a_service_without_the_policy_is_caught(): void
             {
                 $fixture = base_path('tests/Fixtures/Architecture/Compose/missing-restart.yaml');
-                $services = ArchitectureTester::findings(ComposeRestartPolicyValidator::class, [$fixture]);
+                $services = CodeValidatorRegistry::findings(ComposeRestartPolicyValidator::class, [$fixture]);
                 $without = array_filter($services, fn (string $service) => str_ends_with($service, "\t0"));
 
                 $this->assertSame(['queue', 'vite'], array_values(array_map($this->nameOf(...), $without)));

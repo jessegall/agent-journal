@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Infrastructure;
 
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Agents and sessions never reach Docker: a class of App\Agents or App\Sessions that imports from App\Docker is found.
  * Each fault is "line<TAB>import".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class DockerImportValidator extends ArchitectureValidator
+final readonly class DockerImportValidator extends CodeValidator
 {
     private const string DOCKER_NAMESPACE = 'App\\Docker\\';
 
@@ -65,9 +65,9 @@ final readonly class DockerImportValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

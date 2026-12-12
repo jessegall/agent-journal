@@ -11,8 +11,8 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type Subject array{fact: 'subject', path: string, class: string}
  * @phpstan-type Tested array{fact: 'tested', class: string}
  *
- * @extends ArchitectureValidator<RebuiltDomain|Subject|Tested>
+ * @extends CodeValidator<RebuiltDomain|Subject|Tested>
  */
-final readonly class TestedSubjectsValidator extends ArchitectureValidator
+final readonly class TestedSubjectsValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -143,9 +143,9 @@ final readonly class TestedSubjectsValidator extends ArchitectureValidator
     /**
      * A rebuilt domain's command no test names is found; one a test names is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

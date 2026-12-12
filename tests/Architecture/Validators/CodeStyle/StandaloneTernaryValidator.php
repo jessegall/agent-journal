@@ -19,8 +19,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -29,9 +29,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A ternary or a yield from stands alone: the whole value of an assignment, a return, a yield, an array item or an
  * arrow function, never inside a larger expression such as an argument, the start of a chain or an operand.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class StandaloneTernaryValidator extends ArchitectureValidator
+final readonly class StandaloneTernaryValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -95,9 +95,9 @@ final readonly class StandaloneTernaryValidator extends ArchitectureValidator
      * A ternary passed as an argument, starting a chain or used as an operand is found, and a yield from starting a
      * chain; one assigned, returned or yielded whole passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

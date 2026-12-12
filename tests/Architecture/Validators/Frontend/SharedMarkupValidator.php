@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,10 +16,10 @@ use Tests\Support\ScanCache\ParsedFile;
  * style, the same part with an optional piece, or one long class list three components repeat. A component keeps its
  * hand-drawn pieces and long class lists; sharesOf judges them across components.
  *
- * @extends ArchitectureValidator<array{path: string, pieces: list<array{tag: string, root: string,
+ * @extends CodeValidator<array{path: string, pieces: list<array{tag: string, root: string,
  *     shape: list<string>, look: list<string>, drawn: int}>, looks: list<string>}>
  */
-final readonly class SharedMarkupValidator extends ArchitectureValidator
+final readonly class SharedMarkupValidator extends CodeValidator
 {
     public const string SAME = 'same part';
 
@@ -409,9 +409,9 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
     /**
      * Hand-drawn markup that two components share is one library part. It fails on every place it finds.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -467,7 +467,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
              */
             private function sharesIn(array $folders): array
             {
-                return SharedMarkupValidator::sharesOf(ArchitectureTester::findingsByFile(SharedMarkupValidator::class, $folders));
+                return SharedMarkupValidator::sharesOf(CodeValidatorRegistry::findingsByFile(SharedMarkupValidator::class, $folders));
             }
 
             /**

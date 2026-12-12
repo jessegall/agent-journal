@@ -11,8 +11,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -21,9 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A command handler whose handle() gives back a record's id instead of the record. Each fault is
  * "line<TAB>Handler::handle".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class HandlerReturnsRecordValidator extends ArchitectureValidator
+final readonly class HandlerReturnsRecordValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -82,9 +82,9 @@ final readonly class HandlerReturnsRecordValidator extends ArchitectureValidator
     /**
      * A handler giving back an id is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

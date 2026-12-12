@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Wording;
 
 use PhpParser\Node;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Doc comments in plain English: a description holds none of the words that make code sound alive, and says what the
  * code does in at most two sentences, never retelling its steps.
  *
- * @extends ArchitectureValidator<array{path: string, line: int, fault: string}>
+ * @extends CodeValidator<array{path: string, line: int, fault: string}>
  */
-final readonly class DocumentCommentWordsValidator extends ArchitectureValidator
+final readonly class DocumentCommentWordsValidator extends CodeValidator
 {
     /**
      * The folders whose doc comments are judged: the live code and this rule's fixtures.
@@ -161,9 +161,9 @@ final readonly class DocumentCommentWordsValidator extends ArchitectureValidator
     /**
      * A comment with a metaphor word or past two sentences is found; a plain one with its tags is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

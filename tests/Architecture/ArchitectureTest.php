@@ -6,8 +6,8 @@ namespace Tests\Architecture;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -43,76 +43,76 @@ final class ArchitectureTest extends TestCase
     {
         $seconds = number_format(microtime(true) - $this->startedAt, 2);
         $result = $this->status()->isSuccess() ? 'passed' : 'failed';
-        ArchitectureTester::notify("Architecture test: {$this->dataName()} {$this->name()} {$seconds}s {$result}");
+        CodeValidatorRegistry::notify("Architecture test: {$this->dataName()} {$this->name()} {$seconds}s {$result}");
 
         parent::tearDown();
     }
 
     /**
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_project_keeps_the_rule(string $validator): void
     {
         // A rule with tests of its own judges the project there, against more than its facts.
-        if (ArchitectureTester::validatorFor($validator)->tests()->hasTests()) {
+        if (CodeValidatorRegistry::validatorFor($validator)->tests()->hasTests()) {
             $this->addToAssertionCount(1);
 
             return;
         }
 
-        $findings = ArchitectureTester::findingsOf($validator);
+        $findings = CodeValidatorRegistry::findingsOf($validator);
 
-        $this->assertNoResults($findings, ArchitectureTester::messageOf($validator));
+        $this->assertNoResults($findings, CodeValidatorRegistry::messageOf($validator));
     }
 
     /**
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project the way its old test class did.')]
     public function test_the_rule_s_self_tests_pass(string $validator): void
     {
-        $failures = ArchitectureTester::validatorFor($validator)->tests()->failures();
+        $failures = CodeValidatorRegistry::validatorFor($validator)->tests()->failures();
 
-        $this->assertSame([], $failures, ArchitectureTester::messageOf($validator));
+        $this->assertSame([], $failures, CodeValidatorRegistry::messageOf($validator));
     }
 
     /**
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_rule_proves_itself(string $validator): void
     {
-        $rule = ArchitectureTester::validatorFor($validator);
+        $rule = CodeValidatorRegistry::validatorFor($validator);
         $isProven = $rule->tests()->fixtures() !== [] || $rule->tests()->hasTests();
 
         $this->assertTrue($isProven, "{$validator} has no fixture and no test of its own: write them.");
     }
 
     /**
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_rule_finds_exactly_what_its_fixtures_hold(string $validator): void
     {
-        foreach (ArchitectureTester::fixturesOf($validator) as $case) {
-            $validatorForCase = $case->configuredValidator ?? ArchitectureTester::validatorFor($validator);
-            $found = $validatorForCase->validate(ArchitectureTester::findingsByFile($validatorForCase, self::absolutePaths($case->paths)));
+        foreach (CodeValidatorRegistry::fixturesOf($validator) as $case) {
+            $validatorForCase = $case->configuredValidator ?? CodeValidatorRegistry::validatorFor($validator);
+            $found = $validatorForCase->validate(CodeValidatorRegistry::findingsByFile($validatorForCase, self::absolutePaths($case->paths)));
 
             $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
         }
     }
 
     /**
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_rule_s_tool_fixes_its_fixtures(string $validator): void
     {
-        $tool = ArchitectureTester::validatorFor($validator)->fixingTool();
+        $tool = CodeValidatorRegistry::validatorFor($validator)->fixingTool();
 
-        foreach (ArchitectureTester::fixturesOf($validator) as $case) {
+        foreach (CodeValidatorRegistry::fixturesOf($validator) as $case) {
             if ($tool === null || $case->leftAfterTool === null) {
                 continue;
             }
@@ -185,13 +185,13 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{class-string<ArchitectureValidator<mixed>>}>
+     * @return iterable<string, array{class-string<CodeValidator<mixed>>}>
      */
     public static function validators(): iterable
     {
         $location = 0;
 
-        foreach (ArchitectureTester::validators() as $validator) {
+        foreach (CodeValidatorRegistry::validators() as $validator) {
             if (self::isInShard($location++)) {
                 yield class_basename($validator) => [$validator];
             }

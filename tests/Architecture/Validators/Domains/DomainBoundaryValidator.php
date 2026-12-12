@@ -10,8 +10,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -21,9 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * that uses a class of another domain, a class that uses its own domain's store, and a static call on another
  * domain's model. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class DomainBoundaryValidator extends ArchitectureValidator
+final readonly class DomainBoundaryValidator extends CodeValidator
 {
     /**
      * The domain a namespace belongs to, as its first group: Domain\<Name>\..., also inside a fixture's namespace.
@@ -155,9 +155,9 @@ final readonly class DomainBoundaryValidator extends ArchitectureValidator
     /**
      * A store stays inside its domain, the domain never uses its own store, and no domain queries another's models.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

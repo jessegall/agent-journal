@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Data;
 
 use Spatie\LaravelData\Contracts\BaseData;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ConstructorThrowScan;
+use Tests\Architecture\Validators\CodeStyle\ConstructorThrowScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A value class checks its fields only with validation attributes, run where it is read; a Data, Dto or Resource whose
  * constructor throws is kept as path:line.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ConstructorValidationValidator extends ArchitectureValidator
+final readonly class ConstructorValidationValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -30,7 +30,7 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/ConstructorThrowScan.php')];
+        return [base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php')];
     }
 
     public function collect(ParsedFile $file): array
@@ -60,9 +60,9 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
      * A Data, Dto or Resource never checks its fields in its constructor: each check is a validation attribute, run where
      * the value is read.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -88,7 +88,7 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
             {
                 $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
 
-                $this->assertNoResults($found, ArchitectureTester::messageOf(ConstructorValidationValidator::class));
+                $this->assertNoResults($found, CodeValidatorRegistry::messageOf(ConstructorValidationValidator::class));
             }
 
             /**
@@ -99,7 +99,7 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(ConstructorValidationValidator::class, $folders) as $locations) {
+                foreach (CodeValidatorRegistry::findingsInFolders(ConstructorValidationValidator::class, $folders) as $locations) {
                     array_push($found, ...$locations);
                 }
 

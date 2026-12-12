@@ -11,9 +11,9 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Fixtures\PageLayoutBase\Pages\BarePage;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -23,9 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * extends the base page sending that layout's configuration. A fact is a Vue page with the layouts it draws, or a page
  * object with the component it renders, each of the core or of one domain. Each fault is "path: what is wrong".
  *
- * @extends ArchitectureValidator<array{kind: string, scope: string, name: string, items: list<string>}>
+ * @extends CodeValidator<array{kind: string, scope: string, name: string, items: list<string>}>
  */
-final readonly class PageLayoutBaseValidator extends ArchitectureValidator
+final readonly class PageLayoutBaseValidator extends CodeValidator
 {
     /**
      * Each configured layout and the base page object that sends its configuration.
@@ -235,9 +235,9 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
      * Pages of one kind extend one base page: a Vue page that draws a kind's layout is rendered by a page object that
      * extends the base page sending that layout's configuration.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
             {
@@ -263,7 +263,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
             {
                 $validator = new PageLayoutBaseValidator($root, $coreSources);
 
-                return $validator->validate(ArchitectureTester::findingsByFile($validator, $paths));
+                return $validator->validate(CodeValidatorRegistry::findingsByFile($validator, $paths));
             }
 
             private function unrenderedFault(string $path, string $component): string

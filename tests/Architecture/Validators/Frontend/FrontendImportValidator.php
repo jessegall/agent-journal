@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Frontend;
 
 use Illuminate\Support\Str;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Support\ScanCache\ParsedFile;
@@ -18,9 +18,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  * of place, "boundary" for an import across a domain's boundary, "core-of-one-domain" for a core file only one domain
  * imports, "unimported-page" for a page file no code imports.
  *
- * @extends ArchitectureValidator<array{imports: list<string>}>
+ * @extends CodeValidator<array{imports: list<string>}>
  */
-final readonly class FrontendImportValidator extends ArchitectureValidator
+final readonly class FrontendImportValidator extends CodeValidator
 {
     public const string LAYOUT = 'layout';
 
@@ -610,9 +610,9 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The browser code keeps the domain boundary: a domain imports only its own files, other domains' exports and the
      * shared folders, and core imports no domain's files or generated types.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -626,7 +626,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
             public function test_every_import_of_the_project_keeps_the_domain_boundary(): void
             {
                 $found = FrontendImportValidator::ofType(
-                    ArchitectureTester::findingsOf(FrontendImportValidator::class),
+                    CodeValidatorRegistry::findingsOf(FrontendImportValidator::class),
                     FrontendImportValidator::BOUNDARY,
                 );
 
@@ -641,7 +641,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
                     'imported-domain' => 'domain/ImportedDomain/resources/js',
                 ]);
                 $found = FrontendImportValidator::ofType(
-                    $validator->validate(ArchitectureTester::findingsByFile($validator, [$project])),
+                    $validator->validate(CodeValidatorRegistry::findingsByFile($validator, [$project])),
                     FrontendImportValidator::BOUNDARY,
                 );
                 $imports = array_map(fn (array $fault) => array_slice(explode(': ', $fault['text']), 0, 2), $found);

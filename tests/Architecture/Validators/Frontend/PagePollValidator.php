@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A browser page that polls the server: usePoll, router.poll, and a timer whose callback, or a function it calls,
  * reads from the server, repeating when the timer is setInterval or reaches another timer. Each finding is the line.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PagePollValidator extends ArchitectureValidator
+final readonly class PagePollValidator extends CodeValidator
 {
     private const string POLL = '/\busePoll\b|\brouter\s*\.\s*poll\b/';
 
@@ -247,9 +247,9 @@ final readonly class PagePollValidator extends ArchitectureValidator
     /**
      * The rule's own tests.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -304,7 +304,7 @@ final readonly class PagePollValidator extends ArchitectureValidator
             {
                 $findings = [];
 
-                foreach (ArchitectureTester::findingsByFile(PagePollValidator::class, $folders) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsByFile(PagePollValidator::class, $folders) as $path => $lines) {
                     foreach ($lines as $line) {
                         $findings[] = substr($path, strlen($root) + 1).":{$line}";
                     }

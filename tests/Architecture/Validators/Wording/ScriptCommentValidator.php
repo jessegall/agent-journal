@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CommentProse;
 use Tests\Support\ScanCache\ParsedFile;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * steps, holds a forbidden word or runs past three lines of prose; CommentValidator judges the PHP files. Each fault is
  * "line<TAB>kind "word": why".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ScriptCommentValidator extends ArchitectureValidator
+final readonly class ScriptCommentValidator extends CodeValidator
 {
     private const string WORDS = 'tools/refactoring/naming';
 
@@ -94,9 +94,9 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

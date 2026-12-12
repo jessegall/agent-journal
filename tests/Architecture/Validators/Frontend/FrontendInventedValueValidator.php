@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * on server or dataset input, an object literal typed as a generated server type, or a cast that gives server data a
  * type parameter or goes through unknown. Values read from `props` or `dataset` are server input.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class FrontendInventedValueValidator extends ArchitectureValidator
+final readonly class FrontendInventedValueValidator extends CodeValidator
 {
     private const string SHELL = 'resources/js';
 
@@ -546,14 +546,14 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
     /**
      * The rule's own tests.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_empty_literals_constructed_values_and_casts_are_reported(): void
             {
                 $fixture = 'tests/Fixtures/FrontendInventedValues/Facts.ts';
-                $facts = ArchitectureTester::findingsByFile(FrontendInventedValueValidator::class, [base_path($fixture)]);
+                $facts = CodeValidatorRegistry::findingsByFile(FrontendInventedValueValidator::class, [base_path($fixture)]);
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
 
                 $expected = array_map(fn (int $line) => "{$fixture}:{$line}", range(4, 10));

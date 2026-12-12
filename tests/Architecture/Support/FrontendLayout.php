@@ -6,7 +6,9 @@ namespace Tests\Architecture\Support;
 
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Frontend\FrontendGlobScan;
+use Tests\Architecture\Validators\Frontend\FrontendImportScan;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -258,7 +260,7 @@ final readonly class FrontendLayout
         $globs = [];
         $findings = [];
 
-        foreach (ArchitectureTester::findingsByFile(FrontendGlobScan::class, $paths) as $path => $patterns) {
+        foreach (CodeValidatorRegistry::findingsByFile(FrontendGlobScan::class, $paths) as $path => $patterns) {
             $from = dirname(substr($path, strlen($this->project) + 1));
 
             foreach ($patterns as $pattern) {
@@ -302,7 +304,7 @@ final readonly class FrontendLayout
 
         $paths = array_map(fn (string $file) => $this->project.'/'.$file, $files);
 
-        foreach (ArchitectureTester::findingsByFile(FrontendImportScan::class, $paths) as $path => $specifiers) {
+        foreach (CodeValidatorRegistry::findingsByFile(FrontendImportScan::class, $paths) as $path => $specifiers) {
             $file = substr($path, strlen($this->project) + 1);
 
             foreach ($specifiers as $specifier) {

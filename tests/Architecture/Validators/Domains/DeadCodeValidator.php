@@ -18,9 +18,9 @@ use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Architecture\Support\PageComponentLoadScan;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Validators\Pages\PageComponentLoadScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -34,9 +34,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *     listeners: array<string, string>, routes: list<string>, config: list<string>, components: list<string>,
  *     settings: array<string, string>}
  *
- * @extends ArchitectureValidator<DeadCodeFacts>
+ * @extends CodeValidator<DeadCodeFacts>
  */
-final readonly class DeadCodeValidator extends ArchitectureValidator
+final readonly class DeadCodeValidator extends CodeValidator
 {
     public function key(): string
     {
@@ -349,8 +349,8 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

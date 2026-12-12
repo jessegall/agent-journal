@@ -38,9 +38,9 @@ final class RuleTestSectionWriter extends TestSectionWriter
                 ."    /**\n"
                 ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
                 ."     */\n"
-                ."    public function tests(): ArchitectureValidatorTestCase\n"
+                ."    public function tests(): CodeValidatorTestCase\n"
                 ."    {\n"
-                ."        return new class(\$this) extends ArchitectureValidatorTestCase {};\n"
+                ."        return new class(\$this) extends CodeValidatorTestCase {};\n"
                 ."    }\n"
                 ."}\n";
 
@@ -51,7 +51,7 @@ final class RuleTestSectionWriter extends TestSectionWriter
                 $code = $codes['SampleRule.php'];
 
                 $this->assertStringContainsString(
-                    "use Tests\\Architecture\\Engine\\ArchitectureValidator;\nuse Tests\\Architecture\\Engine\\ArchitectureValidatorTestCase;\n",
+                    "use Tests\\Architecture\\Engine\\CodeValidator;\nuse Tests\\Architecture\\Engine\\CodeValidatorTestCase;\n",
                     $code,
                 );
                 $this->assertStringContainsString("{\n    // ----------[ Rule ]----------\n\n    public function key(): string", $code);

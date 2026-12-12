@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * dialog element, or a role the kit's components already carry. Each fault is "line<TAB>element", where the element is
  * a raw tag, `role=name` or `floating`.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class LibraryReuseValidator extends ArchitectureValidator
+final readonly class LibraryReuseValidator extends CodeValidator
 {
     /**
      * Each raw element and the library component to use in its place.
@@ -258,9 +258,9 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
     /**
      * Vue code outside the kit reuses the library's controls instead of drawing its own. It fails on every place it finds.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -294,7 +294,7 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsOf(LibraryReuseValidator::class) as $location) {
+                foreach (CodeValidatorRegistry::findingsOf(LibraryReuseValidator::class) as $location) {
                     $element = substr($location, strrpos($location, ':') + 1);
                     $found[] = $location.' use '.LibraryReuseValidator::componentFor($element);
                 }
@@ -332,7 +332,7 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
             {
                 $validator = new LibraryReuseValidator($root);
 
-                return $validator->offendersOf(ArchitectureTester::findingsByFile($validator, $folders));
+                return $validator->offendersOf(CodeValidatorRegistry::findingsByFile($validator, $folders));
             }
         };
     }

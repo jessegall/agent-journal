@@ -16,7 +16,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Support\ConstructorShapeScan;
+use Tests\Architecture\Validators\CodeStyle\ConstructorShapeScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;

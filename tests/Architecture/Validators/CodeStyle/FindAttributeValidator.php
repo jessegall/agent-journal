@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -20,9 +20,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
  * The one attribute of a class read as attributes(X)->first(), where findAttribute(X) gives the same Option in one call.
  * Each fault is "line<TAB>attributes(...)->first()".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class FindAttributeValidator extends ArchitectureValidator
+final readonly class FindAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -81,9 +81,9 @@ final readonly class FindAttributeValidator extends ArchitectureValidator
     /**
      * attributes(X)->first() is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

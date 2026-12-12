@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use Symfony\Component\Yaml\Yaml;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Every service that runs the application image gets the journal's one shared environment, so a step the queue or the
  * ticker runs knows the same settings as the web app. Each fault is the service's name.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
+final readonly class ComposeEnvironmentValidator extends CodeValidator
 {
     private const string APPLICATION_IMAGE = '${COMPOSE_PROJECT_NAME}-app';
 
@@ -86,9 +86,9 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

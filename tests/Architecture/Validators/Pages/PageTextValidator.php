@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * object the server sends: the static text of its template, its label-like attributes and the strings its script
  * gives to label-like keys. A partial is a component and keeps its texts. Each fault is "line<TAB>writes "text"".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PageTextValidator extends ArchitectureValidator
+final readonly class PageTextValidator extends CodeValidator
 {
     private const string LIST_PAGE_LAYOUT = '<ListPageLayout';
 
@@ -158,9 +158,9 @@ final readonly class PageTextValidator extends ArchitectureValidator
      * A layout and a page drawn on the list page layout take every text they show from the page object the server sends:
      * the frontend writes no wording of its own there (Pages are configured by the backend).
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -203,7 +203,7 @@ final readonly class PageTextValidator extends ArchitectureValidator
             {
                 $faults = [];
 
-                foreach (ArchitectureTester::findingsByFile(PageTextValidator::class, $folders) as $path => $found) {
+                foreach (CodeValidatorRegistry::findingsByFile(PageTextValidator::class, $folders) as $path => $found) {
                     foreach ($found as $fault) {
                         [$line, $text] = explode("\t", $fault, 2);
                         $faults[] = substr($path, strlen($root) + 1).":{$line} {$text}";

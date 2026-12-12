@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\DeclaredNameReader;
 use Tests\Architecture\Support\ProjectNameReader;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * The names one PHP file declares, with the parents of the classes that use each trait; NamesFollowTheRulesTest and
  * the rename tool read them across files, and NameGrammar judges them.
  *
- * @extends ArchitectureValidator<array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}>
+ * @extends CodeValidator<array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}>
  */
-final readonly class PhpNamesValidator extends ArchitectureValidator
+final readonly class PhpNamesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -53,8 +53,8 @@ final readonly class PhpNamesValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

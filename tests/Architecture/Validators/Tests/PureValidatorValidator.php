@@ -15,9 +15,9 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -29,9 +29,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  * handed: no regular expression of its own, no file read, write or listing, no parsing, reflection, tree walk or process
  * of its own; it searches through NodeIndex or the tree and asks what it was handed.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PureValidatorValidator extends ArchitectureValidator
+final readonly class PureValidatorValidator extends CodeValidator
 {
     /**
      * PHP functions that match text by a regular expression, read, write, list or state files.
@@ -120,7 +120,7 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
         $parent = $class->extends?->toString();
         $contracts = array_map(self::contractNameOf(...), $class->implements);
 
-        return in_array($parent, [ArchitectureValidator::class, RefactorTool::class], true)
+        return in_array($parent, [CodeValidator::class, RefactorTool::class], true)
             || in_array(RefactorStep::class, $contracts, true);
     }
 
@@ -220,9 +220,9 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
      * dynamic call, call_user_func and a tree walk of its own included, and passes a validator that searches through
      * NodeIndex and reads only the parsed file's facts.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -236,8 +236,8 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
 
             public function test_every_way_around_the_parsed_file_is_found_and_a_pure_validator_passes(): void
             {
-                $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureValidator.php')]);
-                $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
+                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureValidator.php')]);
+                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
 
                 $actual = array_map(self::faultOf(...), $impure);
                 $this->assertSame([
@@ -258,8 +258,8 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
 
             public function test_a_refactor_tool_that_goes_round_the_shared_tree_is_found_and_a_pure_one_passes(): void
             {
-                $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureRefactorTool.php')]);
-                $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
+                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureRefactorTool.php')]);
+                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
 
                 $actual = array_map(self::faultOf(...), $impure);
                 $this->assertSame(['file_get_contents()', 'file_put_contents()', 'new PhpParser\\ParserFactory'], $actual);

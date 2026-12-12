@@ -8,8 +8,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type NameUse array{fact: 'use', path: string, line: int, class: string}
  *
- * @extends ArchitectureValidator<RebuiltDomain|NameUse>
+ * @extends CodeValidator<RebuiltDomain|NameUse>
  */
-final readonly class DeprecatedUseValidator extends ArchitectureValidator
+final readonly class DeprecatedUseValidator extends CodeValidator
 {
     /**
      * The contract a rebuilt domain's class implements.
@@ -144,9 +144,9 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     /**
      * A rebuilt domain's file that names a class marked `@deprecated` is found; the same use outside a rebuilt domain is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

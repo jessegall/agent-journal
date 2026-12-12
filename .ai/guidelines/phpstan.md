@@ -3,7 +3,7 @@
 PHPStan checks types, and nothing else. The project's own rules live in the architecture validators and its fixes in
 the refactoring tools, both PHP over the one parsed tree, so they stay fast.
 
-- Write no PHPStan rule. A rule about the project's code is an `ArchitectureValidator` (see "Refactoring goes through
+- Write no PHPStan rule. A rule about the project's code is a `CodeValidator` (see "Refactoring goes through
   the refactoring tools" and "What a test is and how it asserts").
 - Write no PHPStan extension unless PHPStan cannot know a type without it and a doc comment cannot say it. An
   extension is a lookup: it answers from the node and the scope PHPStan hands it, reads no file, walks no tree,

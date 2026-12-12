@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Domains;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A core domain, under domain/Core, requires only other core domains. Each fault is "line<TAB>Domain requires
  * Required".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CoreDomainRequirementValidator extends ArchitectureValidator
+final readonly class CoreDomainRequirementValidator extends CodeValidator
 {
     /**
      * The namespace of the core domains, as its own part of a namespace so a fixture's namespace may hold it.
@@ -86,9 +86,9 @@ final readonly class CoreDomainRequirementValidator extends ArchitectureValidato
     /**
      * A core domain that requires a domain outside core is found, and one that requires core is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

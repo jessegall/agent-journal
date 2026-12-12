@@ -10,7 +10,7 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Support\NamedIfScan;
+use Tests\Architecture\Validators\CodeStyle\NamedIfScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;

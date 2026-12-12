@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\JournalReferenceScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * tasks, documents, plans, messages or owner decisions by number, which someone else opening the code does not have.
  * Each fault is "path:line"; the fixtures that hold samples are not judged.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class JournalReferenceValidator extends ArchitectureValidator
+final readonly class JournalReferenceValidator extends CodeValidator
 {
     private const array FOLDERS = [
         'app', 'domain', 'tests', 'tools', 'scripts', '.docker', 'resources', 'config', 'database', '.ai/guidelines',
@@ -88,9 +88,9 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

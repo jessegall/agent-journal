@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Data\DataExitScan;
 
 /**
  * Which base each Spatie value class needs by where its values go: a Resource is what a model's asResource() gives
@@ -73,7 +74,7 @@ final readonly class DataExitRule
         $values = [];
         $returns = [];
 
-        foreach (ArchitectureTester::findingsInFolders(DataExitScan::class, $folders) as $shapes) {
+        foreach (CodeValidatorRegistry::findingsInFolders(DataExitScan::class, $folders) as $shapes) {
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);

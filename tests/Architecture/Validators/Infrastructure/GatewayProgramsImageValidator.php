@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * and the login of a gateway run wherever the journal runs; each program is copied from its own stage, ahead of the
  * code, so a code change leaves that layer cached. Each fault says which target lacks which program.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
+final readonly class GatewayProgramsImageValidator extends CodeValidator
 {
     private const array TARGETS = ['app', 'development'];
 
@@ -136,9 +136,9 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

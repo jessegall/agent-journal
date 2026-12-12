@@ -7,9 +7,9 @@ namespace Tests\Architecture\Validators\Wording;
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * until a cutover. Only another program's own words for its older protocol stay, in the files listed with their reason.
  * Each fault is "line<TAB>path".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class OldCodeWordsValidator extends ArchitectureValidator
+final readonly class OldCodeWordsValidator extends CodeValidator
 {
     private const string NAME_START = '(?<![a-zA-Z0-9_\x80-\xff])';
 
@@ -112,13 +112,13 @@ final readonly class OldCodeWordsValidator extends ArchitectureValidator
      * Version 6 is the new version: no name holds the words this test lists, and no comment calls code old or kept until a
      * cutover. Only another program's own words for its older protocol stay, in the files listed with their reason.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_no_name_or_comment_marks_code_as_old(): void
             {
-                $found = ArchitectureTester::findingsOf(OldCodeWordsValidator::class);
+                $found = CodeValidatorRegistry::findingsOf(OldCodeWordsValidator::class);
 
                 $this->assertNoResults($found);
             }

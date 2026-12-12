@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Validators\Wording\WordLineValidator;
 use Tests\Support\ScanCache\ParsedFile;
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Only Inertia's live transport receives page changes: a frontend file that listens for page.changed itself would read
  * the page a second way beside the live props. Each fault is "line<TAB>text of the line"; the findings are `path:line`.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PageChangeListenerValidator extends ArchitectureValidator
+final readonly class PageChangeListenerValidator extends CodeValidator
 {
     /**
      * A listen call on page.changed, with or without the leading dot, on a channel or on the user's channel.
@@ -74,9 +74,9 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestsIntoValidators\Validators;
 
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A rule the fixture tester lists already.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class SilentValidator extends ArchitectureValidator
+final readonly class SilentValidator extends CodeValidator
 {
     public function key(): string
     {
@@ -25,8 +25,8 @@ final readonly class SilentValidator extends ArchitectureValidator
         return [];
     }
 
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * the page's own route path, and only a list's search words, filter and page number stay query values, which the list
  * query modules own. Tests and the generated routes are left out. Each fault is "line<TAB>text of the line".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class AddressQueryReadValidator extends ArchitectureValidator
+final readonly class AddressQueryReadValidator extends CodeValidator
 {
     private const string QUERY_ACCESS = '/\bsearchParams\b|\bURLSearchParams\b/';
 
@@ -129,9 +129,9 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
      * A page never decides what it shows from a query value: a chosen project, tab or record is its own route path, and
      * only the list query modules read or write the query, for a list's search words, filter and page number.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -145,7 +145,7 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
 
             public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void
             {
-                $this->assertNoResults(ArchitectureTester::findingsOf(AddressQueryReadValidator::class), self::HOW_TO_FIX);
+                $this->assertNoResults(CodeValidatorRegistry::findingsOf(AddressQueryReadValidator::class), self::HOW_TO_FIX);
             }
 
             public function test_query_reads_are_found_outside_the_list_query_module(): void
@@ -168,7 +168,7 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
             {
                 $validator = new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads'));
 
-                return $validator->validate(ArchitectureTester::findingsByFile($validator, $validator->paths()));
+                return $validator->validate(CodeValidatorRegistry::findingsByFile($validator, $validator->paths()));
             }
         };
     }

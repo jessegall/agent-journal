@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Support\DataFeatureScan;
 use Tests\Architecture\Support\MappedCollectionRule;
 use Tests\Architecture\Support\RenamingToArrayRule;
-use Tests\Architecture\Support\ValueConstructorScan;
+use Tests\Architecture\Validators\Data\ValueConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -65,7 +65,7 @@ final class DataFeaturesTest extends TestCase
     {
         $printer = base_path(self::FIXTURES.'/Construction/ReceiptPrinter.php');
         $passing = base_path(self::FIXTURES.'/Construction/Passing.php');
-        $findings = ArchitectureTester::findingsByFile(ValueConstructorScan::class, [$printer, $passing]);
+        $findings = CodeValidatorRegistry::findingsByFile(ValueConstructorScan::class, [$printer, $passing]);
         $methods = array_map(static fn (string $finding) => explode(' ', $finding)[1], $findings[$printer]);
 
         $this->assertSame(['ReceiptPrinter::printed'], $methods);

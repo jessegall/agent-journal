@@ -7,7 +7,7 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 use PhpToken;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Support\InlineArgumentScan;
+use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;

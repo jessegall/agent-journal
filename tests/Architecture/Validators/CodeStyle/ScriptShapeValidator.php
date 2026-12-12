@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * least thirty words, the same shape wherever the identifiers differ, found in a Vue script or a composable. A
  * finding is the places that share one shape.
  *
- * @extends ArchitectureValidator<array{line: int, shape: string}>
+ * @extends CodeValidator<array{line: int, shape: string}>
  */
-final readonly class ScriptShapeValidator extends ArchitectureValidator
+final readonly class ScriptShapeValidator extends CodeValidator
 {
     private const int MIN_STATEMENTS = 3;
 
@@ -381,9 +381,9 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

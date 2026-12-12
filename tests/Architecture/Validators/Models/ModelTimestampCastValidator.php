@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A model that casts created_at or updated_at in casts() or $casts, which Eloquent already reads as the project's
  * immutable dates. Each fault is "line<TAB>Class casts column".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ModelTimestampCastValidator extends ArchitectureValidator
+final readonly class ModelTimestampCastValidator extends CodeValidator
 {
     private const array TIMESTAMP_COLUMNS = ['created_at', 'updated_at'];
 
@@ -96,9 +96,9 @@ final readonly class ModelTimestampCastValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

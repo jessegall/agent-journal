@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -21,9 +21,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\MultilineStatementSpacer;
  * A statement of several lines stands apart by a blank line above and below, unless it opens or closes its block; a
  * statement that yields keeps the yield spacing's own rule.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class MultilineStatementSpacingValidator extends ArchitectureValidator
+final readonly class MultilineStatementSpacingValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -133,9 +133,9 @@ final readonly class MultilineStatementSpacingValidator extends ArchitectureVali
     /**
      * A multi-line statement touching its siblings is found above and below; one at the start of its block passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

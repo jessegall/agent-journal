@@ -8,8 +8,8 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A command's Data that holds an id: every id is a parameter of the command, and its Data holds only the record's own
  * values. Each finding is "<Data class>::$<property>".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CommandDataIdsValidator extends ArchitectureValidator
+final readonly class CommandDataIdsValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -133,9 +133,9 @@ final readonly class CommandDataIdsValidator extends ArchitectureValidator
     /**
      * A command's Data holding an id is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

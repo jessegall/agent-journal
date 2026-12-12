@@ -10,8 +10,8 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * marked #[DecodesAnyJson] is left to JsonIntoDataTest's list, JSON handed straight to hash() is a digest, and a
  * domain's tests are left out. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ColumnJsonValidator extends ArchitectureValidator
+final readonly class ColumnJsonValidator extends CodeValidator
 {
     /**
      * The contract of a class that casts a column.
@@ -162,9 +162,9 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
      * them is cast to its Laravel Data class, and Laravel Data reads and writes it.
      * ColumnJsonValidator lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

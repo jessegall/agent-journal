@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * new row under another name is a fault, "line<TAB>Model::method". A find-or-create, a method writing several rows or
  * changing a locked one is no constructor and keeps its name.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ModelConstructorValidator extends ArchitectureValidator
+final readonly class ModelConstructorValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -57,9 +57,9 @@ final readonly class ModelConstructorValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

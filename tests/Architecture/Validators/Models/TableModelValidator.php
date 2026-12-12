@@ -9,9 +9,9 @@ use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Schema;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * against the migrated database: a table a migration makes and keeps is a "created" fact, one it renames away or drops
  * going up a "gone" fact, and each model a "model" fact.
  *
- * @extends ArchitectureValidator<array{kind: string, value: string}>
+ * @extends CodeValidator<array{kind: string, value: string}>
  */
-final readonly class TableModelValidator extends ArchitectureValidator
+final readonly class TableModelValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -95,9 +95,9 @@ final readonly class TableModelValidator extends ArchitectureValidator
      * Every table a create migration makes has a model,
      * and a pivot table's model is a Pivot, judged by the columns of the migrated test database.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             use RefreshHookDatabase;
 
@@ -190,7 +190,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
              */
             private function valuesOf(string $role): array
             {
-                $facts = ArchitectureTester::findingsOf(TableModelValidator::class);
+                $facts = CodeValidatorRegistry::findingsOf(TableModelValidator::class);
 
                 return array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $role), 'value');
             }

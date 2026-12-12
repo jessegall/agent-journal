@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -19,9 +19,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
  * A method whose doc comment carries tags, such as @param or @template, but no @return, while it returns a value.
  * Each fault is "line<TAB>Class::method".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ReturnTagValidator extends ArchitectureValidator
+final readonly class ReturnTagValidator extends CodeValidator
 {
     /**
      * The return types that give back no value.
@@ -93,9 +93,9 @@ final readonly class ReturnTagValidator extends ArchitectureValidator
     /**
      * Every doc comment with tags says what its method returns.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

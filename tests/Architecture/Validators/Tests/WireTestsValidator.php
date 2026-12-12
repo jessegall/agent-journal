@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * test file still calls a mock by its old name. Each fault is "rule<TAB>path<TAB>fault"; the fixtures and the files
  * that state these rules are not judged.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class WireTestsValidator extends ArchitectureValidator
+final readonly class WireTestsValidator extends CodeValidator
 {
     public const string POSITION = 'placement';
 
@@ -97,9 +97,9 @@ final readonly class WireTestsValidator extends ArchitectureValidator
      * A test of what crosses the wire lives in tests/Wire, the suite composer test leaves out, and says so with
      * #[OverTheWire]; every test there says so too. No test file still calls a mock by its old name.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             private const string HOW_TO_MOVE = 'Move a test over the wire into tests/Wire and mark every test there #[OverTheWire]:';
 
@@ -122,7 +122,7 @@ final readonly class WireTestsValidator extends ArchitectureValidator
              */
             private static function faultsOf(string $rule): array
             {
-                $faults = ArchitectureTester::findingsOf(WireTestsValidator::class);
+                $faults = CodeValidatorRegistry::findingsOf(WireTestsValidator::class);
                 $ofRule = array_filter($faults, fn (string $fault) => str_starts_with($fault, "{$rule}\t"));
 
                 return array_values(array_map(fn (string $fault) => substr($fault, strlen($rule) + 1), $ofRule));

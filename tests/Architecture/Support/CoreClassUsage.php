@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Facts\NamesUsedAnywhere;
+use Tests\Architecture\Validators\Facts\TypesDeclared;
 use Tests\Support\ScanCache\DomainFileReader;
 
 final readonly class CoreClassUsage
@@ -24,7 +26,7 @@ final readonly class CoreClassUsage
         ]);
         $byClass = [];
 
-        foreach (ArchitectureTester::findingsByFile(TypesDeclared::class, $core) as $path => $declarations) {
+        foreach (CodeValidatorRegistry::findingsByFile(TypesDeclared::class, $core) as $path => $declarations) {
             foreach ($declarations as $declaration) {
                 $byClass[$declaration['name']] = $path;
             }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -13,9 +13,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Nothing names a removed authorization excerpt: its classes, abilities and attribute. Each fault is
  * "path: name" with the name found.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class RemovedAuthorizationNameValidator extends ArchitectureValidator
+final readonly class RemovedAuthorizationNameValidator extends CodeValidator
 {
     private const string REMOVED = '/\b(CommandAuthorization|ClassLevelAbilities|AuthorizedCommand'
         .'|ResourceAreaType|AbilityGrant|WithheldAbility|AbilityRequirement'
@@ -54,9 +54,9 @@ final readonly class RemovedAuthorizationNameValidator extends ArchitectureValid
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -8,7 +8,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing;
 use Tests\Architecture\Engine\ArchitectureAssertions;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Support\TimeLimits\TestAlarm;
 
 /**
@@ -36,9 +36,9 @@ abstract class TestCase extends Testing\TestCase
         parent::setUp();
 
         // A cold cache parses the whole project once; no time limit may cut that one walk off halfway.
-        if (! ArchitectureTester::hasWalked()) {
+        if (! CodeValidatorRegistry::hasWalked()) {
             TestAlarm::disarm();
-            ArchitectureTester::walk();
+            CodeValidatorRegistry::walk();
         }
     }
 }

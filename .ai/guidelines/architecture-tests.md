@@ -1,4 +1,4 @@
-# Architecture tests are validators, and their fixes are tools
+# Code validators, and their fixes are tools
 
 A check of the project's own code is one architecture rule. It is written once, in one shape, so that every file is
 walked once and every rule's facts are kept per file and shared by every worker and worktree.
@@ -9,17 +9,19 @@ walked once and every rule's facts are kept per file and shared by every worker 
   tree is kept per file on Redis, and a second parse of an unchanged file fails as `ParsedTwice`.
 - A file that carries the `@deprecated` tag, or sits in a folder named `Deprecated`, is never walked.
 
-## A rule is an ArchitectureValidator
+## A rule is a CodeValidator
 
-- Every rule extends `Tests\Architecture\Engine\ArchitectureValidator`. `collect(ParsedFile $file)` gives the facts of
+- Every rule is a code validator: it extends `Tests\Architecture\Engine\CodeValidator` and sits in its category folder
+  under `tests/Architecture/Validators` (Architecture, CodeStyle, Wording, Data, Models, Domains, Pages, Frontend, Tests,
+  Infrastructure, Rebuild, and Facts for the scans other rules read); architecture is one category among them. `collect(ParsedFile $file)` gives the facts of
   one file; `validate(array $facts)` judges them across files and gives the findings.
-- It is registered in `Tests\Architecture\Engine\ArchitectureTester`: in `VALIDATORS` when `ArchitectureTest` judges it,
+- It is registered in `Tests\Architecture\Engine\CodeValidatorRegistry`: in `VALIDATORS` when `ArchitectureTest` judges it,
   in `FACT_SCANS` when another rule reads its facts.
 - It reads only what it is handed: the parsed file, its tree searched through `NodeIndex`, and the parsed file's answers
   for reflection, types, doc comment names and other files' text. It never runs its own regex, file read, parse,
   reflection, tree walk or process; `PureValidatorValidator` fails on one that does. Its own tests are left out.
 - It proves itself in its own file. Its own methods stand under `// ----------[ Rule ]----------`; at its bottom, under
-  `// ----------[ Tests ]----------`, `tests()` returns `new class($this) extends ArchitectureValidatorTestCase { ... }`.
+  `// ----------[ Tests ]----------`, `tests()` returns `new class($this) extends CodeValidatorTestCase { ... }`.
   That anonymous class holds `fixtures()` first: one `FixtureCase` per idea, naming fixture files under `tests/Fixtures`
   and exactly what the rule finds there. Its `test_` methods say what a fixture cannot, such as a judgement of the
   project against more than the rule's facts; a rule whose tests hold a test is judged on the project by them.

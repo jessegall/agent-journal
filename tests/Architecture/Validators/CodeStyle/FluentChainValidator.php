@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -17,10 +17,10 @@ use Tests\Support\ScanCache\ParsedFile;
  * naming an inner subject flattens it. A fluent class, neither a model nor a readonly value, declares a public method
  * returning itself; a getter that ends a chain is named for what it gives back.
  *
- * @extends ArchitectureValidator<array{class: string, short: string, methods: list<array{name: string,
+ * @extends CodeValidator<array{class: string, short: string, methods: list<array{name: string,
  *     returned: string|null, isGetter: bool}>}>
  */
-final readonly class FluentChainValidator extends ArchitectureValidator
+final readonly class FluentChainValidator extends CodeValidator
 {
     /**
      * The words of an inner subject a flattened verb carries in its name.
@@ -152,9 +152,9 @@ final readonly class FluentChainValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

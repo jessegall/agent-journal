@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Names;
 
 use Illuminate\Container\Container;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Validators\Wording\ScreenTextValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -39,7 +39,7 @@ final class ScreenTextAccepter extends RefactorTool
         $validator = new ScreenTextValidator();
         $folders = $this->folders === [] ? $validator->paths() : $this->folders;
         $path = $this->listPath === '' ? dirname(__DIR__, 5).'/'.self::LIST : $this->listPath;
-        $lines = ScreenTextValidator::reviewLines(ArchitectureTester::findingsInFolders($validator, $folders));
+        $lines = ScreenTextValidator::reviewLines(CodeValidatorRegistry::findingsInFolders($validator, $folders));
 
         $tree->textFile($path)->rewriteText(implode("\n", $lines)."\n");
     }
@@ -113,7 +113,7 @@ final class ScreenTextAccepter extends RefactorTool
              */
             private function facts(): array
             {
-                return ArchitectureTester::findingsInFolders(new ScreenTextValidator(), [$this->folder]);
+                return CodeValidatorRegistry::findingsInFolders(new ScreenTextValidator(), [$this->folder]);
             }
         };
     }

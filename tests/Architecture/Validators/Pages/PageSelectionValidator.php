@@ -19,8 +19,8 @@ use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -30,9 +30,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * to the props of the page objects that draw its page: a prop no page sends, a dotted key into a prop that is built whole,
  * a selected prop whose resolver also builds a sibling, and a prop loaded beside others that no file of the page reads.
  *
- * @extends ArchitectureValidator<array<string, mixed>>
+ * @extends CodeValidator<array<string, mixed>>
  */
-final readonly class PageSelectionValidator extends ArchitectureValidator
+final readonly class PageSelectionValidator extends CodeValidator
 {
     private const string UNKNOWN_KEY = 'unknown key';
 
@@ -711,9 +711,9 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     /**
      * Each fault is found at its selection, and a selection that reads what it loads is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             private const string FIXTURES = 'tests/Fixtures/PageSelections';
 

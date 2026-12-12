@@ -15,8 +15,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -26,9 +26,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Every query clause an Eloquent model writes by hand outside its scopes and relations: a where, an order, a when or a
  * join lives in a named scope, and the model's other methods chain scopes. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ModelClauseValidator extends ArchitectureValidator
+final readonly class ModelClauseValidator extends CodeValidator
 {
     /**
      * A query builder call that narrows or orders the rows: it belongs in a scope.
@@ -124,9 +124,9 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
      * A model writes a query clause (a where, an order, a when, a join) only inside a named scope or a relation; its other
      * methods chain scopes and end the query. ModelClauseValidator lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

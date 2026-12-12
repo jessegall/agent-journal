@@ -9,8 +9,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -22,9 +22,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  *
  * @phpstan-type Declaration array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}
  *
- * @extends ArchitectureValidator<Declaration>
+ * @extends CodeValidator<Declaration>
  */
-final readonly class SingleImplementationValidator extends ArchitectureValidator
+final readonly class SingleImplementationValidator extends CodeValidator
 {
     /**
      * The end of a contract's name that makes it a kind of step, whose implementations are named for what they do.
@@ -179,9 +179,9 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
      * A contract that exactly one class implements is that class's name: the class is simply what the contract says, and
      * imports the contract with a Contract alias. SingleImplementationValidator lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

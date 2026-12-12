@@ -10,7 +10,8 @@ use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Contracts\BaseData;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Models\ModelFieldScan;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -29,7 +30,7 @@ final class ModelFieldRule
      */
     public static function bypassingIn(array $folders): array
     {
-        $findings = ArchitectureTester::findings(ModelFieldScan::class, DomainFileReader::in($folders));
+        $findings = CodeValidatorRegistry::findings(ModelFieldScan::class, DomainFileReader::in($folders));
         $bases = DataExitRule::basesIn($folders);
         $bypasses = array_filter($findings, fn (string $finding) => self::bypassesResource($finding, $bases));
         $locations = array_map(self::locationOf(...), $bypasses);

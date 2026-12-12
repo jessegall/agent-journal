@@ -10,9 +10,9 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -25,9 +25,9 @@ use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
  *
  * @phpstan-type TestFact array{class: string, name: string, file: string, subject: string}
  *
- * @extends ArchitectureValidator<TestFact>
+ * @extends CodeValidator<TestFact>
  */
-final readonly class TestNameValidator extends ArchitectureValidator
+final readonly class TestNameValidator extends CodeValidator
 {
     private const string TEST_SUFFIX = 'Test';
 
@@ -244,9 +244,9 @@ final readonly class TestNameValidator extends ArchitectureValidator
     /**
      * A test is called after the class it names, or the class with its own words when that name is taken.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             private const string FIXTURES = 'tests/Fixtures/TestNames';
 
@@ -272,7 +272,7 @@ final readonly class TestNameValidator extends ArchitectureValidator
             {
                 $this->assertNoResults(
                     $this->misnamedIn(self::foldersWithTests()),
-                    ArchitectureTester::messageOf(TestNameValidator::class),
+                    CodeValidatorRegistry::messageOf(TestNameValidator::class),
                 );
             }
 
@@ -301,7 +301,7 @@ final readonly class TestNameValidator extends ArchitectureValidator
             {
                 $validator = new TestNameValidator();
 
-                return $validator->misnamed(ArchitectureTester::findingsByFile(TestNameValidator::class, $folders));
+                return $validator->misnamed(CodeValidatorRegistry::findingsByFile(TestNameValidator::class, $folders));
             }
 
             /**

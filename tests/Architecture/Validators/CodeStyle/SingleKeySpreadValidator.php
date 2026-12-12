@@ -21,8 +21,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -32,9 +32,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * in the class or a class it extends: the caller names that key and the method returns only its value. Per file it
  * gives each class with the class it extends, its methods of one fixed key and its spreads of its own calls.
  *
- * @extends ArchitectureValidator<array{string, array{parent: string|null, singleKeys: array<string, string>, spreads: list<array{string, int}>}}>
+ * @extends CodeValidator<array{string, array{parent: string|null, singleKeys: array<string, string>, spreads: list<array{string, int}>}}>
  */
-final readonly class SingleKeySpreadValidator extends ArchitectureValidator
+final readonly class SingleKeySpreadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -315,9 +315,9 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
      * A caller never spreads a method of its class that only ever gives one fixed key: it names the key and the method
      * returns the value. SingleKeySpreadValidator lists every such spread.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

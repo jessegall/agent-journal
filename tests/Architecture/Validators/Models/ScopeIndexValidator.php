@@ -11,8 +11,8 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Trait_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type Use array{equal: list<string>, ranged: list<string>, scopes: list<string>}
  *
- * @extends ArchitectureValidator<list<mixed>>
+ * @extends CodeValidator<list<mixed>>
  */
-final readonly class ScopeIndexValidator extends ArchitectureValidator
+final readonly class ScopeIndexValidator extends CodeValidator
 {
     /**
      * The builder calls that match a column against one value or a set of values.
@@ -741,9 +741,9 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

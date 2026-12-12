@@ -33,8 +33,8 @@ use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -98,7 +98,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * @param  string  $testsNamespace  the namespace those tests declare
      */
     public function __construct(
-        private readonly string $testerClass = ArchitectureTester::class,
+        private readonly string $testerClass = CodeValidatorRegistry::class,
         private readonly string $testsFolder = 'tests/Architecture',
         private readonly string $testsNamespace = 'Tests\\Architecture',
     ) {}
@@ -1139,7 +1139,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $owner = $tree->methodOf($class, $method)?->getAttribute('parent');
 
-        return $owner instanceof Class_ && $owner->namespacedName?->toString() !== ArchitectureValidator::class;
+        return $owner instanceof Class_ && $owner->namespacedName?->toString() !== CodeValidator::class;
     }
 
     /**
@@ -1636,7 +1636,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $seen = 0;
 
         while ($class !== '' && $seen++ < 8) {
-            if ($class === ArchitectureValidator::class) {
+            if ($class === CodeValidator::class) {
                 return true;
             }
 

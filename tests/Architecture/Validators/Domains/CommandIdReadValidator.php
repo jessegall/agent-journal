@@ -14,8 +14,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -29,9 +29,9 @@ use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
  *
  * @phpstan-type IdRead array{node: Node, parameter: string, method: ClassMethod}
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CommandIdReadValidator extends ArchitectureValidator
+final readonly class CommandIdReadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -278,9 +278,9 @@ final readonly class CommandIdReadValidator extends ArchitectureValidator
      * A handler that reads the actor's or a target's id from its record, in handle() or a private method, is found;
      * one that reads it from the command passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

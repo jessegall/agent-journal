@@ -20,8 +20,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -31,9 +31,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * map() or array_map(), a closure that only builds a Data item from its argument, or a loop that only adds one built
  * from its item. Each fault is "line<TAB>fault"; a domain's tests are left out.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ManualDataMappingValidator extends ArchitectureValidator
+final readonly class ManualDataMappingValidator extends CodeValidator
 {
     /**
      * The endings of a class name that make it a Laravel Data class: a Data or a Resource.
@@ -302,9 +302,9 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
     /**
      * Code never maps items into a Data class one at a time where Laravel Data makes them itself from the items.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

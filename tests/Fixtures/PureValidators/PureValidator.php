@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PureValidators;
 
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @extends ArchitectureValidator<mixed>
+ * @extends CodeValidator<mixed>
  */
-final readonly class PureValidator extends ArchitectureValidator
+final readonly class PureValidator extends CodeValidator
 {
     public function collect(ParsedFile $file): array
     {
@@ -23,8 +23,8 @@ final readonly class PureValidator extends ArchitectureValidator
         return [count($classes), $isModel, str_starts_with($file->path, '/'), $file->classNames()];
     }
 
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

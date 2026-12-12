@@ -9,7 +9,7 @@ use App\Engine\States\StateReceiver;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -91,7 +91,7 @@ final class DeadCode
         $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
         $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
         $phpFiles = [...$files, ...$rootFiles, ...$testFiles];
-        $scanned = ArchitectureTester::findingsByFile(new DeadCodeValidator(), $phpFiles);
+        $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
         $wordsByFile = self::referencesIn($root, [...$rootFiles, ...$testFiles, ...$files]);
         $readingGuide = $root.'/'.DeadCodeTextScan::READING_GUIDE;
@@ -619,7 +619,7 @@ final class DeadCode
         foreach ($config as $path) {
             $packageFiles = DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($path));
 
-            foreach (ArchitectureTester::findings(new DeadCodeValidator(), $packageFiles) as $facts) {
+            foreach (CodeValidatorRegistry::findings(new DeadCodeValidator(), $packageFiles) as $facts) {
                 $defaults += array_fill_keys($facts['config'], true);
             }
         }

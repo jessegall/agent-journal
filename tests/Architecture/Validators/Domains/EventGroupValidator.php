@@ -8,9 +8,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * group interface has events and declares what they all carry; events whose names share a stem share a group; a
  * listener receives only what its type names.
  *
- * @extends ArchitectureValidator<array{type: string, class: class-string, folder: string}>
+ * @extends CodeValidator<array{type: string, class: class-string, folder: string}>
  */
-final readonly class EventGroupValidator extends ArchitectureValidator
+final readonly class EventGroupValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -387,15 +387,15 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * Every event extends the one base event of its domain, or of its subject in Core, and smaller groups are interfaces
      * events join, so a listener typed on a base or a group receives every event of it and no list of events is kept.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             public function test_every_event_of_the_project_joins_one_group_that_declares_what_its_events_share(): void
             {
-                $findings = ArchitectureTester::findingsOf(EventGroupValidator::class);
+                $findings = CodeValidatorRegistry::findingsOf(EventGroupValidator::class);
 
-                $this->assertNoResults($findings, ArchitectureTester::messageOf(EventGroupValidator::class));
+                $this->assertNoResults($findings, CodeValidatorRegistry::messageOf(EventGroupValidator::class));
             }
 
             public function test_each_fault_of_a_group_is_pointed_out(): void
@@ -403,7 +403,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
                 $root = base_path('tests/Fixtures/EventGroups');
                 $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
                 $groups = new EventGroupValidator($folders, $folders);
-                $facts = ArchitectureTester::findingsByFile($groups, [$root]);
+                $facts = CodeValidatorRegistry::findingsByFile($groups, [$root]);
                 $events = $groups->eventsIn($facts);
                 $contracts = $groups->groupsIn($facts);
 

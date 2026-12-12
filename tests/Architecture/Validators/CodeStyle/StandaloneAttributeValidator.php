@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use PhpParser\Node;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Property;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -20,9 +20,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
  *
  * @phpstan-type SharedLine array{start: int, end: int, line: int, indent: string}
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class StandaloneAttributeValidator extends ArchitectureValidator
+final readonly class StandaloneAttributeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -95,9 +95,9 @@ final readonly class StandaloneAttributeValidator extends ArchitectureValidator
     /**
      * An attribute that shares its line with a property or promoted parameter is found; one on its own line passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

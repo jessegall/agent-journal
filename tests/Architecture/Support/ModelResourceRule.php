@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Domains\DomainModel;
-use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Validators\Models\ModelResourceScan;
+use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -51,7 +53,7 @@ final class ModelResourceRule
     public static function builtOutsideModelIn(array $folders): array
     {
         $resources = array_filter(array_column(self::modelsIn($folders), 'resource'));
-        $builds = ArchitectureTester::findings(ResourceBuildScan::class, DomainFileReader::in($folders));
+        $builds = CodeValidatorRegistry::findings(ResourceBuildScan::class, DomainFileReader::in($folders));
         $outside = array_filter(
             $builds,
             fn (array $build) => ! $build['inAsResource'] && in_array($build['class'], $resources, true),
@@ -66,7 +68,7 @@ final class ModelResourceRule
      */
     private static function modelsIn(array $folders): array
     {
-        $classes = ArchitectureTester::findings(ModelResourceScan::class, DomainFileReader::in($folders));
+        $classes = CodeValidatorRegistry::findings(ModelResourceScan::class, DomainFileReader::in($folders));
         $parents = array_column($classes, 'parent', 'class');
 
         return array_values(array_filter(

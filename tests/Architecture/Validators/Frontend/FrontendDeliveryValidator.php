@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -16,9 +16,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  * literal that dispatches page reads, a replaced router function, a hand-grown page array, counted pages, a made
  * request key, or shared busy or draft state. Echo and the presence heartbeat may call fetch.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class FrontendDeliveryValidator extends ArchitectureValidator
+final readonly class FrontendDeliveryValidator extends CodeValidator
 {
     private const string SHELL = 'resources/js';
 
@@ -650,9 +650,9 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     /**
      * The rule's own tests.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -703,13 +703,13 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
             #[TimeLimit(seconds: 20, reason: 'It reads Vue and TypeScript in core and domains.')]
             public function test_browser_page_requests_use_native_transport(): void
             {
-                $this->assertNoResults(ArchitectureTester::findingsOf(FrontendDeliveryValidator::class));
+                $this->assertNoResults(CodeValidatorRegistry::findingsOf(FrontendDeliveryValidator::class));
             }
 
             public function test_raw_fetch_aliases_header_dispatch_and_replaced_reload_are_reported(): void
             {
                 $folder = 'tests/Fixtures/NativeDelivery/Transport';
-                $facts = ArchitectureTester::findingsByFile(FrontendDeliveryValidator::class, [base_path($folder)]);
+                $facts = CodeValidatorRegistry::findingsByFile(FrontendDeliveryValidator::class, [base_path($folder)]);
                 ksort($facts);
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
 

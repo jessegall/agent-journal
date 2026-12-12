@@ -7,7 +7,7 @@ namespace Tools\Refactoring\PHP\Support;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use ReflectionFunction;
-use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Throwable;
@@ -31,7 +31,7 @@ abstract class RefactorTool
      * The architecture rule this tool fixes, none for a tool no rule asks for; once the steps ran, the base judges it
      * on the files the tool changed and prints what it still finds there.
      *
-     * @return class-string<ArchitectureValidator<mixed>>|null
+     * @return class-string<CodeValidator<mixed>>|null
      */
     public function rule(): string|null
     {

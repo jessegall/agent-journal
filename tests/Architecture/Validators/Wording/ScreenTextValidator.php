@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Wording;
 
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * .vue and .ts scripts, and the strings a PHP method named for a screen text returns. Each fact is "line<TAB>text"; the
  * texts not on the reviewed list are the faults, and the accept-screen-texts tool records them as reviewed.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ScreenTextValidator extends ArchitectureValidator
+final readonly class ScreenTextValidator extends CodeValidator
 {
     /**
      * PHP methods whose returned strings a user reads.
@@ -225,8 +225,8 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase {};
     }
 }

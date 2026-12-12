@@ -15,8 +15,8 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -27,9 +27,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * property block names it, never by its camel case method name ($this->startUnavailableReason). Per file it gives each
  * camel case accessor as ['accessor', model, name] and each camel case read as ['read', line, class, name].
  *
- * @extends ArchitectureValidator<array{0: string, 1: int|string, 2: string, 3?: string}>
+ * @extends CodeValidator<array{0: string, 1: int|string, 2: string, 3?: string}>
  */
-final readonly class AccessorReadValidator extends ArchitectureValidator
+final readonly class AccessorReadValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -204,9 +204,9 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
      * camel case method name, though Laravel resolves both.
      * AccessorReadValidator lists every other.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -10,8 +10,8 @@ use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -22,9 +22,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
  * A return of a full ternary is an if that returns the first branch early and a plain return of the other; a ternary
  * holding a closure is left as written.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class TernaryReturnValidator extends ArchitectureValidator
+final readonly class TernaryReturnValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -102,9 +102,9 @@ final readonly class TernaryReturnValidator extends ArchitectureValidator
     /**
      * A return of a ternary is found; a short ternary, or one holding a closure, passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

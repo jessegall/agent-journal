@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Wording;
 
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * domain or the language files names a journal command line, except the files that write for the user's terminal. Each
  * fault is "path:line" of the text.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class AgentTextToolNameValidator extends ArchitectureValidator
+final readonly class AgentTextToolNameValidator extends CodeValidator
 {
     private const string COMMAND_LINE = '/\bjournal (?:skill|memory|question|plan|phase|task|message|reader|'
         .'command-type|command-request|output|doc|report|sequence|reminder|rule|check|worker|proof|agent|alias) [a-z]/';
@@ -76,9 +76,9 @@ final readonly class AgentTextToolNameValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             private const string FIXTURE = 'tests/Fixtures/AgentTextToolNameValidator/AgentTexts.php';
 

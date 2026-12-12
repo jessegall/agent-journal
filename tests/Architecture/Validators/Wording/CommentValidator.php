@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Wording;
 
 use PhpParser\Comment;
 use PhpParser\Node;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CommentProse;
 use Tests\Support\ScanCache\NodeIndex;
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * of prose. The words come from tools/refactoring/naming; the comments of the other languages are judged by
  * ScriptCommentValidator. Each fault is "path:line<TAB>kind "word": why".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class CommentValidator extends ArchitectureValidator
+final readonly class CommentValidator extends CodeValidator
 {
     private const string WORDS = 'tools/refactoring/naming';
 
@@ -142,9 +142,9 @@ final readonly class CommentValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

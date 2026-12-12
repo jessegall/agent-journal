@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Infrastructure;
 
 use Symfony\Component\Yaml\Yaml;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * live at once; Docker's default ranges run out after about 30 networks and every start after that fails. The fault is
  * a compose file whose agent-docker command names no --default-address-pool.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValidator
+final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
 {
     private const string SUBNETS_FLAG = '--default-address-pool=';
 
@@ -58,9 +58,9 @@ final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValid
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

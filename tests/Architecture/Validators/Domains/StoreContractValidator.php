@@ -12,8 +12,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -25,9 +25,9 @@ use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
  * or dispatches a command: a class named Store without the interface, a ResourceStore not named Store, and a store
  * method that does neither. Each fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class StoreContractValidator extends ArchitectureValidator
+final readonly class StoreContractValidator extends CodeValidator
 {
     public const string CONTRACT = 'ResourceStore';
 
@@ -156,9 +156,9 @@ final readonly class StoreContractValidator extends ArchitectureValidator
     /**
      * Every store implements ResourceStore and only queries or dispatches.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

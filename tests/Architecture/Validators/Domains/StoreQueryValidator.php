@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Domains;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A domain store's public method that gives back a query builder, a list query or a relation, which would let its
  * callers add conditions of their own. Each fault is "line<TAB>Store::method".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class StoreQueryValidator extends ArchitectureValidator
+final readonly class StoreQueryValidator extends CodeValidator
 {
     /**
      * The end of a class name that makes a class a domain's store.
@@ -81,9 +81,9 @@ final readonly class StoreQueryValidator extends ArchitectureValidator
     /**
      * No domain store hands out a query builder or a relation.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -14,8 +14,8 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -26,9 +26,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
  * A private method that every call hands two or more properties of one object, each a parameter of one declared type,
  * where it could take the object and read them itself; properties of $this are left out, since the method reads those.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class UnpackedObjectValidator extends ArchitectureValidator
+final readonly class UnpackedObjectValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -231,9 +231,9 @@ final readonly class UnpackedObjectValidator extends ArchitectureValidator
      * A private method every call hands two properties of one object is found; one handed properties of $this, or of
      * one object by only some calls, passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

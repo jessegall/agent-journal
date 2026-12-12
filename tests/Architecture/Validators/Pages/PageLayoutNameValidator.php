@@ -6,9 +6,9 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Pages\PageObject;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
@@ -19,9 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder; only the root
  * PageObject does not. Each fault is "line<TAB>class is not ...".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class PageLayoutNameValidator extends ArchitectureValidator
+final readonly class PageLayoutNameValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -64,9 +64,9 @@ final readonly class PageLayoutNameValidator extends ArchitectureValidator
      * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder (app/Http/Layouts, a
      * domain's src/Http/Layouts); only the root PageObject does not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -93,7 +93,7 @@ final readonly class PageLayoutNameValidator extends ArchitectureValidator
 
             public function test_every_abstract_page_object_is_a_named_and_placed_layout(): void
             {
-                $actual = ArchitectureTester::findingsOf(PageLayoutNameValidator::class);
+                $actual = CodeValidatorRegistry::findingsOf(PageLayoutNameValidator::class);
                 $this->assertSame(
                     [],
                     $actual,

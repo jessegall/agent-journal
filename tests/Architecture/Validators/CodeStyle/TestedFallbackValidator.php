@@ -22,8 +22,8 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -34,9 +34,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TestedFallbackRemover;
  * A value made with a fallback (getOrElse(x) or ?? x) that the next statement compares with that same fallback only
  * to throw or return: written once, it is getOrThrow(...) or ?? throw. Each fault is "line<TAB>$variable".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class TestedFallbackValidator extends ArchitectureValidator
+final readonly class TestedFallbackValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -184,9 +184,9 @@ final readonly class TestedFallbackValidator extends ArchitectureValidator
     /**
      * A fallback tested away in the next statement is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

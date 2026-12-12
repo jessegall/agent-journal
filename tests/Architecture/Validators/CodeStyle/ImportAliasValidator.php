@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use PhpParser\Node\UseItem;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ImportAliasReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
  * A class is imported under its own name: two classes of one name are told apart by importing their namespaces
  * (use App\Drivers\Claude; Claude\TerminalDriver), never by an alias. Each fault is "line<TAB>alias as class".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ImportAliasValidator extends ArchitectureValidator
+final readonly class ImportAliasValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -69,9 +69,9 @@ final readonly class ImportAliasValidator extends ArchitectureValidator
     /**
      * An aliased import is found; one under the class's own name is not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

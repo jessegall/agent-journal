@@ -62,7 +62,7 @@ trait ArchitectureAssertions
      * The faults a rule finds under the paths, one "path:line<TAB>fault" line each, read through the architecture
      * tester's one walk.
      *
-     * @param  class-string<ArchitectureValidator<string>>  $validator
+     * @param  class-string<CodeValidator<string>>  $validator
      * @return string
      */
     protected static function validatorFaults(string $validator, string ...$paths): string
@@ -74,13 +74,13 @@ trait ArchitectureAssertions
      * What a rule collects from each PHP file under the paths, by the file's path from the project, read through the
      * architecture tester's one walk.
      *
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  class-string<CodeValidator<mixed>>  $validator
      * @param  list<string>  $paths
      * @return array<string, list<mixed>>
      */
     protected static function validatorFindings(string $validator, array $paths): array
     {
-        $findings = ArchitectureTester::findingsByFile($validator, self::phpFilesAt($paths));
+        $findings = CodeValidatorRegistry::findingsByFile($validator, self::phpFilesAt($paths));
         $relativePaths = array_map(self::relativePath(...), array_keys($findings));
 
         return array_combine($relativePaths, array_values($findings));
@@ -92,7 +92,7 @@ trait ArchitectureAssertions
      *
      * @template TFinding
      *
-     * @param  class-string<ArchitectureValidator<TFinding>>  $validator
+     * @param  class-string<CodeValidator<TFinding>>  $validator
      * @param  list<string>  $paths  folders and files relative to the project
      * @return list<TFinding>
      */

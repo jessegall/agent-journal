@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -14,9 +14,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * rule of the project extends it with its own pattern, folders and exemptions; a fixture test builds it directly.
  * Each fault is "line<TAB>text of the line"; the findings are the `path:line` locations.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-readonly class WordLineValidator extends ArchitectureValidator
+readonly class WordLineValidator extends CodeValidator
 {
     /**
      * The user is never a human, a person or people, in a name or in a text. Personal, as in a personal desk,
@@ -155,9 +155,9 @@ readonly class WordLineValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -28,8 +28,8 @@ use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -40,9 +40,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
  * A local only the next return or yield hands on (as its value, the start of its chain, or an array argument), written
  * in place as one step. A commented statement and a record read keep their line. Each fault is "line<TAB>$variable".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class InlineLocalValidator extends ArchitectureValidator
+final readonly class InlineLocalValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -265,9 +265,9 @@ final readonly class InlineLocalValidator extends ArchitectureValidator
     /**
      * A local only the next return or yield hands on is found.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,9 +17,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\BlankLineAfterBlockWriter;
 /**
  * A statement that follows a closing brace standing alone on its line has a blank line above it.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class BlankLineAfterBlockValidator extends ArchitectureValidator
+final readonly class BlankLineAfterBlockValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -148,9 +148,9 @@ final readonly class BlankLineAfterBlockValidator extends ArchitectureValidator
      * A statement right below a block's closing brace is found; one after a blank line, or a brace with code before it
      * on its line, passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

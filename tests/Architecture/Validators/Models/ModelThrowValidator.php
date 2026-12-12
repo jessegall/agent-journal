@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Models;
 
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A model method throws only when its name starts with assert: a check a model makes lives in an assert method. Each
  * fault is "line<TAB>fault".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ModelThrowValidator extends ArchitectureValidator
+final readonly class ModelThrowValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -64,9 +64,9 @@ final readonly class ModelThrowValidator extends ArchitectureValidator
      * A model throws only inside a method named assert<What>, which its other methods call.
      * ModelThrowValidator lists every throw in a model method of another name.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

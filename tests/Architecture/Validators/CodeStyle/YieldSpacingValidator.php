@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\YieldSpacing;
 use Tests\Support\ScanCache\ParsedFile;
@@ -16,9 +16,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\YieldBlankLineWriter;
  * A statement that yields has a blank line above and below it; one-line yields that follow each other may stand
  * together. Each fault is "line<TAB>a blank line is missing after this line".
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class YieldSpacingValidator extends ArchitectureValidator
+final readonly class YieldSpacingValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -55,9 +55,9 @@ final readonly class YieldSpacingValidator extends ArchitectureValidator
     /**
      * A yield without blank lines around it is found, and one-line yields standing together are not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

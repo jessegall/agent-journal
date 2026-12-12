@@ -13,8 +13,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -29,9 +29,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
  * @phpstan-type ParameterFact array{type: 'parameter', target: string, position: int, name: string, line: int, path: string}
  * @phpstan-type CallFact array{type: 'call', target: string, position: int, arguments: list<string>, named: array<string, string>}
  *
- * @extends ArchitectureValidator<ParameterFact|CallFact>
+ * @extends CodeValidator<ParameterFact|CallFact>
  */
-final readonly class FilledOptionValidator extends ArchitectureValidator
+final readonly class FilledOptionValidator extends CodeValidator
 {
     private const string OPTION = 'PhpOption\\Option';
 
@@ -330,9 +330,9 @@ final readonly class FilledOptionValidator extends ArchitectureValidator
     /**
      * An Option every call fills with a Some is found; one some call fills with None or an option it has passes.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

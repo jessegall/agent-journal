@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -13,9 +13,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A model's link type is its morph alias, worked out from its namespace and never written by hand: no code outside the
  * tests names a link type constant or registers one in a provider. Each fault is "path:line" of the text.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class HandWrittenLinkTypeValidator extends ArchitectureValidator
+final readonly class HandWrittenLinkTypeValidator extends CodeValidator
 {
     /**
      * What naming a core model's link type by hand looks like: a constant or a registration in a provider.
@@ -63,9 +63,9 @@ final readonly class HandWrittenLinkTypeValidator extends ArchitectureValidator
     /**
      * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

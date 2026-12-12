@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Data;
 
 use Spatie\LaravelData\Contracts\BaseData;
-use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\RulesMethodScan;
+use Tests\Architecture\Validators\Pages\RulesMethodScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * A value class says how its fields are checked with validation attributes on them, never with a rules() array; a
  * Data, Dto or Resource that declares rules() is kept as path:line.
  *
- * @extends ArchitectureValidator<string>
+ * @extends CodeValidator<string>
  */
-final readonly class ValueRulesValidator extends ArchitectureValidator
+final readonly class ValueRulesValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
@@ -30,7 +30,7 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/RulesMethodScan.php')];
+        return [base_path('tests/Architecture/Validators/Pages/RulesMethodScan.php')];
     }
 
     public function collect(ParsedFile $file): array
@@ -59,9 +59,9 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
     /**
      * A Data, Dto or Resource checks its fields with validation attributes; a rule no attribute says yet gets a new one.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
@@ -83,7 +83,7 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
             {
                 $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
 
-                $this->assertNoResults($found, ArchitectureTester::messageOf(ValueRulesValidator::class));
+                $this->assertNoResults($found, CodeValidatorRegistry::messageOf(ValueRulesValidator::class));
             }
 
             /**
@@ -94,7 +94,7 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(ValueRulesValidator::class, $folders) as $locations) {
+                foreach (CodeValidatorRegistry::findingsInFolders(ValueRulesValidator::class, $folders) as $locations) {
                     array_push($found, ...$locations);
                 }
 

@@ -9,8 +9,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string}
  *
- * @extends ArchitectureValidator<RebuiltDomain|Undescribed>
+ * @extends CodeValidator<RebuiltDomain|Undescribed>
  */
-final readonly class MethodDescriptionValidator extends ArchitectureValidator
+final readonly class MethodDescriptionValidator extends CodeValidator
 {
     /**
      * The folders of the rebuilt code outside the domains.
@@ -250,9 +250,9 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
     /**
      * A rebuilt domain's undescribed method is found; a described one, a test and a constructor are not.
      */
-    public function tests(): ArchitectureValidatorTestCase
+    public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new class($this) extends CodeValidatorTestCase
         {
             /**
              * @return list<FixtureCase>
