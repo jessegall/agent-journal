@@ -144,6 +144,22 @@ code. Read it before writing or changing a domain.
 - A handler never calls another domain's writes: work in another domain starts from a listener of an event, a page, a
   tool or a controller.
 
+## What a domain adds to others
+
+- Everything a domain adds to a page, a menu, a chat or a script follows one pattern: a class says one thing, and the
+  domain class only names it. The interface of the class is the thing (`ReaderAddition`, `RecordCard`, `DockCard`,
+  `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
+  and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
+  that reads records itself.
+- What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
+  Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
+- A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.
+- The chat an agent works in comes from its run. The newest chat of an actor is never taken for it.
+- A domain that only has something extra for another one names it in `optionalDomains()`, and each class that needs it is
+  marked `#[RequiresOptionalDomain(...)]`. The class stands in the ordinary list of its kind, and the engine leaves it out
+  while that domain is off. Nobody asks in code whether a domain is on, and an optional domain's API is never used. (Built
+  with the first phase of the plan on optional domains; until then a domain names only what it requires.)
+
 ## Pages, tools and tests
 
 - A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their

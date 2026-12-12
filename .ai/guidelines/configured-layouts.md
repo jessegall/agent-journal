@@ -185,6 +185,18 @@ defineProps<{ layout: ListPageLayoutData }>();
 </template>
 ```
 
+## What can be done with a record
+
+- A record says once what can be done with it: its `<Model>ActionsData` holds its leading actions, the others and the forms
+  they open. The menu of its list item and its reader both use it, so they always offer the same.
+- A step its status allows is a case of an enum that implements `RecordAction`; `RecordActionsData::offered()` puts each at
+  its place. An action that asks for nothing is `PageActionData::ofCommand()`, and one that cannot be undone asks first
+  with `withConfirm()`. The delete is `withDelete()`: the last one, and it always asks.
+- Every action runs through the page's one `PageActionHost`. A component hands it the action and never visits, posts or
+  asks by itself.
+- A form whose fields are the command's own values posts to `ReaderActionAddress`, for a new record without a record. A
+  controller is written only when a form does more than run one command.
+
 ## What stays in the frontend
 
 - A component is written only for what data cannot say: an item that draws differently (named by `itemComponent()`,
