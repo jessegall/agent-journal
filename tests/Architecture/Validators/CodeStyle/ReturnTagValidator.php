@@ -13,7 +13,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\ReturnTags;
+use Tools\Refactoring\PHP\Tools\ReturnTagWriter;
 
 /**
  * A method whose doc comment carries tags, such as @param or @template, but no @return, while it returns a value.
@@ -63,7 +63,7 @@ final readonly class ReturnTagValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new ReturnTags();
+        return new ReturnTagWriter();
     }
 
     /**

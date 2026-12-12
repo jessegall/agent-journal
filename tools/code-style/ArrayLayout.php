@@ -238,7 +238,7 @@ final readonly class ArrayLayout
      */
     private function isSplittable(Array_ $array): bool
     {
-        if ($array->getAttribute('type') !== Array_::KIND_SHORT) {
+        if ($array->getAttribute('kind') !== Array_::KIND_SHORT) {
             return false;
         }
 

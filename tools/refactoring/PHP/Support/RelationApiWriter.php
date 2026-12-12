@@ -441,7 +441,7 @@ final class RelationApiWriter
     }
 
     /**
-     * The @param lines of the constructor's document comment for the given parameters.
+     * The @param lines of the constructor's doc comment for the given parameters.
      *
      * @param  list<Param>  $parameters
      * @return list<string>

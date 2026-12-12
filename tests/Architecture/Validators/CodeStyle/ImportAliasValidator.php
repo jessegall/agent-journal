@@ -8,10 +8,10 @@ use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ImportAliases;
+use Tests\Architecture\Support\ImportAliasReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\NamespaceImports;
+use Tools\Refactoring\PHP\Tools\NamespaceImporter;
 
 /**
  * A class is imported under its own name: two classes of one name are told apart by importing their namespaces
@@ -35,12 +35,12 @@ final readonly class ImportAliasValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/ImportAliases.php')];
+        return [base_path('tests/Architecture/Support/ImportAliasReader.php')];
     }
 
     public function collect(ParsedFile $file): array
     {
-        $aliased = ImportAliases::aliasedIn($file->statements);
+        $aliased = ImportAliasReader::aliasedIn($file->statements);
 
         return array_map(self::faultOf(...), $aliased);
     }
@@ -53,7 +53,7 @@ final readonly class ImportAliasValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new NamespaceImports();
+        return new NamespaceImporter();
     }
 
     /**

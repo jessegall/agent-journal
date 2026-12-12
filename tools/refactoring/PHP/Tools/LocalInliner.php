@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Stmt\Expression;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
+use Tests\Support\ScanCache\NodeIndex;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Fixes what InlineLocalValidator finds: writes the local's value in the return or yield that hands it on, and drops
+ * the local. Takes no arguments.
+ */
+final class LocalInliner extends RefactorTool
+{
+    // ----------[ Steps ]----------
+
+    protected function steps(): array
+    {
+        return [
+            $this->inlineLocals(...),
+        ];
+    }
+
+    /**
+     * Moves each such value into the statement after it, the last first so the positions stay right; a file an earlier
+     * step of the run changed is left for the next run, since its code no longer matches its nodes.
+     */
+    private function inlineLocals(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['return', 'yield']) as $file) {
+            if ($file->isTouched()) {
+                continue;
+            }
+
+            foreach ($file->find(static fn (Node $node): bool => $node instanceof FunctionLike) as $function) {
+                if (! $function instanceof FunctionLike || ! property_exists($function, 'stmts')) {
+                    continue;
+                }
+
+                $inlined = array_reverse(InlineLocalValidator::inlinedLocalsIn($function, $file->code), true);
+
+                foreach ($inlined as $position => $name) {
+                    $this->inline($file, $function, $position, $name);
+                }
+            }
+        }
+    }
+
+    /**
+     * Puts the value set at the position into the next statement in place of the variable, and drops the setting.
+     */
+    private function inline(TreeFile $file, FunctionLike $function, int $position, string $name): void
+    {
+        $setting = $function->stmts[$position];
+        $next = $function->stmts[$position + 1];
+        $value = $setting instanceof Expression && $setting->expr instanceof Assign ? $setting->expr->expr : null;
+        $use = NodeIndex::findFirst($next, static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+
+        if ($value === null || $use === null) {
+            return;
+        }
+
+        $file->replace($use, $value);
+        array_splice($function->stmts, $position, 1);
+        $file->markChanged();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Each local the next return or yield hands on is written in place, and nothing else changes.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'The value is written where it is handed on.',
+                        new LocalInliner(),
+                        ['tests/Fixtures/RefactorTools/InlineLocals/Shelf.php'],
+                    ),
+                ];
+            }
+        };
+    }
+}

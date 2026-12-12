@@ -8,10 +8,10 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DeclaredName;
-use Tests\Architecture\Support\DeclaredNames;
+use Tests\Architecture\Support\DeclaredNameReader;
 use Tests\Architecture\Support\NameGrammar;
 use Tests\Architecture\Support\NameVocabulary;
-use Tests\Architecture\Support\ProjectNames;
+use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\Support\ShellNamesScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -44,7 +44,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
 
     public function paths(): array
     {
-        return array_map(base_path(...), ProjectNames::PROJECT_FOLDERS);
+        return array_map(base_path(...), ProjectNameReader::PROJECT_FOLDERS);
     }
 
     public function codeFiles(): array
@@ -78,7 +78,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
             }
         }
 
-        array_push($names, ...DeclaredNames::withTraitOverrides($phpFacts));
+        array_push($names, ...DeclaredNameReader::withTraitOverrides($phpFacts));
         $vocabulary = NameVocabulary::of($names);
         $faults = NameGrammar::nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS));
         sort($faults);
@@ -135,7 +135,7 @@ final readonly class NameGrammarValidator extends ArchitectureValidator
                         ['tests/Fixtures/NameGrammar/Greeter.php'],
                         [
                             'variable $otherGreeting (Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
-                                .'new, wrong, outside, second (owner 72732, 72736)) as part of a longer name',
+                                .'new, wrong, outside, second) as part of a longer name',
                         ],
                     ),
                 ];

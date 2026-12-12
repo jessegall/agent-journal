@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Wording;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
-use Tests\Architecture\Support\DeclaredNames;
-use Tests\Architecture\Support\ProjectNames;
+use Tests\Architecture\Support\DeclaredNameReader;
+use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -29,18 +29,18 @@ final readonly class PhpNamesValidator extends ArchitectureValidator
     public function codeFiles(): array
     {
         return [
-            __DIR__.'/../Support/DeclaredNames.php',
+            __DIR__.'/../Support/DeclaredNameReader.php',
             __DIR__.'/../Support/DeclaredName.php',
-            __DIR__.'/../Support/PromotedParameters.php',
-            __DIR__.'/../Support/NameWords.php',
+            __DIR__.'/../Support/PromotedParameterReader.php',
+            __DIR__.'/../Support/NameWordSplitter.php',
         ];
     }
 
     public function collect(ParsedFile $file): array
     {
-        $path = ProjectNames::projectPath($file->path, dirname(__DIR__, 3));
+        $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 3));
 
-        return [DeclaredNames::factsIn($path, $file->statements)];
+        return [DeclaredNameReader::factsIn($path, $file->statements)];
     }
 
     public function message(): string

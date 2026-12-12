@@ -15,7 +15,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\RecordedEvents;
+use Tests\Drivers\EventRecorder;
 
 #[Tests(AppServerDriver::class)]
 final class AppServerDriverTest extends EngineTestCase
@@ -24,7 +24,7 @@ final class AppServerDriverTest extends EngineTestCase
 
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $driver = new AppServerDriver($this->recordedCodex());
 
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), $events);
@@ -43,8 +43,8 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $launcher = $this->recordedCodex();
         $driver = new AppServerDriver($launcher);
-        $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), new RecordedEvents());
-        $events = new RecordedEvents();
+        $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), new EventRecorder());
+        $events = new EventRecorder();
 
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
         $run->send('Which fruit word did you reply with first? Reply with that one word only.');
@@ -63,7 +63,7 @@ final class AppServerDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
         $start = new DriverStartOptions(None::create(), Model::Luna, new Some(Effort::High), 'fake-cwd', None::create(), 'unused');
 
-        new AppServerDriver($launcher)->start($start, new RecordedEvents());
+        new AppServerDriver($launcher)->start($start, new EventRecorder());
 
         $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
     }

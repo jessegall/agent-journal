@@ -18,8 +18,8 @@ use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use RuntimeException;
 use SplFileInfo;
-use Tests\Architecture\Support\ModelClasses;
-use Tests\Architecture\Support\ModelSections;
+use Tests\Architecture\Support\ModelClassReader;
+use Tests\Architecture\Support\ModelSectionReader;
 
 /**
  * An Eloquent model's methods sit in their marked sections, in the order, as ModelSections sorts
@@ -85,7 +85,7 @@ final class ModelSectionsFixer implements FixerInterface
             }
 
             try {
-                $sorted = ModelSections::sorted($sorted, $model);
+                $sorted = ModelSectionReader::sorted($sorted, $model);
             } catch (RuntimeException) {
                 // A member below the first method stays where its author put it; the model is left as it is.
                 continue;
@@ -115,6 +115,6 @@ final class ModelSectionsFixer implements FixerInterface
 
         $classes = new NodeFinder()->findInstanceOf($resolved, Class_::class);
 
-        return array_values(array_filter($classes, ModelClasses::isModel(...)));
+        return array_values(array_filter($classes, ModelClassReader::isModel(...)));
     }
 }

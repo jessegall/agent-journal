@@ -13,7 +13,7 @@ use App\Http\Enums\Icon;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Listeners\CreateShippedProfiles;
+use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
@@ -52,7 +52,7 @@ final readonly class ProfilesDomain implements Domain
 
     public function listeners(): array
     {
-        return [UserCreated::class => [CreateShippedProfiles::class]];
+        return [UserCreated::class => [ShippedProfileCreator::class]];
     }
 
     public function migrations(): string

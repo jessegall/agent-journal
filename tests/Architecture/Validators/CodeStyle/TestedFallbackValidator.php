@@ -28,7 +28,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\TestedFallbacks;
+use Tools\Refactoring\PHP\Tools\TestedFallbackRemover;
 
 /**
  * A value made with a fallback (getOrElse(x) or ?? x) that the next statement compares with that same fallback only
@@ -68,7 +68,7 @@ final readonly class TestedFallbackValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new TestedFallbacks();
+        return new TestedFallbackRemover();
     }
 
     /**

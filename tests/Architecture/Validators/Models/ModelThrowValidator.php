@@ -9,7 +9,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -30,7 +30,7 @@ final readonly class ModelThrowValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        return array_merge([], ...array_map(self::throwFaultsOf(...), ModelClasses::in($file)));
+        return array_merge([], ...array_map(self::throwFaultsOf(...), ModelClassReader::in($file)));
     }
 
     public function message(): string

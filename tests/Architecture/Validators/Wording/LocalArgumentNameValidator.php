@@ -11,11 +11,11 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\LocalArgumentNames;
+use Tests\Architecture\Support\LocalArgumentNamer;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\LocalArgumentRenames;
+use Tools\Refactoring\PHP\Tools\LocalArgumentRenamer;
 
 /**
  * A local handed to one of the project's constructors takes the name of the parameter it fills, never an invented one.
@@ -34,7 +34,7 @@ final readonly class LocalArgumentNameValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/LocalArgumentNames.php')];
+        return [base_path('tests/Architecture/Support/LocalArgumentNamer.php')];
     }
 
     public function collect(ParsedFile $file): array
@@ -46,7 +46,7 @@ final readonly class LocalArgumentNameValidator extends ArchitectureValidator
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
-            foreach (LocalArgumentNames::renamesIn($method, $parametersOf) as [$local, $parameter, $line]) {
+            foreach (LocalArgumentNamer::renamesIn($method, $parametersOf) as [$local, $parameter, $line]) {
                 $faults[] = "{$line}\t\${$local} is \${$parameter}";
             }
         }
@@ -69,7 +69,7 @@ final readonly class LocalArgumentNameValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new LocalArgumentRenames();
+        return new LocalArgumentRenamer();
     }
 
     // ----------[ Tests ]----------

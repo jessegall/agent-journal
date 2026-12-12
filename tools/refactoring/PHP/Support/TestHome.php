@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 /**
- * Where a type of class keeps its own tests, and where its old test classes come from: the rules of the architecture
+ * Where a kind of class keeps its own tests, and where its old test classes come from: the rules of the architecture
  * tester, or the registered refactor tools.
  */
 final readonly class TestHome

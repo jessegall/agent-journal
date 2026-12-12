@@ -78,7 +78,9 @@ final readonly class StackWalk
         $reflector = Reflector::of($receiver);
         $method = self::methodFor($reflector, $handler);
 
-        if ($method !== '' && $reflector->hasPublicInstanceMethod($method)) {
+        $isHandled = $method !== '' && $reflector->hasPublicInstanceMethod($method);
+
+        if ($isHandled) {
             $this->addYields($result, $receiver, $receiver->{$method}($input));
 
             return;

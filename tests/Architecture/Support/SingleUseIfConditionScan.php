@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
-use Tools\Refactoring\PHP\Tools\InlineIfConditions;
+use Tools\Refactoring\PHP\Tools\IfConditionInliner;
 
 /**
  * Finds a variable that holds one condition and is read only by the if right below it, which can hold it itself:
@@ -267,7 +267,7 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
 
             public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
             {
-                $found = self::findingsAfterTool(new InlineIfConditions(), SingleUseIfConditionScan::class, [self::FIXTURE]);
+                $found = self::findingsAfterTool(new IfConditionInliner(), SingleUseIfConditionScan::class, [self::FIXTURE]);
 
                 $this->assertSame([], $found);
             }
@@ -276,7 +276,7 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
             {
                 $tree = new CodebaseTree([base_path(self::FIXTURE)]);
 
-                new InlineIfConditions()->run($tree, new Committer(false), $this->app);
+                new IfConditionInliner()->run($tree, new Committer(false), $this->app);
 
                 $this->assertStringEqualsFile(base_path(self::FOLDED_FIXTURE), $tree->touchedFiles()[0]->committedCode());
             }

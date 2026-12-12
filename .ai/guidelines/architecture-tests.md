@@ -34,7 +34,7 @@ walked once and every rule's facts are kept per file and shared by every worker 
 - When every finding of a rule has one mechanical fix (a rename, a move, a reorder, a hoist), the rule has a refactor
   tool, and the rule's test names it in its message, such as `php tools/refactor trailing-nulls --apply`.
 - Every tool extends `Tools\Refactoring\PHP\Support\RefactorTool`, lives in `tools/refactoring/PHP/Tools`, is listed by its name in
-  `RefactorTools::ALL`, and runs through the one entry `php tools/refactor <tool> [--apply]`. Without `--apply` it shows
+  `RefactorToolRegistry::ALL`, and runs through the one entry `php tools/refactor <tool> [--apply]`. Without `--apply` it shows
   a diff.
 - A tool proves itself like a rule: its steps stand under `// ----------[ Steps ]----------`, and its static `tests()`
   returns `new class extends RefactorToolTestCase { ... }` under the Tests divider. Its `fixtures()` lists one
@@ -43,12 +43,12 @@ walked once and every rule's facts are kept per file and shared by every worker 
   recorded once with `php tools/refactor record-tool-fixtures --apply` and read before it is kept. A tool that works on a
   whole project rather than on files keeps `test_` methods instead.
 - A tool only registers its steps in `steps()`: its own named methods, callable step objects, or reusable steps in
-  `tools/refactoring/PHP/Steps` that implement `RefactorStep` (such as `DropUnusedImports`). The base runs each step over
+  `tools/refactoring/PHP/Steps` that implement `RefactorStep` (such as `UnusedImportDropper`). The base runs each step over
   one shared `CodebaseTree` of the whole codebase and commits after it; a tool never commits.
 - The tree is parsed once, through `ParsedTreeCache` on Redis, the same cache the rules read, and never again. A step
   changes nodes in place and marks the file; reusable steps do the hard edits (`MoveClassesStep`, built with its moves). Files are
   printed with the format-preserving printer and written once, after every tool of the run.
 - A tool or step reads, writes, parses, reflects and runs nothing itself (`PureValidatorValidatorTest`); a value the
-  run gives it, such as a `--list` file, comes through `TakesArguments`. Fixtures are left out of the tree.
+  run gives it, such as a `--list` file, comes through `ArgumentReceiver`. Fixtures are left out of the tree.
 - What a tool cannot fix safely it leaves, and the rule lists it for a hand fix; a case it refuses is fixed by
   extending the tool, never by hand.

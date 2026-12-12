@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
-use Tests\Architecture\Support\ProjectNames;
+use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -63,7 +63,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [__DIR__.'/../Support/DeclaredName.php', __DIR__.'/../Support/NameWords.php'];
+        return [__DIR__.'/../Support/DeclaredName.php', __DIR__.'/../Support/NameWordSplitter.php'];
     }
 
     public function message(): string
@@ -73,7 +73,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        $path = ProjectNames::projectPath($file->path, dirname(__DIR__, 3));
+        $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 3));
 
         if (! self::isNameSource($path)) {
             return [];

@@ -21,7 +21,7 @@ final readonly class DeclaredName
         // The full name of the type a type or member name belongs to, which the renamers take; none for a local name.
         public string $owner = '',
     ) {
-        $this->wordList = implode(' ', NameWords::of($name));
+        $this->wordList = implode(' ', NameWordSplitter::of($name));
     }
 
     /** @return list<string> */

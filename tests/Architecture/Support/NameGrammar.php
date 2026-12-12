@@ -298,9 +298,9 @@ final class NameGrammar
         $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->location), PATHINFO_FILENAME);
         $companionWords = [
             ...$nameWords,
-            ...NameWords::of($ownerName),
-            ...NameWords::of($nameOwner),
-            ...NameWords::of($fileName),
+            ...NameWordSplitter::of($ownerName),
+            ...NameWordSplitter::of($nameOwner),
+            ...NameWordSplitter::of($fileName),
         ];
         $isAllowedBy = fn (string $location) => str_starts_with($location, 'with:')
             ? in_array(substr($location, strlen('with:')), $companionWords, true)

@@ -10,11 +10,11 @@ use PhpParser\Node\AttributeGroup;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
-use Tools\Refactoring\PHP\Support\TextCuts;
+use Tools\Refactoring\PHP\Support\TextCutter;
 
 /**
  * Takes every use of an attribute class off what carries it, cutting only its text; run Pint after it for the imports
@@ -24,7 +24,7 @@ use Tools\Refactoring\PHP\Support\TextCuts;
  *
  * --folder takes them off only the classes whose path holds a folder of that name.
  */
-final class RemoveAttribute extends RefactorTool implements TakesArguments
+final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
 {
     // ----------[ Steps ]----------
 
@@ -68,7 +68,7 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
                 $cuts = $isOutside ? [] : self::cutsOf($file->statements, $code, $attribute);
 
                 if ($cuts !== []) {
-                    $file->rewriteText(TextCuts::applied($code, $cuts));
+                    $file->rewriteText(TextCutter::applied($code, $cuts));
                 }
             }
         }
@@ -95,13 +95,13 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
             }
 
             if (count($carried) === count($group->attrs)) {
-                $cuts[] = TextCuts::linesOf($code, $group->getStartFilePos(), $group->getEndFilePos());
+                $cuts[] = TextCutter::linesOf($code, $group->getStartFilePos(), $group->getEndFilePos());
 
                 continue;
             }
 
             foreach ($carried as $each) {
-                $cuts[] = TextCuts::listItemOf($code, $each->getStartFilePos(), $each->getEndFilePos());
+                $cuts[] = TextCutter::listItemOf($code, $each->getStartFilePos(), $each->getEndFilePos());
             }
         }
 

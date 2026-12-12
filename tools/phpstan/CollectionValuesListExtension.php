@@ -17,7 +17,7 @@ use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 
 /**
- * Gives ->values()->all() on a collection its list type, which Laravel's document comments cannot say.
+ * Gives ->values()->all() on a collection its list type, which Laravel's doc comments cannot say.
  */
 final class CollectionValuesListExtension implements DynamicMethodReturnTypeExtension
 {

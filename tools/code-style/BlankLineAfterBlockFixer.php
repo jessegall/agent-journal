@@ -16,7 +16,7 @@ use SplFileInfo;
 /**
  * A blank line follows every closing brace alone on its line that a statement follows at the same indentation (rule
  * 52); a brace followed by else, catch, finally, while, another closing brace or bracket, a chained call, a comment,
- * a case or a trait use keeps its location.
+ * a case or a trait use keeps its place.
  */
 final class BlankLineAfterBlockFixer implements FixerInterface
 {

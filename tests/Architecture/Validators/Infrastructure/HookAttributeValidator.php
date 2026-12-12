@@ -8,10 +8,10 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\HookHandlers;
+use Tests\Architecture\Support\HookHandlerReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\HookAttributes;
+use Tools\Refactoring\PHP\Tools\HookAttributeWriter;
 
 /**
  * A state or behavior answers a hook through a method marked #[Hook(HookType::X)] and named onX; the stack walk finds
@@ -35,13 +35,13 @@ final readonly class HookAttributeValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/HookHandlers.php')];
+        return [base_path('tests/Architecture/Support/HookHandlerReader.php')];
     }
 
     public function collect(ParsedFile $file): array
     {
-        $unmarked = array_map(self::unmarkedFaultOf(...), HookHandlers::unmarkedIn($file->statements));
-        $misnamed = array_map(self::misnamedFaultOf(...), HookHandlers::misnamedIn($file->statements));
+        $unmarked = array_map(self::unmarkedFaultOf(...), HookHandlerReader::unmarkedIn($file->statements));
+        $misnamed = array_map(self::misnamedFaultOf(...), HookHandlerReader::misnamedIn($file->statements));
 
         return [...$unmarked, ...$misnamed];
     }
@@ -53,7 +53,7 @@ final readonly class HookAttributeValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new HookAttributes();
+        return new HookAttributeWriter();
     }
 
     /**

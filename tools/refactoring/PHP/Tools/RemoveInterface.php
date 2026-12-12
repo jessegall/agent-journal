@@ -11,11 +11,11 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
-use Tools\Refactoring\PHP\Support\TextCuts;
+use Tools\Refactoring\PHP\Support\TextCutter;
 
 /**
  * Takes an interface off every class, enum and interface that implements or extends it, cutting only its text; run
@@ -23,7 +23,7 @@ use Tools\Refactoring\PHP\Support\TextCuts;
  *
  *   php tools/refactor remove-interface App\\Some\\Contract [--apply]
  */
-final class RemoveInterface extends RefactorTool implements TakesArguments
+final class RemoveInterface extends RefactorTool implements ArgumentReceiver
 {
     // ----------[ Steps ]----------
 
@@ -56,7 +56,7 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
                 $cuts = self::cutsOf($file->statements, $code, $interface);
 
                 if ($cuts !== []) {
-                    $file->rewriteText(TextCuts::applied($code, $cuts));
+                    $file->rewriteText(TextCutter::applied($code, $cuts));
                 }
             }
         }
@@ -87,7 +87,7 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
 
                 $cuts[] = count($names) === 1
                     ? self::clauseOf($code, $name->getStartFilePos(), $name->getEndFilePos())
-                    : TextCuts::listItemOf($code, $name->getStartFilePos(), $name->getEndFilePos());
+                    : TextCutter::listItemOf($code, $name->getStartFilePos(), $name->getEndFilePos());
             }
         }
 

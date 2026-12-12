@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\RecordedEvents;
+use Tests\Drivers\EventRecorder;
 
 #[Tests(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
@@ -37,7 +37,7 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_the_first_prompt_is_the_last_argument_and_the_next_is_typed_while_idle(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
         $run->send('Reply with exactly the word: apple');
@@ -94,7 +94,7 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_a_resumed_conversation_names_its_session_and_ends_its_turn_on_the_stop_hook(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $start = new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
@@ -107,7 +107,7 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_a_program_that_exits_before_its_stop_hook_fails_the_turn(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
         $run->send('/exit');
@@ -181,7 +181,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
         $start = new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
-        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new RecordedEvents());
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new EventRecorder());
 
         $run->send('Reply with exactly the word: apple');
 

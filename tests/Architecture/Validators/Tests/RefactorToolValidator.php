@@ -22,11 +22,11 @@ use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\Refactorer;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\RefactorTools;
+use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /**
  * The refactoring tools keep their contract: tools/refactoring holds no PHP file outside PHP/; every class in PHP/Tools
- * is final, extends RefactorTool and is listed in RefactorTools::ALL; every class in PHP/Steps implements RefactorStep;
+ * is final, extends RefactorTool and is listed in RefactorToolRegistry::ALL; every class in PHP/Steps implements RefactorStep;
  * and no tool or step builds the tree, the committer or the runner, or commits, runs or writes itself.
  *
  * @extends ArchitectureValidator<string>
@@ -44,7 +44,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     /**
      * The tool that records what every tool does to its fixtures: it runs each tool on a tree of its own.
      */
-    private const string FIXTURE_RECORDER = 'PHP/Tools/RecordToolFixtures.php';
+    private const string FIXTURE_RECORDER = 'PHP/Tools/ToolFixtureRecorder.php';
 
     private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
 
@@ -104,8 +104,8 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
             $faults[] = "{$place}: {$name} is no final class that extends RefactorTool";
         }
 
-        if (! in_array($name, RefactorTools::ALL, true)) {
-            $faults[] = "{$place}: {$name} is not listed in RefactorTools::ALL";
+        if (! in_array($name, RefactorToolRegistry::ALL, true)) {
+            $faults[] = "{$place}: {$name} is not listed in RefactorToolRegistry::ALL";
         }
 
         return $faults;
@@ -205,7 +205,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorTools::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorTools::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], judge: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout')))];
+                return [new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorToolRegistry::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorToolRegistry::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], judge: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout')))];
             }
 
             private const string FIXTURE = 'tests/Fixtures/RefactorToolLayout';

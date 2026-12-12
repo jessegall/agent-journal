@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\NameTernaries;
+use Tools\Refactoring\PHP\Tools\TernaryNamer;
 
 /**
  * The ternaries of a file that do work in a branch: a branch holds a call with arguments, such as a query chain, while
@@ -127,7 +127,7 @@ final readonly class TernaryWorkScan extends ArchitectureValidator
             public function test_the_tool_leaves_the_ternary_whose_value_type_the_tree_cannot_tell(): void
             {
                 $file = self::FIXTURE.'/InboxService.php';
-                $tool = NameTernaries::fromArguments(["{$file}:16 shownLabel", "{$file}:21 shownTarget", "{$file}:35 inboxMessage"]);
+                $tool = TernaryNamer::fromArguments(["{$file}:16 shownLabel", "{$file}:21 shownTarget", "{$file}:35 inboxMessage"]);
 
                 $found = self::findingsAfterTool($tool, TernaryWorkScan::class, [self::FIXTURE]);
 

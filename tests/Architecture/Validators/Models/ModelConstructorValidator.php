@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Models;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -30,12 +30,12 @@ final readonly class ModelConstructorValidator extends ArchitectureValidator
     {
         $faults = [];
 
-        foreach (ModelClasses::in($file) as $class) {
+        foreach (ModelClassReader::in($file) as $class) {
             foreach ($class->getMethods() as $method) {
                 $start = $method->getStartFilePos();
                 $body = substr($file->code, $start, $method->getEndFilePos() - $start + 1);
-                $makesRecord = self::regexMatch(ModelClasses::ITEM_SAVES_NEW, $body) === 1
-                    && self::regexMatch(ModelClasses::ITEM_NOT_ONE_NEW, $body) === 0;
+                $makesRecord = self::regexMatch(ModelClassReader::ITEM_SAVES_NEW, $body) === 1
+                    && self::regexMatch(ModelClassReader::ITEM_NOT_ONE_NEW, $body) === 0;
                 $isNamedCreate = str_starts_with($method->name->toString(), 'create');
 
                 if ($method->isStatic() && $method->isPublic() && $makesRecord && ! $isNamedCreate) {

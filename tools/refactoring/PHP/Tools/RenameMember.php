@@ -7,15 +7,15 @@ namespace Tools\Refactoring\PHP\Tools;
 use ReflectionProperty;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
  * Renames class members and their references, or variables, by the rules in tools/refactoring/naming/renaming-members.md.
  * A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old> <new>` or
  * `argument <file:line> <old> <new>`, as words or lines of a --list file; `with=<class>,<class>` renames those classes' too.
  */
-final class RenameMember extends RefactorTool implements TakesArguments
+final class RenameMember extends RefactorTool implements ArgumentReceiver
 {
     // ----------[ Steps ]----------
 

@@ -13,7 +13,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -92,7 +92,7 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
     {
         $contracts = array_map(static fn (Node\Name $name) => $name->getLast(), $class->implements);
 
-        return ModelClasses::isModel($class) || in_array(self::CAST_CONTRACT, $contracts, true);
+        return ModelClassReader::isModel($class) || in_array(self::CAST_CONTRACT, $contracts, true);
     }
 
     private static function decodesAnyJson(ClassMethod $method): bool

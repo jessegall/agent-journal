@@ -14,7 +14,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tools\Refactoring\PHP\Steps\DropUnusedImports;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -37,7 +37,7 @@ final class RelationApi extends RefactorTool
         return [
             $this->writeApi(...),
             $this->createThroughParents(...),
-            DropUnusedImports::class,
+            UnusedImportDropper::class,
         ];
     }
 
@@ -134,7 +134,7 @@ final class RelationApi extends RefactorTool
     }
 
     /**
-     * Calls the parent's create method in location of each Child::create(parent, ...) outside the generated traits.
+     * Calls the parent's create method in place of each Child::create(parent, ...) outside the generated traits.
      */
     private function createThroughParents(CodebaseTree $tree): void
     {
@@ -156,7 +156,7 @@ final class RelationApi extends RefactorTool
     }
 
     /**
-     * Puts the parent's create method call in the child's create call's location.
+     * Puts the parent's create method call in the child's create call's place.
      *
      * @param  array<string, array{string, string}>  $creates
      */

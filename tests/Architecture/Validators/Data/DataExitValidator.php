@@ -23,7 +23,7 @@ use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\DataBases;
+use Tools\Refactoring\PHP\Tools\DataBaseSwitcher;
 
 /**
  * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out, a Data goes
@@ -233,7 +233,7 @@ final readonly class DataExitValidator extends ArchitectureValidator
      */
     public function fixingTool(): RefactorTool
     {
-        return new DataBases();
+        return new DataBaseSwitcher();
     }
 
     // ----------[ Tests ]----------
@@ -275,7 +275,7 @@ final readonly class DataExitValidator extends ArchitectureValidator
 
             public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
             {
-                $found = self::findingsAfterTool(new DataBases(), DataExitValidator::class, [self::FIXTURE]);
+                $found = self::findingsAfterTool(new DataBaseSwitcher(), DataExitValidator::class, [self::FIXTURE]);
 
                 $this->assertSame([], $found);
             }

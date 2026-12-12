@@ -20,8 +20,8 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\Refactorer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\RefactorTools;
-use Tools\Refactoring\PHP\Support\TakesArguments;
+use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 ini_set('memory_limit', '4G');
 
@@ -65,13 +65,13 @@ function isToolOption(string $argument): bool
  */
 function toolsOf(array $words, array $options, array $listed, Illuminate\Contracts\Container\Container $app): array
 {
-    $first = RefactorTools::classOf($words[0] ?? '');
+    $first = RefactorToolRegistry::classOf($words[0] ?? '');
 
-    if (is_subclass_of($first, TakesArguments::class)) {
+    if (is_subclass_of($first, ArgumentReceiver::class)) {
         return [$first::fromArguments([...array_slice($words, 1), ...$options, ...$listed])];
     }
 
-    return array_map(static fn (string $name) => $app->make(RefactorTools::classOf($name)), $words);
+    return array_map(static fn (string $name) => $app->make(RefactorToolRegistry::classOf($name)), $words);
 }
 
 $arguments = array_slice($argv, 1);

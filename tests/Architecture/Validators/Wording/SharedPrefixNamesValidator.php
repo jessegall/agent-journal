@@ -15,7 +15,7 @@ use Tests\Architecture\Support\NameGrammar;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
+use Tools\Refactoring\PHP\Tools\SharedPrefixRenamer;
 
 /**
  * A parameter whose leading word adds nothing, such as $profileKey beside $profileRevision, when the shorter name is
@@ -249,7 +249,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
      */
     public function fixingTool(): RefactorTool
     {
-        return new SharedPrefixNames();
+        return new SharedPrefixRenamer();
     }
 
     // ----------[ Tests ]----------

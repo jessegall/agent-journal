@@ -219,7 +219,7 @@ use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ScanCache;
-use Tests\Support\ScanCache\WalkTimings;
+use Tests\Support\ScanCache\WalkTimer;
 
 /**
  * Runs every architecture rule of the project in one walk: each PHP file is read once and its one tree is handed to
@@ -676,7 +676,7 @@ final class ArchitectureTester
         $seconds = round(microtime(true) - $started, 1);
         self::notify("Architecture walk: done in {$seconds}s");
 
-        foreach (WalkTimings::lines(25) as $line) {
+        foreach (WalkTimer::lines(25) as $line) {
             self::notify("Architecture walk time: {$line}");
         }
 

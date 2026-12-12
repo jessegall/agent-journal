@@ -321,7 +321,7 @@ final class ScanCache
         foreach ($batch as $path => $indexes) {
             $read = microtime(true);
             $code = self::contentsOf($path);
-            WalkTimings::add('file reads', $read);
+            WalkTimer::add('file reads', $read);
             $codes[$path] = $code;
             $checkoutPaths[$path] = FactCache::checkoutPathOf($path);
 
@@ -333,7 +333,7 @@ final class ScanCache
 
         $factRead = microtime(true);
         $cached = FactCache::many($fingerprints);
-        WalkTimings::add('fact cache reads', $factRead);
+        WalkTimer::add('fact cache reads', $factRead);
         $missing = self::missingOf($cached);
 
         if ($missing === []) {
@@ -474,7 +474,7 @@ final class ScanCache
                 $file ??= self::parsedFile($path, $code);
                 $collected = microtime(true);
                 $facts = $scans[$index]->collect($file);
-                WalkTimings::add('collect '.$scans[$index]::class, $collected);
+                WalkTimer::add('collect '.$scans[$index]::class, $collected);
                 $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
             }
 
@@ -484,7 +484,7 @@ final class ScanCache
         if ($made !== []) {
             $factWrite = microtime(true);
             FactCache::putMany($made);
-            WalkTimings::add('fact cache writes', $factWrite);
+            WalkTimer::add('fact cache writes', $factWrite);
         }
     }
 

@@ -25,7 +25,7 @@ final readonly class ShellNamesScan implements FileScan
 
     public function collect(ParsedFile $file): array
     {
-        $path = ProjectNames::projectPath($file->path, $this->root);
+        $path = ProjectNameReader::projectPath($file->path, $this->root);
         $script = ShellScript::inCode($path, $file->code);
 
         if ($script === null) {

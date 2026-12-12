@@ -11,7 +11,7 @@ use PhpParser\NodeFinder;
 
 /**
  * What the tools that move code into a private method share: where a node stands, the variables it reads, the
- * questions for their types, and those types written as PHP and as documents.
+ * questions for their types, and those types written as PHP and as docs.
  */
 final class MethodExtraction
 {
@@ -148,7 +148,7 @@ final class MethodExtraction
     }
 
     /**
-     * The native type PHPStan's description comes down to, its document type when the native one says less, and the classes
+     * The native type PHPStan's description comes down to, its doc type when the native one says less, and the classes
      * it names.
      *
      * @return array{string, string|null, list<string>}
@@ -157,7 +157,7 @@ final class MethodExtraction
     {
         // A method's template type, such as TModel of Model (method ...), is written as its bound.
         $described = (string) preg_replace('/\b[A-Z]\w* of ([\w\\\\]+) \((?:[^()]|\(\))*\)/', '$1', $described);
-        // A subtracted type, such as mixed~false, is no type a document comment can write: its base stands for it.
+        // A subtracted type, such as mixed~false, is no type a doc comment can write: its base stands for it.
         $described = (string) preg_replace('/~(\([^()]*(?:\([^()]*\)[^()]*)*\)|[\w\\\\]+)/', '', $described);
         $natives = [];
         preg_match_all('/\\\\?[A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+/', $described, $named);
@@ -230,7 +230,7 @@ final class MethodExtraction
     }
 
     /**
-     * The plain scalar a refined one comes down to, such as string for non-empty-string or int for int<0, max>; a document
+     * The plain scalar a refined one comes down to, such as string for non-empty-string or int for int<0, max>; a doc
      * comment keeps only what the native type cannot say.
      */
     private static function scalarTypeOf(string $piece): string|null
@@ -260,7 +260,7 @@ final class MethodExtraction
     }
 
     /**
-     * The segments of a union, split only at its top level.
+     * The parts of a union, split only at its top level.
      *
      * @return list<string>
      */

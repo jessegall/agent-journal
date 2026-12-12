@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\YieldSpacing;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\YieldBlankLines;
+use Tools\Refactoring\PHP\Tools\YieldBlankLineWriter;
 
 /**
  * A statement that yields has a blank line above and below it; one-line yields that follow each other may stand
@@ -47,7 +47,7 @@ final readonly class YieldSpacingValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new YieldBlankLines();
+        return new YieldBlankLineWriter();
     }
 
     // ----------[ Tests ]----------

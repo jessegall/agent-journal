@@ -10,18 +10,18 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Points the paths a file names in its strings at a folder's new location: every string, or segment of an interpolated one,
+ * Points the paths a file names in its strings at a folder's new place: every string, or part of an interpolated one,
  * that holds the old path
  * gets the new one, the rest of the file unchanged. For a folder moved with its classes:
  *
  *   php tools/refactor replace-path app/Support/Files/ app/Files/ [--apply]
  */
-final class ReplacePath extends RefactorTool implements TakesArguments
+final class ReplacePath extends RefactorTool implements ArgumentReceiver
 {
     // ----------[ Steps ]----------
 

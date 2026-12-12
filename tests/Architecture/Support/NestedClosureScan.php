@@ -24,7 +24,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\NameClosures;
+use Tools\Refactoring\PHP\Tools\ClosureNamer;
 
 /**
  * The closures of a file that read inside out: one kept in a local variable to be called or passed on later, one that
@@ -150,7 +150,7 @@ final readonly class NestedClosureScan extends ArchitectureValidator
             public function test_the_tool_leaves_the_kept_closure_and_the_loop_whose_type_the_tree_cannot_tell(): void
             {
                 $file = self::FIXTURE.'/GrammarService.php';
-                $tool = NameClosures::fromArguments(["{$file}:26 startsWithOwner", "{$file}:31 isOwnedClass"]);
+                $tool = ClosureNamer::fromArguments(["{$file}:26 startsWithOwner", "{$file}:31 isOwnedClass"]);
 
                 $found = self::findingsAfterTool($tool, NestedClosureScan::class, [self::FIXTURE]);
 

@@ -22,7 +22,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\QueryOptionCalls;
+use Tools\Refactoring\PHP\Tools\QueryOptionCallWriter;
 
 /**
  * A model query read with first() and then wrapped in Option::fromValue, in one expression or through a local used
@@ -76,7 +76,7 @@ final readonly class FirstWrappedInOptionValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new QueryOptionCalls();
+        return new QueryOptionCallWriter();
     }
 
     /**

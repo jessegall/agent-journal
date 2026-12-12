@@ -14,7 +14,7 @@ use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -221,7 +221,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
     {
         $facts = [];
 
-        foreach (ModelClasses::in($file) as $class) {
+        foreach (ModelClassReader::in($file) as $class) {
             $scopes = [];
 
             foreach ($class->getMethods() as $method) {

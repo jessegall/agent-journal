@@ -20,7 +20,7 @@ final class ClassNameText
      */
     public static function renamedText(string $text, array $renames, array $paths): string
     {
-        return ClassRenames::of($renames, $paths)->renamedText($text);
+        return ClassRenamer::of($renames, $paths)->renamedText($text);
     }
 
     /**

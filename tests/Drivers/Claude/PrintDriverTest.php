@@ -15,7 +15,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\RecordedEvents;
+use Tests\Drivers\EventRecorder;
 
 #[Tests(PrintDriver::class)]
 final class PrintDriverTest extends EngineTestCase
@@ -25,7 +25,7 @@ final class PrintDriverTest extends EngineTestCase
     public function test_the_first_prompt_names_the_session_and_the_next_resumes_it(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $driver = new PrintDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
@@ -43,7 +43,7 @@ final class PrintDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $run = new PrintDriver($launcher)->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple');
 

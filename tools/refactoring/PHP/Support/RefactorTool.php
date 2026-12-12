@@ -53,14 +53,14 @@ abstract class RefactorTool
             try {
                 $callable($tree);
             } catch (Throwable $failure) {
-                if (! $this instanceof SkipsFailures) {
+                if (! $this instanceof FailureSkipper) {
                     throw $failure;
                 }
 
                 fwrite(STDERR, static::class." {$name} failed and the next step runs: {$failure->getMessage()}\n");
             }
 
-            $committer->commit($tree, $name, $this instanceof SkipsFailures);
+            $committer->commit($tree, $name, $this instanceof FailureSkipper);
             $seconds = round(microtime(true) - $started, 1);
             fwrite(STDERR, static::class." {$name}: {$seconds} s\n");
         }
@@ -81,7 +81,7 @@ abstract class RefactorTool
             try {
                 $work($file);
             } catch (Throwable $failure) {
-                if (! $this instanceof SkipsFailures) {
+                if (! $this instanceof FailureSkipper) {
                     throw $failure;
                 }
 

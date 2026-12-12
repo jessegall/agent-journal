@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Models;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelAccessors;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelAccessorReader;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -30,10 +30,10 @@ final readonly class ModelAccessorValidator extends ArchitectureValidator
     {
         $faults = [];
 
-        foreach (ModelClasses::in($file) as $model) {
-            $class = ModelAccessors::classNameOf($model);
+        foreach (ModelClassReader::in($file) as $model) {
+            $class = ModelAccessorReader::classNameOf($model);
 
-            array_push($faults, ...ModelAccessors::accessorFaultsOf($file->code, $class, $model));
+            array_push($faults, ...ModelAccessorReader::accessorFaultsOf($file->code, $class, $model));
         }
 
         return $faults;

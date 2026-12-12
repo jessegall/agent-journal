@@ -15,7 +15,7 @@ use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -154,7 +154,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
             }
         }
 
-        foreach (ModelClasses::in($file) as $class) {
+        foreach (ModelClassReader::in($file) as $class) {
             if ($class->namespacedName === null) {
                 continue;
             }
@@ -394,7 +394,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     {
         $returned = $method->returnType;
 
-        return $returned instanceof Name && in_array($returned->getLast(), ModelClasses::RELATION_TYPES, true);
+        return $returned instanceof Name && in_array($returned->getLast(), ModelClassReader::RELATION_TYPES, true);
     }
 
     /**

@@ -15,10 +15,10 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\RootModel;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
-use App\Engine\Reflection\Reflector;
 use Closure;
 
 /**
@@ -28,7 +28,7 @@ use Closure;
  */
 final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddleware
 {
-    public function __construct(private ActorResolver $actors) {}
+    public function __construct(private ActorResolver $actors, private ReflectorFactory $reflectors) {}
 
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.
@@ -49,7 +49,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     private function argumentsFor(Command $command, string $handler): array
     {
         $values = $this->valuesOf($command);
-        $parameters = Reflector::of($handler)->method('handle')->parameters();
+        $parameters = $this->reflectors->make($handler)->method('handle')->parameters();
 
         $arguments = [];
 
@@ -71,7 +71,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $children = [];
         $root = null;
 
-        foreach (self::publicPropertiesOf($command) as $property) {
+        foreach ($this->publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
                 $values['actor'] = $authenticated->actorIn($command, $this->actors);
             }
@@ -127,7 +127,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
             return $command;
         }
 
-        foreach (self::publicPropertiesOf($command) as $property) {
+        foreach ($this->publicPropertiesOf($command) as $property) {
             $value = $property->readFrom($command);
 
             if ($value instanceof $class) {
@@ -143,9 +143,11 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      *
      * @return list<ReflectedProperty>
      */
-    private static function publicPropertiesOf(Command $command): array
+    private function publicPropertiesOf(Command $command): array
     {
-        return array_values(array_filter(Reflector::of($command)->properties(), self::isPublicInstance(...)));
+        $properties = $this->reflectors->make($command)->properties();
+
+        return array_values(array_filter($properties, self::isPublicInstance(...)));
     }
 
     /**

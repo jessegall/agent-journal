@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Drivers\Contracts\ProviderHooks;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -18,7 +18,7 @@ use PhpOption\Some;
  * Hooks whose payload is the JSON that Claude and Codex both send: the event, the tool and, for the shell tool, its
  * command. A refused tool call exits with 2 and writes the reason to standard error.
  */
-abstract readonly class JsonHookProtocol implements ProviderHooks
+abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 {
     private const int REFUSED_EXIT_CODE = 2;
 

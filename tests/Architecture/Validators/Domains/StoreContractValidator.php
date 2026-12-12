@@ -18,7 +18,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\StoreInterfaces;
+use Tools\Refactoring\PHP\Tools\StoreInterfaceWriter;
 
 /**
  * A store is a class named Store that implements ResourceStore, and each of its methods reads records through a query
@@ -87,7 +87,7 @@ final readonly class StoreContractValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new StoreInterfaces();
+        return new StoreInterfaceWriter();
     }
 
     /**

@@ -22,7 +22,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\TrailingNulls;
+use Tools\Refactoring\PHP\Tools\TrailingNullRemover;
 
 /**
  * Locates nullable parameter declarations and calls with a literal null suffix.
@@ -339,7 +339,7 @@ final readonly class TrailingNullScan extends ArchitectureValidator
 
             public function test_the_tool_leaves_only_the_calls_no_edit_can_drop(): void
             {
-                $found = self::findingsAfterTool(new TrailingNulls(), TrailingNullScan::class, ['tests/Fixtures/TrailingNulls']);
+                $found = self::findingsAfterTool(new TrailingNullRemover(), TrailingNullScan::class, ['tests/Fixtures/TrailingNulls']);
                 $editable = array_filter($found, static fn (array $finding) => TrailingNullEdit::editFor($finding) !== null);
 
                 $this->assertSame([], array_values($editable));

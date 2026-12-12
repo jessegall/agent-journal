@@ -18,7 +18,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -107,7 +107,7 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
     {
         $accessors = [];
 
-        foreach (ModelClasses::in($file) as $class) {
+        foreach (ModelClassReader::in($file) as $class) {
             if ($class->namespacedName === null) {
                 continue;
             }

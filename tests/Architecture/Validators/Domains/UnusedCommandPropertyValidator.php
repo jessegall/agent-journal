@@ -22,7 +22,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\UnusedCommandProperties;
+use Tools\Refactoring\PHP\Tools\UnusedCommandPropertyRemover;
 
 /**
  * A command property its handler never uses (neither takes its bound value nor reads it), and a command whose handler
@@ -67,7 +67,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
 
     public function fixingTool(): RefactorTool
     {
-        return new UnusedCommandProperties();
+        return new UnusedCommandPropertyRemover();
     }
 
     /**

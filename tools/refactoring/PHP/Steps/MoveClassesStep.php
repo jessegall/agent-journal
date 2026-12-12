@@ -14,7 +14,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\UseItem;
 use Tools\Refactoring\PHP\Support\ClassNameText;
-use Tools\Refactoring\PHP\Support\ClassRenames;
+use Tools\Refactoring\PHP\Support\ClassRenamer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
 use Tools\Refactoring\PHP\Support\RefactorStep;
@@ -22,7 +22,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings and
- * comments that write it, the declaration's name and namespace, and its file's location by the project's PSR-4 map. Built
+ * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map. Built
  * with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
  */
 final readonly class MoveClassesStep implements RefactorStep
@@ -38,7 +38,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $paths = $this->pathMoves($moves);
         $shortNames = array_values(array_unique(array_map(ClassNameText::shortName(...), array_keys($moves))));
 
-        $renames = ClassRenames::of($moves, $paths);
+        $renames = ClassRenamer::of($moves, $paths);
 
         foreach ($tree->files($shortNames) as $file) {
             $this->rewrite($file, $moves, $renames);
@@ -50,7 +50,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Each moved class's file, relative to the root, to its new location.
+     * Each moved class's file, relative to the root, to its new place.
      *
      * @param  array<string, string>  $moves
      * @return array<string, string>
@@ -69,7 +69,7 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * @param  array<string, string>  $moves
      */
-    private function rewrite(TreeFile $file, array $moves, ClassRenames $renames): void
+    private function rewrite(TreeFile $file, array $moves, ClassRenamer $renames): void
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
         $shortRenames = $this->renameImports($file, $moves);
@@ -175,7 +175,7 @@ final readonly class MoveClassesStep implements RefactorStep
         TreeFile $file,
         Node $node,
         array $moves,
-        ClassRenames $renames,
+        ClassRenamer $renames,
         array $shortRenames,
         string $namespace,
         array $imported,
@@ -280,7 +280,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * The path with its . and .. segments worked out, also for a folder that does not exist yet.
+     * The path with its . and .. parts worked out, also for a folder that does not exist yet.
      */
     private static function normalised(string $path): string
     {

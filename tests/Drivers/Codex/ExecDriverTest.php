@@ -15,7 +15,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\RecordedEvents;
+use Tests\Drivers\EventRecorder;
 
 #[Tests(ExecDriver::class)]
 final class ExecDriverTest extends EngineTestCase
@@ -23,7 +23,7 @@ final class ExecDriverTest extends EngineTestCase
     public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $driver = new ExecDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
@@ -44,7 +44,7 @@ final class ExecDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new RecordedEvents());
+        $run = $driver->start(new DriverStartOptions(None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
         $run->send('Reply with exactly the word: apple');
         $run->stop();
 

@@ -17,7 +17,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
+use Tools\Refactoring\PHP\Tools\TestNameRenamer;
 
 /**
  * A test class that names its subject with #[Tests] or #[EngineTest] is called after it: the subject's short name and
@@ -282,7 +282,7 @@ final readonly class TestNameValidator extends ArchitectureValidator
              */
             public function test_the_tool_renames_the_fixture_classes(): void
             {
-                $tool = new TestNamesAfterSubjects();
+                $tool = new TestNameRenamer();
                 $found = self::findingsAfterTool($tool, TestNameValidator::class, [self::FIXTURES]);
 
                 $this->assertSame([

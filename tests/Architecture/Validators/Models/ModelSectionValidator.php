@@ -7,8 +7,8 @@ namespace Tests\Architecture\Validators\Models;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\ModelClasses;
-use Tests\Architecture\Support\ModelSections;
+use Tests\Architecture\Support\ModelClassReader;
+use Tests\Architecture\Support\ModelSectionReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -39,15 +39,15 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
             $facts[] = ['calls', $counts];
         }
 
-        foreach (ModelClasses::in($file) as $model) {
-            foreach (ModelSections::faultsOf($file->code, $model) as $fault) {
+        foreach (ModelClassReader::in($file) as $model) {
+            foreach (ModelSectionReader::faultsOf($file->code, $model) as $fault) {
                 [$line, $text] = explode("\t", $fault, 2);
                 $facts[] = ['fault', (int) $line, $text];
             }
 
             $name = $model->name?->toString() ?? '';
 
-            foreach (ModelSections::builderCandidates($file->code, $model) as [$line, $builder, $constructor]) {
+            foreach (ModelSectionReader::builderCandidates($file->code, $model) as [$line, $builder, $constructor]) {
                 $facts[] = ['builder', $line, $name, $builder, $constructor];
             }
         }

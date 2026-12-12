@@ -13,7 +13,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\RefactorTools;
+use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /**
  * Every architecture rule that judges the project itself, each read from the architecture tester's one walk, which
@@ -177,7 +177,7 @@ final class ArchitectureTest extends TestCase
     {
         $place = 0;
 
-        foreach (RefactorTools::ALL as $name => $tool) {
+        foreach (RefactorToolRegistry::ALL as $name => $tool) {
             if (self::isInShard($place++)) {
                 yield $name => [$tool];
             }

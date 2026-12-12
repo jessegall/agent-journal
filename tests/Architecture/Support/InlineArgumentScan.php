@@ -23,7 +23,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tools\Refactoring\PHP\Tools\HoistArguments;
+use Tools\Refactoring\PHP\Tools\ArgumentHoister;
 
 /**
  * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
@@ -399,7 +399,7 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
             public function test_the_tool_leaves_only_the_unwrapped_news_it_does_not_hoist(): void
             {
-                $found = self::findingsAfterTool(new HoistArguments(), InlineArgumentScan::class, [self::FIXTURE]);
+                $found = self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [self::FIXTURE]);
 
                 $unwrapped = array_filter(array_column($found, 'fault'), fn (string $fault) => str_starts_with($fault, 'a new with'));
 

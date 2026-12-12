@@ -15,7 +15,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\CollectionValues;
+use Tools\Refactoring\PHP\Tools\CollectionValueRewriter;
 
 /**
  * A collection turned into a list with array_values() around its all(), where ->values()->all() says the same in one
@@ -51,7 +51,7 @@ final readonly class CollectionValuesValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new CollectionValues();
+        return new CollectionValueRewriter();
     }
 
     /**

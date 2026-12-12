@@ -9,7 +9,7 @@ use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use RuntimeException;
-use Tests\Architecture\Support\PromotedParameters;
+use Tests\Architecture\Support\PromotedParameterReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
 use Tools\Refactoring\PHP\Support\RefactorStep;
@@ -45,7 +45,7 @@ final readonly class RenameMembersStep implements RefactorStep
     ];
 
     /**
-     * @param  list<list<string>>  $renames  the member type word, the class or folder, the old name and the new name
+     * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
      * @param  list<string>  $with  other classes whose member of the same name is renamed as well
      */
     public function __construct(
@@ -117,8 +117,8 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Makes the edits in the file's working tree: each names a variable or an identifier by the location it was parsed at,
-     * or a stretch of a document comment.
+     * Makes the edits in the file's working tree: each names a variable or an identifier by the place it was parsed at,
+     * or a stretch of a doc comment.
      *
      * @param  list<array{int, int, string}>  $edits
      */
@@ -161,9 +161,9 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Replaces the stretch of the document comment that holds the positions.
+     * Replaces the stretch of the doc comment that holds the positions.
      *
-     * @param  list<Node>  $owners  the nodes that carry a document comment
+     * @param  list<Node>  $owners  the nodes that carry a doc comment
      */
     private static function editDocument(array $owners, int $start, int $end, string $text): void
     {
@@ -243,7 +243,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * Prints what one rename changed, and the locations left to check by hand.
+     * Prints what one rename changed, and the places left to check by hand.
      *
      * @param  list<string>  $rename
      * @param  array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}  $changes
@@ -436,7 +436,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 }
 
                 foreach ($type->getMethod('__construct')?->params ?? [] as $parameter) {
-                    if (PromotedParameters::isPromoted($parameter)) {
+                    if (PromotedParameterReader::isPromoted($parameter)) {
                         $properties[] = $parameter->var->name;
                         $propertyTypes[$parameter->var->name] = self::typeName($parameter->type, $self);
                     }
@@ -545,7 +545,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
     /**
      * The class and every project class that extends it, directly or further down: the classes a static call through
-     * one of them can reach. Interfaces and traits play no segment, as a static call always names its class.
+     * one of them can reach. Interfaces and traits play no part, as a static call always names its class.
      *
      * @param  array<string, array{parent: string|null}>  $index
      * @return list<string>
@@ -881,7 +881,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The nearest node above of the type given.
+     * The nearest node above of the kind given.
      *
      * @template T of Node
      *
@@ -900,7 +900,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The locations one node names the member: its declaration in the family, an instance call or access by name, a static
+     * The places one node names the member: its declaration in the family, an instance call or access by name, a static
      * call, access or constant of the family, and a named argument passed to a family constructor.
      *
      * @param  array<string, true>  $family
@@ -1037,7 +1037,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
             $promoted = array_filter(
                 $method->params,
-                static fn (Node\Param $parameter) => PromotedParameters::isPromoted($parameter) && $parameter->var->name === $old,
+                static fn (Node\Param $parameter) => PromotedParameterReader::isPromoted($parameter) && $parameter->var->name === $old,
             );
 
             if ($promoted === []) {
@@ -1126,7 +1126,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
-     * The $old mentions of a document comment, such as its @param line.
+     * The $old mentions of a doc comment, such as its @param line.
      *
      * @return list<array{int, int, string}>
      */

@@ -363,7 +363,7 @@ final class FrontendNameText
     }
 
     /**
-     * Masks the HTML comments of a template from a location to its end; returns the location where the scan goes on.
+     * Masks the HTML comments of a template from a place to its end; returns the place where the scan goes on.
      */
     private static function maskedHtml(string $text, string &$masked, int $at, int $end): int
     {
@@ -390,7 +390,7 @@ final class FrontendNameText
     }
 
     /**
-     * Masks a quoted string that ends at its closing quote or at the end of its line; returns the next location.
+     * Masks a quoted string that ends at its closing quote or at the end of its line; returns the next place.
      */
     private static function maskedString(string $text, string &$masked, int $at): int
     {

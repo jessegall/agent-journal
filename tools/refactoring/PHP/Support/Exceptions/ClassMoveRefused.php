@@ -7,7 +7,7 @@ namespace Tools\Refactoring\PHP\Support\Exceptions;
 use RuntimeException;
 
 /**
- * A class move the shared tree cannot make: the class is not in the codebase, or the project has no location for its new
+ * A class move the shared tree cannot make: the class is not in the codebase, or the project has no place for its new
  * name.
  */
 final class ClassMoveRefused extends RuntimeException

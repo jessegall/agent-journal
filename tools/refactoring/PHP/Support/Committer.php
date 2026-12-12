@@ -60,7 +60,7 @@ final readonly class Committer
     }
 
     /**
-     * Writes every file the tools changed, removing the old location of a moved one, or shows the diffs on a dry run;
+     * Writes every file the tools changed, removing the old place of a moved one, or shows the diffs on a dry run;
      * answers the paths it wrote or would write.
      *
      * @return list<string>

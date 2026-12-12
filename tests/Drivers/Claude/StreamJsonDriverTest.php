@@ -15,7 +15,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\RecordedEvents;
+use Tests\Drivers\EventRecorder;
 
 #[Tests(StreamJsonDriver::class)]
 final class StreamJsonDriverTest extends EngineTestCase
@@ -25,7 +25,7 @@ final class StreamJsonDriverTest extends EngineTestCase
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
-        $events = new RecordedEvents();
+        $events = new EventRecorder();
         $driver = new StreamJsonDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
@@ -44,9 +44,9 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($launcher);
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
 
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new EventRecorder());
 
         $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -2));
     }
@@ -56,7 +56,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
         $driver = new StreamJsonDriver($launcher);
 
-        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $driver->start(new DriverStartOptions(None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION), new EventRecorder());
 
         $arguments = $launcher->starts[0]->arguments;
         $effortAt = array_search('--effort', $arguments, true);

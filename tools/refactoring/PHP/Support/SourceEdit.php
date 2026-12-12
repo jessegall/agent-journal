@@ -18,7 +18,7 @@ final readonly class SourceEdit
     ) {}
 
     /**
-     * Writes the text in location of the node's own code.
+     * Writes the text in place of the node's own code.
      */
     public static function replacing(Node $node, string $text): self
     {
@@ -36,7 +36,7 @@ final readonly class SourceEdit
     }
 
     /**
-     * Takes out the whole lines the node stands on, its document comment included.
+     * Takes out the whole lines the node stands on, its doc comment included.
      */
     public static function removingLinesOf(string $code, Node $node): self
     {
@@ -51,7 +51,7 @@ final readonly class SourceEdit
     }
 
     /**
-     * Takes out a class member's lines and the blank line that segments it from the next member.
+     * Takes out a class member's lines and the blank line that parts it from the next member.
      */
     public static function removingMember(string $code, Node $member): self
     {

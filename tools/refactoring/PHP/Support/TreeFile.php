@@ -20,7 +20,7 @@ use Tools\Refactoring\PHP\Support\Exceptions\TreeChangedAfterRewrite;
 /**
  * One PHP file of the codebase as the refactor tools see it: the code that was read, its one original parse, and the
  * working tree the steps change. The working tree is a clone of the original, so the printer keeps
- * every untouched segment exactly as it was written.
+ * every untouched part exactly as it was written.
  */
 final class TreeFile
 {
@@ -80,7 +80,7 @@ final class TreeFile
     }
 
     /**
-     * Every node under the given nodes the test holds for, for a step that searches one segment of a file.
+     * Every node under the given nodes the test holds for, for a step that searches one part of a file.
      *
      * @param  Node|list<Node>  $nodes
      * @param  callable(Node): bool  $test
@@ -280,7 +280,7 @@ final class TreeFile
     }
 
     /**
-     * The file's code as the tree now holds it: untouched segments exactly as written, changed ones printed anew.
+     * The file's code as the tree now holds it: untouched parts exactly as written, changed ones printed anew.
      */
     public function printed(Standard $printer): string
     {

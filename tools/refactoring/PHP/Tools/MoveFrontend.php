@@ -6,10 +6,10 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use Illuminate\Container\Container;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
@@ -17,7 +17,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * project's frontend: through an alias of vite.domains.ts where the new folder has one, else as a relative path. Given
  * as `old/path.vue:new/path.vue` pairs from the project's root.
  */
-final class MoveFrontend extends RefactorTool implements TakesArguments
+final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 {
     private const array FRONTEND_FOLDERS = [
         'resources/js',

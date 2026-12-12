@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Writes a model's scopes and query starters into its document block as returning a ModelQuery of the model, with each
+ * Writes a model's scopes and query starters into its doc block as returning a ModelQuery of the model, with each
  * parameter typed as its own @param line types it.
  */
 final class ModelQueryScopeHook implements ModelHookInterface

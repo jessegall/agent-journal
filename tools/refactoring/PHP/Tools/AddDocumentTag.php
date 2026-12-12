@@ -10,19 +10,19 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Puts a document comment tag, such as `@deprecated`, on every class, interface, trait and enum of the tree that does not
- * carry it yet: as the last line of its document comment, or in a document comment of its own. Limit the tree with --in:
+ * Puts a doc comment tag, such as `@deprecated`, on every class, interface, trait and enum of the tree that does not
+ * carry it yet: as the last line of its doc comment, or in a doc comment of its own. Limit the tree with --in:
  *
- *   php tools/refactor add-document-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
+ *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
  *
  * --skip leaves out every file whose path matches the expression, such as '~/Http/.+/Resolvers/~'.
  */
-final class AddDocumentTag extends RefactorTool implements TakesArguments
+final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
 {
     // ----------[ Steps ]----------
 
@@ -139,9 +139,9 @@ final class AddDocumentTag extends RefactorTool implements TakesArguments
             {
                 return [
                     new ToolFixtureCase(
-                        'each named type gets the tag in its document comment, and an anonymous class none',
+                        'each named type gets the tag in its doc comment, and an anonymous class none',
                         AddDocumentTag::fromArguments(['@deprecated']),
-                        ['tests/Fixtures/RefactorTools/AddDocumentTag/Shelf.php'],
+                        ['tests/Fixtures/RefactorTools/AddDocTag/Shelf.php'],
                     ),
                 ];
             }

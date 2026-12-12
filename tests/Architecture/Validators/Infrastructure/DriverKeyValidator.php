@@ -8,10 +8,10 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\DriverKeys;
+use Tests\Architecture\Support\DriverKeyReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\DriverClasses;
+use Tools\Refactoring\PHP\Tools\DriverClassWriter;
 
 /**
  * Code names a driver by its class: a driver's key is written only in its own key() method, never as a string or a
@@ -37,7 +37,7 @@ final readonly class DriverKeyValidator extends ArchitectureValidator
 
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/DriverKeys.php')];
+        return [base_path('tests/Architecture/Support/DriverKeyReader.php')];
     }
 
     public function collect(ParsedFile $file): array
@@ -48,10 +48,10 @@ final readonly class DriverKeyValidator extends ArchitectureValidator
             return [];
         }
 
-        $keys = array_keys(DriverKeys::declaredIn($file->statements));
+        $keys = array_keys(DriverKeyReader::declaredIn($file->statements));
         $facts = array_map(static fn (string $key): array => ['key', $key], $keys);
 
-        foreach (DriverKeys::stringsIn($file->statements) as $string) {
+        foreach (DriverKeyReader::stringsIn($file->statements) as $string) {
             $facts[] = self::stringFact($string, $relative);
         }
 
@@ -71,7 +71,7 @@ final readonly class DriverKeyValidator extends ArchitectureValidator
         }
 
         foreach ($all as $fact) {
-            if ($fact[0] === 'string' && DriverKeys::isKeyPiece($fact[2], $keys)) {
+            if ($fact[0] === 'string' && DriverKeyReader::isKeyPiece($fact[2], $keys)) {
                 $faults[] = "{$fact[1]}\t{$fact[2]}";
             }
         }
@@ -89,7 +89,7 @@ final readonly class DriverKeyValidator extends ArchitectureValidator
 
     public function fixingTool(): RefactorTool
     {
-        return new DriverClasses();
+        return new DriverClassWriter();
     }
 
     /**
