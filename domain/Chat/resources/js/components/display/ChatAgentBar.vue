@@ -56,11 +56,13 @@ watch(
                             <span
                                 v-if="command !== null"
                                 :key="command.key"
-                                class="min-w-0 truncate text-small text-text"
+                                class="min-w-0 truncate text-[10.5px] text-text-3"
                                 data-chat-activity-line
                             >
-                                <span data-chat-activity-program>{{ command.program }}</span>
-                                <span class="ml-1.5 text-[10.5px] text-text-3" data-chat-activity-arguments>{{
+                                <span class="font-semibold text-text-2" data-chat-activity-program>{{
+                                    command.program
+                                }}</span>
+                                <span class="ml-1.5 text-text-4" data-chat-activity-arguments>{{
                                     command.arguments
                                 }}</span>
                             </span>
