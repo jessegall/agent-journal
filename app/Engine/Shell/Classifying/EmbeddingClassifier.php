@@ -9,9 +9,9 @@ use App\Engine\Shell\Classifying\Dtos\NearestShape;
 use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Models\Support\NearestShapeReader;
 use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
-use App\Models\Support\NearestShapeReader;
 
 /**
  * Classifies a segment by the stored shapes: its own shape's label, or the label of the labelled shape whose vector

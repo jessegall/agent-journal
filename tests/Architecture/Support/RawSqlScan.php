@@ -106,8 +106,8 @@ final readonly class RawSqlScan extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in
-     * app/Models/Support speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or an advisory lock.
+     * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in a
+     * Models/Support folder speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or a function.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
@@ -121,10 +121,10 @@ final readonly class RawSqlScan extends ArchitectureValidator
                 return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
             }
 
-            private const string QUERY_FOLDER = 'app/Models/Support/';
+            private const string QUERY_FOLDER = '/Models/Support/';
 
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
-                .'say goes behind a method in app/Models/Support:';
+                .'say goes behind a method in the Models/Support folder of its part (app/Engine/Shell/Models/Support):';
 
             public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
             {
@@ -140,7 +140,7 @@ final readonly class RawSqlScan extends ArchitectureValidator
                 foreach (ArchitectureTester::findingsInFolders(RawSqlScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
                     $relative = self::relativeOf($path);
 
-                    if (! str_starts_with($relative, self::QUERY_FOLDER)) {
+                    if (! str_contains($relative, self::QUERY_FOLDER)) {
                         array_push($found, ...array_map(static fn (int $line) => "{$relative}:{$line}", $lines));
                     }
                 }

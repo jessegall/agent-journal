@@ -20,6 +20,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Listeners\LoadClassificationDatabase;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\States\StateEventListener;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Octane\Events\WorkerStarting;
 
 /**
  * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered
@@ -63,6 +65,7 @@ final class EngineServiceProvider extends ServiceProvider
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
         Looping::class => [RecordWorkerHeartbeat::class],
+        WorkerStarting::class => [LoadClassificationDatabase::class],
     ];
 
     public function register(): void

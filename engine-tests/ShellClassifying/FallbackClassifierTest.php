@@ -10,18 +10,26 @@ use App\Engine\Shell\Classifying\EmbeddingClassifier;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\FallbackClassifier;
+use App\Engine\Shell\Classifying\ShapeClassificationLoader;
+use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Database\Seeders\ShapeEmbeddingSeeder;
+use Database\Seeders\ShapeClassificationSeeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[EngineTest(FallbackClassifier::class)]
 final class FallbackClassifierTest extends EngineTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+    }
+
     public function test_the_contract_is_the_fallback_classifier(): void
     {
         $this->assertInstanceOf(FallbackClassifier::class, $this->app->make(Contracts\CommandClassifier::class));
@@ -105,16 +113,19 @@ final class FallbackClassifierTest extends EngineTestCase
         $this->assertContains(Action::Write, $classification->actions());
     }
 
-    #[TimeLimit(seconds: 60, reason: 'It seeds the 44,000 shipped shapes twice.')]
-    public function test_the_shipped_shapes_are_seeded_once_however_often_the_seeder_runs_and_classify_their_segments(): void
+    #[TimeLimit(seconds: 60, reason: 'It loads the 44,000 shipped shapes.')]
+    public function test_the_shipped_shapes_load_once_and_classify_their_segments(): void
     {
-        $this->seed(ShapeEmbeddingSeeder::class);
-        $this->seed(ShapeEmbeddingSeeder::class);
+        $loader = $this->app->make(ShapeClassificationLoader::class);
+        $loader->load();
+        $loader->load();
 
-        $lines = gzdecode((string) file_get_contents(resource_path('shell/shape-embeddings.jsonl.gz')));
-        $shipped = substr_count((string) $lines, "\n");
+        $lines = gzdecode((string) file_get_contents(resource_path(ShapeClassificationSeeder::FILE)));
+        $shipped = substr_count((string) $lines, '
+');
 
-        $this->assertSame($shipped, DB::table('shell_dynamic_shape_embeddings')->count());
+        $this->assertSame($shipped, DB::table('shell_dynamic_shape_classifications')->count());
+        $this->assertSame(1, DB::table('shell_dynamic_loads')->count());
 
         $embeddings = $this->app->make(EmbeddingClassifier::class);
         $line = $this->app->make(ShellLineReader::class)->read('grep -n "TODO" docs/notes.md', ShellDialect::Bash);
@@ -139,7 +150,7 @@ final class FallbackClassifierTest extends EngineTestCase
      */
     private function storeShape(string $shape, array $actions): void
     {
-        $values = json_encode(array_map(fn (Action $action) => $action->value, $actions));
+        $values = implode(',', array_map(fn (Action $action) => $action->value, $actions));
 
         $this->insertShape(['shape' => $shape, 'actions' => $values]);
     }
@@ -160,8 +171,8 @@ final class FallbackClassifierTest extends EngineTestCase
     private function insertShape(array $values): void
     {
         $program = explode(' ', $values['shape'])[0];
-        $record = ['id' => (string) Str::ulid(), 'program' => $program, 'created_at' => now(), 'updated_at' => now(), ...$values];
+        $record = ['program' => $program, ...$values];
 
-        DB::table('shell_dynamic_shape_embeddings')->insert($record);
+        DB::table('shell_dynamic_shape_classifications')->insert($record);
     }
 }

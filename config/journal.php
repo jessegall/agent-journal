@@ -119,6 +119,14 @@ return [
     /*
      * The owner's sign-in the database seeder makes for a development journal; the setup page makes it otherwise.
      */
+    /*
+    | The connection the shell's calibrated segment shapes are read from: their own database, or in tests the test
+    | database itself.
+    */
+    'shell' => [
+        'connection' => env('SHELL_DB_CONNECTION', 'shell'),
+    ],
+
     'owner' => [
         'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
         'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),
