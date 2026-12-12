@@ -201,6 +201,7 @@ final class NameGrammar
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
+        $partWords = self::partWords($forbiddenWordsFile);
         $verbs = $vocabulary->verbs;
         $commandVerbs = $vocabulary->commandVerbs;
         $nouns = $vocabulary->nouns;
@@ -213,6 +214,7 @@ final class NameGrammar
             $reasons = array_filter([
                 self::forbiddenWordFault($declared, $forbidden, $allowedFolders),
                 self::typeWordFault($declared, $forbiddenInTypes),
+                self::partWordFault($declared, $partWords),
                 self::betterVerbFault($declared, $betterVerbs),
                 // A test is named for its subject, which is judged itself: HandManagedSettingsToHostTest.
                 isset($typeNames[preg_replace('/Test$/', '', $declared->name)]) && $declared->name !== preg_replace('/Test$/', '', $declared->name)
@@ -236,6 +238,24 @@ final class NameGrammar
         }
 
         return array_values(array_unique($faults));
+    }
+
+    /**
+     * A name of several words holding a word that may only stand alone as a whole name, such as other.
+     *
+     * @param  array<string, string>  $partWords
+     * @return string|null
+     */
+    private static function partWordFault(DeclaredName $declared, array $partWords): string|null
+    {
+        $words = $declared->words();
+        $held = array_values(array_filter($words, fn (string $word) => isset($partWords[$word])));
+
+        if (count($words) < 2 || $held === []) {
+            return null;
+        }
+
+        return 'holds '.implode(', ', array_map(fn (string $word) => $partWords[$word], $held)).' as part of a longer name';
     }
 
     /**
@@ -771,7 +791,8 @@ final class NameGrammar
         $words = [];
 
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            $isWordLine = ! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:');
+            $isWordLine = ! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:')
+                && ! str_starts_with($line, 'part:');
 
             if ($isWordLine && ! str_starts_with($line, 'type:')) {
                 [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
@@ -816,6 +837,26 @@ final class NameGrammar
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             if (str_starts_with($line, 'type:')) {
                 [$word, $why] = explode("\t", substr($line, strlen('type:')), 2) + [1 => ''];
+                $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
+            }
+        }
+
+        return $words;
+    }
+
+    /**
+     * The words that may stand alone as a name but never as one word of a longer one, on the lines of
+     * forbidden-words.txt that start with part:.
+     *
+     * @return array<string, string> word => the word with why
+     */
+    private static function partWords(string $file): array
+    {
+        $words = [];
+
+        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            if (str_starts_with($line, 'part:')) {
+                [$word, $why] = explode("\t", substr($line, strlen('part:')), 2) + [1 => ''];
                 $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
             }
         }

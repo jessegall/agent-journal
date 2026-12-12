@@ -4,6 +4,7 @@
 # starting with name: holds a word only names may not hold; comments and texts keep it. A line allow:<word> <folder>
 # lets the names in that folder hold the word; allow:<word> with:<other> lets a name that also holds <other> hold it.
 # A line starting with type: holds a word no class, trait, interface or enum name may hold; other names keep it.
+# A line starting with part: holds a word a name may be on its own ($other) but never as one word of a longer name.
 verb:report	an action that tells someone something happened notifies: say notify (NotifyStop, not ReportStop)
 underway	say what state it is in: pending, active or running
 begun	an event names what happened, not that something started: say what started (StopRequested, AttemptStarted)
@@ -230,4 +231,5 @@ hearing
 tell
 tells
 verb:take	a method of our own that fills, keeps or removes says what it does: set, record, pull or find (owner 72633, 72635)
-name:moment	say what it is: a hook type, a point in time, a step (owner 72720, 72722)
+part:other	say what it is: new, wrong, outside, second (owner 72732, 72736)
+name:moment	say what it is: a hook type, a time, a step (owner 72720, 72722)

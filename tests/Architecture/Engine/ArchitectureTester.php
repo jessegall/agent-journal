@@ -205,6 +205,7 @@ use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
 use Tests\Architecture\Validators\Wording\LocalArgumentNameValidator;
+use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
 use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
@@ -391,6 +392,7 @@ final class ArchitectureTester
         YieldSpacingValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,
+        NameGrammarValidator::class,
         ImportAliasValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
