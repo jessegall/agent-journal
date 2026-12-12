@@ -81,9 +81,9 @@ final class ScriptParser
         [$trigger, $isEvent] = $this->triggerOf($line);
         $this->position++;
         $statements = $this->body(0);
-        $this->consumeEndLine($line);
+        $endLine = $this->consumeEndLine($line);
 
-        return new ScriptHandler($trigger, $isEvent, $statements);
+        return new ScriptHandler($trigger, $isEvent, $statements, $line->number, $endLine);
     }
 
     /**
@@ -154,10 +154,10 @@ final class ScriptParser
 
         return match ($line->keyword) {
             'IF' => $this->ifStatement($line, $depth + 1),
-            'YIELD' => new YieldStatement($this->textOf($line)),
-            'REQUIRE' => new RequireStatement(ConditionParser::parse($line->operand, $line->number), $line->operand),
+            'YIELD' => new YieldStatement($this->textOf($line), $line->number),
+            'REQUIRE' => new RequireStatement(ConditionParser::parse($line->operand, $line->number), $line->operand, $line->number),
             'DISPATCH' => $this->dispatchOf($line),
-            'RUN' => new RunStatement($this->keyOf($line)),
+            'RUN' => new RunStatement($this->keyOf($line), $line->number),
             default => throw ScriptSyntaxError::at($line->number, 'Expected a statement.'),
         };
     }
@@ -182,7 +182,7 @@ final class ScriptParser
 
         $this->consumeEndLine($line);
 
-        return new IfStatement($condition, $then, $otherwise);
+        return new IfStatement($condition, $then, $otherwise, $line->number, $line->operand);
     }
 
     /**
@@ -224,7 +224,7 @@ final class ScriptParser
             $arguments[$name] = $value;
         }
 
-        return new DispatchStatement(self::classOf($match[1]), $arguments);
+        return new DispatchStatement(self::classOf($match[1]), $arguments, $line->number);
     }
 
     /**
@@ -259,15 +259,18 @@ final class ScriptParser
     }
 
     /**
-     * Consumes the END line of the handler.
+     * Consumes the END line that closes the opening line, and gives its number.
      */
-    private function consumeEndLine(ScriptLine $opening): void
+    private function consumeEndLine(ScriptLine $opening): int
     {
         if ($this->isMissingEnd()) {
             throw ScriptSyntaxError::at($opening->number, "{$opening->keyword} has no END.");
         }
 
+        $end = $this->current()->number;
         $this->position++;
+
+        return $end;
     }
 
     /**

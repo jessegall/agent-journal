@@ -15,6 +15,11 @@ use Domain\Scripts\Language\ScriptRun;
 interface Statement
 {
     /**
+     * The line the statement stands on.
+     */
+    public int $line { get; }
+
+    /**
      * Runs the statement and gives what it says to the agent or does.
      *
      * @return iterable<ContextLine|StateResponse|Command>
@@ -32,4 +37,14 @@ interface Statement
      * @return list<Operand>
      */
     public function operands(): array;
+
+    /**
+     * The keyword the statement begins with, such as RUN.
+     */
+    public function keyword(): string;
+
+    /**
+     * What follows the keyword, as the flow shows it.
+     */
+    public function summary(): string;
 }

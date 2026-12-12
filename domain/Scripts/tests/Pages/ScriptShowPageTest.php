@@ -30,6 +30,35 @@ final class ScriptShowPageTest extends EngineTestCase
             ->where('vocabulary.hooks.1', 'PromptSubmitted'));
     }
 
+    public function test_the_page_sends_the_flow_of_the_compiled_script(): void
+    {
+        $script = $this->script();
+
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('revisionNumber', 0)
+            ->has('compilation.problems', 0)
+            ->has('compilation.flows', 1)
+            ->where('compilation.flows.0.trigger', 'PromptSubmitted')
+            ->where('compilation.flows.0.line', 1)
+            ->where('compilation.flows.0.endLine', 3)
+            ->where('compilation.flows.0.steps.0.keyword', 'YIELD')
+            ->where('compilation.flows.0.steps.0.line', 2)
+            ->etc());
+    }
+
+    public function test_a_working_copy_that_does_not_parse_shows_its_problem(): void
+    {
+        $script = $this->script();
+
+        $this->post("/scripts/{$script->id}", ['workingCopy' => "ON PromptSubmitted\n  NOTHING\nEND\n"]);
+
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('compilation.problems', 1)
+            ->where('compilation.problems.0.line', 2)
+            ->has('compilation.flows', 0)
+            ->etc());
+    }
+
     public function test_an_unknown_script_is_not_found(): void
     {
         $this->actor();

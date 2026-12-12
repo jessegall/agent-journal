@@ -9,10 +9,13 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Http\Layouts\ScriptsPageLayout;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Http\Resolvers\ScriptCompilationDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
+use Domain\Scripts\Http\Resolvers\ScriptRevisionNumberResolver;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
 use Domain\Scripts\Resources\ScriptResource;
 use PhpOption\Option;
@@ -40,6 +43,12 @@ final class ScriptShowPage extends ScriptsPageLayout
 
     #[DataResolver(ScriptResourceResolver::class)]
     public ClosureLazy|ScriptResource $script;
+
+    #[DataResolver(ScriptCompilationDataResolver::class)]
+    public ClosureLazy|ScriptCompilationData $compilation;
+
+    #[DataResolver(ScriptRevisionNumberResolver::class)]
+    public ClosureLazy|int $revisionNumber;
 
     /**
      * The script's own reader, which edits its source.

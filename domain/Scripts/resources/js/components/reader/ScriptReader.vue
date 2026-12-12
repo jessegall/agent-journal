@@ -1,25 +1,50 @@
 <script setup lang="ts">
 /**
- * A script beside the scripts list: its reader, and the editor of its source, which highlights and completes the
- * language and saves through the server's checker, a refusal showing under the editor.
+ * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the revision it
+ * saves, and a side panel whose Check tab shows the check's problems and the flow of the compiled script.
  */
-import { useForm } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
-import { EditorState } from "@codemirror/state";
+import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
+import Tabs from "@components/tabs/Tabs.vue";
 import { update } from "@generated/routes/scripts";
+import { store as storeRevision } from "@generated/routes/scripts/revisions";
 import type { ScriptShowPage } from "@generated/types/scripts";
 import { scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
+import ScriptCompilationPanel from "./ScriptCompilationPanel.vue";
 
-const props = defineProps<Pick<Required<ScriptShowPage>, "reader" | "vocabulary" | "script">>();
+const props =
+    defineProps<
+        Pick<Required<ScriptShowPage>, "reader" | "vocabulary" | "script" | "compilation" | "revisionNumber">
+    >();
+
+/** How long the editor waits after the last key before it keeps and checks the working copy. */
+const KEEP_AFTER_MS = 600;
 
 const host = ref<HTMLElement | null>(null);
-const form = useForm({ source: "" });
+const cursor = ref({ line: 1, column: 1 });
+const isSaving = ref(false);
+const activeTab = ref("check");
+const tabs = [{ key: "check", label: "Check" }];
 let view: EditorView | null = null;
+let keepTimer: ReturnType<typeof setTimeout> | null = null;
+
+const problemCount = computed(() => props.compilation.problems.length);
+const problemLine = computed(() => {
+    if (problemCount.value === 0) return "No problems";
+    if (problemCount.value === 1) return "1 problem";
+
+    return `${problemCount.value} problems`;
+});
+const isChanged = computed(() => (props.script.workingCopy ?? props.script.source) !== props.script.source);
+const savedLine = computed(() =>
+    props.revisionNumber === 0 ? "No revision saved yet" : `Revision ${props.revisionNumber} saved`,
+);
 
 function vocabularyOf(): ScriptVocabulary {
     return {
@@ -30,44 +55,121 @@ function vocabularyOf(): ScriptVocabulary {
     };
 }
 
-function save(): boolean {
-    if (view === null) return false;
+/** Keeps the working copy on the server, which checks it and sends back the check. */
+function keep(): void {
+    if (view === null) return;
 
-    form.source = view.state.doc.toString();
-    form.post(update.url(props.script.id), { preserveScroll: true });
+    router.post(
+        update.url(props.script.id),
+        { workingCopy: view.state.doc.toString() },
+        { preserveScroll: true, preserveState: true, only: ["compilation", "script"] },
+    );
+}
+
+function keepSoon(): void {
+    if (keepTimer !== null) clearTimeout(keepTimer);
+    keepTimer = setTimeout(keep, KEEP_AFTER_MS);
+}
+
+/** Saves the working copy as the next revision, which becomes the script that runs. */
+function save(): boolean {
+    if (problemCount.value > 0) return true;
+
+    isSaving.value = true;
+    router.post(
+        storeRevision.url(props.script.id),
+        {},
+        { preserveScroll: true, preserveState: true, onFinish: () => (isSaving.value = false) },
+    );
 
     return true;
+}
+
+function goToLine(line: number): void {
+    if (view === null || line < 1 || line > view.state.doc.lines) return;
+
+    const position = view.state.doc.line(line).from;
+    view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
+    view.focus();
 }
 
 onMounted(() => {
     const vocabulary = vocabularyOf();
     const state = EditorState.create({
-        doc: props.script.source,
+        doc: props.script.workingCopy ?? props.script.source,
         extensions: [
             basicSetup,
             scriptHighlighting(vocabulary),
             autocompletion({ override: [scriptCompletion(vocabulary)] }),
             keymap.of([{ key: "Mod-s", run: save }]),
+            EditorView.updateListener.of((change) => {
+                const head = change.state.selection.main.head;
+                const line = change.state.doc.lineAt(head);
+                cursor.value = { line: line.number, column: head - line.from + 1 };
+
+                if (change.docChanged) keepSoon();
+            }),
         ],
     });
 
     view = new EditorView({ state, parent: host.value! });
 });
 
-onBeforeUnmount(() => view?.destroy());
+onBeforeUnmount(() => {
+    if (keepTimer !== null) clearTimeout(keepTimer);
+    view?.destroy();
+});
 </script>
 
 <template>
     <RecordReader :reader="reader">
-        <div class="flex flex-col gap-2" data-script-editor>
-            <div ref="host" class="script-source overflow-hidden rounded-lg border border-line font-mono text-small" />
-            <template v-if="form.errors.source">
-                <p role="alert" class="text-small text-danger" data-script-refusal>{{ form.errors.source }}</p>
-            </template>
-            <div>
-                <Button variant="primary" size="small" :pending="form.processing" data-script-save @click="save"
-                    >Save</Button
-                >
+        <div class="flex min-h-[32rem] flex-col" data-script-editor>
+            <header class="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
+                <div class="flex flex-col">
+                    <p class="text-small text-text-2" data-script-status>
+                        {{ savedLine }}<template v-if="isChanged"> · working copy changed, kept as you type</template>
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span
+                        class="text-small"
+                        :class="problemCount === 0 ? 'text-good' : 'text-danger'"
+                        data-script-problem-count
+                    >
+                        {{ problemLine }}
+                    </span>
+                    <Button
+                        variant="primary"
+                        size="small"
+                        :pending="isSaving"
+                        :disabled="problemCount > 0"
+                        data-script-save
+                        @click="save"
+                    >
+                        Save revision {{ revisionNumber + 1 }}
+                    </Button>
+                </div>
+            </header>
+            <div class="flex min-h-0 flex-1">
+                <div class="flex min-w-0 flex-1 flex-col p-3">
+                    <div
+                        ref="host"
+                        class="script-source min-h-0 flex-1 overflow-hidden rounded-t-lg border border-line font-mono text-small"
+                    />
+                    <div
+                        class="flex justify-between gap-3 whitespace-nowrap rounded-b-lg border border-t-0 border-line px-3 py-1.5 text-small text-text-3"
+                    >
+                        <span data-script-cursor>Ln {{ cursor.line }}, Col {{ cursor.column }}</span>
+                        <span class="min-w-0 truncate">Ctrl Space completes · Checks as you type</span>
+                    </div>
+                </div>
+                <aside class="flex w-96 shrink-0 flex-col border-l border-line">
+                    <Tabs v-model="activeTab" :tabs="tabs" label="Script panels">
+                        <template #check>
+                            <ScriptCompilationPanel :compilation="compilation" @line="goToLine" />
+                        </template>
+                    </Tabs>
+                </aside>
             </div>
         </div>
     </RecordReader>

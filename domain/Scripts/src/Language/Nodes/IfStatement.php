@@ -15,7 +15,13 @@ final readonly class IfStatement implements Statement
      * @param  list<Statement>  $then
      * @param  list<Statement>  $otherwise
      */
-    public function __construct(public Condition $condition, public array $then, public array $otherwise) {}
+    public function __construct(
+        public Condition $condition,
+        public array $then,
+        public array $otherwise,
+        public int $line,
+        public string $conditionText,
+    ) {}
 
     /**
      * Runs the statements of the branch the condition chooses.
@@ -64,5 +70,15 @@ final readonly class IfStatement implements Statement
             ...$this->then,
             ...$this->otherwise,
         ];
+    }
+
+    public function keyword(): string
+    {
+        return 'IF';
+    }
+
+    public function summary(): string
+    {
+        return $this->conditionText;
     }
 }

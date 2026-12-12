@@ -146,6 +146,14 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Getters ]----------
 
     /**
+     * The number of the last saved revision; zero before the first.
+     */
+    public function lastRevisionNumber(): int
+    {
+        return (int) $this->revisions()->max('number');
+    }
+
+    /**
      * The text being edited: the working copy kept as it is typed, or the source before anything was typed.
      */
     public function workingCopy(): string

@@ -12,7 +12,7 @@ use Domain\Scripts\Language\ScriptSyntaxError;
  */
 final readonly class RunStatement implements Statement
 {
-    public function __construct(public string $commandKey) {}
+    public function __construct(public string $commandKey, public int $line) {}
 
     /**
      * Gives nothing, as RUN is not available yet.
@@ -30,5 +30,15 @@ final readonly class RunStatement implements Statement
     public function operands(): array
     {
         return [];
+    }
+
+    public function keyword(): string
+    {
+        return 'RUN';
+    }
+
+    public function summary(): string
+    {
+        return $this->commandKey;
     }
 }

@@ -20,7 +20,7 @@ final readonly class DispatchStatement implements Statement
     /**
      * @param  array<string, Operand>  $arguments
      */
-    public function __construct(public string $commandClass, public array $arguments) {}
+    public function __construct(public string $commandClass, public array $arguments, public int $line) {}
 
     /**
      * Gives the command as the agent, or a line saying why it could not be built.
@@ -53,5 +53,15 @@ final readonly class DispatchStatement implements Statement
     public function operands(): array
     {
         return array_values($this->arguments);
+    }
+
+    public function keyword(): string
+    {
+        return 'DISPATCH';
+    }
+
+    public function summary(): string
+    {
+        return $this->commandClass;
     }
 }

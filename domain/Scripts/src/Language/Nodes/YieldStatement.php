@@ -12,7 +12,7 @@ use Domain\Scripts\Language\ScriptRun;
  */
 final readonly class YieldStatement implements Statement
 {
-    public function __construct(public string $text) {}
+    public function __construct(public string $text, public int $line) {}
 
     /**
      * Gives the text as a line the agent reads.
@@ -27,5 +27,15 @@ final readonly class YieldStatement implements Statement
     public function operands(): array
     {
         return [];
+    }
+
+    public function keyword(): string
+    {
+        return 'YIELD';
+    }
+
+    public function summary(): string
+    {
+        return "\"{$this->text}\"";
     }
 }

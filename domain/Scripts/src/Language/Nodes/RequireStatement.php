@@ -13,7 +13,7 @@ use Domain\Scripts\Language\ScriptRun;
  */
 final readonly class RequireStatement implements Statement
 {
-    public function __construct(public Condition $condition, public string $conditionText) {}
+    public function __construct(public Condition $condition, public string $conditionText, public int $line) {}
 
     /**
      * Denies the hook when the condition does not hold.
@@ -30,5 +30,15 @@ final readonly class RequireStatement implements Statement
     public function operands(): array
     {
         return $this->condition->operands();
+    }
+
+    public function keyword(): string
+    {
+        return 'REQUIRE';
+    }
+
+    public function summary(): string
+    {
+        return $this->conditionText;
     }
 }

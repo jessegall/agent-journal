@@ -40,7 +40,7 @@ final class ScriptRevision extends ChildModel
      */
     public static function create(Script $script, Actor $actor): self
     {
-        $number = (int) $script->revisions()->max('number') + 1;
+        $number = $script->lastRevisionNumber() + 1;
 
         $revision = new self();
         $revision->script_id = $script->id;

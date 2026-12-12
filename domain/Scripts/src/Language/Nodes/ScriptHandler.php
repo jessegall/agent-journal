@@ -12,7 +12,13 @@ final readonly class ScriptHandler
     /**
      * @param  list<Statement>  $statements
      */
-    public function __construct(public string $trigger, public bool $isEvent, public array $statements) {}
+    public function __construct(
+        public string $trigger,
+        public bool $isEvent,
+        public array $statements,
+        public int $line,
+        public int $endLine,
+    ) {}
 
     /**
      * The operands of every statement in the handler.
