@@ -30,7 +30,7 @@
 /* The footer of a chat: the composer (ChatComposer.vue) and the status line (ChatAgentBar.vue) 6 px under it. */
 .cs-footer { display:flex; flex-direction:column; gap:6px; width:100%; min-width:0; }
 .cs-error { font-size:var(--text-small); color:var(--danger); padding:0 4px; }
-.cs-composer { display:flex; flex-direction:column; border:1px solid var(--border-3); border-radius:var(--radius-composer); background:var(--bg); padding:10px 10px 8px 12px; }
+.cs-composer { display:flex; flex-direction:column; border:1px solid var(--border-3); border-radius:var(--radius-composer); background:var(--bg); padding:10px 10px 6px 12px; }
 .cs-reply { display:flex; min-width:0; align-items:center; gap:6px; margin-bottom:8px; border-left:2px solid var(--line); padding-left:8px; font-size:var(--text-small); color:var(--text-3); white-space:nowrap; }
 .cs-reply b { font-weight:500; color:var(--text-2); }
 .cs-reply .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
@@ -38,12 +38,16 @@
 .cs-files .n { max-width:24ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cs-field { display:block; width:100%; min-width:0; max-height:170px; resize:none; border:0; background:transparent; padding:2px; font:inherit; font-size:var(--text-body); line-height:1.45; color:var(--text); outline:none; field-sizing:content; }
 .cs-field::placeholder { color:var(--text-4); opacity:1; }
-.cs-row { display:flex; height:26px; align-items:center; gap:6px; margin-top:8px; }
+.cs-row { display:flex; height:28px; align-items:center; gap:6px; margin:8px -4px 0; }
+
+/* The library's IconButton in a new size, lg: 28 px with a 24 px icon, so 2 px around it. Attach files and Send are this one pair. */
+.jr-icon-button.lg { width:28px; height:28px; }
+@media (pointer:coarse) { .jr-icon-button.lg::before { content:''; position:absolute; inset:-8px; } }
 .cs-grow { flex:1; min-width:0; }
 .cs-hint { margin-right:6px; font-size:var(--text-small); color:var(--text-3); white-space:nowrap; }
 
-/* The one place of the button: the library's IconButton in size md (.jr-icon-button), unchanged. The states differ by the icon only. */
-.cs-slot { position:relative; display:flex; width:26px; height:26px; flex:none; border-radius:var(--radius-control); }
+/* The one place of the button: the library's IconButton in size lg, its look unchanged. The states differ by the icon only. */
+.cs-slot { position:relative; display:flex; width:28px; height:28px; flex:none; border-radius:var(--radius-control); }
 .cs-slot.guide { outline:1px dashed var(--tone-work); outline-offset:3px; }
 .cs-icon { position:absolute; inset:0; margin:auto; transition:opacity 120ms; }
 .cs-icon.square { opacity:0; }
@@ -52,12 +56,11 @@
 .cs-action.stop .cs-icon.enter { opacity:0; }
 .cs-action.sending .cs-icon, .cs-action.stopping .cs-icon { opacity:0; transition:none; }
 .cs-action.sending, .cs-action.stopping { pointer-events:none; }
-.cs-action .jr-spinner { display:none; position:absolute; inset:0; margin:auto; }
+.cs-action .jr-spinner { display:none; width:14px; height:14px; border-width:2px; position:absolute; inset:0; margin:auto; }
 .cs-action.sending .jr-spinner, .cs-action.stopping .jr-spinner { display:block; }
 .jl .cs-action.pointed { background:var(--hover) !important; color:var(--text) !important; }
 .cs-tip { display:none; position:absolute; left:50%; bottom:calc(100% + 6px); z-index:3; transform:translateX(-50%); }
 .cs-slot.quiet:hover .cs-tip, .cs-slot.send:hover .cs-tip, .cs-slot.stop:hover .cs-tip, .cs-slot.tip .cs-tip { display:block; }
-@media (pointer:coarse) { .cs-slot::before { content:''; position:absolute; inset:-9px; } }
 
 /* The status line: one quiet colour for the word and what it waits for, a fainter command, and a subject that always starts at the same place. */
 .cs-bar { display:flex; height:24px; min-width:0; align-items:center; justify-content:space-between; gap:12px; padding:0 4px; }
@@ -126,7 +129,7 @@
 .bd-kbd { display:inline-block; border:1px solid var(--border-2); border-radius:var(--radius-badge); padding:0 6px; font-family:var(--font-mono); font-size:var(--text-meta); line-height:18px; color:var(--text); font-weight:400; }
 .bd-big { display:flex; flex-wrap:wrap; gap:28px; }
 .bd-big figure { display:flex; flex-direction:column; gap:22px; margin:0; width:150px; }
-.bd-big .z { zoom:3; width:26px; }
+.bd-big .z { display:flex; zoom:2.5; width:28px; }
 .bd-big figcaption { font-size:var(--text-small); color:var(--text-2); }
 .bd-big figcaption b { display:block; font-weight:500; color:var(--text); }
 .bd-table { border-collapse:separate; border-spacing:0; }
