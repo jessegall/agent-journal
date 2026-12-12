@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Pages\Setups;
+
+use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The setup's last step: the journal is ready, and more projects can be added from Projects.
+ */
+#[TypeScript]
+final class ReadySetupPage extends SetupStepPageLayout
+{
+    /**
+     * Where Finish setup goes: the journal.
+     */
+    #[Computed]
+    public string $nextHref {
+        get => route('home');
+    }
+
+    /**
+     * The step under the domain's setup pages.
+     */
+    public function component(): string
+    {
+        return 'setups/Ready';
+    }
+
+    protected function title(): string
+    {
+        return "You're ready";
+    }
+
+    protected function line(): string
+    {
+        return 'You can add more projects anytime from Projects.';
+    }
+
+    protected function primary(): Option
+    {
+        return new Some(new SetupActionData('Finish setup'));
+    }
+
+    protected function isCentred(): bool
+    {
+        return true;
+    }
+}

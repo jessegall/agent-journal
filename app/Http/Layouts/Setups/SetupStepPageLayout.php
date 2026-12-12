@@ -64,6 +64,14 @@ abstract class SetupStepPageLayout extends PageObject
     }
 
     /**
+     * How many stages the setup has, drawn as dots.
+     */
+    protected function stageCount(): int
+    {
+        return self::STAGE_COUNT;
+    }
+
+    /**
      * The step's place among the setup's stages, from 1; none for a step outside them, such as a greeting.
      *
      * @return Option<int>
@@ -128,7 +136,7 @@ abstract class SetupStepPageLayout extends PageObject
     {
         $stage = $this->stage()->getOrElse(null);
 
-        return SetupHeaderData::from(['title' => $this->headerTitle(), 'stage' => $stage, 'stageCount' => self::STAGE_COUNT]);
+        return SetupHeaderData::from(['title' => $this->headerTitle(), 'stage' => $stage, 'stageCount' => $this->stageCount()]);
     }
 
     /**

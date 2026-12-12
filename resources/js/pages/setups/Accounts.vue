@@ -11,7 +11,7 @@ import type { AccountsSetupPage, SetupOptionData } from "@generated/types/core";
 
 /**
  * The first setup's accounts step: a card picks Claude or Codex, the fields take a name and the pasted secret, and
- * Connect connects it; the accounts already connected show above, and Done goes on to the journal.
+ * Connect connects it; the accounts already connected show above, and Done goes on to the setup's last step.
  */
 const props = defineProps<Required<AccountsSetupPage>>();
 
@@ -49,7 +49,7 @@ function connect(): void {
             <Field v-model="form.secret" :label="secretLabel" :hint="secretHint" :error="form.errors.secret" code />
         </div>
         <template #actions>
-            <Button href="/">{{ doneLabel }}</Button>
+            <Button :href="doneHref">{{ doneLabel }}</Button>
         </template>
     </SetupStepPageLayout>
 </template>

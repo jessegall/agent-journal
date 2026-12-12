@@ -32,6 +32,7 @@ claudeSecretHint: string,
 codexSecretHint: string,
 connectedTitle: string,
 doneLabel: string,
+doneHref: string,
 connectingLabel: string,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';

@@ -191,7 +191,7 @@ final class ProjectLink extends ChildModel
     /**
      * Whether the link still waits for its script and its code has not run out.
      */
-    protected function isWaitingOnCode(): bool
+    public function isWaitingOnCode(): bool
     {
         return $this->status === ProjectLinkStatus::Waiting && $this->code_expires_at->isFuture();
     }

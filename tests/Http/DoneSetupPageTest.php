@@ -20,6 +20,6 @@ final class DoneSetupPageTest extends EngineTestCase
         $this->actingAs($user)->get('/setup/done')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Done')
             ->where('layout.title', fn (string $title): bool => str_ends_with($title, $user->first_name))
-            ->where('nextHref', route('setup.accounts')));
+            ->where('nextHref', route('setup.connect')));
     }
 }

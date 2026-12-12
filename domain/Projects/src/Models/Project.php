@@ -99,6 +99,10 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $project->save();
         $project->raise(new ProjectCreated($project->id, $project->number));
 
+        if ($project->folder === '') {
+            $project->issueLinkCode();
+        }
+
         return $project;
     }
 
@@ -146,6 +150,22 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $this->assertHasLink();
         $link = $this->link()->firstOrFail();
         $link->updateWith($this, $data);
+
+        if ($this->folder === '') {
+            $this->adoptFolder($data->folder);
+        }
+    }
+
+    /**
+     * Takes the folder of the project's first link and its name from the folder's own, for a project made without a
+     * folder, such as by the setup.
+     */
+    private function adoptFolder(string $folder): void
+    {
+        $this->folder = $folder;
+        $this->name = basename($folder);
+        $this->save();
+        $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
     public function delete(): bool
@@ -154,6 +174,18 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $this->raise(new ProjectDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the project's folder is linked.
+     */
+    public function isLinked(): bool
+    {
+        $linked = $this->linkStatus()->filter(self::isLinkedStatus(...));
+
+        return $linked->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -183,6 +215,26 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         }
 
         return $reader;
+    }
+
+    /**
+     * The line the user runs in a folder to link it; none once no code waits.
+     *
+     * @return Option<string>
+     */
+    public function linkCommandLine(): Option
+    {
+        return $this->linkCommand();
+    }
+
+    /**
+     * When the waiting link code stops working, as an ISO 8601 time; none once no code waits.
+     *
+     * @return Option<string>
+     */
+    public function linkCodeExpiry(): Option
+    {
+        return $this->currentLink()->filter(self::isWaiting(...))->map(self::expiryOf(...));
     }
 
     /**
@@ -269,6 +321,30 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     private function linkedFolder(): Option
     {
         return $this->currentLink()->flatMap(self::folderOf(...));
+    }
+
+    /**
+     * Whether a link status is linked.
+     */
+    private static function isLinkedStatus(ProjectLinkStatus $status): bool
+    {
+        return $status === ProjectLinkStatus::Linked;
+    }
+
+    /**
+     * Whether a link still waits on its code.
+     */
+    private static function isWaiting(ProjectLink $link): bool
+    {
+        return $link->isWaitingOnCode();
+    }
+
+    /**
+     * The time a link's code stops working.
+     */
+    private static function expiryOf(ProjectLink $link): string
+    {
+        return $link->code_expires_at->toIso8601String();
     }
 
     /**

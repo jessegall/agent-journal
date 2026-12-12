@@ -7,6 +7,330 @@ import accountsDb024e from './accounts'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+export const connect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connect.url(options),
+    method: 'get',
+})
+
+connect.definition = {
+    methods: ["get","head"],
+    url: '/setup/connect',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+connect.url = (options?: RouteQueryOptions) => {
+    return connect.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connect.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connect.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connect.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+connectForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connect.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connect'
+*/
+connectForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connect.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+connect.form = connectForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+export const local = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: local.url(options),
+    method: 'get',
+})
+
+local.definition = {
+    methods: ["get","head"],
+    url: '/setup/local',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+local.url = (options?: RouteQueryOptions) => {
+    return local.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+local.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: local.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+local.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: local.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+const localForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: local.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+localForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: local.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/local'
+*/
+localForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: local.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+local.form = localForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(options),
+    method: 'get',
+})
+
+connected.definition = {
+    methods: ["get","head"],
+    url: '/setup/connected',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+connected.url = (options?: RouteQueryOptions) => {
+    return connected.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connected.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+const connectedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connected.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+connectedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connected.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/connected'
+*/
+connectedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: connected.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+connected.form = connectedForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+export const ready = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ready.url(options),
+    method: 'get',
+})
+
+ready.definition = {
+    methods: ["get","head"],
+    url: '/setup/ready',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+ready.url = (options?: RouteQueryOptions) => {
+    return ready.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ready.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: ready.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+const readyForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ready.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+readyForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ready.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/setup/ready'
+*/
+readyForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: ready.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+ready.form = readyForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 export const name = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({

@@ -29,7 +29,7 @@ final class DoneSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('setup.accounts');
+        get => route('setup.connect');
     }
 
     /**

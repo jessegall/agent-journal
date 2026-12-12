@@ -9,7 +9,9 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Events\UserCreated;
 use App\Events\UserUpdated;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth;
 use Illuminate\Support\Carbon;
@@ -90,7 +92,7 @@ final class User extends Auth\User implements Actor
      */
     public static function ofEmail(string $email): self
     {
-        return self::query()->where('email', $email)->firstOrFail();
+        return self::query()->withEmail($email)->firstOrFail();
     }
 
     // ----------[ Mutations ]----------
@@ -123,4 +125,15 @@ final class User extends Auth\User implements Actor
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The user who signs in with the email.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withEmail(Builder $query, string $email): void
+    {
+        $query->where('email', $email);
+    }
 }

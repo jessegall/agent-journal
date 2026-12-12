@@ -66,14 +66,24 @@ final class UpdateProjectLinkTest extends EngineTestCase
      *
      * @return array{0: Project, 1: string}
      */
-    private function waitingProject(Actor $actor): array
+    private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
         $projects = $this->domain(ProjectsStore::class);
-        $created = $projects->create($actor, new CreateProjectData('Journal', '/projects/journal'));
+        $created = $projects->create($actor, new CreateProjectData('Journal', $folder));
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 
         return [$project, $this->linkOf($project)->oneTimeCode()->get()];
+    }
+
+    public function test_a_project_made_without_a_folder_takes_the_folder_and_name_of_its_first_link(): void
+    {
+        [$project, $code] = $this->waitingProject($this->actor(), '');
+
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, new UpdateProjectLinkData($code, '/Users/someone/site')));
+
+        $linked = Project::query()->findOrFail($project->id);
+        $this->assertSame(['site', '/Users/someone/site'], [$linked->name, $linked->folder]);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Http\Pages\Login\LoginHeaderDataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -47,6 +48,14 @@ final class AccountsSetupPage extends PageObject
     public string $connectedTitle = 'Connected';
 
     public string $doneLabel = 'Done';
+
+    /**
+     * Where Done goes: the setup's last step.
+     */
+    #[Computed]
+    public string $doneHref {
+        get => route('setup.ready');
+    }
 
     public string $connectingLabel = 'Connecting';
 

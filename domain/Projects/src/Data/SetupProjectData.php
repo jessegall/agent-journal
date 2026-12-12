@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use Illuminate\Contracts\Session\Session;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+
+/**
+ * The project the setup is connecting, kept in the session from the step that makes it to the step that sees it linked.
+ */
+final class SetupProjectData extends Data
+{
+    private const string SESSION_KEY = 'setup.project';
+
+    public function __construct(
+        #[Ulid]
+        public readonly string $projectId,
+    ) {}
+
+    /**
+     * The project the setup is connecting; none before it made one.
+     *
+     * @return Option<self>
+     */
+    public static function fromSession(Session $session): Option
+    {
+        return Option::fromValue($session->get(self::SESSION_KEY))->map(self::from(...));
+    }
+
+    /**
+     * Keeps the project for the next steps.
+     */
+    public function keepIn(Session $session): void
+    {
+        $session->put(self::SESSION_KEY, $this->toArray());
+    }
+}
