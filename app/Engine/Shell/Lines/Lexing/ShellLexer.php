@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Lines\Lexing;
+
+use App\Engine\Shell\Lines\Enums\ShellDialect;
+use App\Engine\Shell\Lines\Enums\ShellLimit;
+use App\Engine\Shell\Lines\Exceptions\LineRefused;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\ArgumentReader;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\ArithmeticCommandReader;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\CommentReader;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\OperatorReader;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\RedirectReader;
+use App\Engine\Shell\Lines\Lexing\TokenReaders\TokenReader;
+use App\Engine\Shell\Lines\Lexing\Tokens\HereDocumentBodyToken;
+use App\Engine\Shell\Lines\Lexing\Tokens\Token;
+
+/**
+ * Reads a shell line into its tokens. It holds the token readers; the lexing cursor it hands each line to travels
+ * through the line and asks it for one token at a time.
+ */
+final readonly class ShellLexer
+{
+    public function __construct(
+        private HereDocumentBodyReader $bodies,
+        private CommentReader $comments,
+        private ArithmeticCommandReader $arithmeticCommands,
+        private RedirectReader $redirects,
+        private OperatorReader $operators,
+        private ArgumentReader $arguments,
+    ) {}
+
+    /**
+     * The tokens of a whole line.
+     */
+    public function lex(string $source, ShellDialect $dialect): LexedSource
+    {
+        $length = strlen($source);
+
+        if (ShellLimit::SourceBytes->isPassedBy($length)) {
+            throw LineRefused::pastLimit(ShellLimit::SourceBytes, 0);
+        }
+
+        $cursor = new LexingCursor($this, $source, $dialect);
+        $tokens = $cursor->readRange();
+        $cursor->assertNoBodyWaits();
+
+        return new LexedSource($source, $dialect, $tokens);
+    }
+
+    /**
+     * Reads the token at the cursor with the first token reader that reads there; the argument reader reads whatever
+     * is left.
+     */
+    public function readToken(LexingCursor $cursor): Token
+    {
+        foreach ($this->tokenReaders() as $reader) {
+            if ($reader->reads($cursor)) {
+                return $reader->read($cursor);
+            }
+        }
+
+        return $this->arguments->read($cursor);
+    }
+
+    /**
+     * Reads the bodies of the here documents waiting at the cursor.
+     *
+     * @return list<HereDocumentBodyToken>
+     */
+    public function readBodies(LexingCursor $cursor): array
+    {
+        return $this->bodies->read($cursor);
+    }
+
+    /**
+     * The token readers in the order they are tried.
+     *
+     * @return list<TokenReader>
+     */
+    private function tokenReaders(): array
+    {
+        return [
+            $this->comments,
+            $this->arithmeticCommands,
+            $this->redirects,
+            $this->operators,
+            $this->arguments,
+        ];
+    }
+}

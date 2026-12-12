@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Lines\Lexing\ArgumentValueReaders;
+
+use App\Engine\Shell\Lines\ArgumentValue;
+use App\Engine\Shell\Lines\Enums\ArgumentValueType;
+use App\Engine\Shell\Lines\Lexing\LexingCursor;
+
+/**
+ * Reads plain text up to the end of the argument or the next character that may start another value. It is tried
+ * last and always reads at least one character.
+ */
+final readonly class LiteralReader implements ArgumentValueReader
+{
+    private const string STOPS = "\\'\"\$`";
+
+    public function reads(LexingCursor $cursor): bool
+    {
+        return ! $cursor->isAtEnd();
+    }
+
+    public function read(LexingCursor $cursor): ArgumentValue
+    {
+        return $this->readUntil($cursor, LexingCursor::BOUNDARIES.self::STOPS);
+    }
+
+    /**
+     * Reads plain text, at least one character, up to the first of these characters.
+     */
+    public function readUntil(LexingCursor $cursor, string $stops): ArgumentValue
+    {
+        $start = $cursor->position();
+        $cursor->advance();
+        $cursor->skipUntilAny($stops);
+
+        return $cursor->valueFrom($start, ArgumentValueType::Literal);
+    }
+}

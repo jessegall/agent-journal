@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Lines\Lexing;
+
+use App\Engine\Shell\Lines\Argument;
+use App\Engine\Shell\Lines\Lexing\ArgumentValueReaders\DoubleQuoteReader;
+use App\Engine\Shell\Lines\Lexing\Tokens\HereDocumentBodyToken;
+use App\Engine\Shell\Lines\SourceSpan;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Reads the bodies of the here documents waiting after a newline, each up to the line that holds only its delimiter.
+ */
+final readonly class HereDocumentBodyReader
+{
+    public function __construct(private DoubleQuoteReader $doubleQuotes) {}
+
+    /**
+     * Reads the body of every waiting here document, in the order they were opened.
+     *
+     * @return list<HereDocumentBodyToken>
+     */
+    public function read(LexingCursor $cursor): array
+    {
+        $bodies = [];
+
+        foreach ($cursor->takeWaitingBodies() as $waiting) {
+            $bodies[] = $this->readBody($cursor, $waiting);
+        }
+
+        return $bodies;
+    }
+
+    /**
+     * Reads the body of one here document and moves the cursor past its delimiter line.
+     */
+    private function readBody(
+        LexingCursor $cursor,
+        WaitingHereDocument $waiting,
+    ): HereDocumentBodyToken {
+        $start = $cursor->position();
+        $end = $this->skipToDelimiterLine($cursor, $waiting);
+        $body = new SourceSpan($start, $end);
+        $argument = $this->bodyArgument($cursor, $waiting, $body);
+        $hereDocument = $waiting->hereDocument->withBody($body, $argument);
+
+        return new HereDocumentBodyToken($hereDocument, $body);
+    }
+
+    /**
+     * Moves the cursor past the delimiter line and gives the offset it starts at, refusing the line when the here
+     * document never ends.
+     */
+    private function skipToDelimiterLine(LexingCursor $cursor, WaitingHereDocument $waiting): int
+    {
+        while (true) {
+            $lineStart = $cursor->position();
+            $lineEnd = $cursor->lineEnd();
+            $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
+            $cursor->moveTo($lineEnd);
+
+            if ($this->isDelimiterLine($line, $waiting)) {
+                $cursor->advance();
+
+                return $lineStart;
+            }
+
+            if ($cursor->isAtEnd()) {
+                $cursor->refuse($waiting->redirectPosition, 'The here document opened here never ends.');
+            }
+
+            $cursor->advance();
+        }
+    }
+
+    /**
+     * Whether the line holds only the here document's delimiter, after its leading tabs for <<-.
+     */
+    private function isDelimiterLine(string $line, WaitingHereDocument $waiting): bool
+    {
+        $hereDocument = $waiting->hereDocument;
+        $candidate = $line;
+
+        if ($hereDocument->stripsTabs) {
+            $candidate = ltrim($line, "\t");
+        }
+
+        return $candidate === $hereDocument->delimiter;
+    }
+
+    /**
+     * The body read as an argument, where parameters and substitutions count, for an unquoted here document.
+     *
+     * @return Option<Argument>
+     */
+    private function bodyArgument(
+        LexingCursor $cursor,
+        WaitingHereDocument $waiting,
+        SourceSpan $body,
+    ): Option {
+        if ($waiting->hereDocument->isQuoted) {
+            return None::create();
+        }
+
+        $range = $cursor->range($body->start, $body->end);
+        $values = $this->doubleQuotes->readInside($range, '');
+
+        return new Some(new Argument($body, $values));
+    }
+}

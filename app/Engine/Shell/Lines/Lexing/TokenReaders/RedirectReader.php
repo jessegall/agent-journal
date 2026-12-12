@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Lines\Lexing\TokenReaders;
+
+use App\Engine\Shell\Lines\Enums\RedirectType;
+use App\Engine\Shell\Lines\Lexing\LexingCursor;
+use App\Engine\Shell\Lines\Lexing\Tokens\RedirectToken;
+use App\Engine\Shell\Lines\Lexing\Tokens\Token;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Reads a redirect operator with the descriptor number written right before it, such as 2> or &>>.
+ */
+final readonly class RedirectReader implements TokenReader
+{
+    public function reads(LexingCursor $cursor): bool
+    {
+        return ! $cursor->startsProcessSubstitution() && $this->redirectAt($cursor)->isDefined();
+    }
+
+    public function read(LexingCursor $cursor): Token
+    {
+        $start = $cursor->position();
+        $descriptor = $this->descriptorAt($cursor);
+        $digits = strspn($cursor->rest(), '0123456789');
+        $cursor->advance($digits);
+        $type = $this->typeAt($cursor)->get();
+        $length = strlen($type->value);
+        $cursor->advance($length);
+
+        return new RedirectToken($type, $descriptor, $cursor->spanFrom($start), None::create());
+    }
+
+    /**
+     * The redirect written at the cursor, its descriptor digits skipped, or none.
+     *
+     * @return Option<RedirectType>
+     */
+    private function redirectAt(LexingCursor $cursor): Option
+    {
+        $digits = strspn($cursor->rest(), '0123456789');
+        $operator = substr($cursor->rest(), $digits, 3);
+
+        return $this->typeStarting($operator);
+    }
+
+    /**
+     * The redirect written at the cursor, with no descriptor before it.
+     *
+     * @return Option<RedirectType>
+     */
+    private function typeAt(LexingCursor $cursor): Option
+    {
+        $operator = substr($cursor->rest(), 0, 3);
+
+        return $this->typeStarting($operator);
+    }
+
+    /**
+     * The longest redirect operator the text starts with.
+     *
+     * @return Option<RedirectType>
+     */
+    private function typeStarting(string $text): Option
+    {
+        foreach (RedirectType::cases() as $type) {
+            if (str_starts_with($text, $type->value)) {
+                return new Some($type);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The descriptor number written at the cursor, or none.
+     *
+     * @return Option<int>
+     */
+    private function descriptorAt(LexingCursor $cursor): Option
+    {
+        $digits = strspn($cursor->rest(), '0123456789');
+
+        if ($digits === 0) {
+            return None::create();
+        }
+
+        $number = substr($cursor->rest(), 0, $digits);
+
+        return new Some((int) $number);
+    }
+}

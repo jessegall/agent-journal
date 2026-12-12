@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Lines\Parsing;
+
+use App\Engine\Shell\Lines\Argument;
+use App\Engine\Shell\Lines\ArgumentValue;
+use App\Engine\Shell\Lines\CommandSegment;
+use App\Engine\Shell\Lines\Enums\Join;
+use App\Engine\Shell\Lines\Parsing\Nodes\CommandListNode;
+use App\Engine\Shell\Lines\Parsing\Nodes\SimpleCommandNode;
+use App\Engine\Shell\Lines\Redirect;
+use App\Engine\Shell\Lines\SourceSpan;
+use PhpOption\Option;
+
+/**
+ * A simple command while its parser reads it: its assignments, program, arguments and redirects so far.
+ */
+final class SimpleCommandDraft
+{
+    private const string ASSIGNMENT = '/^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=/';
+
+    /**
+     * @var list<Argument>
+     */
+    private array $assignments = [];
+
+    /**
+     * @var list<Argument>
+     */
+    private array $arguments = [];
+
+    /**
+     * @var list<Redirect>
+     */
+    private array $redirects = [];
+
+    private int $end;
+
+    public function __construct(private readonly int $start)
+    {
+        $this->end = $start;
+    }
+
+    /**
+     * The offset the command starts at.
+     */
+    public function start(): int
+    {
+        return $this->start;
+    }
+
+    /**
+     * Adds an argument: an assignment while no program is read, the program or one of its arguments after.
+     */
+    public function addArgument(Argument $argument): void
+    {
+        if ($this->isLeadingAssignment($argument)) {
+            $this->assignments[] = $argument;
+        } else {
+            $this->arguments[] = $argument;
+        }
+
+        $this->end = $argument->span->end;
+    }
+
+    /**
+     * Adds a redirect.
+     */
+    public function addRedirect(Redirect $redirect): void
+    {
+        $this->redirects[] = $redirect;
+        $this->end = $redirect->span->end;
+    }
+
+    /**
+     * Whether the program is the only argument read so far, with nothing before it, as in a function definition.
+     */
+    public function hasOnlyProgram(): bool
+    {
+        return count($this->arguments) === 1 && $this->assignments === [] && $this->redirects === [];
+    }
+
+    /**
+     * Whether the last argument read is an assignment with nothing after its =, as before an array's (.
+     */
+    public function endsWithEmptyAssignment(): bool
+    {
+        $last = end($this->assignments);
+
+        if ($this->hasNoTrailingAssignment($last)) {
+            return false;
+        }
+
+        $text = $last->literal()->getOrElse('');
+
+        return str_ends_with($text, '=') && $last->span->end === $this->end;
+    }
+
+    /**
+     * The values of every argument that run commands.
+     *
+     * @return list<ArgumentValue>
+     */
+    public function substitutions(): array
+    {
+        $arguments = [
+            ...$this->assignments,
+            ...$this->arguments,
+            ...$this->redirectArguments(),
+        ];
+        $substitutions = [];
+
+        foreach ($arguments as $argument) {
+            array_push($substitutions, ...$argument->substitutions());
+        }
+
+        return $substitutions;
+    }
+
+    /**
+     * The simple command read, with the command lists of its substitutions.
+     *
+     * @param  list<CommandListNode>  $substitutions
+     * @return SimpleCommandNode
+     */
+    public function command(array $substitutions): SimpleCommandNode
+    {
+        $span = new SourceSpan($this->start, $this->end);
+        $program = Option::fromValue($this->arguments[0] ?? null);
+        $arguments = array_slice($this->arguments, 1);
+        $segment = new CommandSegment($span, $this->assignments, $program, $arguments, $this->redirects, Join::End);
+
+        return new SimpleCommandNode($segment, $substitutions);
+    }
+
+    /**
+     * Whether the argument assigns a variable, NAME=value.
+     */
+    private function isAssignment(Argument $argument): bool
+    {
+        $first = $argument->values[0] ?? null;
+        $text = $first === null ? '' : $first->text;
+
+        return $first !== null && ! $first->type->isQuoting() && preg_match(self::ASSIGNMENT, $text) === 1;
+    }
+
+    /**
+     * The arguments of every redirect that may run commands.
+     *
+     * @return list<Argument>
+     */
+    private function redirectArguments(): array
+    {
+        $arguments = [];
+
+        foreach ($this->redirects as $redirect) {
+            array_push($arguments, ...$redirect->commandArguments());
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * Whether the argument assigns a variable before any program is read.
+     *
+     * @phpstan-assert-if-true =array{} $this->arguments
+     *
+     * @return bool
+     */
+    private function isLeadingAssignment(Argument $argument): bool
+    {
+        return $this->arguments === [] && $this->isAssignment($argument);
+    }
+
+    /**
+     * Whether no assignment ends the arguments read so far.
+     *
+     * @phpstan-assert-if-false !=false $last
+     * @phpstan-assert-if-false =array{} $this->arguments
+     *
+     * @return bool
+     */
+    private function hasNoTrailingAssignment(mixed $last): bool
+    {
+        return $last === false || $this->arguments !== [];
+    }
+}
