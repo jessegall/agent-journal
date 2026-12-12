@@ -94,7 +94,8 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         }
 
         $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
-        $lines = array_values(array_filter(array_map(trim(...), preg_split('/\R/', $plain) ?: [])));
+        $rawLines = preg_split('/\R/', $plain) ?: [];
+        $lines = array_values(array_filter(array_map(trim(...), $rawLines)));
 
         if ($lines === []) {
             return self::NO_LOGIN;

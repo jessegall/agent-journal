@@ -231,7 +231,8 @@ final class LexingCursor
     {
         while ($this->peek() !== $closing) {
             $isEscape = $hasEscapes && $this->peek() === '\\';
-            $this->advanceOrRefuse($isEscape ? 2 : 1, $start, $reason);
+            $count = $isEscape ? 2 : 1;
+            $this->advanceOrRefuse($count, $start, $reason);
         }
     }
 
@@ -251,7 +252,8 @@ final class LexingCursor
     public function skipBlanks(): void
     {
         while ($this->isAtBlank() || $this->startsWith("\\\n")) {
-            $this->advance($this->isAtBlank() ? 1 : 2);
+            $count = $this->isAtBlank() ? 1 : 2;
+            $this->advance($count);
         }
     }
 

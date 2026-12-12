@@ -61,7 +61,7 @@ final readonly class HookCall
     {
         $folder = $this->payload['cwd'] ?? null;
 
-        return Option::fromValue(is_string($folder) ? $folder : null);
+        return Option::fromValue($folder)->filter(is_string(...));
     }
 
     /**

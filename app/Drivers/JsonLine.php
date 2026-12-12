@@ -31,8 +31,9 @@ final readonly class JsonLine
     public static function fromText(string $text): self
     {
         $value = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
+        $fields = is_array($value) ? $value : [];
 
-        return new self(is_array($value) ? $value : []);
+        return new self($fields);
     }
 
     /**

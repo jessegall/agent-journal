@@ -310,8 +310,9 @@ final class ScriptParser
     private static function linesOf(string $source): array
     {
         $lines = [];
+        $sourceLines = preg_split('/\R/', $source) ?: [];
 
-        foreach (preg_split('/\R/', $source) ?: [] as $index => $text) {
+        foreach ($sourceLines as $index => $text) {
             $trimmed = trim($text);
 
             if (self::isContent($trimmed)) {

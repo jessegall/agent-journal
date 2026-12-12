@@ -94,8 +94,9 @@ final class ActorFrame extends RootModel
     public static function pushOn(Actor $actor, string $type, array $data): self
     {
         $top = self::query()->ofActor($actor->getKey())->max('depth');
+        $depth = is_int($top) ? $top + 1 : 0;
 
-        return self::createAt($actor, is_int($top) ? $top + 1 : 0, $type, $data);
+        return self::createAt($actor, $depth, $type, $data);
     }
 
     /**
@@ -107,8 +108,9 @@ final class ActorFrame extends RootModel
     public static function pushUnder(Actor $actor, string $type, array $data): self
     {
         $bottom = self::query()->ofActor($actor->getKey())->min('depth');
+        $depth = is_int($bottom) ? $bottom - 1 : 0;
 
-        return self::createAt($actor, is_int($bottom) ? $bottom - 1 : 0, $type, $data);
+        return self::createAt($actor, $depth, $type, $data);
     }
 
     /**

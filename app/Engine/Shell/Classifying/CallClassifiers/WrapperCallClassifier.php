@@ -87,8 +87,9 @@ final readonly class WrapperCallClassifier implements CallClassifier
             if ($option->isEmpty()) {
                 return None::create();
             }
+            $count = $option->get()->takesNextArgument($cursor->text()) ? 2 : 1;
 
-            $cursor->advance($option->get()->takesNextArgument($cursor->text()) ? 2 : 1);
+            $cursor->advance($count);
         }
 
         return new Some($unresolved);

@@ -11,6 +11,11 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 - A closure that builds an object from several computed values is a private method too (`typedSecretAt(int $index): TypedSecret`).
 
 `tests/Architecture/InlineArgumentsTest.php` and `tests/Architecture/NestedClosuresTest.php` check this. `php tools/refactor hoist-arguments [--apply] [--list=<names file>] [--in=<folders>]` moves inline arguments into named variables, and lists those it cannot name or move safely. In the names file, each line is `<file>:<line> <name>`.
+- **Ternaries and yield from.** A ternary or a `yield from` stands alone: the whole value of an assignment, a return,
+  a yield, an array item, a match arm or an arrow function, never inside a larger expression such as an argument, the
+  start of a chain (`($a ? $b : $c)->run()`) or an operand. Write it as a local named for what it holds just before the
+  statement: `StandaloneTernaryValidator` lists each, and `php tools/refactor ternary-locals --list=<names file> --apply`
+  writes them, each line of the file `<file>:<line> <name>`.
 - A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
 - A fallback is never made only to be tested away in the next statement: write `getOrThrow(...)` or `?? throw` in
   place of the fallback and the if that throws, and a map that ends in the return where the if returns

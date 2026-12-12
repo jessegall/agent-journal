@@ -59,7 +59,8 @@ final readonly class ShellCallClassifier implements CallClassifier
         $cursor = $call->cursor();
 
         while ($cursor->isAt(...self::PLAIN_OPTIONS)) {
-            $cursor->advance($cursor->isAt('-o') ? 2 : 1);
+            $count = $cursor->isAt('-o') ? 2 : 1;
+            $cursor->advance($count);
         }
 
         return $cursor;

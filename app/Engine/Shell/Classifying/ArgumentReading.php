@@ -87,7 +87,8 @@ final class ArgumentReading
 
         array_push($this->seen, ...$options);
         $takesValue = end($options)->takesNextArgument($text);
-        $this->cursor->advance($takesValue ? 2 : 1);
+        $count = $takesValue ? 2 : 1;
+        $this->cursor->advance($count);
 
         return None::create();
     }

@@ -32,7 +32,8 @@ final class Mount extends Dto
         public readonly bool $isReadOnly,
         MountType|null $type = null,
     ) {
-        $this->type = $type ?? (str_starts_with($source, '/') ? MountType::Bind : MountType::Volume);
+        $sourceType = str_starts_with($source, '/') ? MountType::Bind : MountType::Volume;
+        $this->type = $type ?? $sourceType;
     }
 
     /**

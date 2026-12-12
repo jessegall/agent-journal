@@ -55,6 +55,7 @@ use Tools\Refactoring\PHP\Tools\SharedPrefixRenamer;
 use Tools\Refactoring\PHP\Tools\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\StoreCallInliner;
 use Tools\Refactoring\PHP\Tools\StoreInterfaceWriter;
+use Tools\Refactoring\PHP\Tools\TernaryLocalWriter;
 use Tools\Refactoring\PHP\Tools\TernaryNamer;
 use Tools\Refactoring\PHP\Tools\TestedFallbackRemover;
 use Tools\Refactoring\PHP\Tools\TestNameRenamer;
@@ -130,6 +131,7 @@ final class RefactorToolRegistry
         'guideline-code' => GuidelineCode::class,
         'name-closures' => ClosureNamer::class,
         'name-ternaries' => TernaryNamer::class,
+        'ternary-locals' => TernaryLocalWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'rename-member' => RenameMember::class,
         'hoist-arguments' => ArgumentHoister::class,
