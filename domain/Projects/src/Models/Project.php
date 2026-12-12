@@ -11,10 +11,11 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\ProjectListItemData;
+use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -64,12 +65,6 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
-
-    private const string READER_FOLDER = 'Folder';
-
-    private const string READER_LINK_LINE = 'Run in your folder';
-
-    private const string READER_LINKED_FOLDER = 'Linked folder';
 
     // ----------[ Constructors ]----------
 
@@ -187,20 +182,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $line = $this->linkCommand();
-        $linkedFolder = $this->linkedFolder();
-
-        $reader = RecordReaderData::titled($this->name)
-            ->withMeta("Project {$this->number}")
-            ->withField(self::READER_FOLDER, $this->folder)
-            ->withFieldWhenSet(self::READER_LINK_LINE, $line)
-            ->withFieldWhenSet(self::READER_LINKED_FOLDER, $linkedFolder);
-
-        foreach ($this->linkStatus() as $status) {
-            $reader = $reader->withState($status->label(), $status->tone());
-        }
-
-        return $reader;
+        return ProjectReaderData::from($this);
     }
 
     /**
@@ -238,15 +220,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('projects.show', $this->id);
-
-        $item = ListPageItemData::of($this->id, $this->name, Icon::Project, $href)->withLine($this->folder);
-
-        foreach ($this->linkStatus() as $status) {
-            $item = $status->markOn($item);
-        }
-
-        return $item;
+        return ProjectListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -276,7 +250,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<string>
      */
-    private function linkCommand(): Option
+    public function linkCommand(): Option
     {
         return $this->currentLink()->flatMap(self::codeOf(...))->map(self::linkCommandFor(...));
     }
@@ -286,7 +260,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<ProjectLinkStatus>
      */
-    private function linkStatus(): Option
+    public function linkStatus(): Option
     {
         return $this->currentLink()->map(self::statusOf(...));
     }
@@ -304,7 +278,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<string>
      */
-    private function linkedFolder(): Option
+    public function linkedFolder(): Option
     {
         return $this->currentLink()->flatMap(self::folderOf(...));
     }

@@ -11,16 +11,16 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileListItemData;
+use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
-use Domain\Profiles\Http\ProfileEditForm;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -65,10 +65,6 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
-
-    private const string READER_PROGRAM = 'Program';
-
-    private const string READER_MODEL = 'Model';
 
     /**
      * The values a new row starts with.
@@ -161,14 +157,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $form = ProfileEditForm::of($this->asResource());
-
-        return RecordReaderData::titled($this->name)
-            ->withMeta("Profile {$this->number}")
-            ->withField(self::READER_PROGRAM, $this->program)
-            ->withField(self::READER_MODEL, $this->model)
-            ->withMarkdownBody($this->brief)
-            ->withPrimaryFormAction(ProfileEditForm::LABEL, $form);
+        return ProfileReaderData::from($this);
     }
 
     /**
@@ -176,10 +165,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('profiles.show', $this->id);
-
-        return ListPageItemData::of($this->id, $this->name, Icon::Profiles, $href)
-            ->withLine("{$this->program} · {$this->model}");
+        return ProfileListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

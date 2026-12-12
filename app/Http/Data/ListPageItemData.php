@@ -28,15 +28,15 @@ class ListPageItemData extends JournalData
     /**
      * An item with its key, label, icon and address, and no line yet.
      */
-    public static function of(string $key, string $label, Icon $icon, string $href): self
+    public static function of(string $key, string $label, Icon $icon, string $href): static
     {
-        return self::from(['key' => $key, 'label' => $label, 'line' => null, 'href' => $href, 'icon' => $icon]);
+        return static::from(['key' => $key, 'label' => $label, 'line' => null, 'href' => $href, 'icon' => $icon]);
     }
 
     /**
      * The item with a line under its label.
      */
-    public function withLine(string $line): self
+    public function withLine(string $line): static
     {
         return clone ($this, ['line' => $line]);
     }
@@ -44,7 +44,7 @@ class ListPageItemData extends JournalData
     /**
      * The item with a mark on its icon, such as busy for an unread notification, and the word that reads it.
      */
-    public function withMark(string $mark, string $label): self
+    public function withMark(string $mark, string $label): static
     {
         return clone ($this, ['mark' => $mark, 'markLabel' => $label]);
     }

@@ -12,10 +12,11 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Data\QuestionListItemData;
+use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionCreated;
@@ -60,10 +61,6 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 60;
-
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_ANSWER = 'Answer';
 
     /**
      * The values a new row starts with.
@@ -152,11 +149,7 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Question {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withFieldWhenSet(self::READER_ANSWER, $this->answer)
-            ->withBody($this->context);
+        return QuestionReaderData::from($this);
     }
 
     /**
@@ -164,11 +157,7 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('questions.show', $this->id);
-        $label = "#{$this->number} {$this->title}";
-
-        return ListPageItemData::of($this->id, $label, Icon::Speech, $href)
-            ->withLine($this->status->value);
+        return QuestionListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

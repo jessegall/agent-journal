@@ -13,10 +13,11 @@ use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Data\IntegrationAccountListItemData;
+use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dtos\GithubIdentity;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
@@ -176,21 +177,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     public function toRecordReader(): RecordReaderData
     {
-        $reader = RecordReaderData::titled($this->provider->label())
-            ->withMeta("Integration {$this->number}")
-            ->withState($this->status->label(), $this->status->tone())
-            ->withFieldWhenSet('Connected as', $this->login)
-            ->withFieldWhenSet('Run this line to connect', $this->connect_command);
-
-        $reader = $this->status->withActionsOn($reader, $this->asResource());
-
-        $lines = $this->importLines();
-
-        if ($lines === []) {
-            return $reader;
-        }
-
-        return $reader->withSection('Imports', $lines);
+        return IntegrationAccountReaderData::from($this);
     }
 
     /**
@@ -198,11 +185,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('integrations.show', $this->id);
-        $label = $this->provider->label();
-        $item = ListPageItemData::of($this->id, $label, Icon::Github, $href);
-
-        return $item->withLine($this->login->getOrElse('Waiting for its token'));
+        return IntegrationAccountListItemData::from($this);
     }
 
     // ----------[ Accessors ]----------
@@ -304,7 +287,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      *
      * @return list<ReaderLineData>
      */
-    private function importLines(): array
+    public function importLines(): array
     {
         return $this->imports()->newestNumberFirst()->get()->map(self::lineOf(...))->values()->all();
     }

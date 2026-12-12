@@ -11,17 +11,17 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\SkillListItemData;
+use Domain\Skills\Data\SkillReaderData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
-use Domain\Skills\Http\SkillRequirement;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -178,15 +178,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $toggle = SkillRequirement::of($this->is_required);
-        $form = $toggle->formFor($this->asResource());
-
-        return RecordReaderData::titled($this->name)
-            ->withMeta("Skill {$this->number}")
-            ->withSubtitle($this->description)
-            ->withState($toggle->stateLabel(), $toggle->tone())
-            ->withMarkdownBody($this->body)
-            ->withSecondaryFormAction($toggle->label(), $form);
+        return SkillReaderData::from($this);
     }
 
     /**
@@ -194,10 +186,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('skills.show', $this->id);
-
-        return ListPageItemData::of($this->id, $this->name, Icon::Book, $href)
-            ->withLine($this->description);
+        return SkillListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

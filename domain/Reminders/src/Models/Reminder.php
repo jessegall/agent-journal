@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\ReminderListItemData;
+use Domain\Reminders\Data\ReminderReaderData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderCreated;
@@ -57,10 +58,6 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 400;
-
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_DUE = 'Due';
 
     /**
      * The values a new row starts with.
@@ -145,10 +142,7 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Reminder {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withField(self::READER_DUE, $this->due_at->toIso8601String());
+        return ReminderReaderData::from($this);
     }
 
     /**
@@ -156,17 +150,7 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('reminders.show', $this->id);
-        $dueAt = $this->due_at->toIso8601String();
-        $state = $this->status->label();
-
-        return ReminderListItemData::from([
-            'key' => $this->id,
-            'label' => $this->title,
-            'href' => $href,
-            'dueAt' => $dueAt,
-            'state' => $state,
-        ]);
+        return ReminderListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

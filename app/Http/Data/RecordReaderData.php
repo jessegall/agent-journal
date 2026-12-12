@@ -14,12 +14,12 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record as the reader beside its list shows it: a line above its title, its title, a line under it, its state,
- * its actions with the forms they open, its fields, a body of text and titled sections of lines. Built from its title
- * with the `with` methods, each giving a new reader.
+ * One record as the reader beside its list shows it: its title, the lines around it, its state, actions, fields, body
+ * and sections. Built from its title with the `with` methods, each giving a new reader, in a domain subclass's
+ * from<Model>() method.
  */
 #[TypeScript]
-final class RecordReaderData extends JournalData
+class RecordReaderData extends JournalData
 {
     /**
      * @param  list<ReaderFieldData>  $fields
@@ -50,15 +50,15 @@ final class RecordReaderData extends JournalData
     /**
      * A reader of the record with this title and nothing else yet.
      */
-    public static function titled(string $title): self
+    public static function titled(string $title): static
     {
-        return new self($title);
+        return static::from(['title' => $title]);
     }
 
     /**
      * The reader with a line above its title, such as the record's number.
      */
-    public function withMeta(string $meta): self
+    public function withMeta(string $meta): static
     {
         return clone ($this, ['meta' => $meta]);
     }
@@ -66,7 +66,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with the record's state as a badge.
      */
-    public function withState(string $label, StateTone $tone): self
+    public function withState(string $label, StateTone $tone): static
     {
         $state = ReaderStateData::from(['label' => $label, 'tone' => $tone]);
 
@@ -76,7 +76,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with one more leading action, opening its form.
      */
-    public function withPrimaryFormAction(string $label, CreationFormData $form): self
+    public function withPrimaryFormAction(string $label, CreationFormData $form): static
     {
         $action = PageActionData::dialog($label, $form->dialog);
 
@@ -86,7 +86,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with one more plain action, opening its form.
      */
-    public function withSecondaryFormAction(string $label, CreationFormData $form): self
+    public function withSecondaryFormAction(string $label, CreationFormData $form): static
     {
         $action = PageActionData::dialog($label, $form->dialog);
 
@@ -96,7 +96,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with a line under its title.
      */
-    public function withSubtitle(string $subtitle): self
+    public function withSubtitle(string $subtitle): static
     {
         return clone ($this, ['subtitle' => $subtitle]);
     }
@@ -104,7 +104,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with one more labelled value.
      */
-    public function withField(string $label, string $value): self
+    public function withField(string $label, string $value): static
     {
         $field = ReaderFieldData::from(['label' => $label, 'value' => $value]);
 
@@ -115,9 +115,9 @@ final class RecordReaderData extends JournalData
      * The reader with one more labelled value when the record has it.
      *
      * @param  Option<string>  $value
-     * @return self
+     * @return static
      */
-    public function withFieldWhenSet(string $label, Option $value): self
+    public function withFieldWhenSet(string $label, Option $value): static
     {
         $reader = $this;
 
@@ -131,7 +131,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with its body of text.
      */
-    public function withBody(string $body): self
+    public function withBody(string $body): static
     {
         return clone ($this, ['body' => $body]);
     }
@@ -139,7 +139,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with a body of Markdown, drawn as safe HTML.
      */
-    public function withMarkdownBody(string $markdown): self
+    public function withMarkdownBody(string $markdown): static
     {
         $html = SafeMarkdown::htmlOf($markdown);
 
@@ -150,9 +150,9 @@ final class RecordReaderData extends JournalData
      * The reader with one more titled section of lines.
      *
      * @param  list<ReaderLineData>  $lines
-     * @return self
+     * @return static
      */
-    public function withSection(string $title, array $lines): self
+    public function withSection(string $title, array $lines): static
     {
         $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
 
@@ -162,7 +162,7 @@ final class RecordReaderData extends JournalData
     /**
      * The reader with one more item at the end of one of its lists.
      */
-    private function withAppended(string $list, Data $item): self
+    private function withAppended(string $list, Data $item): static
     {
         return clone ($this, [$list => [...$this->{$list}, $item]]);
     }

@@ -11,17 +11,17 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Data\NotificationListItemData;
+use Domain\Notifications\Data\NotificationReaderData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Exceptions\NotificationRefused;
-use Domain\Notifications\Http\NotificationAction;
 use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -61,8 +61,6 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
-
-    private const string READER_RECIPIENT = 'For';
 
     /**
      * The values a new row starts with.
@@ -151,13 +149,7 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
      */
     public function toRecordReader(): RecordReaderData
     {
-        $reader = RecordReaderData::titled($this->title)
-            ->withMeta("Notification {$this->number}")
-            ->withState($this->status->label(), $this->status->tone())
-            ->withField(self::READER_RECIPIENT, $this->recipient)
-            ->withMarkdownBody($this->text);
-
-        return NotificationAction::offeredFor($this->status)->addTo($reader, $this->id);
+        return NotificationReaderData::from($this);
     }
 
     /**
@@ -165,10 +157,7 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('notifications.show', $this->id);
-        $item = ListPageItemData::of($this->id, $this->title, Icon::Activity, $href)->withLine($this->text);
-
-        return $this->status->markOn($item);
+        return NotificationListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

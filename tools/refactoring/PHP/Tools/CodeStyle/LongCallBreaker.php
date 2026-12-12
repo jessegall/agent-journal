@@ -13,9 +13,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Breaks each PHP line wider than 120 characters at the opening bracket of its widest call or signature, and each new
- * with more than two arguments passed to a returned or yielded call, so each argument stands on a line of its own.
- * Lines that are conditions, strings or comments are left for a user.
+ * Breaks each PHP line wider than 120 characters, a chain of method calls one call to a line and any other at its
+ * widest call or signature, and opens each new with more than two arguments in a returned or yielded call. Lines that
+ * are conditions, strings or comments are left for a user.
  */
 final class LongCallBreaker extends RefactorTool
 {
@@ -57,8 +57,17 @@ final class LongCallBreaker extends RefactorTool
 
         $tokens = self::tokensOf($source);
         $breaks = [];
+        $chainBreaks = [];
 
         foreach ($long as $lineNumber) {
+            $arrows = self::chainArrowsOn($tokens, $lineNumber);
+
+            if ($arrows !== []) {
+                $chainBreaks += array_fill_keys($arrows, self::indentOf($tokens, $arrows[0]));
+
+                continue;
+            }
+
             $open = self::widestGroupOpening($tokens, $lineNumber);
 
             if ($open !== null) {
@@ -70,11 +79,53 @@ final class LongCallBreaker extends RefactorTool
             $breaks[$open] = true;
         }
 
-        if ($breaks === []) {
+        if ($breaks === [] && $chainBreaks === []) {
             return;
         }
 
-        $file->rewriteText(self::broken($tokens, $breaks));
+        $file->rewriteText(self::broken($tokens, $breaks, $chainBreaks));
+    }
+
+    /**
+     * The arrow of each call after the first in a chain of two or more method calls that stands on the line outside any
+     * bracket; none when the line holds no such chain.
+     *
+     * @param  list<PhpToken>  $tokens
+     * @return list<int>
+     */
+    private static function chainArrowsOn(array $tokens, int $lineNumber): array
+    {
+        $arrows = [];
+        $depth = 0;
+        $previous = null;
+
+        foreach ($tokens as $index => $token) {
+            if ($token->line < $lineNumber) {
+                continue;
+            }
+
+            if ($token->line > $lineNumber) {
+                break;
+            }
+
+            $depth += self::isOpening($token) ? 1 : 0;
+            $depth -= self::isClosing($token) ? 1 : 0;
+            $isArrow = $token->id === T_OBJECT_OPERATOR || $token->id === T_NULLSAFE_OBJECT_OPERATOR;
+
+            if ($isArrow && $depth === 0 && $previous !== null && self::isCharacter($previous, ')')) {
+                $arrows[] = $index;
+            }
+
+            if ($token->id !== T_WHITESPACE) {
+                $previous = $token;
+            }
+        }
+
+        if (count($arrows) >= 2) {
+            return $arrows;
+        }
+
+        return [];
     }
 
     /**
@@ -82,9 +133,10 @@ final class LongCallBreaker extends RefactorTool
      *
      * @param  list<PhpToken>  $tokens
      * @param  array<int, true>  $breaks  the index of each opening bracket
+     * @param  array<int, string>  $chainBreaks  the index of each chain arrow, with the indentation of its line
      * @return string
      */
-    private static function broken(array $tokens, array $breaks): string
+    private static function broken(array $tokens, array $breaks, array $chainBreaks): string
     {
         $closings = [];
         $commas = [];
@@ -124,6 +176,10 @@ final class LongCallBreaker extends RefactorTool
 
             if (isset($closings[$index])) {
                 $rewritten .= "\n".$closings[$index];
+            }
+
+            if (isset($chainBreaks[$index])) {
+                $rewritten = rtrim($rewritten, ' ')."\n".$chainBreaks[$index].'    ';
             }
 
             $rewritten .= $token->text;
@@ -481,6 +537,11 @@ final class LongCallBreaker extends RefactorTool
                         'a new with more than two arguments in a returned call gets each argument on a line',
                         new LongCallBreaker(),
                         ['tests/Fixtures/RefactorTools/BreakLongCalls/Reply.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a long chain of method calls gets one call to a line',
+                        new LongCallBreaker(),
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php'],
                     ),
                     new ToolFixtureCase(
                         'a long condition is left for a user',

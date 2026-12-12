@@ -59,7 +59,9 @@ lists and how; the base pages the query in the database, and makes items of only
 - `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.
 - The items: a listed model implements `ListedRecord` (`toListItem()`: key, label, line, address, icon, state mark),
-  and the base makes the items of the one page it fetched. A page that lists a model its own way, such as Chat listing
+  and the base makes the items of the one page it fetched. The model never builds the item itself: `toListItem()` is
+  `return AgentListItemData::from($this);`, and the domain's `AgentListItemData extends ListPageItemData` builds it in
+  its magic `fromAgent(Agent $agent)` (`RecordDataValidator`, `php tools/refactor record-data --apply`). A page that lists a model its own way, such as Chat listing
   inboxes as chats, overrides `itemOf()`. An item component's data extends `ListPageItemData`.
 - `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
@@ -147,8 +149,9 @@ final class ProjectRequest extends RecordRequest
     }
 }
 ```
-- A record that shows in the library's record reader implements `ReadableRecord` (`toRecordReader()`, built with
-  `RecordReaderData`'s builder); a show page fills its reader with `#[RecordReader(<Model>Request::class)]`, uses
+- A record that shows in the library's record reader implements `ReadableRecord`: `toRecordReader()` is
+  `return AgentReaderData::from($this);`, and the domain's `AgentReaderData extends RecordReaderData` builds the
+  reader with `RecordReaderData`'s builder in its magic `fromAgent(Agent $agent)`; a show page fills its reader with `#[RecordReader(<Model>Request::class)]`, uses
   `HasRecordReader`, and needs no resolver of its own.
 - The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
   as `relativeComponent('<path>')` from its owner's `resources/js` folder.

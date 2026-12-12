@@ -24,6 +24,7 @@ use Tests\Architecture\Validators\Architecture\SilentMutationScan;
 use Tests\Architecture\Validators\Architecture\StackWriteScan;
 use Tests\Architecture\Validators\Architecture\StateBehaviourScan;
 use Tests\Architecture\Validators\Architecture\StateEffectScan;
+use Tests\Architecture\Validators\Architecture\StateSectionValidator;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
 use Tests\Architecture\Validators\Architecture\StaticFactoryScan;
 use Tests\Architecture\Validators\Architecture\StatusNamedStateScan;
@@ -85,7 +86,6 @@ use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
-use Tests\Architecture\Validators\Architecture\StateSectionValidator;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
@@ -164,6 +164,7 @@ use Tests\Architecture\Validators\Models\MorphKeyScan;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
 use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
+use Tests\Architecture\Validators\Models\RecordDataValidator;
 use Tests\Architecture\Validators\Models\RedundantScopeValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
@@ -416,6 +417,7 @@ final class CodeValidatorRegistry
         JournalBaseValidator::class,
         HandBuiltValueValidator::class,
         StateSectionValidator::class,
+        RecordDataValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

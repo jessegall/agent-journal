@@ -6,6 +6,7 @@ namespace Domain\Reminders\Data;
 
 use App\Http\Data\ListPageItemData;
 use App\Http\Enums\Icon;
+use Domain\Reminders\Models\Reminder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,5 +23,25 @@ final class ReminderListItemData extends ListPageItemData
         public readonly string $state,
     ) {
         parent::__construct(key: $key, label: $label, line: null, href: $href, icon: Icon::Reminder);
+    }
+
+    /**
+     * The reminder as an item of the reminders list.
+     */
+    public static function fromReminder(Reminder $reminder): ListPageItemData
+    {
+        $href = route('reminders.show', $reminder->id);
+        $dueAt = $reminder->due_at->toIso8601String();
+        $state = $reminder->status->label();
+
+        return self::from(
+            [
+                'key' => $reminder->id,
+                'label' => $reminder->title,
+                'href' => $href,
+                'dueAt' => $dueAt,
+                'state' => $state,
+            ],
+        );
     }
 }

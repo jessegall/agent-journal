@@ -22,16 +22,16 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Agents\Data\AgentListItemData;
+use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -79,12 +79,6 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      * The start of the name an agent gets when none is given, before its number.
      */
     private const string DEFAULT_NAME_PREFIX = 'Agent ';
-
-    private const string READER_DRIVER = 'Driver';
-
-    private const string READER_MODEL = 'Model';
-
-    private const string READER_EFFORT = 'Effort';
 
     /**
      * The folder the agent works in inside its container: the agent image's scratch folder.
@@ -180,15 +174,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $agent = $this->asResource();
-
-        return RecordReaderData::titled($this->name)
-            ->withMeta("Agent {$this->number}")
-            ->withField(self::READER_DRIVER, $this->driver::key())
-            ->withField(self::READER_MODEL, $this->model->key())
-            ->withField(self::READER_EFFORT, $this->effort->key())
-            ->withPrimaryFormAction(AgentFormFactory::RENAME, AgentFormFactory::rename($agent))
-            ->withSecondaryFormAction(AgentFormFactory::DELETE, AgentFormFactory::delete($agent));
+        return AgentReaderData::from($this);
     }
 
     /**
@@ -196,10 +182,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('agents.show', $this->id);
-
-        return ListPageItemData::of($this->id, $this->name, Icon::Agents, $href)
-            ->withLine("{$this->driver::key()} · {$this->model->key()}");
+        return AgentListItemData::from($this);
     }
 
     /**

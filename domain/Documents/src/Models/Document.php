@@ -12,17 +12,17 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\DocumentListItemData;
+use Domain\Documents\Data\DocumentReaderData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
-use Domain\Documents\Http\DocumentAction;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -72,10 +72,6 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         'abstract',
         'body',
     ];
-
-    private const string READER_REVISION = 'Revision';
-
-    private const string READER_HISTORY = 'History';
 
     private const int TITLE_MAX_LENGTH = 200;
 
@@ -173,17 +169,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $reader = RecordReaderData::titled($this->title)
-            ->withMeta("Doc {$this->number}")
-            ->withSubtitle($this->abstract)
-            ->withState($this->status->label(), $this->status->tone())
-            ->withMarkdownBody($this->body)
-            ->withField(self::READER_REVISION, $this->latestRevisionNumber())
-            ->withSection(self::READER_HISTORY, $this->revisionLines());
-
-        $actions = DocumentAction::offeredFor($this->status);
-
-        return array_reduce($actions, $this->withAction(...), $reader);
+        return DocumentReaderData::from($this);
     }
 
     /**
@@ -191,11 +177,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('documents.show', $this->id);
-        $line = "Doc {$this->number} · {$this->abstract}";
-
-        return ListPageItemData::of($this->id, $this->title, Icon::Documents, $href)
-            ->withLine($line);
+        return DocumentListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -229,22 +211,10 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         $query->orderByDesc('number');
     }
 
-    // ----------[ Scopes ]----------
-
-    /**
-     * The reader with one action of the document on it.
-     */
-    private function withAction(RecordReaderData $reader, DocumentAction $action): RecordReaderData
-    {
-        $resource = $this->asResource();
-
-        return $action->addTo($reader, $resource);
-    }
-
     /**
      * The number of the document's newest revision, as the reader shows it.
      */
-    private function latestRevisionNumber(): string
+    public function latestRevisionNumber(): string
     {
         $newest = (int) $this->revisions()->max('number');
 
@@ -256,7 +226,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return list<ReaderLineData>
      */
-    private function revisionLines(): array
+    public function revisionLines(): array
     {
         return $this->revisions()->newestNumberFirst()->get()->map->toReaderLine()->values()->all();
     }

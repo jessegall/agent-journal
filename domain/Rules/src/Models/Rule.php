@@ -12,17 +12,17 @@ use App\Engine\Domains\RootModel;
 use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\RuleListItemData;
+use Domain\Rules\Data\RuleReaderData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleCreated;
 use Domain\Rules\Events\RuleDeleted;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
-use Domain\Rules\Http\RuleAction;
 use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -136,13 +136,7 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $reader = RecordReaderData::titled($this->text)
-            ->withMeta("Rule {$this->number}")
-            ->withState($this->status->label(), $this->status->tone());
-
-        $actions = RuleAction::offeredFor($this->status);
-
-        return array_reduce($actions, $this->withAction(...), $reader);
+        return RuleReaderData::from($this);
     }
 
     /**
@@ -158,11 +152,7 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('rules.show', $this->id);
-        $line = "Rule {$this->number} · {$this->status->label()}";
-
-        return ListPageItemData::of($this->id, $this->text, Icon::Lines, $href)
-            ->withLine($line);
+        return RuleListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -207,13 +197,5 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     protected function activeOldestFirst(Builder $query): void
     {
         $query->where('status', RuleStatus::Active)->orderBy('number');
-    }
-
-    /**
-     * The reader with one action of the rule on it.
-     */
-    private function withAction(RecordReaderData $reader, RuleAction $action): RecordReaderData
-    {
-        return $action->addTo($reader, $this->id, $this->number);
     }
 }

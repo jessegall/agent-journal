@@ -49,9 +49,9 @@ use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerStepSpacer;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
+use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
 use Tools\Refactoring\PHP\Tools\Domains\StoreCallInliner;
 use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
-use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
 use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
@@ -66,6 +66,7 @@ use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
+use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
@@ -151,6 +152,7 @@ final class RefactorToolRegistry
         'handler-steps' => HandlerStepSpacer::class,
         'tool-data' => ToolDataWriter::class,
         'state-sections' => StateSectionSorter::class,
+        'record-data' => RecordDataWriter::class,
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,

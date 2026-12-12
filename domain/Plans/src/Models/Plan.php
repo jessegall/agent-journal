@@ -11,10 +11,11 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\PlanListItemData;
+use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCreated;
@@ -22,7 +23,6 @@ use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
-use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -70,8 +70,6 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
-
-    private const string READER_PROGRESS = 'Progress';
 
     /**
      * The values a new row starts with.
@@ -180,19 +178,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $this->loadCount($this->taskProgressCounts());
-        $phases = $this->phases()->inOrder()->with('phaseTasks.task')->get()->all();
-
-        $reader = RecordReaderData::titled($this->title)
-            ->withMeta("Plan {$this->number}")
-            ->withState($this->status->label(), $this->status->tone())
-            ->withField(self::READER_PROGRESS, $this->progressLine())
-            ->withBody($this->brief);
-
-        $reader = array_reduce($phases, self::withPhase(...), $reader);
-        $actions = PlanStatusAction::offeredFor($this->status);
-
-        return array_reduce($actions, $this->withAction(...), $reader);
+        return PlanReaderData::from($this);
     }
 
     /**
@@ -200,12 +186,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $label = "Plan {$this->number} · {$this->title}";
-        $href = route('plans.show', $this->id);
-        $progress = $this->progressLine();
-
-        return ListPageItemData::of($this->id, $label, Icon::Flag, $href)
-            ->withLine($progress);
+        return PlanListItemData::from($this);
     }
 
     /**
@@ -271,7 +252,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     /**
      * How far the plan has come, as its row shows it.
      */
-    private function progressLine(): string
+    public function progressLine(): string
     {
         return match (true) {
             $this->status === PlanStatus::Cancelled => 'Cancelled',
@@ -285,28 +266,12 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return array<int|string, string|callable>
      */
-    private function taskProgressCounts(): array
+    public function taskProgressCounts(): array
     {
         return [
             'phaseTasks as task_count',
             'phaseTasks as finished_task_count' => self::finishedOnly(...),
         ];
-    }
-
-    /**
-     * The reader with one phase on it: its goal and its tasks.
-     */
-    private static function withPhase(RecordReaderData $reader, Phase $phase): RecordReaderData
-    {
-        return $reader->withSection($phase->heading(), $phase->readerLines());
-    }
-
-    /**
-     * The reader with one action of the plan on it.
-     */
-    private function withAction(RecordReaderData $reader, PlanStatusAction $action): RecordReaderData
-    {
-        return $action->addTo($reader, $this->id, $this->number);
     }
 
     /**

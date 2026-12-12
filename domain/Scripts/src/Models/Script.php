@@ -8,13 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\ScriptListItemData;
+use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
@@ -56,10 +56,6 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
-
-    private const string READER_META = 'Script';
-
-    private const string RENAME = 'Rename';
 
     // ----------[ Constructors ]----------
 
@@ -123,11 +119,7 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $rename = CreationFormData::rename('scripts.rename', $this->name, 'name', route('scripts.update', $this->id));
-
-        return RecordReaderData::titled($this->name)
-            ->withMeta(self::READER_META)
-            ->withSecondaryFormAction(self::RENAME, $rename);
+        return ScriptReaderData::from($this);
     }
 
     /**
@@ -135,9 +127,7 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('scripts.show', $this->id);
-
-        return ListPageItemData::of($this->id, $this->name, Icon::Command, $href);
+        return ScriptListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------

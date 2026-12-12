@@ -11,10 +11,11 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrollListData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\InboxListItemData;
+use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxCreated;
@@ -23,7 +24,6 @@ use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\Http\InboxFormFactory;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -72,8 +72,6 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'label';
 
     private const string READER_MESSAGES = 'Messages';
-
-    private const string READER_META = 'Inbox';
 
     /**
      * The most messages one page of the inbox's reader shows; scrolling down reads the next page.
@@ -206,14 +204,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-
-        $inbox = $this->asResource();
-
-        return RecordReaderData::titled($this->label)
-            ->withMeta(self::READER_META)
-            ->withPrimaryFormAction(InboxFormFactory::WRITE, InboxFormFactory::writeForm($inbox))
-            ->withSecondaryFormAction(InboxFormFactory::RENAME, InboxFormFactory::renameForm($inbox))
-            ->withSecondaryFormAction(InboxFormFactory::DELETE, InboxFormFactory::deleteForm($inbox));
+        return InboxReaderData::from($this);
     }
 
     /**
@@ -237,7 +228,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, $this->label, Icon::Speech, route('inboxes.show', $this->id));
+        return InboxListItemData::from($this);
     }
 
     /**

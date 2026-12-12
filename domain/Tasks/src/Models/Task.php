@@ -12,17 +12,17 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\TaskListItemData;
+use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
-use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -72,12 +72,6 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
-
-    private const string READER_RESULT = 'Result';
-
-    private const string READER_CANCEL_REASON = 'Cancelled because';
-
-    private const string READER_LOG = 'Log';
 
     /**
      * The values a new row starts with.
@@ -168,18 +162,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $lines = $this->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
-
-        $reader = RecordReaderData::titled($this->title)
-            ->withMeta("Task {$this->number}")
-            ->withState($this->status->label(), $this->status->tone())
-            ->withFieldWhenSet($this->outcomeLabel(), $this->outcome)
-            ->withBody($this->brief)
-            ->withSection(self::READER_LOG, $lines);
-
-        $actions = TaskStatusAction::offeredFor($this->status);
-
-        return array_reduce($actions, $this->withAction(...), $reader);
+        return TaskReaderData::from($this);
     }
 
     /**
@@ -187,12 +170,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('tasks.show', $this->id);
-        $label = "Task {$this->number} · {$this->title}";
-        $standing = $this->status->label();
-
-        return ListPageItemData::of($this->id, $label, Icon::Todos, $href)
-            ->withLine($standing);
+        return TaskListItemData::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -317,25 +295,5 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     private function isChangedAfterEnd(TaskStatus $status): bool
     {
         return $this->status->isEnded() && $status !== TaskStatus::Open;
-    }
-
-    /**
-     * The reader with one action of the task on it.
-     */
-    private function withAction(RecordReaderData $reader, TaskStatusAction $action): RecordReaderData
-    {
-        return $action->addTo($reader, $this->id, $this->number);
-    }
-
-    /**
-     * What the reader calls the task's outcome: why it was cancelled, or its result.
-     */
-    private function outcomeLabel(): string
-    {
-        if ($this->status === TaskStatus::Cancelled) {
-            return self::READER_CANCEL_REASON;
-        }
-
-        return self::READER_RESULT;
     }
 }

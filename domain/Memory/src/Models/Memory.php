@@ -11,10 +11,11 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\MemoryListItemData;
+use Domain\Memory\Data\MemoryReaderData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Enums\MemoryStatus;
@@ -68,10 +69,6 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     private const int WEIGHT_LOWEST = 0;
 
     private const int WEIGHT_HIGHEST = 9;
-
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_WEIGHT = 'Weight';
 
     /**
      * The values a new row starts with.
@@ -195,10 +192,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Memory {$this->number}")
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withField(self::READER_WEIGHT, (string) $this->weight)
-            ->withBody($this->text);
+        return MemoryReaderData::from($this);
     }
 
     /**
@@ -206,12 +200,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        $href = route('memories.show', $this->id);
-        $standing = $this->status === MemoryStatus::Faded ? 'Faded' : "Weight {$this->weight}";
-        $line = "Memory {$this->number} · {$standing}";
-
-        return ListPageItemData::of($this->id, $this->text, Icon::Bulb, $href)
-            ->withLine($line);
+        return MemoryListItemData::from($this);
     }
 
     // ----------[ Asserts ]----------
