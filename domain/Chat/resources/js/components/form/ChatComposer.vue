@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Chip from "@components/display/Chip.vue";
@@ -47,8 +47,12 @@ const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
 const hasText = computed(() => body.value.trim() !== "");
 
 function focusField(): void {
-    (field.value?.$el as HTMLElement | undefined)?.focus();
+    field.value?.focus();
 }
+
+// The composer takes the keyboard when the chat opens, so typing goes straight into a message.
+onMounted(focusField);
+defineExpose({ focus: focusField });
 
 function send(): void {
     if (hasText.value) emit("send");

@@ -180,8 +180,15 @@ async function openAtFirstUnread(): Promise<void> {
     conversation.value?.scrollTo({ top: conversation.value.scrollHeight, behavior: "instant" });
 }
 
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
+
 onMounted(openAtFirstUnread);
 watch(() => props.layout.currentKey, openAtFirstUnread);
+// Switching to another chat's tab hands the keyboard to its composer.
+watch(
+    () => props.layout.currentKey,
+    () => composer.value?.focus(),
+);
 
 // The panel shows what the agent did, so it reads again each time the conversation changes while it is open.
 watch(openPanel, readPanel);
@@ -254,6 +261,7 @@ watch(() => props.entries, markRead, { immediate: true });
             <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
             <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
                 <ChatComposer
+                    ref="composer"
                     v-model="form.body"
                     v-model:files="form.files"
                     :placeholder="layout.composerPlaceholder"
