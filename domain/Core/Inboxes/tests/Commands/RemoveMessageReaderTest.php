@@ -19,11 +19,16 @@ final class RemoveMessageReaderTest extends EngineTestCase
 {
     public function test_a_read_message_becomes_unread(): void
     {
-        $writer = $this->actor();
-        $inbox = $this->inboxWith($writer);
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($writer, $this->actor());
         $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Seen']));
-        $inboxes->readMessage($inbox->id, $message->id);
+
+        $message = $this->asActor(
+            $writer,
+            fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Seen'])),
+        );
+
+        $inboxes->read($inbox->id);
         $this->recordEvents();
 
         $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id));

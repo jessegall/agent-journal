@@ -63,8 +63,6 @@ frankenphp-worker.php
 secrets/*
 !secrets/README.md
 
-# Saved agent and runner images for the agent daemon.
-/images/
 /.installed-commit
 /.failed-commit
 

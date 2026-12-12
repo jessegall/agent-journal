@@ -5,6 +5,7 @@ import IconButton from "@components/button/IconButton.vue";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import Tabs from "@components/tabs/Tabs.vue";
+import { useStoredNumber } from "@shared/useStoredNumber";
 import type { PagePanelData } from "@/generated/types/core";
 
 /**
@@ -13,8 +14,9 @@ import type { PagePanelData } from "@/generated/types/core";
  * panel whose content takes the page's place.
  */
 const props = defineProps<{ panel: PagePanelData; isPanelAlone?: boolean }>();
-/** The page's share of the width, from 0 to 1. */
-const share = defineModel<number>("share", { default: 0.6 });
+
+// The page's share of the width, from 0 to 1, as the viewer left it at this sort of page.
+const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.6);
 
 const frame = useTemplateRef<HTMLElement>("frame");
 const isOpen = computed(() => props.panel.openKey !== undefined);

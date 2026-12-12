@@ -34,9 +34,9 @@ final class DriverRunStoreTest extends EngineTestCase
     public function test_a_run_left_open_works_no_longer_once_a_newer_run_ended(): void
     {
         $this->startRun('inbox:chat', 'lost');
-        $newer = $this->startRun('inbox:chat', 'token');
+        $runId = $this->startRun('inbox:chat', 'token');
 
-        $this->dispatch(new EndDriverRunCommand($newer));
+        $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }

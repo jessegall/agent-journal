@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Domains\ChronologicalPosition;
+use App\Http\Data\Contracts\ScrollMetadataProvider;
+use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Entries\Dtos\ChatEntryPage;
+use Inertia\ProvidesScrollMetadata;
+use Inertia\ScrollMetadata;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A row of a chat's entries in their order, without a gap: the entry just before it, and whether it reaches the newest.
+ */
+#[TypeScript]
+final class ChatEntryListData extends JournalData implements ScrollMetadataProvider
+{
+    /**
+     * The query value that asks for another page.
+     */
+    public const string PAGE_NAME = 'entries';
+
+    private const string FIRST_PAGE = 'first';
+
+    /**
+     * @param  list<ChatEntryData>  $items
+     * @param  string|null  $previousPosition  the position of the entry just before; null at the start of the chat
+     */
+    public function __construct(
+        public readonly string $chatKey,
+        #[DataCollectionOf(ChatEntryData::class)]
+        public readonly array $items,
+        public readonly string|null $previousPosition,
+        public readonly bool $isAtEnd,
+    ) {}
+
+    /**
+     * The entries made from a page of the chat.
+     *
+     * @param  list<ChatEntryData>  $items
+     * @return self
+     */
+    public static function ofPage(string $chatKey, ChatEntryPage $page, array $items): self
+    {
+        $position = $page->previous->map(static fn (ChronologicalPosition $previous): string => $previous->toText());
+
+        return new self($chatKey, $items, $position->getOrElse(null), ! $page->hasNewer);
+    }
+
+    public function scroll(): ProvidesScrollMetadata
+    {
+        $older = $this->cursorToOlder()->getOrElse(null);
+        $newer = $this->cursorToNewer()->getOrElse(null);
+
+        return new ScrollMetadata(self::PAGE_NAME, $older, $newer, self::FIRST_PAGE);
+    }
+
+    /**
+     * The cursor to the entries before the first one; none at the start of the chat.
+     *
+     * @return Option<string>
+     */
+    private function cursorToOlder(): Option
+    {
+        $first = Option::fromValue($this->items[0] ?? null)->filter(fn (): bool => $this->previousPosition !== null);
+
+        return $first->map(static fn (ChatEntryData $entry): string => ChatEntryCursor::olderThan($entry->position));
+    }
+
+    /**
+     * The cursor to the entries after the last one; none at the end of the chat.
+     *
+     * @return Option<string>
+     */
+    private function cursorToNewer(): Option
+    {
+        $last = Option::fromValue(array_last($this->items))->filterNot(fn (): bool => $this->isAtEnd);
+
+        return $last->map(static fn (ChatEntryData $entry): string => ChatEntryCursor::newerThan($entry->position));
+    }
+}

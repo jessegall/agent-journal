@@ -1,0 +1,63 @@
+// @vitest-environment happy-dom
+import { effectScope, nextTick, reactive } from "vue";
+import { describe, expect, it } from "vitest";
+import { useChatEntries } from "./useChatEntries";
+import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+
+function entry(number: number, text = `Entry ${number}`): ChatEntryData {
+    return { id: `e${number}`, position: `p${number}`, text } as ChatEntryData;
+}
+
+function list(items: ChatEntryData[], given: Partial<ChatEntryListData> = {}): ChatEntryListData {
+    return { chatKey: "c1", items, previousPosition: null, isAtEnd: true, ...given };
+}
+
+function used(entries: ChatEntryListData) {
+    const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryListData }>({ entries });
+    const made = effectScope().run(() => useChatEntries(props))!;
+
+    return { props, ids: () => made.entries.value.map((shown) => shown.id), ...made };
+}
+
+describe("useChatEntries", () => {
+    it("adds an older page above and what arrives below, without starting the scrolling again", async () => {
+        const chat = used(list([entry(3), entry(4)], { previousPosition: "p2" }));
+
+        chat.props.entries = list([entry(1), entry(2), ...chat.props.entries.items], { isAtEnd: false });
+        await nextTick();
+        chat.props.newestEntries = list([entry(4), entry(5)], { previousPosition: "p3" });
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e1", "e2", "e3", "e4", "e5"]);
+        expect(chat.generation.value).toBe(0);
+    });
+
+    it("leaves a reader who is far back where they are, and only shows what changed there", async () => {
+        const chat = used(list([entry(1), entry(2)], { isAtEnd: false }));
+
+        chat.props.newestEntries = list([entry(2, "Changed"), entry(9)], { previousPosition: "p8" });
+        await nextTick();
+
+        expect(chat.entries.value.map((shown) => shown.text)).toEqual(["Entry 1", "Changed"]);
+    });
+
+    it("starts again from a page that does not join the ones shown", async () => {
+        const chat = used(list([entry(1), entry(2)]));
+
+        chat.props.entries = list([entry(8), entry(9)], { previousPosition: "p7" });
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e8", "e9"]);
+        expect(chat.generation.value).toBe(1);
+    });
+
+    it("shows another chat from its own entries, and ignores the newest ones of the chat before", async () => {
+        const chat = used(list([entry(1)]));
+
+        chat.props.entries = list([entry(5)], { chatKey: "c2" });
+        chat.props.newestEntries = list([entry(2)], { chatKey: "c1" });
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e5"]);
+    });
+});

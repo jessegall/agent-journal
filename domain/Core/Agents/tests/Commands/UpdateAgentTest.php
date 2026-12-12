@@ -10,6 +10,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -39,6 +40,15 @@ final class UpdateAgentTest extends EngineTestCase
         ]);
 
         $this->assertRaised(AgentUpdated::class);
+    }
+
+    public function test_the_agents_actor_goes_by_the_new_name(): void
+    {
+        $agent = $this->agent();
+
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
+
+        $this->assertSame('Grace', Actor::query()->findOrFail($agent->actorId)->name());
     }
 
     public function test_the_model_and_effort_change_for_the_next_run(): void

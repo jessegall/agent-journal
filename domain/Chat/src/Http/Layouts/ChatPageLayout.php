@@ -15,7 +15,7 @@ use App\Http\ChildPages\Data\PagePanelData;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
-use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
@@ -23,6 +23,7 @@ use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -30,6 +31,7 @@ use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -81,13 +83,18 @@ abstract class ChatPageLayout extends PageObject
     public DriverRunStore $runs;
 
     /**
-     * The messages and marks of the conversation, in their order.
+     * The messages and marks of the conversation, a page at a time.
      *
-     * @var list<ChatEntryData>
+     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
      */
-    #[DataCollectionOf(ChatEntryData::class)]
-    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|array $entries;
+    #[DataResolver(ChatEntriesDataResolver::class)]
+    public ScrollProp|ChatEntryListData $entries;
+
+    /**
+     * The newest of them, read again as something happens in the chat.
+     */
+    #[DataResolver(NewestChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|ChatEntryListData|null $newestEntries;
 
     /**
      * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
@@ -175,6 +182,7 @@ abstract class ChatPageLayout extends PageObject
         $parameters = ['inbox' => $inboxId];
 
         return PagePanelData::from([
+            'key' => 'chat',
             'label' => 'Beside the chat',
             'tabs' => $this->childPages->tabsOf(ChatPanelPageLayout::class, $parameters),
             'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),

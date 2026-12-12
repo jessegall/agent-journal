@@ -19,8 +19,8 @@ use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -78,12 +78,12 @@ trait HasConversation
     private function conversationOf(): ChatConversationData
     {
         $inbox = $this->chatRequest->record();
-        $unreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $this->current->actor());
+        $firstUnread = $inbox->firstUnreadMessage($this->current->actor());
 
         return ChatConversationData::builder()
             ->key($inbox->id)
             ->title($inbox->label)
-            ->firstUnreadKey(Option::fromArraysValue($unreadIds, 0))
+            ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
             ->panels($this->panels())
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->emptyText('No messages yet. Write the first one below.')

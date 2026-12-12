@@ -107,6 +107,6 @@ final class UpdateProjectLinkTest extends EngineTestCase
      */
     private function linkOf(Project $project): ProjectLink
     {
-        return $project->currentLink()->get();
+        return $project->findLink()->get();
     }
 }

@@ -18,17 +18,16 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\ChildPages\ChildPageRegistry;
+use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
-use Domain\Chat\Support\ToolUseLabel;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsApi;
@@ -61,12 +60,12 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
             ->where('layout.currentKey', $chat->id)
-            ->where('entries.0.text', 'Fix it')
-            ->where('entries.0.isByViewer', true)
-            ->where('entries.0.author.name', 'Tester')
-            ->where('entries.1.type', 'mark')
-            ->where('entries.1.icon', ChatMarkType::Working->icon()->value)
-            ->where('entries.2.text', 'Done')
+            ->where('entries.items.0.text', 'Fix it')
+            ->where('entries.items.0.isByViewer', true)
+            ->where('entries.items.0.author.name', 'Tester')
+            ->where('entries.items.1.type', 'mark')
+            ->where('entries.items.1.icon', ChatMarkType::Working->icon()->value)
+            ->where('entries.items.2.text', 'Done')
             ->where('agentBar.isWorking', false));
     }
 
@@ -136,10 +135,10 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $different]);
         $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
         $unread = $this->get("/chats/{$chat->id}");
-        $this->asActor($different, fn () => $inboxes->readMessage($chat->id, $message->id));
+        $this->asActor($different, fn () => $inboxes->read($chat->id));
 
-        $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', false));
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', true));
+        $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', false));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', true));
     }
 
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void
@@ -188,11 +187,24 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
-        $listeners = json_encode($page['liveProps']['entries'], JSON_THROW_ON_ERROR);
+        $listeners = json_encode($page['liveProps']['newestEntries'], JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString('.MessageEvent', $listeners);
         $this->assertStringContainsString('.ChatEvent', $listeners);
         $this->assertStringContainsString('.ProcessEvent', $listeners);
+    }
+
+    public function test_the_newest_entries_come_only_when_they_are_read_again(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('newestEntries', null)
+            ->reloadOnly('newestEntries', fn (AssertableInertia $reload) => $reload
+                ->where('newestEntries.items.0.id', $message->id)));
     }
 
     public function test_the_agents_activity_starts_empty_and_is_delivered_unthrottled_by_its_broadcast(): void
@@ -253,11 +265,13 @@ final class ChatShowPageTest extends EngineTestCase
             ]), None::create()));
         }
 
+        $labels = $this->domain(ToolLabelReader::class);
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.0.text', ToolUseLabel::of('mcp__journal__memories_create'))
-            ->where('entries.1.text', ToolUseLabel::of('mcp__journal__search'))
-            ->where('entries.2.text', ToolUseLabel::of('Bash'))
-            ->where('entries.3.text', ToolUseLabel::of('Frobnicate')));
+            ->where('entries.items.0.text', $labels->labelOf('mcp__journal__memories_create'))
+            ->where('entries.items.1.text', $labels->labelOf('mcp__journal__search'))
+            ->where('entries.items.2.text', $labels->labelOf('Bash'))
+            ->where('entries.items.3.text', $labels->labelOf('Frobnicate')));
     }
 
     public function test_a_shell_calls_mark_shows_each_segment_with_how_long_it_ran(): void
@@ -294,10 +308,10 @@ final class ChatShowPageTest extends EngineTestCase
         ]), new Some('toolu_9')));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.0.segments.0.milliseconds', 2500)
-            ->where('entries.0.segments.0.isRunning', false)
-            ->where('entries.0.segments.1.isRunning', true)
-            ->where('entries.0.segments.1.milliseconds', null));
+            ->where('entries.items.0.segments.0.milliseconds', 2500)
+            ->where('entries.items.0.segments.0.isRunning', false)
+            ->where('entries.items.0.segments.1.isRunning', true)
+            ->where('entries.items.0.segments.1.milliseconds', null));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
@@ -341,7 +355,7 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_a_panel_another_domain_registers_opens_at_its_address_among_the_panels(): void
     {
-        $this->domain(ChildPageRegistry::class)->add(ChatPanelPageLayout::class, NotesPanelPage::class);
+        $this->domain(ChildPageRegistry::class)->add(NotesPanelPage::class);
 
         Route::middleware([
             'web',
@@ -360,6 +374,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.openKey', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.key', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.href', $notesHref)
+            ->where('conversation.panels.1.key', NotesPanelPage::key())
             ->where('items.0.text', 'ls'));
     }
 }

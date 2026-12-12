@@ -10,7 +10,6 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -215,26 +214,6 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * The number of the document's newest revision, as the reader shows it.
-     */
-    public function latestRevisionNumber(): string
-    {
-        $newest = (int) $this->revisions()->max('number');
-
-        return (string) $newest;
-    }
-
-    /**
-     * The document's revisions as lines, newest first.
-     *
-     * @return list<ReaderLineData>
-     */
-    public function revisionLines(): array
-    {
-        return $this->revisions()->newestNumberFirst()->get()->map->toReaderLine()->values()->all();
-    }
-
-    /**
      * The document's saved texts.
      *
      * @return HasMany<DocumentRevision, $this>
@@ -242,6 +221,16 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public function revisions(): HasMany
     {
         return $this->hasMany(DocumentRevision::class);
+    }
+
+    /**
+     * The revisions of the document, the newest first.
+     *
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function newestRevisions(): HasMany
+    {
+        return $this->revisions()->newestNumberFirst();
     }
 
     /**

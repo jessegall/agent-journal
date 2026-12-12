@@ -6,7 +6,9 @@ namespace Domain\Chat\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -15,9 +17,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
-use Domain\Chat\Exceptions\ChatQuestionRefused;
 use Domain\Chat\Resources\ChatMarkResource;
-use Domain\Chat\Support\ToolUseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +47,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
- * @method static \App\Engine\Domains\ModelQuery<static> ofQuestion(string $questionId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -56,6 +56,8 @@ use Spatie\LaravelData\Optional;
 #[Table('chat_marks')]
 final class ChatMark extends RootModel
 {
+    use HasChronologicalOrder;
+
     /**
      * The word a refused tool call shows, and the detail that holds why it was refused.
      */
@@ -137,7 +139,7 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The line the mark shows: the words of the tool used, what the agent is doing and on what, or what the actor did.
+     * The line the mark shows: what the agent is doing and on what, what the actor did, or that its record is gone.
      */
     public function text(): string
     {
@@ -149,11 +151,37 @@ final class ChatMark extends RootModel
             return self::REFUSAL_LABEL;
         }
 
-        if ($this->type === ChatMarkType::Using) {
-            return ToolUseLabel::of($this->subject);
+        if ($this->type === ChatMarkType::Record) {
+            return "This {$this->record()->get()->type} was deleted.";
         }
 
         return trim("{$this->type->value} {$this->subject}");
+    }
+
+    /**
+     * The record the mark gives a place in the chat; none for a mark of anything else.
+     *
+     * @return Option<RecordReference>
+     */
+    public function record(): Option
+    {
+        if ($this->type !== ChatMarkType::Record) {
+            return None::create();
+        }
+
+        return new Some(RecordReference::fromText($this->subject));
+    }
+
+    /**
+     * The name of the tool the mark shows the use of; none for a refused call and for any other mark.
+     *
+     * @return Option<string>
+     */
+    public function usedTool(): Option
+    {
+        $isUse = $this->type === ChatMarkType::Using && ! $this->isRefused();
+
+        return Option::fromValue($this->subject)->filter(static fn (): bool => $isUse);
     }
 
     /**
@@ -174,31 +202,7 @@ final class ChatMark extends RootModel
         return $this->icon->map(Icon::from(...))->getOrElse($this->type->icon());
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a question that was not asked in the inbox.
-     */
-    public static function assertHoldsQuestion(string $inboxId, string $questionId): void
-    {
-        $isInInbox = self::query()->ofQuestion($questionId)->inInboxOldestFirst($inboxId)->exists();
-
-        if (! $isInInbox) {
-            throw ChatQuestionRefused::ofAnotherChat();
-        }
-    }
-
     // ----------[ Internals ]----------
-
-    /**
-     * The chat's newest mark; none for a chat without marks.
-     *
-     * @return Option<self>
-     */
-    private static function newestOf(string $inboxId): Option
-    {
-        return self::query()->newestPerInbox([$inboxId])->option();
-    }
 
     /**
      * The value of the icon the data gives the mark; none when it gives none.
@@ -228,27 +232,28 @@ final class ChatMark extends RootModel
         return ChatMarkDetailData::listOf($data->details);
     }
 
-    // ----------[ Queries ]----------
-
-    /**
-     * Whether the chat's newest mark says its agent's turn was stopped.
-     */
-    public static function isTurnStoppedIn(string $inboxId): bool
-    {
-        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type === ChatMarkType::Stopped)->getOrElse(false);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
-     * The mark of one question.
+     * The marks that give the record its place in a chat.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofQuestion(Builder $query, string $questionId): void
+    protected function ofRecord(Builder $query, RecordReference $record): void
     {
-        $query->where('type', ChatMarkType::Question)->where('subject', $questionId);
+        $query->where('type', ChatMarkType::Record)->where('subject', $record->toText());
+    }
+
+    /**
+     * The newest mark of the inbox, when it says that the turn of its agent was stopped.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function turnStoppedIn(Builder $query, string $inboxId): void
+    {
+        $query->newestPerInbox([$inboxId])->where('type', ChatMarkType::Stopped);
     }
 
     /**
@@ -277,13 +282,13 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Limits the query to the marks of the inbox, earliest first.
+     * Limits the query to the marks of the inbox.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function inInboxOldestFirst(Builder $query, string $inboxId): void
+    protected function inInbox(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId)->orderBy('created_at')->orderBy('id');
+        $query->where('inbox_id', $inboxId);
     }
 }

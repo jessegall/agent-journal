@@ -49,9 +49,7 @@ final readonly class IntegrationsApi implements DomainApi
      */
     public function findWaitingOnCode(string $code): Option
     {
-        $digest = IntegrationAccount::digestOf($code);
-
-        return IntegrationAccount::query()->waitingOnDigest($digest)->option();
+        return IntegrationAccount::query()->waitingOnCode($code)->option();
     }
 
     // ----------[ Writes ]----------

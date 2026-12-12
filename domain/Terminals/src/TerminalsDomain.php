@@ -89,7 +89,7 @@ final readonly class TerminalsDomain implements Domain
         return Navigation::none();
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

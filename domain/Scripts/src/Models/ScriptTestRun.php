@@ -63,7 +63,8 @@ final class ScriptTestRun extends ChildModel
         $run = new self();
         $run->script_id = $script->id;
         $run->actor_id = $actor->getKey();
-        $run->number = $script->lastTestRunNumber() + 1;
+        $newest = $script->firstNewestTestRun()->map(static fn (self $last): int => $last->number);
+        $run->number = $newest->getOrElse(0) + 1;
         $run->source = $script->workingCopy();
         $run->results = ScriptTestResultData::collect($results, DataCollection::class);
         $run->save();

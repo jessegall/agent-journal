@@ -69,7 +69,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $agent = $this->newActor();
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $this->asActor($agent, fn () => $inboxes->readMessage($inbox->id, $message->id));
+        $this->asActor($agent, fn () => $inboxes->read($inbox->id));
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
 

@@ -79,6 +79,16 @@ final class InboxMember extends ChildModel
         $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
     }
 
+    /**
+     * Shows the inbox among the member's open chats again; nothing when it was not hidden.
+     */
+    public function show(): void
+    {
+        if ($this->is_hidden) {
+            $this->updateWith(UpdateInboxMemberData::from(['isHidden' => false]));
+        }
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): InboxMemberResource

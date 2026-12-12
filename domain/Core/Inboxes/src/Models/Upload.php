@@ -7,13 +7,16 @@ namespace Domain\Core\Inboxes\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesWords;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
 use Domain\Core\Inboxes\Events\UploadUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -46,6 +49,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 #[Table('uploads')]
 final class Upload extends ChildModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     /**
      * The start of the MIME type of a file that is text.
      */
@@ -204,4 +211,15 @@ final class Upload extends ChildModel
 
     // ----------[ Scopes ]----------
 
+    /**
+     * Limits the query to those of these messages.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function ofMessages(Builder $query, array $messageIds): void
+    {
+        $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
+    }
 }

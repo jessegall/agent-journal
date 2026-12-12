@@ -26,6 +26,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -55,35 +56,27 @@ final class ToolDataWriter extends RefactorTool
         ];
     }
 
+    /**
+     * Rewrites each value class a tool builds from its request with from() or validateAndCreate().
+     */
     private function buildFromRequests(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        foreach ($tree->files(['Laravel\\Mcp\\Request']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
-                $commandFor = $class->extends?->getLast() === 'CommandTool' ? $class->getMethod('commandFor') : null;
+                foreach (ToolDataValidator::handBuiltIn($class) as [$method, $build]) {
+                    $isArrayBuild = $build instanceof StaticCall && $build->name instanceof Identifier
+                        && in_array($build->name->toString(), ['from', 'validateAndCreate'], true);
 
-                if ($commandFor !== null) {
-                    $this->rewriteCommandFor($tree, $file, $commandFor);
+                    if ($isArrayBuild) {
+                        $this->rewriteCall($tree, $file, $method, $build);
+                    }
                 }
             }
         }
     }
 
     /**
-     * Rewrites each Data the method builds with validateAndCreate() from the request.
-     */
-    private function rewriteCommandFor(CodebaseTree $tree, TreeFile $file, ClassMethod $method): void
-    {
-        $finder = new NodeFinder();
-        $calls = $finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof StaticCall
-            && $node->name instanceof Identifier && $node->name->toString() === 'validateAndCreate' && $node->class instanceof Name);
-
-        foreach ($calls as $call) {
-            $this->rewriteCall($tree, $file, $method, $call);
-        }
-    }
-
-    /**
-     * Rewrites one validateAndCreate() as ::from($request), moving its reading into the Data's fromTool() when the keys
+     * Rewrites one build of a Data as ::from($request), moving its reading into the Data's fromTool() when the keys
      * are not the tool's own arguments.
      */
     private function rewriteCall(CodebaseTree $tree, TreeFile $file, ClassMethod $method, StaticCall $call): void
@@ -120,6 +113,7 @@ final class ToolDataWriter extends RefactorTool
      * The value assigned to the variable once in the method before it is read, noting its statement; none otherwise.
      *
      * @param  list<Stmt>  $locals
+     * @return Expr|null
      */
     private static function assignedValueOf(ClassMethod $method, Variable $variable, array &$locals): Expr|null
     {
@@ -185,6 +179,7 @@ final class ToolDataWriter extends RefactorTool
      * Whether each value is the tool's argument of its key, as it came.
      *
      * @param  array<string, Expr>  $values
+     * @return bool
      */
     private static function areToolArguments(array $values): bool
     {
@@ -205,9 +200,12 @@ final class ToolDataWriter extends RefactorTool
     {
         $isText = $value instanceof MethodCall && $value->name instanceof Identifier && $value->name->toString() === 'toString'
             && $value->var instanceof MethodCall && $value->var->name instanceof Identifier && $value->var->name->toString() === 'string';
+
         $read = $isText ? $value->var : $value;
+
         $isPlain = $read instanceof MethodCall && $read->var instanceof Variable && $read->var->name === 'request'
             && $read->name instanceof Identifier && ($isText || in_array($read->name->toString(), self::PLAIN_READS, true));
+
         $key = $isPlain ? ($read->getArgs()[0]->value ?? null) : null;
 
         if ($key instanceof String_) {
@@ -221,6 +219,7 @@ final class ToolDataWriter extends RefactorTool
      * Adds to the Data a fromTool() that reads the values from the request; whether it could.
      *
      * @param  array<string, Expr>  $values
+     * @return bool
      */
     private function addFromTool(CodebaseTree $tree, Name $dataName, array $values): bool
     {
@@ -239,12 +238,14 @@ final class ToolDataWriter extends RefactorTool
                 }
 
                 $create = new StaticCall(new Name('self'), 'validateAndCreate', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]);
+
                 $method = new ClassMethod('fromTool', [
                     'flags' => Modifiers::PUBLIC | Modifiers::STATIC,
                     'params' => [new Param(new Variable('request'), null, new Name('Request'))],
                     'returnType' => new Identifier('static'),
                     'stmts' => [new Stmt\Return_($create)],
                 ]);
+
                 $method->setDocComment(new Doc("/**\n     * The value class built from the tool's arguments, read its own way and checked by its rules.\n     */"));
                 $class->stmts[] = $method;
                 $file->import('Laravel\\Mcp\\Request');
@@ -275,6 +276,7 @@ final class ToolDataWriter extends RefactorTool
                 return $copy;
             }
         });
+
         [$copy] = $traverser->traverse([$value]);
 
         return $copy;

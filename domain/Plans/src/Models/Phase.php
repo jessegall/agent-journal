@@ -88,7 +88,8 @@ final class Phase extends ChildModel
     public function addTask(Plan $plan, string $taskId): PhaseTask
     {
         $this->assertNotPlanned($plan, $taskId);
-        $position = (int) $this->phaseTasks()->max('position') + 1;
+        $last = $this->firstPhaseTasksFromLast()->map(static fn (PhaseTask $task): int => $task->position);
+        $position = $last->getOrElse(0) + 1;
         $location = $this->createPhaseTask($taskId, $position);
         $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $taskId));
 
@@ -99,7 +100,7 @@ final class Phase extends ChildModel
 
     public function asResource(): PhaseResource
     {
-        $taskIds = $this->phaseTasks()->inOrder()->pluck('task_id')->values()->all();
+        $taskIds = $this->allPhaseTasksInOrder()->pluck('task_id')->values()->all();
 
         return PhaseResource::from([
             'id' => $this->id,
@@ -154,6 +155,26 @@ final class Phase extends ChildModel
     public function phaseTasks(): HasMany
     {
         return $this->hasMany(PhaseTask::class);
+    }
+
+    /**
+     * The tasks of the phase in their order.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksInOrder(): HasMany
+    {
+        return $this->phaseTasks()->inOrder();
+    }
+
+    /**
+     * The tasks of the phase, the last first.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksFromLast(): HasMany
+    {
+        return $this->phaseTasks()->lastFirst();
     }
 
     // ----------[ Asserts ]----------

@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
-use PhpOption\None;
 
 /**
  * Seeds a chat and the questions asked in it.
@@ -27,7 +24,7 @@ trait SeedsChatQuestions
     private function chatOf(Actor $actor): InboxResource
     {
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->workInRun($actor, InboxSubject::of($chat->id));
 
         return $chat;
     }

@@ -12,8 +12,6 @@ use Domain\Questions\Models\Question;
  */
 final class QuestionReaderData extends RecordReaderData
 {
-    private const string READER_STATUS = 'Status';
-
     private const string READER_ANSWER = 'Answer';
 
     /**
@@ -23,7 +21,7 @@ final class QuestionReaderData extends RecordReaderData
     {
         return self::titled("Question {$question->number}")
             ->withSubtitle($question->title)
-            ->withField(self::READER_STATUS, $question->status->value)
+            ->withState($question->status->label(), $question->status->tone())
             ->withFieldWhenSet(self::READER_ANSWER, $question->answer)
             ->withBody($question->context);
     }

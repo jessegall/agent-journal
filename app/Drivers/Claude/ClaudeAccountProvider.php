@@ -49,6 +49,24 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    public function toolLabels(): array
+    {
+        return [
+            'Bash' => 'Ran a command',
+            'Read' => 'Read a file',
+            'Edit' => 'Changed a file',
+            'MultiEdit' => 'Changed a file',
+            'Write' => 'Wrote a file',
+            'Grep' => 'Searched the files',
+            'Glob' => 'Searched the files',
+            'WebFetch' => 'Read a web page',
+            'WebSearch' => 'Searched the web',
+            'Task' => 'Started a subagent',
+            'Agent' => 'Started a subagent',
+            'ToolSearch' => 'Loaded tools',
+        ];
+    }
+
     public function hookProtocol(): string
     {
         return HookProtocol::class;

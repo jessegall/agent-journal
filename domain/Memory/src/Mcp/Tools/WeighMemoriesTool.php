@@ -13,7 +13,6 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
-use PhpOption\Option;
 
 #[Description('Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.')]
 final class WeighMemoriesTool extends CommandTool
@@ -43,23 +42,14 @@ final class WeighMemoriesTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $memories = $request->array('memories');
-        $numbers = array_values(array_map(static fn (array $weighed): int => (int) $weighed['number'], $memories));
-        $idsByNumber = Memory::query()->withNumbers($numbers)->pluck('id', 'number')->all();
-        $weights = [];
+        $data = WeighMemoriesData::from($request);
+        $idsByNumber = Memory::query()->withNumbers($data->numbers())->pluck('id', 'number')->all();
+        $unknown = array_values(array_diff($data->numbers(), array_keys($idsByNumber)));
 
-        foreach ($memories as $weighed) {
-            $number = (int) $weighed['number'];
-
-            $memoryId = Option::fromArraysValue($idsByNumber, $number)->getOrThrow(
-                new ModelNotFoundException()->setModel(Memory::class, [$number]),
-            );
-
-            $weights[$memoryId] = (int) $weighed['weight'];
+        if ($unknown !== []) {
+            throw new ModelNotFoundException()->setModel(Memory::class, $unknown);
         }
 
-        $data = WeighMemoriesData::validateAndCreate(['weights' => $weights]);
-
-        return new WeighMemoriesCommand(array_keys($weights), $data);
+        return new WeighMemoriesCommand(array_values($idsByNumber), $data);
     }
 }

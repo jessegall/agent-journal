@@ -13,6 +13,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 
 #[Tests(StartAgentWaitTool::class)]
@@ -22,9 +23,13 @@ final class StartAgentWaitToolTest extends EngineTestCase
 
     private const string COMMAND = 'npm test';
 
+    private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
+
     public function test_the_acting_agent_waits_for_its_running_command(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actor = $this->actor();
+        $actorId = $actor->getKey();
+        $this->workInRun($actor, InboxSubject::of(self::INBOX_ID));
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
@@ -40,6 +45,7 @@ final class StartAgentWaitToolTest extends EngineTestCase
             'title' => 'tests',
         ])->assertHasNoErrors();
 
-        $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId);
+        $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId
+            && $created->inboxId->get() === self::INBOX_ID);
     }
 }

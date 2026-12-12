@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Engine\Data\JournalData;
+use App\Enums\Icon;
+use App\Http\Enums\RecordCardStatus;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What the card of any record shows: what it is called, its title, its icon, its status with the badge that shows it, and the address of its page. A
+ * card with a part of its own under the title extends it and names the component that draws that part.
+ */
+#[TypeScript]
+class RecordCardData extends JournalData
+{
+    public function __construct(
+        public readonly string $label,
+        public readonly string $title,
+        public readonly Icon $icon,
+        public readonly ReaderStateData $badge,
+        public readonly RecordCardStatus $status,
+        public readonly string $href,
+        public readonly PageComponentData|Optional $body = new Optional(),
+    ) {}
+}

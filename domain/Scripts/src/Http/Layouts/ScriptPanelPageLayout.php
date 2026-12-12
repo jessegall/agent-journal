@@ -92,6 +92,7 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildP
     private function panelOf(): PagePanelData
     {
         return PagePanelData::from([
+            'key' => 'script',
             'label' => 'Beside the script',
             'tabs' => $this->childPages->tabsOf(self::class, ['script' => $this->request->recordId()]),
             'openKey' => static::key(),

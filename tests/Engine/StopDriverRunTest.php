@@ -20,8 +20,8 @@ final class StopDriverRunTest extends EngineTestCase
 {
     public function test_an_open_run_is_requested_to_stop(): void
     {
-        $authenticatedActorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();
 
         $this->dispatch(new StopDriverRunCommand($run->id));
@@ -32,8 +32,8 @@ final class StopDriverRunTest extends EngineTestCase
 
     public function test_a_run_that_ended_is_refused(): void
     {
-        $authenticatedActorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->expectExceptionObject(DriverRunRefused::ended($run->id));

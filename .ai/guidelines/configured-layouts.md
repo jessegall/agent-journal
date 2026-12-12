@@ -136,10 +136,10 @@ values.
   `App\Http\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `icon()`, `route()` (the route's name) and
   `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
   `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
-- A domain registers its child pages in its domain class's `childPages()`, by the page they extend:
-  `[ChatPanelPageLayout::class => [ChatActivityPage::class]]`, and names each child's route in its own routes file. Any
-  domain may add a child to another domain's page that way; the parent never names its children, and reads them from
-  `ChildPageRegistry::childrenOf()`, by their position. The registry refuses a child that does not extend its parent.
+- A domain registers its child pages in its domain class's `pages()`, a plain list (`[ChatActivityPage::class]`), and
+  names each child's route in its own routes file. The page a child extends is the page it shows in, so nothing else
+  names the parent. Any domain may add a child to another domain's page that way; the parent never names its children,
+  and reads them from `ChildPageRegistry::childrenOf()`, by their position.
 - Child pages that show beside a page are drawn by the one shared `PagePanelLayout`: the page, a splitter, and the panel
   with a tab per child page, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
   as `PagePanelData`, with the tabs from `ChildPageRegistry::tabsOf()`; each child page brings its `icon()`. No page or

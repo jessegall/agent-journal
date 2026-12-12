@@ -26,7 +26,7 @@ final readonly class MarkTurnDone
     public function handle(MessageCreated $created): void
     {
         $isAgentReply = $this->agents->isAgent($created->writerId);
-        $isStopped = ChatMark::isTurnStoppedIn($created->inboxId);
+        $isStopped = ChatMark::query()->turnStoppedIn($created->inboxId)->exists();
 
         $endsTurn = $isAgentReply && ! $isStopped;
 

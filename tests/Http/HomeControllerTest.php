@@ -45,10 +45,10 @@ final class HomeControllerTest extends EngineTestCase
      */
     private function runOnly(array $classes): void
     {
-        $folder = base_path('tests/Engine/Fixtures/NoCoreDomains');
+        $coreFolder = base_path('tests/Engine/Fixtures/NoCoreDomains');
 
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $folder, $reflectors));
+        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors));
     }
 }

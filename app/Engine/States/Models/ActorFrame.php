@@ -115,27 +115,6 @@ final class ActorFrame extends RootModel
         return self::createAt($actor, $depth, $type, $data);
     }
 
-    /**
-     * The actor's frames, top first.
-     *
-     * @return list<self>
-     */
-    public static function stackOf(Actor $actor): array
-    {
-        return self::query()->ofActor($actor->getKey())->topFirst()->get()->values()->all();
-    }
-
-    /**
-     * The actors whose stacks hold a state of these names.
-     *
-     * @param  list<string>  $types
-     * @return list<string>
-     */
-    public static function actorIdsHolding(array $types): array
-    {
-        return self::query()->ofTypes($types)->distinct()->pluck('actor_id')->values()->all();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

@@ -388,7 +388,7 @@ readonly hereDocument: HereDocument,
 readonly body: undefined,
 };
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
-export type HookFacts = {
+export type HookToolUse = {
 readonly toolUseId: string | null,
 readonly input: string,
 readonly output: string,
@@ -651,6 +651,7 @@ readonly text: string,
 };
 export type PageObject = object;
 export type PagePanelData = {
+readonly key: string,
 readonly label: string,
 readonly tabs: ChildPageTabData[],
 readonly openKey?: string,
@@ -711,6 +712,16 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 };
+export type RecordCardData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+};
+export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 };
@@ -776,6 +787,10 @@ readonly key: string,
 readonly title: string,
 readonly line: string | null,
 readonly address: string,
+};
+export type SearchToolHit = {
+readonly record: string,
+readonly title: string,
 };
 export type SegmentClassification = {
 readonly program: string | null,

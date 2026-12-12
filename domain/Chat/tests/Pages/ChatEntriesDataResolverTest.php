@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Entries\ChatEntryPager;
+use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use PhpOption\None;
+
+#[Tests(ChatEntriesDataResolver::class)]
+final class ChatEntriesDataResolverTest extends EngineTestCase
+{
+    /**
+     * Enough messages for three pages.
+     */
+    private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 20;
+
+    public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+        $this->writeMessages($chatId, self::MESSAGE_COUNT);
+
+        $newest = $this->entriesOf($chatId);
+        $older = $this->entriesOf($chatId, ChatEntryCursor::olderThan($newest['items'][0]['position']));
+        $oldest = $this->entriesOf($chatId, ChatEntryCursor::olderThan($older['items'][0]['position']));
+
+        $this->assertTrue($newest['isAtEnd']);
+
+        $this->assertSame(self::messageTexts(self::MESSAGE_COUNT), array_column([
+            ...$oldest['items'],
+            ...$older['items'],
+            ...$newest['items'],
+        ], 'text'));
+
+        $this->assertNull($oldest['previousPosition']);
+    }
+
+    public function test_entries_of_one_time_keep_one_order_and_none_is_lost_between_pages(): void
+    {
+        $this->freezeTime();
+        $chatId = $this->chatWith($this->actor());
+        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->markChat($chatId);
+        $this->writeMessages($chatId, 5);
+
+        $newest = $this->entriesOf($chatId);
+        $older = $this->entriesOf($chatId, ChatEntryCursor::olderThan($newest['items'][0]['position']));
+        $ids = array_column([...$older['items'], ...$newest['items']], 'id');
+
+        $this->assertCount(ChatEntryPager::PAGE_SIZE + 6, array_unique($ids));
+    }
+
+    public function test_a_chat_opens_at_the_first_message_the_viewer_has_not_read_and_goes_on_to_the_end(): void
+    {
+        $writer = $this->newActor();
+        $viewer = $this->actor();
+        $chatId = $this->chatWith($viewer, $writer);
+        $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
+        $this->domain(InboxesApi::class)->read($chatId);
+        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
+
+        $first = $this->entriesOf($chatId);
+        $newer = $this->entriesOf($chatId, ChatEntryCursor::newerThan(end($first['items'])['position']));
+        $texts = array_column($first['items'], 'text');
+
+        $firstUnread = self::messageTexts(1, 'New')[0];
+        $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
+
+        $this->assertGreaterThan(0, array_search($firstUnread, $texts, true));
+        $this->assertFalse($first['isAtEnd']);
+        $this->assertTrue($newer['isAtEnd']);
+        $this->assertSame(end($lastUnread), end($newer['items'])['text']);
+    }
+
+    public function test_a_position_of_another_chat_shows_nothing_of_that_chat(): void
+    {
+        $actor = $this->actor();
+        $first = $this->chatWith($actor);
+        $second = $this->chatWith($actor);
+        $this->writeMessages($first, 3, 'First');
+        $this->writeMessages($second, 3, 'Second');
+        $position = $this->entriesOf($second)['items'][2]['position'];
+
+        $page = $this->entriesOf($first, ChatEntryCursor::olderThan($position));
+
+        $this->assertSame(self::messageTexts(3, 'First'), array_column($page['items'], 'text'));
+    }
+
+    public function test_a_cursor_that_is_not_whole_is_refused(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+
+        $this->assertThrows(fn () => $this->entriesOf($chatId, 'older:yesterday'), ValidationException::class);
+    }
+
+    public function test_a_reply_shows_the_message_it_is_to_when_that_stands_on_another_page(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+        $first = $this->writeMessages($chatId, 1);
+        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->domain(InboxesApi::class)->createReply($chatId, $first->id, CreateMessageData::from(['body' => 'Answer']));
+
+        $items = $this->entriesOf($chatId)['items'];
+
+        $this->assertSame($first->body, end($items)['replyTo']['text']);
+    }
+
+    public function test_a_long_chat_takes_as_many_queries_as_a_short_one(): void
+    {
+        $actor = $this->actor();
+        $short = $this->chatWith($actor);
+        $long = $this->chatWith($actor);
+        $this->writeMessages($short, 3);
+        $this->writeMessages($long, self::MESSAGE_COUNT);
+        $this->entriesOf($short);
+
+        $this->assertSame($this->queryCountOf($short), $this->queryCountOf($long));
+    }
+
+    /**
+     * A chat of the actors, by its id.
+     */
+    private function chatWith(Actor ...$actors): string
+    {
+        $data = CreateInboxData::from(['label' => 'Talk']);
+
+        return $this->domain(InboxesApi::class)->create($data, array_values($actors))->id;
+    }
+
+    /**
+     * Writes messages with a number behind the word, and gives back the last.
+     */
+    private function writeMessages(string $chatId, int $count, string $word = 'Message'): MessageResource
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+
+        foreach (self::messageTexts($count, $word) as $text) {
+            $message = $inboxes->createMessage($chatId, CreateMessageData::from(['body' => $text]));
+        }
+
+        return $message;
+    }
+
+    /**
+     * The texts writeMessages writes.
+     *
+     * @return list<string>
+     */
+    private static function messageTexts(int $count, string $word = 'Message'): array
+    {
+        return array_map(static fn (int $number): string => "{$word} {$number}", range(1, $count));
+    }
+
+    /**
+     * Puts a mark in the chat.
+     */
+    private function markChat(string $chatId): void
+    {
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working]);
+        $this->dispatch(new CreateChatMarkCommand($chatId, $data, None::create()));
+    }
+
+    /**
+     * The entries the chat's page sends for the cursor.
+     *
+     * @return array<string, mixed>
+     */
+    private function entriesOf(string $chatId, string|null $cursor = null): array
+    {
+        $address = route('chats.show', ['inbox' => $chatId, ChatEntryListData::PAGE_NAME => $cursor]);
+
+        return $this->get($address)->inertiaProps('entries');
+    }
+
+    /**
+     * How many queries the chat's page takes.
+     */
+    private function queryCountOf(string $chatId): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->entriesOf($chatId);
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    }
+}

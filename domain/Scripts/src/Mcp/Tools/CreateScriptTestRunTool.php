@@ -50,7 +50,7 @@ final class CreateScriptTestRunTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $data = CreateScriptTestRunData::validateAndCreate(['cases' => $request->array('cases')]);
+        $data = CreateScriptTestRunData::from($request);
 
         return new CreateScriptTestRunCommand($request->string('script')->toString(), $data);
     }

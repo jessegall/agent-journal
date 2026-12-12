@@ -20,7 +20,9 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
      */
     public function requires(): array
     {
-        return [TestDomain::class];
+        return [
+            TestDomain::class,
+        ];
     }
 
     public function api(): string
@@ -108,7 +110,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
         return Navigation::none();
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

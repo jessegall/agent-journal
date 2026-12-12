@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Enums;
 
 use App\Engine\Domains\Concerns\StaysEnded;
+use App\Http\Enums\RecordCardStatus;
+use App\Http\Enums\StateTone;
 
 /**
  * The status of a question. Answered and Cancelled end it.
@@ -16,6 +18,42 @@ enum QuestionStatus: string
     case Open = 'open';
     case Answered = 'answered';
     case Revoked = 'withdrawn';
+
+    /**
+     * The word a question's status is shown by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Open => 'Waiting for an answer',
+            self::Answered => 'Answered',
+            self::Revoked => 'Withdrawn',
+        };
+    }
+
+    /**
+     * The tone the status shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Open => StateTone::Warn,
+            self::Answered => StateTone::Good,
+            self::Revoked => StateTone::Quiet,
+        };
+    }
+
+    /**
+     * Whether the question waits for somebody or has ended, as its card says it.
+     */
+    public function cardStatus(): RecordCardStatus
+    {
+        if ($this->isEnded()) {
+            return RecordCardStatus::Ended;
+        }
+
+        return RecordCardStatus::Waiting;
+    }
 
     /**
      * Whether the question has ended.

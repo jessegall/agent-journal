@@ -75,6 +75,7 @@ use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
+use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
@@ -172,6 +173,7 @@ final class RefactorToolRegistry
 
         'query-option-calls' => QueryOptionCallWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
+        'model-reads' => RelationReadMover::class,
         'relation-api' => RelationApi::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,

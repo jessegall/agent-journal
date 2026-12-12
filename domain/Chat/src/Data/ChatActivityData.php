@@ -9,7 +9,6 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Enums\Icon;
-use Domain\Chat\Support\ToolUseLabel;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -39,13 +38,12 @@ final class ChatActivityData extends JournalData
     ) {}
 
     /**
-     * The activity line of a tool call, with what the tool answered, if it has finished.
+     * The activity line of a tool call, under the words for its tool, with what the tool answered, if it has finished.
      */
-    public static function fromDriverRunToolCall(DriverRunToolCall $call): self
+    public static function ofToolCall(DriverRunToolCall $call, string $label): self
     {
         $request = $call->request;
         $icon = self::iconOf($request->toolType);
-        $label = ToolUseLabel::of($request->toolName->get());
 
         return new self(
             $request->id,

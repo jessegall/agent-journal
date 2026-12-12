@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useStoredChoice } from "@shared/useStoredChoice";
+import { useViewOption } from "@shared/useViewOption";
 import ChatFileEditList from "../list/ChatFileEditList.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
@@ -13,41 +12,21 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ panel: ChatPanelData; items?: ChatFileEditData[] }>();
 
-const look = useStoredChoice(`chat-panel-look:${props.panel.key}`, ["cards", "flush"] as const);
-const length = useStoredChoice(`chat-panel-length:${props.panel.key}`, ["short", "all"] as const);
-
-const options = computed(() => [
-    {
-        label: "Show as",
-        choices: [
-            { key: "cards", label: "Cards" },
-            { key: "flush", label: "Flush" },
-        ],
-        chosen: look.value,
-    },
-    {
-        label: "Lines",
-        choices: [
-            { key: "short", label: "5 lines a change" },
-            { key: "all", label: "Every line" },
-        ],
-        chosen: length.value,
-    },
+const { chosen: look, option: lookOption } = useViewOption(`chat-panel-look:${props.panel.key}`, "Show as", [
+    { key: "cards", label: "Cards" },
+    { key: "flush", label: "Flush" },
 ]);
-
-function choose(index: number, choice: string): void {
-    if (index === 0) look.value = choice === "flush" ? "flush" : "cards";
-    else length.value = choice === "all" ? "all" : "short";
-}
+const { chosen: length, option: lengthOption } = useViewOption(`chat-panel-length:${props.panel.key}`, "Lines", [
+    { key: "short", label: "5 lines a change" },
+    { key: "all", label: "Every line" },
+]);
 </script>
 
 <template>
-    <PanelViewMenu :options="options" @choose="choose" />
+    <PanelViewMenu :options="[lookOption, lengthOption]" />
     <ChatFileEditList
         :edits="items"
-        :empty-text="panel.emptyNotice.title"
-        :empty-line="panel.emptyNotice.text"
-        :empty-icon="panel.emptyNotice.icon"
+        :empty="panel.emptyNotice"
         :is-flush="look === 'flush'"
         :shows-every-line="length === 'all'"
     />

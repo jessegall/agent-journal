@@ -13,5 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ScriptRelationApi
 {
     use ScriptRevisionsApi;
+    use ScriptNewestRevisionsApi;
     use ScriptTestRunsApi;
+    use ScriptNewestTestRunsApi;
 }

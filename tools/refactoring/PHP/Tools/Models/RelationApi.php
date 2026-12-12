@@ -56,10 +56,12 @@ final class RelationApi extends CodeGenerator
             foreach ($file->nodesOf(Class_::class) as $model) {
                 if ($writer->isModel($model) && ! self::isGenerated($file) && ! $this->isFixture($file)) {
                     $files = $writer->filesOf($model, $file->path);
+
                     $expected = [
                         ...$expected,
                         ...$files,
                     ];
+
                     $this->useApiTrait($file, $model, $writer->apiTraitOf($model), $files !== []);
                 }
             }
@@ -80,6 +82,7 @@ final class RelationApi extends CodeGenerator
         foreach ($model->stmts as $statement) {
             $isApiUse = $statement instanceof TraitUse && $this->namesTrait($statement, $shortName);
             $isUsed = $isUsed || $isApiUse;
+
             $kept = $isApiUse && ! $hasApi ? $kept : [
                 ...$kept,
                 $statement,
@@ -88,10 +91,12 @@ final class RelationApi extends CodeGenerator
 
         if ($hasApi && ! $isUsed) {
             $file->import($apiTrait);
+
             $model->stmts = [
                 new TraitUse([new Name($shortName)]),
                 ...$model->stmts,
             ];
+
             $file->markChanged();
         }
 
@@ -216,11 +221,34 @@ final class RelationApi extends CodeGenerator
                 $this->assertStringContainsString('$shelf->createBook($title)', $tree->codeOf($this->path('Library.php')));
             }
 
+            public function test_a_trait_whose_relation_is_gone_is_deleted_by_its_generated_attribute(): void
+            {
+                $deleted = [];
+
+                foreach ($this->treeAfterRun()->touchedFiles() as $file) {
+                    if ($file->isDeleted()) {
+                        $deleted[] = basename($file->path);
+                    }
+                }
+
+                $this->assertSame(['ShelfMagazinesApi.php'], $deleted);
+            }
+
             public function test_a_create_imports_the_classes_only_its_doc_comment_names(): void
             {
                 $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsApi.php'));
 
                 $this->assertStringContainsString('use Tests\Fixtures\RefactorTools\RelationApi\Paint\Color;', $trait);
+                $this->assertStringContainsString('@param  list<Color>  $colors', $trait);
+            }
+
+            public function test_a_relation_that_takes_values_gives_its_reads_the_same_values(): void
+            {
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfLabelsInApi.php'));
+
+                $this->assertStringContainsString('public function getLabelsIn(array $colors, int $limit): Collection', $trait);
+                $this->assertStringContainsString('return $this->labelsIn($colors, $limit)->get();', $trait);
+                $this->assertStringContainsString('public function countLabelsIn(array $colors, int $limit): int', $trait);
                 $this->assertStringContainsString('@param  list<Color>  $colors', $trait);
             }
 
@@ -232,8 +260,11 @@ final class RelationApi extends CodeGenerator
                     'Label.php',
                     'Library.php',
                 ];
+
                 $paths = array_map($this->path(...), $names);
-                $tree = new CodebaseTree($paths);
+                $leftBehind = $this->path('Concerns/Api/ShelfMagazinesApi.php');
+                $byHand = $this->path('Concerns/Api/CountsBooks.php');
+                $tree = new CodebaseTree($paths, generatedPaths: [$leftBehind, $byHand]);
                 new RelationApi()->run($tree, new Committer(false), new Container());
 
                 return $tree;

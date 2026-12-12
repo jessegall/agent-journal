@@ -7,16 +7,16 @@ namespace App\Http\ChildPages\Exceptions;
 use LogicException;
 
 /**
- * A domain registered a child page that cannot be a child of the page it names.
+ * A domain registered a page that cannot be the child of another page.
  */
 final class ChildPageRefused extends LogicException
 {
     /**
-     * The child does not extend the page it is registered for.
+     * The child extends no page, so it has no place to show.
      */
-    public static function notExtending(string $child, string $parent): self
+    public static function withoutParent(string $child): self
     {
-        return new self("{$child} is registered as a child of {$parent} but does not extend it.");
+        return new self("{$child} is registered as a child page but extends no page it belongs to.");
     }
 
     /**

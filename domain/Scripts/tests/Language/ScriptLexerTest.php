@@ -77,6 +77,9 @@ final class ScriptLexerTest extends EngineTestCase
     {
         $tokens = new ScriptLexer()->lex(new ScriptSource($text));
 
-        return array_map(static fn (ScriptToken $token): array => [$token->type->name, $token->text], $tokens);
+        return array_map(static fn (ScriptToken $token): array => [
+            $token->type->name,
+            $token->text,
+        ], $tokens);
     }
 }

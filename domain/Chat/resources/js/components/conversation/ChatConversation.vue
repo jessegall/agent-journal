@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useChatEntries } from "../../composables/useChatEntries";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatComposer from "../form/ChatComposer.vue";
 import ChatMarkDialog from "../dialog/ChatMarkDialog.vue";
@@ -9,7 +10,7 @@ import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
-import ChatQuestionCard from "../list/ChatQuestionCard.vue";
+import RecordCard from "@components/display/RecordCard.vue";
 import FieldError from "@components/form/FieldError.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
@@ -21,11 +22,17 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<
-    Required<Pick<ChatShowPage, "conversation" | "entries">> & Partial<Pick<ChatShowPage, "agentBar" | "agentActivity">>
+    Required<Pick<ChatShowPage, "conversation" | "entries">> &
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity">>
 >();
+
+const { entries: shownEntries, generation } = useChatEntries(props);
 
 const form = useForm({ body: "", repliesToMessageId: null as string | null, files: [] as File[] });
 const replyingTo = ref<ChatReplyData | null>(null);
+
+// How far from the edge the next page is read, in pixels, so it is there before the reader is.
+const SCROLL_BUFFER = 600;
 
 // The start of a message the line above the composer shows.
 const REPLY_TEXT_LENGTH = 140;
@@ -79,7 +86,13 @@ function stopTurn(): void {
 
 function react(entry: ChatEntryData, reaction: string): void {
     const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
-    router.post(address.url, { reaction }, { preserveScroll: true, preserveState: true });
+    const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
+    router.post(address.url, { reaction }, options);
+}
+
+// What stands around an entry is read again where the reader is, also far from the newest.
+function readAgain(entry: ChatEntryData): void {
+    router.reload({ only: ["entries"], data: { entries: `around:${entry.position}` }, preserveUrl: true });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -100,7 +113,7 @@ function quote(entry: ChatEntryData): void {
 const turns = computed(() => {
     const folded: { entry: ChatEntryData; marks: ChatEntryData[]; continuesRun: boolean; showsReplyTo: boolean }[] = [];
 
-    props.entries.forEach((entry, index) => {
+    shownEntries.value.forEach((entry, index) => {
         const last = folded.at(-1);
 
         if (last !== undefined && isSameTypeMark(last.entry, entry)) {
@@ -112,7 +125,7 @@ const turns = computed(() => {
         folded.push({
             entry,
             marks: [entry],
-            continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
+            continuesRun: isSameAuthorMessage(shownEntries.value[index - 1], entry),
             showsReplyTo: !isReplyToPreviousMessage(index, entry),
         });
     });
@@ -141,7 +154,7 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
 
 // A reply to the message just before it, marks between them aside, needs no line saying what it answers.
 function isReplyToPreviousMessage(index: number, entry: ChatEntryData): boolean {
-    const previous = props.entries.slice(0, index).filter((candidate) => candidate.type === "message");
+    const previous = shownEntries.value.slice(0, index).filter((candidate) => candidate.type === "message");
 
     return entry.replyTo !== null && previous.at(-1)?.id === entry.replyTo.id;
 }
@@ -150,7 +163,7 @@ function isContinuedAt(index: number): boolean {
     return turns.value[index + 1]?.continuesRun === true;
 }
 
-const newestMessageId = computed(() => props.entries.findLast((entry) => entry.type === "message")?.id);
+const newestMessageId = computed(() => shownEntries.value.findLast((entry) => entry.type === "message")?.id);
 
 // Showing the chat reads its messages, so its tab's unread count clears as each new one arrives.
 function markRead(): void {
@@ -158,8 +171,9 @@ function markRead(): void {
 }
 
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
+const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
 // New messages keep the conversation at its end, unless the reader scrolled up to read back.
-useFollowBottom(messageLog, () => props.entries.length);
+useFollowBottom(messageLog, () => newestEntryId.value);
 
 // Opening a chat lands at once on the first message not read yet, or at the end when every message is read.
 async function openAtFirstUnread(): Promise<void> {
@@ -178,16 +192,25 @@ async function openAtFirstUnread(): Promise<void> {
 
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
-onMounted(openAtFirstUnread);
-watch(() => props.conversation.key, openAtFirstUnread);
+// The first unread message shows before the chat counts as read.
+async function openChat(): Promise<void> {
+    await openAtFirstUnread();
+    markRead();
+}
+
+onMounted(openChat);
+watch(() => props.conversation.key, openChat);
+// A page that took the place of the others, such as after writing from far back, shows its end.
+watch(generation, openAtFirstUnread);
 // Switching to another chat's tab hands the keyboard to its composer.
 watch(
     () => props.conversation.key,
     () => composer.value?.focus(),
 );
 
-onMounted(markRead);
-watch([() => props.conversation.key, newestMessageId], markRead);
+watch(newestMessageId, (id) => {
+    if (id !== undefined) markRead();
+});
 </script>
 
 <template>
@@ -199,20 +222,24 @@ watch([() => props.conversation.key, newestMessageId], markRead);
             aria-live="off"
             :aria-label="conversation.title"
         >
-            <div
+            <InfiniteScroll
+                :key="`${conversation.key}:${generation}`"
+                data="entries"
+                preserve-url
+                :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
-                :class="{ 'min-h-full': entries.length === 0 }"
+                :class="{ 'min-h-full': shownEntries.length === 0 }"
                 data-chat-entries
             >
-                <template v-if="entries.length === 0">
+                <template v-if="shownEntries.length === 0">
                     <div class="m-auto flex flex-col items-center gap-1 text-center">
                         <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
                     </div>
                 </template>
                 <template v-for="(turn, index) in turns" :key="turn.entry.id">
                     <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
-                        <template v-if="turn.entry.type === 'question' && turn.entry.question !== null">
-                            <ChatQuestionCard :question="turn.entry.question" />
+                        <template v-if="turn.entry.card !== null">
+                            <RecordCard :card="turn.entry.card" @changed="readAgain(turn.entry)" />
                         </template>
                         <template v-else-if="turn.entry.type === 'mark' && turn.marks.length > 1">
                             <ChatMarkGroup :marks="turn.marks" @open="openMark = $event" />
@@ -249,7 +276,7 @@ watch([() => props.conversation.key, newestMessageId], markRead);
                 <template v-if="pendingText !== null">
                     <ChatPendingMessage :text="pendingText" />
                 </template>
-            </div>
+            </InfiniteScroll>
         </div>
         <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
         <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>

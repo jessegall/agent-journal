@@ -4,9 +4,7 @@ import { describe, expect, it } from "vitest";
 import ChatActivityList from "./ChatActivityList.vue";
 
 const texts = {
-    emptyText: "Nothing yet",
-    emptyLine: "Tools show here",
-    emptyIcon: "activity" as const,
+    empty: { icon: "activity" as const, title: "Nothing yet", text: "Tools show here" },
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet",

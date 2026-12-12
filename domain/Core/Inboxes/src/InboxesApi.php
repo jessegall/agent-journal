@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
@@ -120,16 +120,6 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Whether the actor hid the inbox from its open chats.
-     *
-     * @return bool
-     */
-    public function isHiddenBy(Actor $actor, string $inboxId): bool
-    {
-        return Inbox::query()->whereKey($inboxId)->hiddenBy($actor)->exists();
-    }
-
-    /**
      * Changes the actor's own membership of the inbox.
      */
     public function updateMember(string $inboxId, UpdateInboxMemberData $data): InboxResource
@@ -145,7 +135,7 @@ final readonly class InboxesApi implements DomainApi
     public function uploadPaginator(Actor $member, int $size, string $words): LengthAwarePaginator
     {
         $inboxes = Inbox::query()->withMember($member)->get();
-        $uploads = $inboxes->flatMap(static fn (Inbox $inbox): Collection => $inbox->uploadsNamed($words));
+        $uploads = $inboxes->flatMap(static fn (Inbox $inbox): Collection => $inbox->getUploadsNamed($words));
         $newestFirst = $uploads->sortByDesc('created_at')->values();
         $page = Paginator::resolveCurrentPage();
         $pageItems = $newestFirst->forPage($page, $size)->values();
@@ -202,7 +192,7 @@ final readonly class InboxesApi implements DomainApi
     {
         $inbox = $this->findOrFail($inboxId);
 
-        return $inbox->messageOrFail($messageId);
+        return $inbox->getMessage($messageId);
     }
 
     /**
@@ -213,7 +203,7 @@ final readonly class InboxesApi implements DomainApi
         $inbox = $this->findOrFail($inboxId);
         $inbox->assertMember($viewer);
 
-        return $inbox->uploadOrFail($uploadId);
+        return $inbox->getUpload($uploadId);
     }
 
     // ----------[ Writes ]----------
@@ -284,11 +274,11 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Records the actor as a reader of the message.
+     * Records the actor as a reader of every message of the inbox, and shows it among the actor's open chats again.
      */
-    public function readMessage(string $inboxId, string $messageId): MessageResource
+    public function read(string $inboxId): InboxResource
     {
-        return $this->commands->dispatch(new ReadMessageCommand($inboxId, $messageId));
+        return $this->commands->dispatch(new ReadInboxCommand($inboxId));
     }
 
     /**

@@ -1,0 +1,28 @@
+<script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
+import StateBadge from "@components/feedback/StateBadge.vue";
+import Icon from "@components/icon/Icon.vue";
+import { pageComponent } from "@layouts/pageComponents";
+import type { RecordCardData } from "@/generated/types/core";
+
+/**
+ * The card of a record: what it is called, its status and its title, with the part its domain draws under it. `changed`
+ * says that the part changed the record, so what shows the card reads it again.
+ */
+defineProps<{ card: RecordCardData }>();
+defineEmits<{ changed: [] }>();
+</script>
+
+<template>
+    <article class="flex flex-col gap-2 self-start rounded-field border border-line bg-bg-2 p-3" data-record-card>
+        <p class="flex items-center gap-1.5 text-small text-text-3">
+            <Icon :name="card.icon" :size="14" />
+            <Link :href="card.href" class="hover:text-text-2" data-record-card-link>{{ card.label }}</Link>
+            <StateBadge class="ml-auto pl-4" v-bind="card.badge" />
+        </p>
+        <p class="text-body font-medium text-text">{{ card.title }}</p>
+        <template v-if="card.body !== undefined">
+            <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
+        </template>
+    </article>
+</template>

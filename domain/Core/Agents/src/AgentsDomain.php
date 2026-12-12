@@ -18,11 +18,8 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
-use Domain\Core\Agents\Events\AgentCreated;
-use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
-use Domain\Core\Agents\Listeners\UpdateActorName;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
@@ -84,12 +81,6 @@ final readonly class AgentsDomain implements Domain
             ],
             AccountEvent::class => [
                 MoveAgentsWithoutAccount::class,
-            ],
-            AgentCreated::class => [
-                UpdateActorName::class,
-            ],
-            AgentUpdated::class => [
-                UpdateActorName::class,
             ],
         ];
     }
@@ -159,7 +150,7 @@ final readonly class AgentsDomain implements Domain
         );
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

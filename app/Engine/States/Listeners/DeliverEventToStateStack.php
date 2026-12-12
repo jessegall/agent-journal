@@ -34,7 +34,9 @@ final readonly class DeliverEventToStateStack
             return;
         }
 
-        foreach (ActorFrame::actorIdsHolding($listeners) as $actorId) {
+        $actorIds = ActorFrame::query()->ofTypes($listeners)->pluck('actor_id')->unique();
+
+        foreach ($actorIds as $actorId) {
             $command = new ListenEventCommand($actorId, $event);
 
             $this->current->actingAs($actorId, fn (): mixed => $this->commands->dispatch($command));

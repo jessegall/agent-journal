@@ -22,7 +22,7 @@ final readonly class MessageTextWriter
     public function textOf(Message $message): string
     {
         $quote = $message->repliedMessage()->map(self::quoteOf(...))->getOrElse('');
-        $files = $message->attachedUploads()->map($this->attachmentOf(...))->all();
+        $files = $message->allUploads()->map($this->attachmentOf(...))->all();
         $subject = $this->records->lineOf($message->root);
 
         $texts = array_filter([

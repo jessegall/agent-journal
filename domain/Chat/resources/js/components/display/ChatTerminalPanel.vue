@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, useTemplateRef } from "vue";
+import { reactive, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
-import { useStoredChoice } from "@shared/useStoredChoice";
+import { useViewOption } from "@shared/useViewOption";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@generated/types/chat";
 
@@ -15,16 +15,9 @@ const props = defineProps<{ panel: ChatPanelData; layout: ChatLayoutData; items?
 const screen = useTemplateRef<HTMLElement>("screen");
 useFollowBottom(screen, () => props.items?.length);
 
-const detail = useStoredChoice(`chat-panel-detail:${props.panel.key}`, ["lines", "open"] as const);
-const options = computed(() => [
-    {
-        label: "Show",
-        choices: [
-            { key: "lines", label: "One line each" },
-            { key: "open", label: "With output" },
-        ],
-        chosen: detail.value,
-    },
+const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
+    { key: "lines", label: "One line each" },
+    { key: "open", label: "With output" },
 ]);
 
 // The lines the viewer turned around from what the menu chose for all of them.
@@ -38,14 +31,11 @@ function turn(line: ChatTerminalLineData): void {
     if (!turnedKeys.delete(line.key)) turnedKeys.add(line.key);
 }
 
-function choose(_index: number, choice: string): void {
-    detail.value = choice === "open" ? "open" : "lines";
-    turnedKeys.clear();
-}
+watch(detail, () => turnedKeys.clear());
 </script>
 
 <template>
-    <PanelViewMenu :options="options" @choose="choose" />
+    <PanelViewMenu :options="[option]" />
     <div
         ref="screen"
         class="absolute inset-0 overflow-y-auto bg-term py-2 font-mono text-[12px] leading-[1.65] text-term-text"

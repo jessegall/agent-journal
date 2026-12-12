@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
-use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use PhpOption\Some;
 
 /**
  * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
@@ -31,24 +29,23 @@ final readonly class ReplyToMessage implements ShouldQueue
      */
     public function handle(
         InboxesApi $inboxes,
-        SessionRunner $sessions,
         ActorResolver $actors,
-        UploadMountResolver $uploads,
         TurnQueue $turns,
         MessageTextWriter $writer,
+        InboxTurnRunner $runner,
     ): void {
-        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $sessions, $actors, $uploads, $writer));
+        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner));
     }
 
     /**
-     * Runs the turn on the waiting messages and writes the agent's reply in the chat.
+     * Runs the turn on the waiting messages. The agent has then read every waiting message, also those from before it
+     * joined the inbox, so nothing holds its tools for them.
      */
     private function reply(
         InboxesApi $inboxes,
-        SessionRunner $sessions,
         ActorResolver $actors,
-        UploadMountResolver $uploads,
         MessageTextWriter $writer,
+        InboxTurnRunner $runner,
     ): void {
         $actor = $actors->actorOf($this->actorId);
         $waitingIds = $inboxes->unreadMessageIdsOf($this->inboxId, $actor);
@@ -57,38 +54,26 @@ final readonly class ReplyToMessage implements ShouldQueue
             return;
         }
 
-        $messages = $this->readMessages($waitingIds, $inboxes);
-        $prompt = $this->promptOf($messages, $writer);
-        $agent = Agent::query()->ofActorIds([$this->actorId])->firstOrFail();
-        $settings = $agent->sessionSettingsFor($this->inboxId, $uploads->mountsFor($actor));
-        $reply = $sessions->request($actor, $settings, $prompt);
+        $inboxes->read($this->inboxId);
+        $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
         $newestId = $waitingIds[array_key_last($waitingIds)];
 
-        foreach ($reply as $text) {
-            $inboxes->createReply($this->inboxId, $newestId, CreateMessageData::from(['body' => $text]));
-        }
+        $runner->run($this->actorId, $this->inboxId, $prompt, new Some($newestId));
     }
 
     /**
-     * The message and the waiting ones after it, oldest first. The agent is recorded as the reader of every waiting
-     * message, also of those from before it joined the inbox, so nothing holds its tools for them.
+     * What the agent is asked: the message and the waiting ones after it, oldest first.
      *
-     * @param  list<string>  $messageIds
-     * @return list<Message>
+     * @param  list<string>  $waitingIds
+     * @return string
      */
-    private function readMessages(array $messageIds, InboxesApi $inboxes): array
+    private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer): string
     {
-        $messages = [];
+        $ids = array_filter($waitingIds, $this->belongsToTurn(...));
+        $messages = array_map(fn (string $id): Message => $inboxes->messageOf($this->inboxId, $id), $ids);
+        $texts = array_map($writer->textOf(...), $messages);
 
-        foreach ($messageIds as $messageId) {
-            $inboxes->readMessage($this->inboxId, $messageId);
-
-            if ($this->belongsToTurn($messageId)) {
-                $messages[] = $inboxes->messageOf($this->inboxId, $messageId);
-            }
-        }
-
-        return $messages;
+        return implode("\n\n", $texts);
     }
 
     /**
@@ -97,18 +82,5 @@ final readonly class ReplyToMessage implements ShouldQueue
     private function belongsToTurn(string $messageId): bool
     {
         return $messageId >= $this->messageId;
-    }
-
-    /**
-     * What the agent is asked: each message, oldest first.
-     *
-     * @param  list<Message>  $messages
-     * @return string
-     */
-    private function promptOf(array $messages, MessageTextWriter $writer): string
-    {
-        $texts = array_map($writer->textOf(...), $messages);
-
-        return implode("\n\n", $texts);
     }
 }

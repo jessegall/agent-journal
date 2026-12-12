@@ -92,7 +92,7 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
         ];
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

@@ -66,7 +66,10 @@ final readonly class TwoRootsDomain implements Domain
 
     public function states(): array
     {
-        return [BoxRootState::class, BoxRootState::class];
+        return [
+            BoxRootState::class,
+            BoxRootState::class,
+        ];
     }
 
     public function navigation(): Navigation
@@ -74,7 +77,7 @@ final readonly class TwoRootsDomain implements Domain
         return Navigation::none();
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

@@ -93,7 +93,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
         $this->useTools($agent, 10);
 
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 6]]))));
+        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 6]]))));
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
@@ -134,7 +134,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 4]]))));
+        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]]))));
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);

@@ -16,6 +16,7 @@ use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use PhpOption\None;
 
 #[Tests(StartAgentWaitCommand::class)]
 final class StartAgentWaitTest extends EngineTestCase
@@ -34,7 +35,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => ' npm test ',
             'title' => self::TITLE,
-        ]))));
+        ]), None::create())));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId
             && $created->segmentId === self::SEGMENT
@@ -50,7 +51,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]))));
+        ]), None::create())));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->segmentId === self::SEGMENT);
     }
@@ -69,7 +70,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]))));
+        ]), None::create())));
     }
 
     public function test_another_agents_command_is_refused(): void
@@ -82,7 +83,7 @@ final class StartAgentWaitTest extends EngineTestCase
         $this->asActor($secondActorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]))));
+        ]), None::create())));
     }
 
     /**

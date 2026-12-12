@@ -26,3 +26,10 @@ it("keeps a full address of the journal itself in the app, not a new tab", () =>
 
     expect(button.attributes("target")).toBeUndefined();
 });
+
+it("is a card that fills its width and lays out its own content", () => {
+    const button = mount(Button, { props: { variant: "card" }, slots: { default: "<b>Claude</b>" } });
+
+    expect(button.classes()).toContain("w-full");
+    expect(button.element.firstElementChild?.tagName).toBe("B");
+});

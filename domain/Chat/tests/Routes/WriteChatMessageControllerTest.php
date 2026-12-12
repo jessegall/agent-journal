@@ -45,8 +45,8 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         ]);
 
         $page = $this->get("/chats/{$chat->id}");
-        $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.0.attachments.0.name', 'notes.txt'));
-        $href = $page->inertiaProps('entries.0.attachments.0.href');
+        $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.items.0.attachments.0.name', 'notes.txt'));
+        $href = $page->inertiaProps('entries.items.0.attachments.0.href');
         $this->get($href)->assertDownload('notes.txt');
     }
 
@@ -62,8 +62,8 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         ]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.1.replyTo.id', $firstId)
-            ->where('entries.1.replyTo.text', 'First'));
+            ->where('entries.items.1.replyTo.id', $firstId)
+            ->where('entries.items.1.replyTo.text', 'First'));
     }
 
     private function chat(): InboxResource

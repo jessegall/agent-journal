@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import type { PagePanelData } from "@/generated/types/core";
 
 const visit = vi.fn();
@@ -13,6 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: PagePanelLayout } = await import("./PagePanelLayout.vue");
 
 const panel: PagePanelData = {
+    key: "page",
     label: "Beside the page",
     tabs: [
         { key: "first", label: "First", icon: "activity", href: "/pages/1/first" },
@@ -28,7 +30,10 @@ function draw(given: Partial<PagePanelData> = {}, isPanelAlone = false) {
 }
 
 describe("PagePanelLayout", () => {
-    beforeEach(() => visit.mockClear());
+    beforeEach(() => {
+        visit.mockClear();
+        window.localStorage.clear();
+    });
 
     it("draws the page alone while no child page is open", () => {
         const view = draw();
@@ -50,6 +55,14 @@ describe("PagePanelLayout", () => {
         expect(view.get("p").element.parentElement?.classList.contains("hidden")).toBe(true);
         expect(view.find('[role="separator"]').exists()).toBe(false);
         expect(view.get("[data-page-panel]").text()).toContain("The child page");
+    });
+
+    it("opens as wide as the viewer left it at this sort of page", async () => {
+        window.localStorage.setItem("page-panel-share:page", "0.4");
+        const view = draw({ openKey: "first" });
+        await nextTick();
+
+        expect(view.get("p").element.parentElement?.style.flex).toContain("40%");
     });
 
     it("closes to the page without its panel, and offers no close where there is none", async () => {

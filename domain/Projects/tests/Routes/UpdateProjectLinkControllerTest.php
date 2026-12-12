@@ -22,7 +22,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
         $response = $this->withHeader('Authorization', "Bearer {$code}")
             ->post('/projects/link', ['folder' => '/Users/someone/journal']);
 
-        $key = $project->currentLink()->get()->key()->get();
+        $key = $project->findLink()->get()->key()->get();
         $copy = "/Users/someone/agent-journal/projects/project-{$project->number}";
         $expected = "key={$key}\ncopy={$copy}";
         $response->assertOk()->assertSeeText($expected, false);
@@ -55,7 +55,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
 
         return [
             $project,
-            $project->currentLink()->get()->oneTimeCode()->get(),
+            $project->findLink()->get()->oneTimeCode()->get(),
         ];
     }
 }

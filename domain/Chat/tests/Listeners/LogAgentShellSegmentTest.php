@@ -44,16 +44,16 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     public function test_each_broadcast_carries_the_agents_latest_commands_newest_last(): void
     {
         $actorId = $this->actor()->getKey();
-        $first = '01JSEGMENTBBBBBBBBBBBBBBBB';
+        $segmentId = '01JSEGMENTBBBBBBBBBBBBBBBB';
 
         $segments = [
-            WrappedSegmentData::from(['id' => $first, 'text' => 'ls']),
+            WrappedSegmentData::from(['id' => $segmentId, 'text' => 'ls']),
             WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login']),
         ];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
 
-        $this->dispatch(new RecordShellSegmentSignalCommand($first, RecordShellSegmentSignalData::from([
+        $this->dispatch(new RecordShellSegmentSignalCommand($segmentId, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
@@ -66,7 +66,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         ])));
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [
-            $first,
+            $segmentId,
             self::SEGMENT,
         ]);
     }

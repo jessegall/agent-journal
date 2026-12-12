@@ -79,6 +79,18 @@ final class MessageReaction extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the query to those of these messages.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function ofMessages(Builder $query, array $messageIds): void
+    {
+        $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
+    }
+
+    /**
      * Limits the query to the actor's reactions of the kind.
      *
      * @param  Builder<self>  $query

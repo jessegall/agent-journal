@@ -144,27 +144,11 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Getters ]----------
 
     /**
-     * The number of the last saved revision; zero before the first.
-     */
-    public function lastRevisionNumber(): int
-    {
-        return (int) $this->revisions()->max('number');
-    }
-
-    /**
      * The text being edited: the working copy kept as it is typed, or the source before anything was typed.
      */
     public function workingCopy(): string
     {
         return $this->working_copy->getOrElse($this->source);
-    }
-
-    /**
-     * The number of the last test run; zero before the first.
-     */
-    public function lastTestRunNumber(): int
-    {
-        return (int) $this->testRuns()->max('number');
     }
 
     /**
@@ -211,6 +195,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
+     * The revisions of the script, the newest first.
+     *
+     * @return HasMany<ScriptRevision, $this>
+     */
+    public function newestRevisions(): HasMany
+    {
+        return $this->revisions()->newestNumberFirst();
+    }
+
+    /**
      * The test runs of the script.
      *
      * @return HasMany<ScriptTestRun, $this>
@@ -218,6 +212,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function testRuns(): HasMany
     {
         return $this->hasMany(ScriptTestRun::class);
+    }
+
+    /**
+     * The test runs of the script, the newest first.
+     *
+     * @return HasMany<ScriptTestRun, $this>
+     */
+    public function newestTestRuns(): HasMany
+    {
+        return $this->testRuns()->newestFirst();
     }
 
     // ----------[ Asserts ]----------

@@ -109,6 +109,7 @@ use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainApiValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
+use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
@@ -119,6 +120,7 @@ use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
+use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\WritesOutsideHandlersValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
@@ -164,6 +166,7 @@ use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
 use Tests\Architecture\Validators\Models\ModelConstructorValidator;
 use Tests\Architecture\Validators\Models\ModelCreateThenReadScan;
 use Tests\Architecture\Validators\Models\ModelFieldScan;
+use Tests\Architecture\Validators\Models\ModelReadValidator;
 use Tests\Architecture\Validators\Models\ModelResourceScan;
 use Tests\Architecture\Validators\Models\ModelSectionValidator;
 use Tests\Architecture\Validators\Models\ModelThrowValidator;
@@ -401,6 +404,8 @@ final class CodeValidatorRegistry
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
         CommandHandlerPairValidator::class,
+        DomainEventListenerValidator::class,
+        ToolDataValidator::class,
         AuthenticatedActorValidator::class,
         DomainListValidator::class,
         DomainRequirementValidator::class,
@@ -442,6 +447,7 @@ final class CodeValidatorRegistry
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
         ChildCreationValidator::class,
+        ModelReadValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
@@ -819,7 +825,13 @@ final class CodeValidatorRegistry
     {
         $built = is_string($scan) ? self::validatorOf($scan) : $scan;
 
-        return $built instanceof CodeValidator ? $built->fileNames() : ['*.php'];
+        if ($built instanceof CodeValidator) {
+            return $built->fileNames();
+        }
+
+        return [
+            '*.php',
+        ];
     }
 
     /**
@@ -858,7 +870,11 @@ final class CodeValidatorRegistry
      */
     private static function scanOf(string|FileScan $validator): FileScan
     {
-        return is_string($validator) ? self::validatorOf($validator) : $validator;
+        if (is_string($validator)) {
+            return self::validatorOf($validator);
+        }
+
+        return $validator;
     }
 
     /**
@@ -869,7 +885,11 @@ final class CodeValidatorRegistry
      */
     private static function memoKeyOf(string|FileScan $validator): string
     {
-        return is_string($validator) ? $validator : $validator::class.'#'.$validator->key();
+        if (is_string($validator)) {
+            return $validator;
+        }
+
+        return $validator::class.'#'.$validator->key();
     }
 
     /**

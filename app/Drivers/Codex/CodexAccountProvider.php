@@ -51,6 +51,16 @@ final readonly class CodexAccountProvider extends AccountProvider
         ];
     }
 
+    public function toolLabels(): array
+    {
+        return [
+            'Bash' => 'Ran a command',
+            'shell' => 'Ran a command',
+            'exec_command' => 'Ran a command',
+            'apply_patch' => 'Changed a file',
+        ];
+    }
+
     public function hookProtocol(): string
     {
         return HookProtocol::class;

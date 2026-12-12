@@ -6,7 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Enums\Icon;
+use App\Http\Data\RecordCardData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Core\Inboxes\Models\Message;
@@ -31,13 +33,15 @@ final class ChatEntryData extends JournalData
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
      * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
-     * @param  Option<ChatQuestionData>  $question  the question a question entry shows; none for any other entry
+     * @param  Option<RecordCardData>  $card  the card of the record the entry gives a place; none for any other entry
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
      * @param  list<ChatShellSegmentData>  $segments  the timed segments of a shell call's mark; none for any other entry
+     * @param  string  $position  its place in the chat, a text that sorts as the entries do
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $position,
         public readonly ChatEntryType $type,
         #[Ulid]
         public readonly string $actorId,
@@ -56,7 +60,7 @@ final class ChatEntryData extends JournalData
         #[DataCollectionOf(ChatAttachmentData::class)]
         public readonly array $attachments,
         #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $question,
+        public readonly Option $card,
         #[DataCollectionOf(ChatReactionData::class)]
         public readonly array $reactions = [],
         #[DataCollectionOf(ChatShellSegmentData::class)]
@@ -82,23 +86,19 @@ final class ChatEntryData extends JournalData
     ): self {
         $html = SafeMarkdown::htmlOf($message->body);
         $at = $message->created_at->toIso8601String();
-        $icon = None::create();
-        $type = ChatEntryType::Message;
-        $body = $message->body;
-        $actorId = $message->actor_id;
-
-        $id = $message->id;
+        $position = ChronologicalPosition::of($message)->toText();
 
         return new self(
-            $id,
-            $type,
-            $actorId,
+            $message->id,
+            $position,
+            ChatEntryType::Message,
+            $message->actor_id,
             $author,
             $isByViewer,
-            $body,
+            $message->body,
             $html,
             $at,
-            $icon,
+            None::create(),
             [],
             $replyTo,
             $isRead,
@@ -117,6 +117,7 @@ final class ChatEntryData extends JournalData
      */
     public static function ofMark(
         string $id,
+        string $position,
         ChatAuthorData $author,
         bool $isByViewer,
         string $actorId,
@@ -135,6 +136,7 @@ final class ChatEntryData extends JournalData
 
         return new self(
             $id,
+            $position,
             $type,
             $actorId,
             $author,
@@ -154,30 +156,31 @@ final class ChatEntryData extends JournalData
     }
 
     /**
-     * The chat entry of a question an agent asked, drawn as its card.
+     * The chat entry of a record, drawn as the card its domain makes.
      */
-    public static function ofQuestion(
+    public static function ofCard(
         string $id,
+        string $position,
         ChatAuthorData $author,
         string $actorId,
         string $at,
-        ChatQuestionData $question,
+        RecordCardData $card,
     ): self {
-        $type = ChatEntryType::Question;
-        $text = $question->title;
-        $html = e($text);
-        $icon = new Some(Icon::Question);
-        $shownQuestion = new Some($question);
+        $type = ChatEntryType::Card;
+        $html = e($card->title);
+        $icon = new Some($card->icon);
+        $shownCard = new Some($card);
 
         $replyTo = None::create();
 
         return new self(
             $id,
+            $position,
             $type,
             $actorId,
             $author,
             false,
-            $text,
+            $card->title,
             $html,
             $at,
             $icon,
@@ -185,7 +188,7 @@ final class ChatEntryData extends JournalData
             $replyTo,
             true,
             [],
-            $shownQuestion,
+            $shownCard,
         );
     }
 }

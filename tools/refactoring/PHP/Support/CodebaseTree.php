@@ -69,9 +69,13 @@ final class CodebaseTree
     /**
      * @param  list<string>  $paths  every PHP file of the codebase
      * @param  string|null  $root  the folder the codebase lives in, the folder every path shares when none is given
+     * @param  list<string>  $generatedPaths  the files of folders that hold generated code, which no step walks
      */
-    public function __construct(private readonly array $paths, private readonly string|null $root = null)
-    {
+    public function __construct(
+        private readonly array $paths,
+        private readonly string|null $root = null,
+        private readonly array $generatedPaths = [],
+    ) {
         $this->finder = new NodeFinder();
     }
 
@@ -126,7 +130,7 @@ final class CodebaseTree
         $namesFixtures = array_filter($chosen, static fn (string $path): bool => str_contains("/{$path}/", self::FIXTURES)) !== [];
         $kept = $namesFixtures ? $current : array_filter($current, self::isNoFixture(...));
 
-        return new self(array_values($kept), $root);
+        return new self(array_values($kept), $root, DomainFileReader::generatedIn($folders));
     }
 
     /**
@@ -173,6 +177,23 @@ final class CodebaseTree
                 $this->keepWhenTouched($file);
             }
         }
+    }
+
+    /**
+     * The files of folders that hold generated code, which files() leaves out, so a generator finds what it wrote before.
+     *
+     * @return list<TreeFile>
+     */
+    public function generatedFiles(): array
+    {
+        $files = [];
+
+        foreach ($this->generatedPaths as $path) {
+            $known = $this->touched[$path] ?? $this->lookedUp[$path] ?? null;
+            $files[] = $known ?? ($this->lookedUp[$path] = self::read($path, ParsedFile::fromPath($path)->code));
+        }
+
+        return $files;
     }
 
     /**

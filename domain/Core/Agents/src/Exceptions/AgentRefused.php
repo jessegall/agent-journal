@@ -28,6 +28,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a turn about an inbox that names none.
+     */
+    public static function subjectWithoutInbox(): self
+    {
+        return new self('agent.subject_without_inbox', 'A turn about an inbox names the inbox.');
+    }
+
+    /**
      * Refuses a wait for a command the agent has not started or that has ended.
      */
     public static function commandNotRunning(string $command): self

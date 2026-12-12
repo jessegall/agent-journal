@@ -6,33 +6,25 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\DriverRunStore;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\CurrentInbox;
 use PhpOption\None;
 
 /**
- * Writes what an actor did, such as saving a memory, as a mark in the chat the actor's newest run works for.
+ * Writes what an actor did, such as saving a memory, as a mark in the chat the actor works in.
  */
 final readonly class MarkJournalAction
 {
-    public function __construct(private DriverRunStore $runs, private CommandBus $commands) {}
+    public function __construct(private CurrentInbox $inbox, private CommandBus $commands) {}
 
     /**
      * Creates the activity's mark in the actor's chat; an actor working in no chat gets none.
      */
     public function handle(ActorActivity $activity): void
     {
-        $actorId = $activity->actorId();
-
-        $chat = $this->runs->lastSubjectOf(
-            $actorId,
-            InboxSubject::PREFIX,
-        )->flatMap(InboxSubject::inboxIdOf(...));
-
-        foreach ($chat as $inboxId) {
+        foreach ($this->inbox->id() as $inboxId) {
             $subject = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();

@@ -105,7 +105,7 @@ final readonly class RulesDomain implements Domain
         return Navigation::of(new NavigationItem('rules.index', 'Rules', Icon::Lines));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

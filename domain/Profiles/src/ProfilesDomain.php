@@ -17,8 +17,6 @@ use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Events\ProfileRequirementsFailed;
-use Domain\Profiles\Listeners\NotifyProfileOwner;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
@@ -75,9 +73,6 @@ final readonly class ProfilesDomain implements Domain
             UserCreated::class => [
                 ShippedProfileCreator::class,
             ],
-            ProfileRequirementsFailed::class => [
-                NotifyProfileOwner::class,
-            ],
         ];
     }
 
@@ -125,7 +120,7 @@ final readonly class ProfilesDomain implements Domain
         return Navigation::of(new NavigationItem('profiles.index', 'Profiles', Icon::IdCard));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

@@ -105,7 +105,7 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
         return Navigation::of(new NavigationItem('projects.index', 'Projects', Icon::Project));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

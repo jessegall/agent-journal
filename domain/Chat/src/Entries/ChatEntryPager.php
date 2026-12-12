@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Entries;
+
+use App\Engine\Domains\ChronologicalPosition;
+use Domain\Chat\Entries\Dtos\ChatEntryPage;
+use Domain\Chat\Enums\ChatEntryDirection;
+use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Support\Collection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Reads a chat a page at a time, its messages and marks as one row in the order they happened.
+ */
+final readonly class ChatEntryPager
+{
+    /**
+     * How many entries a page holds.
+     */
+    public const int PAGE_SIZE = 50;
+
+    /**
+     * How many entries stand above the one a page is around.
+     */
+    private const int ENTRIES_ABOVE = 10;
+
+    /**
+     * The newest entries of the chat.
+     */
+    public function newest(Inbox $inbox): ChatEntryPage
+    {
+        return $this->olderThan($inbox, None::create(), self::PAGE_SIZE, hasNewer: false);
+    }
+
+    /**
+     * The page the cursor asks for.
+     */
+    public function at(Inbox $inbox, ChatEntryCursor $cursor): ChatEntryPage
+    {
+        $position = new Some($cursor->position);
+
+        return match ($cursor->direction) {
+            ChatEntryDirection::Older => $this->olderThan($inbox, $position, self::PAGE_SIZE, hasNewer: true),
+            ChatEntryDirection::Newer => $this->newerThan($inbox, $position),
+            ChatEntryDirection::Around => $this->around($inbox, $cursor->position),
+        };
+    }
+
+    /**
+     * The page that begins a few entries above the position.
+     */
+    public function around(Inbox $inbox, ChronologicalPosition $position): ChatEntryPage
+    {
+        $above = $this->olderThan($inbox, new Some($position), self::ENTRIES_ABOVE, hasNewer: true);
+        $last = Option::fromValue($above->records->last())->map(ChronologicalPosition::of(...));
+        $below = $this->newerThan($inbox, $last);
+
+        return ChatEntryPage::from([
+            'records' => $above->records->concat($below->records)->values(),
+            'previous' => $above->previous,
+            'hasNewer' => $below->hasNewer,
+        ]);
+    }
+
+    /**
+     * The entries just before the position, or the last ones for none.
+     *
+     * @param  Option<ChronologicalPosition>  $position
+     * @return ChatEntryPage
+     */
+    private function olderThan(Inbox $inbox, Option $position, int $size, bool $hasNewer): ChatEntryPage
+    {
+        $messages = $inbox->getMessagesBefore($position, $size + 1);
+        $marks = ChatMark::query()->inInbox($inbox->id)->nearestBefore($position, $size + 1)->get();
+        $nearest = self::inOrder($messages, $marks)->reverse()->values();
+
+        return ChatEntryPage::from([
+            'records' => $nearest->take($size)->reverse()->values(),
+            'previous' => Option::fromValue($nearest->get($size))->map(ChronologicalPosition::of(...)),
+            'hasNewer' => $hasNewer,
+        ]);
+    }
+
+    /**
+     * The entries just after the position, or the first ones for none.
+     *
+     * @param  Option<ChronologicalPosition>  $position
+     * @return ChatEntryPage
+     */
+    private function newerThan(Inbox $inbox, Option $position): ChatEntryPage
+    {
+        $messages = $inbox->getMessagesAfter($position, self::PAGE_SIZE + 1);
+        $marks = ChatMark::query()->inInbox($inbox->id)->nearestAfter($position, self::PAGE_SIZE + 1)->get();
+        $nearest = self::inOrder($messages, $marks);
+
+        return ChatEntryPage::from([
+            'records' => $nearest->take(self::PAGE_SIZE)->values(),
+            'previous' => $position,
+            'hasNewer' => $nearest->count() > self::PAGE_SIZE,
+        ]);
+    }
+
+    /**
+     * The messages and marks as one row, the first created first.
+     *
+     * @param  Collection<int, Message>  $messages
+     * @param  Collection<int, ChatMark>  $marks
+     * @return Collection<int, Message|ChatMark>
+     */
+    private static function inOrder(Collection $messages, Collection $marks): Collection
+    {
+        return $messages->toBase()->concat($marks)->sortBy(self::positionOf(...))->values();
+    }
+
+    /**
+     * The text the entries sort by.
+     */
+    private static function positionOf(Message|ChatMark $record): string
+    {
+        return ChronologicalPosition::of($record)->toText();
+    }
+}

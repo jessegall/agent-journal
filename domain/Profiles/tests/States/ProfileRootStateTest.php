@@ -20,10 +20,10 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
-use Domain\Profiles\Events\ProfileRequirementsFailed;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PhpOption\None;
 
@@ -190,7 +190,6 @@ final class ProfileRootStateTest extends EngineTestCase
     {
         $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
         $this->changeFile();
-        $this->recordEvents();
 
         $decisions = array_map(fn (): HookDecision => $this->stop()->decision, range(1, 5));
 
@@ -202,7 +201,9 @@ final class ProfileRootStateTest extends EngineTestCase
             HookDecision::Neutral,
         ], $decisions);
 
-        $this->assertRaised(ProfileRequirementsFailed::class, static fn (ProfileRequirementsFailed $event): bool => $event->requirementNames === [self::TESTS['name']] && $event->profileId === $profile->id);
+        $text = DB::table('notifications')->where('recipient', $profile->actorId)->value('text');
+        $this->assertStringContainsString($profile->name, $text);
+        $this->assertStringContainsString(self::TESTS['name'], $text);
     }
 
     /**

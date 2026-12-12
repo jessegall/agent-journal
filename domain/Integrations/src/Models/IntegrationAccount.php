@@ -69,7 +69,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(\Domain\Integrations\Enums\IntegrationProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingOnDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  *
  * @mixin \Eloquent
  */
@@ -147,7 +147,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
-        $this->raise(new IntegrationAccountDeleted($this->id, $this->number, $this->actor_id, $this->secret_ref));
+        $this->raise(new IntegrationAccountDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
     }
@@ -215,6 +215,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $this->hasMany(RepositoryImport::class, 'account_id');
     }
 
+    /**
+     * The imports of the account, the newest first.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function newestImports(): HasMany
+    {
+        return $this->imports()->newestNumberFirst();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -250,16 +260,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     // ----------[ Internals ]----------
 
     /**
-     * The account waiting on the one-time code, if one is.
-     *
-     * @return Option<self>
-     */
-    public static function findWaitingOnCode(string $code): Option
-    {
-        return self::query()->waitingOnDigest(self::digestOf($code))->option();
-    }
-
-    /**
      * Whether the account still waits for its token and its code has not run out.
      */
     protected function isWaitingOnCode(): bool
@@ -292,7 +292,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function importLines(): array
     {
-        return $this->imports()->newestNumberFirst()->get()->map(self::lineOf(...))->values()->all();
+        return $this->allNewestImports()->map(self::lineOf(...))->values()->all();
     }
 
     /**
@@ -339,15 +339,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * Limits the query to the accounts that wait for the code with this digest, while it is still valid.
+     * Limits the query to the accounts that wait for the code, while it is still valid.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function waitingOnDigest(Builder $query, string $digest): void
+    protected function waitingOnCode(Builder $query, string $code): void
     {
         $query->where('status', IntegrationAccountStatus::Waiting->value)
-            ->where('code_digest', $digest)
+            ->where('code_digest', self::digestOf($code))
             ->where('code_expires_at', '>', now());
     }
 

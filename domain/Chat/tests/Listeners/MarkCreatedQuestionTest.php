@@ -4,48 +4,68 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Enums\RecordCardStatus;
+use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Listeners\MarkCreatedQuestion;
+use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\QuestionsApi;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[Tests(MarkCreatedQuestion::class)]
 final class MarkCreatedQuestionTest extends EngineTestCase
 {
+    use SeedsChatQuestions;
+
     public function test_a_question_requested_from_a_chat_shows_there_as_its_card(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $chat = $this->chatOf($actor);
 
-        $question = $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        $question = $this->question();
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.0.type', 'question')
-            ->where('entries.0.question.number', $question->number)
-            ->where('entries.0.question.title', 'Which database?')
-            ->where('entries.0.question.isOpen', true));
+            ->where('entries.items.0.type', ChatEntryType::Card->value)
+            ->where('entries.items.0.card.title', $question->title)
+            ->where('entries.items.0.card.context', $question->context)
+            ->where('entries.items.0.card.status', RecordCardStatus::Waiting->value)
+            ->where('entries.items.0.card.body.owner', 'Questions')
+            ->where('entries.items.0.card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
+    }
+
+    public function test_a_question_that_is_deleted_leaves_a_plain_line(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->chatOf($actor);
+        $question = $this->question();
+
+        $this->domain(QuestionsApi::class)->delete($question->id);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.items.0.type', ChatEntryType::Mark->value)
+            ->where('entries.items.0.card', null));
+    }
+
+    public function test_a_question_shows_only_in_the_chat_of_its_agent(): void
+    {
+        $actor = $this->actor();
+        $this->chatOf($actor);
+        $this->question();
+        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
+
+        $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
     }
 
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $this->actor();
 
-        $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
-            'title' => 'Which database?',
-            'context' => 'Postgres or SQLite.',
-        ]));
+        $this->question();
 
         $this->assertDatabaseCount('chat_marks', 0);
     }

@@ -16,14 +16,12 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Enums\Icon;
-use Domain\Chat\Commands\AnswerChatQuestion\AnswerChatQuestionCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
-use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
@@ -52,7 +50,6 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\QuestionsDomain;
-use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\ScriptsDomain;
 
 /**
@@ -85,7 +82,6 @@ final readonly class ChatDomain implements Domain
         return [
             CreateChatCommand::class,
             CreateChatMessageCommand::class,
-            AnswerChatQuestionCommand::class,
             StartRecordChatCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
@@ -189,18 +185,14 @@ final readonly class ChatDomain implements Domain
         );
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [
-            ChatPanelPageLayout::class => [
-                ChatActivityPage::class,
-                ChatSubagentsPage::class,
-                ChatTerminalPage::class,
-                ChatFileEditsPage::class,
-            ],
-            ScriptPanelPageLayout::class => [
-                ScriptChatPage::class,
-            ],
+            ChatActivityPage::class,
+            ChatSubagentsPage::class,
+            ChatTerminalPage::class,
+            ChatFileEditsPage::class,
+            ScriptChatPage::class,
         ];
     }
 }

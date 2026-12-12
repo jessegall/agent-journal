@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -18,6 +19,8 @@ final class StartAgentWaitTool extends CommandTool
     public const string NAME = 'agents_await';
 
     protected string $name = self::NAME;
+
+    public function __construct(private readonly CurrentInbox $inbox) {}
 
     /**
      * The arguments of the tool.
@@ -37,8 +40,8 @@ final class StartAgentWaitTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $data = StartAgentWaitData::from($request->all());
+        $data = StartAgentWaitData::from($request);
 
-        return new StartAgentWaitCommand($data);
+        return new StartAgentWaitCommand($data, $this->inbox->id());
     }
 }

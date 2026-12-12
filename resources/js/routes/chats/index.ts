@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import messages from './messages'
 import uploads from './uploads'
-import questions from './questions'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -436,7 +435,7 @@ fileEdits.head = (args: { inbox: string | number } | [inbox: string | number ] |
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 export const read = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -451,7 +450,7 @@ read.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 read.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -478,7 +477,7 @@ read.url = (args: { inbox: string | number } | [inbox: string | number ] | strin
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 read.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -551,7 +550,6 @@ const chats = {
     read: Object.assign(read, read),
     close: Object.assign(close, close),
     uploads: Object.assign(uploads, uploads),
-    questions: Object.assign(questions, questions),
 }
 
 export default chats

@@ -12,7 +12,6 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Agents\InboxSubject;
 
 /**
  * Reads the terminal panel of the chat the address names.
@@ -34,7 +33,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        $subject = InboxSubject::of($this->request->recordId());
+        $subject = $this->request->runSubject();
 
         $calls = $this->runs->toolCallsOfTypes($subject, [ToolType::Shell, ToolType::Read]);
 

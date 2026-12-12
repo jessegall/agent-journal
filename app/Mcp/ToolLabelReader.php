@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\JournalTool;
+use App\Mcp\Contracts\LabelledTool;
+use App\Mcp\Contracts\SummarizedTool;
+use Illuminate\Support\Str;
+use Laravel\Mcp\Server\Tool;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * The words for a tool an agent used, from whoever owns it: a journal tool by its own label or else by its name, such as
+ * Created a memory, a program's tool by the program's account provider, and any other tool as Used and its name.
+ */
+final readonly class ToolLabelReader
+{
+    /**
+     * The past tense of each verb a journal tool name ends in.
+     */
+    private const array PAST_TENSES = [
+        'create' => 'Created',
+        'update' => 'Updated',
+        'delete' => 'Deleted',
+        'add' => 'Added',
+        'remove' => 'Removed',
+        'read' => 'Read',
+        'list' => 'Listed',
+        'answer' => 'Answered',
+        'start' => 'Started',
+        'stop' => 'Stopped',
+    ];
+
+    private const string UNKNOWN_JOURNAL_TOOL = 'Used the journal';
+
+    public function __construct(private AccountProviderRegistry $providers) {}
+
+    /**
+     * What a call of the tool did, in words.
+     */
+    public function labelOf(string $toolName): string
+    {
+        if (JournalTool::isNamed($toolName)) {
+            return self::journalLabelOf(JournalTool::nameOf($toolName));
+        }
+
+        return $this->programLabels()[$toolName] ?? "Used {$toolName}";
+    }
+
+    /**
+     * The output of the tool in a few words; none for a tool that does not say it.
+     *
+     * @return Option<string>
+     */
+    public function summaryOf(string $toolName, string $output): Option
+    {
+        if (! JournalTool::isNamed($toolName)) {
+            return None::create();
+        }
+
+        $tool = JournalServer::toolNamed(JournalTool::nameOf($toolName));
+
+        return $tool->flatMap(static fn (Tool $named): Option => self::summaryBy($named, $output));
+    }
+
+    /**
+     * The output summed up by the tool itself; none for a tool without them.
+     *
+     * @return Option<string>
+     */
+    private static function summaryBy(Tool $tool, string $output): Option
+    {
+        if ($tool instanceof SummarizedTool) {
+            return new Some($tool->summaryOf($output));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The label a tool gives itself; none for a tool its name says enough of.
+     *
+     * @return Option<string>
+     */
+    private static function declaredLabelOf(Tool $tool): Option
+    {
+        if ($tool instanceof LabelledTool) {
+            return new Some($tool->label());
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The words every account provider has for the tools of its program, by tool name.
+     *
+     * @return array<string, string>
+     */
+    private function programLabels(): array
+    {
+        $labels = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $labels = [
+                ...$labels,
+                ...$provider->toolLabels(),
+            ];
+        }
+
+        return $labels;
+    }
+
+    /**
+     * The words of a journal tool: its own label, or its name read as words.
+     */
+    private static function journalLabelOf(string $name): string
+    {
+        return JournalServer::toolNamed($name)
+            ->flatMap(self::declaredLabelOf(...))
+            ->getOrCall(static fn (): string => self::wordsOf($name));
+    }
+
+    /**
+     * A journal tool's name as words, subject first and verb last: notes_create is Created a note.
+     */
+    private static function wordsOf(string $name): string
+    {
+        $verb = Str::afterLast($name, '_');
+        $past = Option::fromArraysValue(self::PAST_TENSES, $verb);
+
+        return $past->map(static fn (string $done): string => self::doneWordsOf($name, $done))
+            ->getOrElse(self::UNKNOWN_JOURNAL_TOOL);
+    }
+
+    /**
+     * A journal tool's words for the verb's past tense: Created a note.
+     */
+    private static function doneWordsOf(string $name, string $past): string
+    {
+        $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
+        $record = Str::singular($subject);
+        $startsWithVowel = Str::startsWith($record, ['a', 'e', 'i', 'o', 'u']);
+        $article = $startsWithVowel ? 'an' : 'a';
+
+        return "{$past} {$article} {$record}";
+    }
+}

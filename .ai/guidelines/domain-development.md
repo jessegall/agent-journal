@@ -26,6 +26,12 @@ code. Read it before writing or changing a domain.
 - A domain has one root (`RootModel`); every other model is a child (`ChildModel`) with `root(): BelongsTo`. A record that
   has a life of its own beside it, such as a card in a chat that other domains add and close by its own id, is a second
   root and never a child reached around its parent. A child is reached only through its root; its static reads throw `ChildModelReadRefused`.
+- A model never reads records in a method of its own. It declares which records belong to it as a **relation**, also when
+  that is a part of them or takes a value (`messagesBefore(Option $position, int $limit): HasMany`), and the generator
+  writes every read of it with the same values: `get`, `first`, `has`, `count` and the ids
+  (`getMessagesBefore($position, $limit)`). A model that needs a record to change itself or to check a rule uses those
+  reads too. A record of the model itself is found by its scopes where it is needed, never by a static finder
+  (`ModelReadValidator`, `php tools/refactor model-reads relation-api --apply`).
 - A child is created only through its parent's generated `create<Child>` (`$inbox->createMessage(...)`), never with
   `Child::create(...)` elsewhere (`ChildCreationValidator`). `php tools/refactor relation-api --apply` writes each model's
   relation API from its relations (get, has and count reads per relation, scoped relations included, and the public
@@ -114,7 +120,7 @@ code. Read it before writing or changing a domain.
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
   domain: the domains it `requires()`, its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
   it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search provider, settings,
-  states, the child pages it adds to a page (`childPages()`) and its `navigation()` (a `Navigation` of
+  states, the pages it adds to another page (`pages()`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
 - Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
@@ -152,6 +158,7 @@ code. Read it before writing or changing a domain.
   `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself.
+- A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
 - A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.

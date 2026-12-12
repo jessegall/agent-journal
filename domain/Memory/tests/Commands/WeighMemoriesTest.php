@@ -28,7 +28,7 @@ final class WeighMemoriesTest extends EngineTestCase
         $this->dispatch(new WeighMemoriesCommand([
             $first->id,
             $second->id,
-        ], WeighMemoriesData::from(['weights' => [$first->id => 9, $second->id => 0]])));
+        ], WeighMemoriesData::from(['weights' => [$first->number => 9, $second->number => 0]])));
 
         $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 9]);
         $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
@@ -43,7 +43,7 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $actor = $this->actor();
         $memory = $this->memory($actor, 5);
-        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 10]]));
+        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 10]]));
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
@@ -53,7 +53,7 @@ final class WeighMemoriesTest extends EngineTestCase
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
-        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->id => 1]]));
+        $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 1]]));
         $this->actor();
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);

@@ -31,7 +31,7 @@ final readonly class ShowProjectLinkScriptController
      */
     public function __invoke(string $code): Response
     {
-        Project::findWaitingOnLinkCode($code)->getOrThrow(new NotFoundHttpException());
+        Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'linkAddress' => route('projects.link-folder'),

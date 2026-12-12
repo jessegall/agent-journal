@@ -23,7 +23,6 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
-use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
@@ -60,7 +59,6 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -195,26 +193,6 @@ final class DriverRun extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The files the run changed, the newest first, at most the limit.
-     *
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function fileChangesNewestFirst(int $limit): array
-    {
-        return $this->fileChanges()->newestFirst()->limit($limit)->get()->map->asResource()->values()->all();
-    }
-
-    /**
-     * The hook calls recorded after the one with the given number, in their order.
-     *
-     * @return list<DriverRunHookCallResource>
-     */
-    public function hookCallsAfter(int $number): array
-    {
-        return $this->hookCalls()->after($number)->get()->map->asResource()->values()->all();
-    }
-
-    /**
      * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
      * the hook call made when it finished.
      *
@@ -223,8 +201,8 @@ final class DriverRun extends RootModel
      */
     public function toolCallsOfTypes(array $types, int $limit): array
     {
-        $requests = $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit)->get();
-        $finishes = $this->hookCalls()->toolFinishesNewestFirst()->ofToolTypes($types)->limit($limit)->get();
+        $requests = $this->getNewestToolRequests($types, $limit);
+        $finishes = $this->getNewestToolFinishes($types, $limit);
 
         return $this->matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
     }
@@ -236,9 +214,7 @@ final class DriverRun extends RootModel
      */
     public function textsOfRefusedStops(): array
     {
-        return $this->hookCalls()
-            ->refusedStops()
-            ->get()
+        return $this->allRefusedStops()
             ->map(static fn (DriverRunHookCall $stop): string => $stop->asResource()->closingWords()->getOrElse(''))
             ->values()
             ->all();
@@ -283,6 +259,16 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The newest files the run changed, at most the limit, the newest first.
+     *
+     * @return HasMany<DriverRunFileChange, $this>
+     */
+    public function newestFileChanges(int $limit): HasMany
+    {
+        return $this->fileChanges()->newestFirst()->limit($limit);
+    }
+
+    /**
      * The hook calls the run's program made.
      *
      * @return HasMany<DriverRunHookCall, $this>
@@ -290,6 +276,58 @@ final class DriverRun extends RootModel
     public function hookCalls(): HasMany
     {
         return $this->hasMany(DriverRunHookCall::class, 'driver_run_id');
+    }
+
+    /**
+     * The hook calls recorded after the one with the number, in their order.
+     *
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function hookCallsAfter(int $number): HasMany
+    {
+        return $this->hookCalls()->after($number);
+    }
+
+    /**
+     * The hook calls of the run, the newest first.
+     *
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function newestHookCalls(): HasMany
+    {
+        return $this->hookCalls()->newestNumberFirst();
+    }
+
+    /**
+     * The newest requests for a tool of these types, at most the limit, the newest first.
+     *
+     * @param  list<ToolType>  $types
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function newestToolRequests(array $types, int $limit): HasMany
+    {
+        return $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit);
+    }
+
+    /**
+     * The newest calls of a finished tool of these types, at most the limit, the newest first.
+     *
+     * @param  list<ToolType>  $types
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function newestToolFinishes(array $types, int $limit): HasMany
+    {
+        return $this->hookCalls()->toolFinishesNewestFirst()->ofToolTypes($types)->limit($limit);
+    }
+
+    /**
+     * The stops the journal refused, in their order.
+     *
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function refusedStops(): HasMany
+    {
+        return $this->hookCalls()->refusedStops();
     }
 
     // ----------[ Asserts ]----------
@@ -350,7 +388,9 @@ final class DriverRun extends RootModel
      */
     private function nextHookCallNumber(): int
     {
-        return (int) $this->hookCalls()->max('number') + 1;
+        $newest = $this->firstNewestHookCall()->map(static fn (DriverRunHookCall $call): int => $call->number);
+
+        return $newest->getOrElse(0) + 1;
     }
 
     // ----------[ Queries ]----------
@@ -374,17 +414,6 @@ final class DriverRun extends RootModel
     protected function withSubject(Builder $query, string $subject): void
     {
         $query->where('subject', $subject);
-    }
-
-    /**
-     * Limits the runs to those of the actor whose subject starts with the prefix.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofActorWithSubjectPrefix(Builder $query, string $actorId, string $prefix): void
-    {
-        $query->where('actor_id', $actorId)->where('subject', 'like', "{$prefix}%");
     }
 
     /**

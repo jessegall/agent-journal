@@ -25,7 +25,7 @@ final readonly class UpdateIntegrationAccountController
      */
     public function __invoke(ConnectRequest $request): Response
     {
-        $account = IntegrationAccount::findWaitingOnCode($request->code())
+        $account = IntegrationAccount::query()->waitingOnCode($request->code())->option()
             ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
         $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);

@@ -49,7 +49,7 @@ use Spatie\LaravelData\Optional;
  * @property-read ProjectLink|null $link
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> linkWaitingOnDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -117,15 +117,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function issueLinkCode(): void
     {
-        $link = $this->link()->first();
-
-        if ($link === null) {
+        if (! $this->hasLink()) {
             $this->createLink();
 
             return;
         }
 
-        $link->waitOnNewCode($this);
+        $this->getLink()->waitOnNewCode($this);
     }
 
     /**
@@ -134,7 +132,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function linkFolder(UpdateProjectLinkData $data): void
     {
         $this->assertHasLink();
-        $link = $this->link()->firstOrFail();
+        $link = $this->getLink();
         $link->updateWith($this, $data);
 
         if ($this->folder === '') {
@@ -205,17 +203,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkCodeExpiry(): Option
     {
-        return $this->currentLink()->filter(self::isWaiting(...))->map(self::expiryOf(...));
-    }
-
-    /**
-     * The project's link, when it has one.
-     *
-     * @return Option<ProjectLink>
-     */
-    public function currentLink(): Option
-    {
-        return $this->link()->option();
+        return $this->findLink()->filter(self::isWaiting(...))->map(self::expiryOf(...));
     }
 
     /**
@@ -241,7 +229,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function assertHasLink(): void
     {
-        if (! $this->link()->exists()) {
+        if (! $this->hasLink()) {
             throw ProjectRefused::linkCodeRefused();
         }
     }
@@ -263,7 +251,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkCommand(): Option
     {
-        return $this->currentLink()->flatMap(self::codeOf(...))->map(self::linkCommandFor(...));
+        return $this->findLink()->flatMap(self::codeOf(...))->map(self::linkCommandFor(...));
     }
 
     /**
@@ -273,7 +261,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkStatus(): Option
     {
-        return $this->currentLink()->map(self::statusOf(...));
+        return $this->findLink()->map(self::statusOf(...));
     }
 
     /**
@@ -291,7 +279,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkedFolder(): Option
     {
-        return $this->currentLink()->flatMap(self::folderOf(...));
+        return $this->findLink()->flatMap(self::folderOf(...));
     }
 
     /**
@@ -366,18 +354,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasOne(ProjectLink::class, 'project_id');
     }
 
-    // ----------[ Queries ]----------
-
-    /**
-     * The project whose folder link waits on the one-time code, if one does.
-     *
-     * @return Option<self>
-     */
-    public static function findWaitingOnLinkCode(string $code): Option
-    {
-        return self::query()->linkWaitingOnDigest(ProjectLink::digestOf($code))->option();
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -394,13 +370,15 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Keeps the project whose link waits on the code of the digest, while that code has not run out.
+     * Keeps the project whose link waits on the code, while that code has not run out.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function linkWaitingOnDigest(Builder $query, string $digest): void
+    protected function waitingOnLinkCode(Builder $query, string $code): void
     {
+        $digest = ProjectLink::digestOf($code);
+
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('status', ProjectLinkStatus::Waiting)
                 ->where('code_digest', $digest)

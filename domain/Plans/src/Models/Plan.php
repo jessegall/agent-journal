@@ -155,7 +155,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     public function removeTask(string $taskId): void
     {
         $this->assertHolds($taskId);
-        $this->phaseTasks()->ofTask($taskId)->delete();
+        $this->phaseTasksOf($taskId)->delete();
         $this->raise(new PlanTaskRemoved($this->id, $taskId));
     }
 
@@ -166,7 +166,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public function holds(string $taskId): bool
     {
-        return $this->phaseTasks()->ofTask($taskId)->exists();
+        return $this->hasPhaseTasksOf($taskId);
     }
 
     // ----------[ Getters ]----------
@@ -220,6 +220,16 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     public function phaseTasks(): HasMany
     {
         return $this->hasMany(PhaseTask::class);
+    }
+
+    /**
+     * The place of the task in the plan; nothing for a task the plan does not hold.
+     *
+     * @return HasMany<PhaseTask, $this>
+     */
+    public function phaseTasksOf(string $taskId): HasMany
+    {
+        return $this->phaseTasks()->ofTask($taskId);
     }
 
     // ----------[ Asserts ]----------

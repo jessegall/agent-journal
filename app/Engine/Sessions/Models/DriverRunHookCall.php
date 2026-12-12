@@ -166,4 +166,15 @@ final class DriverRunHookCall extends ChildModel
     {
         $query->where('event', HookType::ToolFinished->value)->orderByDesc('number');
     }
+
+    /**
+     * Orders the calls from the newest number to the oldest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
 }

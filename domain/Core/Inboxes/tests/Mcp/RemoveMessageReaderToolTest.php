@@ -22,7 +22,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
     {
         $actor = $this->actor();
         [$inbox, $message] = $this->messageBy($actor);
-        $this->domain(InboxesApi::class)->readMessage($inbox->id, $message->id);
+        $this->domain(InboxesApi::class)->read($inbox->id);
 
         JournalServer::tool(RemoveMessageReaderTool::class, [
             'inbox' => $inbox->id,

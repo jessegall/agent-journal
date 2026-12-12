@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The panel beside a page that shows its child pages as tabs: the open one with the component that draws it, and the
- * address of the page without the panel when it can close.
+ * address of the page without the panel when it can close. The key names the sort of page, whose panel keeps one width.
  */
 #[TypeScript]
 final class PagePanelData extends JournalData
@@ -21,6 +21,7 @@ final class PagePanelData extends JournalData
      * @param  list<ChildPageTabData>  $tabs
      */
     public function __construct(
+        public readonly string $key,
         public readonly string $label,
         #[DataCollectionOf(ChildPageTabData::class)]
         public readonly array $tabs,

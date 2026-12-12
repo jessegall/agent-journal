@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, RecordCardData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -10,7 +10,8 @@ readonly output: string | null,
 };
 export type ChatActivityPage = {
 items: ChatActivityData[],
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -78,6 +79,7 @@ readonly markSegmentsLabel: string,
 };
 export type ChatEntryData = {
 readonly id: string,
+readonly position: string,
 readonly type: ChatEntryType,
 readonly actorId: string,
 readonly author: ChatAuthorData,
@@ -90,18 +92,31 @@ readonly details: ChatMarkDetailData[],
 readonly replyTo: ChatReplyData | null,
 readonly isRead: boolean,
 readonly attachments: ChatAttachmentData[],
-readonly question: ChatQuestionData | null,
+readonly card: RecordCardData | null,
 readonly reactions: ChatReactionData[],
 readonly segments: ChatShellSegmentData[],
 };
-export type ChatEntryType = 'message' | 'mark' | 'question';
+export type ChatEntryDirection = 'older' | 'newer' | 'around';
+export type ChatEntryListData = {
+readonly chatKey: string,
+readonly items: ChatEntryData[],
+readonly previousPosition: string | null,
+readonly isAtEnd: boolean,
+};
+export type ChatEntryPage = {
+readonly records: (undefined | undefined)[],
+readonly previous: undefined | null,
+readonly hasNewer: boolean,
+};
+export type ChatEntryType = 'message' | 'mark' | 'card';
 export type ChatFileEditData = {
 readonly key: string,
 readonly change: DriverRunFileChangeResource,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -145,13 +160,14 @@ readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'question';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'record';
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
 };
 export type ChatPageLayout = {
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -162,19 +178,12 @@ readonly key: string,
 readonly emptyNotice: PageNoticeData,
 };
 export type ChatPanelPageLayout = {
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 conversation?: ChatConversationData,
-};
-export type ChatQuestionData = {
-readonly number: number,
-readonly title: string,
-readonly context: string,
-readonly answer: string | null,
-readonly isOpen: boolean,
-readonly answerUrl: string,
 };
 export type ChatReactionData = {
 readonly reaction: string,
@@ -193,7 +202,8 @@ readonly milliseconds: number | null,
 readonly exitCode: number | null,
 };
 export type ChatShowPage = {
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -206,7 +216,8 @@ readonly isRequested: boolean,
 };
 export type ChatSubagentsPage = {
 items: ChatActivityData[],
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -230,7 +241,8 @@ readonly refusal: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -325,7 +337,8 @@ readonly model: string,
 readonly effort: string,
 };
 export type ScriptChatPage = {
-entries: ChatEntryData[],
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentBar?: ChatAgentBarData,
 conversation?: ChatConversationData,
@@ -363,10 +376,6 @@ filters?: ListFiltersData,
 recordActions?: RecordActionsData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
-};
-export type SearchToolHit = {
-readonly record: string,
-readonly title: string,
 };
 export type UpdateChatMarkData = {
 readonly label: string,

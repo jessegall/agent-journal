@@ -24,11 +24,14 @@ use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(WaitingState::class)]
 final class WaitingStateTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
+
+    private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     private const string COMMAND = 'npm test';
 
@@ -54,6 +57,7 @@ final class WaitingStateTest extends EngineTestCase
         $this->stopCommand();
 
         Queue::assertPushed(ReplyToFinishedWait::class, fn (ReplyToFinishedWait $job): bool => $job->actorId === $actorId
+            && $job->inboxId === self::INBOX_ID
             && $job->notice === self::NOTICE);
     }
 
@@ -89,7 +93,8 @@ final class WaitingStateTest extends EngineTestCase
     }
 
     /**
-     * A new actor waiting for npm test, which it started in its shell; gives back the actor's id.
+     * A new actor waiting for npm test, which it started in its shell while it worked in an inbox; gives back the actor's
+     * id.
      */
     private function waitingActor(): string
     {
@@ -105,7 +110,7 @@ final class WaitingStateTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]))));
+        ]), Some::create(self::INBOX_ID))));
 
         return $actorId;
     }

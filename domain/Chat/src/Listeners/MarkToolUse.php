@@ -7,11 +7,11 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
+use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
-use Domain\Chat\Dtos\SearchToolHit;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
@@ -25,21 +25,19 @@ final readonly class MarkToolUse
     private const string DETAIL_LABEL = 'About';
 
     /**
-     * The journal's search tool, and the detail its mark shows once it answered.
+     * The detail that says what the tool answered.
      */
-    private const string SEARCH_TOOL = 'mcp__journal__search';
+    private const string RESULT_LABEL = 'Result';
 
-    private const string RESULTS_LABEL = 'Results';
-
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private ToolLabelReader $labels) {}
 
     /**
      * Creates a chat mark for a tool an agent asks to use in a chat, unless its turn was stopped.
      */
     public function handle(HookCalled $call): void
     {
-        $this->countSearchResults($call);
-        $chat = InboxSubject::inboxIdOf($call->subject)->filterNot(ChatMark::isTurnStoppedIn(...));
+        $this->addResult($call);
+        $chat = InboxSubject::inboxIdOf($call->subject)->filterNot(self::isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
@@ -90,31 +88,32 @@ final readonly class MarkToolUse
     }
 
     /**
-     * Gives the mark of a finished journal search the number of results it returned.
+     * Gives the mark of a finished tool what the tool answered, when the tool can say that in a few words.
      */
-    private function countSearchResults(HookCalled $call): void
+    private function addResult(HookCalled $call): void
     {
-        if (! self::isFinishedSearch($call)) {
+        if (HookType::tryFrom($call->event) !== HookType::ToolFinished) {
             return;
         }
 
-        $mark = $call->toolUseId->flatMap(self::markOfToolCall(...));
-        $count = $call->response->map(self::resultCountOf(...));
+        $summary = $call->response->flatMap(
+            fn (string $output): Option => $this->labels->summaryOf($call->toolName, $output),
+        );
 
-        foreach ($mark as $found) {
-            foreach ($count as $results) {
-                $data = UpdateChatMarkData::from(['label' => self::RESULTS_LABEL, 'value' => (string) $results]);
-                $this->commands->dispatch(new UpdateChatMarkCommand($found->id, $data));
+        foreach ($summary as $result) {
+            foreach ($call->toolUseId->flatMap(self::markOfToolCall(...)) as $mark) {
+                $data = UpdateChatMarkData::from(['label' => self::RESULT_LABEL, 'value' => $result]);
+                $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }
         }
     }
 
     /**
-     * Whether the hook call is the end of a journal search.
+     * Whether the newest mark of the chat says that the turn of its agent was stopped.
      */
-    private static function isFinishedSearch(HookCalled $call): bool
+    private static function isTurnStoppedIn(string $inboxId): bool
     {
-        return HookType::tryFrom($call->event) === HookType::ToolFinished && $call->toolName === self::SEARCH_TOOL;
+        return ChatMark::query()->turnStoppedIn($inboxId)->exists();
     }
 
     /**
@@ -125,20 +124,6 @@ final readonly class MarkToolUse
     private static function markOfToolCall(string $toolCallId): Option
     {
         return ChatMark::query()->ofToolCall($toolCallId)->option();
-    }
-
-    /**
-     * How many results a search answer holds: the length of the list it is.
-     */
-    private static function resultCountOf(string $response): int
-    {
-        $isList = str_starts_with(ltrim($response), '[');
-
-        if (! $isList) {
-            return 0;
-        }
-
-        return count(SearchToolHit::collect(json_decode($response, true)));
     }
 
     /**

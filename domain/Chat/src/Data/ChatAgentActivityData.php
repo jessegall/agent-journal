@@ -6,9 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Support\FolderRemover;
-use Domain\Chat\Support\ToolUseLabel;
 use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -51,7 +51,7 @@ final class ChatAgentActivityData extends JournalData
      */
     public static function ofTool(string $key, HookCalled $call): self
     {
-        $program = ToolUseLabel::nameOf($call->toolName);
+        $program = JournalTool::nameOf($call->toolName);
         $arguments = $call->detail->map(self::withoutWorkingFolder(...));
 
         return new self($key, $call->actorId, $program, $arguments);

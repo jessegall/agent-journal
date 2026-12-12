@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Data\MessageReactionData;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
@@ -21,7 +22,7 @@ final class AddMessageReactionTool extends MessageReactionTool
     {
         $inboxId = self::inboxIdOf($request);
         $messageId = self::messageIdOf($request);
-        $data = self::reactionOf($request);
+        $data = MessageReactionData::from($request);
 
         return new AddMessageReactionCommand($inboxId, $messageId, $data);
     }

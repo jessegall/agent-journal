@@ -14,4 +14,5 @@ trait PlanRelationApi
 {
     use PlanPhasesApi;
     use PlanPhaseTasksApi;
+    use PlanPhaseTasksOfApi;
 }

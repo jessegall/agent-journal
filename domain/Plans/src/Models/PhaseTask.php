@@ -128,4 +128,15 @@ final class PhaseTask extends ChildModel
     {
         $query->orderBy('position');
     }
+
+    /**
+     * Orders the tasks from the last of the phase to the first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastFirst(Builder $query): void
+    {
+        $query->orderByDesc('position');
+    }
 }

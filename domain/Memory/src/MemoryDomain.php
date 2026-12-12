@@ -117,7 +117,7 @@ final readonly class MemoryDomain implements Domain
         return Navigation::of(new NavigationItem('memories.index', 'Memories', Icon::Bulb));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

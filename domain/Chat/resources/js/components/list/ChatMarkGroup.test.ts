@@ -19,7 +19,8 @@ function mark(id: string): ChatEntryData {
         replyTo: null,
         isRead: true,
         reactions: [],
-        question: null,
+        card: null,
+        position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
     } as unknown as ChatEntryData;
 }
 

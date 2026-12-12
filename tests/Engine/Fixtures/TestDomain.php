@@ -66,7 +66,9 @@ final readonly class TestDomain implements Domain
 
     public function recordTypes(): array
     {
-        return ['box' => Box::class];
+        return [
+            'box' => Box::class,
+        ];
     }
 
     public function searchProvider(): SearchProvider
@@ -76,12 +78,19 @@ final readonly class TestDomain implements Domain
 
     public function settings(): array
     {
-        return [new SettingDeclaration('boxes.label_prefix', 'Box label prefix', SettingType::Text, 'Box')];
+        return [
+            new SettingDeclaration('boxes.label_prefix', 'Box label prefix', SettingType::Text, 'Box'),
+        ];
     }
 
     public function states(): array
     {
-        return [BoxRootState::class, BoxValidationState::class, BoxNoteState::class, BoxPackingState::class];
+        return [
+            BoxRootState::class,
+            BoxValidationState::class,
+            BoxNoteState::class,
+            BoxPackingState::class,
+        ];
     }
 
     /**
@@ -92,7 +101,7 @@ final readonly class TestDomain implements Domain
         return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

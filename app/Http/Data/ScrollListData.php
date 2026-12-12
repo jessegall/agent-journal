@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Data\Contracts\ScrollMetadataProvider;
 use Illuminate\Contracts\Pagination\Paginator;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
@@ -16,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of a long list of reader lines under its title, which grows by a page as the reader scrolls.
  */
 #[TypeScript]
-final class ScrollListData extends JournalData
+final class ScrollListData extends JournalData implements ScrollMetadataProvider
 {
     /**
      * @param  list<ReaderLineData>  $items

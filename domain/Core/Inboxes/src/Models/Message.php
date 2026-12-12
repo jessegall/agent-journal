@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Http\Data\ReaderLineData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
 
@@ -64,6 +66,7 @@ use PhpOption\Option;
 final class Message extends ChildModel
 {
     use BelongsToOneActor;
+    use HasChronologicalOrder;
     use MessageRelationApi;
 
     /**
@@ -159,7 +162,7 @@ final class Message extends ChildModel
             return;
         }
 
-        $this->readers()->ofActor($actor)->delete();
+        $this->readingsBy($actor)->delete();
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
     }
 
@@ -195,7 +198,7 @@ final class Message extends ChildModel
      */
     public function removeReaction(Actor $actor, Reaction $reaction): void
     {
-        $removed = $this->reactions()->ofActorAndReaction($actor, $reaction)->delete();
+        $removed = $this->reactionsFrom($actor, $reaction)->delete();
 
         if ($removed > 0) {
             $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $reaction));
@@ -209,7 +212,7 @@ final class Message extends ChildModel
      */
     public function hasReactionFrom(Actor $actor, Reaction $reaction): bool
     {
-        return $this->reactions()->ofActorAndReaction($actor, $reaction)->exists();
+        return $this->hasReactionsFrom($actor, $reaction);
     }
 
     /**
@@ -217,7 +220,7 @@ final class Message extends ChildModel
      */
     public function isReadBy(Actor $actor): bool
     {
-        return $this->readers()->ofActor($actor)->exists();
+        return $this->hasReadingsBy($actor);
     }
 
     // ----------[ Getters ]----------
@@ -229,17 +232,7 @@ final class Message extends ChildModel
      */
     public function repliedMessage(): Option
     {
-        return $this->replies_to_message_id->map($this->root->messageOrFail(...));
-    }
-
-    /**
-     * The files given with the message.
-     *
-     * @return Collection<int, Upload>
-     */
-    public function attachedUploads(): Collection
-    {
-        return $this->uploads()->get();
+        return $this->replies_to_message_id->map($this->root->getMessage(...));
     }
 
     public function asResource(): MessageResource
@@ -273,6 +266,16 @@ final class Message extends ChildModel
     }
 
     /**
+     * The reaction of this sort the actor gave the message; nothing when the actor gave none.
+     *
+     * @return HasMany<MessageReaction, $this>
+     */
+    public function reactionsFrom(Actor $actor, Reaction $reaction): HasMany
+    {
+        return $this->reactions()->ofActorAndReaction($actor, $reaction);
+    }
+
+    /**
      * @return BelongsTo<Inbox, $this>
      */
     public function root(): BelongsTo
@@ -288,6 +291,16 @@ final class Message extends ChildModel
     public function readers(): HasMany
     {
         return $this->hasMany(MessageReader::class);
+    }
+
+    /**
+     * The readings of the message by the actor; nothing for an actor who has not read it.
+     *
+     * @return HasMany<MessageReader, $this>
+     */
+    public function readingsBy(Actor $actor): HasMany
+    {
+        return $this->readers()->ofActor($actor);
     }
 
     /**
@@ -313,6 +326,29 @@ final class Message extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the messages some member has not read, apart from whoever wrote it and the viewer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unreadByOthersThan(Builder $query, Actor $viewer): void
+    {
+        $database = $query->getQuery()->getConnection();
+
+        $readings = $database->table('message_readers')
+            ->whereColumn('message_readers.message_id', 'messages.id')
+            ->whereColumn('message_readers.actor_id', 'inbox_members.actor_id');
+
+        $members = $database->table('inbox_members')
+            ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
+            ->whereColumn('inbox_members.actor_id', '!=', 'messages.actor_id')
+            ->where('inbox_members.actor_id', '!=', $viewer->getKey())
+            ->whereNotExists($readings);
+
+        $query->whereExists($members);
+    }
 
     /**
      * Orders the messages newest number first.

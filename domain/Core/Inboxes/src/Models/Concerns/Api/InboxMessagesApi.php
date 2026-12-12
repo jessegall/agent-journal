@@ -49,7 +49,37 @@ trait InboxMessagesApi
     }
 
     /**
-     * Whether the record has any message.
+     * The records of messages(), in its order.
+     *
+     * @return Collection<int, Message>
+     */
+    public function allMessages(): Collection
+    {
+        return $this->messages()->get();
+    }
+
+    /**
+     * The first record of messages(); none when it holds none.
+     *
+     * @return Option<Message>
+     */
+    public function firstMessage(): Option
+    {
+        return $this->messages()->option();
+    }
+
+    /**
+     * The ids of the records of messages(), in its order.
+     *
+     * @return list<string>
+     */
+    public function messageIds(): array
+    {
+        return $this->messages()->pluck('id')->values()->all();
+    }
+
+    /**
+     * Whether messages() holds any record.
      *
      * @return bool
      */
@@ -59,7 +89,7 @@ trait InboxMessagesApi
     }
 
     /**
-     * How many messages the record has.
+     * How many records messages() holds.
      *
      * @return int
      */

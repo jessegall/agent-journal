@@ -6,7 +6,6 @@ import AppSidebar from "@components/shell/AppSidebar.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
-import SidePanelStack from "@components/shell/SidePanelStack.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
@@ -45,7 +44,6 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
                 </template>
                 <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden"><slot /></main>
-                <SidePanelStack />
             </div>
         </div>
         <template v-if="page.props.shell">

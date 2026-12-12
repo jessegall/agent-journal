@@ -39,6 +39,19 @@ final readonly class RecordReference
     }
 
     /**
+     * The reference to the record of the class with the id, for a record that is not read.
+     *
+     * @param  class-string<RootModel>  $class
+     * @return self
+     */
+    public static function to(string $class, string $id): self
+    {
+        $type = new $class()->getMorphClass();
+
+        return new self($type, $id);
+    }
+
+    /**
      * The reference as text, type and id joined.
      */
     public function toText(): string

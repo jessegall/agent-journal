@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 
 /**
  * The hook calls stored for driver runs.
@@ -16,9 +17,18 @@ final readonly class DriverRunHookLog implements HookLog
 
     public function callsAfter(string $token, int $number): array
     {
-        $calls = $this->runs->openRunWithToken($token)
-            ->map(static fn (DriverRun $run): array => $run->hookCallsAfter($number));
+        $run = $this->runs->openRunWithToken($token);
 
-        return $calls->getOrElse([]);
+        return $run->map(static fn (DriverRun $open): array => self::callsOf($open, $number))->getOrElse([]);
+    }
+
+    /**
+     * The hook calls the run recorded after the one with the number.
+     *
+     * @return list<DriverRunHookCallResource>
+     */
+    private static function callsOf(DriverRun $run, int $number): array
+    {
+        return $run->getHookCallsAfter($number)->map->asResource()->values()->all();
     }
 }

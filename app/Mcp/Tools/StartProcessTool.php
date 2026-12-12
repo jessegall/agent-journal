@@ -35,7 +35,7 @@ final class StartProcessTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $data = CreateBackgroundProcessData::validateAndCreate($request->all());
+        $data = CreateBackgroundProcessData::from($request);
 
         return new CreateBackgroundProcessCommand($data);
     }

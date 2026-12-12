@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Casts;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Reflection\Reflector;
+use Illuminate\Container\Container;
+use Spatie\LaravelData\Casts\Cast;
+use Spatie\LaravelData\Support\Creation\CreationContext;
+use Spatie\LaravelData\Support\DataProperty;
+
+/**
+ * Gives the driver class stored under the key an input names; a value that is a driver class stays as it is.
+ */
+final readonly class DriverKeyCast implements Cast
+{
+    /**
+     * The driver class the value names.
+     *
+     * @param  array<string, mixed>  $properties
+     * @param  CreationContext<*>  $context
+     * @return class-string<Driver>
+     */
+    public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): string
+    {
+        $name = (string) $value;
+
+        if (Reflector::isStrictSubtype($name, Driver::class)) {
+            return $name;
+        }
+
+        return Container::getInstance()->make(DriverRegistry::class)->classOf($name);
+    }
+}

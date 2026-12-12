@@ -166,7 +166,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function isReadBy(Actor $actor): bool
     {
-        return $this->readers()->ofActor($actor)->exists();
+        return $this->hasReadingsBy($actor);
     }
 
     // ----------[ Getters ]----------
@@ -212,6 +212,16 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     public function readers(): HasMany
     {
         return $this->hasMany(SkillReader::class);
+    }
+
+    /**
+     * The readings of the skill by the actor; nothing for an actor who has not read it.
+     *
+     * @return HasMany<SkillReader, $this>
+     */
+    public function readingsBy(Actor $actor): HasMany
+    {
+        return $this->readers()->ofActor($actor);
     }
 
     // ----------[ Scopes ]----------

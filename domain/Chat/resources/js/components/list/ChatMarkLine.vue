@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
-import Icon from "@components/icon/Icon.vue";
+import QuietLine from "@components/list/QuietLine.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**
@@ -12,16 +11,7 @@ const emit = defineEmits<{ open: [] }>();
 </script>
 
 <template>
-    <Button
-        variant="bare"
-        class="inline-flex w-fit items-center gap-1.75 self-start rounded-sm text-left text-badge text-text-3 hover:text-text-2 focus-visible:outline-2 focus-visible:outline-focus"
-        data-chat-mark
-        @click="emit('open')"
-    >
-        <template v-if="mark.icon !== null">
-            <Icon :name="mark.icon" :size="14" class="shrink-0" />
-        </template>
-        <span class="min-w-0">{{ mark.text }}</span>
+    <QuietLine :icon="mark.icon" :text="mark.text" data-chat-mark @click="emit('open')">
         <template v-if="mark.details.length > 0">
             <span
                 class="max-w-72 min-w-0 self-center truncate text-[10px] leading-4 text-text-4 opacity-80"
@@ -29,5 +19,5 @@ const emit = defineEmits<{ open: [] }>();
                 >{{ mark.details[0].value }}</span
             >
         </template>
-    </Button>
+    </QuietLine>
 </template>

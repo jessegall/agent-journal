@@ -111,7 +111,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
         ];
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

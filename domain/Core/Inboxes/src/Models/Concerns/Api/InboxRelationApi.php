@@ -13,7 +13,16 @@ use App\Engine\Attributes\Generated;
 trait InboxRelationApi
 {
     use InboxReactionsApi;
+    use InboxReactionsOfMessagesApi;
     use InboxMembersApi;
+    use InboxMembershipsOfApi;
     use InboxMessagesApi;
+    use InboxMessagesBeforeApi;
+    use InboxMessagesAfterApi;
+    use InboxNewestMessagesApi;
+    use InboxUnreadMessagesApi;
+    use InboxMessagesAwaitingReadersApi;
     use InboxUploadsApi;
+    use InboxUploadsOfMessagesApi;
+    use InboxUploadsNamedApi;
 }

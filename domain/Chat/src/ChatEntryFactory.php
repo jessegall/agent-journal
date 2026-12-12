@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\RecordCardData;
+use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
-use Domain\Chat\Data\ChatQuestionData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\ChatShellSegmentData;
-use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Domain\Core\Inboxes\Models\Upload;
-use Domain\Questions\Models\Question;
 use PhpOption\Option;
 
 /**
@@ -30,7 +31,7 @@ final readonly class ChatEntryFactory
      * @param  array<string, Message>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      * @param  array<string, list<Upload>>  $uploadsByMessage
-     * @param  array<string, Question>  $questionsById  the questions the chat's question marks name
+     * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
      * @param  array<string, list<ChatShellSegmentData>>  $segmentsByToolCall  the timed segments of the marks' shell calls
      */
@@ -40,15 +41,28 @@ final readonly class ChatEntryFactory
         private array $messagesById,
         private array $unreadIds,
         private array $uploadsByMessage,
-        private array $questionsById,
+        private array $cardsByRecord,
         private array $reactionsByMessage,
         private array $segmentsByToolCall,
+        private ToolLabelReader $labels,
     ) {}
+
+    /**
+     * Makes the chat entry of a message or a mark.
+     */
+    public function entryOf(Message|ChatMark $record): ChatEntryData
+    {
+        if ($record instanceof Message) {
+            return $this->entryOfMessage($record);
+        }
+
+        return $this->entryOfMark($record);
+    }
 
     /**
      * Makes the chat entry of a message.
      */
-    public function entryOfMessage(Message $message): ChatEntryData
+    private function entryOfMessage(Message $message): ChatEntryData
     {
         $author = $this->authorOf($message->actor_id);
         $isByViewer = $this->isViewer($message->actor_id);
@@ -71,11 +85,11 @@ final readonly class ChatEntryFactory
     /**
      * Makes the chat entry of a mark.
      */
-    public function entryOfMark(ChatMark $mark): ChatEntryData
+    private function entryOfMark(ChatMark $mark): ChatEntryData
     {
-        $question = $this->questionOfMark($mark);
+        $card = $mark->record()->flatMap($this->cardOf(...));
 
-        return $question->map(fn (Question $requested): ChatEntryData => $this->entryOfQuestion($mark, $requested))
+        return $card->map(fn (RecordCardData $shown): ChatEntryData => $this->entryOfCard($mark, $shown))
             ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
     }
 
@@ -129,27 +143,32 @@ final readonly class ChatEntryFactory
     }
 
     /**
-     * The chat entry of a question an agent asked, drawn as its card.
+     * The chat entry of a record, drawn as its card.
      */
-    private function entryOfQuestion(ChatMark $mark, Question $question): ChatEntryData
+    private function entryOfCard(ChatMark $mark, RecordCardData $card): ChatEntryData
     {
         $author = $this->authorOf($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
-        $card = ChatQuestionData::ofQuestion($question, $mark->inbox_id);
+        $position = ChronologicalPosition::of($mark)->toText();
 
-        return ChatEntryData::ofQuestion($mark->id, $author, $mark->actor_id, $at, $card);
+        return ChatEntryData::ofCard(
+            $mark->id,
+            $position,
+            $author,
+            $mark->actor_id,
+            $at,
+            $card,
+        );
     }
 
     /**
-     * The question a question mark stands for; none for any other mark.
+     * The card of the record; none for one that is gone.
      *
-     * @return Option<Question>
+     * @return Option<RecordCardData>
      */
-    private function questionOfMark(ChatMark $mark): Option
+    private function cardOf(RecordReference $record): Option
     {
-        $isQuestion = $mark->type === ChatMarkType::Question;
-
-        return Option::fromArraysValue($this->questionsById, $mark->subject)->filter(static fn (): bool => $isQuestion);
+        return Option::fromArraysValue($this->cardsByRecord, $record->toText());
     }
 
     /**
@@ -160,13 +179,16 @@ final readonly class ChatEntryFactory
         $author = $this->authorOf($mark->actor_id);
         $isByViewer = $this->isViewer($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
-        $text = $mark->text();
+        $text = $mark->usedTool()->map($this->labels->labelOf(...))->getOrCall($mark->text(...));
         $icon = $mark->shownIcon();
         $details = $mark->shownDetails();
         $segments = $mark->tool_call_id->flatMap($this->segmentsOf(...))->getOrElse([]);
 
+        $position = ChronologicalPosition::of($mark)->toText();
+
         return ChatEntryData::ofMark(
             $mark->id,
+            $position,
             $author,
             $isByViewer,
             $mark->actor_id,

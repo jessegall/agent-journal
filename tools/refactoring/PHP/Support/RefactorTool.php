@@ -7,9 +7,7 @@ namespace Tools\Refactoring\PHP\Support;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use ReflectionFunction;
-use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tests\Support\ScanCache\ParsedFile;
 use Throwable;
 
 /**
@@ -26,17 +24,6 @@ abstract class RefactorTool
      * @return non-empty-list<(Closure(CodebaseTree): void)|RefactorStep|class-string<RefactorStep>>
      */
     abstract protected function steps(): array;
-
-    /**
-     * The architecture rule this tool fixes, none for a tool no rule asks for; once the steps ran, the base judges it
-     * on the files the tool changed and prints what it still finds there.
-     *
-     * @return class-string<CodeValidator<mixed>>|null
-     */
-    public function rule(): string|null
-    {
-        return null;
-    }
 
     /**
      * The tool's own tests, for what its fixtures cannot say. ArchitectureTest runs them on demand.
@@ -64,8 +51,6 @@ abstract class RefactorTool
             $seconds = round(microtime(true) - $started, 1);
             fwrite(STDERR, static::class." {$name}: {$seconds} s\n");
         }
-
-        $this->validateChangedFiles($tree);
     }
 
     /**
@@ -87,32 +72,6 @@ abstract class RefactorTool
 
                 fwrite(STDERR, static::class." skipped {$file->path}: {$failure->getMessage()}\n");
             }
-        }
-    }
-
-    /**
-     * Judges the tool's rule on every file it changed, as the file now reads, and prints each finding left.
-     */
-    private function validateChangedFiles(CodebaseTree $tree): void
-    {
-        $rule = $this->rule();
-
-        if ($rule === null) {
-            return;
-        }
-
-        $validator = new $rule();
-        $facts = [];
-
-        foreach ($tree->touchedFiles() as $file) {
-            if (! $file->isDeleted()) {
-                $facts[$file->path] = $validator->collect(ParsedFile::fromCode($file->path, $file->committedCode()));
-            }
-        }
-
-        foreach ($validator->validate($facts) as $finding) {
-            $line = is_string($finding) ? $finding : json_encode($finding);
-            fwrite(STDERR, static::class.' leaves for '.$rule.": {$line}\n");
         }
     }
 

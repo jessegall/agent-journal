@@ -12,6 +12,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Console\Kernel;
@@ -21,6 +24,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
+use PhpOption\None;
 
 /**
  * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
@@ -94,6 +98,28 @@ abstract class EngineTestCase extends TestCase
         $actorId = $actor instanceof Actor ? $actor->getKey() : $actor;
 
         return $this->current()->actingAs($actorId, $work);
+    }
+
+    /**
+     * Starts a run of the actor for the subject, and puts it behind what follows, as a request of its program does.
+     */
+    protected function workInRun(Actor $actor, string $subject): DriverRun
+    {
+        $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
+
+        $command = new CreateDriverRunCommand(
+            $actor->getKey(),
+            $subject,
+            DriverRun::hashOf(Str::random()),
+            driver: $driver,
+            workingFolder: None::create(),
+        );
+
+        $runId = $this->dispatch($command)->id;
+        $run = DriverRun::query()->whereKey($runId)->firstOrFail();
+        $this->app->make(CurrentRun::class)->enter($run);
+
+        return $run;
     }
 
     /**

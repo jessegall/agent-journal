@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 const ReadChatController = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReadChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 ReadChatController.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReadChatController.url = (args: { inbox: string | number } | [inbox: string | nu
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:22
 * @route '/chats/{inbox}/read'
 */
 ReadChatController.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

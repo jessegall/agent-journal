@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
- * The subject of an agent's turn about an inbox: the inbox's id after a prefix.
+ * The subject of an agent's turn about an inbox: the inbox's id after a prefix. Nothing else writes or reads that text.
  */
 final class InboxSubject
 {
-    /**
-     * What the subject of a turn about an inbox starts with.
-     */
-    public const string PREFIX = 'inbox:';
+    private const string PREFIX = 'inbox:';
 
     /**
      * The subject of a turn about the inbox.
      */
     public static function of(string $inboxId): string
     {
+        if ($inboxId === '') {
+            throw AgentRefused::subjectWithoutInbox();
+        }
+
         return self::PREFIX.$inboxId;
     }
 
@@ -39,6 +40,6 @@ final class InboxSubject
 
         $prefixLength = strlen(self::PREFIX);
 
-        return new Some(substr($subject, $prefixLength));
+        return Option::fromValue(substr($subject, $prefixLength), '');
     }
 }

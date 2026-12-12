@@ -11,7 +11,7 @@ use App\Http\ChildPages\Exceptions\ChildPageRefused;
 use PhpOption\Option;
 
 /**
- * The child pages each domain registers for a parent page, filled once while the journal boots; it holds class names
+ * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
  * only.
  */
 final class ChildPageRegistry
@@ -22,29 +22,23 @@ final class ChildPageRegistry
     private array $children = [];
 
     /**
-     * Adds a child page to a parent page's children, refusing one that does not extend its parent.
+     * Adds a child page to the children of the page it extends.
      *
-     * @template TParent of object
-     *
-     * @param  class-string<TParent>  $parent
-     * @param  class-string  $child
+     * @param  class-string  $page
      * @return void
      *
      * @throws ChildPageRefused
      */
-    public function add(string $parent, string $child): void
+    public function add(string $page): void
     {
-        $reflector = Reflector::of($child);
-
-        if (! $reflector->isSubclassOf($parent)) {
-            throw ChildPageRefused::notExtending($child, $parent);
-        }
+        $reflector = Reflector::of($page);
 
         if (! $reflector->implements(ChildPage::class)) {
-            throw ChildPageRefused::notChildPage($child);
+            throw ChildPageRefused::notChildPage($page);
         }
 
-        $this->children[$parent][] = $reflector->name();
+        $parent = $reflector->parent()->getOrThrow(ChildPageRefused::withoutParent($page));
+        $this->children[$parent->name()][] = $reflector->name();
     }
 
     /**

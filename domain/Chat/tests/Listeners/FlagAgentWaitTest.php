@@ -46,7 +46,7 @@ final class FlagAgentWaitTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
             'command' => self::COMMAND,
             'title' => self::TITLE,
-        ]))));
+        ]), None::create())));
 
         $this->assertSame(self::TITLE, $waits->waitOf($actorId)->get());
 

@@ -162,14 +162,44 @@ abstract class SetupStepPageLayout extends PageObject
         $position = $this->position();
         $stage = $position->map(static fn (SetupPosition $found): int => $found->stage);
         $stageCount = $position->map(static fn (SetupPosition $found): int => $found->setup->stageCount());
-        $skip = $position->filter(fn (SetupPosition $found): bool => $this->canSkip() && $found->setup->isOptional);
 
         return SetupHeaderData::from([
             'title' => $this->headerTitle(),
             'stage' => $stage->getOrElse(null),
             'stageCount' => $stageCount->getOrElse(0),
-            'skip' => $skip->map(static fn (SetupPosition $found): SetupActionData => SetupActionData::skip($found->setup))->getOrElse(Optional::create()),
+            'skip' => $this->skip($position),
         ]);
+    }
+
+    /**
+     * The button that skips the setup the step belongs to; left out where it cannot be skipped.
+     *
+     * @param  Option<SetupPosition>  $position
+     * @return SetupActionData|Optional
+     */
+    private function skip(Option $position): SetupActionData|Optional
+    {
+        foreach ($position as $found) {
+            $isSkippable = $this->canSkip() && $found->setup->isOptional;
+
+            if ($isSkippable) {
+                return SetupActionData::skip($found->setup);
+            }
+        }
+
+        return Optional::create();
+    }
+
+    /**
+     * The button that goes back; left out where there is no way back.
+     */
+    private function backButton(): SetupActionData|Optional
+    {
+        foreach ($this->back() as $href) {
+            return SetupActionData::back($href);
+        }
+
+        return Optional::create();
     }
 
     /**
@@ -177,13 +207,12 @@ abstract class SetupStepPageLayout extends PageObject
      */
     private function buildLayout(): SetupStepLayoutData
     {
-        $back = $this->back()->map(SetupActionData::back(...))->getOrElse(Optional::create());
         $primary = $this->primary()->getOrElse(Optional::create());
 
         return SetupStepLayoutData::from([
             'title' => $this->title(),
             'line' => $this->line(),
-            'back' => $back,
+            'back' => $this->backButton(),
             'primary' => $primary,
             'options' => $this->options(),
             'isCentred' => $this->isCentred(),

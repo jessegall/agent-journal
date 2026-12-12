@@ -23,7 +23,7 @@ final readonly class ShowConnectScriptController
      */
     public function __invoke(string $code): Response
     {
-        IntegrationAccount::findWaitingOnCode($code)->getOrThrow(new NotFoundHttpException());
+        IntegrationAccount::query()->waitingOnCode($code)->option()->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'connectAddress' => route('integrations.connect'),

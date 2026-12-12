@@ -130,9 +130,9 @@ final class SessionRunnerTest extends EngineTestCase
     private function refuseStop(string $words): void
     {
         $runId = DriverRun::query()->firstOrFail()->id;
-        $stop = new HookCall(HookType::StopRequested->value, '', None::create(), ['last_assistant_message' => $words], ToolType::Other, None::create());
+        $call = new HookCall(HookType::StopRequested->value, '', None::create(), ['last_assistant_message' => $words], ToolType::Other, None::create());
 
-        $recorded = $this->dispatch(new RecordHookCallCommand($runId, $stop));
+        $recorded = $this->dispatch(new RecordHookCallCommand($runId, $call));
         $this->dispatch(new RecordHookRefusalCommand($runId, $recorded->id, 'Later.'));
     }
 

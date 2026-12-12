@@ -29,13 +29,13 @@ trait LinksFolders
 
         $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
-        $code = $project->currentLink()->get()->oneTimeCode()->get();
+        $code = $project->findLink()->get()->oneTimeCode()->get();
 
         $projects->linkFolder($project->id, UpdateProjectLinkData::from([
             'code' => $code,
             'folder' => '/Users/someone/journal',
         ]));
 
-        return $project->currentLink()->get()->key()->get();
+        return $project->findLink()->get()->key()->get();
     }
 }

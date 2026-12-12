@@ -15,6 +15,7 @@ use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -118,7 +119,25 @@ final class RepositoryImport extends RootModel
         return $this->status === RepositoryImportStatus::Waiting;
     }
 
+    /**
+     * Whether the repository was cloned and has not become a project yet.
+     */
+    public function awaitsProject(): bool
+    {
+        return $this->status === RepositoryImportStatus::Cloned && $this->project_id->isEmpty();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The project a cloned repository becomes: named after the repository, in the folder it was cloned to.
+     */
+    public function projectData(): CreateProjectData
+    {
+        $name = basename($this->repository);
+
+        return CreateProjectData::from(['name' => $name, 'folder' => $this->folder]);
+    }
 
     public function asResource(): RepositoryImportResource
     {

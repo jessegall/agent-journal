@@ -15,6 +15,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use PhpOption\Option;
 
 /**
  * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
@@ -37,6 +38,11 @@ final class WaitingState extends ActorState
      * The agent's few words on what the command does.
      */
     public string $title = '';
+
+    /**
+     * The inbox the agent worked in when it began to wait; null outside one.
+     */
+    public string|null $inboxId = null;
 
     /**
      * Whether the agent's turn ended while it waited.
@@ -128,7 +134,7 @@ final class WaitingState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Records that the command ended, and starts a new turn for the agent when its turn is over.
+     * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
      *
      * @return iterable<ReplyToFinishedWait>
      */
@@ -143,10 +149,14 @@ final class WaitingState extends ActorState
         $this->hasStopped = true;
         $this->exitCode = $event->exitCode;
 
-        if ($this->isTurnOver) {
-            $this->isDone = true;
+        if (! $this->isTurnOver) {
+            return;
+        }
 
-            yield new ReplyToFinishedWait($this->actorId, $this->notice());
+        $this->isDone = true;
+
+        foreach (Option::fromValue($this->inboxId) as $inboxId) {
+            yield new ReplyToFinishedWait($this->actorId, $inboxId, $this->notice());
         }
     }
 

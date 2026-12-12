@@ -41,7 +41,7 @@ final class LearnShellClassificationTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $data = LearnShellClassificationData::from($request->all());
+        $data = LearnShellClassificationData::from($request);
 
         return new LearnShellClassificationCommand($data);
     }

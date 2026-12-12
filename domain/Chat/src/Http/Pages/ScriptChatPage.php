@@ -10,13 +10,15 @@ use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\Data\PageComponentData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
-use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,13 +33,18 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     public const string ROUTE = '/scripts/{script}/chat/{inbox}';
 
     /**
-     * The messages and marks of the conversation, in their order.
+     * The messages and marks of the conversation, a page at a time.
      *
-     * @var list<ChatEntryData>
+     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
      */
-    #[DataCollectionOf(ChatEntryData::class)]
-    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|array $entries;
+    #[DataResolver(ChatEntriesDataResolver::class)]
+    public ScrollProp|ChatEntryListData $entries;
+
+    /**
+     * The newest of them, read again as something happens in the chat.
+     */
+    #[DataResolver(NewestChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|ChatEntryListData|null $newestEntries;
 
     /**
      * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.

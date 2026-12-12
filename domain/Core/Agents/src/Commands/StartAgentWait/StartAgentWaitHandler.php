@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Commands\StartAgentWait;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
@@ -28,17 +27,12 @@ final readonly class StartAgentWaitHandler extends CommandHandler
         $awaitable = $this->segments->awaitableSegmentOf($command->authenticatedActorId, $data->command);
         $segment = $awaitable->getOrThrow($refusal);
 
-        yield $this->waitFor($command->authenticatedActorId, $segment, $data);
-    }
-
-    /**
-     * The event that the agent waits for the segment.
-     */
-    private function waitFor(
-        string $authenticatedActorId,
-        ShellSegmentTime $segment,
-        StartAgentWaitData $data,
-    ): AgentWaitStarted {
-        return new AgentWaitStarted($authenticatedActorId, $segment->id, $segment->text, $data->title);
+        yield new AgentWaitStarted(
+            $command->authenticatedActorId,
+            $segment->id,
+            $segment->text,
+            $data->title,
+            $command->inboxId,
+        );
     }
 }

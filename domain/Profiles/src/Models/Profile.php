@@ -200,14 +200,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
-    /**
-     * The account providers, which know the models and efforts of their program.
-     */
-    public static function providers(): AccountProviderRegistry
-    {
-        return Container::getInstance()->make(AccountProviderRegistry::class);
-    }
-
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
@@ -323,6 +315,15 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The account providers, with the models and efforts of their programs.
+     */
+    private static function providers(): AccountProviderRegistry
+    {
+        return Container::getInstance()->make(AccountProviderRegistry::class);
+    }
+
     /**
      * Takes what an agent starts with; what is left out stays, and a new profile without an effort takes the first of its
      * program. A choice the program offered before stays valid until it changes.

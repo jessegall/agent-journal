@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use Closure;
@@ -33,6 +34,7 @@ final readonly class ActAsDriverRun
         private CurrentActor $current,
         private ActorResolver $actors,
         private DriverRunStore $runs,
+        private CurrentRun $currentRun,
     ) {}
 
     /**
@@ -54,6 +56,7 @@ final readonly class ActAsDriverRun
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);
             $this->current->actAs($this->actors->actorOf($found->actor_id));
+            $this->currentRun->enter($found);
 
             return $next($request);
         }

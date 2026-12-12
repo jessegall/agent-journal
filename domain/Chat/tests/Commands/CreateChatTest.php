@@ -71,7 +71,7 @@ final class CreateChatTest extends EngineTestCase
     {
         $this->actor();
         $this->account();
-        $chatData = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
+        $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $profileData = CreateProfileData::from([
             'name' => 'Reviewer',
@@ -82,7 +82,7 @@ final class CreateChatTest extends EngineTestCase
 
         $profile = $this->domain(ProfilesApi::class)->create($profileData);
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $chatData, None::create(), new Some($profile->id), None::create()));
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id), None::create()));
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);

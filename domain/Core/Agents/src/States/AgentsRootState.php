@@ -112,6 +112,7 @@ final class AgentsRootState extends ActorState
         $waiting->segmentId = $event->segmentId;
         $waiting->command = $event->command;
         $waiting->title = $event->title;
+        $waiting->inboxId = $event->inboxId->getOrElse(null);
 
         yield $waiting;
     }

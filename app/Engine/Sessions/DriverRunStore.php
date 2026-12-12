@@ -45,9 +45,9 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function fileChangesOf(string $subject): array
     {
-        $runs = self::runsOf($subject);
+        $changes = self::runsOf($subject)->flatMap->getNewestFileChanges(self::READ_LIMIT);
 
-        return $runs->flatMap->fileChangesNewestFirst(self::READ_LIMIT)->take(self::READ_LIMIT)->values()->all();
+        return $changes->take(self::READ_LIMIT)->map->asResource()->values()->all();
     }
 
     /**
@@ -99,18 +99,6 @@ final readonly class DriverRunStore implements ResourceStore
     public function workingSubjectsOf(array $subjects): array
     {
         return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();
-    }
-
-    /**
-     * The subject of the newest run of the actor whose subject starts with the prefix; none when it has none.
-     *
-     * @return Option<string>
-     */
-    public function lastSubjectOf(string $actorId, string $prefix): Option
-    {
-        $run = DriverRun::query()->ofActorWithSubjectPrefix($actorId, $prefix)->newestFirst()->option();
-
-        return $run->map(static fn (DriverRun $last): string => $last->subject);
     }
 
     /**

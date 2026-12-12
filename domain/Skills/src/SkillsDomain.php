@@ -118,7 +118,7 @@ final readonly class SkillsDomain implements Domain
         return Navigation::of(new NavigationItem('skills.index', 'Skills', Icon::Book));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

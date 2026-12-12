@@ -19,6 +19,7 @@ use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
+use PhpOption\Option;
 
 /**
  * The journal's MCP server: every tool the listed domains name.
@@ -69,6 +70,18 @@ final class JournalServer extends Server
         sort($names);
 
         return $names;
+    }
+
+    /**
+     * The tool an agent calls by the name; none for a name no tool has.
+     *
+     * @return Option<Tool>
+     */
+    public static function toolNamed(string $name): Option
+    {
+        $class = array_find(self::toolClasses(), static fn (string $tool): bool => self::nameOf($tool) === $name);
+
+        return Option::fromValue($class)->map(Container::getInstance()->make(...));
     }
 
     /**

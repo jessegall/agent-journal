@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import Button from "@components/button/Button.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
-import Spinner from "@components/feedback/Spinner.vue";
-import type { IconName } from "@components/icon/Icon.vue";
-import type { ChatFileEditData } from "@generated/types/chat";
+import LoadedList from "@components/list/LoadedList.vue";
+import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 
 /**
  * The files a chat's agent changed, newest first: each a card, or a flush row, with its path, the lines it added and
@@ -13,9 +11,7 @@ import type { ChatFileEditData } from "@generated/types/chat";
 const props = withDefaults(
     defineProps<{
         edits: ChatFileEditData[] | undefined;
-        emptyText: string;
-        emptyLine: string;
-        emptyIcon: IconName;
+        empty: ChatPanelData["emptyNotice"];
         isFlush?: boolean;
         showsEveryLine?: boolean;
     }>(),
@@ -60,15 +56,9 @@ function itemSign(type: string): string {
 </script>
 
 <template>
-    <template v-if="edits === undefined">
-        <div class="flex justify-center p-4"><Spinner /></div>
-    </template>
-    <template v-else-if="edits.length === 0">
-        <EmptyState density="panel" fill :icon="emptyIcon" :title="emptyText" :text="emptyLine" />
-    </template>
-    <template v-else>
+    <LoadedList v-slot="{ items }" :items="edits" :empty="empty">
         <ol class="flex flex-col" :class="isFlush ? '' : 'gap-3 p-3'" data-chat-file-edits>
-            <template v-for="edit in edits" :key="edit.key">
+            <template v-for="edit in items" :key="edit.key">
                 <li
                     class="overflow-hidden bg-bg"
                     :class="isFlush ? 'border-b border-line' : 'rounded-md border border-line shadow-sm'"
@@ -106,5 +96,5 @@ function itemSign(type: string): string {
                 </li>
             </template>
         </ol>
-    </template>
+    </LoadedList>
 </template>

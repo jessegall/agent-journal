@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Http;
+
+use App\Http\Pages\Contracts\RecordCard;
+use Domain\Questions\Data\QuestionCardData;
+use Domain\Questions\Models\Question;
+
+/**
+ * The card of a question, which is answered on the card itself.
+ */
+final readonly class QuestionCard implements RecordCard
+{
+    public static function recordClass(): string
+    {
+        return Question::class;
+    }
+
+    public function cardsOf(array $recordIds): array
+    {
+        $cards = [];
+
+        foreach (Question::query()->findMany($recordIds) as $question) {
+            $cards[$question->id] = QuestionCardData::from($question);
+        }
+
+        return $cards;
+    }
+}

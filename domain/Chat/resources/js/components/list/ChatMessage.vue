@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
+import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/Text/RichText.vue";
@@ -145,17 +146,15 @@ const look = computed(() => {
         <template v-if="message.reactions.length > 0">
             <span class="mt-1 flex flex-wrap gap-1" data-chat-reactions>
                 <template v-for="given in message.reactions" :key="given.reaction">
-                    <Button
-                        variant="bare"
-                        size="small"
-                        class="rounded-full border px-2 text-small"
-                        :class="given.isViewers ? 'border-brand text-text' : 'border-line text-text-2'"
-                        :aria-pressed="given.isViewers"
+                    <ChipButton
+                        shape="pill"
+                        :count="given.count"
+                        :own="given.isViewers"
+                        :pressed="given.isViewers"
                         :data-chat-reaction="given.reaction"
                         @click="react(given.reaction)"
+                        >{{ given.reaction }}</ChipButton
                     >
-                        {{ given.reaction }} {{ given.count }}
-                    </Button>
                 </template>
             </span>
         </template>

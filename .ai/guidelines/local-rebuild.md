@@ -1,4 +1,7 @@
-# A local rebuild does only what the change needs
+# An image is built only when what goes into it changed
 
-- `journal local-host` is for a change to an image or to the setup. It builds an image only when what goes into it changed, and `.docker/agent/build.sh` checks, archives and records an image only when it came out different from the archived one.
-- A Docker-mock scenario fails when an unchanged image is checked or archived again. A run that changes nothing ends in seconds.
+- An agent's image is made by `App\Drivers\AgentImageBuilder` from the files every program shares and the files of its
+  provider. Its build folder is named after what those files hold, so the same files give the same image and nothing is
+  built twice. No image is saved in the project or archived.
+- Change what goes into an image in those files, never in a running container: the next turn of an agent starts on the
+  new image.

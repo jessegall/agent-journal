@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
+import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
+import MarkFrame from "@components/icon/MarkFrame.vue";
 import SelectSetting from "@components/form/SelectSetting.vue";
 import ListBox from "@components/list/ListBox.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
-import ItemAction from "../button/ItemAction.vue";
 import type { NewChatAccountData, NewChatFormData } from "@generated/types/chat";
 
 /**
@@ -19,7 +20,7 @@ const model = defineModel<string>("model", { required: true });
 const effort = defineModel<string>("effort", { required: true });
 
 const isOpen = ref(false);
-const trigger = useTemplateRef<InstanceType<typeof ItemAction>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => (trigger.value?.$el as HTMLElement | undefined) ?? null);
 const account = computed(() => props.form.accounts.find((choice) => choice.id === accountId.value));
 const models = computed(() => (account.value?.models ?? []).map((value) => ({ value, label: value })));
@@ -34,30 +35,26 @@ function chooseAccount(choice: NewChatAccountData): void {
 
 <template>
     <div data-agent-choice>
-        <ItemAction
+        <Button
             ref="trigger"
-            appearance="card"
-            marked
+            variant="card"
             aria-haspopup="dialog"
-            :expanded="isOpen"
+            :aria-expanded="isOpen"
             :disabled="disabled"
-            class="gap-2.5 hover:border-border-3"
             data-agent-card
             @click="isOpen = !isOpen"
         >
             <template v-if="account !== undefined">
-                <span
-                    class="inline-flex size-4 shrink-0 items-center justify-center rounded-badge border border-border-2"
-                >
+                <MarkFrame>
                     <DriverMark :mark="account.mark" :size="11" />
-                </span>
+                </MarkFrame>
                 <span class="min-w-0 flex-1 truncate">
                     <span class="text-small text-text" data-agent-runs-as>{{ account.label }}</span>
                     <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ model }} · {{ effort }}</span>
                 </span>
             </template>
             <Icon name="caret" :size="13" class="flex-none text-text-3" />
-        </ItemAction>
+        </Button>
         <Popover v-model:open="isOpen" :label="form.agentLabel" :anchor="anchor" :width="360">
             <ListBox size="bare" :label="form.agentLabel" class="py-1">
                 <template v-for="choice in form.accounts" :key="choice.id">
@@ -68,11 +65,9 @@ function chooseAccount(choice: NewChatAccountData): void {
                         @click="chooseAccount(choice)"
                     >
                         <template #leading>
-                            <span
-                                class="inline-flex size-4 shrink-0 items-center justify-center rounded-badge border border-border-2"
-                            >
+                            <MarkFrame>
                                 <DriverMark :mark="choice.mark" :size="11" />
-                            </span>
+                            </MarkFrame>
                         </template>
                         <span class="text-text">{{ choice.label }}</span>
                         <span class="text-meta text-text-3">{{ choice.mark.label }}</span>

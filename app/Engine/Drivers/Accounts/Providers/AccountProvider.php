@@ -60,6 +60,13 @@ abstract readonly class AccountProvider implements Castable
     abstract public function drivers(): array;
 
     /**
+     * What a call of each tool of the provider's program did, in words, by tool name: Bash is Ran a command.
+     *
+     * @return array<string, string>
+     */
+    abstract public function toolLabels(): array;
+
+    /**
      * The hooks the provider's program reports.
      *
      * @return class-string<ProviderHookProtocol>

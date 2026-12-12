@@ -20,8 +20,8 @@ never Spatie's directly (`JournalBaseValidator`, `php tools/refactor journal-bas
 with `::from()`, never by hand with `new` outside its own class (`HandBuiltValueValidator`, `php tools/refactor
 value-from --apply`); a class whose constructor values are not public, or that carries a cast or an input name mapper,
 keeps `new`. An MCP tool builds its Data with `XData::from($request)`: `JournalData` and `JournalDto` read the tool's
-arguments through `fromTool()`, which a Data overrides when it reads them its own way (`php tools/refactor tool-data
---apply`).
+arguments through `fromTool()`, which a Data overrides when it reads them its own way, such as a list that becomes a map. No tool builds one any other
+way, not in a method of its own either (`ToolDataValidator`, `php tools/refactor tool-data --apply`).
 
 `tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactor data-bases` shows the diff of the same faults, and `--apply` switches the bases and moves the classes with every reference.
 

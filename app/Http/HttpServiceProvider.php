@@ -9,6 +9,8 @@ use App\Engine\Domains\DomainRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\RecordChangeBroadcaster;
+use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\RecordCards\RecordCardRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -16,16 +18,17 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * The app's HTTP machinery: `Route::page()` routes an address to the page object that draws it, every domain
- * event is broadcast to the live props of the open pages, and the domains' child pages are registered.
+ * event is broadcast to the live props of the open pages, and the domains' child pages and cards are registered.
  */
 final class HttpServiceProvider extends ServiceProvider
 {
     /**
-     * Binds the child page registry the domains fill while the journal boots.
+     * Binds the registries the domains fill while the journal boots.
      */
     public function register(): void
     {
         $this->app->singleton(ChildPageRegistry::class);
+        $this->app->singleton(RecordCardRegistry::class);
     }
 
     /**
@@ -36,9 +39,11 @@ final class HttpServiceProvider extends ServiceProvider
         Dispatcher $events,
         DomainRegistry $domains,
         ChildPageRegistry $childPages,
+        RecordCardRegistry $cards,
     ): void {
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
         $this->registerChildPages($domains, $childPages);
+        $this->registerCards($domains, $cards);
 
         $router->macro('page', function (string $uri, string $page): Route {
             /**
@@ -51,15 +56,25 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * Adds the child pages every enabled domain registers to the child page registry.
+     * Adds the pages every enabled domain registers to the page each of them extends.
      */
     private function registerChildPages(DomainRegistry $domains, ChildPageRegistry $childPages): void
     {
         foreach ($domains->domains() as $domain) {
-            foreach ($domain->childPages() as $parent => $children) {
-                foreach ($children as $child) {
-                    $childPages->add($parent, $child);
-                }
+            foreach ($domain->pages() as $page) {
+                $childPages->add($page);
+            }
+        }
+    }
+
+    /**
+     * Adds the card of every type of record the enabled domains have one for.
+     */
+    private function registerCards(DomainRegistry $domains, RecordCardRegistry $cards): void
+    {
+        foreach ($domains->providing(RecordCardProvider::class) as $domain) {
+            foreach ($domain->recordCards() as $card) {
+                $cards->add($card);
             }
         }
     }

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
@@ -42,9 +41,6 @@ Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionCon
 
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
 Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::class)->name('chats.uploads.share');
-
-Route::post('/chats/{inbox}/questions/{question}/answer', AnswerChatQuestionController::class)
-    ->name('chats.questions.answer');
 
 Route::get('/scripts/{script}/chat', OpenScriptChatController::class)->name('scripts.chat');
 Route::post('/scripts/{script}/chat', StartScriptChatController::class)->name('scripts.chat.store');

@@ -33,10 +33,10 @@ final readonly class UpdateProjectLinkController
     public function __invoke(LinkFolderRequest $request): Response
     {
         $code = $request->code();
-        $project = Project::findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
+        $project = Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(ProjectRefused::linkCodeRefused());
         $data = UpdateProjectLinkData::from(['code' => $code, ...$request->reported()]);
         $this->commands->dispatch(new UpdateProjectLinkCommand($project->id, $data));
-        $link = $project->currentLink()->getOrThrow(ProjectRefused::linkCodeRefused());
+        $link = $project->findLink()->getOrThrow(ProjectRefused::linkCodeRefused());
 
         return new Response($this->responseFor($link, $project->number), 200, ['Content-Type' => 'text/plain']);
     }

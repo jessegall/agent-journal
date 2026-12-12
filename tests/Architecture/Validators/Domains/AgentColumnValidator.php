@@ -44,9 +44,6 @@ final readonly class AgentColumnValidator extends CodeValidator
     {
         return [
             base_path('domain'),
-            base_path('app/Supervision'),
-            base_path('app/Scripts'),
-            base_path('app/Profiles'),
         ];
     }
 
@@ -93,7 +90,11 @@ final readonly class AgentColumnValidator extends CodeValidator
 
         $isNamed = $table->value instanceof String_ && $change->value instanceof Closure;
 
-        return $isNamed ? new Some([$table->value->value, $change->value]) : None::create();
+        if ($isNamed) {
+            return new Some([$table->value->value, $change->value]);
+        }
+
+        return None::create();
     }
 
     /**
@@ -134,7 +135,12 @@ final readonly class AgentColumnValidator extends CodeValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
+                return [
+                    new FixtureCase('a planted agent column is found', ['tests/Fixtures/Boundary/AgentColumns'], [
+                        '16	planted_jobs.agent_id',
+                        '16	planted_jobs.origin_session_id',
+                    ]),
+                ];
             }
         };
     }

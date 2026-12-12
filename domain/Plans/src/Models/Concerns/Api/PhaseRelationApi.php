@@ -13,4 +13,6 @@ use App\Engine\Attributes\Generated;
 trait PhaseRelationApi
 {
     use PhasePhaseTasksApi;
+    use PhasePhaseTasksInOrderApi;
+    use PhasePhaseTasksFromLastApi;
 }

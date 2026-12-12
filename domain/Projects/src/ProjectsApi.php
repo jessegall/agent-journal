@@ -64,9 +64,7 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function findWaitingOnLinkCode(string $code): Option
     {
-        $digest = ProjectLink::digestOf($code);
-
-        return Project::query()->linkWaitingOnDigest($digest)->option();
+        return Project::query()->waitingOnLinkCode($code)->option();
     }
 
     /**

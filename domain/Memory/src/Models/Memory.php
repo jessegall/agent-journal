@@ -270,7 +270,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     private function weighWith(Actor $actor, WeighMemoriesData $data): bool
     {
         $this->assertOwnedBy($actor);
-        $weight = $data->weightOf($this->id);
+        $weight = $data->weightOf($this->number);
 
         if ($weight === null) {
             return false;

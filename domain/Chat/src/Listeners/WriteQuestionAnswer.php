@@ -6,11 +6,13 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Events\QuestionAnswered;
+use Domain\Questions\Models\Question;
 use PhpOption\None;
 
 /**
@@ -29,7 +31,8 @@ final readonly class WriteQuestionAnswer
      */
     public function handle(QuestionAnswered $answered): void
     {
-        $mark = ChatMark::query()->ofQuestion($answered->questionId)->option()->filter($this->isInChat(...));
+        $record = RecordReference::to(Question::class, $answered->questionId);
+        $mark = ChatMark::query()->ofRecord($record)->option()->filter($this->isInChat(...));
         $body = self::messageOf($answered);
         $data = CreateMessageData::from(['body' => $body]);
 
@@ -53,6 +56,6 @@ final readonly class WriteQuestionAnswer
      */
     public static function messageOf(QuestionAnswered $answered): string
     {
-        return "Answer to question {$answered->number}: {$answered->answer}";
+        return "My answer to question {$answered->number}: {$answered->answer}";
     }
 }

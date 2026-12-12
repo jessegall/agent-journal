@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\RecordCards;
+
+use App\Engine\Records\RecordReference;
+use App\Http\Data\RecordCardData;
+use App\Http\Pages\Contracts\RecordCard;
+use Illuminate\Contracts\Container\Container;
+
+/**
+ * Reads the cards of records of any type, in one read for each type.
+ */
+final readonly class RecordCardReader
+{
+    public function __construct(private RecordCardRegistry $registry, private Container $container) {}
+
+    /**
+     * The cards of the records, by the text of their reference; a record that is gone or whose type has no card has none.
+     *
+     * @param  list<RecordReference>  $records
+     * @return array<string, RecordCardData>
+     */
+    public function cardsOf(array $records): array
+    {
+        $cards = [];
+
+        foreach ($this->registry->all() as $recordClass => $class) {
+            $type = new $recordClass()->getMorphClass();
+            $recordIds = self::idsOfType($type, $records);
+
+            $cards = [
+                ...$cards,
+                ...$this->cardsOfType($type, $class, $recordIds),
+            ];
+        }
+
+        return $cards;
+    }
+
+    /**
+     * The cards of the records of one type, by the text of their reference; none is read when there is no record.
+     *
+     * @param  class-string<RecordCard>  $class
+     * @param  list<string>  $recordIds
+     * @return array<string, RecordCardData>
+     */
+    private function cardsOfType(string $type, string $class, array $recordIds): array
+    {
+        if ($recordIds === []) {
+            return [];
+        }
+
+        $cards = [];
+
+        foreach ($this->container->make($class)->cardsOf($recordIds) as $recordId => $card) {
+            $cards[new RecordReference($type, $recordId)->toText()] = $card;
+        }
+
+        return $cards;
+    }
+
+    /**
+     * The ids of the records of the type.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<string>
+     */
+    private static function idsOfType(string $type, array $records): array
+    {
+        $recordIds = [];
+
+        foreach ($records as $record) {
+            $isOfType = $record->type === $type;
+
+            if ($isOfType) {
+                $recordIds[] = $record->id;
+            }
+        }
+
+        return $recordIds;
+    }
+}

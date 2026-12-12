@@ -6,13 +6,13 @@ import { computed } from "vue";
 import Spinner from "@components/feedback/Spinner.vue";
 
 /**
- * A text action: ghost, bordered, primary, danger, icon or word, in md or sm size.
+ * A text action: ghost, bordered, primary, danger, icon or word, in md or sm size, or a card that fills its width.
  * A pending button keeps its width and shows a spinner, and a disabled one takes no pointer, so its reason goes on a
  * Tooltip around it.
  */
 const props = withDefaults(
     defineProps<{
-        variant?: "ghost" | "bordered" | "primary" | "danger" | "danger-solid" | "icon" | "word" | "bare";
+        variant?: "ghost" | "bordered" | "primary" | "danger" | "danger-solid" | "icon" | "word" | "card" | "bare";
         size?: "sm" | "md" | "small" | "normal" | "large";
         type?: "button" | "submit";
         href?: string | UrlMethodPair;
@@ -44,6 +44,7 @@ const look = computed(() => {
         "danger-solid": "border-danger bg-danger text-on-danger hover:brightness-112",
         icon: "size-6 justify-center border-transparent p-0 text-text-3 hover:bg-[color-mix(in_srgb,var(--border-3)_70%,transparent)] hover:text-text",
         word: "h-5 border-transparent px-1 text-badge text-text-3 hover:text-text",
+        card: "",
         bare: "",
     }[props.variant];
 });
@@ -61,6 +62,15 @@ const height = computed(() =>
               large: "h-9 px-3.5 text-card",
           }[props.size],
 );
+
+// A bare button and a card lay out their own content.
+const frameClasses = computed(() => {
+    if (props.variant === "bare") return "";
+
+    return props.variant === "card"
+        ? "flex w-full cursor-pointer items-center gap-2.5 rounded-field border border-border-2 px-2.5 py-1.5 text-left text-text hover:border-border-3 hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-45"
+        : null;
+});
 
 const isInactive = computed(() => props.disabled || props.pending);
 
@@ -85,8 +95,8 @@ const tag = computed(() => {
         :aria-busy="pending || undefined"
         :aria-pressed="pressed"
         :class="
-            variant === 'bare'
-                ? undefined
+            frameClasses !== null
+                ? frameClasses || undefined
                 : [
                       'relative inline-flex items-center gap-1.5 rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45',
                       look,
@@ -94,7 +104,7 @@ const tag = computed(() => {
                   ]
         "
     >
-        <template v-if="variant === 'bare'">
+        <template v-if="frameClasses !== null">
             <slot name="icon" />
             <slot />
         </template>

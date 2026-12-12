@@ -128,6 +128,6 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function stackTypes(): array
     {
-        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::stackOf($this->someone));
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->ofActor($this->someone->getKey())->topFirst()->get()->all());
     }
 }

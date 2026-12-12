@@ -46,7 +46,7 @@ final class TestedFallbackRemover extends RefactorTool
                     continue;
                 }
 
-                $found = array_reverse(TestedFallbackValidator::testedFallbacksIn($holder->stmts), true);
+                $found = array_reverse(TestedFallbackValidator::testedFallbacksIn($holder->stmts ?? []), true);
 
                 foreach (array_keys($found) as $position) {
                     $this->rewrite($file, $holder, $position);

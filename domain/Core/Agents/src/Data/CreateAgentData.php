@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Casts\DriverKeyCast;
 use App\Engine\Drivers\Contracts\Driver;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -20,7 +22,7 @@ final class CreateAgentData extends JournalData
     public function __construct(
         #[Max(120)]
         public readonly string|Optional $name,
-        #[Max(64)]
+        #[Max(64), WithCast(DriverKeyCast::class)]
         public readonly string $driver,
         #[Max(64)]
         public readonly string $model,

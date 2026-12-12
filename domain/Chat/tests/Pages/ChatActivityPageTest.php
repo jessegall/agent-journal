@@ -8,8 +8,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Mcp\ToolLabelReader;
 use Domain\Chat\Http\Pages\ChatActivityPage;
-use Domain\Chat\Support\ToolUseLabel;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -33,7 +33,7 @@ final class ChatActivityPageTest extends EngineTestCase
             ->component('chat/Chat')
             ->where('layout.panel.openKey', ChatActivityPage::key())
             ->has('items', 2)
-            ->where('items.0.label', ToolUseLabel::of('mcp__journal__memories_create'))
+            ->where('items.0.label', $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__memories_create'))
             ->where('items.1.line', 'Fix the socket')
             ->where('items.1.icon', Icon::Records->value));
     }

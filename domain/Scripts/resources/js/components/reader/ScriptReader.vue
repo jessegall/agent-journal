@@ -42,8 +42,6 @@ END
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
-// The editor's share of the width; the panel takes the rest.
-const share = ref(0.64);
 const isEmpty = ref(workingText() === "");
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
@@ -272,7 +270,7 @@ onBeforeUnmount(() => {
                 Save
             </Button>
         </template>
-        <PagePanelLayout v-model:share="share" :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
+        <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
                 <template v-if="offeredText !== null">
                     <div

@@ -12,6 +12,7 @@ use App\Mcp\JournalServer;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Support\ProfileStartFieldFactory;
 use Illuminate\Support\Str;
 
 /**

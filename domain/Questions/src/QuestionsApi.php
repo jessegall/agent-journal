@@ -37,19 +37,6 @@ final readonly class QuestionsApi implements DomainApi
     }
 
     /**
-     * The questions with the ids, by their id.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, Question>
-     */
-    public function byIds(array $ids): array
-    {
-        $questions = Question::query()->findMany($ids);
-
-        return $questions->keyBy('id')->all();
-    }
-
-    /**
      * Returns the question with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Question

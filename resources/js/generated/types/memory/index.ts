@@ -72,5 +72,5 @@ readonly weight?: number,
 readonly status?: MemoryStatus,
 };
 export type WeighMemoriesData = {
-readonly weights: Record<string, number>,
+readonly weights: number[],
 };

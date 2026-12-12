@@ -97,9 +97,9 @@ interface Domain
     public function navigation(): Navigation;
 
     /**
-     * The child pages the domain adds to a page, by the page they extend, such as a tab of a record.
+     * The pages the domain adds to a page, such as a tab of a record; each extends the page it belongs to.
      *
-     * @return array<class-string, list<class-string>>
+     * @return list<class-string>
      */
-    public function childPages(): array;
+    public function pages(): array;
 }

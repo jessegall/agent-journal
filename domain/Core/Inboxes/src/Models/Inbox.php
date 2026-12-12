@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Data\ScrollListData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -36,6 +35,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
@@ -55,7 +55,6 @@ use Illuminate\Support\Carbon;
  * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> hiddenBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -73,18 +72,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'label';
-
-    private const string READER_MESSAGES = 'Messages';
-
-    /**
-     * The most messages one page of the inbox's reader shows; scrolling down reads the next page.
-     */
-    private const int MESSAGE_PAGE_LIMIT = 50;
-
-    /**
-     * The query value that names the page of messages, apart from the list's own page.
-     */
-    private const string MESSAGES_PAGE_NAME = 'messages_page';
 
     protected function casts(): array
     {
@@ -158,8 +145,22 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
     {
         $this->assertMember($actor);
-        $member = $this->members()->ofActor($actor)->firstOrFail();
+        $member = $this->firstMembershipsOf($actor)->get();
         $member->updateWith($data);
+    }
+
+    /**
+     * Records the actor as a reader of every message it had not read, and shows the inbox among its open chats again.
+     */
+    public function read(Actor $actor): void
+    {
+        $this->assertMember($actor);
+
+        foreach ($this->getUnreadMessages($actor) as $message) {
+            $message->read($actor);
+        }
+
+        $this->firstMembershipsOf($actor)->get()->show();
     }
 
     // ----------[ Predicates ]----------
@@ -169,23 +170,10 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function hasMember(Actor $actor): bool
     {
-        return $this->members()->ofActor($actor)->exists();
+        return $this->hasMembershipsOf($actor);
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The files given in the inbox whose name holds the words; every file for no words.
-     *
-     * @return Collection<int, Upload>
-     */
-    public function uploadsNamed(string $words): Collection
-    {
-        $uploads = $this->uploads()->get();
-
-        return $uploads->filter(static fn (Upload $upload): bool => $words === '' || stripos($upload->name, $words) !== false)
-            ->values();
-    }
 
     /**
      * The folder of the uploads volume that holds the files given in the inbox.
@@ -211,47 +199,11 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * One page of the inbox's messages, newest first, as lines that grow by a page as the reader scrolls.
-     *
-     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
-     * @return ScrollListData
-     */
-    public function messageScrollList(array $authorNames): ScrollListData
-    {
-        $page = $this->messages()
-            ->newestFirst()
-            ->simplePaginate(self::MESSAGE_PAGE_LIMIT, pageName: self::MESSAGES_PAGE_NAME)
-            ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine($authorNames));
-
-        return ScrollListData::ofPage(self::READER_MESSAGES, $page);
-    }
-
-    /**
      * An inbox as an item of the inboxes list, linking to its page.
      */
     public function toListItem(): ListPageItemData
     {
         return InboxListItemData::from($this);
-    }
-
-    /**
-     * The inbox's messages, newest first.
-     *
-     * @return Collection<int, Message>
-     */
-    public function messagesNewestFirst(): Collection
-    {
-        return $this->messages()->newestFirst()->get();
-    }
-
-    /**
-     * The ids of the messages another actor wrote that the actor has not read, oldest first.
-     *
-     * @return list<string>
-     */
-    public function unreadMessageIds(Actor $actor): array
-    {
-        return $this->messages()->unreadBy($actor)->oldestFirst()->pluck('id')->values()->all();
     }
 
     /**
@@ -265,61 +217,13 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The uploads given with the inbox's messages, by the message each was given to.
-     *
-     * @return array<string, list<Upload>>
-     */
-    public function uploadsByMessage(): array
-    {
-        $uploadsByMessage = [];
-
-        foreach ($this->uploads()->get() as $upload) {
-            foreach ($upload->message_id as $messageId) {
-                $uploadsByMessage[$messageId][] = $upload;
-            }
-        }
-
-        return $uploadsByMessage;
-    }
-
-    /**
-     * The reactions given to the inbox's messages, by the message each was given to.
-     *
-     * @return array<string, list<MessageReaction>>
-     */
-    public function reactionsByMessage(): array
-    {
-        $reactionsByMessage = [];
-
-        foreach ($this->reactions()->get() as $reaction) {
-            $reactionsByMessage[$reaction->message_id][] = $reaction;
-        }
-
-        return $reactionsByMessage;
-    }
-
-    /**
-     * One of the inbox's uploads; refused when the inbox has none with the id.
-     */
-    public function uploadOrFail(string $uploadId): Upload
-    {
-        return $this->uploads()->findOrFail($uploadId);
-    }
-
-    /**
-     * The inbox's message with the id; fails when it has none.
-     */
-    public function messageOrFail(string $messageId): Message
-    {
-        return $this->messages()->whereKey($messageId)->firstOrFail();
-    }
-
-    /**
      * The number the inbox's next message takes.
      */
     public function nextMessageNumber(): int
     {
-        return (int) $this->messages()->max('number') + 1;
+        $newest = $this->firstNewestMessage()->map(static fn (Message $message): int => $message->number);
+
+        return $newest->getOrElse(0) + 1;
     }
 
     // ----------[ Relations ]----------
@@ -335,6 +239,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * The reactions given to these messages.
+     *
+     * @param  list<string>  $messageIds
+     * @return HasManyThrough<MessageReaction, Message, $this>
+     */
+    public function reactionsOfMessages(array $messageIds): HasManyThrough
+    {
+        return $this->reactions()->ofMessages($messageIds);
+    }
+
+    /**
      * The inbox's members.
      *
      * @return HasMany<InboxMember, $this>
@@ -342,6 +257,16 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function members(): HasMany
     {
         return $this->hasMany(InboxMember::class);
+    }
+
+    /**
+     * The membership of the actor; nothing for an actor who is no member.
+     *
+     * @return HasMany<InboxMember, $this>
+     */
+    public function membershipsOf(Actor $actor): HasMany
+    {
+        return $this->members()->ofActor($actor);
     }
 
     /**
@@ -355,6 +280,59 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * The messages nearest before the position, or the last ones for none, at most the limit, the last first.
+     *
+     * @param  Option<ChronologicalPosition>  $position
+     * @return HasMany<Message, $this>
+     */
+    public function messagesBefore(Option $position, int $limit): HasMany
+    {
+        return $this->messages()->nearestBefore($position, $limit);
+    }
+
+    /**
+     * The messages nearest after the position, or the first ones for none, at most the limit, the first first.
+     *
+     * @param  Option<ChronologicalPosition>  $position
+     * @return HasMany<Message, $this>
+     */
+    public function messagesAfter(Option $position, int $limit): HasMany
+    {
+        return $this->messages()->nearestAfter($position, $limit);
+    }
+
+    /**
+     * The messages of the inbox, the newest first.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function newestMessages(): HasMany
+    {
+        return $this->messages()->newestFirst();
+    }
+
+    /**
+     * The messages another actor wrote that the actor has not read, the oldest first.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function unreadMessages(Actor $actor): HasMany
+    {
+        return $this->messages()->unreadBy($actor)->oldestFirst();
+    }
+
+    /**
+     * Those of these messages that a member other than the viewer has not read yet.
+     *
+     * @param  list<string>  $ids
+     * @return HasMany<Message, $this>
+     */
+    public function messagesAwaitingReaders(Actor $viewer, array $ids): HasMany
+    {
+        return $this->messages()->whereKey($ids)->unreadByOthersThan($viewer);
+    }
+
+    /**
      * The inbox's uploads.
      *
      * @return HasMany<Upload, $this>
@@ -362,6 +340,27 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);
+    }
+
+    /**
+     * The files given with these messages.
+     *
+     * @param  list<string>  $messageIds
+     * @return HasMany<Upload, $this>
+     */
+    public function uploadsOfMessages(array $messageIds): HasMany
+    {
+        return $this->uploads()->ofMessages($messageIds);
+    }
+
+    /**
+     * The files given in the inbox whose name holds the words.
+     *
+     * @return HasMany<Upload, $this>
+     */
+    public function uploadsNamed(string $words): HasMany
+    {
+        return $this->uploads()->containingWords($words);
     }
 
     // ----------[ Asserts ]----------
@@ -410,19 +409,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $query->whereHas('members', static fn (Builder $members) => $members
             ->where('actor_id', $actor->getKey())
             ->where('is_hidden', false));
-    }
-
-    /**
-     * Limits the query to the inboxes the actor hid from its open chats.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function hiddenBy(Builder $query, Actor $actor): void
-    {
-        $query->whereHas('members', static fn (Builder $members) => $members
-            ->where('actor_id', $actor->getKey())
-            ->where('is_hidden', true));
     }
 
     /**

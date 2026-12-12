@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Questions\Events\QuestionCreated;
-use Domain\Questions\QuestionsApi;
+use Domain\Questions\Models\Question;
 use PhpOption\None;
 
 /**
@@ -19,26 +19,16 @@ use PhpOption\None;
  */
 final readonly class MarkCreatedQuestion
 {
-    public function __construct(
-        private DriverRunStore $runs,
-        private QuestionsApi $questions,
-        private CommandBus $commands,
-    ) {}
+    public function __construct(private CurrentInbox $inbox, private CommandBus $commands) {}
 
     /**
-     * Creates the question's mark in the asking actor's chat; an actor working in no chat gets none.
+     * Creates the question's mark in the chat it was asked in; one asked outside a chat gets none.
      */
     public function handle(QuestionCreated $created): void
     {
-        $actorId = $this->questions->findOrFail($created->questionId)->actor_id;
-
-        $chat = $this->runs->lastSubjectOf(
-            $actorId,
-            InboxSubject::PREFIX,
-        )->flatMap(InboxSubject::inboxIdOf(...));
-
-        foreach ($chat as $inboxId) {
-            $data = CreateChatMarkData::from(['type' => ChatMarkType::Question, 'subject' => $created->questionId]);
+        foreach ($this->inbox->id() as $inboxId) {
+            $record = RecordReference::to(Question::class, $created->questionId);
+            $data = CreateChatMarkData::from(['type' => ChatMarkType::Record, 'subject' => $record->toText()]);
 
             $this->commands->dispatch(
                 new CreateChatMarkCommand($inboxId, $data, None::create()),

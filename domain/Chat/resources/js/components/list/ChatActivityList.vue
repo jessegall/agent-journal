@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import JsonTree from "@components/display/JsonTree.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
-import Spinner from "@components/feedback/Spinner.vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import Icon from "@components/icon/Icon.vue";
 import DisclosureItem from "@components/list/DisclosureItem.vue";
-import type { ChatActivityData } from "@generated/types/chat";
+import LoadedList from "@components/list/LoadedList.vue";
+import type { ChatActivityData, ChatPanelData } from "@generated/types/chat";
 
 /**
  * The tools or subagents a chat's agent used, the newest first: each with its icon, its tool and what it was given,
@@ -12,9 +11,7 @@ import type { ChatActivityData } from "@generated/types/chat";
  */
 defineProps<{
     lines: ChatActivityData[] | undefined;
-    emptyText: string;
-    emptyLine: string;
-    emptyIcon: IconName;
+    empty: ChatPanelData["emptyNotice"];
     inputLabel: string;
     outputLabel: string;
     noOutputText: string;
@@ -23,15 +20,9 @@ defineProps<{
 </script>
 
 <template>
-    <template v-if="lines === undefined">
-        <div class="flex justify-center p-4"><Spinner /></div>
-    </template>
-    <template v-else-if="lines.length === 0">
-        <EmptyState density="panel" fill :icon="emptyIcon" :title="emptyText" :text="emptyLine" />
-    </template>
-    <template v-else>
+    <LoadedList v-slot="{ items }" :items="lines" :empty="empty">
         <ol data-chat-activity>
-            <template v-for="line in lines" :key="line.key">
+            <template v-for="line in items" :key="line.key">
                 <DisclosureItem variant="single" :is-open-by-default="isOpenByDefault">
                     <template #lead><Icon :name="line.icon" :size="14" /></template>
                     <template #title>
@@ -60,5 +51,5 @@ defineProps<{
                 </DisclosureItem>
             </template>
         </ol>
-    </template>
+    </LoadedList>
 </template>

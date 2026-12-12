@@ -52,13 +52,14 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_changed_source_becomes_the_next_revision_and_the_text_being_edited(): void
     {
         $script = $this->script();
-        $typed = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
-        $this->dispatch(new UpdateScriptCommand($script->id, $typed));
-        $data = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
+        $typedData = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
+        $this->dispatch(new UpdateScriptCommand($script->id, $typedData));
+        $dataData = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, $data));
+        $this->dispatch(new UpdateScriptCommand($script->id, $dataData));
 
         $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
+
         $this->assertDatabaseHas('script_revisions', [
             'script_id' => $script->id,
             'number' => 2,

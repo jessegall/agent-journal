@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useStoredChoice } from "@shared/useStoredChoice";
+import { useViewOption } from "@shared/useViewOption";
 import ChatActivityList from "../list/ChatActivityList.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated/types/chat";
@@ -11,31 +10,17 @@ import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated
  */
 const props = defineProps<{ panel: ChatPanelData; layout: ChatLayoutData; items?: ChatActivityData[] }>();
 
-const detail = useStoredChoice(`chat-panel-detail:${props.panel.key}`, ["lines", "open"] as const);
-
-const options = computed(() => [
-    {
-        label: "Show",
-        choices: [
-            { key: "lines", label: "One line each" },
-            { key: "open", label: "With input and output" },
-        ],
-        chosen: detail.value,
-    },
+const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
+    { key: "lines", label: "One line each" },
+    { key: "open", label: "With input and output" },
 ]);
-
-function choose(_index: number, choice: string): void {
-    detail.value = choice === "open" ? "open" : "lines";
-}
 </script>
 
 <template>
-    <PanelViewMenu :options="options" @choose="choose" />
+    <PanelViewMenu :options="[option]" />
     <ChatActivityList
         :lines="items"
-        :empty-text="panel.emptyNotice.title"
-        :empty-line="panel.emptyNotice.text"
-        :empty-icon="panel.emptyNotice.icon"
+        :empty="panel.emptyNotice"
         :input-label="layout.inputLabel"
         :output-label="layout.outputLabel"
         :no-output-text="layout.noOutputText"

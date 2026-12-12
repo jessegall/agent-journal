@@ -17,6 +17,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
@@ -70,6 +71,7 @@ final readonly class InboxesDomain implements Domain
             UpdateInboxMemberCommand::class,
             RemoveInboxMemberCommand::class,
             CreateMessageCommand::class,
+            ReadInboxCommand::class,
             ReadMessageCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
@@ -148,7 +150,7 @@ final readonly class InboxesDomain implements Domain
         return Navigation::of(new NavigationItem('inboxes.index', 'Inboxes', Icon::Speech));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

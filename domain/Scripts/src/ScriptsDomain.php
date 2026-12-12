@@ -14,7 +14,6 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
-use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
@@ -115,14 +114,12 @@ final readonly class ScriptsDomain implements Domain
         return Navigation::of(new NavigationItem('scripts.index', 'Scripts', Icon::Command));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [
-            ScriptPanelPageLayout::class => [
-                ScriptCompilationPage::class,
-                ScriptFlowPage::class,
-                ScriptTestPage::class,
-            ],
+            ScriptCompilationPage::class,
+            ScriptFlowPage::class,
+            ScriptTestPage::class,
         ];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\States;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -15,9 +16,11 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
+use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Profiles\Data\ProfileRequirementData;
-use Domain\Profiles\Events\ProfileRequirementsFailed;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Notices\FailedRequirementsNotice;
 use PhpOption\Option;
 
 /**
@@ -52,7 +55,10 @@ final class ProfileRootState extends ActorState
      */
     public int $refusedStops = 0;
 
-    public function __construct(private readonly ShellSegmentCache $segments) {}
+    public function __construct(
+        private readonly ShellSegmentCache $segments,
+        private readonly ActorNameReader $names,
+    ) {}
 
     // ----------[ Hooks ]----------
 
@@ -95,7 +101,7 @@ final class ProfileRootState extends ActorState
      * Sends the agent back to the requirements that have not passed; after a few times in a row it stops and the profile's
      * owner is notified.
      *
-     * @return iterable<StateResponse|ProfileRequirementsFailed>
+     * @return iterable<StateResponse|CreateNotificationCommand>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
@@ -110,7 +116,7 @@ final class ProfileRootState extends ActorState
             if ($this->refusedStops >= self::REFUSED_STOPS_LIMIT) {
                 $this->forgetChanges();
 
-                yield new ProfileRequirementsFailed($profile->id, $profile->number, $this->actorId, array_column($due, 'name'));
+                yield new CreateNotificationCommand($this->noticeFor($profile, $due));
 
                 return;
             }
@@ -157,6 +163,18 @@ final class ProfileRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+    /**
+     * The notice for the owner of the profile, which names the requirements that did not pass.
+     *
+     * @param  list<ProfileRequirementData>  $due
+     * @return CreateNotificationData
+     */
+    private function noticeFor(Profile $profile, array $due): CreateNotificationData
+    {
+        $agentName = $this->names->namesOf([$this->actorId])[$this->actorId] ?? 'An agent';
+
+        return FailedRequirementsNotice::of($profile, $agentName, array_column($due, 'name'));
+    }
 
     /**
      * Makes every requirement due, as after a change.

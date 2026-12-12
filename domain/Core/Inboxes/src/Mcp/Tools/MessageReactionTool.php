@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Mcp\CommandTool;
-use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,15 +42,5 @@ abstract class MessageReactionTool extends CommandTool
     protected static function messageIdOf(Request $request): string
     {
         return $request->string('message')->toString();
-    }
-
-    /**
-     * The reaction the request names.
-     */
-    protected static function reactionOf(Request $request): MessageReactionData
-    {
-        $emoji = $request->string('reaction')->toString();
-
-        return MessageReactionData::ofEmoji($emoji);
     }
 }

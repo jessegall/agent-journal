@@ -22,7 +22,8 @@ use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 
 /**
  * Writes a model's relation API from the tree: one trait per relation with its read methods, and for a relation to a
- * child, the create method that fills in the parent; the model's RelationApi trait uses them all.
+ * child, the create method that fills in the parent; the model's RelationApi trait uses them all. A relation that takes
+ * values, such as the messages before a position, gives its reads the same values.
  */
 final class RelationApiWriter
 {
@@ -152,6 +153,7 @@ final class RelationApiWriter
 
                 if ($create !== null) {
                     $parent = $model->namespacedName?->toString() ?? '';
+
                     $creates[$create['child']] ??= [
                         $parent,
                         $create['name'],
@@ -185,7 +187,7 @@ final class RelationApiWriter
             $related = $this->relatedOf($model, $method, 0);
 
             if ($related !== null && $method->isPublic()) {
-                $this->readMethods($type, $method->name->toString(), Str::afterLast($related, '\\'), $taken);
+                $this->readMethods($model, $type, $method, $related, $taken);
             }
         }
     }
@@ -205,12 +207,19 @@ final class RelationApiWriter
         }
 
         $type = $this->relationTypeOf($method);
-        $methods = $this->readMethods($type, $method->name->toString(), Str::afterLast($related, '\\'), $taken);
-        $imports = [$related];
+        $reads = $this->readMethods($model, $type, $method, $related, $taken);
+        $methods = $reads['methods'];
+
+        $imports = [
+            $related,
+            ...$reads['imports'],
+        ];
+
         $create = $this->createOf($model, $method, $taken);
 
         if ($create !== null) {
             $methods[] = $create['code'];
+
             $imports = [
                 ...$imports,
                 ...$create['imports'],
@@ -221,9 +230,11 @@ final class RelationApiWriter
             return null;
         }
 
-        if (in_array($type, self::MANY_TYPES, true)) {
+        if (in_array($type, self::MANY_TYPES, true) || $method->getParams() !== []) {
             $imports[] = 'Illuminate\Database\Eloquent\Collection';
         }
+
+        $imports[] = 'PhpOption\Option';
 
         $imports = array_values(array_unique([...$imports, CodeGenerator::ATTRIBUTE]));
         sort($imports);
@@ -247,22 +258,96 @@ final class RelationApiWriter
     }
 
     /**
-     * The read methods of a relation, by the number of records it holds.
+     * The read methods of a relation, by the number of records it holds, and the classes the values it takes name.
      *
+     * @param  string  $related  the full name of the related model
      * @param  array<string, true>  $taken
-     * @return list<string>
+     * @return array{methods: list<string>, imports: list<string>}
      */
-    private function readMethods(string $type, string $relation, string $related, array &$taken): array
+    private function readMethods(Class_ $model, string $type, ClassMethod $method, string $related, array &$taken): array
     {
-        if (in_array($type, self::MANY_TYPES, true)) {
-            return $this->freeMethods($this->manyMethods($relation, $related), $taken);
+        $relation = $method->name->toString();
+        $relatedName = Str::afterLast($related, '\\');
+        $owner = $model->namespacedName?->toString() ?? '';
+        $imports = [];
+        $signature = [];
+        $arguments = [];
+
+        foreach ($method->getParams() as $parameter) {
+            $signature[] = $this->parameterCode($parameter, $owner, $imports);
+            $arguments[] = '$'.self::parameterName($parameter);
         }
 
-        if (in_array($type, self::ONE_TYPES, true)) {
-            return $this->freeMethods($this->oneMethods($relation, $related), $taken);
-        }
+        $tags = self::parameterTags($method, array_values($method->getParams()));
+        $query = '$this->'.$relation.'('.implode(', ', $arguments).')';
 
-        return [];
+        $methods = match (true) {
+            in_array($type, self::ONE_TYPES, true) && $signature === [] => $this->oneMethods($relation, $relatedName),
+            ! in_array($type, [...self::ONE_TYPES, ...self::MANY_TYPES], true) => [],
+            $signature === [] => [
+                ...$this->manyMethods($relation, $relatedName),
+                ...$this->listMethods($relation, $relatedName, $query, $signature, $tags),
+            ],
+            default => $this->listMethods($relation, $relatedName, $query, $signature, $tags),
+        };
+
+        return [
+            'methods' => $this->freeMethods($methods, $taken),
+            'imports' => [
+                ...$imports,
+                ...$this->classesIn($tags, $owner),
+            ],
+        ];
+    }
+
+    /**
+     * The read methods of all the records a relation holds, with the values the relation takes, by name.
+     *
+     * @param  list<string>  $signature
+     * @param  list<string>  $tags
+     * @return array<string, string>
+     */
+    private function listMethods(string $relation, string $related, string $query, array $signature, array $tags): array
+    {
+        $names = new RelationReadNamer($relation, $signature !== []);
+        $records = $names->records();
+        $first = $names->first();
+        $ids = $names->ids();
+        $has = $names->has();
+        $count = $names->count();
+
+        return [
+            $records => $this->method(
+                "The records of {$relation}(), in its order.",
+                [...$tags, "@return Collection<int, {$related}>"],
+                self::signatureOf($records, $signature, 'Collection'),
+                "{$query}->get()",
+            ),
+            $first => $this->method(
+                "The first record of {$relation}(); none when it holds none.",
+                [...$tags, "@return Option<{$related}>"],
+                self::signatureOf($first, $signature, 'Option'),
+                "{$query}->option()",
+            ),
+            $ids => $this->method(
+                "The ids of the records of {$relation}(), in its order.",
+                [...$tags, '@return list<string>'],
+                self::signatureOf($ids, $signature, 'array'),
+                "{$query}->pluck('id')->values()->all()",
+            ),
+            $has => $this->method(
+                "Whether {$relation}() holds any record.",
+                [...$tags, '@return bool'],
+                self::signatureOf($has, $signature, 'bool'),
+                "{$query}->exists()",
+            ),
+            $count => $this->method(
+                "How many records {$relation}() holds.",
+                [...$tags, '@return int'],
+                self::signatureOf($count, $signature, 'int'),
+                "{$query}->count()",
+            ),
+        ];
     }
 
     /**
@@ -297,18 +382,6 @@ final class RelationApiWriter
                 "has{$record}(string \$id): bool",
                 "{$query}->whereKey(\$id)->exists()",
             ),
-            "has{$records}" => $this->method(
-                "Whether the record has any {$one}.",
-                ['@return bool'],
-                "has{$records}(): bool",
-                "{$query}->exists()",
-            ),
-            "count{$records}" => $this->method(
-                "How many {$many} the record has.",
-                ['@return int'],
-                "count{$records}(): int",
-                "{$query}->count()",
-            ),
         ];
     }
 
@@ -329,6 +402,12 @@ final class RelationApiWriter
                 ["@return {$related}"],
                 "get{$record}(): {$related}",
                 "{$query}->firstOrFail()",
+            ),
+            "find{$record}" => $this->method(
+                "The record's {$words}; none when it has none.",
+                ["@return Option<{$related}>"],
+                "find{$record}(): Option",
+                "{$query}->option()",
             ),
             "has{$record}" => $this->method(
                 "Whether the record has its {$words}.",
@@ -398,18 +477,21 @@ final class RelationApiWriter
 
         foreach ($rest as $parameter) {
             $signature[] = $this->parameterCode($parameter, $related, $imports);
-            $arguments[] = ($parameter->variadic ? '...' : '').'$'.$this->parameterName($parameter);
+            $arguments[] = ($parameter->variadic ? '...' : '').'$'.self::parameterName($parameter);
         }
 
-        $parameterTags = $this->parameterTags($constructor, $rest);
+        $parameterTags = self::parameterTags($constructor, $rest);
+
         $tags = [
             ...$parameterTags,
             "@return {$relatedName}",
         ];
+
         $words = Str::lower(Str::snake($record, ' '));
         $startsWithVowel = Str::startsWith($words, ['a', 'e', 'i', 'o', 'u']);
         $article = $startsWithVowel ? 'an' : 'a';
         $passed = implode(', ', $arguments);
+
         $code = $this->method(
             "Creates {$article} {$words} of the record, with the record as its parent.",
             $tags,
@@ -462,8 +544,10 @@ final class RelationApiWriter
     private function childConstructorOf(string $related, Class_ $model): ClassMethod|null
     {
         $child = $this->tree->classDeclaration($related);
+
         $isChild = $child instanceof Class_ && $child->extends !== null
             && CodebaseTree::resolvedNameOf($child->extends) === self::CHILD_BASE;
+
         $constructor = $isChild ? $child->getMethod('create') : null;
         $first = $constructor?->getParams()[0] ?? null;
         $modelName = $model->namespacedName?->toString() ?? '';
@@ -477,18 +561,18 @@ final class RelationApiWriter
     }
 
     /**
-     * The @param lines of the constructor's doc comment for the given parameters.
+     * The @param lines of the method's doc comment for the given parameters.
      *
      * @param  list<Param>  $parameters
      * @return list<string>
      */
-    private function parameterTags(ClassMethod $constructor, array $parameters): array
+    public static function parameterTags(ClassMethod $method, array $parameters): array
     {
-        $comment = $constructor->getDocComment()?->getText() ?? '';
+        $comment = $method->getDocComment()?->getText() ?? '';
         $tags = [];
 
         foreach ($parameters as $parameter) {
-            $name = preg_quote($this->parameterName($parameter), '/');
+            $name = preg_quote(self::parameterName($parameter), '/');
 
             if (preg_match('/@param\s+\S.*\$'.$name.'\b.*/', $comment, $match) === 1) {
                 $tags[] = trim($match[0]);
@@ -570,7 +654,7 @@ final class RelationApiWriter
     /**
      * The parameter's variable name.
      */
-    private function parameterName(Param $parameter): string
+    public static function parameterName(Param $parameter): string
     {
         if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
             return $parameter->var->name;

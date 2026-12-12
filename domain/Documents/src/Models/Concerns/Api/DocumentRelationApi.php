@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait DocumentRelationApi
 {
     use DocumentRevisionsApi;
+    use DocumentNewestRevisionsApi;
 }

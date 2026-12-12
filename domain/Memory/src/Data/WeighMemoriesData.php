@@ -6,15 +6,16 @@ namespace Domain\Memory\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Records\Attributes\IntegerValuesBetween;
+use Laravel\Mcp\Request;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * The weight each memory is given, by the memory's id.
+ * The weight each memory is given, by the memory's number.
  */
 final class WeighMemoriesData extends JournalData
 {
     /**
-     * @param  array<string, int>  $weights
+     * @param  array<int, int>  $weights
      */
     public function __construct(
         #[Min(1), IntegerValuesBetween(0, 9)]
@@ -22,10 +23,28 @@ final class WeighMemoriesData extends JournalData
     ) {}
 
     /**
-     * The weight given to the memory; null when it is not weighed.
+     * The weights the tool's arguments list, each with the number of its memory.
      */
-    public function weightOf(string $memoryId): int|null
+    public static function fromTool(Request $request): static
     {
-        return $this->weights[$memoryId] ?? null;
+        return self::validateAndCreate(['weights' => array_column($request->array('memories'), 'weight', 'number')]);
+    }
+
+    /**
+     * The weight given to the memory of the number; null when it is not weighed.
+     */
+    public function weightOf(int $number): int|null
+    {
+        return $this->weights[$number] ?? null;
+    }
+
+    /**
+     * The numbers of the memories weighed.
+     *
+     * @return list<int>
+     */
+    public function numbers(): array
+    {
+        return array_keys($this->weights);
     }
 }

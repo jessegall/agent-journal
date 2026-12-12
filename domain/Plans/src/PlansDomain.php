@@ -124,7 +124,7 @@ final readonly class PlansDomain implements Domain
         return Navigation::of(new NavigationItem('plans.index', 'Plans', Icon::Flag));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

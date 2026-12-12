@@ -108,7 +108,7 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
         ];
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

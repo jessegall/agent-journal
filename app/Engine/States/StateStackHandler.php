@@ -31,7 +31,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {
-        $frames = ActorFrame::stackOf($actor);
+        $frames = self::framesOf($actor);
         $states = array_map($this->stateOf(...), $frames);
         $result = $this->walk->requestStates($states, $handler, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
@@ -71,7 +71,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
-        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::stackOf($actor));
+        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, self::framesOf($actor));
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
             $root = $this->builder->build($class, [], $actor->getKey());
@@ -122,7 +122,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function removeFinishedStates(Actor $actor): Generator
     {
-        foreach (ActorFrame::stackOf($actor) as $frame) {
+        foreach (self::framesOf($actor) as $frame) {
             $state = $this->stateOf($frame);
 
             if (! $state->isFinished()) {
@@ -134,5 +134,15 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             yield from $left->messages;
         }
+    }
+
+    /**
+     * The frames of the actor's stack, top first.
+     *
+     * @return list<ActorFrame>
+     */
+    private static function framesOf(Actor $actor): array
+    {
+        return ActorFrame::query()->ofActor($actor->getKey())->topFirst()->get()->values()->all();
     }
 }

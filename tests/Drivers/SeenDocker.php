@@ -67,10 +67,10 @@ final class SeenDocker implements DockerService
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
-        $containerId = 'container-'.count($this->startedContainers);
-        $this->kept[$start->name] = self::inspectionOf($containerId, $start);
+        $id = 'container-'.count($this->startedContainers);
+        $this->kept[$start->name] = self::inspectionOf($id, $start);
 
-        return new Container($containerId, $start->name);
+        return new Container($id, $start->name);
     }
 
     public function stopContainer(string $containerId, int $graceSeconds): void {}
@@ -138,7 +138,10 @@ final class SeenDocker implements DockerService
 
     public function createExec(string $containerId, ExecStart $start): string
     {
-        $this->execs[] = ['containerId' => $containerId, 'start' => $start];
+        $this->execs[] = [
+            'containerId' => $containerId,
+            'start' => $start,
+        ];
 
         return 'exec-'.count($this->execs);
     }
@@ -171,11 +174,29 @@ final class SeenDocker implements DockerService
     private static function inspectionOf(string $containerId, ContainerStart $start): ContainerInspection
     {
         $mounts = array_map(self::reportedMountOf(...), $start->mounts);
-        $config = ['Image' => $start->image, 'Cmd' => $start->command, 'WorkingDir' => (string) $start->workingFolder, 'Labels' => $start->labels];
-        $startedAt = CarbonImmutable::now()->toIso8601ZuluString();
-        $state = ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => $startedAt];
 
-        return ContainerInspection::from(['Id' => $containerId, 'State' => $state, 'Config' => $config, 'Mounts' => $mounts]);
+        $config = [
+            'Image' => $start->image,
+            'Cmd' => $start->command,
+            'WorkingDir' => (string) $start->workingFolder,
+            'Labels' => $start->labels,
+        ];
+
+        $startedAt = CarbonImmutable::now()->toIso8601ZuluString();
+
+        $state = [
+            'Running' => true,
+            'ExitCode' => 0,
+            'Status' => 'running',
+            'StartedAt' => $startedAt,
+        ];
+
+        return ContainerInspection::from([
+            'Id' => $containerId,
+            'State' => $state,
+            'Config' => $config,
+            'Mounts' => $mounts,
+        ]);
     }
 
     /**
@@ -185,7 +206,12 @@ final class SeenDocker implements DockerService
      */
     private static function reportedMountOf(Mount $mount): array
     {
-        return ['Type' => $mount->type->value, 'Source' => $mount->source, 'Destination' => $mount->target, 'RW' => ! $mount->isReadOnly];
+        return [
+            'Type' => $mount->type->value,
+            'Source' => $mount->source,
+            'Destination' => $mount->target,
+            'RW' => ! $mount->isReadOnly,
+        ];
     }
 
     private static function notMade(string $call): LogicException

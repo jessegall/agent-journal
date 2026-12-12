@@ -37,19 +37,22 @@ final class AccountProviderRegistryTest extends EngineTestCase
 
     public function test_two_providers_of_one_key_are_refused(): void
     {
-        $twice = [
+        $providers = [
             Claude\ClaudeAccountProvider::class,
             Codex\CodexAccountProvider::class,
             Claude\ClaudeAccountProvider::class,
         ];
 
-        $this->assertThrows(static fn () => new AccountProviderRegistry($twice), ProgramKeyTaken::class);
+        $this->assertThrows(static fn () => new AccountProviderRegistry($providers), ProgramKeyTaken::class);
     }
 
     public function test_two_drivers_of_one_key_are_refused(): void
     {
-        $twice = [Claude\PrintDriver::class, Claude\PrintDriver::class];
+        $drivers = [
+            Claude\PrintDriver::class,
+            Claude\PrintDriver::class,
+        ];
 
-        $this->assertThrows(fn () => new DriverRegistry($this->app, $twice), ProgramKeyTaken::class);
+        $this->assertThrows(fn () => new DriverRegistry($this->app, $drivers), ProgramKeyTaken::class);
     }
 }

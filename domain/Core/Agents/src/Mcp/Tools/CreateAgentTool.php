@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Bus\Command;
-use App\Engine\Drivers\DriverRegistry;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -18,8 +17,6 @@ use PhpOption\None;
 final class CreateAgentTool extends CommandTool
 {
     protected string $name = 'agents_create';
-
-    public function __construct(private readonly DriverRegistry $drivers) {}
 
     /**
      * The arguments of the tool.
@@ -41,12 +38,7 @@ final class CreateAgentTool extends CommandTool
      */
     protected function commandFor(Request $request): Command
     {
-        $data = CreateAgentData::validateAndCreate([
-            'name' => $request->string('name')->toString(),
-            'driver' => $this->drivers->classOf($request->string('driver')->toString()),
-            'model' => $request->string('model')->toString(),
-            'effort' => $request->string('effort')->toString(),
-        ]);
+        $data = CreateAgentData::from($request);
 
         $participantId = $request->string('actor')->toString();
 

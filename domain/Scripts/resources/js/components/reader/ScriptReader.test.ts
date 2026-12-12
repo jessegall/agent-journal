@@ -69,6 +69,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
             script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             panel: {
+                key: "script",
                 label: "Beside the script",
                 closeLabel: "Close",
                 widthLabel: "Resize",

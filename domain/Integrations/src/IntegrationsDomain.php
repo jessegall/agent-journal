@@ -17,11 +17,7 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Events\IntegrationAccountDeleted;
-use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
-use Domain\Integrations\Listeners\CreateClonedProject;
-use Domain\Integrations\Listeners\EraseDeletedAccountToken;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
@@ -72,14 +68,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
 
     public function listeners(): array
     {
-        return [
-            IntegrationAccountDeleted::class => [
-                EraseDeletedAccountToken::class,
-            ],
-            RepositoryImportUpdated::class => [
-                CreateClonedProject::class,
-            ],
-        ];
+        return [];
     }
 
     public function migrations(): string
@@ -124,7 +113,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         return Navigation::of(new NavigationItem('integrations.index', 'Integrations', Icon::Connections));
     }
 
-    public function childPages(): array
+    public function pages(): array
     {
         return [];
     }

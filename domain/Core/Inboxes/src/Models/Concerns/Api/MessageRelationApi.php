@@ -13,6 +13,8 @@ use App\Engine\Attributes\Generated;
 trait MessageRelationApi
 {
     use MessageReactionsApi;
+    use MessageReactionsFromApi;
     use MessageReadersApi;
+    use MessageReadingsByApi;
     use MessageUploadsApi;
 }
