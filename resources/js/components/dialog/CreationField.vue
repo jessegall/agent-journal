@@ -2,6 +2,7 @@
 import ChoiceField from "@components/form/ChoiceField.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
+import FileField from "@components/form/FileField.vue";
 import FolderField from "@components/form/FolderField.vue";
 import MarkdownField from "@components/form/MarkdownField.vue";
 import Select from "@components/form/Select.vue";
@@ -81,6 +82,16 @@ const value = defineModel<CreationValue>({ required: true });
                 :placeholders="field.options.map((option) => ({ word: option.value, description: option.label }))"
                 :data-creation-field="field.name"
                 @submit="emit('submit')"
+            />
+        </template>
+        <template #files>
+            <FileField
+                v-model="value as File[]"
+                :label="field.label"
+                :accepted="field.placeholder ?? undefined"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
             />
         </template>
         <template #folder>

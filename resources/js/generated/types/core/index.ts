@@ -230,7 +230,7 @@ readonly entries: Record<string, string>[],
 readonly addLabel: string,
 readonly parentName: string | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown' | 'files';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,

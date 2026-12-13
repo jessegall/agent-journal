@@ -19,6 +19,8 @@ final class InstructionFormFactory
 
     public const string EDIT_DIALOG = 'instructions.edit';
 
+    public const string UPLOAD_DIALOG = 'instructions.upload';
+
     /**
      * The form that creates a piece.
      */
@@ -33,6 +35,16 @@ final class InstructionFormFactory
     public static function edit(string $address, string $name, string $body): CreationFormData
     {
         return CreationFormData::of(self::EDIT_DIALOG, __('instructions.form.edit_title'), self::fieldsOf($name, $body), __('instructions.form.edit_submit'), $address);
+    }
+
+    /**
+     * The form that uploads Markdown files, each to become a piece.
+     */
+    public static function upload(string $address): CreationFormData
+    {
+        $field = CreationFieldData::files('files', __('instructions.upload.label'), '.md', __('instructions.upload.hint'));
+
+        return CreationFormData::of(self::UPLOAD_DIALOG, __('instructions.upload.title'), [$field], __('instructions.upload.submit'), $address);
     }
 
     /**

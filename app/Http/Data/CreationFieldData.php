@@ -77,6 +77,14 @@ final class CreationFieldData extends JournalData
     }
 
     /**
+     * A field that takes files from the user's machine, of the types the accepted list names, such as .md.
+     */
+    public static function files(string $name, string $label, string $accepted, string $hint = ''): self
+    {
+        return new self($name, $label, CreationFieldType::Files, $accepted, hint: $hint);
+    }
+
+    /**
      * A field of several lines of text.
      */
     public static function multiline(

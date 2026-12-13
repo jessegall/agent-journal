@@ -49,8 +49,9 @@ abstract class InstructionsPageLayout extends ListPageLayout
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog(__('instructions.actions.label'), InstructionFormFactory::CREATE_DIALOG);
+        $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
 
-        return PageActionSetData::withPrimary($primary);
+        return PageActionSetData::withOptions($primary, [$upload]);
     }
 
     #[Override]
@@ -60,6 +61,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
 
         return [
             InstructionFormFactory::create($address),
+            InstructionFormFactory::upload(route('instructions.upload')),
         ];
     }
 

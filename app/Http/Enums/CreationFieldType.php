@@ -16,4 +16,5 @@ enum CreationFieldType: string
     case Entries = 'entries';
     case Folder = 'folder';
     case Markdown = 'markdown';
+    case Files = 'files';
 }

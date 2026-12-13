@@ -40,6 +40,7 @@ return [
     'actions.delete_question' => 'Delete these instructions? Agents stop reading them.',
     'actions.deleted' => 'Instructions deleted.',
     'actions.download' => 'Download',
+    'actions.upload' => 'Upload',
 
     // ----------[ State ]----------
 
@@ -56,4 +57,14 @@ return [
     'form.name_placeholder' => 'Tone',
     'form.body_label' => 'Instructions',
     'form.body_placeholder' => 'What every agent should read, in Markdown',
+
+    // ----------[ Upload ]----------
+
+    'upload.title' => 'Upload instructions',
+    'upload.label' => 'Markdown files',
+    'upload.hint' => 'Each file becomes one piece, named after the file. At most 100 KB each.',
+    'upload.submit' => 'Upload',
+    'upload.done' => 'The files are uploaded.',
+    'upload.not_markdown' => ':file is not a Markdown file. Choose a file that ends in .md.',
+    'upload.refused' => ':file was not uploaded: :reason',
 ];
