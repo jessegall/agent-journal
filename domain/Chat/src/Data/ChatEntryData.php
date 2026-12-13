@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Enums\Icon;
 use App\Http\Data\RecordCardData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Models\Message;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -25,8 +28,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * as written and as HTML, and its moment.
  */
 #[TypeScript]
-final class ChatEntryData extends JournalData
+final class ChatEntryData extends JournalData implements Contextual
 {
+    private const string MARK_MENU = 'chat.mark';
+
+    /**
+     * The mark of the entry's menu: its message or its mark; none for a card.
+     */
+    #[Computed]
+    public string|null $contextMenu {
+        get => match ($this->type) {
+            ChatEntryType::Message => MessageMenu::KEY.'/'.$this->id,
+            ChatEntryType::Mark => self::MARK_MENU.'/'.$this->id,
+            ChatEntryType::Card => null,
+        };
+    }
+
     /**
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
      * @param  list<ChatMarkDetailData>  $details

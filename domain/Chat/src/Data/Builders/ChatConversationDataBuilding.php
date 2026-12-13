@@ -25,6 +25,7 @@ final class ChatConversationDataBuilding extends ValueBuilding
         'firstUnreadKey',
         'panels',
         'reactions',
+        'messageControls',
         'emptyText',
         'composerPlaceholder',
         'sendLabel',
@@ -79,6 +80,17 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function reactions(array $reactions): self
     {
         return $this->with('reactions', $reactions);
+    }
+
+    /**
+     * The builder with the message controls set.
+     *
+     * @param  array<mixed>  $messageControls
+     * @return self
+     */
+    public function messageControls(array $messageControls): self
+    {
+        return $this->with('messageControls', $messageControls);
     }
 
     /**

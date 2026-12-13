@@ -7,6 +7,7 @@ import type { ChatEntryData } from "@generated/types/chat";
 const agentMessage: ChatEntryData = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "message",
+    contextMenu: "chat.message/m1",
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true } },
     isByViewer: false,

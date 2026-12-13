@@ -206,6 +206,18 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * One message by its id, read through an inbox the viewer is shown; none for a message elsewhere or gone.
+     *
+     * @return Option<Message>
+     */
+    public function shownMessageOf(Actor $viewer, string $messageId): Option
+    {
+        $inbox = Inbox::query()->shownTo($viewer)->holdingMessage($messageId)->option();
+
+        return $inbox->map(static fn (Inbox $shown): Message => $shown->getMessage($messageId));
+    }
+
+    /**
      * One upload of the inbox, read through its inbox by one of its members.
      */
     public function uploadOf(Actor $viewer, string $inboxId, string $uploadId): Upload

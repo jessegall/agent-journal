@@ -11,6 +11,9 @@ enum Icon: string
 {
     case Home = 'home';
     case Speech = 'speech';
+    case Reply = 'reply';
+    case Copy = 'copy';
+    case React = 'smile';
     case Flag = 'flag';
     case Todos = 'todos';
     case Lines = 'lines';

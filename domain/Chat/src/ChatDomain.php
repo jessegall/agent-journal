@@ -17,12 +17,14 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\ContextMenuProvider;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
@@ -57,7 +59,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements Domain
+final readonly class ChatDomain implements ContextMenuProvider, Domain
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -196,6 +198,14 @@ final readonly class ChatDomain implements Domain
                 Icon::File,
             ),
         );
+    }
+
+    #[Override]
+    public function contextMenus(): array
+    {
+        return [
+            MessageMenu::class,
+        ];
     }
 
     #[Override]

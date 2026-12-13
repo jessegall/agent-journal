@@ -28,6 +28,7 @@ const conversation = {
     firstUnreadKey: null,
     panels: [],
     reactions: ["👍"],
+    messageControls: [],
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",

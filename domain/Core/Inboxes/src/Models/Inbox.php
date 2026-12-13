@@ -438,6 +438,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Limits the query to the inbox that holds the message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingMessage(Builder $query, string $messageId): void
+    {
+        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($messageId));
+    }
+
+    /**
      * Orders the inboxes newest first.
      *
      * @param  Builder<self>  $query

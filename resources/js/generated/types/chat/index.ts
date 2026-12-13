@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, RecordCardData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -71,6 +71,7 @@ readonly title: string,
 readonly firstUnreadKey: string | null,
 readonly panels: ChildPageTabData[],
 readonly reactions: string[],
+readonly messageControls: MenuItemData[],
 readonly emptyText: string,
 readonly composerPlaceholder: string,
 readonly sendLabel: string,
@@ -78,6 +79,7 @@ readonly markWhenLabel: string,
 readonly markSegmentsLabel: string,
 };
 export type ChatEntryData = {
+contextMenu: string | null,
 readonly id: string,
 readonly position: string,
 readonly type: ChatEntryType,
@@ -339,6 +341,19 @@ readonly label: string,
 readonly program: string,
 readonly model: string,
 readonly effort: string,
+};
+export type QuoteMessageMenuActionData = {
+readonly messageId: string,
+type: string,
+};
+export type ReactToMessageMenuActionData = {
+readonly messageId: string,
+readonly reaction: string,
+type: string,
+};
+export type ReplyToMessageMenuActionData = {
+readonly messageId: string,
+type: string,
 };
 export type ScriptChatPage = {
 entries?: ChatEntryListData,

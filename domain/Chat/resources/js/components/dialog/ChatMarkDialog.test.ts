@@ -6,6 +6,7 @@ import ChatMarkDialog from "./ChatMarkDialog.vue";
 const mark = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "mark" as const,
+    contextMenu: "chat.mark/m1",
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     author: {
         name: "Ada",

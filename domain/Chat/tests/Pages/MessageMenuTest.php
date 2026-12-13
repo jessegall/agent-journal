@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\MenuRequest;
+use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxesApi;
+use Inertia\Testing\AssertableInertia;
+use PhpOption\Option;
+
+#[Tests(MessageMenu::class)]
+final class MessageMenuTest extends EngineTestCase
+{
+    public function test_a_message_gives_reply_quote_react_then_its_exact_text_to_copy(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $body = implode("\n", ['First line', '    indented', '']);
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => $body]));
+
+        $groups = $this->open($message->id, $actor)->get()->toArray()['groups'];
+
+        $this->assertSame(['reply', 'quote', 'react'], array_column($groups[0]['items'], 'key'));
+        $this->assertCount(count(Reaction::cases()), $groups[0]['items'][2]['items']);
+        $this->assertSame('chat.react', $groups[0]['items'][2]['items'][0]['action']['type']);
+        $this->assertSame('copy-text', $groups[1]['items'][0]['action']['type']);
+        $this->assertSame($body, $groups[1]['items'][0]['action']['text']);
+    }
+
+    public function test_a_message_in_a_hidden_or_foreign_chat_is_unavailable(): void
+    {
+        $member = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+
+        $this->assertTrue($this->open($message->id, $this->newActor())->isEmpty());
+
+        $this->dispatch(new UpdateInboxMemberCommand($chat->id, UpdateInboxMemberData::from(['isHidden' => true])));
+
+        $this->assertTrue($this->open($message->id, $member)->isEmpty());
+        $this->assertTrue($this->open('01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
+    }
+
+    public function test_the_menu_reply_names_the_message_and_the_conversation_sends_its_controls_once(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $target = MessageMenu::KEY.'/'.$message->id;
+
+        $this->get("/chats/{$chat->id}?menuTarget={$target}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('conversation.messageControls.0.key', 'reply')
+            ->where('conversation.messageControls.3.key', 'react')
+            ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.status', 'ready')
+                ->where('menuReply.subject', $message->id)
+                ->where('menuReply.menu.groups.1.key', 'clipboard')));
+    }
+
+    /**
+     * The menu of the message, as the actor opens it.
+     *
+     * @return Option<MenuData>
+     */
+    private function open(string $messageId, Actor $actor): Option
+    {
+        $request = MenuRequest::from(['key' => MessageMenu::KEY, 'subject' => $messageId, 'actor' => $actor]);
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request);
+    }
+}

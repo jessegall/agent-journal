@@ -14,6 +14,7 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -86,6 +87,7 @@ trait HasConversation
             ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
             ->panels($this->panels())
             ->reactions(array_column(Reaction::cases(), 'value'))
+            ->messageControls(MessageMenu::controls())
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
             ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
             ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))

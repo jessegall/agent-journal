@@ -159,4 +159,12 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Chats',
+
+    // ----------[ Message Menu ]----------
+
+    'message_menu.copy' => 'Copy',
+    'message_menu.copy_message' => 'Copy message',
+    'message_menu.quote' => 'Quote',
+    'message_menu.react' => 'React',
+    'message_menu.reply' => 'Reply',
 ];
