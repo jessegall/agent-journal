@@ -16,6 +16,7 @@ use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\ExecOutput;
 use Carbon\CarbonImmutable;
@@ -332,6 +333,15 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function waitForExec(string $execId, int $seconds): int
+    {
+        return $this->exitCode;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         throw self::notMade(__FUNCTION__);
@@ -378,15 +388,17 @@ final class SeenDocker implements DockerService
     }
 
     /**
-     * A bind mount as Docker reports it.
+     * A mount as Docker reports it: a volume by its name, a bind by its source.
      *
      * @return array<string, mixed>
      */
     private static function reportedMountOf(Mount $mount): array
     {
+        $sourceKey = $mount->type === MountType::Volume ? 'Name' : 'Source';
+
         return [
             'Type' => $mount->type->value,
-            'Source' => $mount->source,
+            $sourceKey => $mount->source,
             'Destination' => $mount->target,
             'RW' => ! $mount->isReadOnly,
         ];

@@ -67,6 +67,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)

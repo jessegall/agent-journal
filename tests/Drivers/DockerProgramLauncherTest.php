@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\AgentContainer;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Enums\MountType;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Illuminate\Support\Facades\File;
+use LogicException;
 use PhpOption\None;
 
 #[Tests(DockerProgramLauncher::class)]
@@ -122,6 +127,79 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame('EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr', end($command));
     }
 
+    public function test_the_scratch_folder_is_a_lasting_volume_of_the_actor_kept_across_containers(): void
+    {
+        $docker = $this->dockerMock();
+        $launcher = $this->app->make(DockerProgramLauncher::class);
+
+        $launcher->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
+        $launcher->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/site', None::create()));
+
+        $first = $this->scratchMountOf($docker->startedContainers[0]);
+        $second = $this->scratchMountOf($docker->startedContainers[1]);
+
+        $this->assertSame(MountType::Volume, $first->type);
+        $this->assertSame($first->source, $second->source);
+        $this->assertCount(1, $docker->volumes);
+    }
+
+    public function test_files_of_a_container_made_before_the_scratch_volume_move_into_it(): void
+    {
+        $docker = $this->dockerMock();
+        $shared = $this->sharedFolder();
+
+        $docker->startContainer(ContainerStart::from([
+            'image' => 'journal-agent-claude',
+            'name' => new AgentContainer(self::ACTOR)->name(),
+            'command' => ['sleep', 'infinity'],
+        ]));
+
+        File::put("{$shared}/scratch.tar.packing", 'packed');
+
+        $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
+
+        $pack = $docker->execs[0];
+        $unpack = $docker->execs[1];
+
+        $this->assertSame('container-1', $pack['containerId']);
+        $this->assertSame(['tar', '-C', '/projects/scratch', '-cf', '/run/journal-driver/scratch.tar.packing', '.'], $pack['start']->command);
+        $this->assertSame('container-2', $unpack['containerId']);
+        $this->assertSame(['journal-scratch-unpack', '/run/journal-driver/scratch.tar', '/projects/scratch'], $unpack['start']->command);
+        $this->assertFileExists("{$shared}/scratch.tar");
+    }
+
+    public function test_files_left_by_a_copy_that_stopped_halfway_are_unpacked_at_the_next_start(): void
+    {
+        $docker = $this->dockerMock();
+
+        File::put($this->sharedFolder().'/scratch.tar', 'packed');
+
+        $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
+
+        $this->assertSame('journal-scratch-unpack', $docker->execs[0]['start']->command[0]);
+    }
+
+    /**
+     * The mount of the container's scratch folder.
+     */
+    private function scratchMountOf(ContainerStart $container): Mount
+    {
+        return array_find($container->mounts, static fn (Mount $mount): bool => $mount->target === '/projects/scratch') ?? throw new LogicException('No scratch mount.');
+    }
+
+    /**
+     * The folder the actor's containers share with the journal, made for the test.
+     */
+    private function sharedFolder(): string
+    {
+        $folder = new AgentContainer(self::ACTOR)->sharedFolderIn(storage_path('framework/testing/driver-stdio'));
+
+        File::deleteDirectory($folder);
+        File::ensureDirectoryExists($folder);
+
+        return $folder;
+    }
+
     /**
      * A Docker mock the launcher uses, with the stdio folders under the test storage.
      */
@@ -132,6 +210,8 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->instance(DockerService::class, $docker);
 
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
+
+        $this->sharedFolder();
 
         return $docker;
     }

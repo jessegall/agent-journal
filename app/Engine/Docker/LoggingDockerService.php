@@ -220,6 +220,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitForExec(string $execId, int $seconds): int
+    {
+        return $this->logged('wait for exec', $execId, fn () => $this->docker->waitForExec($execId, $seconds));
+    }
+
+    /**
      * The stop of the container with the grace, as the logged call runs it.
      *
      * @return Closure(): void

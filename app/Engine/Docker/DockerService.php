@@ -19,6 +19,8 @@ use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Sleep;
 use Override;
 use PhpOption\Option;
 
@@ -28,6 +30,10 @@ use PhpOption\Option;
 final readonly class DockerService implements Contracts\DockerService
 {
     use RunsTemporaryContainers;
+
+    private const int EXEC_WAIT_MILLISECONDS = 200;
+
+    private const int STILL_RUNNING = -1;
 
     public function __construct(private DockerClient $client) {}
 
@@ -234,6 +240,24 @@ final readonly class DockerService implements Contracts\DockerService
     public function execState(string $execId): ExecState
     {
         return $this->client->inspectExec($execId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitForExec(string $execId, int $seconds): int
+    {
+        $deadline = CarbonImmutable::now()->addSeconds($seconds);
+        $state = $this->client->inspectExec($execId);
+
+        while (! $state->hasExited() && CarbonImmutable::now()->lessThan($deadline)) {
+            Sleep::for(self::EXEC_WAIT_MILLISECONDS)->milliseconds();
+
+            $state = $this->client->inspectExec($execId);
+        }
+
+        return $state->exitCode ?? self::STILL_RUNNING;
     }
 
     /**

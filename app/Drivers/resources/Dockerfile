@@ -26,6 +26,9 @@ COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
 COPY journal-process-stop.sh /usr/local/bin/journal-process-stop
 RUN chmod 0755 /usr/local/bin/journal-process-stop
+# Moves the files of an earlier container's scratch folder into the scratch volume.
+COPY journal-scratch-unpack.sh /usr/local/bin/journal-scratch-unpack
+RUN chmod 0755 /usr/local/bin/journal-scratch-unpack
 
 # driver
 

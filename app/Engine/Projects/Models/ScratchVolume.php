@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Projects\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Domains\RootModel;
+use App\Engine\Projects\Resources\ScratchVolumeResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * The lasting volume of an actor without a project, behind its scratch folder, so its files outlive its container.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $generation
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('scratch_volumes')]
+final class ScratchVolume extends RootModel
+{
+    use BelongsToOneActor;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The actor's scratch volume, written down the first time it is asked for.
+     */
+    public static function of(string $actorId): self
+    {
+        $volume = self::query()->ofActorId($actorId)->firstOrNew();
+
+        if (! $volume->exists) {
+            $volume->actor_id = $actorId;
+            $volume->generation = Str::lower((string) Str::ulid());
+
+            $volume->save();
+        }
+
+        return $volume;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The name and labels of the volume in the agents' Docker.
+     */
+    public function reservation(string $installationId): VolumeReservation
+    {
+        return VolumeReservation::from([
+            'installationId' => $installationId,
+            'storageId' => $this->id,
+            'generationId' => $this->generation,
+            'purpose' => VolumePurpose::Scratch,
+        ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ScratchVolumeResource
+    {
+        return ScratchVolumeResource::from($this);
+    }
+}

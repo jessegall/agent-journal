@@ -18,6 +18,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Projects\ScratchVolumeResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -82,6 +83,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private LoginFileWriter $logins,
         private AccountProviderRegistry $providers,
         private Dispatcher $events,
+        private ScratchVolumeResolver $scratchVolumeResolver,
+        private ScratchFolderCopier $scratchCopier,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -200,6 +203,12 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $name = new AgentContainer($start->actorId)->name();
 
+        $scratch = Mount::from([
+            'source' => $this->scratchVolumeResolver->volumeOf($start->actorId),
+            'target' => ScratchFolderCopier::FOLDER,
+            'isReadOnly' => false,
+        ]);
+
         $wanted = ContainerStart::from([
             'image' => $image->name(),
             'name' => $name,
@@ -210,6 +219,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             'mounts' => [
                 $stdio,
                 ...$this->loginMountsOf($start),
+                $scratch,
                 ...$start->mounts,
             ],
             'labels' => [
@@ -227,9 +237,29 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             return $container->id;
         }
 
+        foreach ($existing as $replaced) {
+            $this->packScratchOf($replaced, $scratch, $stdio->source);
+        }
+
         $this->stopAgentContainer($start->actorId);
 
-        return $this->docker->startContainer($wanted)->id;
+        $containerId = $this->docker->startContainer($wanted)->id;
+
+        $this->scratchCopier->unpack($containerId, $stdio->source);
+
+        return $containerId;
+    }
+
+    /**
+     * Packs the scratch folder of a container made before the scratch volume, so its files move into the volume.
+     */
+    private function packScratchOf(ContainerInspection $container, Mount $scratch, string $sharedFolder): void
+    {
+        $hasVolume = array_any($container->mounts, $scratch->isReportedAs(...));
+
+        if (! $hasVolume) {
+            $this->scratchCopier->pack($container, $sharedFolder);
+        }
     }
 
     /**

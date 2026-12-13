@@ -69,6 +69,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_MIGRATIONS = [
         'Presence/migrations',
+        'Projects/migrations',
         'Setups/migrations',
         'Records/migrations',
         'Sessions/migrations',
