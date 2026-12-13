@@ -34,7 +34,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
@@ -52,7 +52,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $agent = $this->agentActor();
 
         foreach (HookType::cases() as $hookType) {
-            $source = "USE Journal.Agents.Hooks\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nON {$hookType->name}\n  YIELD \"{$hookType->name}\"\nEND\n";
+            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name}\n  YIELD \"{$hookType->name}\"\nEND\n";
             $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
 
             $this->domain(ScriptsApi::class)->create($data);
@@ -120,7 +120,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\nON PromptSubmitted\n  LOCAL SCOPE Agent\n  YIELD \"Read the diff.\"\nEND\n";
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\nON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Local', 'source' => $source]));
 
@@ -135,7 +135,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Actor', 'source' => $source]));
 
@@ -160,7 +160,7 @@ final class ScriptsRootStateTest extends EngineTestCase
      */
     private function createTaskScript(): void
     {
-        $source = "USE Journal.Inboxes.Events\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: event.body, brief: \"From a script.\")\nEND\n";
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: event.body, brief: \"From a script.\")\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Note each message',

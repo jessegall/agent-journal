@@ -18,6 +18,7 @@ use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptNameResolver;
+use Domain\Scripts\Language\ScriptSyntaxError;
 use Illuminate\Container\Container;
 
 /**
@@ -98,9 +99,15 @@ final readonly class ScriptParser
 
         while (! $cursor->isAtEnd()) {
             if ($cursor->isAt(OnKeyword::words())) {
-                $handlers[] = $this->handlers->parse($cursor);
+                $handlers = [
+                    ...$handlers,
+                    ...$this->handlerOrMistake($cursor),
+                ];
             } else {
-                $lines[] = $this->statements->parseTopLevel($cursor);
+                $lines = [
+                    ...$lines,
+                    ...$this->lineOrMistake($cursor),
+                ];
             }
 
             $cursor->skipLineBreaks();
@@ -109,6 +116,50 @@ final readonly class ScriptParser
         $names = new ScriptNameResolver($lines, $this->registry->triggers(), $this->registry->scopes());
         $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);
 
-        return new ParsedScript($resolved, $names, $lines);
+        return new ParsedScript($resolved, $names, $lines, $cursor->mistakes(), $source->text);
+    }
+
+    /**
+     * The handler at the cursor; none after a mistake, which is kept and the script read on from the next ON.
+     *
+     * @return list<HandlerNode>
+     */
+    private function handlerOrMistake(ParseCursor $cursor): array
+    {
+        try {
+            return [
+                $this->handlers->parse($cursor),
+            ];
+        } catch (ScriptSyntaxError $mistake) {
+            $cursor->keepMistake($mistake);
+
+            $cursor->takeRestOfLine();
+
+            while (! $cursor->isAtEnd() && ! $cursor->isAt(OnKeyword::words())) {
+                $cursor->next();
+            }
+
+            return [];
+        }
+    }
+
+    /**
+     * The line at the top of the script at the cursor; none after a mistake, which is kept and the rest of its line skipped.
+     *
+     * @return list<ScriptNode>
+     */
+    private function lineOrMistake(ParseCursor $cursor): array
+    {
+        try {
+            return [
+                $this->statements->parseTopLevel($cursor),
+            ];
+        } catch (ScriptSyntaxError $mistake) {
+            $cursor->keepMistake($mistake);
+
+            $cursor->takeRestOfLine();
+
+            return [];
+        }
     }
 }

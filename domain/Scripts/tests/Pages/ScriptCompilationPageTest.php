@@ -79,7 +79,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->missing('test'));
     }
 
-    public function test_a_working_copy_that_does_not_parse_shows_its_problem(): void
+    public function test_a_working_copy_with_a_mistake_shows_it_and_the_flow_of_what_reads(): void
     {
         $script = $this->script();
 
@@ -88,7 +88,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('compilation.problems', 1)
             ->where('compilation.problems.0.line', 2)
-            ->has('compilation.flows', 0)
+            ->has('compilation.flows', 1)
             ->etc());
     }
 

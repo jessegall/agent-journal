@@ -11,7 +11,7 @@ use App\Http\Responses\RefusalResponder;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ScriptSyntaxError;
+use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -92,12 +92,12 @@ final class RefusalResponderTest extends EngineTestCase
      */
     private function syntaxError(): string
     {
-        try {
-            ScriptParser::parse(self::BROKEN_SCRIPT['source']);
-        } catch (ScriptSyntaxError $error) {
-            return $error->getMessage();
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse(self::BROKEN_SCRIPT['source']));
+
+        if ($problems === []) {
+            $this->fail('The script reads.');
         }
 
-        $this->fail('The script reads.');
+        return $problems[0]->getMessage();
     }
 }

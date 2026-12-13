@@ -15,6 +15,9 @@ use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The one object a parse travels with: the tokens of the script and how deep its IFs nest. It is handed to the parser of
@@ -27,6 +30,11 @@ final class ParseCursor extends TokenCursor
     private const int NESTING_LIMIT = 4;
 
     private int $depth = 0;
+
+    /**
+     * @var list<ScriptSyntaxError>
+     */
+    private array $mistakes = [];
 
     /**
      * @param  list<ScriptToken>  $tokens
@@ -53,12 +61,50 @@ final class ParseCursor extends TokenCursor
         $this->skipLineBreaks();
 
         while (! $this->isAtEnd() && ! $this->isAt('END', 'ELSE')) {
-            $statements[] = $this->parser->statement($this);
+            foreach ($this->statementOrMistake() as $statement) {
+                $statements[] = $statement;
+            }
 
             $this->skipLineBreaks();
         }
 
         return $statements;
+    }
+
+    /**
+     * The statement at the cursor; none after a mistake, which is kept and the rest of its line skipped.
+     *
+     * @return Option<ScriptNode>
+     */
+    private function statementOrMistake(): Option
+    {
+        try {
+            return new Some($this->parser->statement($this));
+        } catch (ScriptSyntaxError $mistake) {
+            $this->keepMistake($mistake);
+
+            $this->takeRestOfLine();
+
+            return None::create();
+        }
+    }
+
+    /**
+     * Keeps a mistake, so reading goes on and every mistake of the script is listed.
+     */
+    public function keepMistake(ScriptSyntaxError $mistake): void
+    {
+        $this->mistakes[] = $mistake;
+    }
+
+    /**
+     * Every mistake kept while reading, in the order they were found.
+     *
+     * @return list<ScriptSyntaxError>
+     */
+    public function mistakes(): array
+    {
+        return $this->mistakes;
     }
 
     /**
@@ -283,6 +329,6 @@ final class ParseCursor extends TokenCursor
     #[Override]
     public function refuse(string $reason): never
     {
-        throw ScriptSyntaxError::at($this->here()->line, $reason);
+        throw ScriptSyntaxError::atPosition($this->here(), $reason);
     }
 }

@@ -11,7 +11,9 @@ use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A script read into its handlers and the lines at its top, with the resolver of the names it writes.
@@ -21,8 +23,15 @@ final readonly class ParsedScript
     /**
      * @param  list<HandlerNode>  $handlers
      * @param  list<ScriptNode>  $lines
+     * @param  list<ScriptSyntaxError>  $mistakes  what did not read, in the order it was found
      */
-    public function __construct(public array $handlers, public ScriptNameResolver $names, public array $lines) {}
+    public function __construct(
+        public array $handlers,
+        public ScriptNameResolver $names,
+        public array $lines,
+        public array $mistakes,
+        public string $text,
+    ) {}
 
     /**
      * The handlers that wait for the source, in the order they were written.
@@ -61,17 +70,46 @@ final readonly class ParsedScript
     }
 
     /**
-     * The scope the handler names with LOCAL SCOPE, else the one of the script; none when neither names one.
+     * The scope the LOCAL SCOPE above the handler names, else the one of the script; none when neither names one.
      *
      * @return Option<string>
      */
     public function scopeNameOf(HandlerNode $handler): Option
     {
-        $local = array_find($handler->statements, static fn (ScriptNode $statement): bool => $statement instanceof LocalScopeNode);
+        $local = $this->localScopeOf($handler)->getOrElse(null);
         $global = $this->globalScopes()[0] ?? null;
         $chosen = $local ?? $global;
 
         return Option::fromValue($chosen)->map(static fn (LocalScopeNode|GlobalScopeNode $scope): string => $scope->scope);
+    }
+
+    /**
+     * The LOCAL SCOPE that stands above the handler, with nothing else between them; none without one.
+     *
+     * @return Option<LocalScopeNode>
+     */
+    public function localScopeOf(HandlerNode $handler): Option
+    {
+        $before = array_filter($this->items(), static fn (ScriptNode $item): bool => $item->line < $handler->line);
+
+        return Option::fromValue(array_last($before))->flatMap(self::asLocalScope(...));
+    }
+
+    /**
+     * Every line at the top of the script and every handler, in the order they stand.
+     *
+     * @return list<ScriptNode>
+     */
+    public function items(): array
+    {
+        $items = [
+            ...$this->lines,
+            ...$this->handlers,
+        ];
+
+        usort($items, static fn (ScriptNode $first, ScriptNode $second): int => $first->line <=> $second->line);
+
+        return $items;
     }
 
     /**
@@ -90,5 +128,19 @@ final readonly class ParsedScript
     public function hasHandlerWithoutScope(): bool
     {
         return array_any($this->handlers, fn (HandlerNode $handler): bool => $this->scopeNameOf($handler)->isEmpty());
+    }
+
+    /**
+     * The line as a LOCAL SCOPE; none for any other line.
+     *
+     * @return Option<LocalScopeNode>
+     */
+    private static function asLocalScope(ScriptNode $item): Option
+    {
+        if (! $item instanceof LocalScopeNode) {
+            return None::create();
+        }
+
+        return new Some($item);
     }
 }

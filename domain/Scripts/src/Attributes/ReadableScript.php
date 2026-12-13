@@ -7,7 +7,6 @@ namespace Domain\Scripts\Attributes;
 use Attribute;
 use Closure;
 use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
@@ -30,17 +29,15 @@ final class ReadableScript extends CustomValidationAttribute implements Validati
     }
 
     /**
-     * Fails a script with a mistake, with the line and what is wrong there.
+     * Fails a script with every mistake it has, each with its line and what is wrong there.
      */
     #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        try {
-            $parsed = ScriptParser::parse((string) $value);
+        $parsed = ScriptParser::parse((string) $value);
 
-            ScriptValidator::validate($parsed);
-        } catch (ScriptSyntaxError $error) {
-            $fail($error->getMessage());
+        foreach (ScriptValidator::problemsOf($parsed) as $problem) {
+            $fail($problem->getMessage());
         }
     }
 }

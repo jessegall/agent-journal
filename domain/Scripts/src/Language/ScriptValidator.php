@@ -70,19 +70,17 @@ final class ScriptValidator implements ScriptValidation
     {
         $validator = new self();
 
-        foreach ($script->names->unknownUses() as $use) {
-            $validator->refuse($use->line, __('scripts.language.validator.unknown_use', ['group' => $use->group]));
-        }
+        $validator->validateScript($script);
 
-        foreach (array_slice($script->globalScopes(), 1) as $scope) {
-            $validator->refuse($scope->line, __('scripts.language.validator.second_global_scope'));
-        }
+        $problems = [
+            ...$script->mistakes,
+            ...new ScriptLayoutValidator($script)->problems(),
+            ...$validator->problems,
+        ];
 
-        foreach ($script->handlers as $handler) {
-            $validator->validateHandler($handler, $script);
-        }
+        usort($problems, static fn (ScriptSyntaxError $first, ScriptSyntaxError $second): int => $first->scriptLine <=> $second->scriptLine);
 
-        return $validator->problems;
+        return $problems;
     }
 
     /**
@@ -182,6 +180,24 @@ final class ScriptValidator implements ScriptValidation
     public function refuse(int $line, string $reason): void
     {
         $this->problems[] = ScriptSyntaxError::at($line, $reason);
+    }
+
+    /**
+     * Adds a problem for each USE of an unknown group and each GLOBAL SCOPE after the first, and validates each handler.
+     */
+    private function validateScript(ParsedScript $script): void
+    {
+        foreach ($script->names->unknownUses() as $use) {
+            $this->refuse($use->line, __('scripts.language.validator.unknown_use', ['group' => $use->group]));
+        }
+
+        foreach (array_slice($script->globalScopes(), 1) as $scope) {
+            $this->refuse($scope->line, __('scripts.language.validator.second_global_scope'));
+        }
+
+        foreach ($script->handlers as $handler) {
+            $this->validateHandler($handler, $script);
+        }
     }
 
     /**

@@ -91,17 +91,19 @@ final readonly class StatementParser
             return $this->syntax->read($syntax->piecesOnLine(), $cursor);
         }
 
-        $cursor->enter();
+        try {
+            $cursor->enter();
 
-        $values = [
-            ...$this->syntax->read($syntax->piecesOnLine(), $cursor),
-            'children' => $cursor->statements(),
-            ...$this->syntax->read($syntax->piecesAfterBlock(), $cursor),
-        ];
+            $values = [
+                ...$this->syntax->read($syntax->piecesOnLine(), $cursor),
+                'children' => $cursor->statements(),
+                ...$this->syntax->read($syntax->piecesAfterBlock(), $cursor),
+            ];
 
-        $cursor->close($keyword::words(), $position);
-
-        $cursor->leave();
+            $cursor->close($keyword::words(), $position);
+        } finally {
+            $cursor->leave();
+        }
 
         return $values;
     }

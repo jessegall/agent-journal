@@ -13,10 +13,15 @@ use Domain\Scripts\Language\ScriptSyntaxError;
 final class ScriptRefused extends DomainRefusal
 {
     /**
-     * The refusal for a source that does not read as a script.
+     * The refusal for a source with mistakes, naming each on a line of its own.
+     *
+     * @param  non-empty-list<ScriptSyntaxError>  $problems
+     * @return self
      */
-    public static function syntax(ScriptSyntaxError $error): self
+    public static function syntax(array $problems): self
     {
-        return new self('script.syntax', $error->getMessage(), 'source');
+        $messages = array_map(static fn (ScriptSyntaxError $problem): string => $problem->getMessage(), $problems);
+
+        return new self('script.syntax', implode("\n", $messages), 'source');
     }
 }

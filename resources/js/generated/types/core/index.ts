@@ -887,6 +887,7 @@ export type ScheduledJob = {
 readonly job: string,
 readonly minutes: number,
 };
+export type ScriptType = 'text' | 'number' | 'yes_no' | 'list';
 export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],

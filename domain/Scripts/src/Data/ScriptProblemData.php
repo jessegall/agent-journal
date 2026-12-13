@@ -15,6 +15,8 @@ final class ScriptProblemData extends JournalData
 {
     public function __construct(
         public readonly int $line,
+        public readonly int $column,
+        public readonly int $length,
         public readonly string $message,
     ) {}
 }

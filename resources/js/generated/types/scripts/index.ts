@@ -90,6 +90,8 @@ selectedKey: string | null,
 };
 export type ScriptProblemData = {
 readonly line: number,
+readonly column: number,
+readonly length: number,
 readonly message: string,
 };
 export type ScriptReaderData = {

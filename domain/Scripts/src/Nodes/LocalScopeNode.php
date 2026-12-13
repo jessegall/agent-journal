@@ -11,7 +11,7 @@ use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Override;
 
 /**
- * LOCAL SCOPE with the scope its handler runs in, in place of the one of the script.
+ * LOCAL SCOPE, directly above an ON, with the scope that handler runs in, in place of the one of the script.
  */
 final class LocalScopeNode extends ScriptNode
 {

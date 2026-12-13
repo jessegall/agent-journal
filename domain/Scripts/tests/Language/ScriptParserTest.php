@@ -16,7 +16,6 @@ use Domain\Scripts\Language\Grammar\Nodes\ListNode;
 use Domain\Scripts\Language\Grammar\Nodes\NotNode;
 use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\DispatchNode;
 use Domain\Scripts\Nodes\IfNode;
@@ -101,15 +100,15 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\nON No.Such.Trigger\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $this->assertSame([2, 4, 5, 8], array_column($problems, 'scriptLine'));
+        $this->assertSame([2, 4, 5, 9], array_column($problems, 'scriptLine'));
     }
 
     public function test_a_trigger_is_found_by_its_short_name_once_a_use_names_its_group(): void
     {
-        $short = ScriptParser::parse("USE Journal.Agents.Hooks\nON ToolRequested\n  IF hook.command\n  END\nEND");
+        $short = ScriptParser::parse("USE Journal.Agents.Hooks\n\nON ToolRequested\n  IF hook.command\n  END\nEND");
         $full = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\nEND");
 
         $this->assertSame([], ScriptValidator::problemsOf($short));
@@ -131,7 +130,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_short_name_two_used_groups_share_is_written_out(): void
     {
-        $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\nON MessageCreated\nEND";
+        $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\n\nON MessageCreated\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $expected = __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => 'MessageCreated']);
 
@@ -157,6 +156,7 @@ final class ScriptParserTest extends EngineTestCase
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop STARTS WITH \"x\"\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
         $expected = __('scripts.language.grammar.nodes.comparison.type', [
             'words' => 'STARTS WITH',
             'type' => ScriptType::YesNo->label(),
@@ -173,17 +173,65 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertInstanceOf(StartsWithout::class, $condition->comparison);
     }
 
+    public function test_every_mistake_is_listed_with_its_line(): void
+    {
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\n\nON StopRequested\n  YIELD unquoted\n  YIELD \"Fine.\"\n  REQUIRE hook.closingWords ENDS \"x\"\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+        $localScope = __('scripts.language.script_layout_validator.local_scope');
+
+        $this->assertSame([4, 7, 9], array_column($problems, 'scriptLine'));
+        $this->assertSame($localScope, $problems[0]->reason);
+    }
+
+    public function test_a_mistake_names_its_column_and_length(): void
+    {
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  YIELD unquoted\nEND"));
+
+        $this->assertSame([2, 9, 8], [$problems[0]->scriptLine, $problems[0]->column, $problems[0]->length]);
+    }
+
+    public function test_blank_lines_say_what_belongs_together(): void
+    {
+        $cases = [
+            "USE Journal.Agents.Hooks\n\nUSE Journal.Actors.Scope\n\nON StopRequested\nEND" => [
+                3,
+            ],
+            "USE Journal.Agents.Hooks\nON StopRequested\nEND" => [
+                2,
+            ],
+            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\nON PromptSubmitted\nEND" => [
+                5,
+            ],
+            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\n\nON PromptSubmitted\nEND" => [
+                7,
+            ],
+            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\nUSE Journal.Actors.Scope" => [
+                6,
+            ],
+            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent" => [
+                6,
+            ],
+            "USE Journal.Agents.Hooks\n\n# A note.\nON StopRequested\nEND\n\n# Another.\nON PromptSubmitted\nEND" => [],
+        ];
+
+        foreach ($cases as $source => $lines) {
+            $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+            $this->assertSame($lines, array_column($problems, 'scriptLine'), $source);
+        }
+    }
+
     public function test_a_script_has_one_global_scope(): void
     {
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $this->assertSame([2], array_column($problems, 'scriptLine'));
+        $this->assertSame([3], array_column($problems, 'scriptLine'));
     }
 
     public function test_an_unknown_scope_is_refused_on_the_line_of_its_handler(): void
     {
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', ['name' => 'Journal.Actors.Scope.Nobody']);
 
@@ -192,9 +240,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_on_and_use_stand_only_at_the_top_of_a_script(): void
     {
-        $this->expectException(ScriptSyntaxError::class);
-
-        ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  USE Journal.Agents.Hooks\nEND");
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  USE Journal.Agents.Hooks\nEND"));
     }
 
     public function test_the_classic_mistakes_are_refused_with_their_line(): void
@@ -203,9 +249,9 @@ final class ScriptParserTest extends EngineTestCase
             1 => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"No end.\"\n",
             2 => "\nON\nEND\n",
             3 => "\n\nELSE\n",
-            4 => "\n\nON STOP\n  YIELD unquoted\nEND\n",
-            5 => "\n\n\nON STOP\n  REQUIRE hook.tool IS\nEND\n",
-            6 => "ON Journal.Agents.Hooks.StopRequested\n  IF a\n IF b\n IF c\n IF d\n IF e\n END\n END\n END\n END\n END\nEND\n",
+            4 => "\n\nON Journal.Agents.Hooks.StopRequested\n  YIELD unquoted\nEND\n",
+            5 => "\n\n\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS\nEND\n",
+            6 => "ON Journal.Agents.Hooks.StopRequested\n  IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n END\n END\n END\n END\n END\nEND\n",
             7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a IS 1\nEND\n",
             8 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
             9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  YIELD \"Done.\" # note\nEND\n",
@@ -219,13 +265,13 @@ final class ScriptParserTest extends EngineTestCase
      */
     private function refusedLineOf(string $source): int
     {
-        try {
-            ScriptParser::parse($source);
-        } catch (ScriptSyntaxError $error) {
-            return $error->scriptLine;
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+        if ($problems === []) {
+            $this->fail($source);
         }
 
-        $this->fail($source);
+        return $problems[0]->scriptLine;
     }
 
     /**

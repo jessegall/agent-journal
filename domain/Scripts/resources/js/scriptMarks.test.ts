@@ -14,7 +14,7 @@ afterEach(() => {
 
 it("shows the message of a problem under the line the cursor is on", () => {
     const view = editorOf("ON Nowhere\nEND");
-    view.dispatch({ effects: showProblems.of([{ line: 1, message: "Unknown trigger Nowhere." }]) });
+    view.dispatch({ effects: showProblems.of([{ line: 1, column: 1, length: 0, message: "Unknown trigger Nowhere." }]) });
     expect(view.dom.querySelector(".cm-script-problem-message")?.textContent).toBe("Unknown trigger Nowhere.");
 
     view.dispatch({ selection: { anchor: view.state.doc.line(2).from } });
@@ -24,7 +24,7 @@ it("shows the message of a problem under the line the cursor is on", () => {
 it("leaves out a problem on a line that is gone", () => {
     const view = editorOf("END");
 
-    expect(() => view.dispatch({ effects: showProblems.of([{ line: 9, message: "Gone." }]) })).not.toThrow();
+    expect(() => view.dispatch({ effects: showProblems.of([{ line: 9, column: 1, length: 0, message: "Gone." }]) })).not.toThrow();
 });
 
 it("marks the lines someone else changed until the viewer types", () => {

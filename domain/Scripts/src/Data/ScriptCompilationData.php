@@ -33,16 +33,11 @@ final class ScriptCompilationData extends JournalData
     ) {}
 
     /**
-     * The check of the source: a syntax error is its one problem; a script that parses shows its flow.
+     * The check of the source: every problem it has, and the flow of each handler that reads.
      */
     public static function ofSource(string $source): self
     {
-        try {
-            $parsed = ScriptParser::parse($source);
-        } catch (ScriptSyntaxError $error) {
-            return self::from(['problems' => [self::problemOf($error)], 'flows' => []]);
-        }
-
+        $parsed = ScriptParser::parse($source);
         $problems = array_map(self::problemOf(...), ScriptValidator::problemsOf($parsed));
 
         if (! $parsed->hasHandlerWithoutScope()) {
@@ -61,6 +56,11 @@ final class ScriptCompilationData extends JournalData
      */
     private static function problemOf(ScriptSyntaxError $error): ScriptProblemData
     {
-        return ScriptProblemData::from(['line' => $error->scriptLine, 'message' => $error->reason]);
+        return ScriptProblemData::from([
+            'line' => $error->scriptLine,
+            'column' => $error->column,
+            'length' => $error->length,
+            'message' => $error->reason,
+        ]);
     }
 }

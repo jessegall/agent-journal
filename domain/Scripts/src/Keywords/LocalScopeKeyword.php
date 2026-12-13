@@ -23,7 +23,7 @@ final readonly class LocalScopeKeyword implements ScriptKeyword
     #[Override]
     public function syntax(): KeywordSyntax
     {
-        return KeywordSyntax::line()->withName('scope');
+        return KeywordSyntax::topLevelLine()->withName('scope');
     }
 
     #[Override]

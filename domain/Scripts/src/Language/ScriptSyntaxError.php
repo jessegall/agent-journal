@@ -4,23 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Language\Lexing\SourcePosition;
 use RuntimeException;
 
 /**
- * A script that does not read as the script language, with the line it stopped at and why.
+ * A mistake in a script: where it stands, its line and column from 1 and how many characters it takes, and what is wrong.
  */
 final class ScriptSyntaxError extends RuntimeException
 {
-    private function __construct(public readonly int $scriptLine, public readonly string $reason)
-    {
+    private function __construct(
+        public readonly int $scriptLine,
+        public readonly int $column,
+        public readonly int $length,
+        public readonly string $reason,
+    ) {
         parent::__construct(__('scripts.language.syntax_error', ['script_line' => $scriptLine, 'reason' => $reason]));
     }
 
     /**
-     * The error for the reason at the script line.
+     * The mistake for the reason on a whole line.
      */
     public static function at(int $line, string $reason): self
     {
-        return new self($line, $reason);
+        return new self($line, 1, 0, $reason);
+    }
+
+    /**
+     * The mistake for the reason at the position of what is wrong.
+     */
+    public static function atPosition(SourcePosition $position, string $reason): self
+    {
+        return new self($position->line, $position->column, $position->length, $reason);
     }
 }

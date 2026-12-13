@@ -25,7 +25,6 @@ use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ParsedScript;
-use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
 use Domain\Scripts\Resources\ScriptResource;
@@ -244,12 +243,10 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     private function assertWorkingCopyReadable(): void
     {
-        try {
-            $parsed = ScriptParser::parse($this->workingCopy());
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($this->workingCopy()));
 
-            ScriptValidator::validate($parsed);
-        } catch (ScriptSyntaxError $error) {
-            throw ScriptRefused::syntax($error);
+        if ($problems !== []) {
+            throw ScriptRefused::syntax($problems);
         }
     }
 
