@@ -64,6 +64,54 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a checkout while the project has no folder or volume that was checked and found ready.
+     */
+    public static function sourceUnreachable(): self
+    {
+        return new self('project.source_unreachable', __('projects.refused.source_unreachable'));
+    }
+
+    /**
+     * The refusal of the project folder while another agent writes in it.
+     */
+    public static function folderInUse(): self
+    {
+        return new self('project.folder_in_use', __('projects.refused.folder_in_use'));
+    }
+
+    /**
+     * The refusal of a checkout's result about another operation or an older generation of its storage.
+     */
+    public static function olderCheckoutResult(): self
+    {
+        return new self('project.older_checkout_result', __('projects.refused.older_checkout_result'));
+    }
+
+    /**
+     * The refusal of a separate copy of a folder without Git.
+     */
+    public static function noGit(): self
+    {
+        return new self('project.no_git', __('projects.refused.no_git'));
+    }
+
+    /**
+     * The refusal of a separate copy of a repository without a commit.
+     */
+    public static function emptyRepository(): self
+    {
+        return new self('project.empty_repository', __('projects.refused.empty_repository'));
+    }
+
+    /**
+     * The refusal when Git could not read or copy the folder.
+     */
+    public static function checkoutNotPrepared(): self
+    {
+        return new self('project.checkout_not_prepared', __('projects.refused.checkout_not_prepared'));
+    }
+
+    /**
      * The refusal to connect a folder the project has already.
      */
     public static function folderConnected(): self

@@ -68,6 +68,9 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
+    'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
+    'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
     'mcp.tools.create.description' => 'Creates a project with the next project number.',
     'mcp.tools.create.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.create.name.description' => 'The project\'s name.',
@@ -143,6 +146,12 @@ return [
     'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
     'refused.nothing_reported' => 'No folder waits for your confirmation.',
+    'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
+    'refused.folder_in_use' => 'Another agent works in this folder now. Ask for a separate copy, or wait until it is done.',
+    'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',
+    'refused.no_git' => 'This folder has no Git repository, so it cannot give a separate copy. Run git init and make a first commit in it, or work in the project folder.',
+    'refused.empty_repository' => 'This repository has no commit yet, so it cannot give a separate copy. Make a first commit in it, or work in the project folder.',
+    'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
     'refused.folder_connected' => 'This project has this folder already.',
     'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',

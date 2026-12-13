@@ -17,8 +17,10 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -38,6 +40,7 @@ use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
+use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -83,6 +86,8 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
             ReconnectProjectStorageCommand::class,
             KeepProjectLinkFilesCommand::class,
             UnlinkProjectStorageCommand::class,
+            CreateProjectCheckoutCommand::class,
+            ConfirmProjectCheckoutCommand::class,
         ];
     }
 
@@ -93,6 +98,7 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
             CreateProjectTool::class,
             UpdateProjectTool::class,
             DeleteProjectTool::class,
+            CreateProjectCheckoutTool::class,
         ];
     }
 

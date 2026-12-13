@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Actors\ActorNameReader;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Str;
+use Tests\Drivers\SeenDocker;
+
+#[Tests(PrepareProjectCheckout::class)]
+final class PrepareProjectCheckoutTest extends EngineTestCase
+{
+    use SeedsStorage;
+
+    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
+    public function test_a_separate_copy_is_cloned_into_its_volume_on_a_new_branch_and_confirmed(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+        $branch = $this->branchOf($project, $actorId);
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch {$branch}\n");
+
+        $this->runJob($project, $checkout);
+
+        $copy = $docker->startedContainers[0];
+        $storage = $project->getStorage($checkout->storage_id);
+
+        $this->assertSame('copy', $copy->environment['MODE']);
+        $this->assertSame($branch, $copy->environment['BRANCH']);
+        $this->assertSame('/projects/atlas', $copy->mounts[0]->source);
+        $this->assertTrue($copy->mounts[0]->isReadOnly);
+        $this->assertSame($storage->location, $copy->mounts[1]->source);
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+        $this->assertSame($branch, $checkout->fresh()->branch);
+        $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
+    }
+
+    public function test_the_project_folder_is_only_read_and_confirmed(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch main\n");
+
+        $this->runJob($project, $checkout);
+
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertSame('read', $docker->startedContainers[0]->environment['MODE']);
+        $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit);
+    }
+
+    public function test_a_folder_without_git_gives_no_separate_copy_and_says_why(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+        $docker = $this->printing('');
+
+        $docker->exitCode = 3;
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
+        $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($checkout->operation_id)->status);
+        $this->assertSame(ProjectRefused::noGit()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
+    }
+
+    public function test_an_empty_repository_gives_no_separate_copy_and_says_why(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+        $docker = $this->printing('');
+
+        $docker->exitCode = 4;
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
+    }
+
+    public function test_a_preparation_that_stopped_after_the_copy_only_confirms(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch journal/1/someone\n");
+
+        $storage = $project->getStorage($checkout->storage_id);
+
+        $docker->ensureVolume($storage->reservation($this->installationId()));
+        $project->getOperation($checkout->operation_id)->forceFill(['progress' => 1])->save();
+
+        $this->runJob($project, $checkout);
+
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertSame('read', $docker->startedContainers[0]->environment['MODE']);
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+    }
+
+    /**
+     * The acting actor's checkout of the project, waiting for its job.
+     */
+    private function createCheckoutFor(Project $project, FolderMode $mode): ProjectCheckout
+    {
+        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+
+        return $project->getCheckout($created->id);
+    }
+
+    /**
+     * The agents' Docker, whose containers print the report.
+     */
+    private function printing(string $report): SeenDocker
+    {
+        $docker = $this->agentsDocker();
+
+        $docker->output = $report;
+
+        return $docker;
+    }
+
+    /**
+     * Runs the job of the checkout's operation.
+     */
+    private function runJob(Project $project, ProjectCheckout $checkout): void
+    {
+        $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
+
+        $job->handle($this->app->make(CommandBus::class));
+    }
+
+    /**
+     * The branch a separate copy of the actor gets.
+     */
+    private function branchOf(Project $project, string $actorId): string
+    {
+        $name = $this->app->make(ActorNameReader::class)->namesOf([$actorId])[$actorId];
+
+        return implode('/', [
+            'journal',
+            $project->number,
+            Str::slug($name),
+        ]);
+    }
+}

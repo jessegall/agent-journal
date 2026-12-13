@@ -19,5 +19,10 @@ trait ProjectRelationApi
     use ProjectRunningOperationsApi;
     use ProjectPreparingOperationApi;
     use ProjectVolumeStoragesApi;
+    use ProjectCheckoutsApi;
+    use ProjectActiveCheckoutsOfApi;
+    use ProjectConcurrentWritersInApi;
+    use ProjectCheckoutsOfOperationApi;
+    use ProjectReadySourcesApi;
     use ProjectFoldersAtApi;
 }

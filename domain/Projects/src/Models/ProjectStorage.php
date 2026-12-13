@@ -45,6 +45,7 @@ use PhpOption\Some;
  * @property Option<VolumeInspectionData> $volume
  * @property string $note
  * @property Option<string> $identity
+ * @property VolumePurpose $purpose
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -57,6 +58,13 @@ use PhpOption\Some;
 final class ProjectStorage extends ChildModel
 {
     /**
+     * {@inheritDoc}
+     */
+    protected $attributes = [
+        'purpose' => 'repository',
+    ];
+
+    /**
      * @column volume \PhpOption\Option<\App\Engine\Docker\Data\VolumeInspectionData>
      *
      * @return array<string, mixed>
@@ -66,6 +74,7 @@ final class ProjectStorage extends ChildModel
     {
         return [
             'type' => StorageType::class,
+            'purpose' => VolumePurpose::class,
             'status' => ProjectStorageStatus::class,
             'free_bytes' => OptionCast::class,
             'total_bytes' => OptionCast::class,
@@ -105,8 +114,9 @@ final class ProjectStorage extends ChildModel
     /**
      * Names the volume this storage will hold its files in, for this storage alone.
      */
-    public function nameVolume(Project $project, string $installationId): void
+    public function nameVolume(Project $project, string $installationId, VolumePurpose $purpose): void
     {
+        $this->purpose = $purpose;
         $this->location = $this->reservation($installationId)->name();
 
         $this->save();
@@ -252,7 +262,7 @@ final class ProjectStorage extends ChildModel
             'installationId' => $installationId,
             'storageId' => $this->id,
             'generationId' => $this->generation,
-            'purpose' => VolumePurpose::Repository,
+            'purpose' => $this->purpose,
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dtos\DiskSpace;
+use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
@@ -25,10 +26,14 @@ use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectStorageUpdated;
@@ -56,11 +61,15 @@ use PhpOption\Option;
  * @property string $name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, ProjectCheckout> $checkouts
+ * @property-read int|null $checkouts_count
  * @property-read ProjectStorage|null $folderStorage
  * @property-read ProjectLink|null $link
  * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
  * @property-read StorageOperation|null $preparingOperation
+ * @property-read Collection<int, ProjectStorage> $readySources
+ * @property-read int|null $ready_sources_count
  * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
  * @property-read Collection<int, ProjectStorage> $storages
@@ -237,7 +246,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage = $this->createStorage(StorageType::Volume, '');
 
-        $storage->nameVolume($this, $installationId);
+        $storage->nameVolume($this, $installationId, VolumePurpose::Repository);
 
         $operation = $this->createOperation($storage, StorageOperationType::PrepareVolume, $neededBytes);
 
@@ -258,6 +267,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new ProjectStorageUpdated($this->id, $this->number));
 
         return $storage;
+    }
+
+    /**
+     * Gives the actor the project's own folder or a separate copy in a volume of its own, written down with the work that
+     * prepares it, and ends the checkout the actor had; a separate copy keeps the room it needs on a disk with that space.
+     */
+    public function createCheckoutFor(string $actorId, FolderMode $mode, string $installationId, DiskSpace $space, int $neededBytes): ProjectCheckout
+    {
+        $source = $this->firstReadySource()->getOrThrow(ProjectRefused::sourceUnreachable());
+
+        foreach ($this->getActiveCheckoutsOf($actorId) as $checkout) {
+            $checkout->end($this);
+        }
+
+        $checkout = match ($mode) {
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actorId, $source),
+            FolderMode::SeparateCopy => $this->copyCheckoutFor($actorId, $source, $installationId, $space, $neededBytes),
+        };
+
+        $this->raise(new ProjectCheckoutCreated($this->id, $this->number, $checkout->id));
+
+        return $checkout;
     }
 
     /**
@@ -333,6 +364,12 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         foreach ($data->volume as $volume) {
             $this->getStorage($operation->storage_id)->recordVolume($this, $volume);
+        }
+
+        if ($data->status === StorageOperationStatus::Failed) {
+            foreach ($this->getCheckoutsOfOperation($operationId) as $checkout) {
+                $checkout->fail($this);
+            }
         }
 
         $isRemoval = $data->status === StorageOperationStatus::Done && $operation->type->removesStorage();
@@ -436,6 +473,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Refuses the source itself while another actor writes in it.
+     */
+    private function assertNoConcurrentWriterIn(ProjectStorage $source, string $actorId): void
+    {
+        if ($this->hasConcurrentWritersIn($source->id, $actorId)) {
+            throw ProjectRefused::folderInUse();
+        }
+    }
+
+    /**
      * Refuses a folder the project has already.
      */
     private function assertFolderNotConnected(string $folder): void
@@ -471,6 +518,34 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The checkout of the source itself, refused while another actor writes in it.
+     */
+    private function folderCheckoutFor(string $actorId, ProjectStorage $source): ProjectCheckout
+    {
+        $this->assertNoConcurrentWriterIn($source, $actorId);
+
+        $operation = $this->createOperation($source, StorageOperationType::PrepareCheckout, 0);
+
+        return $this->createCheckout($actorId, $source, $source, FolderMode::ProjectFolder, $operation);
+    }
+
+    /**
+     * The checkout of a separate copy of the source, in a new volume.
+     */
+    private function copyCheckoutFor(string $actorId, ProjectStorage $source, string $installationId, DiskSpace $space, int $neededBytes): ProjectCheckout
+    {
+        self::assertCapacityFor($space, $neededBytes);
+
+        $copy = $this->createStorage(StorageType::Volume, '');
+
+        $copy->nameVolume($this, $installationId, VolumePurpose::SeparateCopy);
+
+        $operation = $this->createOperation($copy, StorageOperationType::PrepareCheckout, $neededBytes);
+
+        return $this->createCheckout($actorId, $copy, $source, FolderMode::SeparateCopy, $operation);
+    }
 
     /**
      * Points the project to another folder; the one it has already changes nothing.
@@ -652,6 +727,63 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function volumeStorages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Volume);
+    }
+
+    /**
+     * What each actor works in for the project.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id');
+    }
+
+    /**
+     * The checkouts of the actor that have not ended.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeCheckoutsOf(string $actorId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * The checkouts of other actors that write in the storage itself.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function concurrentWritersIn(string $storageId, string $actorId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('mode', FolderMode::ProjectFolder)
+            ->where('actor_id', '<>', $actorId)
+            ->where('status', '<>', ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * The checkouts the operation prepares.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function checkoutsOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('operation_id', $operationId);
+    }
+
+    /**
+     * The project's own folder or repository volumes that were checked and found ready, the first made first.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function readySources(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')
+            ->where('status', ProjectStorageStatus::Ready)
+            ->where('purpose', VolumePurpose::Repository)
+            ->orderBy('id');
     }
 
     /**

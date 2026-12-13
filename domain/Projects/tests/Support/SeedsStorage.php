@@ -10,9 +10,14 @@ use App\Engine\Settings\InstallationId;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RequestFolderAccessData;
+use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Jobs\InspectStorage;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 
@@ -40,6 +45,28 @@ trait SeedsStorage
         $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])));
 
         return $project->allStorages()->sole();
+    }
+
+    /**
+     * A project whose folder in the shared projects folder was checked and found ready, on the agents' Docker; the work that
+     * prepares a checkout waits.
+     */
+    private function readyProject(): Project
+    {
+        config(['journal.projects.host_folder' => '/projects']);
+
+        Bus::fake([
+            InspectFolder::class,
+            PrepareProjectCheckout::class,
+        ]);
+
+        $this->agentsDocker();
+
+        $project = $this->projectIn('/projects/atlas');
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($project->id));
+
+        return $project->fresh();
     }
 
     /**

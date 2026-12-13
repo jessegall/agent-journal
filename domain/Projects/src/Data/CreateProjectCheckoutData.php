@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Engine\Data\JournalData;
+use Domain\Projects\Enums\FolderMode;
+
+/**
+ * What the actor asks to work in: the project's own folder or a separate copy.
+ */
+final class CreateProjectCheckoutData extends JournalData
+{
+    public function __construct(
+        public readonly FolderMode $mode,
+    ) {}
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
@@ -14,6 +15,7 @@ use Domain\Projects\Jobs\UnlinkProjectFolder;
 enum StorageOperationType: string
 {
     case PrepareVolume = 'prepare-volume';
+    case PrepareCheckout = 'prepare-checkout';
     case Unlink = 'unlink';
 
     /**
@@ -23,6 +25,7 @@ enum StorageOperationType: string
     {
         return match ($this) {
             self::PrepareVolume => new PrepareProjectVolume($projectId, $operationId),
+            self::PrepareCheckout => new PrepareProjectCheckout($projectId, $operationId),
             self::Unlink => new UnlinkProjectFolder($projectId, $operationId),
         };
     }
