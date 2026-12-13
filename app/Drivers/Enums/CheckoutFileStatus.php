@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Enums;
+
+/**
+ * What the file reader of an agent's folder found, as the first line of what it printed.
+ */
+enum CheckoutFileStatus: string
+{
+    case File = 'file';
+    case Missing = 'missing';
+    case TooLarge = 'too_large';
+    case TooMany = 'too_many';
+    case Outside = 'outside';
+}

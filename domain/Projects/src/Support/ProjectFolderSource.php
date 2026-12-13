@@ -54,6 +54,17 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readableFolderFor(Actor $actor): Option
+    {
+        $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option()->filter(self::isReady(...));
+
+        return $checkout->map($this->mountedFolderOf(...));
+    }
+
+    /**
      * The checkout's folder, refused while it is not ready, went missing or changed, or another actor writes in the
      * project folder.
      */
@@ -68,6 +79,16 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         if ($checkout->isInProjectFolder()) {
             $this->lockProjectFolder($actor, $checkout);
         }
+
+        return $this->mountedFolderOf($checkout);
+    }
+
+    /**
+     * The checkout's folder with its storage mounted there.
+     */
+    private function mountedFolderOf(ProjectCheckout $checkout): WorkingFolder
+    {
+        $storage = $checkout->project->getStorage($checkout->storage_id);
 
         $mount = Mount::from([
             'source' => $this->folderSources->sourceOf($storage),
@@ -126,6 +147,16 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $command = new CreateStorageLockCommand($checkout->project_id, $checkout->storage_id, $actor->getKey(), $data);
 
         $this->commands->dispatch($command);
+    }
+
+    /**
+     * Whether the checkout's folder was prepared and its storage was last found ready.
+     */
+    private static function isReady(ProjectCheckout $checkout): bool
+    {
+        $storage = $checkout->project->getStorage($checkout->storage_id);
+
+        return $checkout->status === ProjectCheckoutStatus::Ready && $storage->status === ProjectStorageStatus::Ready;
     }
 
     /**

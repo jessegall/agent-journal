@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Dtos;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Support\ContainerDescriptor;
+use Illuminate\Support\Str;
 
 /**
  * What a new container is started from: its image, the name it runs under, the command it runs, its environment, the
@@ -40,6 +41,27 @@ final class ContainerStart extends JournalDto
     public function digest(): string
     {
         return ContainerDescriptor::ofStart($this)->digest();
+    }
+
+    /**
+     * A container that runs its image's own command once, from the root folder, under a name of its own.
+     *
+     * @param  array<string, string>  $environment
+     * @param  list<Mount>  $mounts
+     * @return self
+     */
+    public static function shortLived(string $image, array $environment, array $mounts): self
+    {
+        $name = $image.'-'.Str::lower((string) Str::ulid());
+
+        return self::from([
+            'image' => $image,
+            'name' => $name,
+            'command' => [],
+            'environment' => $environment,
+            'mounts' => $mounts,
+            'workingFolder' => '/',
+        ]);
     }
 
     /**

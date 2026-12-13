@@ -10,6 +10,9 @@ use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Projects\Dtos\WorkingFolder;
 use Illuminate\Contracts\Container\Container;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The folder an actor works in: the one a domain gives it, otherwise its scratch folder.
@@ -28,17 +31,45 @@ final readonly class WorkingFolderReader
      */
     public function folderOf(Actor $actor): WorkingFolder
     {
-        foreach ($this->domains->providing(WorkingFolderSourceProvider::class) as $domain) {
-            /**
-             * @var WorkingFolderSource $source
-             */
-            $source = $this->container->make($domain->workingFolderSource());
-
+        foreach ($this->sources() as $source) {
             foreach ($source->folderFor($actor) as $folder) {
                 return $folder;
             }
         }
 
         return WorkingFolder::from(['path' => self::SCRATCH_FOLDER, 'mounts' => []]);
+    }
+
+    /**
+     * The folder on the server whose files the actor works on, to read them without a start; none for an actor that
+     * works in its scratch folder or on a machine of its own.
+     *
+     * @return Option<WorkingFolder>
+     */
+    public function readableFolderOf(Actor $actor): Option
+    {
+        foreach ($this->sources() as $source) {
+            foreach ($source->readableFolderFor($actor) as $folder) {
+                return new Some($folder);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The folder sources of the enabled domains.
+     *
+     * @return list<WorkingFolderSource>
+     */
+    private function sources(): array
+    {
+        $sources = [];
+
+        foreach ($this->domains->providing(WorkingFolderSourceProvider::class) as $domain) {
+            $sources[] = $this->container->make($domain->workingFolderSource());
+        }
+
+        return $sources;
     }
 }

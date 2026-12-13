@@ -12,7 +12,6 @@ use App\Engine\Docker\Dtos\Mount;
 use Closure;
 use Domain\Projects\Dtos\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Illuminate\Support\Str;
 
 /**
  * Reads where a folder of the agents' Docker starts, or makes a separate copy of it in a volume, in a short-lived container.
@@ -96,19 +95,12 @@ final readonly class CheckoutGitRunner
     {
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
-        return ContainerStart::from([
-            'image' => self::IMAGE,
-            'name' => self::IMAGE.'-'.Str::lower((string) Str::ulid()),
-            'command' => [],
-            'environment' => [
-                'MODE' => $mode,
-                ...$environment,
-            ],
-            'mounts' => [
-                Mount::from(['source' => $source, 'target' => self::SOURCE_FOLDER, 'isReadOnly' => true]),
-                ...$mounts,
-            ],
-            'workingFolder' => '/',
+        return ContainerStart::shortLived(self::IMAGE, [
+            'MODE' => $mode,
+            ...$environment,
+        ], [
+            Mount::readOnly($source, self::SOURCE_FOLDER),
+            ...$mounts,
         ]);
     }
 

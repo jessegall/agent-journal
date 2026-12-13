@@ -19,4 +19,11 @@ interface WorkingFolderSource
      * @return Option<WorkingFolder>
      */
     public function folderFor(Actor $actor): Option;
+
+    /**
+     * The actor's folder to read files in, without a start in it; none for an actor without one or one not ready.
+     *
+     * @return Option<WorkingFolder>
+     */
+    public function readableFolderFor(Actor $actor): Option;
 }

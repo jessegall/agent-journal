@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -51,7 +52,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -188,6 +189,14 @@ final readonly class AgentsDomain implements ContextMenuProvider, Domain, Instru
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function actorDriverSources(): array
+    {
+        return [
+            AgentDriverSource::class,
+        ];
     }
 
     #[Override]

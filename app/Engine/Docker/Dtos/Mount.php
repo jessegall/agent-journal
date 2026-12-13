@@ -38,6 +38,14 @@ final class Mount extends JournalDto
     }
 
     /**
+     * The source seen read only at the path.
+     */
+    public static function readOnly(string $source, string $target): self
+    {
+        return self::from(['source' => $source, 'target' => $target, 'isReadOnly' => true]);
+    }
+
+    /**
      * An empty read-only folder at the path, which hides whatever the container would otherwise see there.
      */
     public static function mask(string $target): self

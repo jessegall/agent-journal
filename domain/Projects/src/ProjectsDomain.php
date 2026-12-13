@@ -10,6 +10,8 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\ScheduledJob;
+use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -52,6 +54,9 @@ use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
+use Domain\Projects\Instructions\ProjectFolderPlaceholder;
+use Domain\Projects\Instructions\ProjectInstructionSource;
+use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
@@ -68,7 +73,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -202,6 +207,23 @@ final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, Pro
     {
         return [
             FolderSetupOption::class,
+        ];
+    }
+
+    #[Override]
+    public function instructionPlaceholders(): array
+    {
+        return [
+            ProjectNamePlaceholder::class,
+            ProjectFolderPlaceholder::class,
+        ];
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            ProjectInstructionSource::class,
         ];
     }
 

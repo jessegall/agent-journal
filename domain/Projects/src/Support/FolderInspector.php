@@ -12,7 +12,6 @@ use App\Engine\Docker\Dtos\Mount;
 use Domain\Projects\Dtos\FolderInspection;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Str;
 
 /**
  * Inspects a folder through the agents' Docker, as the agents' user, without changing a file in it.
@@ -41,19 +40,16 @@ final readonly class FolderInspector
 
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
-        $start = ContainerStart::from([
-            'image' => self::IMAGE,
-            'name' => self::IMAGE.'-'.Str::lower((string) Str::ulid()),
-            'command' => [],
-            'environment' => [
-                'FOLDER' => self::MOUNTED_FOLDER,
-                'SHOWN_FOLDER' => $storage->location,
-            ],
-            'mounts' => [
-                Mount::from(['source' => $source, 'target' => self::MOUNTED_FOLDER, 'isReadOnly' => true]),
-            ],
-            'workingFolder' => '/',
-        ]);
+        $environment = [
+            'FOLDER' => self::MOUNTED_FOLDER,
+            'SHOWN_FOLDER' => $storage->location,
+        ];
+
+        $mounts = [
+            Mount::readOnly($source, self::MOUNTED_FOLDER),
+        ];
+
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts);
 
         try {
             return $this->docker->withTemporaryContainer($start, $this->reportOf(...));

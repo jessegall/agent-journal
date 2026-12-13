@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Instructions;
+
+use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
+use App\Engine\Instructions\Contracts\InstructionSource;
+use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Enums\InstructionSection;
+use App\Engine\Projects\Contracts\CheckoutFileReader;
+use Override;
+
+/**
+ * The project's own instruction files that the agent's program reads, each once and under its path, as they are in the
+ * agent's folder; an agent without a project gets none.
+ */
+final readonly class ProjectInstructionSource implements InstructionSource
+{
+    public function __construct(private ActorProgramReader $programs, private CheckoutFileReader $files) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function instructionsFor(Actor $actor): array
+    {
+        foreach ($this->programs->providerOf($actor) as $provider) {
+            return $this->piecesOf($actor, $provider->instructionFiles());
+        }
+
+        return [];
+    }
+
+    /**
+     * The files of the format the folder holds, in their order; the first one alone when the program reads only one.
+     *
+     * @return list<Instruction>
+     */
+    private function piecesOf(Actor $actor, InstructionFileFormat $format): array
+    {
+        $pieces = [];
+
+        foreach ($format->files as $path) {
+            foreach ($this->files->read($actor, $path) as $text) {
+                $pieces[] = Instruction::from([
+                    'key' => $path,
+                    'section' => InstructionSection::Project,
+                    'text' => trim($text),
+                ]);
+            }
+
+            $isEnough = $pieces !== [] && ! $format->readsEveryFile;
+
+            if ($isEnough) {
+                return $pieces;
+            }
+        }
+
+        return $pieces;
+    }
+}

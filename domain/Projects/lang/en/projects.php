@@ -22,6 +22,11 @@ return [
 
     'checkout_changes_dialog.review' => 'Review',
 
+    // ----------[ Instructions ]----------
+
+    'instructions.project_folder' => 'The folder the agent finds its project in',
+    'instructions.project_name' => 'The name of the project the agent works in',
+
     // ----------[ Checkout Card ]----------
 
     'checkout_card.label' => 'Folder in :name',

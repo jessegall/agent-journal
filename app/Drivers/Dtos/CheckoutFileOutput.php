@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Dtos;
+
+use App\Drivers\Enums\CheckoutFileStatus;
+use App\Engine\Data\JournalDto;
+use App\Engine\Projects\Exceptions\CheckoutFileRefused;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * What the file reader of an agent's folder printed: what it found, then the file or the paths.
+ */
+final class CheckoutFileOutput extends JournalDto
+{
+    public function __construct(
+        public readonly CheckoutFileStatus $status,
+        public readonly string $body,
+    ) {}
+
+    /**
+     * The output read from what the container printed.
+     */
+    public static function fromPrinted(string $printed): self
+    {
+        $status = strstr($printed, "\n", true);
+        $firstLine = $status === false ? $printed : $status;
+        $body = substr($printed, strlen($firstLine) + 1);
+
+        return new self(CheckoutFileStatus::from(trim($firstLine)), $body);
+    }
+
+    /**
+     * The file it read; none when there is none, and a refusal when it was too large or lies outside the folder.
+     *
+     * @return Option<string>
+     */
+    public function fileAt(string $path, int $bytesLimit): Option
+    {
+        return match ($this->status) {
+            CheckoutFileStatus::File => new Some($this->body),
+            CheckoutFileStatus::TooLarge => throw CheckoutFileRefused::tooLarge($path, $bytesLimit),
+            CheckoutFileStatus::Outside => throw CheckoutFileRefused::outside($path),
+            CheckoutFileStatus::Missing, CheckoutFileStatus::TooMany => None::create(),
+        };
+    }
+
+    /**
+     * The paths it listed, one per line; a refusal when there were more than the limit.
+     *
+     * @return list<string>
+     */
+    public function pathsNamed(string $fileName, int $filesLimit): array
+    {
+        if ($this->status === CheckoutFileStatus::TooMany) {
+            throw CheckoutFileRefused::tooMany($fileName, $filesLimit);
+        }
+
+        $lines = explode("\n", $this->body);
+        $paths = array_filter($lines, static fn (string $line): bool => $line !== '');
+
+        return array_values($paths);
+    }
+}

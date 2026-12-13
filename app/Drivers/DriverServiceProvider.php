@@ -15,6 +15,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -48,6 +49,7 @@ final class DriverServiceProvider extends ServiceProvider
 
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
+        $this->app->bind(CheckoutFileReader::class, DockerCheckoutFileReader::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
     }

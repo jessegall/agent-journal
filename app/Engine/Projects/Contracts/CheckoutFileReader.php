@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Projects\Contracts;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Projects\Exceptions\CheckoutFileRefused;
+use PhpOption\Option;
+
+/**
+ * Reads the files of the folder an actor works in on the server, as they are there, never outside that folder.
+ */
+interface CheckoutFileReader
+{
+    /**
+     * One file by its path in the actor's folder; none when it does not exist or the actor has no folder on the server.
+     *
+     * @return Option<string>
+     *
+     * @throws CheckoutFileRefused when the file is too large or its path leads out of the folder
+     */
+    public function read(Actor $actor, string $path): Option;
+
+    /**
+     * The paths of the files of that name in the named folders of the actor's folder and one level below them; none
+     * for an actor without a folder on the server.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     *
+     * @throws CheckoutFileRefused when there are more files than a caller may read
+     */
+    public function list(Actor $actor, array $folders, string $fileName): array;
+}

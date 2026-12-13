@@ -19,4 +19,24 @@ final class WorkingFolder extends JournalDto
         public readonly string $path,
         public readonly array $mounts,
     ) {}
+
+    /**
+     * The folder's own mounts, read only and seen at another path.
+     *
+     * @return list<Mount>
+     */
+    public function readOnlyMountsAt(string $target): array
+    {
+        $mounts = [];
+
+        foreach ($this->mounts as $mount) {
+            $isFolderMount = $mount->target === $this->path;
+
+            if ($isFolderMount) {
+                $mounts[] = Mount::readOnly($mount->source, $target);
+            }
+        }
+
+        return $mounts;
+    }
 }

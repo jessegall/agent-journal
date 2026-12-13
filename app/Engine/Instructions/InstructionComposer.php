@@ -16,6 +16,7 @@ use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use App\Engine\Instructions\Sources\JournalInstructionSource;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Collection;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
@@ -38,16 +39,15 @@ final readonly class InstructionComposer
     ) {}
 
     /**
-     * The actor's instructions as one text.
+     * The actor's instructions as one text; the project's own text comes last, as it is, with nothing filled in.
      */
     public function textFor(Actor $actor): string
     {
-        $all = $this->piecesFor($actor);
-        $pieces = collect($all)->reject(fn (Instruction $piece): bool => $this->isRefused($actor, $piece))->sort(self::inOrder(...))->values()->all();
+        $pieces = $this->keptPiecesFor($actor)->sort(self::inOrder(...));
+        [$projectPieces, $journalPieces] = $pieces->partition(self::isProjectFile(...));
+        $journalText = $this->filledTextOf($journalPieces, $actor);
 
-        $sections = array_map(self::sectionOf(...), $pieces);
-
-        return $this->filler->fill(implode("\n\n", $sections), $actor, $this->placeholders());
+        return self::joined($journalText, $projectPieces);
     }
 
     /**
@@ -82,8 +82,7 @@ final readonly class InstructionComposer
      */
     public function keysFor(Actor $actor): array
     {
-        $all = $this->piecesFor($actor);
-        $kept = collect($all)->reject(fn (Instruction $piece): bool => $this->isRefused($actor, $piece));
+        $kept = $this->keptPiecesFor($actor);
 
         return $kept->map(static fn (Instruction $piece): string => $piece->key)->values()->all();
     }
@@ -130,6 +129,49 @@ final readonly class InstructionComposer
         }
 
         return $pieces;
+    }
+
+    /**
+     * The pieces the actor gets, after the filters.
+     *
+     * @return Collection<int, Instruction>
+     */
+    private function keptPiecesFor(Actor $actor): Collection
+    {
+        $all = $this->piecesFor($actor);
+
+        return collect($all)->reject(fn (Instruction $piece): bool => $this->isRefused($actor, $piece));
+    }
+
+    /**
+     * The pieces under their lines, with the placeholders filled for the actor.
+     *
+     * @param  Collection<int, Instruction>  $pieces
+     * @return string
+     */
+    private function filledTextOf(Collection $pieces, Actor $actor): string
+    {
+        $sections = $pieces->map(self::sectionOf(...))->implode("\n\n");
+
+        return $this->filler->fill($sections, $actor, $this->placeholders());
+    }
+
+    /**
+     * The journal's text with the project's own files after it, as they are, leaving out what is empty.
+     *
+     * @param  Collection<int, Instruction>  $projectPieces
+     * @return string
+     */
+    private static function joined(string $journalText, Collection $projectPieces): string
+    {
+        $texts = [
+            $journalText,
+            ...$projectPieces->map(self::sectionOf(...))->all(),
+        ];
+
+        $written = array_filter($texts, static fn (string $text): bool => $text !== '');
+
+        return implode("\n\n", $written);
     }
 
     /**
@@ -184,6 +226,14 @@ final readonly class InstructionComposer
     }
 
     /**
+     * Whether the piece is a file of the project itself.
+     */
+    private static function isProjectFile(Instruction $piece): bool
+    {
+        return $piece->section === InstructionSection::Project;
+    }
+
+    /**
      * Whether the journal or a domain ships the piece.
      */
     private static function isShipped(Instruction $piece): bool
@@ -192,10 +242,17 @@ final readonly class InstructionComposer
     }
 
     /**
-     * Orders two pieces by their section, then by their key.
+     * Orders two pieces by their section, then by their key; the project's own files keep the order the program reads
+     * them in.
      */
     private static function inOrder(Instruction $first, Instruction $second): int
     {
+        $areProjectFiles = self::isProjectFile($first) && self::isProjectFile($second);
+
+        if ($areProjectFiles) {
+            return 0;
+        }
+
         return [
             $first->section->value,
             $first->key,
