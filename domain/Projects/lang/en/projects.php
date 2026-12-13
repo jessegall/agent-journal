@@ -28,6 +28,8 @@ return [
     'actions.reconnect_submit' => 'Reconnect',
     'actions.keep_files' => 'Keep files on this computer',
     'actions.files_kept' => 'The files stay on your computer.',
+    'actions.folder_connected' => 'The folder is connected. It is checked before agents use it.',
+    'actions.folder_reconnected' => 'The folder is reconnected. It is checked before agents use it.',
 
     // ----------[ Controllers ]----------
 

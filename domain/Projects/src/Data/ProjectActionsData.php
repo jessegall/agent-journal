@@ -79,7 +79,10 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function connectFormOf(Project $project): CreationFormData
     {
-        $url = ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id);
+        $url = ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id, [
+            'notice' => __('projects.actions.folder_connected'),
+        ]);
+
         $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), __('projects.actions.folder_placeholder'));
 
         return CreationFormData::of(self::CONNECT_DIALOG, __('projects.actions.connect'), [$field], __('projects.actions.connect_submit'), $url);
@@ -101,7 +104,11 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function reconnectFormOf(Project $project, ProjectStorage $storage): CreationFormData
     {
-        $url = ReaderActionAddress::of(ReconnectProjectStorageCommand::class, $project->id, ['storage' => $storage->id]);
+        $url = ReaderActionAddress::of(ReconnectProjectStorageCommand::class, $project->id, [
+            'storage' => $storage->id,
+            'notice' => __('projects.actions.folder_reconnected'),
+        ]);
+
         $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), $storage->location, $storage->location);
         $dialog = self::RECONNECT_DIALOG.$storage->id;
 

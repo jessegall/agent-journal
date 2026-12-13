@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('project_links', function (Blueprint $table): void {
             $table->text('machine')->nullable();
+
             $table->boolean('keeps_files')->default(false);
         });
     }

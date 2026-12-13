@@ -21,6 +21,7 @@ final class KeepProjectLinkFilesTest extends EngineTestCase
         [$project, $code] = $this->waitingProject($this->actor());
 
         $this->sendReport($project, $code);
+
         $this->dispatch(new ConfirmProjectLinkCommand($project->id));
         $this->dispatch(new KeepProjectLinkFilesCommand($project->id));
 

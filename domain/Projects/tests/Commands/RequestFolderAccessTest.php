@@ -46,6 +46,7 @@ final class RequestFolderAccessTest extends EngineTestCase
         $this->actor();
 
         config(['journal.projects.host_folder' => '/projects']);
+
         Bus::fake([InspectFolder::class]);
 
         $exports = $this->exportsFolder();
