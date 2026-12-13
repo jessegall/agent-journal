@@ -30,6 +30,9 @@ return [
     'actions.files_kept' => 'The files stay on your computer.',
     'actions.folder_connected' => 'The folder is connected. It is checked before agents use it.',
     'actions.folder_reconnected' => 'The folder is reconnected. It is checked before agents use it.',
+    'actions.unlink' => 'Unlink :folder',
+    'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
+    'actions.unlinking' => 'The folder is being unlinked. Your files stay where they are.',
 
     // ----------[ Controllers ]----------
 
@@ -167,6 +170,7 @@ return [
     'storage_status.label.changed' => 'This is not the folder you connected',
     'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
     'storage_status.label.refused' => 'The server did not give this folder',
+    'storage_status.label.unlinking' => 'Being unlinked',
 
     // ----------[ Volume Fault ]----------
 
@@ -209,4 +213,8 @@ return [
     'folder_check.missing' => 'The folder is not there.',
     'folder_check.slow' => 'The disk is slow, and the folder is still being checked. Try again.',
     'folder_check.replaced' => 'Another folder stands where this one was. Confirm it before agents use it.',
+
+    // ----------[ Operation ]----------
+
+    'operation.waiting_for_server' => 'Waiting until the server took the folder away.',
 ];

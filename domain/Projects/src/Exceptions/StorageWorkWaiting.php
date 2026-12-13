@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Exceptions;
+
+use RuntimeException;
+
+/**
+ * Work on storage that cannot go on yet, such as an unlink while the server still gives the folder; it goes on at its next run.
+ */
+final class StorageWorkWaiting extends RuntimeException
+{
+    /**
+     * The server has not taken the folder away yet.
+     */
+    public static function forServer(): self
+    {
+        return new self(__('projects.operation.waiting_for_server'));
+    }
+}

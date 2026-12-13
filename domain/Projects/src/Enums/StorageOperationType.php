@@ -6,6 +6,7 @@ namespace Domain\Projects\Enums;
 
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\StorageJob;
+use Domain\Projects\Jobs\UnlinkProjectFolder;
 
 /**
  * What a piece of work on storage does.
@@ -13,6 +14,7 @@ use Domain\Projects\Jobs\StorageJob;
 enum StorageOperationType: string
 {
     case PrepareVolume = 'prepare-volume';
+    case Unlink = 'unlink';
 
     /**
      * The job that does the work of the operation.
@@ -21,6 +23,15 @@ enum StorageOperationType: string
     {
         return match ($this) {
             self::PrepareVolume => new PrepareProjectVolume($projectId, $operationId),
+            self::Unlink => new UnlinkProjectFolder($projectId, $operationId),
         };
+    }
+
+    /**
+     * Whether the storage goes once the work is done.
+     */
+    public function removesStorage(): bool
+    {
+        return $this === self::Unlink;
     }
 }

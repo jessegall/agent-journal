@@ -176,6 +176,25 @@ final class ProjectLink extends ChildModel
     }
 
     /**
+     * Ends the link to its folder and its key, so the link script no longer reaches the journal; the folder and its files stay.
+     * Raises the event for it.
+     */
+    public function unlinkFolder(Project $project): void
+    {
+        $this->status = ProjectLinkStatus::Waiting;
+        $this->folder = None::create();
+        $this->remote = None::create();
+        $this->machine = None::create();
+        $this->key_digest = None::create();
+        $this->key_issued_at = None::create();
+        $this->keeps_files = false;
+
+        $this->save();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
      * Keeps the files on the machine of the link, so agents work there through a program in a terminal and the server asks
      * for no access. Raises the event for it.
      */

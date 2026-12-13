@@ -61,8 +61,9 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 ->where('recordActions.forms.0.dialog', 'projects.connect')
                 ->where('recordActions.forms.1.dialog', 'projects.link')
                 ->where('recordActions.actions.0.label', __('projects.actions.check_files'))
-                ->where('recordActions.actions.3.label', 'Delete')
-                ->where('recordActions.actions.3.method', 'post')));
+                ->where('recordActions.actions.3.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
+                ->where('recordActions.actions.4.label', 'Delete')
+                ->where('recordActions.actions.4.method', 'post')));
     }
 
     private function project(): ProjectResource

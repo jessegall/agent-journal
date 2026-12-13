@@ -15,6 +15,7 @@ enum ProjectStorageStatus: string
     case Changed = 'changed';
     case WaitingForAccess = 'waiting-for-access';
     case Refused = 'refused';
+    case Unlinking = 'unlinking';
 
     /**
      * The words the project's reader says it with.
@@ -28,6 +29,7 @@ enum ProjectStorageStatus: string
             self::Changed => __('projects.storage_status.label.changed'),
             self::WaitingForAccess => __('projects.storage_status.label.waiting_for_access'),
             self::Refused => __('projects.storage_status.label.refused'),
+            self::Unlinking => __('projects.storage_status.label.unlinking'),
         };
     }
 

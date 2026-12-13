@@ -19,6 +19,8 @@ final readonly class FolderAccessGateway
      */
     private const string GIVE = 'give';
 
+    private const string REMOVE = 'take';
+
     public function __construct(
         private Filesystem $files,
         #[Config('project-exports.asked')]
@@ -37,6 +39,14 @@ final readonly class FolderAccessGateway
     public function give(string $grantId, string $folder): void
     {
         $this->add(implode(' ', [self::GIVE, $grantId, $folder]));
+    }
+
+    /**
+     * Asks the server to take away the folder of the grant.
+     */
+    public function remove(string $grantId): void
+    {
+        $this->add(implode(' ', [self::REMOVE, $grantId]));
     }
 
     /**

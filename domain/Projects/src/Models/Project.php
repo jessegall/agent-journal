@@ -273,6 +273,32 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Starts ending the journal's access to a folder; asked again, it gives the work already running. The folder and its
+     * files stay where they are.
+     */
+    public function unlinkStorage(string $storageId): StorageOperation
+    {
+        $storage = $this->getStorage($storageId);
+        $running = $this->allOperations()->first(static fn (StorageOperation $operation): bool => $operation->storage_id === $storageId && $operation->isRunning());
+
+        if ($running !== null) {
+            return $running;
+        }
+
+        $storage->unlink($this);
+
+        foreach ($this->findLink()->filter(static fn (ProjectLink $link): bool => $link->folder->getOrElse('') === $storage->location) as $link) {
+            $link->unlinkFolder($this);
+        }
+
+        $operation = $this->createOperation($storage, StorageOperationType::Unlink, 0);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
      * Keeps the linked folder's files on the machine of the link, where agents work through a program in a terminal there.
      */
     public function keepLinkedFiles(): void
@@ -307,6 +333,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         foreach ($data->volume as $volume) {
             $this->getStorage($operation->storage_id)->recordVolume($this, $volume);
+        }
+
+        $isRemoval = $data->status === StorageOperationStatus::Done && $operation->type->removesStorage();
+
+        if ($isRemoval) {
+            $this->getStorage($operation->storage_id)->delete();
+
+            $this->raise(new ProjectStorageUpdated($this->id, $this->number));
         }
     }
 

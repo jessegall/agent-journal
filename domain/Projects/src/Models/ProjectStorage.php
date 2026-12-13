@@ -14,6 +14,7 @@ use App\Engine\Domains\ChildModel;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectStorageResource;
@@ -152,6 +153,26 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Whether the folder can be unlinked: a folder, not a volume, whose unlink has not started.
+     */
+    public function isUnlinkable(): bool
+    {
+        return $this->type === StorageType::Folder && $this->status !== ProjectStorageStatus::Unlinking;
+    }
+
+    /**
+     * Writes down that no new work uses the folder while the journal's access to it ends. Raises the event for it.
+     */
+    public function unlink(Project $project): void
+    {
+        $this->status = ProjectStorageStatus::Unlinking;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUnlinked($project->id, $project->number));
+    }
+
+    /**
      * Writes down that the folder waits until the server gave the agents' Docker access to it. Raises the event for it.
      */
     public function awaitAccess(Project $project): void
@@ -168,6 +189,10 @@ final class ProjectStorage extends ChildModel
      */
     public function recordInspection(Project $project, StorageInspectionData $data): void
     {
+        if ($this->status === ProjectStorageStatus::Unlinking) {
+            return;
+        }
+
         $isReplaced = $data->identity !== '' && $this->identity->filter(static fn (string $known): bool => $known !== $data->identity)->isDefined();
 
         $this->status = $isReplaced ? ProjectStorageStatus::Changed : $data->status;

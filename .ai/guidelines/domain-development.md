@@ -102,7 +102,9 @@ code. Read it before writing or changing a domain.
 - A command about an actor, such as whose presence or state stack changes, names that actor as a target.
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
   (`CommandDataIdsValidator`). An id that may be missing is an `Option<string>` parameter, and a
-  reader action fills it from the request value of the same name.
+  reader action fills it from the request value of the same name. The id of a second record a page action is about,
+  such as one folder of a project, is a plain parameter that the action fills from the value named after it (`storage`
+  for `storageId`), as a tool does.
 - A handler reads an id the command carries from the command, never from the record the bus bound for it
   (`$actor->getKey()` where the command has the actor's id): `CommandIdReadValidator`, fixed by
   `php tools/refactor command-id-reads --apply`.

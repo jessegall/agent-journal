@@ -18,6 +18,7 @@ use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
@@ -69,6 +70,10 @@ final class ProjectActionsData extends RecordActionsData
             if ($storage->status->isReconnectable()) {
                 $actions = $actions->withForm(__('projects.actions.reconnect'), self::reconnectFormOf($project, $storage));
             }
+
+            if ($storage->isUnlinkable()) {
+                $actions = $actions->withAction(self::unlinkActionOf($project, $storage));
+            }
         }
 
         return $actions;
@@ -97,6 +102,21 @@ final class ProjectActionsData extends RecordActionsData
             'storage' => $storage->id,
             'notice' => __('projects.actions.access_cancelled'),
         ]);
+    }
+
+    /**
+     * Unlinking a folder, once its question is confirmed.
+     */
+    private static function unlinkActionOf(Project $project, ProjectStorage $storage): PageActionData
+    {
+        $label = __('projects.actions.unlink', ['folder' => basename($storage->location)]);
+
+        $values = [
+            'storage' => $storage->id,
+            'notice' => __('projects.actions.unlinking'),
+        ];
+
+        return PageActionData::ofCommand($label, UnlinkProjectStorageCommand::class, $project->id, $values)->withConfirm(__('projects.actions.unlink_question'));
     }
 
     /**

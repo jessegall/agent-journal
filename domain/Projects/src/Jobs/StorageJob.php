@@ -13,6 +13,7 @@ use Closure;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -68,13 +69,19 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         $project = Project::findById($this->projectId)->get();
         $steps = $this->steps();
         $volume = None::create();
+        $progress = $operation->progress;
 
         try {
             foreach (array_slice($steps, $operation->progress, null, true) as $index => $step) {
                 $volume = $step($project, $operation);
+                $progress = $index + 1;
 
-                $this->record($commands, StorageOperationStatus::Running, $index + 1, '', None::create());
+                $this->record($commands, StorageOperationStatus::Running, $progress, '', None::create());
             }
+        } catch (StorageWorkWaiting $waiting) {
+            $this->record($commands, StorageOperationStatus::Running, $progress, $waiting->getMessage(), None::create());
+
+            return;
         } catch (DomainRefusal|VolumeRefused $failure) {
             $this->record($commands, StorageOperationStatus::Failed, $operation->progress, $failure->getMessage(), None::create());
 
