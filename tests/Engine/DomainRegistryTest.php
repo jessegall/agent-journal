@@ -6,17 +6,23 @@ namespace Tests\Engine;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
+use App\Engine\Domains\Exceptions\DependencyRefused;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsDomain;
 use Illuminate\Filesystem\Filesystem;
+use Tests\Engine\Fixtures\BookendsDomain;
+use Tests\Engine\Fixtures\BookendTool;
+use Tests\Engine\Fixtures\BoxedBookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
 use Tests\Engine\Fixtures\CircleThirdDomain;
+use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
 
@@ -30,22 +36,28 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_a_domain_runs_with_the_domain_it_requires(): void
     {
-        $registry = new DomainRegistry([TestDomain::class, BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
         $this->assertSame([TestDomain::class, BoxLabelsDomain::class], $this->classesOf($registry));
     }
 
     public function test_a_domain_whose_required_domain_is_not_enabled_is_left_out(): void
     {
-        $registry = new DomainRegistry([BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(BoxLabelsDomain::class);
 
         $this->assertSame([], $this->classesOf($registry));
     }
 
     public function test_domains_that_require_each_different_in_a_circle_are_refused_with_the_circle_named(): void
     {
-        $registry = new DomainRegistry([CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
-        $circle = [CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class, CircleFirstDomain::class];
+        $registry = $this->registryOf(CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class);
+
+        $circle = [
+            CircleFirstDomain::class,
+            CircleSecondDomain::class,
+            CircleThirdDomain::class,
+            CircleFirstDomain::class,
+        ];
 
         $this->expectExceptionObject(CircularDomainRequirement::of($circle));
 
@@ -54,16 +66,57 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_a_domain_that_requires_itself_is_refused(): void
     {
-        $registry = new DomainRegistry([SelfRequiringDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(SelfRequiringDomain::class);
 
-        $this->expectExceptionObject(CircularDomainRequirement::of([SelfRequiringDomain::class, SelfRequiringDomain::class]));
+        $this->expectExceptionObject(CircularDomainRequirement::of([
+            SelfRequiringDomain::class,
+            SelfRequiringDomain::class,
+        ]));
 
         $registry->domains();
     }
 
+    public function test_a_domain_runs_without_its_optional_domain(): void
+    {
+        $this->assertSame([BookendsDomain::class], $this->classesOf($this->registryOf(BookendsDomain::class)));
+    }
+
+    public function test_a_class_that_needs_an_optional_domain_is_left_out_while_that_domain_is_off(): void
+    {
+        $tools = static fn (Domain $domain): array => $domain->mcpTools();
+
+        $without = $this->registryOf(BookendsDomain::class)->classesOf(Domain::class, $tools);
+        $with = $this->registryOf(BookendsDomain::class, TestDomain::class)->classesOf(Domain::class, $tools);
+
+        $this->assertSame([BookendTool::class], $without);
+        $this->assertContains(BoxedBookendTool::class, $with);
+    }
+
+    public function test_a_class_that_cannot_load_counts_as_used_unless_its_domain_misses_an_optional_one(): void
+    {
+        $missing = 'Tests\\Engine\\Fixtures\\NoSuchTool';
+
+        $this->assertFalse($this->registryOf(BookendsDomain::class)->loads($missing));
+        $this->assertTrue($this->registryOf(TestDomain::class)->loads($missing));
+    }
+
+    public function test_a_domain_named_twice_is_refused(): void
+    {
+        $this->expectExceptionObject(DependencyRefused::namedTwice(TestDomain::class));
+
+        new DependencyDeclaration(required: [TestDomain::class], optional: [TestDomain::class]);
+    }
+
+    public function test_a_domain_that_names_itself_as_optional_is_refused(): void
+    {
+        $this->expectExceptionObject(DependencyRefused::namesItself(SelfOptionalDomain::class));
+
+        $this->registryOf(SelfOptionalDomain::class)->domains();
+    }
+
     public function test_only_the_domains_that_offer_a_contract_are_given(): void
     {
-        $registry = new DomainRegistry([TestDomain::class, BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
         $providers = $registry->providing(ActorNameSourceProvider::class);
 
@@ -72,14 +125,14 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_a_domain_left_out_takes_what_it_offers_along(): void
     {
-        $registry = new DomainRegistry([BoxLabelsDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(BoxLabelsDomain::class);
 
         $this->assertSame([], $registry->providing(ActorNameSourceProvider::class));
     }
 
     public function test_the_domains_are_made_once(): void
     {
-        $registry = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $registry = $this->registryOf(TestDomain::class);
 
         $this->assertSame($registry->domains(), $registry->domains());
     }
@@ -101,5 +154,18 @@ final class DomainRegistryTest extends EngineTestCase
         $classes = array_map(get_class(...), $registry->domains());
 
         $this->assertContains(ActorsDomain::class, $classes);
+    }
+
+    /**
+     * A registry of these domains alone.
+     *
+     * @param  class-string<Domain>  ...$domains
+     * @return DomainRegistry
+     */
+    private function registryOf(string ...$domains): DomainRegistry
+    {
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
+        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors);
     }
 }

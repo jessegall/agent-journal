@@ -49,6 +49,10 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $working_copy
+ * @property-read Collection<int, ScriptRevision> $newestRevisions
+ * @property-read int|null $newest_revisions_count
+ * @property-read Collection<int, ScriptTestRun> $newestTestRuns
+ * @property-read int|null $newest_test_runs_count
  * @property-read Collection<int, ScriptRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Collection<int, ScriptTestRun> $testRuns

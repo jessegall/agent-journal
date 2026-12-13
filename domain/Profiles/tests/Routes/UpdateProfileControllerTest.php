@@ -28,7 +28,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
                 'read',
                 'write',
             ],
-            'journalTools' => ['messages_create'],
+            'journalTools' => [
+                'messages_create',
+            ],
             'folders' => "docs/\n\n.github",
         ];
 
@@ -39,9 +41,17 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertSame('Reviewer', $changed->name);
 
         $expected = ProfileAccessData::from([
-            'tools' => ['read', 'write'],
-            'journalTools' => ['messages_create'],
-            'folders' => ['docs', '.github'],
+            'tools' => [
+                'read',
+                'write',
+            ],
+            'journalTools' => [
+                'messages_create',
+            ],
+            'folders' => [
+                'docs',
+                '.github',
+            ],
         ]);
 
         $this->assertEquals($expected, $changed->access);
@@ -58,7 +68,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->post($address, [
             ...$this->form(),
-            'journalTools' => ['nothing_here'],
+            'journalTools' => [
+                'nothing_here',
+            ],
         ])->assertSessionHasErrors('journalTools.0');
 
         $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('access.folders');
@@ -84,7 +96,12 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->post($address, [
             ...$this->form(),
-            'requirements' => [['name' => 'Both', 'command' => 'a && b']],
+            'requirements' => [
+                [
+                    'name' => 'Both',
+                    'command' => 'a && b',
+                ],
+            ],
         ])->assertSessionHasErrors('requirements.0.command');
 
         $this->assertSame([$tests], $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements->toArray());

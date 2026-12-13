@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Contracts\SidebarGroupProvider;
@@ -22,9 +23,9 @@ final class ClientDeclarationDomain extends Domain implements NavigationProvider
         return 'A fixture domain that declares pages and navigation.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function sidebarGroups(): array

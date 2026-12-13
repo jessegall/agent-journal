@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ShareRegistration;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Records\Contracts\ShareRecordContributor;
 use App\Deprecated\Records\Dtos\ShareRecordDefinition;
@@ -16,9 +17,9 @@ final class ShareRegistrationDomain extends Domain implements ShareGatewayProvid
         return 'A fixture domain whose records can be shared with their owned notes, through its own fixture gateway.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function shareRecords(): array

@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -34,7 +35,7 @@ final readonly class DomainListValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-list:1';
+        return 'domain-list:2';
     }
 
     #[Override]
@@ -50,7 +51,10 @@ final readonly class DomainListValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '/journal.php')) {
-            return array_map(static fn (string $class): array => ['listed', $class], self::classesNamedIn($file));
+            return array_map(static fn (string $class): array => [
+                'listed',
+                $class,
+            ], self::classesNamedIn($file));
         }
 
         $facts = [];
@@ -58,8 +62,11 @@ final readonly class DomainListValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
-            if (str_ends_with($name, 'Domain') && $class->getMethod('requires') !== null) {
-                $facts[] = ['domain', $name];
+            if (DomainDependencyReader::isDomain($class)) {
+                $facts[] = [
+                    'domain',
+                    $name,
+                ];
             }
         }
 

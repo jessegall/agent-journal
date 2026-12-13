@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -28,9 +29,9 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     #[Override]

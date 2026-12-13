@@ -259,7 +259,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                     new ToolFixtureCase(
                         'the constant values of a new row move into $attributes',
                         new ModelAttributeDefaultWriter(),
-                        ['tests/Fixtures/RefactorTools/ModelAttributeDefaults/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Shelf.php',
+                        ],
                     ),
                 ];
             }

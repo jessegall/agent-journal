@@ -392,7 +392,9 @@ final class TrailingNullRemover extends RefactorTool
                     new ToolFixtureCase(
                         'The last nullable parameter gets its default, then the nulls callers passed at the end go',
                         new TrailingNullRemover(),
-                        ['tests/Fixtures/RefactorTools/Lamp.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/Lamp.php',
+                        ],
                     ),
                 ];
             }

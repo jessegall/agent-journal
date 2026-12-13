@@ -21,7 +21,9 @@ final class CreateScriptTestRunToolTest extends EngineTestCase
 
         JournalServer::tool(CreateScriptTestRunTool::class, [
             'script' => $this->script()->id,
-            'cases' => [$this->greetingCase()],
+            'cases' => [
+                $this->greetingCase(),
+            ],
         ])
             ->assertHasNoErrors()
             ->assertSee(self::GREETING)

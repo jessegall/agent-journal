@@ -6,6 +6,7 @@ namespace Domain\Core\Actors;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
@@ -22,9 +23,9 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     #[Override]

@@ -136,7 +136,9 @@ final class QueryOptionCallWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A query or relation read with first() and wrapped calls option(); a list and a reused local stay.',
                         new QueryOptionCallWriter(),
-                        ['tests/Fixtures/RefactorTools/QueryOptionCalls/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/QueryOptionCalls/Shelf.php',
+                        ],
                     ),
                 ];
             }

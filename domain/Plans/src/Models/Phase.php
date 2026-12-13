@@ -35,6 +35,10 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
+ * @property-read Collection<int, PhaseTask> $phaseTasksFromLast
+ * @property-read int|null $phase_tasks_from_last_count
+ * @property-read Collection<int, PhaseTask> $phaseTasksInOrder
+ * @property-read int|null $phase_tasks_in_order_count
  * @property-read Plan $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()

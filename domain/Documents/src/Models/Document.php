@@ -46,6 +46,8 @@ use Override;
  * @property DocumentStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, DocumentRevision> $newestRevisions
+ * @property-read int|null $newest_revisions_count
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -54,6 +56,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */

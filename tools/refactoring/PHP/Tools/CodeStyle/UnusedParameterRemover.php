@@ -120,6 +120,7 @@ final class UnusedParameterRemover extends RefactorTool
      * Removes the arguments of the removed parameters from the call, named or at their place, the last place first.
      *
      * @param  list<array{int, string}>  $parameters  each removed parameter's place and name, the last place first
+     * @return bool
      */
     private static function dropsFrom(MethodCall|StaticCall $call, array $parameters): bool
     {
@@ -262,6 +263,7 @@ final class UnusedParameterRemover extends RefactorTool
      * The nearest enclosing node of the type.
      *
      * @param  class-string<Node>  $type
+     * @return Node|null
      */
     private static function enclosing(Node $node, string $type): Node|null
     {
@@ -364,7 +366,9 @@ final class UnusedParameterRemover extends RefactorTool
                     new ToolFixtureCase(
                         'An unused parameter goes with the arguments of every call tied to its method.',
                         new UnusedParameterRemover(),
-                        ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/Shelves.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/Shelves.php',
+                        ],
                     ),
                 ];
             }

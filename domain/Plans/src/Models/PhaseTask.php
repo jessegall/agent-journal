@@ -29,6 +29,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofTask(string $taskId)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Migration;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 
 final class MigrationDomain extends Domain
@@ -13,8 +14,8 @@ final class MigrationDomain extends Domain
         return 'A fixture domain with a migration of its own.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 }

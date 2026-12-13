@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Bus\Contracts\CommandProvider;
 use App\Deprecated\Domains\Concerns\HasStates;
 use App\Deprecated\Domains\Domain;
@@ -21,9 +22,11 @@ final class TaskWatchDomain extends Domain implements CommandProvider, StateProv
         return 'A fixture module listening to exported Tasks events on live frames.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [TasksDomain::class];
+        return new DependencyDeclaration(
+            required: [TasksDomain::class],
+        );
     }
 
     public function states(): array

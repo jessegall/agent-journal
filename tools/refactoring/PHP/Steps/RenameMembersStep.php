@@ -938,7 +938,11 @@ final readonly class RenameMembersStep implements RefactorStep
         // self, static and parent name the class the code stands in, so they belong to the family only inside one of it
         $inFamily = static fn (Node|null $class = null): bool => $class instanceof Node\Name && (isset($family[self::fullName($class)]) || (in_array(
             $class->toLowerString(),
-            ['self', 'static', 'parent'],
+            [
+                'self',
+                'static',
+                'parent',
+            ],
             true,
         ) && self::isInsideFamily($node, $family)));
 

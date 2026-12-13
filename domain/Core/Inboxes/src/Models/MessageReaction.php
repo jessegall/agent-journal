@@ -28,6 +28,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndReaction(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Enums\Reaction $reaction)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent

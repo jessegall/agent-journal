@@ -34,7 +34,14 @@ final class UpdateProfileToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateProfileTool::class, [
             'profile' => $profile->id,
-            'access' => ['tools' => ['read'], 'folders' => ['docs']],
+            'access' => [
+                'tools' => [
+                    'read',
+                ],
+                'folders' => [
+                    'docs',
+                ],
+            ],
         ])->assertHasNoErrors();
 
         $access = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access;

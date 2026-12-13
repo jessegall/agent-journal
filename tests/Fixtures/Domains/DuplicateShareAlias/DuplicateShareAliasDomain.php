@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\DuplicateShareAlias;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Records\Contracts\ShareRecordContributor;
 use App\Deprecated\Records\Dtos\ShareRecordDefinition;
@@ -20,9 +21,9 @@ final class DuplicateShareAliasDomain extends Domain implements ShareRecordContr
         return 'A fixture domain that registers a shareable alias another domain already registered.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function shareRecords(): array

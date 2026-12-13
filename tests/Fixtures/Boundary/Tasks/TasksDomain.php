@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Tasks;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Boundary\Chat\ChatDomain;
 
@@ -14,8 +15,10 @@ final class TasksDomain extends Domain
         return 'A fixture domain that requires Chat.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [ChatDomain::class];
+        return new DependencyDeclaration(
+            required: [ChatDomain::class],
+        );
     }
 }

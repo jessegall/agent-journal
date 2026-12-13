@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Override;
-use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -32,7 +31,7 @@ final readonly class CoreDomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'core-domain-requirement:1';
+        return 'core-domain-requirement:2';
     }
 
     #[Override]
@@ -42,14 +41,13 @@ final readonly class CoreDomainRequirementValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $className = $class->namespacedName?->toString() ?? '';
-            $requires = $class->getMethod('requires');
 
-            if ($requires === null || ! self::isCore($className)) {
+            if (! DomainDependencyReader::isDomain($class) || ! self::isCore($className)) {
                 continue;
             }
 
-            foreach (NodeIndex::findInstanceOf($requires, ClassConstFetch::class) as $required) {
-                $name = $required->class instanceof Name ? self::fullNameOf($required->class) : '';
+            foreach (DomainDependencyReader::requiredOf($class) as $required) {
+                $name = DomainDependencyReader::classNamedBy($required);
 
                 if (! self::isCore($name)) {
                     $faults[] = "{$required->getStartLine()}\t{$class->name} requires ".basename(str_replace('\\', '/', $name));
@@ -75,16 +73,6 @@ final readonly class CoreDomainRequirementValidator extends CodeValidator
         return str_contains('\\'.$class, self::CORE_NAMESPACE);
     }
 
-    /**
-     * The full name a name in the code stands for.
-     */
-    private static function fullNameOf(Name $name): string
-    {
-        $resolved = $name->getAttribute('resolvedName', $name);
-
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -105,7 +93,7 @@ final readonly class CoreDomainRequirementValidator extends CodeValidator
                     new FixtureCase(
                         'a core domain requiring a domain outside core is found, and one requiring core is not',
                         ['tests/Fixtures/CoreDomainRequirements/Domains.php'],
-                        ["15\tStablesDomain requires ZebrasDomain"],
+                        ["17\tStablesDomain requires ZebrasDomain"],
                     ),
                 ];
             }

@@ -195,6 +195,7 @@ final class LongCallBreaker extends RefactorTool
      * The indentation of the line the token stands on.
      *
      * @param  list<PhpToken>  $tokens
+     * @return string
      */
     private static function indentOf(array $tokens, int $index): string
     {
@@ -466,17 +467,23 @@ final class LongCallBreaker extends RefactorTool
                     new ToolFixtureCase(
                         'a call wider than the limit gets each argument on a line of its own',
                         new LongCallBreaker(),
-                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Report.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/BreakLongCalls/Report.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'a long chain of method calls gets one call to a line',
                         new LongCallBreaker(),
-                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'a long condition is left for a user',
                         new LongCallBreaker(),
-                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Condition.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/BreakLongCalls/Condition.php',
+                        ],
                     ),
                 ];
             }

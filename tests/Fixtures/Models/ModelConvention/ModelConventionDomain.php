@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Models\ModelConvention;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 
 final class ModelConventionDomain extends Domain
@@ -13,8 +14,8 @@ final class ModelConventionDomain extends Domain
         return 'A fixture domain for the model conventions.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 }

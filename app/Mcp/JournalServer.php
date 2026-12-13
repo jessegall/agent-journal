@@ -105,9 +105,11 @@ final class JournalServer extends Server
      */
     private static function toolClasses(): array
     {
-        $domains = Container::getInstance()->make(DomainRegistry::class)->domains();
-        $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);
+        $tools = Container::getInstance()->make(DomainRegistry::class)->classesOf(
+            Domain::class,
+            static fn (Domain $domain): array => $domain->mcpTools(),
+        );
 
-        return array_merge(self::ENGINE_TOOLS, ...$tools);
+        return array_merge(self::ENGINE_TOOLS, $tools);
     }
 }

@@ -115,7 +115,9 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'the path in a string follows the folder, and a comment stays',
                         ReplacePath::fromArguments(['old/Shelves/', 'new/Shelves/']),
-                        ['tests/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ReplacePath/Shelf.php',
+                        ],
                     ),
                 ];
             }

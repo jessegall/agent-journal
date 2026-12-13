@@ -23,8 +23,16 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
         $this->fakeSecrets();
 
         Http::fake(['api.github.com/user/repos*' => Http::response([
-            ['full_name' => self::READABLE_REPOSITORY, 'private' => false, 'updated_at' => '2026-12-11T10:00:00Z'],
-            ['full_name' => self::PRIVATE_REPOSITORY, 'private' => true, 'updated_at' => '2026-12-09T10:00:00Z'],
+            [
+                'full_name' => self::READABLE_REPOSITORY,
+                'private' => false,
+                'updated_at' => '2026-12-11T10:00:00Z',
+            ],
+            [
+                'full_name' => self::PRIVATE_REPOSITORY,
+                'private' => true,
+                'updated_at' => '2026-12-09T10:00:00Z',
+            ],
         ])]);
 
         $this->fakeGithub();

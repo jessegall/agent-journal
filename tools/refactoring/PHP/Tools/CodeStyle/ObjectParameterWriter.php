@@ -304,7 +304,9 @@ final class ObjectParameterWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a private method handed properties of one object takes the object and reads them itself',
                         new ObjectParameterWriter(),
-                        ['tests/Fixtures/RefactorTools/UnpackedObjects/NoteWriter.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/UnpackedObjects/NoteWriter.php',
+                        ],
                     ),
                 ];
             }

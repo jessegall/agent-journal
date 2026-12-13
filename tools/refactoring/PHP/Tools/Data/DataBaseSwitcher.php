@@ -234,12 +234,16 @@ final class DataBaseSwitcher extends RefactorTool
                     new ToolFixtureCase(
                         'a value class that never leaves the server switches to the dto base',
                         new DataBaseSwitcher(),
-                        ['tests/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/DataBases/InternalTotal.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'a value class that already has the right base is left alone',
                         new DataBaseSwitcher(),
-                        ['tests/Fixtures/RefactorTools/DataBases/InternalCount.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/DataBases/InternalCount.php',
+                        ],
                     ),
                 ];
             }

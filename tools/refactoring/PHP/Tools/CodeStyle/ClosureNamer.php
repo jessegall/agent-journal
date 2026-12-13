@@ -533,17 +533,23 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'A closure that holds another closure becomes a static method.',
                         ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Grid.php:18 copyRow']),
-                        ['tests/Fixtures/RefactorTools/NameClosures/Grid.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/NameClosures/Grid.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'A loop given a closure as one side of a condition becomes a method that answers it.',
                         ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName']),
-                        ['tests/Fixtures/RefactorTools/NameClosures/Finder.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/NameClosures/Finder.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'A flagged line that holds no closure leaves the file alone.',
                         ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything']),
-                        ['tests/Fixtures/RefactorTools/NameClosures/Plain.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/NameClosures/Plain.php',
+                        ],
                     ),
                 ];
             }

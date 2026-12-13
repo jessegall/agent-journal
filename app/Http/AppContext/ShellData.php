@@ -85,7 +85,11 @@ final class ShellData extends JournalData
             ownerLabel: 'Owner',
             memberLabel: 'Member',
             schemeLabel: 'Color scheme',
-            schemes: ['system' => 'System', 'light' => 'Light', 'dark' => 'Dark'],
+            schemes: [
+                'system' => 'System',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             fullScreenLabel: 'Full screen',
             focusModeLabel: 'Focus mode',
             leaveFocusModeLabel: 'Leave focus mode',

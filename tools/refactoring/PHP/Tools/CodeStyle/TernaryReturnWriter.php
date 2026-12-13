@@ -138,7 +138,9 @@ final class TernaryReturnWriter extends RefactorTool
                     new ToolFixtureCase(
                         'each return of a ternary becomes an if that returns early and a return of the rest',
                         new TernaryReturnWriter(),
-                        ['tests/Fixtures/RefactorTools/TernaryReturns/Picker.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/TernaryReturns/Picker.php',
+                        ],
                     ),
                 ];
             }

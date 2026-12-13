@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\States\Resources\ActorFrameResource;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * One frame of an actor's stack: the state's stored name and its own values, the lowest depth at the bottom.
@@ -23,6 +26,7 @@ use Override;
  * @property array<array-key, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $parent_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -44,6 +48,7 @@ final class ActorFrame extends RootModel
     {
         return [
             'data' => 'array',
+            'parent_id' => OptionCast::class,
         ];
     }
 
@@ -72,12 +77,13 @@ final class ActorFrame extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Creates the frame at a depth of the actor's stack.
+     * Creates the frame at a depth of the actor's stack, with the frame that yielded it when there is one.
      *
      * @param  array<string, mixed>  $data
+     * @param  Option<string>  $parentId
      * @return self
      */
-    private static function createAt(Actor $actor, int $depth, string $type, array $data): self
+    private static function createAt(Actor $actor, int $depth, string $type, array $data, Option $parentId): self
     {
         $frame = new self();
 
@@ -85,6 +91,7 @@ final class ActorFrame extends RootModel
         $frame->depth = $depth;
         $frame->type = $type;
         $frame->data = $data;
+        $frame->parent_id = $parentId;
 
         $frame->save();
 
@@ -94,17 +101,18 @@ final class ActorFrame extends RootModel
     // ----------[ Queries ]----------
 
     /**
-     * A frame on top of the actor's stack.
+     * A frame on top of the actor's stack, with the frame that yielded it when there is one.
      *
      * @param  array<string, mixed>  $data
+     * @param  Option<string>  $parentId
      * @return self
      */
-    public static function pushOn(Actor $actor, string $type, array $data): self
+    public static function pushOn(Actor $actor, string $type, array $data, Option $parentId): self
     {
         $top = self::query()->ofActor($actor->getKey())->max('depth');
         $depth = is_int($top) ? $top + 1 : 0;
 
-        return self::createAt($actor, $depth, $type, $data);
+        return self::createAt($actor, $depth, $type, $data, $parentId);
     }
 
     /**
@@ -118,7 +126,7 @@ final class ActorFrame extends RootModel
         $bottom = self::query()->ofActor($actor->getKey())->min('depth');
         $depth = is_int($bottom) ? $bottom - 1 : 0;
 
-        return self::createAt($actor, $depth, $type, $data);
+        return self::createAt($actor, $depth, $type, $data, None::create());
     }
 
     // ----------[ Scopes ]----------

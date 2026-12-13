@@ -146,12 +146,16 @@ final class GivenDataWriter extends RefactorTool
                     new ToolFixtureCase(
                         'The plain sets of a whole Data become one fillFromData.',
                         new GivenDataWriter(),
-                        ['tests/Fixtures/RefactorTools/GivenData/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/GivenData/Shelf.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'A fillFromData after other columns moves before them, but not over a default.',
                         new GivenDataWriter(),
-                        ['tests/Fixtures/RefactorTools/GivenData/Bookcase.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/GivenData/Bookcase.php',
+                        ],
                     ),
                 ];
             }

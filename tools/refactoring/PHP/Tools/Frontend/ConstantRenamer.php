@@ -59,7 +59,9 @@ final class ConstantRenamer extends RefactorTool
                     new ToolFixtureCase(
                         'A constant gets capitals wherever it is used; a key, a field and a text of the same name keep theirs.',
                         new ConstantRenamer(),
-                        ['tests/Fixtures/RefactorTools/ConstantNames/resources/js/components/list/NoteMarks.vue'],
+                        [
+                            'tests/Fixtures/RefactorTools/ConstantNames/resources/js/components/list/NoteMarks.vue',
+                        ],
                     ),
                 ];
             }

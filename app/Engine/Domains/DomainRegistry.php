@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
+use App\Engine\Domains\Exceptions\DependencyRefused;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Reflector;
+use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
@@ -23,6 +28,13 @@ final class DomainRegistry
      * @var list<Domain>|null
      */
     private array|null $domains = null;
+
+    /**
+     * Whether each class asked for can be used, by its name.
+     *
+     * @var array<string, bool>
+     */
+    private array $loaded = [];
 
     /**
      * @param  list<class-string<Domain>>  $classes  the enabled domains outside core
@@ -71,6 +83,40 @@ final class DomainRegistry
     }
 
     /**
+     * The classes every domain that offers the contract gives, without those that need a domain that is off.
+     *
+     * @template TContract of object
+     * @template TClass of object
+     *
+     * @param  class-string<TContract>  $contract
+     * @param  Closure(TContract): array<array-key, class-string<TClass>>  $classesOf
+     * @return list<class-string<TClass>>
+     */
+    public function classesOf(string $contract, Closure $classesOf): array
+    {
+        $loaded = [];
+
+        foreach ($this->providing($contract) as $domain) {
+            foreach ($classesOf($domain) as $class) {
+                if ($this->loads($class)) {
+                    $loaded[] = $class;
+                }
+            }
+        }
+
+        return $loaded;
+    }
+
+    /**
+     * Whether every domain the class needs beside those its own domain requires runs. A class that does not load while none of those
+     * domains is off counts as used, so the fault shows where it is used.
+     */
+    public function loads(string $class): bool
+    {
+        return $this->loaded[$class] ??= $this->canLoad($class);
+    }
+
+    /**
      * The class of every domain the journal runs: the core domains, then the enabled ones.
      *
      * @return list<string>
@@ -84,6 +130,59 @@ final class DomainRegistry
     }
 
     /**
+     * Whether the class can be used now, worked out anew.
+     */
+    private function canLoad(string $class): bool
+    {
+        if (Reflector::exists($class)) {
+            return $this->hasOptionalDomainsOf($class);
+        }
+
+        return ! $this->isOwnedBesideMissingDomain($class);
+    }
+
+    /**
+     * Whether the domain is one of those that run.
+     */
+    private function runs(string $domain): bool
+    {
+        return array_any($this->domains(), static fn (Domain $running): bool => $running::class === $domain);
+    }
+
+    /**
+     * Whether every domain the class is marked for runs.
+     *
+     * @param  class-string  $class
+     * @return bool
+     */
+    private function hasOptionalDomainsOf(string $class): bool
+    {
+        foreach ($this->reflectors->make($class)->attributes(RequiresOptionalDomain::class) as $mark) {
+            if (! $this->runs($mark->domain)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the domain the class belongs to has something extra for a domain that is off.
+     */
+    private function isOwnedBesideMissingDomain(string $class): bool
+    {
+        foreach ($this->domains() as $domain) {
+            $namespace = Str::beforeLast($domain::class, '\\');
+
+            if (str_starts_with($class, "{$namespace}\\")) {
+                return array_any($domain->dependencies()->optional, fn (string $optional): bool => ! $this->runs($optional));
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The enabled domains whose requirements are met, made by the container.
      *
      * @return list<Domain>
@@ -92,6 +191,8 @@ final class DomainRegistry
     {
         $container = Container::getInstance();
         $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
+
+        array_walk($domains, self::assertNotOptionalToItself(...));
 
         self::assertNoCircularRequirement($domains);
 
@@ -144,7 +245,19 @@ final class DomainRegistry
     {
         $classes = array_map(static fn (Domain $kept): string => $kept::class, $domains);
 
-        return array_diff($domain->requires(), $classes) === [];
+        return array_diff($domain->dependencies()->required, $classes) === [];
+    }
+
+    /**
+     * Refuses a domain that names itself as optional.
+     *
+     * @throws DependencyRefused
+     */
+    private static function assertNotOptionalToItself(Domain $domain): void
+    {
+        $namesItself = in_array($domain::class, $domain->dependencies()->optional, true);
+
+        throw_if($namesItself, DependencyRefused::namesItself($domain::class));
     }
 
     /**
@@ -157,7 +270,7 @@ final class DomainRegistry
         $requirementsByClass = [];
 
         foreach ($domains as $domain) {
-            $requirementsByClass[$domain::class] = $domain->requires();
+            $requirementsByClass[$domain::class] = $domain->dependencies()->required;
         }
 
         foreach (array_keys($requirementsByClass) as $class) {

@@ -6,6 +6,7 @@ namespace Domain\Chat;
 
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -61,17 +62,21 @@ final readonly class ChatDomain implements Domain
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            InboxesDomain::class,
-            AgentsDomain::class,
-            ActorsDomain::class,
-            ProfilesDomain::class,
-            ProjectsDomain::class,
-            QuestionsDomain::class,
-            ScriptsDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [
+                InboxesDomain::class,
+                AgentsDomain::class,
+                ActorsDomain::class,
+                ProfilesDomain::class,
+                ProjectsDomain::class,
+            ],
+            optional: [
+                QuestionsDomain::class,
+                ScriptsDomain::class,
+            ],
+        );
     }
 
     #[Override]

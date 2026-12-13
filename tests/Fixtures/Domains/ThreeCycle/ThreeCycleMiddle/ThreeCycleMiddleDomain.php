@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ThreeCycle\ThreeCycleMiddle;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\ThreeCycle\ThreeCycleEnd\ThreeCycleEndDomain;
 
@@ -14,8 +15,10 @@ final class ThreeCycleMiddleDomain extends Domain
         return 'A fixture domain in a cycle of three.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [ThreeCycleEndDomain::class];
+        return new DependencyDeclaration(
+            required: [ThreeCycleEndDomain::class],
+        );
     }
 }

@@ -83,7 +83,9 @@ final class OverrideAttributeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A method that overrides another gains #[Override].',
                         new OverrideAttributeWriter(),
-                        ['tests/Fixtures/RefactorTools/OverrideAttributes/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/OverrideAttributes/Shelf.php',
+                        ],
                     ),
                 ];
             }

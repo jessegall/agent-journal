@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\NumberAllocation;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Bus\Contracts\CommandProvider;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry\CreateNumberedEntryCommand;
@@ -19,9 +20,9 @@ final class NumberAllocationDomain extends Domain implements CommandProvider
         return 'NumberedGroups and their entries: numbered records for the number allocation tests.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function commands(): array

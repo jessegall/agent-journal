@@ -63,6 +63,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */

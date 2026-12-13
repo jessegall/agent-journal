@@ -116,7 +116,9 @@ use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
+use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
+use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
@@ -433,6 +435,8 @@ final class CodeValidatorRegistry
         AuthenticatedActorValidator::class,
         DomainListValidator::class,
         DomainRequirementValidator::class,
+        OptionalDomainValidator::class,
+        RequiredDomainUseValidator::class,
         StoreContractValidator::class,
         WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,

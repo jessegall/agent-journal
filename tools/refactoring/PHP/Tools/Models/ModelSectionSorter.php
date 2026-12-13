@@ -71,7 +71,9 @@ final class ModelSectionSorter extends RefactorTool
                     new ToolFixtureCase(
                         'a model\'s methods are sorted into their sections',
                         new ModelSectionSorter(),
-                        ['tests/Fixtures/RefactorTools/ModelSections/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ModelSections/Shelf.php',
+                        ],
                     ),
                 ];
             }

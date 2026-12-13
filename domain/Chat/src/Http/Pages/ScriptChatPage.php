@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\Data\ChildPageTabData;
@@ -17,6 +18,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\ScriptsDomain;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Override;
@@ -27,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A script with a chat about it beside its editor.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final class ScriptChatPage extends ScriptPanelPageLayout
 {
     use HasConversation;

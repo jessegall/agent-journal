@@ -177,7 +177,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'Only the keys of the named class are renamed, the same key of another class stays.',
                         new DataKeyRenamer($renames),
-                        ['tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php',
+                        ],
                     ),
                 ];
             }
@@ -188,8 +190,12 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
                 $tool = DataKeyRenamer::fromArguments(["property \\{$class} mass weight", 'property Other\Thing a b']);
 
                 $this->assertEquals(new DataKeyRenamer([
-                    $class => ['mass' => 'weight'],
-                    'Other\Thing' => ['a' => 'b'],
+                    $class => [
+                        'mass' => 'weight',
+                    ],
+                    'Other\Thing' => [
+                        'a' => 'b',
+                    ],
                 ]), $tool);
             }
         };

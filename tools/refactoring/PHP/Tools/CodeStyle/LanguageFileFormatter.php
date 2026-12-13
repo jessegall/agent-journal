@@ -55,7 +55,9 @@ final class LanguageFileFormatter extends RefactorTool
                     new ToolFixtureCase(
                         'Nested keys are written out, each segment gets its divider, and a broken text becomes one line.',
                         new LanguageFileFormatter(),
-                        ['tests/Fixtures/RefactorTools/LanguageFiles/lang/en/notes.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/LanguageFiles/lang/en/notes.php',
+                        ],
                     ),
                 ];
             }

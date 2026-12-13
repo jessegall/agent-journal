@@ -156,7 +156,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
                             'good' => 'resources/js/components/feedback/GoodMark.vue',
                             'default' => 'resources/js/components/feedback/QuietMark.vue',
                         ]),
-                        ['tests/Fixtures/RefactorTools/SplitComponent/resources/js/components/list/MarkList.vue'],
+                        [
+                            'tests/Fixtures/RefactorTools/SplitComponent/resources/js/components/list/MarkList.vue',
+                        ],
                     ),
                 ];
             }

@@ -144,7 +144,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::unused',
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::called',
                         ]),
-                        ['tests/Fixtures/RefactorTools/RemoveMethods/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveMethods/Shelf.php',
+                        ],
                     ),
                 ];
             }

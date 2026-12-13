@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\StraySkills;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Skills\Contracts\SkillProvider;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
@@ -18,9 +19,9 @@ final class StraySkillsDomain extends Domain implements SkillProvider
         return 'A fixture domain that declares a skill outside its package.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function skills(): array

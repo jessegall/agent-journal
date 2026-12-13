@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Concerns\HasStates;
 use App\Deprecated\States\Contracts\Work\IncomingWorkProvider;
 use App\Deprecated\Records\Contracts\StateProvider;
@@ -22,9 +23,9 @@ final class ReviewsDomain extends Domain implements IncomingWorkProvider, Settin
         return 'A fixture domain that declares a setting of every type.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function incomingWork(): array

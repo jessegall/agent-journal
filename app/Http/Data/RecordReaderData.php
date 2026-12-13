@@ -89,9 +89,18 @@ class RecordReaderData extends JournalData
     public function withActions(RecordActionsData $actions): static
     {
         return clone ($this, [
-            'primaryActions' => [...$actions->primaryActions, ...$this->primaryActions],
-            'secondaryActions' => [...$this->secondaryActions, ...$actions->actions],
-            'forms' => [...$actions->forms, ...$this->forms],
+            'primaryActions' => [
+                ...$actions->primaryActions,
+                ...$this->primaryActions,
+            ],
+            'secondaryActions' => [
+                ...$this->secondaryActions,
+                ...$actions->actions,
+            ],
+            'forms' => [
+                ...$actions->forms,
+                ...$this->forms,
+            ],
         ]);
     }
 

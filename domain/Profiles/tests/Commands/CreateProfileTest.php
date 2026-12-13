@@ -119,7 +119,11 @@ final class CreateProfileTest extends EngineTestCase
                 'program' => 'claude',
                 'model' => 'sonnet',
                 'brief' => '',
-                'access' => ['folders' => [$folder]],
+                'access' => [
+                    'folders' => [
+                        $folder,
+                    ],
+                ],
             ]);
 
             $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ValidationException::class);

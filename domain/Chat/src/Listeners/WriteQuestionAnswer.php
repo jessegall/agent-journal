@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -13,11 +14,13 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsDomain;
 use PhpOption\None;
 
 /**
  * Writes the answer to a question in the chat it was asked in, so its agent goes on with it.
  */
+#[RequiresOptionalDomain(QuestionsDomain::class)]
 final readonly class WriteQuestionAnswer
 {
     public function __construct(

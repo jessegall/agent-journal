@@ -42,7 +42,9 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => 'See the file',
-            'files' => [$file],
+            'files' => [
+                $file,
+            ],
         ]);
 
         $page = $this->get("/chats/{$chat->id}");

@@ -44,5 +44,5 @@ Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::
 
 Route::get('/scripts/{script}/chat', OpenScriptChatController::class)->name('scripts.chat');
 Route::post('/scripts/{script}/chat', StartScriptChatController::class)->name('scripts.chat.store');
-Route::page(ScriptChatStartPage::ROUTE, ScriptChatStartPage::class)->name('scripts.chat.start');
-Route::page(ScriptChatPage::ROUTE, ScriptChatPage::class)->name('scripts.chat.show');
+Route::page('/scripts/{script}/chat/start', ScriptChatStartPage::class)->name('scripts.chat.start');
+Route::page('/scripts/{script}/chat/{inbox}', ScriptChatPage::class)->name('scripts.chat.show');

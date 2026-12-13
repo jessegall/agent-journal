@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Concerns\HasStates;
 use App\Deprecated\Records\Contracts\StateProvider;
 use App\Deprecated\Domains\Domain;
@@ -21,9 +22,9 @@ final class CountingDomain extends Domain implements StateProvider
         return 'A fixture domain whose state counts the facts it hears.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function states(): array

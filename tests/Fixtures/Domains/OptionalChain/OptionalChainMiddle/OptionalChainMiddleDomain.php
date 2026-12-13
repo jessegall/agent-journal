@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\OptionalChain\OptionalChainMiddle;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\OptionalChain\OptionalChainEnd\OptionalChainEndDomain;
 
@@ -14,8 +15,10 @@ final class OptionalChainMiddleDomain extends Domain
         return 'A fixture domain that requires Gamma.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [OptionalChainEndDomain::class];
+        return new DependencyDeclaration(
+            required: [OptionalChainEndDomain::class],
+        );
     }
 }

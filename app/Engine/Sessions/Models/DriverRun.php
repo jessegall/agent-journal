@@ -55,6 +55,10 @@ use PhpOption\Option;
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
+ * @property-read Collection<int, DriverRunHookCall> $newestHookCalls
+ * @property-read int|null $newest_hook_calls_count
+ * @property-read Collection<int, DriverRunHookCall> $refusedStops
+ * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

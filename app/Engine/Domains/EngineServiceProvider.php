@@ -80,12 +80,24 @@ final class EngineServiceProvider extends ServiceProvider
      * @var array<class-string, list<class-string>>
      */
     private const array ENGINE_LISTENERS = [
-        HookCalled::class => [RecordShellCall::class],
-        DriverRunStarted::class => [RecordRunStartSign::class],
-        Looping::class => [RecordWorkerHeartbeat::class],
-        WorkerStarting::class => [LoadClassificationDatabase::class],
-        ShellSegmentStopped::class => [FinishBackgroundProcess::class],
-        AgentContainerStopped::class => [StopProcessesOfContainer::class],
+        HookCalled::class => [
+            RecordShellCall::class,
+        ],
+        DriverRunStarted::class => [
+            RecordRunStartSign::class,
+        ],
+        Looping::class => [
+            RecordWorkerHeartbeat::class,
+        ],
+        WorkerStarting::class => [
+            LoadClassificationDatabase::class,
+        ],
+        ShellSegmentStopped::class => [
+            FinishBackgroundProcess::class,
+        ],
+        AgentContainerStopped::class => [
+            StopProcessesOfContainer::class,
+        ],
     ];
 
     #[Override]
@@ -160,7 +172,7 @@ final class EngineServiceProvider extends ServiceProvider
 
         config(['inertia.pages.paths' => $pagePaths]);
 
-        $this->listenAll($events, $domain->listeners());
+        $this->listenAll($events, $this->loadedListenersOf($domain));
     }
 
     /**
@@ -210,6 +222,21 @@ final class EngineServiceProvider extends ServiceProvider
     private static function engineFolder(string $segment): string
     {
         return dirname(__DIR__).'/'.$segment;
+    }
+
+    /**
+     * The listeners of the domain without those that need a domain that is off.
+     *
+     * @return array<class-string, list<class-string>>
+     */
+    private function loadedListenersOf(Domain $domain): array
+    {
+        $loads = $this->app->make(DomainRegistry::class)->loads(...);
+
+        return array_map(
+            static fn (array $listeners): array => array_values(array_filter($listeners, $loads)),
+            $domain->listeners(),
+        );
     }
 
     /**

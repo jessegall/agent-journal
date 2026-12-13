@@ -70,7 +70,9 @@ final class StateSectionSorter extends RefactorTool
                     new ToolFixtureCase(
                         'a state\'s methods are sorted into their sections',
                         new StateSectionSorter(),
-                        ['tests/Fixtures/RefactorTools/StateSections/ShelfState.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/StateSections/ShelfState.php',
+                        ],
                     ),
                 ];
             }

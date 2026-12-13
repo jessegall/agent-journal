@@ -28,7 +28,9 @@ final class UpdateChatMarkTest extends EngineTestCase
         $data = CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => 'mcp__journal__search',
-            'details' => ['About' => 'setup'],
+            'details' => [
+                'About' => 'setup',
+            ],
         ]);
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));

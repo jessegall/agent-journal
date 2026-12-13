@@ -418,7 +418,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
                     new ToolFixtureCase(
                         'a constructor that could give back null saves plainly and a constructor that always makes its row keeps its body',
                         new ConstructorsAlwaysMake(),
-                        ['tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php',
+                        ],
                     ),
                 ];
             }

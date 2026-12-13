@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\MissingShareCapability;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Records\Contracts\ShareRecordContributor;
 use App\Deprecated\Records\Dtos\ShareRecordDefinition;
@@ -19,9 +20,9 @@ final class MissingShareCapabilityDomain extends Domain implements ShareRecordCo
         return 'A fixture domain whose shareable record names an unknown capability.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function shareRecords(): array

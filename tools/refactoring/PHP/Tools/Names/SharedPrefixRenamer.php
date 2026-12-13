@@ -91,7 +91,10 @@ final class SharedPrefixRenamer extends RefactorTool
         $newName = ltrim($new, '$');
 
         $variables = TreeFile::findIn(
-            [...$method->getParams(), ...(array) $method->getStmts()],
+            [
+                ...$method->getParams(),
+                ...(array) $method->getStmts(),
+            ],
             static fn ($node) => $node instanceof Variable && $node->name === $oldName,
         );
 
@@ -150,7 +153,9 @@ final class SharedPrefixRenamer extends RefactorTool
                     new ToolFixtureCase(
                         'The leading word goes from the parameter, its uses and its doc line.',
                         new SharedPrefixRenamer(),
-                        ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php',
+                        ],
                     ),
                 ];
             }

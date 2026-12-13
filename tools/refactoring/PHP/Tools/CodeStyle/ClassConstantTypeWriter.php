@@ -120,7 +120,9 @@ final class ClassConstantTypeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'each untyped constant of one literal declares its type',
                         new ClassConstantTypeWriter(),
-                        ['tests/Fixtures/RefactorTools/TypedClassConstants/Limits.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/TypedClassConstants/Limits.php',
+                        ],
                     ),
                 ];
             }

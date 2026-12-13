@@ -227,7 +227,9 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:27 greeting',
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:45 answer',
                         ]),
-                        ['tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php',
+                        ],
                     ),
                 ];
             }

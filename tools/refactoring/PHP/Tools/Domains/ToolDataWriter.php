@@ -245,9 +245,13 @@ final class ToolDataWriter extends RefactorTool
 
                 $method = new ClassMethod('fromTool', [
                     'flags' => Modifiers::PUBLIC | Modifiers::STATIC,
-                    'params' => [new Param(new Variable('request'), null, new Name('Request'))],
+                    'params' => [
+                        new Param(new Variable('request'), null, new Name('Request')),
+                    ],
                     'returnType' => new Identifier('static'),
-                    'stmts' => [new Stmt\Return_($create)],
+                    'stmts' => [
+                        new Stmt\Return_($create),
+                    ],
                 ]);
 
                 $method->setDocComment(new Doc("/**\n     * The value class built from the tool's arguments, read its own way and checked by its rules.\n     */"));

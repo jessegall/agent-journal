@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\FalseSkills;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Skills\Contracts\SkillProvider;
 use App\Deprecated\Domains\Domain;
 
@@ -17,9 +18,9 @@ final class FalseSkillsDomain extends Domain implements SkillProvider
         return 'A fixture domain that declares a class that is no skill.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     /**

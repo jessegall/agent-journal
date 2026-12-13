@@ -354,7 +354,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'A piece that changes the value of a form is left.',
                         new TemplateFlattener(),
-                        [self::FOLDER.'/Left/resources/js/pages/notes/Create.vue'],
+                        [
+                            self::FOLDER.'/Left/resources/js/pages/notes/Create.vue',
+                        ],
                     ),
                 ];
             }

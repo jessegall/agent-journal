@@ -88,7 +88,9 @@ final class HookAttributeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'An unmarked hook handler gains #[Hook(HookType::...)].',
                         new HookAttributeWriter(),
-                        ['tests/Fixtures/RefactorTools/HookAttributes/ShelfState.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/HookAttributes/ShelfState.php',
+                        ],
                     ),
                 ];
             }

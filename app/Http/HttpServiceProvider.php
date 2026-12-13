@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Controllers\RenderPageController;
@@ -13,6 +14,7 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Override;
@@ -56,6 +58,8 @@ final class HttpServiceProvider extends ServiceProvider
 
             return $route->defaults(RenderPageController::PAGE, $page);
         });
+
+        $this->app->booted(fn () => $router->setRoutes($this->loadedRoutesOf($router, $domains)));
     }
 
     /**
@@ -63,11 +67,29 @@ final class HttpServiceProvider extends ServiceProvider
      */
     private function registerChildPages(DomainRegistry $domains, ChildPageRegistry $childPages): void
     {
-        foreach ($domains->domains() as $domain) {
-            foreach ($domain->pages() as $page) {
-                $childPages->add($page);
+        foreach ($domains->classesOf(Domain::class, static fn (Domain $domain): array => $domain->pages()) as $page) {
+            $childPages->add($page);
+        }
+    }
+
+    /**
+     * The routes of the router without those of a page or a controller that needs a domain that is off.
+     */
+    private function loadedRoutesOf(Router $router, DomainRegistry $domains): RouteCollection
+    {
+        $loaded = new RouteCollection();
+
+        foreach ($router->getRoutes()->getRoutes() as $route) {
+            $class = $route->defaults[RenderPageController::PAGE] ?? $route->getControllerClass();
+
+            $isLoaded = $class === null || $domains->loads($class);
+
+            if ($isLoaded) {
+                $loaded->add($route);
             }
         }
+
+        return $loaded;
     }
 
     /**

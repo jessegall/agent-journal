@@ -113,6 +113,27 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame(['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.root'], $this->stackTypes());
     }
 
+    public function test_a_state_of_a_domain_that_is_off_is_passed_over_with_its_children_until_it_is_back(): void
+    {
+        $this->listen('SessionStart');
+
+        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.packing', []));
+
+        $stack = $this->stackTypes();
+
+        ActorFrame::query()->ofTypes(['boxes.packing'])->update(['type' => 'gone.packing']);
+
+        $without = $this->listen('PreToolUse', 'Rm');
+
+        $this->assertSame(HookDecision::Neutral, $without->decision);
+        $this->assertSame(['boxes.check', 'boxes.note', 'gone.packing', 'boxes.root'], $this->stackTypes());
+
+        ActorFrame::query()->ofTypes(['gone.packing'])->update(['type' => 'boxes.packing']);
+
+        $this->assertSame(HookDecision::Deny, $this->listen('PreToolUse', 'Rm')->decision);
+        $this->assertSame($stack, $this->stackTypes());
+    }
+
     private function listen(string $event, string $toolName = ''): HookResponse
     {
         $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());

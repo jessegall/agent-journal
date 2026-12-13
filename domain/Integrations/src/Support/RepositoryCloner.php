@@ -49,7 +49,9 @@ final readonly class RepositoryCloner
         $start = ContainerStart::from([
             'image' => self::CLONE_IMAGE,
             'name' => $name,
-            'command' => [self::CLONE_SCRIPT_PATH],
+            'command' => [
+                self::CLONE_SCRIPT_PATH,
+            ],
             'environment' => $environment,
             'mounts' => $mounts,
         ]);

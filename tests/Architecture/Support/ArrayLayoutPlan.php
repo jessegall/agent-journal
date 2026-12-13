@@ -46,7 +46,7 @@ final class ArrayLayoutPlan
         $actions = [];
 
         foreach ($arrays as $array) {
-            $action = self::actionOf($code, $array);
+            $action = self::actionOf($code, $array, $actions);
 
             if ($action !== null) {
                 $actions[spl_object_id($array)] = $action;
@@ -71,10 +71,21 @@ final class ArrayLayoutPlan
 
     /**
      * What the array needs: to be joined onto one line, split one entry a line, or nothing.
+     *
+     * @param  array<int, string>  $actions  what the arrays around it need
+     * @return string|null
      */
-    private static function actionOf(string $code, Array_ $array): string|null
+    private static function actionOf(string $code, Array_ $array, array $actions): string|null
     {
         $hasItems = $array->items !== [];
+
+        if ($hasItems && self::standsInOpenList($code, $array, $actions)) {
+            if (self::standsOnePerLine($array)) {
+                return null;
+            }
+
+            return 'split';
+        }
 
         if (self::isJoinable($code, $array)) {
             return 'join';
@@ -86,7 +97,11 @@ final class ArrayLayoutPlan
 
         $isCramped = self::sharesLines($array) && ! self::isDestructuring($array) && ! self::fitsAsArgument($code, $array);
 
-        return $isCramped ? 'split' : null;
+        if ($isCramped) {
+            return 'split';
+        }
+
+        return null;
     }
 
     /**
@@ -121,6 +136,7 @@ final class ArrayLayoutPlan
      * Whether another of the arrays holds the array.
      *
      * @param  list<Array_>  $arrays
+     * @return bool
      */
     private static function isInsideAny(Array_ $inner, array $arrays): bool
     {
@@ -141,6 +157,7 @@ final class ArrayLayoutPlan
      * the arrays inside it written anew.
      *
      * @param  array<int, string>  $actions
+     * @return string
      */
     private static function written(string $code, Array_ $array, array $actions, string $indent): string
     {
@@ -175,6 +192,7 @@ final class ArrayLayoutPlan
      * The node's text moved by the shift, each array inside it with an action written anew at its new indentation.
      *
      * @param  array<int, string>  $actions
+     * @return string
      */
     private static function withInnerWritten(string $code, Node $node, array $actions, int $shift): string
     {
@@ -260,6 +278,34 @@ final class ArrayLayoutPlan
         }
 
         return $node;
+    }
+
+    /**
+     * Whether the array is the value of an argument or an entry that starts a line of its own, or will, so the list it stands in is
+     * open.
+     *
+     * @param  array<int, string>  $actions
+     * @return bool
+     */
+    private static function standsInOpenList(string $code, Array_ $array, array $actions): bool
+    {
+        $holder = $array->getAttribute('parent');
+        $isValue = $holder instanceof Arg || ($holder instanceof ArrayItem && $holder->value === $array);
+
+        if (! $isValue || self::isDestructuring($array)) {
+            return false;
+        }
+
+        $list = $holder->getAttribute('parent');
+
+        if ($list instanceof Array_ && ($actions[spl_object_id($list)] ?? null) === 'split') {
+            return true;
+        }
+
+        $start = $holder->getStartFilePos();
+        $lineStart = self::lineStartOf($code, $start);
+
+        return trim(substr($code, $lineStart, $start - $lineStart)) === '';
     }
 
     /**
@@ -415,7 +461,11 @@ final class ArrayLayoutPlan
     {
         $newline = strrpos(substr($code, 0, $position), "\n");
 
-        return $newline === false ? 0 : $newline + 1;
+        if ($newline === false) {
+            return 0;
+        }
+
+        return $newline + 1;
     }
 
     /**
@@ -425,6 +475,10 @@ final class ArrayLayoutPlan
     {
         $newline = strpos($code, "\n", $position);
 
-        return $newline === false ? strlen($code) : $newline;
+        if ($newline === false) {
+            return strlen($code);
+        }
+
+        return $newline;
     }
 }

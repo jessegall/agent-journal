@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Leaky;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 
 final class LeakyDomain extends Domain
@@ -13,8 +14,8 @@ final class LeakyDomain extends Domain
         return 'A fixture domain that exports a class it does not own.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 }

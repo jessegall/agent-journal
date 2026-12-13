@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Searching\Tasks;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Http\Navigation\Enums\Icon;
 use App\Deprecated\Search\Dtos\RefreshCandidateQuery;
 use App\Deprecated\Search\Dtos\SearchBatch;
@@ -22,9 +23,9 @@ final class TasksDomain extends Domain
         return 'A fixture domain whose tasks can be searched.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function searchSources(): array

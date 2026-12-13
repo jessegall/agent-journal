@@ -57,7 +57,9 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
             ->providedVisitorHook(
                 static fn (TypeScriptGeneric $node) => self::optionValueOf($node),
-                [TypeScriptGeneric::class],
+                [
+                    TypeScriptGeneric::class,
+                ],
             )
             ->replaceType(Option::class, self::OPTION_TYPE)
             ->replaceType(stdClass::class, self::OBJECT_TYPE)

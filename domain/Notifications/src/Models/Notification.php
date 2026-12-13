@@ -54,6 +54,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unread()
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFor(string $recipient)
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */

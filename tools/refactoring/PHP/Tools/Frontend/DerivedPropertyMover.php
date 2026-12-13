@@ -91,8 +91,14 @@ final class DerivedPropertyMover extends RefactorTool
         $import = $hasComputed ? '' : "import { computed } from \"vue\";\n";
 
         return ComponentScript::tidied((string) preg_replace(
-            ['/(<script setup[^>]*>\n)/', '~</script>~'],
-            ['$1'.$import, strtr($statement, ['$' => '\\$'])."\n</script>"],
+            [
+                '/(<script setup[^>]*>\n)/',
+                '~</script>~',
+            ],
+            [
+                '$1'.$import,
+                strtr($statement, ['$' => '\\$'])."\n</script>",
+            ],
             $named,
             1,
         ));
@@ -117,7 +123,10 @@ final class DerivedPropertyMover extends RefactorTool
                     new ToolFixtureCase(
                         'The child works the value out itself, and its prop and the value of the parent are gone.',
                         new DerivedPropertyMover(),
-                        ["{$this->folder}/NotePage.vue", "{$this->folder}/NoteText.vue"],
+                        [
+                            "{$this->folder}/NotePage.vue",
+                            "{$this->folder}/NoteText.vue",
+                        ],
                     ),
                 ];
             }

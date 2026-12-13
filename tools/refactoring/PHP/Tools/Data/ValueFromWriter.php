@@ -153,7 +153,9 @@ final class ValueFromWriter extends RefactorTool
                     new ToolFixtureCase(
                         'new XData(...) outside its class becomes XData::from([...]) keyed by the constructor',
                         new ValueFromWriter(),
-                        ['tests/Fixtures/RefactorTools/HandBuiltValues/Labels.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/HandBuiltValues/Labels.php',
+                        ],
                     ),
                 ];
             }

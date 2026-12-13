@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ToolRegistration;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Mcp\Contracts\McpToolProvider;
 use Tests\Fixtures\Domains\ToolRegistration\Mcp\RegisteredReadTool;
@@ -18,9 +19,9 @@ final class ToolRegistrationDomain extends Domain implements McpToolProvider
         return 'A fixture domain with an MCP tool.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function mcpTools(): array

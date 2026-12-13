@@ -18,18 +18,54 @@ final class ScriptLexerTest extends EngineTestCase
         $tokens = $this->tokensOf("IF hook.tool == \"a,(b\" AND (1.5 != true)\nEND");
 
         $this->assertSame([
-            ['Name', 'IF'],
-            ['Name', 'hook.tool'],
-            ['Symbol', '=='],
-            ['Text', '"a,(b"'],
-            ['Name', 'AND'],
-            ['Symbol', '('],
-            ['Word', '1.5'],
-            ['Symbol', '!='],
-            ['Word', 'true'],
-            ['Symbol', ')'],
-            ['LineBreak', "\n"],
-            ['Name', 'END'],
+            [
+                'Name',
+                'IF',
+            ],
+            [
+                'Name',
+                'hook.tool',
+            ],
+            [
+                'Symbol',
+                '==',
+            ],
+            [
+                'Text',
+                '"a,(b"',
+            ],
+            [
+                'Name',
+                'AND',
+            ],
+            [
+                'Symbol',
+                '(',
+            ],
+            [
+                'Word',
+                '1.5',
+            ],
+            [
+                'Symbol',
+                '!=',
+            ],
+            [
+                'Word',
+                'true',
+            ],
+            [
+                'Symbol',
+                ')',
+            ],
+            [
+                'LineBreak',
+                "\n",
+            ],
+            [
+                'Name',
+                'END',
+            ],
         ], $tokens);
     }
 

@@ -1307,7 +1307,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('message', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('string'),
-            'stmts' => [new Return_(new String_($text))],
+            'stmts' => [
+                new Return_(new String_($text)),
+            ],
         ]);
 
         $method->setDocComment(new Doc("/**\n * What a failure asks the reader to do.\n */"));
@@ -1346,7 +1348,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('fixtures', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('array'),
-            'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
+            'stmts' => [
+                new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT])),
+            ],
         ]);
 
         $method->setDocComment(new Doc("/**\n * @return list<FixtureCase>\n */"));
@@ -1362,7 +1366,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $paths = new Array_(
             array_map(static fn (string $path) => new ArrayItem(new String_($path)), $action['paths']),
-            ['kind' => Array_::KIND_SHORT],
+            [
+                'kind' => Array_::KIND_SHORT,
+            ],
         );
 
         $arguments = [
@@ -1413,7 +1419,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('fixingTool', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => $returnType,
-            'stmts' => [new Return_($tool)],
+            'stmts' => [
+                new Return_($tool),
+            ],
         ]);
 
         $method->setDocComment(new Doc("/**\n * The tool that fixes what the rule finds.\n */"));

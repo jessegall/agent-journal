@@ -81,7 +81,9 @@ final class DeadClassRemover extends RefactorTool
                     new ToolFixtureCase(
                         'an unused class outside app and the domains keeps its file',
                         new DeadClassRemover(),
-                        ['tests/Fixtures/RefactorTools/RemoveDeadClasses/Orphan.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveDeadClasses/Orphan.php',
+                        ],
                     ),
                 ];
             }

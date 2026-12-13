@@ -43,13 +43,16 @@ use Spatie\LaravelData\DataCollection;
  * @property DataCollection<int, ChatMarkDetailData> $details
  * @property Option<string> $tool_call_id
  *
- * @method static \App\Engine\Domains\ModelQuery<static> inInboxOldestFirst(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> turnStoppedIn(string $inboxId)
  *
  * @mixin \Eloquent
  */

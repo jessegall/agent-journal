@@ -53,7 +53,6 @@ use Spatie\LaravelData\DataCollection;
  * @property string $name
  * @property string $program
  * @property string $model
- * @property string $effort
  * @property string $brief
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -61,6 +60,7 @@ use Spatie\LaravelData\DataCollection;
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property Option<string> $key
+ * @property string $effort
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  *
@@ -74,6 +74,7 @@ use Spatie\LaravelData\DataCollection;
  * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */

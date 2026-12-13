@@ -47,9 +47,9 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     ];
 
     /**
-     * A domain class whose requires() names at least one domain.
+     * A domain class that requires at least one domain.
      */
-    private const string REQUIRES_A_DOMAIN = '/function requires\(\): array\s*\{\s*return \[[^\]]*::class/s';
+    private const string REQUIRES_A_DOMAIN = '/new DependencyDeclaration\(\s*required: \[[^\]]*::class/s';
 
     /**
      * The fixture's domain folder, read beside the project's.
@@ -66,7 +66,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'core-domain-word:3:'.sha1(implode(',', $this->words()));
+        return 'core-domain-word:4:'.sha1(implode(',', $this->words()));
     }
 
     #[Override]

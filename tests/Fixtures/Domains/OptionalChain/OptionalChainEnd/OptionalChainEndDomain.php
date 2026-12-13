@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\OptionalChain\OptionalChainEnd;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\OptionalChain\OptionalChainStart\OptionalChainStartDomain;
 
@@ -14,8 +15,10 @@ final class OptionalChainEndDomain extends Domain
         return 'A fixture domain that requires Alpha.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [OptionalChainStartDomain::class];
+        return new DependencyDeclaration(
+            required: [OptionalChainStartDomain::class],
+        );
     }
 }

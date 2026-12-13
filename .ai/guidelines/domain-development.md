@@ -138,7 +138,7 @@ code. Read it before writing or changing a domain.
 ## The domain class and the API
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
-  domain: the domains it `requires()`, its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
+  domain: the domains it stands on (`dependencies()`, a `DependencyDeclaration` object with the `required` and the `optional` ones), its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
   it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search provider, settings,
   states, the pages it adds to another page (`pages()`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
@@ -186,10 +186,11 @@ code. Read it before writing or changing a domain.
   may have dots of its own to make groups; the journal puts the rest in front. Nothing that is not registered has a name.
 - One record has one card: the same `RecordCard` shows in a chat and beside it. No place makes a card class of its own.
 - The chat an agent works in comes from its run. The newest chat of an actor is never taken for it.
-- A domain that only has something extra for another one names it in `optionalDomains()`, and each class that needs it is
+- A domain that only has something extra for another one names it as `optional` in its `dependencies()`, and each class that needs it is
   marked `#[RequiresOptionalDomain(...)]`. The class stands in the ordinary list of its kind, and the engine leaves it out
-  while that domain is off. Nobody asks in code whether a domain is on, and an optional domain's API is never used. (Built
-  with the first phase of the plan on optional domains; until then a domain names only what it requires.)
+  while that domain is off: a listener, a tool, a page with its tab, a controller with its route and a state on a stack.
+  Nobody asks in code whether a domain is on, and an optional domain's API is never used. A list of classes that domains give
+  is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
 ## Pages, tools and tests
 

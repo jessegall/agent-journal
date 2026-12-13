@@ -89,7 +89,11 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $decisions = array_map(
             fn (string $name): HookDecision => $this->request("mcp__journal__{$name}", ToolType::Journal)->decision,
-            ['scripts_update', 'messages_create', 'tasks_create'],
+            [
+                'scripts_update',
+                'messages_create',
+                'tasks_create',
+            ],
         );
 
         $this->assertSame([HookDecision::Neutral, HookDecision::Neutral, HookDecision::Deny], $decisions);

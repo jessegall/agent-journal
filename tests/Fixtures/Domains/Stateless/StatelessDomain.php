@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Stateless;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Concerns\HasStates;
 use App\Deprecated\Domains\Domain;
 
@@ -19,8 +20,8 @@ final class StatelessDomain extends Domain
         return 'A fixture domain that boots states it never declares.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 }

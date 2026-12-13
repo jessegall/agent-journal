@@ -33,7 +33,9 @@ final class WalkResult
     public array $context = [];
 
     /**
-     * @var list<ActorState>
+     * The states each frame yielded, by the frame's place from the top.
+     *
+     * @var array<int, list<ActorState>>
      */
     public array $children = [];
 
@@ -72,7 +74,7 @@ final class WalkResult
             $yielded instanceof StateResponse => $this->decideFrame($yielded),
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
             $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
-            $yielded instanceof ActorState => $this->children[] = $yielded,
+            $yielded instanceof ActorState => $this->children[$this->reachedFrames][] = $yielded,
             $yielded instanceof BusMessage => $this->messages[] = $yielded,
             default => throw StateRefused::strangeYield($receiver::class, get_debug_type($yielded)),
         };

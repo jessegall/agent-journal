@@ -39,7 +39,9 @@ final readonly class ScriptEditorProfile
         'model' => Model::Sonnet->value,
         'brief' => self::BRIEF,
         'access' => [
-            'tools' => [ToolType::Read],
+            'tools' => [
+                ToolType::Read,
+            ],
             'journalTools' => [
                 'scripts_read',
                 'scripts_update',

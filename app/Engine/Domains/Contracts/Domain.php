@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Bus\Command;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -19,11 +20,9 @@ use Laravel\Mcp\Server\Tool;
 interface Domain
 {
     /**
-     * The domains this one stands on.
-     *
-     * @return list<class-string<Domain>>
+     * The domains this one cannot work without, and those it has something extra for.
      */
-    public function requires(): array;
+    public function dependencies(): DependencyDeclaration;
 
     /**
      * The domain's API: the one class code outside the domain reads and writes it through.

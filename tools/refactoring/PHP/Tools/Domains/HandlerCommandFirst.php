@@ -74,7 +74,9 @@ final class HandlerCommandFirst extends RefactorTool
                     new ToolFixtureCase(
                         'The handled command is taken first.',
                         new HandlerCommandFirst(),
-                        ['tests/Fixtures/RefactorTools/HandlerCommandFirst/ShelfHandlers.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/HandlerCommandFirst/ShelfHandlers.php',
+                        ],
                     ),
                 ];
             }

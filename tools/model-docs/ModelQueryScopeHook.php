@@ -64,24 +64,47 @@ final class ModelQueryScopeHook implements ModelHookInterface
     {
         $comment = $method->documentationComment()->getOrElse('');
         $parameters = array_slice($method->parameters(), 1);
+        $imports = self::importsOf($method);
         $arguments = [];
 
         foreach ($parameters as $parameter) {
-            $arguments[] = self::typeOf($parameter, $comment).' $'.$parameter->name();
+            $arguments[] = self::typeOf($parameter, $comment, $imports).' $'.$parameter->name();
         }
 
         return $arguments;
     }
 
     /**
-     * The parameter's type as its @param line writes it, or else as declared.
+     * The classes the file of the scope imports, each in full by its short name: a scope of a trait stands in another file than the
+     * model, which may not import them.
+     *
+     * @return array<string, string>
      */
-    private static function typeOf(ReflectedParameter $parameter, string $comment): string
+    private static function importsOf(ReflectedMethod $method): array
+    {
+        $code = $method->fileName()->map(file_get_contents(...))->getOrElse('');
+
+        preg_match_all('/^use ([\w\\\\]+\\\\(\w+));$/m', (string) $code, $imports);
+
+        return array_combine($imports[2], array_map(static fn (string $class): string => '\\'.$class, $imports[1]));
+    }
+
+    /**
+     * The parameter's type as its @param line writes it, with its classes in full, or else as declared.
+     *
+     * @param  array<string, string>  $imports
+     * @return string
+     */
+    private static function typeOf(ReflectedParameter $parameter, string $comment, array $imports): string
     {
         $pattern = '/@param\s+(\S+)\s+\$'.preg_quote($parameter->name(), '/').'\b/';
 
         if (preg_match($pattern, $comment, $match) === 1) {
-            return $match[1];
+            return (string) preg_replace_callback(
+                '/(?<![\\\\\w])[A-Z]\w*/',
+                static fn (array $name): string => $imports[$name[0]] ?? $name[0],
+                $match[1],
+            );
         }
 
         $names = $parameter->type()->map(self::namesOf(...))->getOrElse([]);

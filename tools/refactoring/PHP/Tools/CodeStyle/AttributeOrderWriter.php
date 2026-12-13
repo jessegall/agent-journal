@@ -67,7 +67,9 @@ final class AttributeOrderWriter extends RefactorTool
                     new ToolFixtureCase(
                         'stacked attributes stand shortest first',
                         new AttributeOrderWriter(),
-                        ['tests/Fixtures/RefactorTools/AttributeOrders/Mark.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/AttributeOrders/Mark.php',
+                        ],
                     ),
                 ];
             }

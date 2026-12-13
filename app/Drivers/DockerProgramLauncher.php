@@ -161,7 +161,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             'name' => self::CONTAINER_PREFIX.$startId,
             'command' => self::TERMINAL_COMMAND,
             'environment' => $start->environment,
-            'hosts' => [self::JOURNAL_HOST => $this->journalAddress],
+            'hosts' => [
+                self::JOURNAL_HOST => $this->journalAddress,
+            ],
             'mounts' => [
                 Mount::from(['source' => $source, 'target' => Mount::DRIVER_STDIO_FOLDER, 'isReadOnly' => false]),
                 ...$this->loginMountsOf($start),
@@ -202,9 +204,17 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             'image' => $image->name(),
             'name' => $name,
             'command' => self::IDLE_COMMAND,
-            'hosts' => [self::JOURNAL_HOST => $this->journalAddress],
-            'mounts' => [$stdio, ...$this->loginMountsOf($start), ...$start->mounts],
-            'labels' => [self::IMAGE_LABEL => basename($image->contextFolder())],
+            'hosts' => [
+                self::JOURNAL_HOST => $this->journalAddress,
+            ],
+            'mounts' => [
+                $stdio,
+                ...$this->loginMountsOf($start),
+                ...$start->mounts,
+            ],
+            'labels' => [
+                self::IMAGE_LABEL => basename($image->contextFolder()),
+            ],
             'workingFolder' => $start->workingFolder,
         ])->withDigestLabel();
 

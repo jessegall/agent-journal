@@ -39,6 +39,15 @@ final readonly class StateTypeRegistry
     }
 
     /**
+     * Whether a domain that runs registers a state under the name. A renamed state whose saved frames keep the old name is as
+     * unknown as one of a domain that is off.
+     */
+    public function knows(string $name): bool
+    {
+        return array_any($this->all(), fn (string $class): bool => $this->hasName($class, $name));
+    }
+
+    /**
      * The name the state is stored under.
      */
     public function nameOf(ActorState $state): string
@@ -109,7 +118,7 @@ final readonly class StateTypeRegistry
     }
 
     /**
-     * Every state class the domains register.
+     * Every state class the domains register, without those that need a domain that is off.
      *
      * @return list<class-string<ActorState>>
      */
@@ -118,7 +127,7 @@ final readonly class StateTypeRegistry
         $states = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $registered = $domain->states();
+            $registered = array_values(array_filter($domain->states(), $this->domains->loads(...)));
 
             self::assertOneRootPerActorType($domain::class, $registered);
 

@@ -41,8 +41,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property Carbon $created_at
  * @property-read Inbox $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent

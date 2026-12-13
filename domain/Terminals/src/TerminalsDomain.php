@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
@@ -23,13 +24,15 @@ final readonly class TerminalsDomain implements Domain
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            ActorsDomain::class,
-            AgentsDomain::class,
-            ProjectsDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [
+                ActorsDomain::class,
+                AgentsDomain::class,
+                ProjectsDomain::class,
+            ],
+        );
     }
 
     #[Override]

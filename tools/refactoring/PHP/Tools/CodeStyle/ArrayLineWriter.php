@@ -67,7 +67,9 @@ final class ArrayLineWriter extends RefactorTool
                     new ToolFixtureCase(
                         'returned arrays open at every level, a cramped array splits and a fitting argument joins',
                         new ArrayLineWriter(),
-                        ['tests/Fixtures/RefactorTools/ArrayLines/Lists.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ArrayLines/Lists.php',
+                        ],
                     ),
                 ];
             }

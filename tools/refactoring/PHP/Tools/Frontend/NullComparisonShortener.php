@@ -69,7 +69,9 @@ final class NullComparisonShortener extends RefactorTool
                     new ToolFixtureCase(
                         'A text, an object and an item of a list are asked for themselves; a number and an unknown value keep their check.',
                         new NullComparisonShortener(),
-                        ['tests/Fixtures/RefactorTools/NullComparisons/resources/js/components/list/NoteFacts.vue'],
+                        [
+                            'tests/Fixtures/RefactorTools/NullComparisons/resources/js/components/list/NoteFacts.vue',
+                        ],
                     ),
                 ];
             }

@@ -61,7 +61,16 @@ final class CreateDraftTest extends EngineTestCase
     {
         return CreateDraftData::from([
             'dialog' => 'tasks.create',
-            'fields' => [['name' => 'title', 'label' => 'Title'], ['name' => 'brief', 'label' => 'Brief']],
+            'fields' => [
+                [
+                    'name' => 'title',
+                    'label' => 'Title',
+                ],
+                [
+                    'name' => 'brief',
+                    'label' => 'Brief',
+                ],
+            ],
             'sentence' => $sentence,
         ]);
     }

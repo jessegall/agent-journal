@@ -6,6 +6,7 @@ namespace Tests\Engine\Fixtures;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
@@ -20,11 +21,11 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
      * The labels need the boxes they name.
      */
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            TestDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [TestDomain::class],
+        );
     }
 
     #[Override]

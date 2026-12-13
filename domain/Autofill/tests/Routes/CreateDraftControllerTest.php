@@ -20,7 +20,12 @@ final class CreateDraftControllerTest extends EngineTestCase
         $response = $this->from('/tasks')->post('/drafts', [
             'dialog' => 'tasks.create',
             'sentence' => 'Fix the login page by Friday',
-            'fields' => [['name' => 'title', 'label' => 'Title']],
+            'fields' => [
+                [
+                    'name' => 'title',
+                    'label' => 'Title',
+                ],
+            ],
         ]);
 
         $draft = Draft::query()->firstOrFail();

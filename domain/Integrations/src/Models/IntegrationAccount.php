@@ -64,6 +64,8 @@ use PhpOption\Some;
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
+ * @property-read Collection<int, RepositoryImport> $newestImports
+ * @property-read int|null $newest_imports_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -73,6 +75,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(\Domain\Integrations\Enums\IntegrationProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
  */

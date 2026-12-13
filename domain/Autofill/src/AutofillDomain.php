@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Autofill;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
@@ -29,13 +30,15 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            AgentsDomain::class,
-            ChatDomain::class,
-            InboxesDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [
+                AgentsDomain::class,
+                ChatDomain::class,
+                InboxesDomain::class,
+            ],
+        );
     }
 
     #[Override]

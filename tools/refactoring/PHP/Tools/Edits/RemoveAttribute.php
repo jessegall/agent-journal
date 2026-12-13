@@ -131,7 +131,9 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'the attribute and its import go, and the other attribute stays',
                         RemoveAttribute::fromArguments(['Tests\\Fixtures\\RefactorTools\\RemoveAttribute\\Support\\Marked']),
-                        ['tests/Fixtures/RefactorTools/RemoveAttribute/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveAttribute/Shelf.php',
+                        ],
                     ),
                 ];
             }

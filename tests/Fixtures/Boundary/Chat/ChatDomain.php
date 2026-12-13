@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Chat;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Domains\Domain;
 
 final class ChatDomain extends Domain
@@ -13,8 +14,8 @@ final class ChatDomain extends Domain
         return 'A fixture domain that requires nothing.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 }

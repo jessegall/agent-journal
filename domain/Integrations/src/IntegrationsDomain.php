@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -34,12 +35,14 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
     // ----------[ Registration ]----------
 
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            ActorsDomain::class,
-            ProjectsDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [
+                ActorsDomain::class,
+                ProjectsDomain::class,
+            ],
+        );
     }
 
     #[Override]

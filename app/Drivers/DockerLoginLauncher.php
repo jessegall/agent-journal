@@ -121,7 +121,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
                 $configMount,
                 Mount::from(['source' => $replySource, 'target' => $target, 'isReadOnly' => true]),
             ],
-            'labels' => [self::LABEL => $loginId],
+            'labels' => [
+                self::LABEL => $loginId,
+            ],
         ]);
     }
 

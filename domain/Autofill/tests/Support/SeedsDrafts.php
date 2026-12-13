@@ -22,7 +22,16 @@ trait SeedsDrafts
     {
         $data = CreateDraftData::from([
             'dialog' => 'tasks.create',
-            'fields' => [['name' => 'title', 'label' => 'Title'], ['name' => 'brief', 'label' => 'Brief']],
+            'fields' => [
+                [
+                    'name' => 'title',
+                    'label' => 'Title',
+                ],
+                [
+                    'name' => 'brief',
+                    'label' => 'Brief',
+                ],
+            ],
             'sentence' => 'Fix the login page by Friday',
         ]);
 

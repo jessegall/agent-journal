@@ -167,12 +167,16 @@ final class TestNameRenamer extends RefactorTool
                     new ToolFixtureCase(
                         'a test named for its topic is renamed after the class it names',
                         new TestNameRenamer(),
-                        [self::FIXTURES.'/OrderedDispatchTest.php'],
+                        [
+                            self::FIXTURES.'/OrderedDispatchTest.php',
+                        ],
                     ),
                     new ToolFixtureCase(
                         'a well named test is left alone',
                         new TestNameRenamer(),
-                        [self::FIXTURES.'/ReflectorTest.php'],
+                        [
+                            self::FIXTURES.'/ReflectorTest.php',
+                        ],
                     ),
                 ];
             }

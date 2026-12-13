@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -12,11 +13,13 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsDomain;
 use PhpOption\None;
 
 /**
  * Puts a question an agent asked in the chat the agent works in, where it is drawn as a card to answer.
  */
+#[RequiresOptionalDomain(QuestionsDomain::class)]
 final readonly class MarkCreatedQuestion
 {
     public function __construct(private CurrentInbox $inbox, private CommandBus $commands) {}

@@ -148,7 +148,9 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'each named type gets the tag in its doc comment, and an anonymous class none',
                         AddDocumentTag::fromArguments(['@deprecated']),
-                        ['tests/Fixtures/RefactorTools/AddDocTag/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/AddDocTag/Shelf.php',
+                        ],
                     ),
                 ];
             }

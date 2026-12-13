@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
@@ -17,6 +19,7 @@ use Override;
  *
  * @implements PageResolver<ScriptChatStartData>
  */
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class ScriptChatStartDataResolver implements PageResolver
 {
     private const string NO_ACCOUNT = 'Add an account first, so an agent has something to run on.';

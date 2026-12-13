@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Domains\DependencyDeclaration;
 use Override;
 
 /**
@@ -15,8 +16,10 @@ final readonly class CircleFirstDomain extends CircleTestDomain
      * Requires the second domain of the circle.
      */
     #[Override]
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [CircleSecondDomain::class];
+        return new DependencyDeclaration(
+            required: [CircleSecondDomain::class],
+        );
     }
 }

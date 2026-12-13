@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -15,9 +16,11 @@ use Domain\Chat\Support\ScriptEditorProfile;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\ScriptsDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class StartScriptChatController
 {
     public function __construct(

@@ -74,7 +74,9 @@ final class TasksRootStateTest extends EngineTestCase
             'Stop',
             '',
             None::create(),
-            ['stop_hook_active' => $isAfterRefusal],
+            [
+                'stop_hook_active' => $isAfterRefusal,
+            ],
             ToolType::Other,
             None::create(),
         );

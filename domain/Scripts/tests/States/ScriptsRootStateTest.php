@@ -52,7 +52,10 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => 'Which database?',
             'context' => 'It must hold text.',
-            'options' => ['One', 'Two'],
+            'options' => [
+                'One',
+                'Two',
+            ],
         ]));
 
         $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_TASK, 'actor_id' => $agent->id]);

@@ -66,7 +66,9 @@ final class JournalBaseSwitcher extends RefactorTool
                     new ToolFixtureCase(
                         'each class on Spatie\'s Data, Dto or Resource moves to the journal\'s base',
                         new JournalBaseSwitcher(),
-                        ['tests/Fixtures/RefactorTools/JournalBases/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/JournalBases/Shelf.php',
+                        ],
                     ),
                 ];
             }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\BadSettings;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Settings\Contracts\SettingsDefinition;
 use App\Deprecated\Settings\Contracts\SettingsProvider;
 use App\Deprecated\Settings\Declarations\SettingGroup;
@@ -18,9 +19,9 @@ final class BadSettingsDomain extends Domain implements SettingsProvider
         return 'A fixture domain whose setting key is not allowed.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function settings(): SettingsDefinition

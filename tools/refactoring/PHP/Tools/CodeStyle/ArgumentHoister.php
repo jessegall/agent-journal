@@ -861,7 +861,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'a built string argument moves into a variable named after its parameter, one with no good name and a plain call stay',
                         new ArgumentHoister(),
-                        ['tests/Fixtures/RefactorTools/HoistArguments/Labels.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/HoistArguments/Labels.php',
+                        ],
                     ),
                 ];
             }

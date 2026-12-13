@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Chat\Http\Resolvers\ScriptChatStartDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A script with the box beside its editor whose first message starts a chat about it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final class ScriptChatStartPage extends ScriptPanelPageLayout
 {
     public const string ROUTE = '/scripts/{script}/chat/start';

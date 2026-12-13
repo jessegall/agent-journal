@@ -50,6 +50,8 @@ use PhpOption\Option;
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
  * @property-read int|null $messages_count
+ * @property-read Collection<int, Message> $newestMessages
+ * @property-read int|null $newest_messages_count
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, Upload> $uploads

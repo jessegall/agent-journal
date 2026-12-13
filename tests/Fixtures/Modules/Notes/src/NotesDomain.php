@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Assignments\Contracts\AssignableContributor;
 use App\Deprecated\Bus\CommandScope;
 use App\Deprecated\Bus\Contracts\CommandMiddlewareProvider;
@@ -90,9 +91,11 @@ final class NotesDomain extends Domain implements
         return 'Notes an agent writes while it works: a module outside the domain folder.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [DispatchFixtureDomain::class, RulesDomain::class];
+        return new DependencyDeclaration(
+            required: [DispatchFixtureDomain::class, RulesDomain::class],
+        );
     }
 
     public function linkRecords(): array

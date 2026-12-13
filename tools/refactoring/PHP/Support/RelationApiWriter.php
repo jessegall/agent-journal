@@ -325,31 +325,46 @@ final class RelationApiWriter
         return [
             $records => $this->method(
                 "The records of {$relation}(), in its order.",
-                [...$tags, "@return Collection<int, {$related}>"],
+                [
+                    ...$tags,
+                    "@return Collection<int, {$related}>",
+                ],
                 self::signatureOf($records, $signature, 'Collection'),
                 "{$query}->get()",
             ),
             $first => $this->method(
                 "The first record of {$relation}(); none when it holds none.",
-                [...$tags, "@return Option<{$related}>"],
+                [
+                    ...$tags,
+                    "@return Option<{$related}>",
+                ],
                 self::signatureOf($first, $signature, 'Option'),
                 "{$query}->option()",
             ),
             $ids => $this->method(
                 "The ids of the records of {$relation}(), in its order.",
-                [...$tags, '@return list<string>'],
+                [
+                    ...$tags,
+                    '@return list<string>',
+                ],
                 self::signatureOf($ids, $signature, 'array'),
                 "{$query}->pluck('id')->values()->all()",
             ),
             $has => $this->method(
                 "Whether {$relation}() holds any record.",
-                [...$tags, '@return bool'],
+                [
+                    ...$tags,
+                    '@return bool',
+                ],
                 self::signatureOf($has, $signature, 'bool'),
                 "{$query}->exists()",
             ),
             $count => $this->method(
                 "How many records {$relation}() holds.",
-                [...$tags, '@return int'],
+                [
+                    ...$tags,
+                    '@return int',
+                ],
                 self::signatureOf($count, $signature, 'int'),
                 "{$query}->count()",
             ),
@@ -372,19 +387,26 @@ final class RelationApiWriter
         return [
             "get{$record}" => $this->method(
                 "The {$one} with this id; refused when the record does not have it.",
-                ["@return {$related}"],
+                [
+                    "@return {$related}",
+                ],
                 "get{$record}(string \$id): {$related}",
                 "{$query}->findOrFail(\$id)",
             ),
             "get{$records}" => $this->method(
                 "The {$many} of the record with these ids.",
-                ['@param  list<string>  $ids', "@return Collection<int, {$related}>"],
+                [
+                    '@param  list<string>  $ids',
+                    "@return Collection<int, {$related}>",
+                ],
                 "get{$records}(array \$ids): Collection",
                 "{$query}->findMany(\$ids)",
             ),
             "has{$record}" => $this->method(
                 "Whether the record has the {$one} with this id.",
-                ['@return bool'],
+                [
+                    '@return bool',
+                ],
                 "has{$record}(string \$id): bool",
                 "{$query}->whereKey(\$id)->exists()",
             ),
@@ -405,19 +427,25 @@ final class RelationApiWriter
         return [
             "get{$record}" => $this->method(
                 "The record's {$words}; refused when it has none.",
-                ["@return {$related}"],
+                [
+                    "@return {$related}",
+                ],
                 "get{$record}(): {$related}",
                 "{$query}->firstOrFail()",
             ),
             "find{$record}" => $this->method(
                 "The record's {$words}; none when it has none.",
-                ["@return Option<{$related}>"],
+                [
+                    "@return Option<{$related}>",
+                ],
                 "find{$record}(): Option",
                 "{$query}->option()",
             ),
             "has{$record}" => $this->method(
                 "Whether the record has its {$words}.",
-                ['@return bool'],
+                [
+                    '@return bool',
+                ],
                 "has{$record}(): bool",
                 "{$query}->exists()",
             ),

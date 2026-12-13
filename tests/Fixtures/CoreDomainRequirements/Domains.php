@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CoreDomainRequirements\Core\Stables;
 
+use App\Engine\Domains\DependencyDeclaration;
 use Tests\Fixtures\CoreDomainRequirements\Core\Fields\FieldsDomain;
 use Tests\Fixtures\CoreDomainRequirements\Zebras\ZebrasDomain;
 
 final class StablesDomain
 {
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [
-            ZebrasDomain::class,
-            FieldsDomain::class,
-        ];
+        return new DependencyDeclaration(
+            required: [
+                ZebrasDomain::class,
+                FieldsDomain::class,
+            ],
+        );
     }
 }

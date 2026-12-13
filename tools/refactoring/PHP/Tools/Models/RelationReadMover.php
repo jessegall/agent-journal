@@ -329,7 +329,9 @@ final class RelationReadMover extends RefactorTool
             'flags' => Modifiers::PUBLIC,
             'params' => array_map(static fn (Param $parameter): Param => clone $parameter, $parameters),
             'returnType' => $base->returnType,
-            'stmts' => [new Return_($read->var)],
+            'stmts' => [
+                new Return_($read->var),
+            ],
         ]);
 
         $added->setDocComment(new Doc($this->commentOf($method, $base, $relation, $read, $parameters)));
@@ -393,7 +395,10 @@ final class RelationReadMover extends RefactorTool
                     new ToolFixtureCase(
                         'A chain before a read becomes a relation; a closure, a local and a finder of the model stay.',
                         new RelationReadMover(),
-                        [self::FOLDER.'/Shelf.php', self::FOLDER.'/ShelfReader.php'],
+                        [
+                            self::FOLDER.'/Shelf.php',
+                            self::FOLDER.'/ShelfReader.php',
+                        ],
                     ),
                 ];
             }

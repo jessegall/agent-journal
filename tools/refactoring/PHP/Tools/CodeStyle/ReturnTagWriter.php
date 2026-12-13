@@ -143,7 +143,9 @@ final class ReturnTagWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Each tagged doc comment without a return line gets one from the return type.',
                         new ReturnTagWriter(),
-                        ['tests/Fixtures/RefactorTools/ReturnTags/Shelf.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ReturnTags/Shelf.php',
+                        ],
                     ),
                 ];
             }

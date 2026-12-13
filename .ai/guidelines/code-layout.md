@@ -13,7 +13,8 @@
   and a return always stand apart (`StatementSpacingValidator`, `php tools/refactor statement-spacing --apply`).
 - A method parameter its body never reads goes, with its argument at every call; an inherited signature, a listener's handle and a state's hook keep theirs (`UnusedParameterValidator`, `php tools/refactor remove-unused-parameters --apply`).
 - A returned or yielded array opens one item per line at every level, even with one item; any other array of two or
-  more items that share a line goes one to a line, and an argument that fits its line once joined stands on one line
+  more items that share a line goes one to a line, and an argument that fits its line once joined stands on one line. In a
+  call or an array whose values stand on lines of their own, an array that is such a value opens too, also with one item
   (`ArrayLineValidator`, `php tools/refactor array-lines --apply`).
 - A returned or yielded call stands on one line when the whole statement fits in 120 characters and no call in it takes
   more than five arguments; else its arguments go one per line. A chain over several lines and a call with an array, a

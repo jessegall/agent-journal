@@ -137,7 +137,9 @@ final class DeleteActionWriter extends RefactorTool
         $method = new ClassMethod(new Identifier('recordActions'), [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Name(ClassNameText::shortName(self::ACTIONS)),
-            'stmts' => [new Return_($call)],
+            'stmts' => [
+                new Return_($call),
+            ],
         ]);
 
         $words = Str::lower(Str::headline($short));

@@ -144,7 +144,9 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
                         CallArgumentAdder::fromArguments([
                             'Tests\\Fixtures\\RefactorTools\\AddCallArguments\\Shelf::label=\'oak\'',
                         ]),
-                        ['tests/Fixtures/RefactorTools/AddCallArguments/Library.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/AddCallArguments/Library.php',
+                        ],
                     ),
                 ];
             }

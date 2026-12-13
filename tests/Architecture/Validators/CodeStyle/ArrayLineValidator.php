@@ -26,7 +26,7 @@ final readonly class ArrayLineValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'array-lines:1';
+        return 'array-lines:2';
     }
 
     /**

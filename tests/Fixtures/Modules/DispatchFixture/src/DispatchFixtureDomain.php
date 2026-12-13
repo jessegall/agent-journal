@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture;
 
+use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Bus\CommandScope;
 use App\Deprecated\Bus\Contracts\CommandMiddlewareProvider;
 use App\Deprecated\Bus\Contracts\CommandProvider;
@@ -28,9 +29,9 @@ final class DispatchFixtureDomain extends Domain implements CommandMiddlewarePro
         return 'A second module outside the domain folder that exercises command ownership and dispatch.';
     }
 
-    public function requires(): array
+    public function dependencies(): DependencyDeclaration
     {
-        return [];
+        return new DependencyDeclaration();
     }
 
     public function commands(): array

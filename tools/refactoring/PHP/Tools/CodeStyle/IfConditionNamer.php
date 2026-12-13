@@ -279,7 +279,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             'flags' => $flags,
             'params' => $parameters,
             'returnType' => new Identifier('bool'),
-            'stmts' => [new Return_($result)],
+            'stmts' => [
+                new Return_($result),
+            ],
         ]);
 
         $tags = [
