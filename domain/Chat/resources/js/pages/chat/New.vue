@@ -115,6 +115,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <SettingItem
+                        v-if="form.projects.length"
                         v-slot="{ titleId }"
                         compact
                         width="medium"

@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
@@ -32,6 +33,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\Setups\FolderSetupOption;
+use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
@@ -43,7 +45,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, SetupOptionProvider
+final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvider, ScheduledJobProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -165,5 +167,11 @@ final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, Set
             ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
             ScheduledJob::from(['job' => ReadFolderAccess::class, 'minutes' => 1]),
         ];
+    }
+
+    #[Override]
+    public function projectChoiceSource(): string
+    {
+        return StoredProjectChoiceSource::class;
     }
 }

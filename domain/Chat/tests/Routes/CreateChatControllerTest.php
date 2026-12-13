@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Testing\Attributes\Tests;
@@ -16,6 +17,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
+use Domain\Projects\ProjectsDomain;
 
 #[Tests(CreateChatController::class)]
 final class CreateChatControllerTest extends EngineTestCase
@@ -72,5 +74,57 @@ final class CreateChatControllerTest extends EngineTestCase
             $agent->model,
             $agent->effort,
         ]);
+    }
+
+    public function test_a_project_that_is_not_among_the_choices_is_refused_before_an_agent_is_made(): void
+    {
+        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
+        $this->actor();
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
+
+        $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
+
+        $this->withExceptionHandling()->post('/chats', [
+            'label' => self::LABEL,
+            'account' => self::ACCOUNT,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'project' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+        ])->assertSessionHasErrors('project');
+
+        $this->assertDatabaseCount('agents', 0);
+    }
+
+    public function test_without_projects_a_chat_still_starts(): void
+    {
+        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [ProjectsDomain::class]))]);
+
+        $this->app->forgetInstance(DomainRegistry::class);
+
+        $viewer = $this->actor();
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
+
+        $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
+
+        $this->post('/chats', [
+            'label' => self::LABEL,
+            'account' => self::ACCOUNT,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+        ]);
+
+        $this->assertCount(1, $this->domain(InboxesApi::class)->forActor($viewer));
     }
 }

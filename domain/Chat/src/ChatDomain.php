@@ -99,9 +99,9 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 AgentsDomain::class,
                 ActorsDomain::class,
                 ProfilesDomain::class,
-                ProjectsDomain::class,
             ],
             optional: [
+                ProjectsDomain::class,
                 QuestionsDomain::class,
                 ScriptsDomain::class,
                 DocumentsDomain::class,

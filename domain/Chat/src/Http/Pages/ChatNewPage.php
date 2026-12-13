@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
+use App\Http\ProjectChoices\ProjectChoiceReader;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
-use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -30,8 +29,11 @@ final class ChatNewPage extends PageObject
     #[Hidden, FromContainer(ProfilesApi::class)]
     public ProfilesApi $profiles;
 
-    #[Hidden, FromContainer(ProjectsApi::class)]
-    public ProjectsApi $projects;
+    #[Hidden, FromContainer(ProjectChoiceReader::class)]
+    public ProjectChoiceReader $projectChoices;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
 
     /**
      * The page's title, as the shell shows it.
@@ -66,7 +68,7 @@ final class ChatNewPage extends PageObject
         $profileModels = $this->profiles->all();
         $profiles = $profileModels->all();
         $defaultProfile = $this->profiles->shippedDefault()->map(static fn (Profile $profile): string => $profile->id);
-        $projects = $this->projects->all()->map(self::projectOption(...))->all();
+        $projects = $this->projectChoices->choicesFor($this->current->actor());
         $accounts = Account::query()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');
@@ -81,7 +83,7 @@ final class ChatNewPage extends PageObject
             ->defaultProfile($defaultProfile)
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
-            ->projects(array_values($projects))
+            ->projects($projects)
             ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
             ->modelLabel(__('chat.pages.new.form_of.model_label'))
@@ -92,13 +94,5 @@ final class ChatNewPage extends PageObject
             ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->url($url)
             ->build();
-    }
-
-    /**
-     * The choice of a project.
-     */
-    private static function projectOption(Project $project): CreationOptionData
-    {
-        return CreationOptionData::from(['value' => $project->id, 'label' => $project->name]);
     }
 }

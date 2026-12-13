@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Engine\Actors\CurrentActor;
+use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Chat\Data\CreateChatData;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use PhpOption\Option;
 
 /**
@@ -19,7 +23,7 @@ final class CreateChatRequest extends FormRequest
     /**
      * The rules the new chat's choices follow.
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string|In>>
      */
     public function rules(): array
     {
@@ -46,6 +50,7 @@ final class CreateChatRequest extends FormRequest
             'project' => [
                 'nullable',
                 'string',
+                Rule::in($this->projectChoiceIds()),
             ],
             'profile' => [
                 'nullable',
@@ -92,5 +97,17 @@ final class CreateChatRequest extends FormRequest
     public function profileId(): Option
     {
         return $this->optionalString('profile');
+    }
+
+    /**
+     * The ids of the projects the actor can choose; none while no domain offers projects.
+     *
+     * @return list<string>
+     */
+    private function projectChoiceIds(): array
+    {
+        $choices = $this->container->make(ProjectChoiceReader::class)->choicesFor($this->container->make(CurrentActor::class)->actor());
+
+        return array_column($choices, 'value');
     }
 }
