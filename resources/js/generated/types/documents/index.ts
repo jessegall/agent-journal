@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateDocumentData = {
 readonly title: string,
 readonly abstract: string,
@@ -19,7 +19,7 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
-readonly hasActions: boolean,
+readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
 export type DocumentReaderData = {
@@ -55,7 +55,6 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
@@ -66,7 +65,6 @@ export type DocumentsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
@@ -76,7 +74,6 @@ export type DocumentsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,

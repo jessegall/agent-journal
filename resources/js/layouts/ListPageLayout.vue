@@ -18,7 +18,7 @@ import type {
     ListPageItemData,
     ListResultsData,
     PageActionData,
-    RecordActionsData,
+    MenuReplyData,
 } from "@/generated/types/core";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
@@ -59,7 +59,7 @@ const searchWords = ref(props.filters.search?.words ?? "");
 // ----------[ Composables ]----------
 
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
-const recordActions = useProp<RecordActionsData | undefined>("recordActions");
+const menuReply = useProp<MenuReplyData | undefined>("menuReply");
 
 // ----------[ Computed ]----------
 
@@ -90,7 +90,7 @@ watch(
 // ----------[ Methods ]----------
 
 function openDialog(action: PageActionData): void {
-    const forms = [...props.frame.forms, ...(recordActions.value.value?.forms ?? [])];
+    const forms = [...props.frame.forms, ...(menuReply.value.value?.menu?.forms ?? [])];
     const named = forms.find((form) => form.dialog === action.dialog);
 
     if (named === undefined) {

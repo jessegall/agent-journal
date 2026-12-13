@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -13,7 +13,6 @@ export type MemoryIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
@@ -27,14 +26,13 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
-readonly hasActions: boolean,
+readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
 export type MemoryPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
@@ -66,7 +64,6 @@ reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,

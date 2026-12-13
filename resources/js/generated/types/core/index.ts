@@ -56,6 +56,7 @@ viewer?: ViewerData,
 shell?: ShellData,
 navigation: NavigationData,
 searchResults: SearchResultData[],
+menuReply?: MenuReplyData,
 drivers: Record<string, any>[],
 startAccounts: Record<string, any>[],
 projects: Record<string, any>[],
@@ -528,14 +529,13 @@ readonly href: string,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
-readonly hasActions: boolean,
+readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
@@ -609,6 +609,19 @@ readonly items: MenuItemData[],
 readonly disabledReason: string | null,
 readonly dangerous: boolean,
 readonly shortcut: string | null,
+};
+export type MenuReplyData = {
+readonly opening: string,
+readonly key: string,
+readonly subject: string,
+readonly status: MenuReplyStatus,
+readonly menu: MenuData | null,
+};
+export type MenuReplyStatus = 'ready' | 'unavailable';
+export type MenuRequest = {
+readonly key: string,
+readonly subject: string,
+readonly actor: undefined,
 };
 export type Mount = {
 readonly type: MountType,
@@ -942,7 +955,6 @@ export type SetupsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
-recordActions?: RecordActionsData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,

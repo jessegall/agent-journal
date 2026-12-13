@@ -6,11 +6,13 @@ namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
+use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
+use App\Http\Menus\Data\MenuReplyData;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
@@ -46,6 +48,12 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     #[DataCollectionOf(SearchResultData::class)]
     #[DataResolver(SearchResultsResolver::class)]
     public OptionalProp|array $searchResults;
+
+    /**
+     * The menu one opening asks for, read only when a menu opens.
+     */
+    #[DataResolver(MenuReplyResolver::class)]
+    public OptionalProp|MenuReplyData $menuReply;
 
     /**
      * The drivers an agent may start on; none until drivers are rebuilt as a page part.

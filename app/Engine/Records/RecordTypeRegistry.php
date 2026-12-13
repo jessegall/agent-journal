@@ -10,6 +10,9 @@ use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
@@ -37,13 +40,23 @@ final readonly class RecordTypeRegistry
      */
     public function classOf(string $type): string
     {
+        return $this->findClassOf($type)->getOrThrow(RecordTypeUnknown::for($type));
+    }
+
+    /**
+     * The class of the records of a type; none for a type no domain offers.
+     *
+     * @return Option<class-string<RootModel>>
+     */
+    public function findClassOf(string $type): Option
+    {
         $class = Relation::getMorphedModel($type);
 
         if ($this->isNotRootModel($class)) {
-            throw RecordTypeUnknown::for($type);
+            return None::create();
         }
 
-        return $class;
+        return new Some($class);
     }
 
     /**

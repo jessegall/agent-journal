@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Menus;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordReference;
+use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Contracts\LazyMenu;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Pages\Contracts\ActionableRecord;
+use Illuminate\Database\Eloquent\Model;
+use Override;
+use PhpOption\Option;
+
+/**
+ * The menu of one record: its leading actions, the others, and its delete last, with the forms they open.
+ */
+final readonly class RecordMenu implements ContextMenu, LazyMenu
+{
+    public const string KEY = 'record';
+
+    public function __construct(private VisibleRecordReader $records) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function key(): string
+    {
+        return self::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function open(MenuRequest $request): Option
+    {
+        $record = RecordReference::findInText($request->subject)->flatMap(fn (RecordReference $reference): Option => $this->records->find($reference, $request->actor));
+
+        return $record->map(self::ofRecord(...));
+    }
+
+    /**
+     * The menu of the record; an empty one for a record without actions.
+     */
+    public static function ofRecord(Model $record): MenuData
+    {
+        $subject = self::subjectOf($record);
+
+        if (! $record instanceof ActionableRecord) {
+            return MenuData::forSubject(self::KEY, $subject, []);
+        }
+
+        $actions = $record->recordActions();
+
+        return MenuData::forSubject(self::KEY, $subject, [
+            MenuGroupData::ofActions('primary', $actions->primaryActions),
+            MenuGroupData::ofActions('related', $actions->actions),
+            MenuGroupData::ofDelete($actions->delete),
+        ], $actions->forms);
+    }
+
+    /**
+     * The mark of the record's menu, such as record/document:42; none for a record without actions.
+     */
+    public static function markOf(Model $record): string|null
+    {
+        if (! $record instanceof ActionableRecord) {
+            return null;
+        }
+
+        return self::KEY.'/'.self::subjectOf($record);
+    }
+
+    /**
+     * The record as text, such as document:42.
+     */
+    private static function subjectOf(Model $record): string
+    {
+        if ($record instanceof RootModel) {
+            return RecordReference::of($record)->toText();
+        }
+
+        return (string) $record->getKey();
+    }
+}

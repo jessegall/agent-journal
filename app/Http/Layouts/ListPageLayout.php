@@ -23,13 +23,12 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\RecordActionsData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
-use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
@@ -76,8 +75,6 @@ abstract class ListPageLayout extends PageObject
     /**
      * The request value that names the record a context menu opened on.
      */
-    private const string RECORD_PARAMETER = 'record';
-
     /**
      * The first part of every domain class's namespace; the second names the domain's folder.
      */
@@ -109,14 +106,6 @@ abstract class ListPageLayout extends PageObject
     #[Computed]
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
-    }
-
-    /**
-     * The actions of the record a context menu opened on, read only when the menu asks for them.
-     */
-    #[Computed]
-    public OptionalProp|RecordActionsData $recordActions {
-        get => new OptionalProp($this->readRecordActions(...));
     }
 
     /**
@@ -359,36 +348,13 @@ abstract class ListPageLayout extends PageObject
     private function itemWithActionsOf(Model $record): ListPageItemData
     {
         $item = $this->itemOf($record);
+        $mark = RecordMenu::markOf($record);
 
-        if ($record instanceof ActionableRecord) {
-            return $item->withActions();
+        if ($mark !== null) {
+            return $item->withContextMenu($mark);
         }
 
         return $item;
-    }
-
-    /**
-     * The actions of the listed record the request names; none for a record that offers none.
-     */
-    private function readRecordActions(): RecordActionsData
-    {
-        $key = $this->layoutRequest->string(self::RECORD_PARAMETER)->toString();
-
-        $actions = $this->query()->find($key)->map(self::actionsOf(...));
-
-        return $actions->getOrElse(RecordActionsData::of([]));
-    }
-
-    /**
-     * The actions the record offers; none for a record without actions of its own.
-     */
-    private static function actionsOf(Model $record): RecordActionsData
-    {
-        if ($record instanceof ActionableRecord) {
-            return $record->recordActions();
-        }
-
-        return RecordActionsData::of([]);
     }
 
     /**

@@ -12,7 +12,7 @@ const item: ChatListItemData = {
     icon: "speech",
     mark: null,
     markLabel: null,
-    hasActions: false,
+    contextMenu: null,
     actions: [],
     count: 3,
 };

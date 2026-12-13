@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Menus;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\DomainRegistry;
+use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Contracts\ContextMenuProvider;
+use App\Http\Menus\Contracts\LazyMenu;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuReplyData;
+use App\Http\Menus\Exceptions\ContextMenuRefused;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Every menu by its key: the core's and those the enabled domains add.
+ */
+final readonly class ContextMenuRegistry
+{
+    private const array CORE_MENUS = [
+        RecordMenu::class,
+    ];
+
+    public function __construct(private DomainRegistry $domains, private Container $container) {}
+
+    /**
+     * The menu of the key; none when no menu has it.
+     *
+     * @return Option<ContextMenu>
+     */
+    public function get(string $key): Option
+    {
+        $classes = $this->classesByKey();
+
+        return Option::fromValue($classes[$key] ?? null)->map(fn (string $class): ContextMenu => $this->container->make($class));
+    }
+
+    /**
+     * The menu the request opens; none for an unknown key, a menu that comes with its page, or a subject the actor may not
+     * open.
+     *
+     * @return Option<MenuData>
+     */
+    public function open(MenuRequest $request): Option
+    {
+        foreach ($this->get($request->key) as $menu) {
+            if ($menu instanceof LazyMenu) {
+                return $menu->open($request);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The answer to one opening of the menu a mark names, such as record/document:42; a mark without a key and a subject is
+     * unavailable.
+     */
+    public function replyTo(string $opening, string $mark, Actor $actor): MenuReplyData
+    {
+        $request = self::requestOf($mark, $actor);
+        $menu = $this->menuFor($request);
+
+        return $menu->map(static fn (MenuData $found): MenuReplyData => MenuReplyData::ready($opening, $request->key, $request->subject, $found))
+            ->getOrCall(static fn (): MenuReplyData => MenuReplyData::unavailable($opening, $request->key, $request->subject));
+    }
+
+    /**
+     * The class of every menu by its key; two menus of one key are refused, naming both.
+     *
+     * @return array<string, class-string<ContextMenu>>
+     */
+    private function classesByKey(): array
+    {
+        $provided = $this->domains->classesOf(ContextMenuProvider::class, static fn (ContextMenuProvider $domain): array => $domain->contextMenus());
+        $classes = [];
+
+        foreach ([
+            ...self::CORE_MENUS,
+            ...$provided,
+        ] as $class) {
+            $key = $class::key();
+
+            if (isset($classes[$key])) {
+                throw ContextMenuRefused::duplicateKey($key, $classes[$key], $class);
+            }
+
+            $classes[$key] = $class;
+        }
+
+        return $classes;
+    }
+
+    /**
+     * The request a mark makes: its key before the first slash, its subject after it, decoded once; no subject without a
+     * slash.
+     */
+    private static function requestOf(string $mark, Actor $actor): MenuRequest
+    {
+        $key = Str::before($mark, '/');
+        $subject = self::subjectOf($mark);
+
+        return MenuRequest::from(['key' => $key, 'subject' => $subject, 'actor' => $actor]);
+    }
+
+    /**
+     * The menu the request opens; none for a request without a key or a subject.
+     *
+     * @return Option<MenuData>
+     */
+    private function menuFor(MenuRequest $request): Option
+    {
+        $isIncomplete = $request->key === '' || $request->subject === '';
+
+        if ($isIncomplete) {
+            return None::create();
+        }
+
+        return $this->open($request);
+    }
+
+    /**
+     * The subject of a mark after its first slash, decoded once; none without a slash.
+     */
+    private static function subjectOf(string $mark): string
+    {
+        if (! str_contains($mark, '/')) {
+            return '';
+        }
+
+        return rawurldecode(Str::after($mark, '/'));
+    }
+}

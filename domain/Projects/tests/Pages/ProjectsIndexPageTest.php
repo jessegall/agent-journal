@@ -54,17 +54,18 @@ final class ProjectsIndexPageTest extends EngineTestCase
     {
         $project = $this->project();
 
-        $this->get("/projects?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.hasActions', true)
-            ->missing('recordActions')
-            ->reloadOnly('recordActions', fn (AssertableInertia $reload) => $reload
-                ->where('recordActions.forms.0.dialog', 'projects.connect')
-                ->where('recordActions.forms.1.dialog', 'projects.link')
-                ->where('recordActions.actions.0.label', __('projects.actions.check_files'))
-                ->where('recordActions.actions.3.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-                ->where('recordActions.delete.label', 'Delete')
-                ->where('recordActions.delete.isDangerous', true)
-                ->where('recordActions.delete.method', 'post')));
+        $mark = "record/project:{$project->id}";
+
+        $this->get("/projects?menuTarget={$mark}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.contextMenu', $mark)
+            ->missing('menuReply')
+            ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.opening', 'first')
+                ->where('menuReply.status', 'ready')
+                ->where('menuReply.menu.forms.0.dialog', 'projects.connect')
+                ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
+                ->where('menuReply.menu.groups.2.key', 'delete')
+                ->where('menuReply.menu.groups.2.items.0.dangerous', true)));
     }
 
     private function project(): ProjectResource

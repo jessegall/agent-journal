@@ -27,7 +27,7 @@ const props = withDefaults(
 
 // ----------[ Computed ]----------
 
-const offersActions = computed(() => props.item.hasActions || props.item.actions.length > 0);
+const offersActions = computed(() => props.item.contextMenu !== null || props.item.actions.length > 0);
 </script>
 
 <template>
@@ -37,7 +37,7 @@ const offersActions = computed(() => props.item.hasActions || props.item.actions
         class="block"
         preserve-scroll
         :data-list-page-row="item.key"
-        :data-context-menu="item.hasActions ? item.key : undefined"
+        :data-context-menu="item.contextMenu ?? undefined"
     >
         <ListItem variant="two" :opens="Boolean(item.href)" :static="!item.href" :selected="selected">
             <template v-if="item.icon || $slots.lead" #lead>
@@ -60,7 +60,7 @@ const offersActions = computed(() => props.item.hasActions || props.item.actions
                     <template v-for="action in item.actions" :key="action.label">
                         <PageActionButton :action="action" data-list-item-action />
                     </template>
-                    <template v-if="item.hasActions"><ItemMenuButton /></template>
+                    <template v-if="item.contextMenu"><ItemMenuButton /></template>
                 </slot>
             </template>
         </ListItem>

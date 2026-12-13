@@ -32,7 +32,7 @@ const rows: ListPageItemData[] = [
         icon: "agents",
         mark: null,
         markLabel: null,
-        hasActions: false,
+        contextMenu: null,
         actions: [],
     },
     {
@@ -43,7 +43,7 @@ const rows: ListPageItemData[] = [
         icon: "agents",
         mark: "failed",
         markLabel: "Failed",
-        hasActions: false,
+        contextMenu: null,
         actions: [],
     },
 ];

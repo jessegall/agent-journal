@@ -6,6 +6,9 @@ namespace App\Engine\Records;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Exceptions\RecordReferenceMalformed;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A record of any domain named by its type and id, written type:id.
@@ -21,13 +24,23 @@ final readonly class RecordReference
      */
     public static function fromText(string $text): self
     {
+        return self::findInText($text)->getOrThrow(RecordReferenceMalformed::for($text));
+    }
+
+    /**
+     * The reference a text such as note:01J... writes; none for a text that writes no reference.
+     *
+     * @return Option<self>
+     */
+    public static function findInText(string $text): Option
+    {
         $segments = explode(self::SEPARATOR, $text, 2);
 
         if (self::isNotTwoSegments($segments)) {
-            throw RecordReferenceMalformed::for($text);
+            return None::create();
         }
 
-        return new self($segments[0], $segments[1]);
+        return new Some(new self($segments[0], $segments[1]));
     }
 
     /**

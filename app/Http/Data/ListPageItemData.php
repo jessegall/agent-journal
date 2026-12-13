@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -14,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * such as busy or done, whether its record offers actions in a context menu, and the actions drawn on the item itself.
  */
 #[TypeScript]
-class ListPageItemData extends JournalData
+class ListPageItemData extends JournalData implements Contextual
 {
     /**
      * @param  list<PageActionData>  $actions
@@ -27,7 +28,7 @@ class ListPageItemData extends JournalData
         public readonly Icon $icon,
         public readonly string|null $mark = null,
         public readonly string|null $markLabel = null,
-        public readonly bool $hasActions = false,
+        public readonly string|null $contextMenu = null,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
     ) {}
@@ -57,10 +58,10 @@ class ListPageItemData extends JournalData
     }
 
     /**
-     * The item whose record offers actions, read when its context menu opens.
+     * The item with the mark of its menu.
      */
-    public function withActions(): static
+    public function withContextMenu(string $mark): static
     {
-        return clone ($this, ['hasActions' => true]);
+        return clone ($this, ['contextMenu' => $mark]);
     }
 }

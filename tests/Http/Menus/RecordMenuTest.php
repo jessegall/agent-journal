@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http\Menus;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\MenuRequest;
+use App\Http\Menus\RecordMenu;
+use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\DocumentsApi;
+use Domain\Documents\Http\DocumentFormFactory;
+use PhpOption\Option;
+
+#[EngineTest(RecordMenu::class)]
+final class RecordMenuTest extends EngineTestCase
+{
+    public function test_a_document_gives_edit_first_and_delete_last(): void
+    {
+        $actor = $this->actor();
+
+        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
+            'title' => 'Plan',
+            'abstract' => 'What we do next.',
+            'body' => '# Plan',
+        ]));
+
+        $menu = $this->open("document:{$document->id}", $actor)->get();
+        $groups = $menu->toArray()['groups'];
+
+        $this->assertSame(DocumentFormFactory::EDIT, $groups[0]['items'][0]['label']);
+        $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
+    }
+
+    public function test_an_inbox_its_member_hid_still_gives_its_menu(): void
+    {
+        $actor = $this->actor();
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Notes']), [$actor]);
+
+        $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
+
+        $this->assertTrue($this->open("inbox:{$inbox->id}", $actor)->isDefined());
+    }
+
+    public function test_what_the_actor_cannot_see_is_unavailable(): void
+    {
+        $member = $this->actor();
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Notes']), [$member]);
+        $stranger = $this->newActor();
+
+        $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isEmpty());
+        $this->assertTrue($this->open('no-reference', $member)->isEmpty());
+        $this->assertTrue($this->open('planet:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
+        $this->assertTrue($this->open('inbox:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
+    }
+
+    /**
+     * The record menu of the subject, as the actor opens it.
+     *
+     * @return Option<MenuData>
+     */
+    private function open(string $subject, Actor $actor): Option
+    {
+        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $actor]);
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request);
+    }
+}

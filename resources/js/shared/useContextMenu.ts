@@ -1,6 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { ref, shallowRef } from "vue";
-import type { PageActionData, RecordActionsData } from "@/generated/types/core";
+import type { MenuData, MenuReplyData, PageActionData, PageMenuActionData } from "@/generated/types/core";
 
 /**
  * An item opened for its context menu: the key of its record and the element that carries it.
@@ -34,27 +34,38 @@ export function surfaceOf(event: Event): ContextSurface | null {
     return { key, element: surface };
 }
 
-/** A record's actions as its menu lists them: the leading ones first. */
-function inMenuOrder(offered: RecordActionsData | undefined): PageActionData[] {
-    if (offered === undefined) return [];
+/** The page actions of a menu, group after group, as the menu lists them: the delete last. */
+function pageActionsOf(menu: MenuData | null): PageActionData[] {
+    if (menu === null) return [];
 
-    return [...offered.primaryActions, ...offered.actions, ...(offered.delete ? [offered.delete] : [])];
+    return menu.groups
+        .flatMap((group) => group.items)
+        .flatMap((item) => (item.action?.type === "page" ? [(item.action as PageMenuActionData).page] : []));
+}
+
+/** The mark of a menu split at its first slash: its key and its subject. */
+function splitMark(mark: string): { key: string; subject: string } {
+    const slash = mark.indexOf("/");
+
+    return slash === -1 ? { key: mark, subject: "" } : { key: mark.slice(0, slash), subject: mark.slice(slash + 1) };
 }
 
 /**
- * The list page's one context menu: the item it is open on and the actions of its record, read from the page's
- * recordActions prop by a partial reload. An answer for an item no longer open is dropped.
+ * The list page's one context menu: the item it is open on and the menu the server sends for its mark, read from the
+ * shared menuReply prop by a partial reload. A reply to an earlier opening, or of another mark, is never taken.
  */
 export function useContextMenu() {
     const surface = shallowRef<ContextSurface | null>(null);
     const status = ref<ContextMenuStatus>("loading");
     const actions = shallowRef<PageActionData[]>([]);
+    const forms = shallowRef<MenuData["forms"]>([]);
     let generation = 0;
 
     function close(): void {
         generation++;
         surface.value = null;
         actions.value = [];
+        forms.value = [];
     }
 
     function read(opened: ContextSurface): void {
@@ -63,15 +74,27 @@ export function useContextMenu() {
         status.value = "loading";
         actions.value = [];
 
+        const opening = `${Date.now()}-${requested}`;
+        const { key, subject } = splitMark(opened.key);
+
         router.reload({
-            only: ["recordActions"],
-            data: { record: opened.key },
+            only: ["menuReply"],
+            data: { menuTarget: opened.key, menuOpening: opening },
             preserveUrl: true,
             preserveErrors: true,
             onSuccess: (page) => {
-                if (requested !== generation) return;
-                actions.value = inMenuOrder(page.props.recordActions as RecordActionsData | undefined);
-                status.value = "ready";
+                const reply = page.props.menuReply as MenuReplyData | undefined;
+                const isReplyToOpening =
+                    requested === generation &&
+                    reply?.opening === opening &&
+                    reply.key === key &&
+                    reply.subject === decodeURIComponent(subject);
+
+                if (!isReplyToOpening) return;
+
+                actions.value = pageActionsOf(reply.menu);
+                forms.value = reply.menu?.forms ?? [];
+                status.value = reply.status === "ready" ? "ready" : "failed";
             },
             onError: () => {
                 if (requested === generation) status.value = "failed";
@@ -79,5 +102,5 @@ export function useContextMenu() {
         });
     }
 
-    return { surface, status, actions, read, close };
+    return { surface, status, actions, forms, read, close };
 }
