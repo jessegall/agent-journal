@@ -9,6 +9,7 @@ use App\Engine\Bus\Exceptions\CommandValueMissing;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use BackedEnum;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
@@ -48,6 +49,11 @@ final readonly class CommandBuilder
         }
 
         $value = $input->valueFor($parameter);
+        $isSentScalar = is_string($value) || is_int($value);
+
+        foreach ($parameter->typeAssignableTo(BackedEnum::class)->filter(static fn (): bool => $isSentScalar) as $enum) {
+            return $enum::from($value);
+        }
 
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
             return Option::fromValue($value)->filterNot(static fn (mixed $sent): bool => $sent === '');

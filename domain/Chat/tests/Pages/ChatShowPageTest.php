@@ -17,6 +17,7 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -29,6 +30,7 @@ use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
+use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -45,6 +47,7 @@ use PhpOption\Some;
 #[Tests(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
+    use SeedsDockItems;
     use SeedsToolCalls;
 
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
@@ -68,6 +71,21 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.items.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.items.2.text', 'Done')
             ->where('agentBar.isWorking', false));
+    }
+
+    public function test_a_docked_task_shows_only_above_the_message_box_of_its_chat(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('dock.items.0.key', $item->id)
+            ->where('dock.items.0.isPinned', false)
+            ->where('dock.items.0.card.icon', Icon::Todos->value)
+            ->where('dock.items.0.pin.method', 'post'));
+
+        $this->get("/chats/{$secondChatId}")->assertInertia(fn (AssertableInertia $page) => $page->where('dock.items', []));
     }
 
     public function test_the_bar_offers_to_stop_the_agent_only_while_it_works(): void

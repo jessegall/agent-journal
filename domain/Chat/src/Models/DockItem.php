@@ -311,6 +311,17 @@ final class DockItem extends RootModel
     }
 
     /**
+     * The cards in the order they were shown, the newest last.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inShownOrder(Builder $query): void
+    {
+        $query->orderBy('shown_at')->orderBy('id');
+    }
+
+    /**
      * The open cards of one inbox.
      *
      * @param  Builder<self>  $query

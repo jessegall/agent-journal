@@ -26,4 +26,11 @@ interface RecordCard
      * @return array<string, RecordCardData>
      */
     public function cardsOf(array $recordIds): array;
+
+    /**
+     * The event groups that change what the card shows.
+     *
+     * @return list<class-string>
+     */
+    public static function invalidatedBy(): array;
 }

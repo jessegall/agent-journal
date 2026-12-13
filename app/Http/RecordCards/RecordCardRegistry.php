@@ -47,4 +47,25 @@ final class RecordCardRegistry
     {
         return $this->cards;
     }
+
+    /**
+     * The event groups that change what any card shows, each once.
+     *
+     * @return list<class-string>
+     */
+    public function eventGroups(): array
+    {
+        $groups = [];
+
+        foreach ($this->cards as $card) {
+            $groups = [
+                ...$groups,
+                ...$card::invalidatedBy(),
+            ];
+        }
+
+        $uniqueGroups = array_unique($groups);
+
+        return array_values($uniqueGroups);
+    }
 }

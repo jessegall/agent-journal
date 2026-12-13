@@ -83,6 +83,7 @@ const SHAPES = {
     "slide-down": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6.5 8 9l2.5-2.5"/>',
     chevron: '<path d="M6 3.5 10.5 8 6 12.5"/>',
     "chevron-back": '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
+    "chevron-down": '<path d="M3.5 6 8 10.5 12.5 6"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',
     "id-card":

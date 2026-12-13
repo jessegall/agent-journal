@@ -6,6 +6,7 @@ namespace Domain\Questions\Http;
 
 use App\Http\Pages\Contracts\RecordCard;
 use Domain\Questions\Data\QuestionCardData;
+use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
 use Override;
 
@@ -30,5 +31,13 @@ final readonly class QuestionCard implements RecordCard
         }
 
         return $cards;
+    }
+
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            QuestionEvent::class,
+        ];
     }
 }

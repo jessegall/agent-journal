@@ -3,6 +3,16 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Dock ]----------
+
+    'dock.close_label' => 'Close',
+    'dock.fold_label' => 'Fold the dock',
+    'dock.label' => 'Dock',
+    'dock.open_label' => 'Open',
+    'dock.pin_label' => 'Pin',
+    'dock.unfold_label' => 'Unfold the dock',
+    'dock.unpin_label' => 'Unpin',
+
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',

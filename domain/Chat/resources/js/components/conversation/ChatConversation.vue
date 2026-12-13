@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../../composables/useChatEntries";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
+import ChatDock from "../dock/ChatDock.vue";
 import ChatComposer from "../form/ChatComposer.vue";
 import ChatMarkDialog from "../dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
@@ -22,7 +23,7 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
 
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity">>
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity" | "dock">>
 >();
 
 defineOptions({
@@ -254,6 +255,9 @@ async function openChat(): Promise<void> {
             </InfiniteScroll>
         </div>
         <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+            <template v-if="dock">
+                <ChatDock :dock="dock" @emptied="composer?.focus()" />
+            </template>
             <template v-if="form.errors.body">
                 <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
             </template>

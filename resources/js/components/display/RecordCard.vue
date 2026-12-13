@@ -10,7 +10,7 @@ import type { RecordCardData } from "@/generated/types/core";
 /**
  * The card of a record: what it is called, its status and its title, with the part its domain draws under it. `changed`
  * says that the part changed the record, so what shows the card reads it again. Its body and dots open its record's
- * menu, which closes when the record changes.
+ * menu, which closes when the record changes. A place that shows the card puts its own buttons in `controls`.
  */
 
 // ----------[ Setup ]----------
@@ -44,6 +44,7 @@ const cardTarget = useMenuTarget(() => ({
             <template v-if="card.contextMenu">
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />
             </template>
+            <slot name="controls" />
         </p>
         <p class="text-body font-medium text-text">{{ card.title }}</p>
         <template v-if="card.body">

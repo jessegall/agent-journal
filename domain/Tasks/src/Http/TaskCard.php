@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http;
 
 use App\Http\Pages\Contracts\RecordCard;
 use Domain\Tasks\Data\TaskCardData;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Models\Task;
 use Override;
 
@@ -30,5 +31,13 @@ final readonly class TaskCard implements RecordCard
         }
 
         return $cards;
+    }
+
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            TaskEvent::class,
+        ];
     }
 }

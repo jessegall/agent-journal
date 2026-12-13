@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The cards docked above a chat's message box, the newest last, with the dock's own texts.
+ */
+#[TypeScript]
+final class ChatDockData extends JournalData
+{
+    /**
+     * @param  list<DockItemData>  $items
+     */
+    public function __construct(
+        #[DataCollectionOf(DockItemData::class)]
+        public readonly array $items,
+        public readonly string $label,
+        public readonly string $foldLabel,
+        public readonly string $unfoldLabel,
+        public readonly string $openLabel,
+    ) {}
+}

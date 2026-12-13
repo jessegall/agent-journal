@@ -86,4 +86,13 @@ describe("RecordCard", () => {
         expect(host!.opened.value).toBeNull();
         view.unmount();
     });
+
+    it("puts the buttons of the place that shows it beside its status", () => {
+        const shown = mount(menuHosted(RecordCard), {
+            props: { card },
+            slots: { controls: "<button data-own-control>Pin</button>" },
+        });
+
+        expect(shown.get("article > p").find("[data-own-control]").exists()).toBe(true);
+    });
 });

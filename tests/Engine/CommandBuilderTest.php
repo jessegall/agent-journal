@@ -14,6 +14,8 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Override;
 use Spatie\LaravelData\Data;
+use Tests\Fixtures\CommandBuilder\PaintColour;
+use Tests\Fixtures\CommandBuilder\PaintCommand;
 
 #[EngineTest(CommandBuilder::class)]
 final class CommandBuilderTest extends EngineTestCase
@@ -43,6 +45,16 @@ final class CommandBuilderTest extends EngineTestCase
         $this->assertTrue($leftOut->repliesToMessageId->isEmpty());
         $this->assertTrue($empty->repliesToMessageId->isEmpty());
         $this->assertSame([], $leftOut->uploadIds);
+    }
+
+    public function test_a_sent_value_becomes_the_case_of_its_enum(): void
+    {
+        $command = new CommandBuilder()->build(PaintCommand::class, self::inputOf([
+            'wallId' => 'w1',
+            'colour' => 'blue',
+        ]));
+
+        $this->assertSame(PaintColour::Blue, $command->colour);
     }
 
     public function test_a_value_the_command_needs_and_nobody_sent_is_refused(): void

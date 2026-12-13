@@ -38,7 +38,13 @@ function press(event: Event): void {
 </script>
 
 <template>
-    <component :is="isPrimary ? PrimaryButton : SecondaryButton" size="small" :href="href" :download="action.isDownload" @click="press">
+    <component
+        :is="isPrimary ? PrimaryButton : SecondaryButton"
+        size="small"
+        :href="href"
+        :download="action.isDownload"
+        @click="press"
+    >
         <template v-if="action.icon"><Icon :name="action.icon" :size="12" /></template>
         {{ action.label }}
     </component>

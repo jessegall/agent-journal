@@ -10,13 +10,17 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\ChildPages\Data\ChildPageTabData;
+use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
+use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Events\ChatEvent;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
+use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
@@ -53,6 +57,23 @@ trait HasConversation
         PresenceEvent::class,
     ])]
     public LiveProp|ChatAgentBarData $agentBar;
+
+    #[Hidden, FromContainer(ChatDockDataResolver::class)]
+    public ChatDockDataResolver $dockResolver;
+
+    #[Hidden, FromContainer(RecordCardRegistry::class)]
+    public RecordCardRegistry $recordCards;
+
+    /**
+     * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.
+     */
+    #[Computed]
+    public LiveProp|ChatDockData $dock {
+        get => DataResolver::liveReadOf($this->dockResolver->resolve(...), [
+            DockItemEvent::class,
+            ...$this->recordCards->eventGroups(),
+        ]);
+    }
 
     /**
      * Which chat the conversation is, its texts and the panels its agent's menu opens.

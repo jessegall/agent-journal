@@ -15,6 +15,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatAgentActivityData = {
@@ -79,6 +80,13 @@ readonly sendLabel: string,
 readonly markWhenLabel: string,
 readonly markSegmentsLabel: string,
 };
+export type ChatDockData = {
+readonly items: DockItemData[],
+readonly label: string,
+readonly foldLabel: string,
+readonly unfoldLabel: string,
+readonly openLabel: string,
+};
 export type ChatEntryData = {
 contextMenu: string | null,
 readonly id: string,
@@ -129,6 +137,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatLayoutData = {
@@ -180,6 +189,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatPanelData = {
@@ -192,6 +202,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatReactionData = {
@@ -216,6 +227,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatStopData = {
@@ -230,6 +242,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatTabData = {
@@ -256,6 +269,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
@@ -296,6 +310,29 @@ readonly details?: Record<string, string>,
 export type CreateChatMessageData = {
 readonly body: string,
 readonly files: undefined[],
+};
+export type CreateDockItemData = {
+readonly record: string,
+readonly isWaiting: boolean,
+};
+export type DockItemCloser = 'user' | 'agent';
+export type DockItemData = {
+readonly key: string,
+readonly card: RecordCardData,
+readonly isPinned: boolean,
+readonly pin: PageActionData,
+readonly close: PageActionData,
+};
+export type DockItemResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly record: string,
+readonly isPinned: boolean,
+readonly isWaiting: boolean,
+readonly version: number,
+};
+export type DockItemVersionData = {
+readonly version: number,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,
@@ -368,6 +405,7 @@ entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentBar?: ChatAgentBarData,
+dock?: ChatDockData,
 conversation?: ChatConversationData,
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,
