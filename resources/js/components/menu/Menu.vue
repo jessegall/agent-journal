@@ -24,9 +24,11 @@ const props = withDefaults(
         keepsOpenWithoutItems?: boolean;
         keepsMounted?: boolean;
         external?: boolean;
+        raised?: boolean;
     }>(),
     {
         external: false,
+        raised: false,
         align: "right",
         side: "below",
         width: undefined,
@@ -169,6 +171,7 @@ defineExpose({
             :point="point"
             :invoker="invoker"
             :keeps-mounted="keepsMounted"
+            :raised="raised"
             keeps-focus
             closes-on-focus-leave
             @closed="emit('closed')"

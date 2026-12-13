@@ -884,6 +884,7 @@ readonly key: string,
 readonly title: string,
 readonly line: string | null,
 readonly address: string,
+readonly contextMenu: string | null,
 };
 export type SearchToolHit = {
 readonly record: string,

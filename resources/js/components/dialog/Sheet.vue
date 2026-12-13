@@ -14,10 +14,16 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    isOpen: boolean;
-    title: string;
-}>();
+withDefaults(
+    defineProps<{
+        isOpen: boolean;
+        title: string;
+        raised?: boolean;
+    }>(),
+    {
+        raised: false,
+    },
+);
 
 defineSlots<{
     default?: () => unknown;
@@ -33,7 +39,13 @@ const titleId = useId();
 </script>
 
 <template>
-    <DialogRoot :open="isOpen" position="bottom" initial-focus="[data-sheet-heading]" @close="emit('close')">
+    <DialogRoot
+        :open="isOpen"
+        position="bottom"
+        :raised="raised"
+        initial-focus="[data-sheet-heading]"
+        @close="emit('close')"
+    >
         <Scrim @close="emit('close')" />
         <div
             role="dialog"

@@ -77,6 +77,14 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
     }
 
     /**
+     * The mark of the menu of the record a reference names.
+     */
+    public static function markOfReference(RecordReference $reference): string
+    {
+        return self::KEY.'/'.$reference->toText();
+    }
+
+    /**
      * The record as text, such as document:42.
      */
     private static function subjectOf(Model $record): string

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Search\SearchHit;
+use App\Http\Menus\RecordMenu;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One record the search palette lists: its reference, its title, a line about it when it has one and its address.
  */
 #[TypeScript]
-final class SearchResultData extends JournalData
+final class SearchResultData extends JournalData implements Contextual
 {
     /**
      * @param  Option<string>  $line
@@ -26,6 +28,7 @@ final class SearchResultData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $line,
         public readonly string $address,
+        public readonly string|null $contextMenu = null,
     ) {}
 
     /**
@@ -38,6 +41,7 @@ final class SearchResultData extends JournalData
             'title' => $hit->title,
             'line' => $hit->line,
             'address' => $hit->address,
+            'contextMenu' => RecordMenu::markOfReference($hit->record),
         ]);
     }
 }

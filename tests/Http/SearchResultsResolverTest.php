@@ -30,6 +30,7 @@ final class SearchResultsResolverTest extends EngineTestCase
                 ->has('searchResults', 2)
                 ->where('searchResults.0.key', "task:{$task->id}")
                 ->where('searchResults.0.address', route('tasks.show', $task->id))
+                ->where('searchResults.0.contextMenu', "record/task:{$task->id}")
                 ->where('searchResults.1.line', 'proposed')));
     }
 

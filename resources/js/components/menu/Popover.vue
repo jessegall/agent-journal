@@ -30,6 +30,7 @@ const props = withDefaults(
         closesOnScroll?: boolean;
         closesOnTab?: boolean;
         closesOnFocusLeave?: boolean;
+        raised?: boolean;
     }>(),
     {
         point: undefined,
@@ -43,6 +44,7 @@ const props = withDefaults(
         closesOnScroll: false,
         closesOnTab: false,
         closesOnFocusLeave: false,
+        raised: false,
     },
 );
 
@@ -269,7 +271,8 @@ defineExpose({
             :role="keepsFocus ? undefined : 'dialog'"
             tabindex="-1"
             :aria-label="keepsFocus ? undefined : label"
-            class="fixed z-(--z-menu) w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
+            class="fixed w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
+            :class="raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)'"
             :style="{
                 ...panelStyle,
                 width: width ? `${width}px` : undefined,

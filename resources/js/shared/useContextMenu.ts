@@ -122,6 +122,7 @@ export function createMenuHost() {
     const opened = shallowRef<OpenMenu | null>(null);
     const status = ref<ContextMenuStatus>("loading");
     const menu = shallowRef<MenuData | null>(null);
+    const chosenTarget = shallowRef<MenuTarget | null>(null);
     const executors = computed(() => executorsFor(page.props.shell?.menuOwners ?? []));
     let openings = 0;
 
@@ -215,6 +216,7 @@ export function createMenuHost() {
             pageActions,
         };
 
+        chosenTarget.value = current.target;
         close();
         void Promise.resolve()
             .then(() => executors.value.execute(action, context))
@@ -228,7 +230,7 @@ export function createMenuHost() {
         if (text !== undefined) showToast(text);
     }
 
-    return { opened, status, menu, attach, detach, invalidate, open, read, close, choose };
+    return { opened, status, menu, chosenTarget, attach, detach, invalidate, open, read, close, choose };
 }
 
 export type MenuHost = ReturnType<typeof createMenuHost>;

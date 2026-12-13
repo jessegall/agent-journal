@@ -12,23 +12,29 @@ const isTooShort = computed(() => words.value.trim().length < 2);
 const visit = vi.fn();
 const reset = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ router: { visit } }));
+const reload = vi.fn();
+
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: { shell } }),
+    router: { visit, reload: (...given: unknown[]) => reload(...given) },
+}));
 vi.mock("@/composables/useSearchResults", () => ({
     useSearchResults: () => ({ words, results, isLoading, isTooShort, reset }),
 }));
 
 const { default: SearchPalette } = await import("./SearchPalette.vue");
 const { useShellOverlays } = await import("@/composables/useShellOverlays");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 function hit(key: string, title: string, line: string | null = null): SearchResultData {
-    return { key, title, line, address: `/${key.replace(":", "/")}` };
+    return { key, title, line, address: `/${key.replace(":", "/")}`, contextMenu: `record/${key}` };
 }
 
 let mounted: VueWrapper | null = null;
 
 function open(): void {
     useShellOverlays().isSearchOpen.value = true;
-    mounted = mount(SearchPalette, { attachTo: document.body, props: { shell } });
+    mounted = mount(menuHosted(SearchPalette), { attachTo: document.body, props: { shell } });
 }
 
 function press(key: string): void {
@@ -140,5 +146,19 @@ describe("SearchPalette", () => {
         await nextTick();
 
         expect(activeTitles()).toEqual(["Three"]);
+    });
+
+    it("gives each hit dots named after it, and reads its record's menu once when they are pressed", async () => {
+        open();
+        results.value = [hit("note:1", "#1 Fix the socket")];
+        await nextTick();
+
+        const dots = document.body.querySelector<HTMLElement>("[data-search-palette] [data-item-menu]");
+        dots?.click();
+        await nextTick();
+
+        expect(dots?.getAttribute("aria-label")).toBe("More actions for #1 Fix the socket");
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(reload.mock.calls[0]?.[0]).toMatchObject({ data: { menuTarget: "record/note%3A1" } });
     });
 });

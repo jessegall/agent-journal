@@ -14,6 +14,7 @@ const props = withDefaults(
         returnFocus?: HTMLElement;
         mobileSheet?: boolean;
         suspended?: boolean;
+        raised?: boolean;
     }>(),
     {
         position: "top-64",
@@ -21,6 +22,7 @@ const props = withDefaults(
         returnFocus: undefined,
         mobileSheet: false,
         suspended: false,
+        raised: false,
     },
 );
 
@@ -143,6 +145,7 @@ function keepFocusInside(event: KeyboardEvent): void {
                     }[position],
                     { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': mobileSheet },
                 ]"
+                :style="raised ? { zIndex: 'var(--z-dialog-menu)' } : undefined"
                 :inert="suspended"
                 :aria-hidden="suspended || undefined"
                 ref="overlay"

@@ -28,6 +28,7 @@ import { translate } from "@shared/translate";
 const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
 const anchorWatch = new MutationObserver(closeWhenAnchorChanged);
 const isSheet = ref(false);
+const isRaised = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -72,6 +73,7 @@ function showOpened(opened: typeof host.opened.value): void {
     if (opened === null) return menuPanel.value?.close();
 
     isSheet.value = window.matchMedia(PHONE_WIDTH).matches;
+    isRaised.value = opened.target.element.closest('[role="dialog"]') !== null;
 
     if (!isSheet.value) menuPanel.value?.openAtPoint(opened.point.left, opened.point.top, opened.target.opener);
 }
@@ -125,6 +127,7 @@ function choose(item: MenuItemData): void {
 <template>
     <Menu
         ref="menuPanel"
+        :raised="isRaised"
         external
         align="left"
         keeps-open-without-items
@@ -136,7 +139,7 @@ function choose(item: MenuItemData): void {
             <ContextMenuContent @choose="choose" />
         </template>
     </Menu>
-    <Sheet :is-open="isSheetOpen" :title="label" @close="host.close">
+    <Sheet :is-open="isSheetOpen" :title="label" :raised="isRaised" @close="host.close">
         <template v-if="isSheetOpen">
             <div class="flex flex-col p-1.5"><ContextMenuContent in-sheet @choose="choose" /></div>
         </template>

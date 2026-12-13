@@ -5,7 +5,8 @@ import Dialog from "@components/dialog/Dialog.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Input from "@components/form/Input.vue";
 import ListBox from "@components/list/ListBox.vue";
-import ListItem from "@components/list/ListItem.vue";
+import { useMenuHost, type MenuTarget } from "@shared/useContextMenu";
+import SearchResultItem from "@components/shell/SearchResultItem.vue";
 import { useSearchResults } from "@/composables/useSearchResults";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import type { SearchResultData, ShellData } from "@/generated/types/all";
@@ -32,10 +33,12 @@ const activeId = ref<string | null>(null);
 
 const { isSearchOpen } = useShellOverlays();
 const { words, results, isLoading, isTooShort, reset } = useSearchResults();
+const menuHost = useMenuHost();
 
 // ----------[ Watchers ]----------
 
 watch(results, () => (activeId.value = null));
+watch(menuHost.chosenTarget, closeAfterChoice);
 
 watch(isSearchOpen, (isOpen) => {
     if (!isOpen) {
@@ -59,9 +62,31 @@ function open(result: SearchResultData): void {
 }
 
 function press(event: KeyboardEvent): void {
+    const isMenuKey = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
+
+    if (isMenuKey) return openActiveMenu(event);
+
     if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter") {
         list.value?.controlKeys(event);
     }
+}
+
+function openActiveMenu(event: KeyboardEvent): void {
+    const active = activeId.value === null ? null : document.getElementById(activeId.value);
+    const mark = active?.dataset.contextMenu;
+
+    if (!active || !mark || !(event.target instanceof HTMLElement)) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const box = active.getBoundingClientRect();
+
+    menuHost.open({ mark, element: active, opener: event.target }, { left: box.left, top: box.bottom });
+}
+
+function closeAfterChoice(target: MenuTarget | null): void {
+    if (target?.element.closest("[data-search-palette]")) close();
 }
 </script>
 
@@ -73,7 +98,7 @@ function press(event: KeyboardEvent): void {
         initial-focus="[data-search-input]"
         @close="close"
     >
-        <div class="flex flex-col" @keydown="press">
+        <div class="flex flex-col" data-search-palette @keydown="press">
             <div class="border-b border-line p-2">
                 <Input
                     v-model="words"
@@ -103,17 +128,13 @@ function press(event: KeyboardEvent): void {
                     <EmptyState density="compact" :title="shell.noResultsLabel" />
                 </template>
                 <template v-for="(result, index) in results" :key="result.key">
-                    <ListItem
+                    <SearchResultItem
                         :id="resultId(index)"
-                        variant="two"
-                        option
+                        :result="result"
                         :selected="resultId(index) === activeId"
-                        @click="open(result)"
-                        @mouseenter="activeId = resultId(index)"
-                    >
-                        <template #title>{{ result.title }}</template>
-                        <template v-if="result.line" #subline>{{ result.line }}</template>
-                    </ListItem>
+                        @open="open(result)"
+                        @hover="activeId = resultId(index)"
+                    />
                 </template>
             </ListBox>
         </div>
