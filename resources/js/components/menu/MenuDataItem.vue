@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import Icon from "@components/icon/Icon.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
+import MenuDataSubmenu from "@components/menu/MenuDataSubmenu.vue";
 import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
@@ -10,7 +12,8 @@ import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
 
 /**
  * One item of a menu the server sends: its icon, its label with an ellipsis when it asks first, its shortcut and the
- * danger colour. A plain link goes to its address, any other action is chosen; a disabled item shows its reason.
+ * danger colour. A plain link goes to its address, choices open beside it or replace the list, any other action is
+ * chosen; a disabled item shows its reason.
  */
 
 // ----------[ Setup ]----------
@@ -18,10 +21,12 @@ import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
 const props = defineProps<{
     item: MenuItemData;
     aligned: boolean;
+    drillsDown: boolean;
 }>();
 
 const emit = defineEmits<{
     choose: [item: MenuItemData];
+    drill: [item: MenuItemData];
 }>();
 
 // ----------[ Computed ]----------
@@ -36,6 +41,7 @@ const hasLeading = computed(() => props.aligned || props.item.icon !== null);
 
 const shownCase = computed(() => {
     if (props.item.disabledReason) return "disabled";
+    if (props.item.action === null && props.item.items.length > 0) return props.drillsDown ? "drill" : "submenu";
 
     return link.value === undefined ? "chosen" : "link";
 });
@@ -54,6 +60,16 @@ const shownCase = computed(() => {
             <MenuItem :href="link" :download="page?.isDownload" :danger="item.dangerous">
                 <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
                 {{ label }}
+            </MenuItem>
+        </template>
+        <template #submenu>
+            <MenuDataSubmenu :item="item" :aligned="aligned" @choose="emit('choose', $event)" />
+        </template>
+        <template #drill>
+            <MenuItem aria-haspopup="true" :danger="item.dangerous" data-menu-drill @click="emit('drill', item)">
+                <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
+                {{ label }}
+                <template #trailing><Icon name="chevron" :size="12" /></template>
             </MenuItem>
         </template>
         <template #chosen>

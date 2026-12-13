@@ -208,4 +208,25 @@ describe("ContextMenu", () => {
         expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Delete…");
         vi.unstubAllGlobals();
     });
+
+    it("replaces the list with an item's choices in a sheet, and goes back", async () => {
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        drawShell();
+        rightClick("first");
+        const reply = replyTo(reloads[0]!);
+        const child = reply.menu.groups[0]!.items[0]!;
+        const react = { ...child, key: "react", label: "React", action: null, items: [{ ...child, label: "Heart" }] };
+        await answer(reloads[0], { ...reply, menu: { ...reply.menu, groups: [{ key: "message", items: [react] }] } });
+
+        document.querySelector<HTMLElement>("[data-menu-drill]")?.click();
+        await flushPromises();
+
+        expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Heart");
+
+        document.querySelector<HTMLElement>("[data-menu-back]")?.click();
+        await flushPromises();
+
+        expect(document.querySelector("[data-menu-drill]")).not.toBeNull();
+        vi.unstubAllGlobals();
+    });
 });

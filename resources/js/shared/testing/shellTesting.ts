@@ -55,6 +55,7 @@ export const shell: ShellData = {
         empty: "No actions here",
         unavailable: "This record is gone or you cannot see it.",
         failed: "The actions could not be read.",
+        back: "Back",
     },
     menuOwners: [],
 };

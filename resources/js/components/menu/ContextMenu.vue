@@ -130,7 +130,7 @@ function choose(item: MenuItemData): void {
     </Menu>
     <Sheet :is-open="isSheetOpen" :title="label" @close="host.close">
         <template v-if="isSheetOpen">
-            <div class="flex flex-col p-1.5"><ContextMenuContent @choose="choose" /></div>
+            <div class="flex flex-col p-1.5"><ContextMenuContent in-sheet @choose="choose" /></div>
         </template>
     </Sheet>
 </template>

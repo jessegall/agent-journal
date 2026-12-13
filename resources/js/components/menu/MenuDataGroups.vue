@@ -11,12 +11,19 @@ import type { MenuData, MenuItemData } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    menu: MenuData;
-}>();
+const props = withDefaults(
+    defineProps<{
+        menu: MenuData;
+        drillsDown?: boolean;
+    }>(),
+    {
+        drillsDown: false,
+    },
+);
 
 const emit = defineEmits<{
     choose: [item: MenuItemData];
+    drill: [item: MenuItemData];
 }>();
 
 // ----------[ Computed ]----------
@@ -31,7 +38,13 @@ const hasIcons = computed(() => shownGroups.value.some((group) => group.items.so
             <MenuSeparator />
         </template>
         <template v-for="item in group.items" :key="item.key">
-            <MenuDataItem :item="item" :aligned="hasIcons" @choose="emit('choose', $event)" />
+            <MenuDataItem
+                :item="item"
+                :aligned="hasIcons"
+                :drills-down="drillsDown"
+                @choose="emit('choose', $event)"
+                @drill="emit('drill', $event)"
+            />
         </template>
     </template>
 </template>

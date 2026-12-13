@@ -36,6 +36,7 @@ return [
     'app_context.shell.with_sign_out.search_label' => 'Search',
     'app_context.shell.with_sign_out.search_results_label' => 'Search results',
     'app_context.shell.with_sign_out.searching_only_label' => 'Searching only',
+    'app_context.shell_menu.back' => 'Back',
     'app_context.shell_menu.empty' => 'No actions here',
     'app_context.shell_menu.failed' => 'The actions could not be read.',
     'app_context.shell_menu.label' => 'Actions',

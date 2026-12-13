@@ -105,4 +105,31 @@ describe("MenuDataGroups", () => {
 
         expect(visit).not.toHaveBeenCalled();
     });
+
+    it("opens the choices of an item beside it, goes back with the left arrow and hands a chosen child on", async () => {
+        const react = {
+            key: "react",
+            label: "React",
+            icon: null,
+            action: null,
+            items: [item("Thumbs", {}, {}), item("Heart", {}, {})],
+            disabledReason: null,
+            dangerous: false,
+            shortcut: null,
+        };
+        const withChoices = { ...menu, groups: [{ key: "message", items: [react] }] };
+        const view = mount(hosted(MenuDataGroups), { attachTo: document.body, props: { menu: withChoices } });
+        const parent = view.get("[data-menu-submenu]");
+
+        await parent.trigger("keydown", { key: "ArrowRight" });
+        await flushPromises();
+
+        expect(parent.attributes("aria-expanded")).toBe("true");
+        expect(document.querySelector("[data-menu-choices]")?.textContent).toContain("Heart");
+
+        document.querySelector<HTMLElement>("[data-menu-choices] [role=menuitem]")?.click();
+        await flushPromises();
+
+        expect(view.findComponent(MenuDataGroups).emitted("choose")?.[0]?.[0]).toMatchObject({ label: "Thumbs" });
+    });
 });

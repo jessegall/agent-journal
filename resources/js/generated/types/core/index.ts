@@ -1012,6 +1012,7 @@ readonly loading: string,
 readonly empty: string,
 readonly unavailable: string,
 readonly failed: string,
+readonly back: string,
 };
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {

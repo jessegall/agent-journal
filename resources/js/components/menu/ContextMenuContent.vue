@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -14,9 +14,22 @@ import { useMenuHost } from "@shared/useContextMenu";
 
 // ----------[ Setup ]----------
 
+const props = withDefaults(
+    defineProps<{
+        inSheet?: boolean;
+    }>(),
+    {
+        inSheet: false,
+    },
+);
+
 const emit = defineEmits<{
     choose: [item: MenuItemData];
 }>();
+
+// ----------[ State ]----------
+
+const drilled = shallowRef<MenuItemData | null>(null);
 
 // ----------[ Composables ]----------
 
@@ -28,7 +41,15 @@ const page = usePage<{ shell?: ShellData }>();
 const texts = computed(() => page.props.shell?.menu ?? null);
 const hasItems = computed(() => host.menu.value?.groups.some((group) => group.items.length > 0) ?? false);
 
+const choices = computed(() => {
+    const parent = drilled.value;
+    const menu = host.menu.value;
+
+    return parent === null || menu === null ? null : { ...menu, groups: [{ key: parent.key, items: parent.items }] };
+});
+
 const shownCase = computed(() => {
+    if (host.status.value === "ready" && choices.value) return "choices";
     if (host.status.value === "ready") return hasItems.value ? "menu" : "empty";
 
     return host.status.value;
@@ -40,12 +61,25 @@ const statusText = computed(() => {
 
     return texts.value?.empty;
 });
+
+// ----------[ Watchers ]----------
+
+watch(host.menu, () => (drilled.value = null));
 </script>
 
 <template>
     <SwitchCase :value="shownCase">
         <template #menu>
-            <MenuDataGroups :menu="host.menu.value!" @choose="emit('choose', $event)" />
+            <MenuDataGroups
+                :menu="host.menu.value!"
+                :drills-down="props.inSheet"
+                @choose="emit('choose', $event)"
+                @drill="drilled = $event"
+            />
+        </template>
+        <template #choices>
+            <GhostButton data-menu-back @click="drilled = null">{{ texts?.back }}</GhostButton>
+            <MenuDataGroups :menu="choices!" drills-down @choose="emit('choose', $event)" />
         </template>
         <template #failed>
             <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-failed>{{ texts?.failed }}</p>
