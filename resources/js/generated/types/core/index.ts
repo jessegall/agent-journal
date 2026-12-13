@@ -782,6 +782,7 @@ readonly isNegated: boolean,
 export type ProcessResource = {
 readonly id: string,
 readonly actorId: string,
+readonly runId: string,
 readonly command: string,
 readonly output: string | null,
 readonly status: ProcessStatus,

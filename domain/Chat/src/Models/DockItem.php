@@ -45,6 +45,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
@@ -65,7 +66,7 @@ final class DockItem extends RootModel
      */
     private const array CHAT_BOUND_TYPES = [
         'question',
-        'process',
+        'command',
     ];
 
     /**

@@ -50,7 +50,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
         }
 
         $record = RecordReference::fromText($data->record);
-        $markInboxIds = ChatMark::query()->ofRecord($record)->get()->map(self::inboxIdOf(...))->all();
+        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
         $inbox->assertMember($actor);
 

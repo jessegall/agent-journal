@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -295,6 +295,20 @@ export type ChosenAccount = {
 readonly accountId: string,
 readonly model: string,
 readonly effort: string,
+};
+export type CommandCardData = {
+readonly output: string,
+readonly emptyText: string,
+readonly isRunning: boolean,
+readonly stop: PageActionData | null,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: string | null,
 };
 export type CreateChatData = {
 readonly label: string,

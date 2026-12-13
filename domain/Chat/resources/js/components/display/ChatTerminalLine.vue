@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CommandOutput from "./CommandOutput.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatTerminalLineData } from "@generated/types/chat";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
@@ -63,10 +64,11 @@ const lineTarget = useMenuTarget(() => ({
             </span>
         </template>
         <template v-if="isOpen && (line.refusal ?? line.output)">
-            <pre
-                class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out"
+            <CommandOutput
+                class="pl-7"
+                :text="line.refusal ?? line.output ?? ''"
+                empty-text=""
                 data-chat-terminal-output
-                v-text="line.refusal ?? line.output"
             />
         </template>
     </li>

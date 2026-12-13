@@ -79,7 +79,7 @@ final readonly class DockMenuAddition implements MenuAddition
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
         $inboxes = $this->inboxes->forActor($request->actor);
-        $markInboxIds = ChatMark::query()->ofRecord($record)->get()->pluck('inbox_id')->all();
+        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->pluck('inbox_id')->all();
         $chats = [];
 
         foreach ($inboxes as $inbox) {

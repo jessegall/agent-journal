@@ -35,8 +35,10 @@ final readonly class ChatDockDataResolver implements PageResolver
         $references = array_map(self::referenceOf(...), $items);
         $cards = $this->cards->cardsOf($references);
 
+        $shownItems = self::shownItemsOf($items, $cards);
+
         return ChatDockData::from([
-            'items' => self::shownItemsOf($items, $cards),
+            'items' => $shownItems,
             'label' => __('chat.dock.label'),
             'foldLabel' => __('chat.dock.fold_label'),
             'unfoldLabel' => __('chat.dock.unfold_label'),

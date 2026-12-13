@@ -47,6 +47,8 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> toolCallIdOf(string $processId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
  * @mixin \Eloquent
@@ -176,6 +178,17 @@ final class Process extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The id of the tool call that ran the process.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toolCallIdOf(Builder $query, string $processId): void
+    {
+        $query->whereKey($processId)->select('tool_call_id');
+    }
 
     /**
      * The processes with only the end of their output, the last characters a reader shows.

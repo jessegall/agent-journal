@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -44,6 +45,7 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $tool_call_id
  * @property Option<string> $answer_message_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
@@ -265,6 +267,21 @@ final class ChatMark extends RootModel
     protected function ofRecord(Builder $query, RecordReference $record): void
     {
         $query->where('type', ChatMarkType::Record)->where('subject', $record->toText());
+    }
+
+    /**
+     * The marks that place the record in a chat: its record mark, or for a command the mark of the tool call that ran it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingRecord(Builder $query, RecordReference $record): void
+    {
+        $toolCallIds = Process::query()->toolCallIdOf($record->id);
+
+        $query->where(static function (Builder $holding) use ($record, $toolCallIds): void {
+            $holding->ofRecord($record)->orWhereIn('tool_call_id', $toolCallIds);
+        });
     }
 
     /**

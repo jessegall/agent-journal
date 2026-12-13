@@ -53,7 +53,13 @@ function item(key: string, isPinned = false): DockItemData {
 }
 
 function dock(items: DockItemData[]): ChatDockData {
-    return { items, label: "Dock", foldLabel: "Fold the dock", unfoldLabel: "Unfold the dock", openLabel: "Open" };
+    return {
+        items,
+        label: "Dock",
+        foldLabel: "Fold the dock",
+        unfoldLabel: "Unfold the dock",
+        openLabel: "Open",
+    };
 }
 
 describe("ChatDock", () => {

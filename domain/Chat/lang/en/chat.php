@@ -3,6 +3,16 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Command Card ]----------
+
+    'command_card.label' => 'Command',
+    'command_card.nothing_printed' => 'Nothing printed yet.',
+    'command_card.output_when_ended' => 'You see the output when it has ended.',
+    'command_card.status.finished' => 'Ended',
+    'command_card.status.running' => 'Runs',
+    'command_card.status.stopped' => 'Stopped',
+    'command_card.stop' => 'Stop',
+
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.no_chat' => 'You are not working in a chat, so there is nowhere to dock this.',

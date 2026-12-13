@@ -30,6 +30,8 @@ final class ProcessResource extends JournalResource
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        #[Ulid]
+        public readonly string $runId,
         public readonly string $command,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,

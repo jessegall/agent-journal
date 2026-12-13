@@ -32,7 +32,7 @@ final readonly class OfferDockItemHandler extends CommandHandler
         $record = RecordReference::fromText($data->record);
         $existing = DockItem::query()->ofRecordIn($command->inboxId, $record)->option();
         $openItems = DockItem::query()->openIn($command->inboxId)->ofCardedTypes($this->cards->cardedTypes())->get()->all();
-        $markInboxIds = ChatMark::query()->ofRecord($record)->get()->map(self::inboxIdOf(...))->all();
+        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
         return self::offeredItem($command, $inbox, $existing, $openItems, $markInboxIds);
     }

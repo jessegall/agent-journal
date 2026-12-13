@@ -35,6 +35,24 @@ final readonly class ProcessReader
     }
 
     /**
+     * The processes with the end of what each printed, read at once.
+     *
+     * @param  list<string>  $processIds
+     * @return list<ProcessResource>
+     */
+    public function endsOf(array $processIds): array
+    {
+        $processes = Process::query()->withOutputEnd()->findMany($processIds);
+        $ends = [];
+
+        foreach ($processes as $process) {
+            $ends[] = $this->withOutputEnd($process->asResource());
+        }
+
+        return $ends;
+    }
+
+    /**
      * One process of the subject that runs or ran in the background, with what it printed; none for another.
      *
      * @return Option<ProcessResource>
