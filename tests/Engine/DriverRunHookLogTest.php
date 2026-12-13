@@ -34,7 +34,10 @@ final class DriverRunHookLogTest extends EngineTestCase
         $afterFirst = $log->callsAfter(self::TOKEN, 1);
 
         $this->assertSame([1, 2, 3], array_map(static fn ($call): int => $call->number, $all));
-        $this->assertSame(['UserPromptSubmit', 'Stop'], array_map(static fn ($call): string => $call->event, $afterFirst));
+        $this->assertSame([
+            'UserPromptSubmit',
+            'Stop',
+        ], array_map(static fn ($call): string => $call->event, $afterFirst));
         $this->assertSame([], $log->callsAfter(self::TOKEN, 3));
     }
 

@@ -25,25 +25,131 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
     private const string SHELL = 'resources/js';
 
-    private const array LEFT_OUT = ['generated', 'actions', 'routes', 'node_modules'];
+    private const array LEFT_OUT = [
+        'generated',
+        'actions',
+        'routes',
+        'node_modules',
+    ];
 
     private const array KEYWORDS = [
-        'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default',
-        'break', 'continue', 'throw', 'try', 'catch', 'finally', 'new', 'typeof', 'instanceof', 'in', 'of', 'await',
-        'async', 'yield', 'class', 'extends', 'import', 'export', 'void', 'delete', 'this', 'null', 'true', 'false',
+        'const',
+        'let',
+        'var',
+        'function',
+        'return',
+        'if',
+        'else',
+        'for',
+        'while',
+        'do',
+        'switch',
+        'case',
+        'default',
+        'break',
+        'continue',
+        'throw',
+        'try',
+        'catch',
+        'finally',
+        'new',
+        'typeof',
+        'instanceof',
+        'in',
+        'of',
+        'await',
+        'async',
+        'yield',
+        'class',
+        'extends',
+        'import',
+        'export',
+        'void',
+        'delete',
+        'this',
+        'null',
+        'true',
+        'false',
         'super',
     ];
 
-    private const array BLOCK_AFTER = [')', '=>', ';', '{', '}', 'else', 'try', 'finally', 'do'];
+    private const array BLOCK_AFTER = [
+        ')',
+        '=>',
+        ';',
+        '{',
+        '}',
+        'else',
+        'try',
+        'finally',
+        'do',
+    ];
 
     private const array STARTS_AGAIN = [
-        '.', '?.', ',', ')', ']', '}', '?', ':', '&&', '||', '??', '+', '-', '*', '/', '%', '=', '=>', '|', '&', '^',
-        'else', 'catch', 'finally', 'as', 'satisfies', 'instanceof', '(', '[', ';',
+        '.',
+        '?.',
+        ',',
+        ')',
+        ']',
+        '}',
+        '?',
+        ':',
+        '&&',
+        '||',
+        '??',
+        '+',
+        '-',
+        '*',
+        '/',
+        '%',
+        '=',
+        '=>',
+        '|',
+        '&',
+        '^',
+        'else',
+        'catch',
+        'finally',
+        'as',
+        'satisfies',
+        'instanceof',
+        '(',
+        '[',
+        ';',
     ];
 
     private const array UNFINISHED_AFTER = [
-        ',', '=', '+', '-', '*', '/', '%', '&', '|', '^', '?', ':', '.', '=>', '&&', '||', '??', '?.', '...', '(', '[',
-        '{', '!', '<', 'typeof', 'new', 'await', 'else', 'extends', 'in', 'of',
+        ',',
+        '=',
+        '+',
+        '-',
+        '*',
+        '/',
+        '%',
+        '&',
+        '|',
+        '^',
+        '?',
+        ':',
+        '.',
+        '=>',
+        '&&',
+        '||',
+        '??',
+        '?.',
+        '...',
+        '(',
+        '[',
+        '{',
+        '!',
+        '<',
+        'typeof',
+        'new',
+        'await',
+        'else',
+        'extends',
+        'in',
+        'of',
     ];
 
     private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
@@ -70,7 +176,10 @@ final readonly class ScriptShapeValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue', 'use*.ts'];
+        return [
+            '*.vue',
+            'use*.ts',
+        ];
     }
 
     /**
@@ -170,12 +279,20 @@ final readonly class ScriptShapeValidator extends CodeValidator
     private static function scriptsOf(string $path, string $code): array
     {
         if (! str_ends_with($path, '.vue')) {
-            return [[$code, 0]];
+            return [
+                [
+                    $code,
+                    0,
+                ],
+            ];
         }
 
         self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
 
-        return array_values(array_map(static fn (array $block) => [(string) $block[0], (int) $block[1]], $blocks[1]));
+        return array_values(array_map(static fn (array $block) => [
+            (string) $block[0],
+            (int) $block[1],
+        ], $blocks[1]));
     }
 
     /**
@@ -185,11 +302,17 @@ final readonly class ScriptShapeValidator extends CodeValidator
     {
         $tokens = self::tokensOf($script);
         $pairs = self::pairsOf($tokens);
-        $ranges = [[0, count($tokens)]];
+        $ranges = [[
+            0,
+            count($tokens),
+        ]];
 
         foreach ($pairs as $open => $close) {
             if (self::opensBlock($tokens, $open)) {
-                $ranges[] = [$open + 1, $close];
+                $ranges[] = [
+                    $open + 1,
+                    $close,
+                ];
             }
         }
 
@@ -201,7 +324,10 @@ final readonly class ScriptShapeValidator extends CodeValidator
             if ($shape !== null) {
                 $line = 1 + substr_count($code, "\n", 0, $base + $shape['start']);
 
-                $shapes[] = ['line' => $line, 'shape' => $shape['shape']];
+                $shapes[] = [
+                    'line' => $line,
+                    'shape' => $shape['shape'],
+                ];
             }
         }
 
@@ -226,7 +352,12 @@ final readonly class ScriptShapeValidator extends CodeValidator
             $gap = substr($script, $end, $start - $end);
             $word = self::wordOf($raw);
 
-            $tokens[] = ['raw' => $raw, 'word' => $word, 'start' => $start, 'newline' => str_contains($gap, "\n")];
+            $tokens[] = [
+                'raw' => $raw,
+                'word' => $word,
+                'start' => $start,
+                'newline' => str_contains($gap, "\n"),
+            ];
 
             $end = $start + strlen($raw);
         }
@@ -313,7 +444,11 @@ final readonly class ScriptShapeValidator extends CodeValidator
         $words = [];
 
         foreach ($statements as [$begin, $end]) {
-            $words = [...$words, ...array_column(array_slice($tokens, $begin, $end - $begin), 'word'), '|'];
+            $words = [
+                ...$words,
+                ...array_column(array_slice($tokens, $begin, $end - $begin), 'word'),
+                '|',
+            ];
         }
 
         if (count($words) < self::MIN_TOKENS) {
@@ -322,7 +457,10 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
         $first = array_values($statements)[0];
 
-        return ['start' => $tokens[$first[0]]['start'], 'shape' => md5(implode("\x1f", $words))];
+        return [
+            'start' => $tokens[$first[0]]['start'],
+            'shape' => md5(implode("\x1f", $words)),
+        ];
     }
 
     /**
@@ -351,14 +489,20 @@ final readonly class ScriptShapeValidator extends CodeValidator
             }
 
             if (self::endsAt($tokens, $location, $closesBlock)) {
-                $statements[] = [$start, $location];
+                $statements[] = [
+                    $start,
+                    $location,
+                ];
 
                 $start = $location;
             }
         }
 
         if ($start < $to) {
-            $statements[] = [$start, $to];
+            $statements[] = [
+                $start,
+                $to,
+            ];
         }
 
         return $statements;
@@ -427,7 +571,12 @@ final readonly class ScriptShapeValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [['tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3', 'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3']])];
+                return [
+                    new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [[
+                        'tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3',
+                        'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3',
+                    ]]),
+                ];
             }
         };
     }

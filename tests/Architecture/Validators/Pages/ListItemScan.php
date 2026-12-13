@@ -67,7 +67,10 @@ final readonly class ListItemScan extends CodeValidator
             if ($name !== 'items' && ! str_ends_with($name, 'Items')) {
                 $fault = "\${$name} holds list items: name it items or <subject>Items";
 
-                $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $holder->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
 
             $resolver = self::classNamedBy($holder, class_basename(DataResolver::class));
@@ -75,7 +78,10 @@ final readonly class ListItemScan extends CodeValidator
             if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsDataResolver')) {
                 $fault = "{$resolver} resolves list items: name it <subject>ItemsDataResolver";
 
-                $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $holder->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -143,13 +149,30 @@ final readonly class ListItemScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
+                return [
+                    new FixtureCase('a record name and a resolver not named for items are listed', [
+                        'tests/Fixtures/ListItems',
+                        'tests/Fixtures/ListItems/NoteLists.php',
+                    ], [
+                        [
+                            'line' => 15,
+                            'fault' => '$records holds list items: name it items or <subject>Items',
+                        ],
+                        [
+                            'line' => 17,
+                            'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_list_of_list_items_is_named_for_its_items(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Name it for its items: ');
             }

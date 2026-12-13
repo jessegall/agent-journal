@@ -85,7 +85,10 @@ final class SecretStorageTest extends EngineTestCase
 
     public function test_the_container_returns_the_three_operations(): void
     {
-        $sealed = $this->postJson('credentials/seal', ['secret' => self::FAKE_SECRET, 'owner' => self::OWNER])->assertOk();
+        $sealed = $this->postJson('credentials/seal', [
+            'secret' => self::FAKE_SECRET,
+            'owner' => self::OWNER,
+        ])->assertOk();
         $reference = $sealed->json('reference');
 
         $this->postJson('credentials/open', ['reference' => $reference, 'owner' => self::OWNER])

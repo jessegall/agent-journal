@@ -52,19 +52,32 @@ final readonly class CodeReadScan extends CodeValidator
      * The classes that parse or tokenize one file: a scan when they run file after file, unless they read code
      * written in the test itself.
      */
-    private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTreeCache::class];
+    private const array FILE_PARSING_CLASSES = [
+        'PhpToken',
+        ParsedFile::class,
+        ParsedTreeCache::class,
+    ];
 
     /**
      * The parsed file's static questions, which read no file or read each file once a process for every rule.
      */
     private const array TYPE_QUESTIONS = [
-        'reflectionOf', 'isLoadable', 'isExistingClass', 'matchesType', 'extendsType', 'textOf', 'filesMatching',
+        'reflectionOf',
+        'isLoadable',
+        'isExistingClass',
+        'matchesType',
+        'extendsType',
+        'textOf',
+        'filesMatching',
     ];
 
     /**
      * The interfaces of a scan ScanCache runs on a file whose findings it does not keep yet.
      */
-    private const array SCAN_INTERFACES = [FileScan::class, DependentFileScan::class];
+    private const array SCAN_INTERFACES = [
+        FileScan::class,
+        DependentFileScan::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -242,7 +255,10 @@ final readonly class CodeReadScan extends CodeValidator
      */
     private static function findingAt(Node $read): array
     {
-        return ['line' => $read->getStartLine(), 'read' => self::nameOf($read)];
+        return [
+            'line' => $read->getStartLine(),
+            'read' => self::nameOf($read),
+        ];
     }
 
     /**
@@ -280,7 +296,36 @@ final readonly class CodeReadScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']]), new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']])];
+                return [
+                    new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [
+                        [
+                            'line' => 17,
+                            'read' => 'ParserFactory',
+                        ],
+                        [
+                            'line' => 20,
+                            'read' => 'token_get_all',
+                        ],
+                        [
+                            'line' => 21,
+                            'read' => 'ParsedFile',
+                        ],
+                    ]),
+                    new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [
+                        [
+                            'line' => 17,
+                            'read' => 'ParserFactory',
+                        ],
+                        [
+                            'line' => 20,
+                            'read' => 'token_get_all',
+                        ],
+                        [
+                            'line' => 21,
+                            'read' => 'ParsedFile',
+                        ],
+                    ]),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/ArchitectureCodeReads';
@@ -300,9 +345,18 @@ final readonly class CodeReadScan extends CodeValidator
                 $actual = $reads[base_path(self::FIXTURE.'/RawReadingTest.php')];
 
                 $this->assertSame([
-                    ['line' => 17, 'read' => 'ParserFactory'],
-                    ['line' => 20, 'read' => 'token_get_all'],
-                    ['line' => 21, 'read' => 'ParsedFile'],
+                    [
+                        'line' => 17,
+                        'read' => 'ParserFactory',
+                    ],
+                    [
+                        'line' => 20,
+                        'read' => 'token_get_all',
+                    ],
+                    [
+                        'line' => 21,
+                        'read' => 'ParsedFile',
+                    ],
                 ], $actual);
 
                 $this->assertSame([], $reads[base_path(self::FIXTURE.'/CachedReadingTest.php')]);

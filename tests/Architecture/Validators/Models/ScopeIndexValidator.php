@@ -77,9 +77,19 @@ final readonly class ScopeIndexValidator extends CodeValidator
         'is not',
     ];
 
-    private const array INDEX_CALLS = ['index', 'unique', 'primary'];
+    private const array INDEX_CALLS = [
+        'index',
+        'unique',
+        'primary',
+    ];
 
-    private const array MORPH_CALLS = ['morphs', 'ulidMorphs', 'uuidMorphs', 'nullableMorphs', 'nullableUlidMorphs'];
+    private const array MORPH_CALLS = [
+        'morphs',
+        'ulidMorphs',
+        'uuidMorphs',
+        'nullableMorphs',
+        'nullableUlidMorphs',
+    ];
 
     private const string SQL_INDEX = '/CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\s*'
         .'(?:USING\s+\w+\s*)?\(([^)]*)\)/i';
@@ -112,7 +122,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
             return [];
         }
 
-        return [...$this->traitFacts($file), ...$this->modelFacts($file), ...$this->queryFacts($file)];
+        return [
+            ...$this->traitFacts($file),
+            ...$this->modelFacts($file),
+            ...$this->queryFacts($file),
+        ];
     }
 
     /**
@@ -141,7 +155,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
                 match ($fact[0]) {
                     'index' => $indexes[$fact[1]][] = $fact[2],
                     'trait' => $traitScopes[$fact[1]][$fact[2]] = $fact[3],
-                    'model' => $models[$fact[1]] = ['table' => $fact[2], 'traits' => $fact[3], 'scopes' => $fact[4]],
+                    'model' => $models[$fact[1]] = [
+                        'table' => $fact[2],
+                        'traits' => $fact[3],
+                        'scopes' => $fact[4],
+                    ],
                     default => null,
                 };
             }
@@ -177,7 +195,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
         self::regexMatchAll(self::SQL_INDEX, $file->code, $raw, PREG_SET_ORDER);
 
         foreach ($raw as [, $table, $columns]) {
-            $facts[] = ['index', $table, array_map(self::sqlColumn(...), explode(',', $columns))];
+            $facts[] = [
+                'index',
+                $table,
+                array_map(self::sqlColumn(...), explode(',', $columns)),
+            ];
         }
 
         foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $create) {
@@ -196,7 +218,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
                 $declared = self::declaredIndexOf($call, $name);
 
                 if ($declared !== []) {
-                    $facts[] = ['index', $table->value, $declared];
+                    $facts[] = [
+                        'index',
+                        $table->value,
+                        $declared,
+                    ];
                 }
             }
         }
@@ -218,7 +244,12 @@ final readonly class ScopeIndexValidator extends CodeValidator
                 if (self::isScope($method) && $trait->namespacedName !== null) {
                     $name = $trait->namespacedName->toString();
 
-                    $facts[] = ['trait', $name, $method->name->toString(), self::useOf($method)];
+                    $facts[] = [
+                        'trait',
+                        $name,
+                        $method->name->toString(),
+                        self::useOf($method),
+                    ];
                 }
             }
         }
@@ -246,7 +277,13 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
             $name = $class->namespacedName?->toString();
 
-            $facts[] = ['model', $name, self::tableOf($class), self::traitsOf($class), $scopes];
+            $facts[] = [
+                'model',
+                $name,
+                self::tableOf($class),
+                self::traitsOf($class),
+                $scopes,
+            ];
         }
 
         return $facts;
@@ -276,7 +313,12 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
                 $seen[spl_object_id($call)] = true;
 
-                $facts[] = ['query', $call->getStartLine(), $model, self::callsOf($call)];
+                $facts[] = [
+                    'query',
+                    $call->getStartLine(),
+                    $model,
+                    self::callsOf($call),
+                ];
             }
         }
 
@@ -294,7 +336,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
     private static function faultOfQuery(array $query, array $model, array $indexes): string|null
     {
         $table = $model['table'];
-        $use = ['equal' => [], 'ranged' => [], 'scopes' => []];
+        $use = [
+            'equal' => [],
+            'ranged' => [],
+            'scopes' => [],
+        ];
         $names = [];
 
         foreach ($query[3] as [$name, $callUse]) {
@@ -344,7 +390,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
      */
     private static function scopeUse(array $scopes, string $table, string $scope, array $seen): array
     {
-        $use = ['equal' => [], 'ranged' => [], 'scopes' => []];
+        $use = [
+            'equal' => [],
+            'ranged' => [],
+            'scopes' => [],
+        ];
 
         if (! isset($scopes[$scope]) || isset($seen[$scope])) {
             return $use;
@@ -458,7 +508,10 @@ final readonly class ScopeIndexValidator extends CodeValidator
         while ($call instanceof MethodCall) {
             $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
-            $calls[] = [$name, self::useOfNodes([$call])];
+            $calls[] = [
+                $name,
+                self::useOfNodes([$call]),
+            ];
 
             $call = $call->var;
         }
@@ -485,7 +538,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
      */
     private static function useOfNodes(array $nodes): array
     {
-        $use = ['equal' => [], 'ranged' => [], 'scopes' => []];
+        $use = [
+            'equal' => [],
+            'ranged' => [],
+            'scopes' => [],
+        ];
         $qualified = [];
 
         foreach (NodeIndex::findInstanceOf($nodes, Node\Expr\Assign::class) as $assign) {
@@ -710,7 +767,9 @@ final readonly class ScopeIndexValidator extends CodeValidator
         }
 
         if ($isIndex && $first instanceof Node\Scalar\String_ && $call->var instanceof Node\Expr\Variable) {
-            return [$first->value];
+            return [
+                $first->value,
+            ];
         }
 
         if ($isIndex && $call->var instanceof MethodCall) {
@@ -718,7 +777,10 @@ final readonly class ScopeIndexValidator extends CodeValidator
         }
 
         if (in_array($name, self::MORPH_CALLS, true) && $first instanceof Node\Scalar\String_) {
-            return ["{$first->value}_type", "{$first->value}_id"];
+            return [
+                "{$first->value}_type",
+                "{$first->value}_id",
+            ];
         }
 
         return $name === 'id' && $call->var instanceof Node\Expr\Variable ? ['id'] : [];
@@ -774,7 +836,153 @@ final readonly class ScopeIndexValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a query no index serves gets its index and a served one is left out', ['tests/Fixtures/ScopeIndexes'], [['model', 'Tests\Fixtures\ScopeIndexes\Package', 'packages', [], ['ofCarrier' => ['equal' => ['carrier_id'], 'ranged' => [], 'scopes' => []], 'ofOwner' => ['equal' => ['owner_id'], 'ranged' => [], 'scopes' => []], 'undelivered' => ['equal' => ['delivered_at'], 'ranged' => [], 'scopes' => []], 'newestFirst' => ['equal' => [], 'ranged' => ['created_at'], 'scopes' => []]]], ['query', 19, 'Tests\Fixtures\ScopeIndexes\Package', [['ofCarrier', ['equal' => [], 'ranged' => [], 'scopes' => ['ofCarrier']]], ['undelivered', ['equal' => [], 'ranged' => [], 'scopes' => ['undelivered', 'ofCarrier']]], ['newestFirst', ['equal' => [], 'ranged' => [], 'scopes' => ['newestFirst', 'undelivered', 'ofCarrier']]], ['get', ['equal' => [], 'ranged' => [], 'scopes' => ['get', 'newestFirst', 'undelivered', 'ofCarrier']]]]], ['query', 27, 'Tests\Fixtures\ScopeIndexes\Package', [['ofOwner', ['equal' => [], 'ranged' => [], 'scopes' => ['ofOwner']]], ['newestFirst', ['equal' => [], 'ranged' => [], 'scopes' => ['newestFirst', 'ofOwner']]], ['get', ['equal' => [], 'ranged' => [], 'scopes' => ['get', 'newestFirst', 'ofOwner']]]]], ['index', 'packages', ['id']], ['index', 'packages', ['owner_id']]])];
+                return [
+                    new FixtureCase('a query no index serves gets its index and a served one is left out', ['tests/Fixtures/ScopeIndexes'], [
+                        [
+                            'model',
+                            'Tests\Fixtures\ScopeIndexes\Package',
+                            'packages',
+                            [],
+                            [
+                                'ofCarrier' => [
+                                    'equal' => [
+                                        'carrier_id',
+                                    ],
+                                    'ranged' => [],
+                                    'scopes' => [],
+                                ],
+                                'ofOwner' => [
+                                    'equal' => [
+                                        'owner_id',
+                                    ],
+                                    'ranged' => [],
+                                    'scopes' => [],
+                                ],
+                                'undelivered' => [
+                                    'equal' => [
+                                        'delivered_at',
+                                    ],
+                                    'ranged' => [],
+                                    'scopes' => [],
+                                ],
+                                'newestFirst' => [
+                                    'equal' => [],
+                                    'ranged' => [
+                                        'created_at',
+                                    ],
+                                    'scopes' => [],
+                                ],
+                            ],
+                        ],
+                        [
+                            'query',
+                            19,
+                            'Tests\Fixtures\ScopeIndexes\Package',
+                            [
+                                [
+                                    'ofCarrier',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'ofCarrier',
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'undelivered',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'undelivered',
+                                            'ofCarrier',
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'newestFirst',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'newestFirst',
+                                            'undelivered',
+                                            'ofCarrier',
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'get',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'get',
+                                            'newestFirst',
+                                            'undelivered',
+                                            'ofCarrier',
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        [
+                            'query',
+                            27,
+                            'Tests\Fixtures\ScopeIndexes\Package',
+                            [
+                                [
+                                    'ofOwner',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'ofOwner',
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'newestFirst',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'newestFirst',
+                                            'ofOwner',
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'get',
+                                    [
+                                        'equal' => [],
+                                        'ranged' => [],
+                                        'scopes' => [
+                                            'get',
+                                            'newestFirst',
+                                            'ofOwner',
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        [
+                            'index',
+                            'packages',
+                            [
+                                'id',
+                            ],
+                        ],
+                        [
+                            'index',
+                            'packages',
+                            [
+                                'owner_id',
+                            ],
+                        ],
+                    ]),
+                ];
             }
         };
     }

@@ -16,7 +16,10 @@ final readonly class PagePollScan
 
     private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
 
-    private const array PAGE_EVENTS = ['focus', 'visibilitychange'];
+    private const array PAGE_EVENTS = [
+        'focus',
+        'visibilitychange',
+    ];
 
     public function __construct(private string $root) {}
 
@@ -114,7 +117,10 @@ final readonly class PagePollScan
         preg_match_all(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         preg_match_all(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
 
-        $offsets = [...array_column($polls[0], 1), ...$this->listenerOffsets($code, $script)];
+        $offsets = [
+            ...array_column($polls[0], 1),
+            ...$this->listenerOffsets($code, $script),
+        ];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
             $callback = self::argument(substr($code, $offset + strlen($timer)));
@@ -122,7 +128,10 @@ final readonly class PagePollScan
             $repeats = $timers[1][$index][0] === 'setInterval'
                 || $this->reaches($callback, $code, [self::TIMER], []);
 
-            $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
+            $reads = $repeats ? [
+                self::READ,
+                self::LOADER_READ,
+            ] : [self::READ];
 
             if ($this->reaches($callback, $code, $reads, [])) {
                 $offsets[] = $offset;

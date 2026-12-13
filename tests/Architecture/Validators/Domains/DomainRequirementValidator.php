@@ -242,12 +242,18 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a use of a domain that is not required is found, and one required through another domain is not',
-                        ['tests/Fixtures/DomainRequirements'],
-                        ["tests/Fixtures/DomainRequirements/Domains.php:26\tZebras uses Stables without requiring it"],
+                        [
+                            'tests/Fixtures/DomainRequirements',
+                        ],
+                        [
+                            "tests/Fixtures/DomainRequirements/Domains.php:26\tZebras uses Stables without requiring it",
+                        ],
                     ),
                     new FixtureCase(
                         'a class marked for an optional domain uses it, an unmarked one does not, and none uses its API',
-                        ['tests/Fixtures/OptionalRequirements'],
+                        [
+                            'tests/Fixtures/OptionalRequirements',
+                        ],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
                             "tests/Fixtures/OptionalRequirements/Domains.php:41\tZebras uses the API of Stables, which is optional",

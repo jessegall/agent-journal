@@ -54,7 +54,11 @@ final readonly class HookMethodNameScan extends CodeValidator
             $className = $type->namespacedName?->toString() ?? '';
 
             foreach ($type->getMethods() as $method) {
-                $found = [...$found, ...self::takenInputOf($method), ...self::namedByInput($method, $className)];
+                $found = [
+                    ...$found,
+                    ...self::takenInputOf($method),
+                    ...self::namedByInput($method, $className),
+                ];
             }
         }
 
@@ -81,7 +85,11 @@ final readonly class HookMethodNameScan extends CodeValidator
 
         return $method->name->toString() === $expected
             ? []
-            : [['line' => $method->getStartLine(), 'name' => $method->name->toString(), 'expected' => $expected]];
+            : [[
+                'line' => $method->getStartLine(),
+                'name' => $method->name->toString(),
+                'expected' => $expected,
+            ]];
     }
 
     /**
@@ -100,18 +108,28 @@ final readonly class HookMethodNameScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
             if ($method->name->toString() === 'methodName' && $return->expr instanceof String_) {
-                $names[] = [$return->getStartLine(), $return->expr->value];
+                $names[] = [
+                    $return->getStartLine(),
+                    $return->expr->value,
+                ];
             }
         }
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
             if ($method->name->toString() === 'answerBy' && $call->name instanceof Identifier) {
-                $names[] = [$call->getStartLine(), $call->name->toString()];
+                $names[] = [
+                    $call->getStartLine(),
+                    $call->name->toString(),
+                ];
             }
         }
 
         return array_values(array_map(
-            fn (array $named) => ['line' => $named[0], 'name' => $named[1], 'expected' => $expected],
+            fn (array $named) => [
+                'line' => $named[0],
+                'name' => $named[1],
+                'expected' => $expected,
+            ],
             array_filter($names, fn (array $named) => $named[1] !== $expected),
         ));
     }
@@ -133,7 +151,18 @@ final readonly class HookMethodNameScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
+                return [
+                    new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [[
+                        'line' => 17,
+                        'name' => 'onCompaction',
+                        'expected' => 'onContextCompacted',
+                    ]]),
+                    new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [[
+                        'line' => 17,
+                        'name' => 'onCompaction',
+                        'expected' => 'onContextCompacted',
+                    ]]),
+                ];
             }
 
             private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
@@ -142,13 +171,18 @@ final readonly class HookMethodNameScan extends CodeValidator
 
             public function test_every_hook_method_is_named_after_its_input(): void
             {
-                $this->assertNoResults($this->misnamedIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
+                $this->assertNoResults($this->misnamedIn([
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ]), self::HOW_TO_FIX);
             }
 
             public function test_a_hook_method_named_otherwise_is_found(): void
             {
                 $this->assertSame(
-                    [self::FIXTURES.'/MisnamedState.php:17:onCompaction:onContextCompacted'],
+                    [
+                        self::FIXTURES.'/MisnamedState.php:17:onCompaction:onContextCompacted',
+                    ],
                     $this->misnamedIn([base_path(self::FIXTURES)]),
                 );
             }

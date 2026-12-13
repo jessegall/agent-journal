@@ -488,7 +488,9 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         return array_values(array_map(static fn (array $match): array => [
             'trigger' => 'useProp',
-            'keys' => [$match[1][0]],
+            'keys' => [
+                $match[1][0],
+            ],
             'offset' => $match[0][1],
             'length' => strlen($match[0][0]),
         ], $matches));
@@ -813,12 +815,18 @@ final readonly class PageSelectionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a dotted key into a prop built whole is found, a root of its own is not',
-                        [self::FIXTURES.'/DottedObject'],
-                        ["{$dotted}/LayoutItems.vue:7\tdotted selection builds its whole root: layout.items builds layout"],
+                        [
+                            self::FIXTURES.'/DottedObject',
+                        ],
+                        [
+                            "{$dotted}/LayoutItems.vue:7\tdotted selection builds its whole root: layout.items builds layout",
+                        ],
                     ),
                     new FixtureCase(
                         'a selection of a prop no page sends is found, whatever form it takes',
-                        [self::FIXTURES.'/UnknownKey'],
+                        [
+                            self::FIXTURES.'/UnknownKey',
+                        ],
                         [
                             "{$unknown}/Index.vue:16\tunknown key: no page declares mysteryDeferred",
                             "{$unknown}/Index.vue:19\tunknown key: no page declares mysteryVisible",
@@ -828,7 +836,9 @@ final readonly class PageSelectionValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a prop loaded beside others that no file of its page reads is found',
-                        [self::FIXTURES.'/ExcessSelection'],
+                        [
+                            self::FIXTURES.'/ExcessSelection',
+                        ],
                         [
                             "{$excess}/Dialog.vue:7\tselection loads a prop no file of its pages reads: githubAccount",
                             "{$excess}/Dialog.vue:7\tselection loads a prop no file of its pages reads: latestImport",
@@ -836,8 +846,12 @@ final readonly class PageSelectionValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a resolver that builds a sibling prop is found, one that builds nothing else is not',
-                        [self::FIXTURES.'/SiblingRead'],
-                        ["{$sibling}/Index.vue:5\tselected resolver also builds a sibling: unreadCount builds members"],
+                        [
+                            self::FIXTURES.'/SiblingRead',
+                        ],
+                        [
+                            "{$sibling}/Index.vue:5\tselected resolver also builds a sibling: unreadCount builds members",
+                        ],
                     ),
                 ];
             }

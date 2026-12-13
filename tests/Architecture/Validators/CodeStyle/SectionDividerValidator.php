@@ -89,7 +89,9 @@ final readonly class SectionDividerValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'dividers of other forms and names that read as sentences are found',
-                        ['tests/Fixtures/SectionDividers/Steps.php'],
+                        [
+                            'tests/Fixtures/SectionDividers/Steps.php',
+                        ],
                         [
                             "9\tthe divider is not written // ----------[ Name ]----------",
                             "15\tthe divider is not written // ----------[ Name ]----------",
@@ -101,7 +103,9 @@ final readonly class SectionDividerValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a divider alone in its class and one without its blank lines are found, the one of the tests is not',
-                        ['tests/Fixtures/SectionDividers/Alone.php'],
+                        [
+                            'tests/Fixtures/SectionDividers/Alone.php',
+                        ],
                         [
                             "9\tthe only divider of its class divides nothing",
                             "10\ta blank line too many at a section or at the start of a class",

@@ -41,9 +41,22 @@ final readonly class PageReadScan extends CodeValidator
      */
     private const string REFUSAL_FLASH_KEY = 'refusal_code';
 
-    private const array REFUSAL_METHODS = ['get', 'put', 'with', 'remember', 'pull', 'share'];
+    private const array REFUSAL_METHODS = [
+        'get',
+        'put',
+        'with',
+        'remember',
+        'pull',
+        'share',
+    ];
 
-    private const array REFUSAL_STATICS = ['get', 'put', 'remember', 'pull', 'share'];
+    private const array REFUSAL_STATICS = [
+        'get',
+        'put',
+        'remember',
+        'pull',
+        'share',
+    ];
 
     private const int ALIAS_DEPTH = 5;
 
@@ -254,7 +267,15 @@ final readonly class PageReadScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 16, 21, 27, 34])];
+                return [
+                    new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [
+                        13,
+                        16,
+                        21,
+                        27,
+                        34,
+                    ]),
+                ];
             }
         };
     }

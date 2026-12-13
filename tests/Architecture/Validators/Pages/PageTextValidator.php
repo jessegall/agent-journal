@@ -45,7 +45,9 @@ final readonly class PageTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue'];
+        return [
+            '*.vue',
+        ];
     }
 
     /**
@@ -54,7 +56,10 @@ final readonly class PageTextValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('resources/js'), base_path('domain')];
+        return [
+            base_path('resources/js'),
+            base_path('domain'),
+        ];
     }
 
     /**
@@ -67,7 +72,10 @@ final readonly class PageTextValidator extends CodeValidator
             return [];
         }
 
-        $texts = [...self::inTemplate($file->code), ...self::inScript($file->code)];
+        $texts = [
+            ...self::inTemplate($file->code),
+            ...self::inScript($file->code),
+        ];
 
         return array_map(fn (array $text) => "{$text[1]}\twrites \"{$text[0]}\"", $texts);
     }
@@ -139,7 +147,10 @@ final readonly class PageTextValidator extends CodeValidator
     private static function inScript(string $source): array
     {
         $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
-        [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
+        [$code, $offset] = $hasScriptTag ? $match[1] : [
+            $source,
+            0,
+        ];
         $keys = str_replace('-', '', self::LABEL_KEYS);
 
         self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
@@ -175,7 +186,10 @@ final readonly class PageTextValidator extends CodeValidator
         $leading = strlen($text) - strlen(ltrim($text));
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
-        return self::isReadable($text) ? [trim(self::regexReplace('/\s+/', ' ', $text)), $line] : null;
+        return self::isReadable($text) ? [
+            trim(self::regexReplace('/\s+/', ' ', $text)),
+            $line,
+        ] : null;
     }
 
     // ----------[ Tests ]----------
@@ -195,7 +209,12 @@ final readonly class PageTextValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Fixtures/PageTexts'], ['7	writes "Nothing chosen yet"', '2	writes "Every card"'])];
+                return [
+                    new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Fixtures/PageTexts'], [
+                        '7	writes "Nothing chosen yet"',
+                        '2	writes "Every card"',
+                    ]),
+                ];
             }
 
             public function test_a_layout_or_list_page_that_writes_its_words_is_caught_and_partials_are_not(): void
@@ -217,7 +236,10 @@ final readonly class PageTextValidator extends CodeValidator
             public function test_no_layout_or_list_page_of_the_project_writes_its_words(): void
             {
                 $root = base_path();
-                $folders = [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')];
+                $folders = [
+                    $root.'/resources/js',
+                    ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),
+                ];
 
                 $this->assertSame([], $this->faultsIn($root, $folders));
             }

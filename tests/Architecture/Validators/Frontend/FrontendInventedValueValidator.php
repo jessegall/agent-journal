@@ -21,9 +21,20 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 {
     private const string SHELL = 'resources/js';
 
-    private const array LEFT_OUT = ['generated', 'routes', 'actions', 'wayfinder', 'testing'];
+    private const array LEFT_OUT = [
+        'generated',
+        'routes',
+        'actions',
+        'wayfinder',
+        'testing',
+    ];
 
-    private const array LEFT_OUT_NAMES = ['.test.ts', '.spec.ts', '.d.ts', 'Testing.ts'];
+    private const array LEFT_OUT_NAMES = [
+        '.test.ts',
+        '.spec.ts',
+        '.d.ts',
+        'Testing.ts',
+    ];
 
     private const string EMPTY_LITERAL = 'an empty literal invents a value for server or dataset input';
 
@@ -57,7 +68,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.ts', '*.vue'];
+        return [
+            '*.ts',
+            '*.vue',
+        ];
     }
 
     /**
@@ -86,7 +100,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
         foreach (self::scriptsOf($file->path, $file->code) as [$script, $base]) {
             foreach (self::faultsIn($script) as [$offset, $fault]) {
-                $faults[] = [$base + $offset, $fault];
+                $faults[] = [
+                    $base + $offset,
+                    $fault,
+                ];
             }
         }
 
@@ -166,12 +183,20 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     private static function scriptsOf(string $path, string $code): array
     {
         if (! str_ends_with($path, '.vue')) {
-            return [[$code, 0]];
+            return [
+                [
+                    $code,
+                    0,
+                ],
+            ];
         }
 
         self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
 
-        return array_values(array_map(static fn (array $block) => [(string) $block[0], (int) $block[1]], $blocks[1]));
+        return array_values(array_map(static fn (array $block) => [
+            (string) $block[0],
+            (int) $block[1],
+        ], $blocks[1]));
     }
 
     /**
@@ -353,7 +378,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             $segment = trim(self::regexReplace('~^\.\.\.~', '', trim($segment)));
             $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $segment);
             $bound = self::regexMatch('~^[^:]+:\s*(.+)$~s', $bound, $renamed) === 1 ? $renamed[1] : $bound;
-            $names = [...$names, ...self::namesBound($bound)];
+            $names = [
+                ...$names,
+                ...self::namesBound($bound),
+            ];
         }
 
         return $names;
@@ -408,7 +436,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && self::isFromServer($found[1][$index][0], $known, $offset);
 
             if ($isLeft) {
-                $faults[] = [$offset, self::EMPTY_LITERAL];
+                $faults[] = [
+                    $offset,
+                    self::EMPTY_LITERAL,
+                ];
             }
         }
 
@@ -446,7 +477,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && self::buildsGenerated($literal, intdiv(strlen($declared[3][$index][0]), 2));
 
             if ($isGenerated) {
-                $faults[] = [$declared[1][$index][1], self::GENERATED_LITERAL];
+                $faults[] = [
+                    $declared[1][$index][1],
+                    self::GENERATED_LITERAL,
+                ];
             }
         }
 
@@ -465,7 +499,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 );
 
             if ($isGenerated) {
-                $faults[] = [$start, self::GENERATED_LITERAL];
+                $faults[] = [
+                    $start,
+                    self::GENERATED_LITERAL,
+                ];
             }
         }
 
@@ -500,7 +537,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && (in_array($casts[1][$index][0], $parameters, true) || $isUnknown);
 
             if ($isCast) {
-                $faults[] = [$location, self::CAST];
+                $faults[] = [
+                    $location,
+                    self::CAST,
+                ];
             }
         }
 

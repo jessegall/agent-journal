@@ -127,8 +127,12 @@ final readonly class FrontendFolderValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a folder with a capital is found, one in small letters is fine',
-                        ['tests/Fixtures/FrontendFolders'],
-                        ['tests/Fixtures/FrontendFolders/resources/js/components/noteList'],
+                        [
+                            'tests/Fixtures/FrontendFolders',
+                        ],
+                        [
+                            'tests/Fixtures/FrontendFolders/resources/js/components/noteList',
+                        ],
                     ),
                 ];
             }

@@ -139,7 +139,9 @@ final class TerminalDriverTest extends EngineTestCase
             '/work',
             None::create(),
             self::SESSION,
-            ['JOURNAL_TOKEN' => self::TOKEN],
+            [
+                'JOURNAL_TOKEN' => self::TOKEN,
+            ],
         );
     }
 

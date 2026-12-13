@@ -34,7 +34,11 @@ final readonly class SilentMutationScan extends CodeValidator
     /**
      * The model's own methods that write its row, besides Eloquent's writes.
      */
-    private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'saveOrFail'];
+    private const array SELF_WRITES = [
+        'saveAndAssert',
+        'deleteAndAssert',
+        'saveOrFail',
+    ];
 
     private const string RAISE = 'raise';
 
@@ -180,7 +184,11 @@ final readonly class SilentMutationScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename'])];
+                return [
+                    new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']),
+                    new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']),
+                    new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/MutationEvents/FixtureNote.php';

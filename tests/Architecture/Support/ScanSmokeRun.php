@@ -19,7 +19,11 @@ final readonly class ScanSmokeRun implements FileScan
     /**
      * The scans the run proves.
      */
-    private const array SCANS = [NameScan::class, DocblockScan::class, StringScan::class];
+    private const array SCANS = [
+        NameScan::class,
+        DocblockScan::class,
+        StringScan::class,
+    ];
 
     public function __construct(private ProjectRootList $roots) {}
 

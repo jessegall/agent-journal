@@ -161,7 +161,9 @@ final readonly class RecordDataValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a reader built in the model is found and a list item handed to its Data class passes',
-                        ['tests/Fixtures/RecordData/Shelf.php'],
+                        [
+                            'tests/Fixtures/RecordData/Shelf.php',
+                        ],
                         [
                             "22\tShelf::toRecordReader() builds its value itself",
                         ],

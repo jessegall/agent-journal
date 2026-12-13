@@ -42,7 +42,10 @@ final readonly class UntypedConstantScan extends CodeValidator
             }
 
             foreach ($declaration->consts as $constant) {
-                $found[] = ['line' => $declaration->getStartLine(), 'name' => $constant->name->toString()];
+                $found[] = [
+                    'line' => $declaration->getStartLine(),
+                    'name' => $constant->name->toString(),
+                ];
             }
         }
 
@@ -74,7 +77,19 @@ final readonly class UntypedConstantScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];
+                return [
+                    new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [[
+                        'line' => 14,
+                        'name' => 'UNTYPED',
+                    ]]),
+                    new FixtureCase('a constant without its type is found', [
+                        'tests/Fixtures/ClassConstants/UntypedLimit.php',
+                        'tests/Fixtures/ClassConstants',
+                    ], [[
+                        'line' => 14,
+                        'name' => 'UNTYPED',
+                    ]]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Write each of these constants with its type, as const <type> NAME:';
@@ -83,7 +98,14 @@ final readonly class UntypedConstantScan extends CodeValidator
 
             public function test_every_class_constant_declares_its_type(): void
             {
-                $found = $this->untypedConstantsIn(['app', 'domain', 'config', 'database', 'routes', 'tests/Architecture']);
+                $found = $this->untypedConstantsIn([
+                    'app',
+                    'domain',
+                    'config',
+                    'database',
+                    'routes',
+                    'tests/Architecture',
+                ]);
 
                 $this->assertNoResults($found, self::HOW_TO_FIX);
             }
@@ -91,7 +113,9 @@ final readonly class UntypedConstantScan extends CodeValidator
             public function test_a_constant_without_its_type_is_found(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/ClassConstants/UntypedLimit.php:14'],
+                    [
+                        'tests/Fixtures/ClassConstants/UntypedLimit.php:14',
+                    ],
                     self::locationsOf($this->untypedConstantsIn([self::FIXTURES])),
                 );
             }

@@ -100,8 +100,12 @@ final readonly class PreservedTextValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value between the tags is found, one given with v-text and one in an ordinary element are fine',
-                        ['tests/Fixtures/PreservedText/NoteText.vue'],
-                        ['tests/Fixtures/PreservedText/NoteText.vue:9'],
+                        [
+                            'tests/Fixtures/PreservedText/NoteText.vue',
+                        ],
+                        [
+                            'tests/Fixtures/PreservedText/NoteText.vue:9',
+                        ],
                     ),
                 ];
             }

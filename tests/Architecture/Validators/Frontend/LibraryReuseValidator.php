@@ -66,7 +66,11 @@ final readonly class LibraryReuseValidator extends CodeValidator
     /**
      * Generated frontend folders.
      */
-    private const array SKIPPED = ['/generated/', '/actions/', '/routes/'];
+    private const array SKIPPED = [
+        '/generated/',
+        '/actions/',
+        '/routes/',
+    ];
 
     private const string TAGS = <<<'PATTERN'
         ~<!--.*?-->(*SKIP)(*F)|<[a-zA-Z][\w.-]*(?:[^<>"']|"[^"]*"|'[^']*')*>~s
@@ -108,7 +112,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue'];
+        return [
+            '*.vue',
+        ];
     }
 
     /**
@@ -117,7 +123,10 @@ final readonly class LibraryReuseValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('resources/js'), ...ParsedFile::filesMatching(base_path('domain/*/resources/js'))];
+        return [
+            base_path('resources/js'),
+            ...ParsedFile::filesMatching(base_path('domain/*/resources/js')),
+        ];
     }
 
     /**
@@ -256,7 +265,10 @@ final readonly class LibraryReuseValidator extends CodeValidator
         $end = strrpos($source, '</template>');
 
         if ($start === false || $end === false) {
-            return ['text' => '', 'firstLine' => 1];
+            return [
+                'text' => '',
+                'firstLine' => 1,
+            ];
         }
 
         return [
@@ -299,7 +311,25 @@ final readonly class LibraryReuseValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], configuredValidator: new LibraryReuseValidator(base_path())), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], configuredValidator: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];
+                return [
+                    new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', [
+                        'tests/Fixtures/LibraryReuse',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue',
+                    ], [
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea',
+                    ], configuredValidator: new LibraryReuseValidator(base_path())),
+                    new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], [
+                        'domain/Notes/resources/js/components/Progress.vue:2:role=progressbar',
+                        'domain/Notes/resources/js/components/Progress.vue:3:role=meter',
+                        'domain/Notes/resources/js/components/Progress.vue:4:role=tab',
+                        'domain/Notes/resources/js/components/Progress.vue:5:role=tablist',
+                        'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox',
+                        'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog',
+                    ], configuredValidator: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles'))),
+                ];
             }
 
             private const string USE_THE_LIBRARY = 'Use the library component named on each line instead.';

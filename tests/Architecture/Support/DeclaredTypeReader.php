@@ -58,7 +58,10 @@ final readonly class DeclaredTypeReader
             $expression instanceof Expr\New_ && $expression->class instanceof Name => [$expression->class->toString()],
             $expression instanceof Expr\ClassConstFetch && $expression->class instanceof Name
                 && $expression->name instanceof Identifier
-                && $expression->name->toString() === 'class' => [$expression->class->toString(), 'string'],
+                && $expression->name->toString() === 'class' => [
+                    $expression->class->toString(),
+                    'string',
+                ],
             $expression instanceof Expr\Variable && is_string($expression->name) => $this->variableTypes($expression, $depth),
             $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression),
             $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->replyTypes(

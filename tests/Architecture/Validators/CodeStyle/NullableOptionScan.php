@@ -198,7 +198,13 @@ final readonly class NullableOptionScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('null conditionals for the same value are found', ['tests/Fixtures/NamedSteps/Options.php'], [13, 18, 27])];
+                return [
+                    new FixtureCase('null conditionals for the same value are found', ['tests/Fixtures/NamedSteps/Options.php'], [
+                        13,
+                        18,
+                        27,
+                    ]),
+                ];
             }
         };
     }

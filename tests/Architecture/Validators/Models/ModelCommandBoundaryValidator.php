@@ -44,7 +44,9 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
             return [];
         }
 
-        return ["{$path}\timports from the bus or a Commands namespace"];
+        return [
+            "{$path}\timports from the bus or a Commands namespace",
+        ];
     }
 
     #[Override]
@@ -66,7 +68,9 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a model outside a models folder is not judged', ['tests/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], [])];
+                return [
+                    new FixtureCase('a model outside a models folder is not judged', ['tests/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], []),
+                ];
             }
         };
     }

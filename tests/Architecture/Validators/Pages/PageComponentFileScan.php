@@ -50,7 +50,11 @@ final readonly class PageComponentFileScan extends CodeValidator
             $page = $constant->value->value;
             $component = PageComponentLoadScan::componentFileOf($file->path, "pages/{$page}");
 
-            $results[] = ['page' => $page, 'component' => $component, 'line' => $constant->getStartLine()];
+            $results[] = [
+                'page' => $page,
+                'component' => $component,
+                'line' => $constant->getStartLine(),
+            ];
         }
 
         $strings = NodeIndex::findInstanceOf($file->statements, String_::class);
@@ -58,7 +62,11 @@ final readonly class PageComponentFileScan extends CodeValidator
         foreach (array_filter($strings, PageComponentLoadScan::isComponentPath(...)) as $path) {
             $component = PageComponentLoadScan::componentFileOf($file->path, $path->value);
 
-            $results[] = ['page' => '', 'component' => $component, 'line' => $path->getStartLine()];
+            $results[] = [
+                'page' => '',
+                'component' => $component,
+                'line' => $path->getStartLine(),
+            ];
         }
 
         return $results;
@@ -77,13 +85,35 @@ final readonly class PageComponentFileScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
+                return [
+                    new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [
+                        [
+                            'page' => 'notes/Note',
+                            'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue',
+                            'line' => 9,
+                        ],
+                        [
+                            'page' => '',
+                            'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue',
+                            'line' => 14,
+                        ],
+                        [
+                            'page' => '',
+                            'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue',
+                            'line' => 15,
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
             public function test_every_component_named_by_a_page_exists(): void
             {
-                $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path('Http/Pages'),
+                    app_path('Http/Layouts'),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $faults = $this->missingComponentsIn($folders);
 
                 $this->assertNoResults($faults);
@@ -96,7 +126,10 @@ final readonly class PageComponentFileScan extends CodeValidator
                 $faults = $this->missingComponentsIn($folders);
                 $locations = self::locationsOf($faults);
 
-                $this->assertSame(["{$fixture}/Http/Pages/NotePage.php:9", "{$fixture}/Http/Pages/NotePage.php:15"], $locations);
+                $this->assertSame([
+                    "{$fixture}/Http/Pages/NotePage.php:9",
+                    "{$fixture}/Http/Pages/NotePage.php:15",
+                ], $locations);
             }
 
             /**

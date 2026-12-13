@@ -29,13 +29,20 @@ readonly class WordLineValidator extends CodeValidator
     /**
      * The file names of code: PHP, TypeScript and Vue.
      */
-    public const array CODE_FILES = ['*.php', '*.ts', '*.vue'];
+    public const array CODE_FILES = [
+        '*.php',
+        '*.ts',
+        '*.vue',
+    ];
 
     /**
      * Generated code, which no rule of words reads.
      */
     public const array GENERATED = [
-        '/resources/js/generated/', '/resources/js/actions/', '/resources/js/routes/', '/Models/Concerns/Api/',
+        '/resources/js/generated/',
+        '/resources/js/actions/',
+        '/resources/js/routes/',
+        '/Models/Concerns/Api/',
     ];
 
     /**
@@ -43,10 +50,15 @@ readonly class WordLineValidator extends CodeValidator
      * list, texts kept from version 5, and the files that state or show the forbidden words themselves.
      */
     public const array NOT_PROJECT = [
-        '/vendor/', '/node_modules/', '/bootstrap/cache/', '/tools/refactoring/naming/',
-        '/resources/recordings/', '/tests/Fixtures/UserWords/',
+        '/vendor/',
+        '/node_modules/',
+        '/bootstrap/cache/',
+        '/tools/refactoring/naming/',
+        '/resources/recordings/',
+        '/tests/Fixtures/UserWords/',
         '/tests/Architecture/UserWordTest.php',
-        '/tests/Architecture/Validators/Wording/WordLineValidator.php', '/tests/Architecture/FrozenModelWrites/',
+        '/tests/Architecture/Validators/Wording/WordLineValidator.php',
+        '/tests/Architecture/FrozenModelWrites/',
         '/tests/Architecture/Validators/Wording/UserWordValidator.php',
         '/Models/Concerns/Api/',
     ];
@@ -55,8 +67,21 @@ readonly class WordLineValidator extends CodeValidator
      * The names of the files the project writes beside its code: texts, scripts, settings and Docker files.
      */
     public const array PROJECT_FILES = [
-        '*.php', '*.ts', '*.vue', '*.js', '*.md', '*.html', '*.sh', '*.json', '*.yaml', '*.yml', '*.css', '*.toml',
-        '*.example', 'Dockerfile', 'Caddyfile',
+        '*.php',
+        '*.ts',
+        '*.vue',
+        '*.js',
+        '*.md',
+        '*.html',
+        '*.sh',
+        '*.json',
+        '*.yaml',
+        '*.yml',
+        '*.css',
+        '*.toml',
+        '*.example',
+        'Dockerfile',
+        'Caddyfile',
     ];
 
     /**
@@ -79,7 +104,13 @@ readonly class WordLineValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        $settings = [$this->pattern, $this->names, $this->skipped, $this->exemptFiles, $this->exemptLine];
+        $settings = [
+            $this->pattern,
+            $this->names,
+            $this->skipped,
+            $this->exemptFiles,
+            $this->exemptLine,
+        ];
 
         return 'word-lines:1:'.hash('sha1', serialize($settings));
     }
@@ -190,7 +221,15 @@ readonly class WordLineValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], configuredValidator: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
+                return [
+                    new FixtureCase('a line saying person is found and one saying user and personal passes', [
+                        'tests/Fixtures/UserWords',
+                        'tests/Fixtures/UserWords/SaysPerson.php',
+                    ], [
+                        'tests/Fixtures/UserWords/SaysPerson.php:10',
+                        'tests/Fixtures/UserWords/SaysPerson.php:8',
+                    ], configuredValidator: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/')),
+                ];
             }
         };
     }

@@ -33,9 +33,17 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class OptionalInputReadScan extends CodeValidator
 {
-    private const array PRESENCE_VALIDATIONS = ['filled', 'has'];
+    private const array PRESENCE_VALIDATIONS = [
+        'filled',
+        'has',
+    ];
 
-    private const array INPUT_READS = ['string', 'input', 'query', 'str'];
+    private const array INPUT_READS = [
+        'string',
+        'input',
+        'query',
+        'str',
+    ];
 
     private const string FAULT = 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput';
 
@@ -67,7 +75,10 @@ final readonly class OptionalInputReadScan extends CodeValidator
 
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], If_::class) as $validation) {
                 if (self::givesNullOnMissingInput($validation, $inputVariables)) {
-                    $results[] = ['line' => $validation->getStartLine(), 'fault' => self::FAULT];
+                    $results[] = [
+                        'line' => $validation->getStartLine(),
+                        'fault' => self::FAULT,
+                    ];
                 }
             }
         }
@@ -126,7 +137,10 @@ final readonly class OptionalInputReadScan extends CodeValidator
             return false;
         }
 
-        $sides = [$condition->left, $condition->right];
+        $sides = [
+            $condition->left,
+            $condition->right,
+        ];
         $hasEmptyString = array_any($sides, self::isEmptyString(...));
         $readSide = array_values(array_filter($sides, fn (Node $side) => ! self::isEmptyString($side)))[0] ?? null;
 
@@ -218,13 +232,30 @@ final readonly class OptionalInputReadScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
+                return [
+                    new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', [
+                        'tests/Fixtures/OptionalInputReads',
+                        'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php',
+                    ], [
+                        [
+                            'line' => 9,
+                            'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput',
+                        ],
+                        [
+                            'line' => 20,
+                            'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_reads_an_optional_field_by_hand(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Read each through ParsesOptionalInput: ');
             }

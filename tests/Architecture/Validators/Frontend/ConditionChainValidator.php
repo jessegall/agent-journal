@@ -143,8 +143,12 @@ final readonly class ConditionChainValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'three conditions after each other are found, two with a last branch are fine',
-                        ['tests/Fixtures/ConditionChains/NoteState.vue'],
-                        ['tests/Fixtures/ConditionChains/NoteState.vue:17: 3 conditions'],
+                        [
+                            'tests/Fixtures/ConditionChains/NoteState.vue',
+                        ],
+                        [
+                            'tests/Fixtures/ConditionChains/NoteState.vue:17: 3 conditions',
+                        ],
                     ),
                 ];
             }

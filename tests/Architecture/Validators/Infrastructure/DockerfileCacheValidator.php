@@ -52,7 +52,10 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['Dockerfile', '*.Dockerfile'];
+        return [
+            'Dockerfile',
+            '*.Dockerfile',
+        ];
     }
 
     /**
@@ -61,7 +64,9 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('.docker')];
+        return [
+            base_path('.docker'),
+        ];
     }
 
     /**
@@ -226,7 +231,74 @@ final readonly class DockerfileCacheValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no image build breaks the cache of a package install', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a cache breaking build is caught', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('no step runs once a stage holds the code', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a step after the code is caught', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('application build copies only frontend inputs before vite', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a copy that includes skills and host scripts is reported', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build'])];
+                return [
+                    new FixtureCase('no image build breaks the cache of a package install', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                    new FixtureCase('a cache breaking build is caught', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                    new FixtureCase('no step runs once a stage holds the code', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                    new FixtureCase('a step after the code is caught', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                    new FixtureCase('application build copies only frontend inputs before vite', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                    new FixtureCase('a copy that includes skills and host scripts is reported', ['tests/Fixtures/Architecture/Dockerfiles'], [
+                        '3	install: a package install after the whole checkout was copied',
+                        '4	install: a package install without a cache mount',
+                        '4	install: a package install after the whole checkout was copied',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '4	after-code: a step runs in a stage that holds the code',
+                        '3	frontend: copies resources into the frontend build',
+                        '3	after-code: a step runs in a stage that holds the code',
+                        '5	after-code: a step runs in a stage that holds the code',
+                        '7	frontend: copies . into the frontend build',
+                    ]),
+                ];
             }
 
             private const string FIXTURES = 'tests/Fixtures/Architecture/Dockerfiles';

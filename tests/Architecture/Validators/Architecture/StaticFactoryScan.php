@@ -74,7 +74,11 @@ final readonly class StaticFactoryScan extends CodeValidator
                 if ($call->class->toString() === Reflector::class
                     && ! in_array($call->name->toString(), self::NOT_FACTORIES, true)
                     && self::isInjectableInstanceMethod($function)) {
-                    $results[] = ['line' => $call->getStartLine(), 'call' => $printed, 'reason' => self::INJECTABLE];
+                    $results[] = [
+                        'line' => $call->getStartLine(),
+                        'call' => $printed,
+                        'reason' => self::INJECTABLE,
+                    ];
                 }
 
                 if ($call->args === []
@@ -95,7 +99,11 @@ final readonly class StaticFactoryScan extends CodeValidator
                 $key = $printed.'('.implode(', ', $arguments).')';
 
                 if (isset($seen[$key])) {
-                    $results[] = ['line' => $call->getStartLine(), 'call' => $key, 'reason' => self::REPEATED];
+                    $results[] = [
+                        'line' => $call->getStartLine(),
+                        'call' => $key,
+                        'reason' => self::REPEATED,
+                    ];
 
                     continue;
                 }
@@ -223,7 +231,25 @@ final readonly class StaticFactoryScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
+                return [
+                    new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [
+                        [
+                            'line' => 22,
+                            'call' => 'App\Engine\Reflection\Reflector::of',
+                            'reason' => 'injectable',
+                        ],
+                        [
+                            'line' => 24,
+                            'call' => 'App\Engine\Reflection\Reflector::of',
+                            'reason' => 'injectable',
+                        ],
+                        [
+                            'line' => 24,
+                            'call' => 'App\Engine\Reflection\Reflector::of($this->name)',
+                            'reason' => 'repeated',
+                        ],
+                    ]),
+                ];
             }
 
             private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';
@@ -251,7 +277,10 @@ final readonly class StaticFactoryScan extends CodeValidator
              */
             private function findings(string $reason): array
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $lines = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(StaticFactoryScan::class, $folders) as $path => $results) {

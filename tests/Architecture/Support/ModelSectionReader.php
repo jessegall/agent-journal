@@ -197,7 +197,10 @@ final class ModelSectionReader
 
         foreach ($class->getMethods() as $caller) {
             foreach (new NodeFinder()->findInstanceOf($caller->stmts ?? [], StaticCall::class) as $call) {
-                $isLocal = $call->class instanceof Name && in_array($call->class->toLowerString(), ['self', 'static'], true);
+                $isLocal = $call->class instanceof Name && in_array($call->class->toLowerString(), [
+                    'self',
+                    'static',
+                ], true);
 
                 if ($isLocal && $call->name instanceof Identifier) {
                     $callers[$call->name->toString()][] = $caller->name->toString();
@@ -220,7 +223,11 @@ final class ModelSectionReader
             }
 
             if (in_array($selfCallers[0], $constructors, true) && $selfCallers[0] !== $name) {
-                $candidates[] = [$method->getStartLine(), $name, $selfCallers[0]];
+                $candidates[] = [
+                    $method->getStartLine(),
+                    $name,
+                    $selfCallers[0],
+                ];
             }
         }
 

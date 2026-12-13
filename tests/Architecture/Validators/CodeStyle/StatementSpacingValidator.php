@@ -77,7 +77,9 @@ final readonly class StatementSpacingValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'statements that do not belong together are found, groups are not',
-                        ['tests/Fixtures/StatementSpacing/Workshop.php'],
+                        [
+                            'tests/Fixtures/StatementSpacing/Workshop.php',
+                        ],
                         [
                             "13\t{$missing}",
                             "14\t{$missing}",

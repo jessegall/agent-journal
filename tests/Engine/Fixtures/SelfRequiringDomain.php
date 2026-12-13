@@ -19,7 +19,9 @@ final readonly class SelfRequiringDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [SelfRequiringDomain::class],
+            required: [
+                SelfRequiringDomain::class,
+            ],
         );
     }
 }

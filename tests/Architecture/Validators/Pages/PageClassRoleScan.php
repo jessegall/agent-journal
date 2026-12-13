@@ -26,7 +26,13 @@ use Throwable;
 final readonly class PageClassRoleScan extends CodeValidator
 {
     /** @var list<class-string> */
-    private const array PAGE_CLASSES = [PageObject::class, PageResolver::class, Data::class, Resource::class, Throwable::class];
+    private const array PAGE_CLASSES = [
+        PageObject::class,
+        PageResolver::class,
+        Data::class,
+        Resource::class,
+        Throwable::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -65,7 +71,9 @@ final readonly class PageClassRoleScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
+                return [
+                    new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.']),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain page class.')]

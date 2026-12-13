@@ -44,7 +44,9 @@ final readonly class DomainApiValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('domain')];
+        return [
+            base_path('domain'),
+        ];
     }
 
     /**
@@ -67,11 +69,17 @@ final readonly class DomainApiValidator extends CodeValidator
             ];
 
             if (in_array('Domain', $implements, true)) {
-                $facts[] = ['type' => self::DOMAIN, ...$fact];
+                $facts[] = [
+                    'type' => self::DOMAIN,
+                    ...$fact,
+                ];
             }
 
             if (in_array('DomainApi', $implements, true)) {
-                $facts[] = ['type' => self::API, ...$fact];
+                $facts[] = [
+                    'type' => self::API,
+                    ...$fact,
+                ];
             }
         }
 
@@ -148,7 +156,9 @@ final readonly class DomainApiValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain that declares no API, another class, or has a second API is found',
-                        ['tests/Fixtures/DomainApis'],
+                        [
+                            'tests/Fixtures/DomainApis',
+                        ],
                         [
                             'LampsDomain does not declare LampsApi as its API',
                             'LampsDomain must have LampsApi as its one API, and has none',

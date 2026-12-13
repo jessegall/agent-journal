@@ -27,7 +27,15 @@ final class SqlNameReader
      * The query builder and connection methods whose string arguments are SQL, whatever word they start with.
      */
     private const array RAW_METHODS = [
-        'havingRaw', 'orderByRaw', 'raw', 'select', 'selectOne', 'selectRaw', 'statement', 'unprepared', 'whereRaw',
+        'havingRaw',
+        'orderByRaw',
+        'raw',
+        'select',
+        'selectOne',
+        'selectRaw',
+        'statement',
+        'unprepared',
+        'whereRaw',
     ];
 
     /**
@@ -54,10 +62,46 @@ final class SqlNameReader
      * The SQL words an alias pattern meets that are no names: types a cast names and the clauses after a table.
      */
     private const array KEYWORDS = [
-        'bigint', 'boolean', 'bytea', 'cross', 'date', 'double', 'float', 'full', 'group', 'having', 'inner', 'int',
-        'integer', 'interval', 'join', 'json', 'jsonb', 'lateral', 'left', 'limit', 'numeric', 'offset', 'on', 'order',
-        'outer', 'real', 'right', 'set', 'smallint', 'text', 'timestamp', 'timestamptz', 'union', 'using', 'uuid',
-        'values', 'varchar', 'vector', 'where', 'window',
+        'bigint',
+        'boolean',
+        'bytea',
+        'cross',
+        'date',
+        'double',
+        'float',
+        'full',
+        'group',
+        'having',
+        'inner',
+        'int',
+        'integer',
+        'interval',
+        'join',
+        'json',
+        'jsonb',
+        'lateral',
+        'left',
+        'limit',
+        'numeric',
+        'offset',
+        'on',
+        'order',
+        'outer',
+        'real',
+        'right',
+        'set',
+        'smallint',
+        'text',
+        'timestamp',
+        'timestamptz',
+        'union',
+        'using',
+        'uuid',
+        'values',
+        'varchar',
+        'vector',
+        'where',
+        'window',
     ];
 
     /**
@@ -133,7 +177,10 @@ final class SqlNameReader
 
         $names = [];
 
-        foreach ([...self::matchesOf(self::ALIAS, $sql), ...self::matchesOf(self::BARE_TABLE_ALIAS, $sql)] as $alias) {
+        foreach ([
+            ...self::matchesOf(self::ALIAS, $sql),
+            ...self::matchesOf(self::BARE_TABLE_ALIAS, $sql),
+        ] as $alias) {
             $names[] = new DeclaredName('variable', $alias, $location);
         }
 

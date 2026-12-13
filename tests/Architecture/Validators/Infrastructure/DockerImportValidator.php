@@ -34,7 +34,10 @@ final readonly class DockerImportValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('app/Agents'), base_path('app/Sessions')];
+        return [
+            base_path('app/Agents'),
+            base_path('app/Sessions'),
+        ];
     }
 
     #[Override]
@@ -78,7 +81,12 @@ final readonly class DockerImportValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a class that imports docker is caught', ['tests/Fixtures/Architecture/DockerImports', 'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], ['7	imports App\Docker\Contracts\DockerApi'])];
+                return [
+                    new FixtureCase('a class that imports docker is caught', [
+                        'tests/Fixtures/Architecture/DockerImports',
+                        'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php',
+                    ], ['7	imports App\Docker\Contracts\DockerApi']),
+                ];
             }
         };
     }

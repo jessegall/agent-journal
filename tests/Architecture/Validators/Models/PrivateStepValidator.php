@@ -145,7 +145,9 @@ final readonly class PrivateStepValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a step of one method goes back into it',
-                        ['tests/Fixtures/PrivateSteps/Cupboard.php'],
+                        [
+                            'tests/Fixtures/PrivateSteps/Cupboard.php',
+                        ],
                         [
                             "35\tsetOwner sets columns for one method alone",
                             "44\tsetValues sets columns for one method alone",
@@ -156,9 +158,15 @@ final readonly class PrivateStepValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a shared method that calls fillFromData stays, a shared step, one that only calls, an assert and a value are fine',
-                        ['tests/Fixtures/PrivateSteps/Wardrobe.php'],
-                        ["35\ttake calls fillFromData, which the create or the change calls itself"],
-                        leftAfterTool: ["35\ttake calls fillFromData, which the create or the change calls itself"],
+                        [
+                            'tests/Fixtures/PrivateSteps/Wardrobe.php',
+                        ],
+                        [
+                            "35\ttake calls fillFromData, which the create or the change calls itself",
+                        ],
+                        leftAfterTool: [
+                            "35\ttake calls fillFromData, which the create or the change calls itself",
+                        ],
                     ),
                 ];
             }

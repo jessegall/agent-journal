@@ -121,7 +121,9 @@ final readonly class GlobalEventValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'event() and the Event facade are found; raise() is not',
-                        ['tests/Fixtures/GlobalEvents'],
+                        [
+                            'tests/Fixtures/GlobalEvents',
+                        ],
                         [
                             "18\tevent()",
                             "19\tEvent::dispatch()",

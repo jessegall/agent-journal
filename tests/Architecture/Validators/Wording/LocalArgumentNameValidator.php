@@ -44,7 +44,9 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/LocalArgumentNamer.php')];
+        return [
+            base_path('tests/Architecture/Support/LocalArgumentNamer.php'),
+        ];
     }
 
     /**
@@ -114,8 +116,12 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a local named otherwise than the parameter it fills is found, and one already so named is not',
-                        ['tests/Fixtures/LocalArgumentNames'],
-                        ["11\t\$read is \$text"],
+                        [
+                            'tests/Fixtures/LocalArgumentNames',
+                        ],
+                        [
+                            "11\t\$read is \$text",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

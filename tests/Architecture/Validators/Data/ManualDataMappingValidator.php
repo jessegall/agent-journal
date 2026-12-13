@@ -232,7 +232,10 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     {
         $names = [];
 
-        foreach ([$loop->keyVar, $loop->valueVar] as $variable) {
+        foreach ([
+            $loop->keyVar,
+            $loop->valueVar,
+        ] as $variable) {
             if ($variable instanceof Variable && is_string($variable->name)) {
                 $names[] = $variable->name;
             }

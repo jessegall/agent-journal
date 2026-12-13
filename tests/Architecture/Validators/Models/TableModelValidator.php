@@ -69,7 +69,10 @@ final readonly class TableModelValidator extends CodeValidator
         $isConcreteModel = ParsedFile::extendsType($names[0], Model::class)
             && ParsedFile::reflectionOf($names[0])->not()->isAbstract();
 
-        return $isConcreteModel ? [['kind' => 'model', 'value' => $names[0]]] : [];
+        return $isConcreteModel ? [[
+            'kind' => 'model',
+            'value' => $names[0],
+        ]] : [];
     }
 
     /**
@@ -96,12 +99,24 @@ final readonly class TableModelValidator extends CodeValidator
 
         $facts = [];
 
-        foreach ([...$created[1], ...$renamed[2]] as $table) {
-            $facts[] = ['kind' => 'created', 'value' => $table];
+        foreach ([
+            ...$created[1],
+            ...$renamed[2],
+        ] as $table) {
+            $facts[] = [
+                'kind' => 'created',
+                'value' => $table,
+            ];
         }
 
-        foreach ([...$renamed[1], ...$dropped[1]] as $table) {
-            $facts[] = ['kind' => 'gone', 'value' => $table];
+        foreach ([
+            ...$renamed[1],
+            ...$dropped[1],
+        ] as $table) {
+            $facts[] = [
+                'kind' => 'gone',
+                'value' => $table,
+            ];
         }
 
         return $facts;
@@ -127,7 +142,12 @@ final readonly class TableModelValidator extends CodeValidator
             /**
              * Columns every table may carry besides the references that make it a pivot.
              */
-            private const array PIVOT_BOOKKEEPING_COLUMNS = ['id', 'created_at', 'updated_at', 'position'];
+            private const array PIVOT_BOOKKEEPING_COLUMNS = [
+                'id',
+                'created_at',
+                'updated_at',
+                'position',
+            ];
 
             public function test_every_migrated_table_has_a_model(): void
             {

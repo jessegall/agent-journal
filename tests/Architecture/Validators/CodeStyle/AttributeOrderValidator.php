@@ -87,7 +87,12 @@ final readonly class AttributeOrderValidator extends CodeValidator
                 $end = $run[count($run) - 1]->getEndFilePos() + 1;
 
                 if ($ordered !== substr($code, $start, $end - $start)) {
-                    $runs[] = ['start' => $start, 'end' => $end, 'line' => $run[0]->getStartLine(), 'ordered' => $ordered];
+                    $runs[] = [
+                        'start' => $start,
+                        'end' => $end,
+                        'line' => $run[0]->getStartLine(),
+                        'ordered' => $ordered,
+                    ];
                 }
             }
         }
@@ -203,8 +208,12 @@ final readonly class AttributeOrderValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'stacked attributes longest first are found, shortest first passes',
-                        ['tests/Fixtures/AttributeOrders/Mark.php'],
-                        ["12\tattributes not shortest first"],
+                        [
+                            'tests/Fixtures/AttributeOrders/Mark.php',
+                        ],
+                        [
+                            "12\tattributes not shortest first",
+                        ],
                     ),
                 ];
             }

@@ -53,7 +53,10 @@ final class ShapeEmbeddingSeeder extends Seeder
     {
         $shape = json_decode($line, true);
 
-        return ['shape' => $shape['shape'], 'vector' => $this->vectorOf($shape['vector'])];
+        return [
+            'shape' => $shape['shape'],
+            'vector' => $this->vectorOf($shape['vector']),
+        ];
     }
 
     /**

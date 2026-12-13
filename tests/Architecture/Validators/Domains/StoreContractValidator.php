@@ -198,7 +198,9 @@ final readonly class StoreContractValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a store and an API without their interface, a ResourceStore not named Store, and a method that neither queries nor dispatches are found',
-                        ['tests/Fixtures/StoreContracts'],
+                        [
+                            'tests/Fixtures/StoreContracts',
+                        ],
                         [
                             "13\tShelfLookups implements ResourceStore and is not named Store",
                             "14\tBooksStore is named Store and does not implement ResourceStore",

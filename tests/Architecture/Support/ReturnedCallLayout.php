@@ -27,7 +27,17 @@ final class ReturnedCallLayout
     /**
      * The tokens a joined line never puts beside a removed line break: a chain or an operator that starts or ends a line.
      */
-    private const array BREAKING_TOKENS = ['->', '?->', '::', '.', '?', ':', '&&', '||', '??'];
+    private const array BREAKING_TOKENS = [
+        '->',
+        '?->',
+        '::',
+        '.',
+        '?',
+        ':',
+        '&&',
+        '||',
+        '??',
+    ];
 
     /**
      * Each returned or yielded call that stands another way, with its line, its position in the code and its right text.
@@ -213,7 +223,10 @@ final class ReturnedCallLayout
         $call = self::callOf($statement);
         $passed = array_map(static fn (Node\Arg $argument): Expr => $argument->value, $call?->getArgs() ?? []);
 
-        foreach ([$call, ...$passed] as $candidate) {
+        foreach ([
+            $call,
+            ...$passed,
+        ] as $candidate) {
             if (! $candidate instanceof CallLike || $candidate->isFirstClassCallable()) {
                 continue;
             }

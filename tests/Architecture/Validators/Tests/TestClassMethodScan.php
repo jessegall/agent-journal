@@ -98,10 +98,47 @@ final readonly class TestClassMethodScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('method collisions are reported without loading the test class', ['tests/Fixtures/TestMethods/NoteCase.php'], [['class' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'parent' => 'Illuminate\Foundation\Testing\TestCase', 'methods' => []], ['class' => 'Tests\Fixtures\TestMethods\NoteCase', 'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'methods' => [['name' => 'post', 'line' => 13, 'protected' => false], ['name' => 'AssertSame', 'line' => 15, 'protected' => true], ['name' => 'setUp', 'line' => 17, 'protected' => true], ['name' => 'postNote', 'line' => 19, 'protected' => false]]]])];
+                return [
+                    new FixtureCase('method collisions are reported without loading the test class', ['tests/Fixtures/TestMethods/NoteCase.php'], [
+                        [
+                            'class' => 'Tests\Fixtures\TestMethods\BaseNoteCase',
+                            'parent' => 'Illuminate\Foundation\Testing\TestCase',
+                            'methods' => [],
+                        ],
+                        [
+                            'class' => 'Tests\Fixtures\TestMethods\NoteCase',
+                            'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase',
+                            'methods' => [
+                                [
+                                    'name' => 'post',
+                                    'line' => 13,
+                                    'protected' => false,
+                                ],
+                                [
+                                    'name' => 'AssertSame',
+                                    'line' => 15,
+                                    'protected' => true,
+                                ],
+                                [
+                                    'name' => 'setUp',
+                                    'line' => 17,
+                                    'protected' => true,
+                                ],
+                                [
+                                    'name' => 'postNote',
+                                    'line' => 19,
+                                    'protected' => false,
+                                ],
+                            ],
+                        ],
+                    ]),
+                ];
             }
 
-            private const array FRAMEWORK_TEST_CASES = [Testing\TestCase::class, Framework\TestCase::class];
+            private const array FRAMEWORK_TEST_CASES = [
+                Testing\TestCase::class,
+                Framework\TestCase::class,
+            ];
 
             private const array LIFECYCLE_HOOKS = [
                 'setUp',
@@ -116,7 +153,10 @@ final readonly class TestClassMethodScan extends CodeValidator
             #[TimeLimit(seconds: 20, reason: 'It scans test declarations in the core and its domains.')]
             public function test_no_fixture_method_uses_a_framework_test_case_method_name(): void
             {
-                $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
+                $folders = [
+                    base_path('tests'),
+                    ...DomainFileReader::domainFolders('tests'),
+                ];
                 $paths = DomainFileReader::in($folders);
                 $fixtures = base_path('tests/Fixtures').'/';
                 $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));

@@ -192,7 +192,16 @@ final readonly class ColumnJsonValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
+                return [
+                    new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], [
+                        '22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it',
+                        '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it',
+                    ]),
+                    new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], [
+                        '22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it',
+                        '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it',
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Cast the column to its Data class instead of encoding it by hand: ';
@@ -213,7 +222,10 @@ final readonly class ColumnJsonValidator extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    ['Receipt:22', 'ReceiptLinesCast:23'],
+                    [
+                        'Receipt:22',
+                        'ReceiptLinesCast:23',
+                    ],
                     $actual,
                 );
             }

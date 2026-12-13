@@ -26,14 +26,32 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class RequestServiceScan extends CodeValidator
 {
-    private const array SERVICE_ENDINGS = ['Repository', 'Service', 'Secrets', 'Directory', 'Reader', 'Registry', 'Finder'];
+    private const array SERVICE_ENDINGS = [
+        'Repository',
+        'Service',
+        'Secrets',
+        'Directory',
+        'Reader',
+        'Registry',
+        'Finder',
+    ];
 
     /**
      * The folders of the value classes a request folder may hold beside its requests, which are no requests.
      */
-    private const array VALUE_FOLDERS = ['/Data/', '/Dtos/', '/Resources/'];
+    private const array VALUE_FOLDERS = [
+        '/Data/',
+        '/Dtos/',
+        '/Resources/',
+    ];
 
-    private const array VALIDATION_HOOKS = ['after', 'withValidator', 'authorize', 'rules', 'prepareForValidation'];
+    private const array VALIDATION_HOOKS = [
+        'after',
+        'withValidator',
+        'authorize',
+        'rules',
+        'prepareForValidation',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -60,7 +78,10 @@ final readonly class RequestServiceScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             foreach ($class->getMethods() as $method) {
-                $results = [...$results, ...self::servicesTakenBy($method)];
+                $results = [
+                    ...$results,
+                    ...self::servicesTakenBy($method),
+                ];
             }
         }
 
@@ -84,7 +105,11 @@ final readonly class RequestServiceScan extends CodeValidator
             $type = $parameter->type;
 
             if ($type instanceof Name && self::isService($type->getLast())) {
-                $services[] = ['line' => $parameter->getStartLine(), 'method' => $name, 'service' => $type->getLast()];
+                $services[] = [
+                    'line' => $parameter->getStartLine(),
+                    'method' => $name,
+                    'service' => $type->getLast(),
+                ];
             }
         }
 
@@ -124,13 +149,25 @@ final readonly class RequestServiceScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
+                return [
+                    new FixtureCase('a request method taking a repository is listed', [
+                        'tests/Fixtures/RequestServices',
+                        'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php',
+                    ], [[
+                        'line' => 12,
+                        'method' => 'target',
+                        'service' => 'NoteRepository',
+                    ]]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_method_takes_a_service(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Look it up in a resolver: ');
             }

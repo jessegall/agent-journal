@@ -34,6 +34,11 @@ final readonly class Violation
      */
     public function key(): array
     {
-        return [$this->line, $this->type, $this->subject, $this->owner];
+        return [
+            $this->line,
+            $this->type,
+            $this->subject,
+            $this->owner,
+        ];
     }
 }

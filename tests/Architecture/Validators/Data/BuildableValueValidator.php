@@ -76,13 +76,21 @@ final readonly class BuildableValueValidator extends CodeValidator
             $parent = $class->extends?->getAttribute('resolvedName', $class->extends)->toString();
 
             if ($name !== null && $parent !== null) {
-                $facts[] = ['type' => 'class', 'name' => $name, 'parent' => $parent, 'isBuildable' => self::fillsByName($class)];
+                $facts[] = [
+                    'type' => 'class',
+                    'name' => $name,
+                    'parent' => $parent,
+                    'isBuildable' => self::fillsByName($class),
+                ];
             }
         }
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             if (self::isMarked($class) && $class->namespacedName !== null) {
-                $facts[] = ['type' => 'mark', 'name' => $class->namespacedName->toString()];
+                $facts[] = [
+                    'type' => 'mark',
+                    'name' => $class->namespacedName->toString(),
+                ];
             }
         }
 
@@ -91,7 +99,12 @@ final readonly class BuildableValueValidator extends CodeValidator
             $name = $count >= self::MINIMUM_VALUES ? self::classNameOf($call) : null;
 
             if ($name !== null) {
-                $facts[] = ['type' => 'build', 'name' => $name, 'count' => $count, 'location' => "{$file->path}:{$call->getStartLine()}"];
+                $facts[] = [
+                    'type' => 'build',
+                    'name' => $name,
+                    'count' => $count,
+                    'location' => "{$file->path}:{$call->getStartLine()}",
+                ];
             }
         }
 
@@ -289,7 +302,9 @@ final readonly class BuildableValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a large build of an unmarked class and one past a builder are found, a small build passes',
-                        ['tests/Fixtures/BuildableValues'],
+                        [
+                            'tests/Fixtures/BuildableValues',
+                        ],
                         [
                             "tests/Fixtures/BuildableValues/Shelf.php:17\tTests\\Fixtures\\BuildableValues\\BookData built with 10 values and is not #[Buildable]",
                             "tests/Fixtures/BuildableValues/Shelf.php:36\tTests\\Fixtures\\BuildableValues\\CoverData built with 10 values not through its builder()",

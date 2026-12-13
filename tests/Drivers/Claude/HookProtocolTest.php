@@ -54,7 +54,10 @@ final class HookProtocolTest extends EngineTestCase
             'hook_event_name' => 'PreToolUse',
             'tool_name' => 'Bash',
             'tool_use_id' => 'toolu_1',
-            'tool_input' => ['command' => 'ls', 'description' => self::SAMPLE_LIST_FILES],
+            'tool_input' => [
+                'command' => 'ls',
+                'description' => self::SAMPLE_LIST_FILES,
+            ],
         ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), self::SAMPLE_READ_THE_NOTE, Some::create(self::SAMPLE_WRAPPED_LS)));
@@ -148,11 +151,21 @@ final class HookProtocolTest extends EngineTestCase
         $targets = [];
 
         foreach ([
-            'Edit' => ['file_path' => '/work/app/docs/notes.md'],
-            'Write' => ['file_path' => 'notes.md'],
-            'MultiEdit' => ['file_path' => '/work/app/docs/../src/Task.php'],
-            'NotebookEdit' => ['notebook_path' => '/work/application/plan.ipynb'],
-            'Read' => ['file_path' => '/work/app/docs/notes.md'],
+            'Edit' => [
+                'file_path' => '/work/app/docs/notes.md',
+            ],
+            'Write' => [
+                'file_path' => 'notes.md',
+            ],
+            'MultiEdit' => [
+                'file_path' => '/work/app/docs/../src/Task.php',
+            ],
+            'NotebookEdit' => [
+                'notebook_path' => '/work/application/plan.ipynb',
+            ],
+            'Read' => [
+                'file_path' => '/work/app/docs/notes.md',
+            ],
         ] as $toolName => $input) {
             $payload = [
                 'hook_event_name' => 'PreToolUse',
@@ -165,10 +178,18 @@ final class HookProtocolTest extends EngineTestCase
         }
 
         $this->assertSame([
-            'Edit' => ['docs/notes.md'],
-            'Write' => ['docs/notes.md'],
-            'MultiEdit' => ['src/Task.php'],
-            'NotebookEdit' => ['/work/application/plan.ipynb'],
+            'Edit' => [
+                'docs/notes.md',
+            ],
+            'Write' => [
+                'docs/notes.md',
+            ],
+            'MultiEdit' => [
+                'src/Task.php',
+            ],
+            'NotebookEdit' => [
+                '/work/application/plan.ipynb',
+            ],
             'Read' => [],
         ], $targets);
     }
@@ -178,8 +199,13 @@ final class HookProtocolTest extends EngineTestCase
         $facts = new HookProtocol()->toolUseOf([
             'hook_event_name' => 'PostToolUse',
             'tool_use_id' => 'toolu_1',
-            'tool_input' => ['command' => 'ls'],
-            'tool_response' => ['stdout' => "a.txt\n", 'stderr' => 'late'],
+            'tool_input' => [
+                'command' => 'ls',
+            ],
+            'tool_response' => [
+                'stdout' => "a.txt\n",
+                'stderr' => 'late',
+            ],
         ]);
 
         $this->assertSame('toolu_1', $facts->toolUseId->get());

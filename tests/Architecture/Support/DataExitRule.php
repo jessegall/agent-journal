@@ -115,7 +115,10 @@ final readonly class DataExitRule
                 default => 'Data',
             };
 
-            $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
+            $bases[$type] = [
+                'base' => (string) $shape['base'],
+                'needed' => $needed,
+            ];
         }
 
         return $bases;
@@ -136,7 +139,10 @@ final readonly class DataExitRule
 
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
-                $holds[$type] = [...$fields, $parent];
+                $holds[$type] = [
+                    ...$fields,
+                    $parent,
+                ];
 
                 $pending[] = $type;
             }

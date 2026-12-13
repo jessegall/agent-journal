@@ -24,7 +24,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandBuiltRequestScan extends CodeValidator
 {
-    private const array SOCKET_OPENERS = ['stream_socket_client', 'fsockopen', 'pfsockopen'];
+    private const array SOCKET_OPENERS = [
+        'stream_socket_client',
+        'fsockopen',
+        'pfsockopen',
+    ];
 
     private const string REQUEST_LINE = '#^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \S+ HTTP/\d#';
 
@@ -55,13 +59,19 @@ final readonly class HandBuiltRequestScan extends CodeValidator
 
             foreach ($calls as $call) {
                 if (self::isNamed($call, self::SOCKET_OPENERS)) {
-                    $results[] = ['line' => $call->getStartLine(), 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'];
+                    $results[] = [
+                        'line' => $call->getStartLine(),
+                        'fault' => 'a socket opened by hand to send a request: send it through the HTTP client',
+                    ];
                 }
             }
         }
 
         foreach (NodeIndex::find($file->statements, fn (Node $node) => self::holdsRequestLine($node)) as $text) {
-            $results[] = ['line' => $text->getStartLine(), 'fault' => 'an HTTP request written as text: send it through the HTTP client'];
+            $results[] = [
+                'line' => $text->getStartLine(),
+                'fault' => 'an HTTP request written as text: send it through the HTTP client',
+            ];
         }
 
         return $results;
@@ -119,7 +129,28 @@ final readonly class HandBuiltRequestScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']]), new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']])];
+                return [
+                    new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [
+                        [
+                            'line' => 18,
+                            'fault' => 'a socket opened by hand to send a request: send it through the HTTP client',
+                        ],
+                        [
+                            'line' => 19,
+                            'fault' => 'an HTTP request written as text: send it through the HTTP client',
+                        ],
+                    ]),
+                    new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [
+                        [
+                            'line' => 18,
+                            'fault' => 'a socket opened by hand to send a request: send it through the HTTP client',
+                        ],
+                        [
+                            'line' => 19,
+                            'fault' => 'an HTTP request written as text: send it through the HTTP client',
+                        ],
+                    ]),
+                ];
             }
         };
     }

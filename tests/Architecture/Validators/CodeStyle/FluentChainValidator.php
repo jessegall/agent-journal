@@ -31,7 +31,10 @@ final readonly class FluentChainValidator extends CodeValidator
     /**
      * Verbs that carry a subject's word as the scope verb of that subject itself.
      */
-    private const array SCOPE_VERBS = ['runTestHost', 'testHost'];
+    private const array SCOPE_VERBS = [
+        'runTestHost',
+        'testHost',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -50,7 +53,10 @@ final readonly class FluentChainValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('app'), base_path('tests/Support')];
+        return [
+            base_path('app'),
+            base_path('tests/Support'),
+        ];
     }
 
     /**
@@ -80,7 +86,11 @@ final readonly class FluentChainValidator extends CodeValidator
             }
 
             if ($returnsItself) {
-                $fluent[] = ['class' => $type->name(), 'short' => $type->shortName(), 'methods' => $methods];
+                $fluent[] = [
+                    'class' => $type->name(),
+                    'short' => $type->shortName(),
+                    'methods' => $methods,
+                ];
             }
         }
 
@@ -145,7 +155,11 @@ final readonly class FluentChainValidator extends CodeValidator
     private static function returnsItself(ReflectedMethod $method, string $class): bool
     {
         return $method->returnType()
-            ->map(fn (DeclaredType $type) => $type->isNamed() && in_array($type->name(), ['self', 'static', $class], true))
+            ->map(fn (DeclaredType $type) => $type->isNamed() && in_array($type->name(), [
+                'self',
+                'static',
+                $class,
+            ], true))
             ->getOrElse(false);
     }
 
@@ -188,7 +202,12 @@ final readonly class FluentChainValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
+                return [
+                    new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], [
+                        'SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope',
+                        'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost',
+                    ]),
+                ];
             }
         };
     }

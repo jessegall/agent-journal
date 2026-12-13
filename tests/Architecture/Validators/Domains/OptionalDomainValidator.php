@@ -299,7 +299,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a wrong mark, an unmarked use, a read in a route file and a question are found, a marked part is fine',
-                        ['tests/Fixtures/OptionalDomains'],
+                        [
+                            'tests/Fixtures/OptionalDomains',
+                        ],
                         [
                             'tests/Fixtures/OptionalDomains/Domains.php:23: marked for FieldsDomain, which its domain does not name as optional',
                             'tests/Fixtures/OptionalDomains/Domains.php:39: uses ZebraStallPage, which needs an optional domain',

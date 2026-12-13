@@ -135,7 +135,9 @@ final readonly class TernaryReturnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a return of a ternary is found, a short ternary or one with a closure passes',
-                        ['tests/Fixtures/TernaryReturns/Picker.php'],
+                        [
+                            'tests/Fixtures/TernaryReturns/Picker.php',
+                        ],
                         [
                             "17\ta return of a ternary",
                             "25\ta return of a ternary",

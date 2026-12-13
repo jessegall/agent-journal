@@ -89,7 +89,12 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
                 $isFollowed = $length > 0 && ! in_array($code[$start + $length] ?? "\n", ["\n", "\r"], true);
 
                 if ($isFollowed) {
-                    $shared[] = ['start' => $start, 'end' => $start + $length, 'line' => $group->getStartLine(), 'indent' => self::indentAt($code, $group->getStartFilePos())];
+                    $shared[] = [
+                        'start' => $start,
+                        'end' => $start + $length,
+                        'line' => $group->getStartLine(),
+                        'indent' => self::indentAt($code, $group->getStartFilePos()),
+                    ];
                 }
             }
         }
@@ -127,7 +132,9 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an attribute sharing its line with a property or promoted parameter is found',
-                        ['tests/Fixtures/StandaloneAttributes/Card.php'],
+                        [
+                            'tests/Fixtures/StandaloneAttributes/Card.php',
+                        ],
                         [
                             "12\tan attribute shares its line",
                             "18\tan attribute shares its line",

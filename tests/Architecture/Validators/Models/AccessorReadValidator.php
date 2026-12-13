@@ -58,12 +58,21 @@ final readonly class AccessorReadValidator extends CodeValidator
 
         foreach (self::accessorsOf($file) as $model => $names) {
             foreach ($names as $name) {
-                $facts[] = ['accessor', $model, $name];
+                $facts[] = [
+                    'accessor',
+                    $model,
+                    $name,
+                ];
             }
         }
 
         foreach (self::typedReads($file) as [$line, $class, $name]) {
-            $facts[] = ['read', $line, $class, $name];
+            $facts[] = [
+                'read',
+                $line,
+                $class,
+                $name,
+            ];
         }
 
         return $facts;
@@ -165,7 +174,11 @@ final readonly class AccessorReadValidator extends CodeValidator
                         $type = $types[$variable] ?? null;
 
                         if ($type !== null && self::regexMatch('/[A-Z]/', $name) === 1) {
-                            $reads[] = [$fetch->getStartLine(), $type, $name];
+                            $reads[] = [
+                                $fetch->getStartLine(),
+                                $type,
+                                $name,
+                            ];
                         }
                     }
                 }
@@ -230,7 +243,46 @@ final readonly class AccessorReadValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];
+                return [
+                    new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [
+                        [
+                            'accessor',
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                        [
+                            'read',
+                            20,
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                        [
+                            'read',
+                            15,
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                    ]),
+                    new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [
+                        [
+                            'accessor',
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                        [
+                            'read',
+                            20,
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                        [
+                            'read',
+                            15,
+                            'Tests\Fixtures\AccessorReads\Package',
+                            'trackingLabel',
+                        ],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Read each accessor by its snake case name: ';
@@ -251,7 +303,10 @@ final readonly class AccessorReadValidator extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    ['Package:20', 'PackageService:15'],
+                    [
+                        'Package:20',
+                        'PackageService:15',
+                    ],
                     $actual,
                 );
             }

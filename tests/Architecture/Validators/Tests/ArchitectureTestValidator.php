@@ -29,24 +29,49 @@ final readonly class ArchitectureTestValidator extends CodeValidator
      * Functions that read or list files, tokenise code or run a process.
      */
     private const array JUDGING_FUNCTIONS = [
-        'file_get_contents', 'file', 'glob', 'scandir', 'opendir', 'token_get_all',
-        'shell_exec', 'exec', 'system', 'passthru', 'proc_open',
+        'file_get_contents',
+        'file',
+        'glob',
+        'scandir',
+        'opendir',
+        'token_get_all',
+        'shell_exec',
+        'exec',
+        'system',
+        'passthru',
+        'proc_open',
     ];
 
     /**
      * Classes, by short name, whose static calls read files, parse, reflect or run a process.
      */
     private const array JUDGING_STATIC_CLASSES = [
-        'Reflector', 'DomainFileReader', 'ScanCache', 'ParsedTreeCache', 'PhpToken', 'Finder', 'Process',
+        'Reflector',
+        'DomainFileReader',
+        'ScanCache',
+        'ParsedTreeCache',
+        'PhpToken',
+        'Finder',
+        'Process',
     ];
 
     /**
      * Classes, by short name, a test may not make.
      */
     private const array JUDGING_NEW_CLASSES = [
-        'ReflectionClass', 'ReflectionMethod', 'ReflectionProperty', 'ReflectionFunction', 'ReflectionEnum',
-        'ReflectionObject', 'ReflectionNamedType', 'ReflectionParameter', 'Finder', 'Process',
-        'ParserFactory', 'NodeFinder', 'NodeTraverser',
+        'ReflectionClass',
+        'ReflectionMethod',
+        'ReflectionProperty',
+        'ReflectionFunction',
+        'ReflectionEnum',
+        'ReflectionObject',
+        'ReflectionNamedType',
+        'ReflectionParameter',
+        'Finder',
+        'Process',
+        'ParserFactory',
+        'NodeFinder',
+        'NodeTraverser',
     ];
 
     // ----------[ Rule ]----------
@@ -66,7 +91,9 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*Test.php'];
+        return [
+            '*Test.php',
+        ];
     }
 
     /**
@@ -75,7 +102,9 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('tests/Architecture')];
+        return [
+            base_path('tests/Architecture'),
+        ];
     }
 
     /**
@@ -203,7 +232,10 @@ final readonly class ArchitectureTestValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];
+                return [
+                    new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []),
+                    new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []),
+                ];
             }
         };
     }

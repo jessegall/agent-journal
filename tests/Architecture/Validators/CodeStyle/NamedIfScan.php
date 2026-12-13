@@ -163,7 +163,31 @@ final readonly class NamedIfScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']]), new FixtureCase('the fixer applies reviewed names with the needed parameters', ['tests/Fixtures/NamedIfApplied', 'tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']])];
+                return [
+                    new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [
+                        [
+                            'line' => 17,
+                            'condition' => '$version !== null && ! ctype_digit($version)',
+                        ],
+                        [
+                            'line' => 27,
+                            'condition' => '$version === $previous',
+                        ],
+                    ]),
+                    new FixtureCase('the fixer applies reviewed names with the needed parameters', [
+                        'tests/Fixtures/NamedIfApplied',
+                        'tests/Fixtures/NamedIf/Release.php',
+                    ], [
+                        [
+                            'line' => 17,
+                            'condition' => '$version !== null && ! ctype_digit($version)',
+                        ],
+                        [
+                            'line' => 27,
+                            'condition' => '$version === $previous',
+                        ],
+                    ]),
+                ];
             }
 
             private const array UNNAMED_CONDITIONS = [
@@ -174,7 +198,10 @@ final readonly class NamedIfScan extends CodeValidator
             #[TimeLimit(seconds: 60, reason: 'A cold cache reads PHP source across app and every installed domain.')]
             public function test_every_if_condition_reads_as_one_question(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $findings = CodeValidatorRegistry::findingsInFolders(NamedIfScan::class, $folders);
                 $faults = [];
 
@@ -210,7 +237,12 @@ final readonly class NamedIfScan extends CodeValidator
                 try {
                     copy(base_path('tests/Fixtures/NamedIf/Release.php'), $copy);
 
-                    $tool = [PHP_BINARY, base_path('tools/refactor'), 'name-if-conditions', "--in={$folder}"];
+                    $tool = [
+                        PHP_BINARY,
+                        base_path('tools/refactor'),
+                        'name-if-conditions',
+                        "--in={$folder}",
+                    ];
                     $printed = new Process($tool, base_path())->mustRun()->getOutput();
                     $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));
 

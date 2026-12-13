@@ -56,11 +56,17 @@ final readonly class StaticCacheScan extends CodeValidator
         $results = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Static_::class) as $static) {
-            $results[] = ['line' => $static->getStartLine(), 'fault' => 'a static variable in a function: keep it in a scoped binding'];
+            $results[] = [
+                'line' => $static->getStartLine(),
+                'fault' => 'a static variable in a function: keep it in a scoped binding',
+            ];
         }
 
         foreach (NodeIndex::find($file->statements, self::writesStaticProperty(...)) as $write) {
-            $results[] = ['line' => $write->getStartLine(), 'fault' => 'a static property written: keep the value in a scoped binding'];
+            $results[] = [
+                'line' => $write->getStartLine(),
+                'fault' => 'a static property written: keep the value in a scoped binding',
+            ];
         }
 
         return $results;
@@ -109,7 +115,36 @@ final readonly class StaticCacheScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('nothing of the project keeps state in static memory', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']]), new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']])];
+                return [
+                    new FixtureCase('nothing of the project keeps state in static memory', ['tests/Fixtures/StaticCache'], [
+                        [
+                            'line' => 23,
+                            'fault' => 'a static variable in a function: keep it in a scoped binding',
+                        ],
+                        [
+                            'line' => 25,
+                            'fault' => 'a static property written: keep the value in a scoped binding',
+                        ],
+                        [
+                            'line' => 27,
+                            'fault' => 'a static property written: keep the value in a scoped binding',
+                        ],
+                    ]),
+                    new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Fixtures/StaticCache'], [
+                        [
+                            'line' => 23,
+                            'fault' => 'a static variable in a function: keep it in a scoped binding',
+                        ],
+                        [
+                            'line' => 25,
+                            'fault' => 'a static property written: keep the value in a scoped binding',
+                        ],
+                        [
+                            'line' => 27,
+                            'fault' => 'a static property written: keep the value in a scoped binding',
+                        ],
+                    ]),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/StaticCache';
@@ -127,7 +162,11 @@ final readonly class StaticCacheScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    ['ReportBookcase:23', 'ReportBookcase:25', 'ReportBookcase:27'],
+                    [
+                        'ReportBookcase:23',
+                        'ReportBookcase:25',
+                        'ReportBookcase:27',
+                    ],
                     $actual,
                 );
             }

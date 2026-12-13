@@ -90,7 +90,13 @@ final readonly class StatusNamedStateScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
+                return [
+                    new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']),
+                    new FixtureCase('a status named state is caught', [
+                        'tests/Fixtures/Architecture/Statuses/StatusNamedState.php',
+                        'tests/Fixtures/Architecture/Statuses',
+                    ], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']),
+                ];
             }
 
             private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
@@ -101,7 +107,12 @@ final readonly class StatusNamedStateScan extends CodeValidator
 
             public function test_no_status_is_named_state(): void
             {
-                $folders = [app_path(), base_path('tests'), ...DomainFileReader::domainCode(), ...self::domainTestFolders()];
+                $folders = [
+                    app_path(),
+                    base_path('tests'),
+                    ...DomainFileReader::domainCode(),
+                    ...self::domainTestFolders(),
+                ];
                 $files = array_filter(DomainFileReader::in($folders), self::isJudged(...));
                 $named = CodeValidatorRegistry::findings(StatusNamedStateScan::class, array_values($files));
 

@@ -214,7 +214,11 @@ final readonly class CommandIdReadValidator extends CodeValidator
             $read = $node instanceof MethodCall ? $node->var : ($node instanceof PropertyFetch ? $node->var : null);
 
             if ($read instanceof Variable && $read->name === $variable) {
-                $reads[] = ['node' => $node, 'parameter' => $parameter, 'method' => $method];
+                $reads[] = [
+                    'node' => $node,
+                    'parameter' => $parameter,
+                    'method' => $method,
+                ];
             }
         }
 
@@ -258,7 +262,10 @@ final readonly class CommandIdReadValidator extends CodeValidator
                 $isParameter = $argument->value instanceof Variable && $argument->value->name === $parameter;
 
                 if ($isParameter && isset($method->params[$position])) {
-                    $handed[] = [$method, $position];
+                    $handed[] = [
+                        $method,
+                        $position,
+                    ];
                 }
             }
         }
@@ -317,7 +324,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an id read from a bound record is found, one read from the command passes',
-                        ['tests/Fixtures/CommandIdReads'],
+                        [
+                            'tests/Fixtures/CommandIdReads',
+                        ],
                         [
                             "tests/Fixtures/CommandIdReads/SendNoteHandler.php:21\t"
                                 .'$shelf read for SendNoteCommand::$shelfId',

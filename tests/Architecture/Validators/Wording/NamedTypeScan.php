@@ -46,7 +46,11 @@ final readonly class NamedTypeScan extends CodeValidator
 
             foreach (NodeIndex::find($class->stmts, self::namesAType(...)) as $node) {
                 foreach (self::typeNamesOf($node) as $type) {
-                    $found[] = ['class' => $name, 'line' => $node->getStartLine(), 'type' => $type];
+                    $found[] = [
+                        'class' => $name,
+                        'line' => $node->getStartLine(),
+                        'type' => $type,
+                    ];
                 }
             }
         }

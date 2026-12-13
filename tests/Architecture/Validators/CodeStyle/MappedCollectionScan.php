@@ -37,7 +37,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class MappedCollectionScan extends CodeValidator
 {
-    private const array UNWRAPPERS = ['all', 'values', 'toArray'];
+    private const array UNWRAPPERS = [
+        'all',
+        'values',
+        'toArray',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -92,7 +96,10 @@ final readonly class MappedCollectionScan extends CodeValidator
         foreach (NodeIndex::find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
             /** @var New_|StaticCall $build */
             $class = self::classOf($build, $className);
-            $slots = [...$slots, ...self::slotsOf($build, $class)];
+            $slots = [
+                ...$slots,
+                ...self::slotsOf($build, $class),
+            ];
         }
 
         return $slots;
@@ -111,7 +118,11 @@ final readonly class MappedCollectionScan extends CodeValidator
 
             foreach ($items as $item) {
                 if ($item->key instanceof String_) {
-                    $slots[] = [$class, $item->key->value, $item->value];
+                    $slots[] = [
+                        $class,
+                        $item->key->value,
+                        $item->value,
+                    ];
                 }
             }
 
@@ -119,7 +130,11 @@ final readonly class MappedCollectionScan extends CodeValidator
         }
 
         return array_map(
-            fn (Arg $argument, int $index) => [$class, $argument->name?->toString() ?? '#'.$index, $argument->value],
+            fn (Arg $argument, int $index) => [
+                $class,
+                $argument->name?->toString() ?? '#'.$index,
+                $argument->value,
+            ],
             $arguments,
             array_keys($arguments),
         );

@@ -60,7 +60,9 @@ final readonly class ImportedNameScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], [])];
+                return [
+                    new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], []),
+                ];
             }
         };
     }

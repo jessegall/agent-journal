@@ -199,7 +199,9 @@ final readonly class GeneratedCodeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a key no generator writes and a generated class without the attribute are found',
-                        ['tests/Fixtures/GeneratedCode'],
+                        [
+                            'tests/Fixtures/GeneratedCode',
+                        ],
                         [
                             "tests/Fixtures/GeneratedCode/CoverApi.php:12\tno generator writes the key cover-api",
                             "tests/Fixtures/GeneratedCode/PageApi.php:10\tgenerated, but carries no #[Generated]",

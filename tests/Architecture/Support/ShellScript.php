@@ -421,7 +421,9 @@ PATTERN;
     private static function filesUnder(string $path): array
     {
         if (is_file($path)) {
-            return [$path];
+            return [
+                $path,
+            ];
         }
 
         if (! is_dir($path)) {

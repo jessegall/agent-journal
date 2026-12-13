@@ -95,12 +95,17 @@ final readonly class ParameterCommentScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16])];
+                return [
+                    new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16]),
+                ];
             }
 
             public function test_no_parameter_list_holds_a_comment(): void
             {
-                $this->assertNoResults($this->commentsUnder(base_path(), ['app', ...$this->domainSources(base_path())]));
+                $this->assertNoResults($this->commentsUnder(base_path(), [
+                    'app',
+                    ...$this->domainSources(base_path()),
+                ]));
             }
 
             public function test_a_comment_among_parameters_is_reported_and_a_divider_is_not(): void

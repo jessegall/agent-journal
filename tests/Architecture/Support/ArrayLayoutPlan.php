@@ -62,7 +62,12 @@ final class ArrayLayoutPlan
             $end = $array->getEndFilePos() + 1;
 
             if ($text !== substr($code, $start, $end - $start)) {
-                $edits[] = ['start' => $start, 'end' => $end, 'text' => $text, 'line' => $array->getStartLine()];
+                $edits[] = [
+                    'start' => $start,
+                    'end' => $end,
+                    'text' => $text,
+                    'line' => $array->getStartLine(),
+                ];
             }
         }
 

@@ -52,7 +52,10 @@ final readonly class WrappedTextKeyScan extends CodeValidator
             $text = $isRender ? $call->getArgs()[0]->value ?? null : null;
 
             if ($text instanceof StaticCall && self::isBareKeyText($text)) {
-                $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $call->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -87,13 +90,24 @@ final readonly class WrappedTextKeyScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Fixtures/WrappedTextKeys', 'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
+                return [
+                    new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', [
+                        'tests/Fixtures/WrappedTextKeys',
+                        'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php',
+                    ], [[
+                        'line' => 19,
+                        'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself',
+                    ]]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_render_wraps_a_bare_key(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders));
             }

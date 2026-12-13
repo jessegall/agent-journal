@@ -26,7 +26,16 @@ const PARALLEL_RUNNER_OPTIONS = [
  */
 function run(array $command, array $environment, string $root, bool $shouldKeepOutput): string
 {
-    $streams = $shouldKeepOutput ? [1 => ['pipe', 'w'], 2 => STDERR] : [1 => STDOUT, 2 => STDERR];
+    $streams = $shouldKeepOutput ? [
+        1 => [
+            'pipe',
+            'w',
+        ],
+        2 => STDERR,
+    ] : [
+        1 => STDOUT,
+        2 => STDERR,
+    ];
     $process = proc_open($command, $streams, $pipes, $root, $environment);
 
     if (! is_resource($process)) {
@@ -131,8 +140,16 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
         $server->exec(sprintf('create database "%s"', $template));
 
         run(
-            ['php', 'artisan', 'migrate:fresh', '--force'],
-            [...$environment, 'DB_DATABASE' => $template],
+            [
+                'php',
+                'artisan',
+                'migrate:fresh',
+                '--force',
+            ],
+            [
+                ...$environment,
+                'DB_DATABASE' => $template,
+            ],
             $root,
             true,
         );
@@ -329,6 +346,8 @@ function testServer(string $root): PDO
         $dsn,
         $settings['DB_USERNAME'],
         $settings['DB_PASSWORD'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ],
     );
 }

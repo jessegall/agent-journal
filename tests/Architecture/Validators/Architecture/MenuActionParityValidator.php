@@ -200,7 +200,13 @@ final readonly class MenuActionParityValidator extends CodeValidator
 
         /** @var list<array{0: string, 1: string, 2: string}> $matches */
         foreach ($matches as [, $type, $name]) {
-            $facts[] = ['owner' => $owner, 'type' => $type, 'name' => $name, 'file' => $relative, 'isExecutor' => true];
+            $facts[] = [
+                'owner' => $owner,
+                'type' => $type,
+                'name' => $name,
+                'file' => $relative,
+                'isExecutor' => true,
+            ];
         }
 
         return $facts;

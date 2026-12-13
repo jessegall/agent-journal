@@ -32,7 +32,10 @@ final class HookHandlerReader
             $case = self::caseOf($method);
 
             if ($case !== '' && ! self::isMarked($method)) {
-                $unmarked[] = [$method, $case];
+                $unmarked[] = [
+                    $method,
+                    $case,
+                ];
             }
         }
 
@@ -53,7 +56,10 @@ final class HookHandlerReader
             $case = self::markedCaseOf($method);
 
             if ($case !== '' && $method->name->toString() !== "on{$case}") {
-                $misnamed[] = [$method, $case];
+                $misnamed[] = [
+                    $method,
+                    $case,
+                ];
             }
         }
 

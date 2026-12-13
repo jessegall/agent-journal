@@ -18,11 +18,26 @@ final readonly class UserWordValidator extends WordLineValidator
      * Where the project writes its own files.
      */
     private const array PROJECT_FOLDERS = [
-        'app', 'domain', 'tests', 'resources', 'tools', 'database', 'config', 'routes', 'scripts', 'bootstrap',
-        '.docker', '.commandments/custom',
+        'app',
+        'domain',
+        'tests',
+        'resources',
+        'tools',
+        'database',
+        'config',
+        'routes',
+        'scripts',
+        'bootstrap',
+        '.docker',
+        '.commandments/custom',
     ];
 
-    private const array ROOT_FILES = ['CLAUDE.md', 'README.md', 'compose.yaml', '.env.example'];
+    private const array ROOT_FILES = [
+        'CLAUDE.md',
+        'README.md',
+        'compose.yaml',
+        '.env.example',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -40,7 +55,9 @@ final readonly class UserWordValidator extends WordLineValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Validators/Wording/WordLineValidator.php')];
+        return [
+            base_path('tests/Architecture/Validators/Wording/WordLineValidator.php'),
+        ];
     }
 
     #[Override]
@@ -65,8 +82,13 @@ final readonly class UserWordValidator extends WordLineValidator
                 return [
                     new FixtureCase(
                         'a line saying person is found and one saying user and personal passes',
-                        ['tests/Fixtures/UserWordValidator/Waiting.php', 'tests/Fixtures/UserWordValidator/Calling.php'],
-                        ['tests/Fixtures/UserWordValidator/Waiting.php:8'],
+                        [
+                            'tests/Fixtures/UserWordValidator/Waiting.php',
+                            'tests/Fixtures/UserWordValidator/Calling.php',
+                        ],
+                        [
+                            'tests/Fixtures/UserWordValidator/Waiting.php:8',
+                        ],
                     ),
                 ];
             }

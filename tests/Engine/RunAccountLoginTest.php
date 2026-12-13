@@ -46,7 +46,13 @@ final class RunAccountLoginTest extends EngineTestCase
         $login->refresh();
 
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
-        $this->assertSame(['https://auth.openai.com/codex/device', 'FAKE-CODE1'], [$login->challenge_url->get(), $login->challenge_code->get()]);
+        $this->assertSame([
+            'https://auth.openai.com/codex/device',
+            'FAKE-CODE1',
+        ], [
+            $login->challenge_url->get(),
+            $login->challenge_code->get(),
+        ]);
         $this->assertEquals(new CodexAccountProvider(), Account::query()->findOrFail($login->id)->provider);
         $this->assertSame('octo@example.test', Account::query()->findOrFail($login->id)->label);
         $this->assertFileExists("{$root}/{$login->id}/auth.json");

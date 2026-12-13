@@ -21,9 +21,19 @@ final class LearnShellClassificationToolTest extends EngineTestCase
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
-        JournalServer::tool(LearnShellClassificationTool::class, ['segment' => 'zork --fast build/out', 'actions' => ['read', 'build']])
+        JournalServer::tool(LearnShellClassificationTool::class, [
+            'segment' => 'zork --fast build/out',
+            'actions' => [
+                'read',
+                'build',
+            ],
+        ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('shell_dynamic_learned_classifications', ['shape' => self::SAMPLE_SHAPE, 'program' => 'zork', 'actions' => 'read,build']);
+        $this->assertDatabaseHas('shell_dynamic_learned_classifications', [
+            'shape' => self::SAMPLE_SHAPE,
+            'program' => 'zork',
+            'actions' => 'read,build',
+        ]);
     }
 }

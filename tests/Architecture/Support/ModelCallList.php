@@ -17,13 +17,40 @@ use PhpParser\Node\Stmt\Class_;
  */
 final class ModelCallList
 {
-    private const array CONSTRUCTORS = ['create', 'forceCreate', 'firstOrCreate', 'updateOrCreate', 'createQuietly'];
+    private const array CONSTRUCTORS = [
+        'create',
+        'forceCreate',
+        'firstOrCreate',
+        'updateOrCreate',
+        'createQuietly',
+    ];
 
-    private const array CONSTRUCTOR_PREFIXES = ['create', 'make', 'new', 'from', 'open', 'register', 'record'];
+    private const array CONSTRUCTOR_PREFIXES = [
+        'create',
+        'make',
+        'new',
+        'from',
+        'open',
+        'register',
+        'record',
+    ];
 
     private const array READ_PREFIXES = [
-        'find', 'first', 'where', 'query', 'locked', 'for', 'of', 'read', 'one', 'by', 'select', 'get', 'count',
-        'exists', 'all',
+        'find',
+        'first',
+        'where',
+        'query',
+        'locked',
+        'for',
+        'of',
+        'read',
+        'one',
+        'by',
+        'select',
+        'get',
+        'count',
+        'exists',
+        'all',
     ];
 
     /**

@@ -101,7 +101,9 @@ final readonly class TemplateDepthValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each place where the seventh level starts is found with its depth',
-                        ['tests/Fixtures/TemplateDepth/DeepPanel.vue'],
+                        [
+                            'tests/Fixtures/TemplateDepth/DeepPanel.vue',
+                        ],
                         [
                             'tests/Fixtures/TemplateDepth/DeepPanel.vue:15: 8 levels deep',
                             'tests/Fixtures/TemplateDepth/DeepPanel.vue:23: 7 levels deep',

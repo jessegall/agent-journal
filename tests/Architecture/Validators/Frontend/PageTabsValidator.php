@@ -39,13 +39,18 @@ final readonly class PageTabsValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue'];
+        return [
+            '*.vue',
+        ];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [base_path('resources/js'), base_path('domain')];
+        return [
+            base_path('resources/js'),
+            base_path('domain'),
+        ];
     }
 
     #[Override]
@@ -90,8 +95,12 @@ final readonly class PageTabsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'tabs that open pages are found in a component, and tabs with their own panels are left',
-                        ['tests/Fixtures/PageTabs'],
-                        ['tests/Fixtures/PageTabs/NoteReader.vue:3'],
+                        [
+                            'tests/Fixtures/PageTabs',
+                        ],
+                        [
+                            'tests/Fixtures/PageTabs/NoteReader.vue:3',
+                        ],
                     ),
                 ];
             }

@@ -34,7 +34,9 @@ final readonly class ValueRulesValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Validators/Pages/RulesMethodScan.php')];
+        return [
+            base_path('tests/Architecture/Validators/Pages/RulesMethodScan.php'),
+        ];
     }
 
     #[Override]
@@ -73,13 +75,20 @@ final readonly class ValueRulesValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a value class with a rules method is listed and another class is not', ['tests/Fixtures/ValueRules/RuledValue.php', 'tests/Fixtures/ValueRules'], ['tests/Fixtures/ValueRules/RuledValue.php:16'])];
+                return [
+                    new FixtureCase('a value class with a rules method is listed and another class is not', [
+                        'tests/Fixtures/ValueRules/RuledValue.php',
+                        'tests/Fixtures/ValueRules',
+                    ], ['tests/Fixtures/ValueRules/RuledValue.php:16']),
+                ];
             }
 
             public function test_a_value_class_with_a_rules_method_is_listed_and_another_class_is_not(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/ValueRules/RuledValue.php:16'],
+                    [
+                        'tests/Fixtures/ValueRules/RuledValue.php:16',
+                    ],
                     self::locationsIn([base_path('tests/Fixtures/ValueRules')]),
                 );
             }

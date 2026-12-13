@@ -48,7 +48,10 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [...parent::paths(), ...self::domainFolders('tests')];
+        return [
+            ...parent::paths(),
+            ...self::domainFolders('tests'),
+        ];
     }
 
     /**
@@ -64,11 +67,18 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             $class = $reflector->name();
 
             if (ParsedFile::matchesType($class, Domain::class) && ! $reflector->isInterface()) {
-                $facts[] = ['fact' => 'domain', 'folder' => dirname($relative).'/'];
+                $facts[] = [
+                    'fact' => 'domain',
+                    'folder' => dirname($relative).'/',
+                ];
             }
 
             if (self::isSubject($reflector->isAbstract() || $reflector->isInterface(), $class, $relative)) {
-                $facts[] = ['fact' => 'subject', 'path' => $relative, 'class' => $class];
+                $facts[] = [
+                    'fact' => 'subject',
+                    'path' => $relative,
+                    'class' => $class,
+                ];
             }
         }
 
@@ -76,7 +86,10 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             $tested = self::testedClassOf($attribute);
 
             if ($tested !== null) {
-                $facts[] = ['fact' => 'tested', 'class' => $tested];
+                $facts[] = [
+                    'fact' => 'tested',
+                    'class' => $tested,
+                ];
             }
         }
 
@@ -179,8 +192,12 @@ final readonly class TestedSubjectsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command no test names is found',
-                        ['tests/Fixtures/TestedSubjects'],
-                        ["tests/Fixtures/TestedSubjects/src/Commands/LoneCommand.php\tTests\\Fixtures\\TestedSubjects\\src\\Commands\\LoneCommand"],
+                        [
+                            'tests/Fixtures/TestedSubjects',
+                        ],
+                        [
+                            "tests/Fixtures/TestedSubjects/src/Commands/LoneCommand.php\tTests\\Fixtures\\TestedSubjects\\src\\Commands\\LoneCommand",
+                        ],
                     ),
                 ];
             }

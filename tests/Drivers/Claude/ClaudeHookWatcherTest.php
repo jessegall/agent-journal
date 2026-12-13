@@ -20,11 +20,15 @@ final class ClaudeHookWatcherTest extends EngineTestCase
     {
         $payload = ['tool_response' => [
             'filePath' => '/work/notes.md',
-            'structuredPatch' => [['lines' => [
-                ' kept',
-                '-old',
-                '+new',
-            ]]],
+            'structuredPatch' => [
+                [
+                    'lines' => [
+                        ' kept',
+                        '-old',
+                        '+new',
+                    ],
+                ],
+            ],
         ]];
 
         $call = new HookCall('PostToolUse', 'Edit', None::create(), $payload, ToolType::Write, None::create());
@@ -65,7 +69,13 @@ final class ClaudeHookWatcherTest extends EngineTestCase
     {
         $payload = ['tool_response' => [
             'filePath' => '/work/notes.md',
-            'structuredPatch' => [['lines' => ['+new']]],
+            'structuredPatch' => [
+                [
+                    'lines' => [
+                        '+new',
+                    ],
+                ],
+            ],
         ]];
 
         $call = new HookCall('SomethingNew', 'Edit', None::create(), $payload, ToolType::Write, None::create());

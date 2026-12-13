@@ -51,7 +51,10 @@ final readonly class ClosedHookPointScan extends CodeValidator
             }
 
             foreach (NodeIndex::find(array_filter([$method->returnType]), self::isEnum(...)) as $type) {
-                $results[] = ['line' => $type->getStartLine(), 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself'];
+                $results[] = [
+                    'line' => $type->getStartLine(),
+                    'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself',
+                ];
             }
         }
 
@@ -91,13 +94,24 @@ final readonly class ClosedHookPointScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Fixtures/ClosedHookPoints', 'tests/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];
+                return [
+                    new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', [
+                        'tests/Fixtures/ClosedHookPoints',
+                        'tests/Fixtures/ClosedHookPoints/NotePages.php',
+                    ], [[
+                        'line' => 9,
+                        'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself',
+                    ]]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_abstract_method_returns_an_enum(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Let each subclass say it itself: ');
             }
@@ -109,9 +123,7 @@ final readonly class ClosedHookPointScan extends CodeValidator
 
                 sort($locations);
 
-                $this->assertSame([
-                    'tests/Fixtures/ClosedHookPoints/NotePages.php:9',
-                ], $locations);
+                $this->assertSame(['tests/Fixtures/ClosedHookPoints/NotePages.php:9'], $locations);
             }
 
             /**

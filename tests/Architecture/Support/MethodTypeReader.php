@@ -31,23 +31,55 @@ final class MethodTypeReader
      * The calls that take one value out of a list or an option.
      */
     private const array UNWRAPS = [
-        'get', 'getOrElse', 'getOrCall', 'getOrThrow', 'first', 'firstOrFail', 'firstOr', 'sole', 'last', 'find', 'findOrFail',
+        'get',
+        'getOrElse',
+        'getOrCall',
+        'getOrThrow',
+        'first',
+        'firstOrFail',
+        'firstOr',
+        'sole',
+        'last',
+        'find',
+        'findOrFail',
     ];
 
     /**
      * The functions that give back the list they are handed.
      */
-    private const array LIST_FUNCTIONS = ['array_values', 'array_filter', 'array_reverse', 'array_slice', 'array_unique'];
+    private const array LIST_FUNCTIONS = [
+        'array_values',
+        'array_filter',
+        'array_reverse',
+        'array_slice',
+        'array_unique',
+    ];
 
     /**
      * The calls that give back a list or an option of the same class.
      */
-    private const array KEEPS = ['filter', 'filterNot', 'reject', 'where', 'sortBy', 'values', 'unique', 'orElse', 'option', 'all'];
+    private const array KEEPS = [
+        'filter',
+        'filterNot',
+        'reject',
+        'where',
+        'sortBy',
+        'values',
+        'unique',
+        'orElse',
+        'option',
+        'all',
+    ];
 
     /**
      * The relations that give one record; every other relation gives a list.
      */
-    private const array SINGLE_RELATIONS = [BelongsTo::class, HasOne::class, HasOneThrough::class, MorphOne::class];
+    private const array SINGLE_RELATIONS = [
+        BelongsTo::class,
+        HasOne::class,
+        HasOneThrough::class,
+        MorphOne::class,
+    ];
 
     /**
      * How deep one expression is followed through assignments before it counts as unknown.
@@ -238,7 +270,11 @@ final class MethodTypeReader
     private function addAssignment(Expr $variable, Expr $value, bool $isLoop): void
     {
         if ($variable instanceof Expr\Variable && is_string($variable->name)) {
-            $this->assignments[$variable->name][] = [$value->getStartFilePos(), $value, $isLoop];
+            $this->assignments[$variable->name][] = [
+                $value->getStartFilePos(),
+                $value,
+                $isLoop,
+            ];
         }
     }
 
@@ -625,7 +661,12 @@ final class MethodTypeReader
      */
     private static function isContainer(string $type): bool
     {
-        return in_array($type, ['array', 'list', 'iterable', 'Generator'], true) || str_starts_with($type, 'PhpOption\\')
+        return in_array($type, [
+            'array',
+            'list',
+            'iterable',
+            'Generator',
+        ], true) || str_starts_with($type, 'PhpOption\\')
             || str_ends_with($type, 'Collection') || str_ends_with($type, 'Paginator');
     }
 
@@ -673,7 +714,10 @@ final class MethodTypeReader
     {
         $classes = array_filter($arguments, self::isClassName(...));
         $selves = array_intersect($arguments, ['self', 'static', '$this']);
-        $found = [...array_values($classes), ...array_values($selves)];
+        $found = [
+            ...array_values($classes),
+            ...array_values($selves),
+        ];
 
         return $found === [] ? null : ltrim($found[0], '\\\\');
     }

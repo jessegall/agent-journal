@@ -170,8 +170,12 @@ final readonly class ChildCreationValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a child created outside its parent\'s generated trait is found; a root or the trait is not',
-                        ['tests/Fixtures/ChildCreation'],
-                        ["tests/Fixtures/ChildCreation/Library.php:11\tTests\\Fixtures\\ChildCreation\\Book::create"],
+                        [
+                            'tests/Fixtures/ChildCreation',
+                        ],
+                        [
+                            "tests/Fixtures/ChildCreation/Library.php:11\tTests\\Fixtures\\ChildCreation\\Book::create",
+                        ],
                     ),
                 ];
             }

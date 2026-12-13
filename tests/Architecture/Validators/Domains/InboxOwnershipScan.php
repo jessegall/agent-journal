@@ -78,12 +78,20 @@ final readonly class InboxOwnershipScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
+                return [
+                    new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [
+                        9,
+                        11,
+                    ]),
+                ];
             }
 
             public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
             {
-                $folders = [base_path('domain/Core/Inboxes/src/Models'), base_path('domain/Core/Inboxes/src/Commands')];
+                $folders = [
+                    base_path('domain/Core/Inboxes/src/Models'),
+                    base_path('domain/Core/Inboxes/src/Commands'),
+                ];
                 $found = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {
@@ -102,7 +110,12 @@ final readonly class InboxOwnershipScan extends CodeValidator
                 $actual = CodeValidatorRegistry::findingsByFile(InboxOwnershipScan::class, [$fixture]);
 
                 $this->assertSame(
-                    [$fixture => [9, 11]],
+                    [
+                        $fixture => [
+                            9,
+                            11,
+                        ],
+                    ],
                     $actual,
                 );
             }

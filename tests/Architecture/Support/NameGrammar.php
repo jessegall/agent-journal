@@ -151,7 +151,10 @@ final class NameGrammar
         foreach ($names as $declared) {
             $isTest = preg_match('#Test\.php|tests/Support/#', $declared->location) === 1;
 
-            $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true)
+            $isCommand = $declared->role === 'action' && in_array($declared->declarationType, [
+                'method',
+                'function',
+            ], true)
                 && ! str_contains($declared->location, '.sh');
 
             $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';
@@ -446,7 +449,14 @@ final class NameGrammar
         $nouns = [];
 
         foreach ($names as $declared) {
-            if (in_array($declared->declarationType, ['class', 'interface', 'enum', 'trait', 'type', 'component'], true)) {
+            if (in_array($declared->declarationType, [
+                'class',
+                'interface',
+                'enum',
+                'trait',
+                'type',
+                'component',
+            ], true)) {
                 $words = $declared->words();
 
                 $nouns[(string) end($words)] = true;
@@ -728,7 +738,10 @@ final class NameGrammar
     private static function getterFault(DeclaredName $declared): string|null
     {
         // getKey is Laravel's word for a model's key, which the Actor contract keeps.
-        if ($declared->words() === ['get', 'key']) {
+        if ($declared->words() === [
+            'get',
+            'key',
+        ]) {
             return null;
         }
 

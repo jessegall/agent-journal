@@ -62,7 +62,11 @@ final class LocalArgumentNamer
             $isClear = count($parameters) === 1 && $name !== $local && ! isset($taken[$name]);
 
             if ($isClear) {
-                $renames[] = [$local, $name, $assignments[$local]];
+                $renames[] = [
+                    $local,
+                    $name,
+                    $assignments[$local],
+                ];
 
                 $taken[$name] = true;
             }

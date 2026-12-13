@@ -103,7 +103,10 @@ final class DomainFileReader
      */
     private static function globbed(string $pattern, int $flags): array
     {
-        $patterns = str_contains($pattern, self::DOMAINS) ? [$pattern, str_replace(self::DOMAINS, self::CORE_DOMAINS, $pattern)] : [$pattern];
+        $patterns = str_contains($pattern, self::DOMAINS) ? [
+            $pattern,
+            str_replace(self::DOMAINS, self::CORE_DOMAINS, $pattern),
+        ] : [$pattern];
         $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
         $kept = array_values(array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)));
 

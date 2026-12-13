@@ -70,7 +70,11 @@ final class FolderScanWatcherTest extends EngineTestCase
 
         $changes = collect($report['changes'])->keyBy('path');
 
-        $this->assertSame(['type' => 'update', 'added' => 1, 'removed' => 1], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
+        $this->assertSame([
+            'type' => 'update',
+            'added' => 1,
+            'removed' => 1,
+        ], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
         $this->assertContains(['type' => 'del', 'text' => 'two'], $changes['src/notes.md']['entries']);
         $this->assertSame('create', $changes['fresh.txt']['type']);
     }
@@ -91,9 +95,18 @@ final class FolderScanWatcherTest extends EngineTestCase
      */
     private function scan(int $cutoff): array
     {
-        $environment = ['HOME' => "{$this->root}/home", 'JOURNAL_ORIGIN_FILE' => "{$this->root}/origin", 'JOURNAL_TOKEN' => 'token'];
+        $environment = [
+            'HOME' => "{$this->root}/home",
+            'JOURNAL_ORIGIN_FILE' => "{$this->root}/origin",
+            'JOURNAL_TOKEN' => 'token',
+        ];
 
-        Process::env($environment)->run(['sh', base_path(self::SCRIPT), "{$this->root}/work", (string) $cutoff])->throw();
+        Process::env($environment)->run([
+            'sh',
+            base_path(self::SCRIPT),
+            "{$this->root}/work",
+            (string) $cutoff,
+        ])->throw();
 
         $reports = File::glob("{$this->root}/home/.journal-scan/*/report.json");
         $report = $reports === [] ? '{}' : File::get($reports[0]);

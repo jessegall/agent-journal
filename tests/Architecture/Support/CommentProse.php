@@ -157,7 +157,10 @@ final class CommentProse
                 $block[] = $line;
 
                 if (str_contains($trimmed, '*/')) {
-                    $comments[] = [$blockStart, self::prose(self::blockLines(implode("\n", $block)))];
+                    $comments[] = [
+                        $blockStart,
+                        self::prose(self::blockLines(implode("\n", $block))),
+                    ];
 
                     $block = null;
                 }
@@ -167,7 +170,10 @@ final class CommentProse
 
             if ($hasBlocks && str_starts_with($trimmed, '/*')) {
                 if ($run !== []) {
-                    $comments[] = [$runStart, self::prose($run)];
+                    $comments[] = [
+                        $runStart,
+                        self::prose($run),
+                    ];
 
                     $run = [];
                 }
@@ -176,7 +182,10 @@ final class CommentProse
                 $blockStart = $index + 1;
 
                 if (str_contains(substr($trimmed, 2), '*/')) {
-                    $comments[] = [$blockStart, self::prose(self::blockLines($line))];
+                    $comments[] = [
+                        $blockStart,
+                        self::prose(self::blockLines($line)),
+                    ];
 
                     $block = null;
                 }
@@ -193,14 +202,20 @@ final class CommentProse
             }
 
             if ($run !== []) {
-                $comments[] = [$runStart, self::prose($run)];
+                $comments[] = [
+                    $runStart,
+                    self::prose($run),
+                ];
 
                 $run = [];
             }
         }
 
         if ($run !== []) {
-            $comments[] = [$runStart, self::prose($run)];
+            $comments[] = [
+                $runStart,
+                self::prose($run),
+            ];
         }
 
         return $comments;

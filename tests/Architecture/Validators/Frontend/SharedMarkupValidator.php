@@ -225,7 +225,9 @@ final readonly class SharedMarkupValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'the panel beside a chat and the one beside the script editor are one part, and so are two lines of one file',
-                        ['tests/Fixtures/SharedMarkup/Panels'],
+                        [
+                            'tests/Fixtures/SharedMarkup/Panels',
+                        ],
                         [
                             'same part in another style: tests/Fixtures/SharedMarkup/Panels/ChatPageLayout.vue:130 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:326: BesidePanel',
                             'same part: tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:268 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:280: div.border-b.border-line.flex.flex-none.gap-3.items-center.px-4.py-2.text-small.text-text-2',
@@ -233,7 +235,10 @@ final readonly class SharedMarkupValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'what the tool extracted is no longer found',
-                        [self::EXTRACTED.'/feedback/after', self::EXTRACTED.'/reader/after'],
+                        [
+                            self::EXTRACTED.'/feedback/after',
+                            self::EXTRACTED.'/reader/after',
+                        ],
                         [],
                     ),
                 ];

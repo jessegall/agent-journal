@@ -76,7 +76,9 @@ final readonly class HandWrittenLinkTypeValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a link type constant under the tests folder is not judged', ['tests/Fixtures/HandWrittenLinkTypeValidator/Registers.php'], [])];
+                return [
+                    new FixtureCase('a link type constant under the tests folder is not judged', ['tests/Fixtures/HandWrittenLinkTypeValidator/Registers.php'], []),
+                ];
             }
         };
     }

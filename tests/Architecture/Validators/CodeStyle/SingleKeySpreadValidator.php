@@ -59,7 +59,10 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             if ($class->namespacedName !== null) {
-                $facts[] = [$class->namespacedName->toString(), self::spreadFactsOf($class)];
+                $facts[] = [
+                    $class->namespacedName->toString(),
+                    self::spreadFactsOf($class),
+                ];
             }
         }
 
@@ -342,7 +345,56 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];
+                return [
+                    new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [[
+                        'Tests\Fixtures\SingleKeySpreads\SpreadsOneKey',
+                        [
+                            'parent' => null,
+                            'singleKeys' => [
+                                'title' => 'title',
+                                'width' => 'width',
+                            ],
+                            'spreads' => [
+                                [
+                                    'title',
+                                    15,
+                                ],
+                                [
+                                    'width',
+                                    16,
+                                ],
+                                [
+                                    'size',
+                                    17,
+                                ],
+                            ],
+                        ],
+                    ]]),
+                    new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [[
+                        'Tests\Fixtures\SingleKeySpreads\SpreadsOneKey',
+                        [
+                            'parent' => null,
+                            'singleKeys' => [
+                                'title' => 'title',
+                                'width' => 'width',
+                            ],
+                            'spreads' => [
+                                [
+                                    'title',
+                                    15,
+                                ],
+                                [
+                                    'width',
+                                    16,
+                                ],
+                                [
+                                    'size',
+                                    17,
+                                ],
+                            ],
+                        ],
+                    ]]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Name the key at the caller and return only its value: ';

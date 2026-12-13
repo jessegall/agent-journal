@@ -62,7 +62,9 @@ final readonly class ChildCreationScan extends CodeValidator
             return [];
         }
 
-        return ['call:'.$call->class->toString().'::'.$call->name->toString()];
+        return [
+            'call:'.$call->class->toString().'::'.$call->name->toString(),
+        ];
     }
 
     // ----------[ Tests ]----------
@@ -81,7 +83,22 @@ final readonly class ChildCreationScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a child made outside its parents api is found and a constructor the api never calls is not', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook']), new FixtureCase('no code makes a child outside its parents api', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook'])];
+                return [
+                    new FixtureCase('a child made outside its parents api is found and a constructor the api never calls is not', ['tests/Fixtures/ChildCreations'], [
+                        'call:Tests\Fixtures\ChildCreations\Models\Note::copyOf',
+                        'call:Tests\Fixtures\ChildCreations\Models\Note::write',
+                        'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter',
+                        'declares:Tests\Fixtures\ChildCreations\Models\Note',
+                        'declares:Tests\Fixtures\ChildCreations\Models\Notebook',
+                    ]),
+                    new FixtureCase('no code makes a child outside its parents api', ['tests/Fixtures/ChildCreations'], [
+                        'call:Tests\Fixtures\ChildCreations\Models\Note::copyOf',
+                        'call:Tests\Fixtures\ChildCreations\Models\Note::write',
+                        'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter',
+                        'declares:Tests\Fixtures\ChildCreations\Models\Note',
+                        'declares:Tests\Fixtures\ChildCreations\Models\Notebook',
+                    ]),
+                ];
             }
         };
     }

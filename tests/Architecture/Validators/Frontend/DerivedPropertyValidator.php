@@ -167,8 +167,12 @@ final readonly class DerivedPropertyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value made of what the child gets too is found, one made of something else is fine',
-                        ['tests/Fixtures/DerivedProperties/NotePage.vue'],
-                        ['tests/Fixtures/DerivedProperties/NotePage.vue:20: NoteText can work out isLong from note'],
+                        [
+                            'tests/Fixtures/DerivedProperties/NotePage.vue',
+                        ],
+                        [
+                            'tests/Fixtures/DerivedProperties/NotePage.vue:20: NoteText can work out isLong from note',
+                        ],
                     ),
                 ];
             }

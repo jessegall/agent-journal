@@ -15,13 +15,24 @@ $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 require __DIR__.'/test-runs.php';
 
-$environment = [...getenv(), 'APP_ENV' => 'testing'];
+$environment = [
+    ...getenv(),
+    'APP_ENV' => 'testing',
+];
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $paths = array_values(array_filter($arguments, fn (string $argument) => ! str_starts_with($argument, '-')));
 $options = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '-')));
 $processes = processesFor($root, $options, $paths);
 $remainingOptions = array_values(array_filter($options, fn (string $option) => ! str_starts_with($option, '--processes=')));
-$command = ['php', 'artisan', 'test', '--parallel', "--processes={$processes}", ...PARALLEL_RUNNER_OPTIONS, ...$remainingOptions];
+$command = [
+    'php',
+    'artisan',
+    'test',
+    '--parallel',
+    "--processes={$processes}",
+    ...PARALLEL_RUNNER_OPTIONS,
+    ...$remainingOptions,
+];
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 
 if (count($paths) <= 1) {

@@ -41,28 +41,55 @@ final class PageDeclarationIndex
 {
     /** Types that only say how a prop is delivered, never what it holds. */
     private const array DELIVERY_TYPES = [
-        'ClosureLazy', 'InertiaLazy', 'InertiaDeferred', 'OptionalProp', 'DeferProp', 'OnceProp', 'MergeProp',
-        'AlwaysProp', 'LiveProp', 'ScrollProp', 'Optional', 'Lazy',
+        'ClosureLazy',
+        'InertiaLazy',
+        'InertiaDeferred',
+        'OptionalProp',
+        'DeferProp',
+        'OnceProp',
+        'MergeProp',
+        'AlwaysProp',
+        'LiveProp',
+        'ScrollProp',
+        'Optional',
+        'Lazy',
     ];
 
-    private const array COMPONENT_METHODS = ['component', 'tabComponentPath', 'itemComponent'];
+    private const array COMPONENT_METHODS = [
+        'component',
+        'tabComponentPath',
+        'itemComponent',
+    ];
 
     private const string RELATIVE_COMPONENT = 'relativeComponent';
 
-    private const array OCCURRENCE_METHODS = ['ofRecords', 'ofPairs'];
+    private const array OCCURRENCE_METHODS = [
+        'ofRecords',
+        'ofPairs',
+    ];
 
     /** The method a reader names one occurrence's key by. */
     private const string KEY_METHOD = 'keyOf';
 
     /** The contracts whose props every page carries, by the method that returns them. */
-    private const array SHARED_PROVIDERS = ['SharedPageDataProvider' => 'props', 'PagePanel' => 'properties'];
+    private const array SHARED_PROVIDERS = [
+        'SharedPageDataProvider' => 'props',
+        'PagePanel' => 'properties',
+    ];
 
     /** The middleware method whose Data, made with from(), is spread into every page's props. */
     private const string SHARE_METHOD = 'share';
 
     private const array SOURCE_MARKERS = [
-        'DataResolver', 'COMPONENT', 'relativeComponent(', 'SharedPageDataProvider', 'PagePanel',
-        '->ofRecords(', '->ofPairs(', 'function '.self::SHARE_METHOD.'(', 'function '.self::KEY_METHOD.'(',
+        'DataResolver',
+        'COMPONENT',
+        'relativeComponent(',
+        'SharedPageDataProvider',
+        'PagePanel',
+        '->ofRecords(',
+        '->ofPairs(',
+        'function '.self::SHARE_METHOD.'(',
+        'function '.self::KEY_METHOD.'(',
     ];
 
     /** A server Data class: its fields may hold the names a frontend selection reads. */
@@ -607,7 +634,10 @@ final class PageDeclarationIndex
         foreach ($class->stmts as $statement) {
             if ($statement instanceof TraitUse) {
                 $used = array_map(fn (Name $trait) => $trait->toString(), array_values($statement->traits));
-                $traits = [...$traits, ...$used];
+                $traits = [
+                    ...$traits,
+                    ...$used,
+                ];
             }
         }
 
@@ -690,11 +720,18 @@ final class PageDeclarationIndex
         $values = [];
 
         foreach ($class->getConstants() as $constant) {
-            $values = [...$values, ...self::componentConstants($constant)];
+            $values = [
+                ...$values,
+                ...self::componentConstants($constant),
+            ];
         }
 
         foreach ($class->getMethods() as $method) {
-            $values = [...$values, ...self::componentReturns($method), ...self::relativeComponents($method)];
+            $values = [
+                ...$values,
+                ...self::componentReturns($method),
+                ...self::relativeComponents($method),
+            ];
         }
 
         return array_map(fn (string $value) => preg_replace('#^pages/#', '', $value) ?? $value, $values);

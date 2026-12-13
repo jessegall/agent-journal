@@ -46,7 +46,10 @@ final readonly class ForwardingConstantScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, ClassConst::class) as $declaration) {
             foreach ($declaration->consts as $constant) {
                 if ($this->isForwarding($constant->value)) {
-                    $found[] = ['line' => $declaration->getStartLine(), 'name' => $constant->name->toString()];
+                    $found[] = [
+                        'line' => $declaration->getStartLine(),
+                        'name' => $constant->name->toString(),
+                    ];
                 }
             }
         }
@@ -84,7 +87,19 @@ final readonly class ForwardingConstantScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Fixtures/ForwardingConstants/DemoController.php', 'tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
+                return [
+                    new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [[
+                        'line' => 12,
+                        'name' => 'PAGE',
+                    ]]),
+                    new FixtureCase('a constant that repeats another class constant is found', [
+                        'tests/Fixtures/ForwardingConstants/DemoController.php',
+                        'tests/Fixtures/ForwardingConstants',
+                    ], [[
+                        'line' => 12,
+                        'name' => 'PAGE',
+                    ]]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Remove each of these constants and let its callers name the constant it repeats:';
@@ -99,7 +114,9 @@ final readonly class ForwardingConstantScan extends CodeValidator
             public function test_a_constant_that_repeats_another_class_constant_is_found(): void
             {
                 $this->assertSame(
-                    [$this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE')],
+                    [
+                        $this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE'),
+                    ],
                     $this->forwardingConstantsIn([self::FIXTURES]),
                 );
             }

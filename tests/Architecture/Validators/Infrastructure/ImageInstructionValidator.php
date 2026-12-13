@@ -63,7 +63,10 @@ final readonly class ImageInstructionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['Dockerfile', '*.sh'];
+        return [
+            'Dockerfile',
+            '*.sh',
+        ];
     }
 
     /**
@@ -90,7 +93,10 @@ final readonly class ImageInstructionValidator extends CodeValidator
             $location = $relative.':'.($index + 1).':'.trim($line);
 
             if ($isAgentImage && self::regexMatch(self::BUILDKIT_STEP, $line) === 1) {
-                $faults[] = ['rule' => 'buildkit', 'location' => $location];
+                $faults[] = [
+                    'rule' => 'buildkit',
+                    'location' => $location,
+                ];
             }
 
             if (! $isBuildFile) {
@@ -98,13 +104,19 @@ final readonly class ImageInstructionValidator extends CodeValidator
             }
 
             if (self::regexMatch(self::INSTRUCTION_COPY, $line) === 1) {
-                $faults[] = ['rule' => 'instruction', 'location' => $location];
+                $faults[] = [
+                    'rule' => 'instruction',
+                    'location' => $location,
+                ];
             }
 
             $isConfiguration = self::regexMatch(self::CONFIGURATION_COPY, $line) === 1;
 
             if ($isConfiguration && ! self::isDriverFolderCopy($location) && ! self::isPhpSettingsCopy($location)) {
-                $faults[] = ['rule' => 'configuration', 'location' => $location];
+                $faults[] = [
+                    'rule' => 'configuration',
+                    'location' => $location,
+                ];
             }
         }
 
@@ -190,7 +202,11 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 $codex = '.docker/drivers/codex/Dockerfile:9:';
 
                 $this->assertSame(
-                    [true, false, false],
+                    [
+                        true,
+                        false,
+                        false,
+                    ],
                     [
                         ImageInstructionValidator::isDriverFolderCopy($codex.'COPY --chmod=0444 hooks.json config.toml /etc/codex/'),
                         ImageInstructionValidator::isDriverFolderCopy($codex.'COPY ../claude-code/settings.json /etc/codex/'),
@@ -204,7 +220,11 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 $dockerfile = '.docker/app/Dockerfile:39:';
 
                 $this->assertSame(
-                    [true, false, false],
+                    [
+                        true,
+                        false,
+                        false,
+                    ],
                     [
                         ImageInstructionValidator::isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal.ini'),
                         ImageInstructionValidator::isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/../../agent/settings.json /etc/'),

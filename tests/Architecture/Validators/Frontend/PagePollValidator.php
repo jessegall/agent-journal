@@ -30,7 +30,10 @@ final readonly class PagePollValidator extends CodeValidator
 
     private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
 
-    private const array PAGE_EVENTS = ['focus', 'visibilitychange'];
+    private const array PAGE_EVENTS = [
+        'focus',
+        'visibilitychange',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -49,7 +52,13 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.js', '*.jsx', '*.ts', '*.tsx', '*.vue'];
+        return [
+            '*.js',
+            '*.jsx',
+            '*.ts',
+            '*.tsx',
+            '*.vue',
+        ];
     }
 
     /**
@@ -58,7 +67,10 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('resources/js'), base_path('domain')];
+        return [
+            base_path('resources/js'),
+            base_path('domain'),
+        ];
     }
 
     /**
@@ -141,7 +153,10 @@ final readonly class PagePollValidator extends CodeValidator
         self::regexMatchAll(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         self::regexMatchAll(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
 
-        $offsets = [...array_column($polls[0], 1), ...self::listenerOffsets($code, $script)];
+        $offsets = [
+            ...array_column($polls[0], 1),
+            ...self::listenerOffsets($code, $script),
+        ];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
             if (self::isDebounce($code, $timers[1][$index][0], $offset)) {
@@ -153,7 +168,10 @@ final readonly class PagePollValidator extends CodeValidator
             $repeats = $timers[1][$index][0] === 'setInterval'
                 || self::reaches($callback, $code, [self::TIMER], []);
 
-            $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
+            $reads = $repeats ? [
+                self::READ,
+                self::LOADER_READ,
+            ] : [self::READ];
 
             if (self::reaches($callback, $code, $reads, [])) {
                 $offsets[] = $offset;
@@ -290,13 +308,27 @@ final readonly class PagePollValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'polls and timed page reads are found in core and domains',
-                        ['tests/Fixtures/PagePolls'],
-                        ['3', '7', '1', '5', '10'],
+                        [
+                            'tests/Fixtures/PagePolls',
+                        ],
+                        [
+                            '3',
+                            '7',
+                            '1',
+                            '5',
+                            '10',
+                        ],
                     ),
                     new FixtureCase(
                         'listeners that reload the page outside its live props are found',
-                        ['tests/Fixtures/PagePollListeners'],
-                        ['5', '6', '10'],
+                        [
+                            'tests/Fixtures/PagePollListeners',
+                        ],
+                        [
+                            '5',
+                            '6',
+                            '10',
+                        ],
                     ),
                 ];
             }
@@ -304,7 +336,10 @@ final readonly class PagePollValidator extends CodeValidator
             public function test_browser_pages_do_not_poll_for_server_data(): void
             {
                 $root = base_path();
-                $folders = [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')];
+                $folders = [
+                    $root.'/resources/js',
+                    ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),
+                ];
 
                 $this->assertNoResults($this->findingsIn($root, $folders));
             }

@@ -182,7 +182,9 @@ final readonly class DomainBoundaryValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a store using another domain, a domain using its own store, and a query of another domain\'s model are found',
-                        ['tests/Fixtures/DomainBoundaries'],
+                        [
+                            'tests/Fixtures/DomainBoundaries',
+                        ],
                         [
                             "17\tReaderPage queries Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\Models\\Shelf::query of the Shelves domain",
                             "18\tShelfPage uses its own domain's API Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\ShelvesApi",

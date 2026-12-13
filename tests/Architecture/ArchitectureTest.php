@@ -164,7 +164,9 @@ final class ArchitectureTest extends TestCase
 
         foreach (RefactorToolRegistry::ALL as $name => $tool) {
             if (self::isInShard($location++)) {
-                yield $name => [$tool];
+                yield $name => [
+                    $tool,
+                ];
             }
         }
     }
@@ -178,7 +180,9 @@ final class ArchitectureTest extends TestCase
 
         foreach (CodeValidatorRegistry::validators() as $validator) {
             if (self::isInShard($location++)) {
-                yield class_basename($validator) => [$validator];
+                yield class_basename($validator) => [
+                    $validator,
+                ];
             }
         }
     }

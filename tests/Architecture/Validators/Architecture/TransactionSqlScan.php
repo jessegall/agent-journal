@@ -54,7 +54,10 @@ final readonly class TransactionSqlScan extends CodeValidator
 
         foreach (NodeIndex::find($file->statements, self::isText(...)) as $text) {
             if (self::regexMatchAll(self::WORDS, self::textOf($text), $words) > 0) {
-                $found[] = ['line' => $text->getStartLine(), 'words' => implode(', ', array_unique($words[1]))];
+                $found[] = [
+                    'line' => $text->getStartLine(),
+                    'words' => implode(', ', array_unique($words[1])),
+                ];
             }
         }
 
@@ -93,7 +96,16 @@ final readonly class TransactionSqlScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];
+                return [
+                    new FixtureCase('a raw transaction and its sql are found (2)', [
+                        'tests/Fixtures/Bus/Bypass/OpensTransaction.php',
+                        'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php',
+                        'tests/Fixtures/Bus/Bypass',
+                    ], [[
+                        'line' => 15,
+                        'words' => 'SET LOCAL, lock_timeout',
+                    ]]),
+                ];
             }
         };
     }

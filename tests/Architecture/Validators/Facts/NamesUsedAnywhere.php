@@ -50,7 +50,11 @@ final readonly class NamesUsedAnywhere extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        return [...NameScan::of($file), ...$file->docblockNames(), ...StringScan::of($file, $this->roots)];
+        return [
+            ...NameScan::of($file),
+            ...$file->docblockNames(),
+            ...StringScan::of($file, $this->roots),
+        ];
     }
 
     // ----------[ Tests ]----------

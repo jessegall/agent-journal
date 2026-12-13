@@ -55,7 +55,10 @@ final readonly class PageComponentScan extends CodeValidator
      */
     private static function ownedByTheFile(string $path): array
     {
-        return ['owner' => null, 'path' => $path];
+        return [
+            'owner' => null,
+            'path' => $path,
+        ];
     }
 
     /**
@@ -66,7 +69,10 @@ final readonly class PageComponentScan extends CodeValidator
     {
         $owner = $match[1] === 'null' ? '' : trim($match[1], "'");
 
-        return ['owner' => $owner, 'path' => $match[2]];
+        return [
+            'owner' => $owner,
+            'path' => $match[2],
+        ];
     }
 
     // ----------[ Tests ]----------
@@ -86,7 +92,22 @@ final readonly class PageComponentScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
+                return [
+                    new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [
+                        [
+                            'owner' => null,
+                            'path' => 'pages/MissingReader',
+                        ],
+                        [
+                            'owner' => 'Notes',
+                            'path' => 'pages/NoteReader',
+                        ],
+                        [
+                            'owner' => 'notes',
+                            'path' => 'pages/NoteReader',
+                        ],
+                    ]),
+                ];
             }
 
             private const string NOTE_PAGE = 'domain/Notes/src/NotePage.php';
@@ -117,7 +138,10 @@ final readonly class PageComponentScan extends CodeValidator
             {
                 $domainFolders = DomainFileReader::foldersMatching("{$root}/domain/*");
                 $domains = array_map(static fn (string $folder): string => DomainFileReader::domainFolderOf(substr($folder, strlen($root) + 1)), $domainFolders);
-                $candidates = [$root.'/app', ...DomainFileReader::foldersMatching("{$root}/domain/*/src")];
+                $candidates = [
+                    $root.'/app',
+                    ...DomainFileReader::foldersMatching("{$root}/domain/*/src"),
+                ];
                 $folders = array_values(array_filter($candidates, is_dir(...)));
                 $missing = [];
 

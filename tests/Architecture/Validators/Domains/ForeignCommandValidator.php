@@ -59,7 +59,10 @@ final readonly class ForeignCommandValidator extends CodeValidator
 
             $domain = self::domainOf($class->namespacedName?->toString() ?? '');
             $commands = self::commandsOf($class);
-            $foreign = array_filter($commands, static fn (string $command): bool => ! in_array(self::domainOf($command), ['', $domain], true));
+            $foreign = array_filter($commands, static fn (string $command): bool => ! in_array(self::domainOf($command), [
+                '',
+                $domain,
+            ], true));
             $label = $class->name?->toString() ?? '';
 
             if ($domain === '' || $foreign === [] || self::isAllowed($label, $commands, $foreign)) {
@@ -164,8 +167,12 @@ final readonly class ForeignCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a change that also writes elsewhere is found; passing on and creating a library are not',
-                        ['tests/Fixtures/ForeignCommands'],
-                        ["UpdateShelfHandler\tUpdateReaderCommand, CreateLetterCommand"],
+                        [
+                            'tests/Fixtures/ForeignCommands',
+                        ],
+                        [
+                            "UpdateShelfHandler\tUpdateReaderCommand, CreateLetterCommand",
+                        ],
                     ),
                 ];
             }

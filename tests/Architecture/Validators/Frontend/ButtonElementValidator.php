@@ -92,8 +92,12 @@ final readonly class ButtonElementValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a button element is found, a button component is fine',
-                        ['tests/Fixtures/ButtonElement/NoteActions.vue'],
-                        ['tests/Fixtures/ButtonElement/NoteActions.vue:10'],
+                        [
+                            'tests/Fixtures/ButtonElement/NoteActions.vue',
+                        ],
+                        [
+                            'tests/Fixtures/ButtonElement/NoteActions.vue:10',
+                        ],
                     ),
                 ];
             }

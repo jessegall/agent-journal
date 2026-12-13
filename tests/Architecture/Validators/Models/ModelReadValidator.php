@@ -301,13 +301,17 @@ final readonly class ModelReadValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a read in a model is found, a relation that takes values, a write and a rule of its own are not',
-                        ['tests/Fixtures/ModelReads'],
+                        [
+                            'tests/Fixtures/ModelReads',
+                        ],
                         [
                             "tests/Fixtures/ModelReads/Shelf.php:25\tlentBooks() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:30\thasBook() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:35\tnamed() reads its own records",
                         ],
-                        leftAfterTool: ["tests/Fixtures/ModelReads/Shelf.php:38\tnamed() reads its own records"],
+                        leftAfterTool: [
+                            "tests/Fixtures/ModelReads/Shelf.php:38\tnamed() reads its own records",
+                        ],
                     ),
                 ];
             }

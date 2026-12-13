@@ -45,7 +45,10 @@ final readonly class IdentifierScan extends CodeValidator
             $key = "{$node->getStartLine()}:{$name}";
 
             if ($name !== '' && ! isset($names[$key])) {
-                $names[$key] = ['line' => $node->getStartLine(), 'name' => $name];
+                $names[$key] = [
+                    'line' => $node->getStartLine(),
+                    'name' => $name,
+                ];
             }
         }
 
@@ -89,7 +92,290 @@ final readonly class IdentifierScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('core writes no domain model name (1)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [['line' => 3, 'name' => 'strict_types'], ['line' => 5, 'name' => 'Support'], ['line' => 8, 'name' => 'ConversationItem'], ['line' => 10, 'name' => 'currentConversations'], ['line' => 10, 'name' => 'string'], ['line' => 15, 'name' => 'string'], ['line' => 15, 'name' => 'PRODUCT'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'DomainReference'], ['line' => 8, 'name' => 'string'], ['line' => 8, 'name' => 'HANDLER'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'FolderReference'], ['line' => 8, 'name' => 'string'], ['line' => 8, 'name' => 'ROOT'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'DomainRecord'], ['line' => 8, 'name' => 'DomainFixtureCall'], ['line' => 10, 'name' => 'createRecord'], ['line' => 10, 'name' => 'DomainRecord'], ['line' => 12, 'name' => 'DomainRecord'], ['line' => 12, 'name' => 'create'], ['line' => 3, 'name' => 'strict_types'], ['line' => 5, 'name' => 'CoreDomainModelNames'], ['line' => 10, 'name' => 'CoreEditorPanel'], ['line' => 12, 'name' => 'currentScriptEditorBinding'], ['line' => 12, 'name' => 'string'], ['line' => 17, 'name' => 'reader'], ['line' => 17, 'name' => 'MessagePinReader'], ['line' => 17, 'name' => 'pins'], ['line' => 19, 'name' => 'pins']]), new FixtureCase('a domain model name in a core name is found (1)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [['line' => 3, 'name' => 'strict_types'], ['line' => 5, 'name' => 'Support'], ['line' => 8, 'name' => 'ConversationItem'], ['line' => 10, 'name' => 'currentConversations'], ['line' => 10, 'name' => 'string'], ['line' => 15, 'name' => 'string'], ['line' => 15, 'name' => 'PRODUCT'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'DomainReference'], ['line' => 8, 'name' => 'string'], ['line' => 8, 'name' => 'HANDLER'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'FolderReference'], ['line' => 8, 'name' => 'string'], ['line' => 8, 'name' => 'ROOT'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 3, 'name' => 'strict_types'], ['line' => 6, 'name' => 'DomainRecord'], ['line' => 8, 'name' => 'DomainFixtureCall'], ['line' => 10, 'name' => 'createRecord'], ['line' => 10, 'name' => 'DomainRecord'], ['line' => 12, 'name' => 'DomainRecord'], ['line' => 12, 'name' => 'create'], ['line' => 3, 'name' => 'strict_types'], ['line' => 5, 'name' => 'CoreDomainModelNames'], ['line' => 10, 'name' => 'CoreEditorPanel'], ['line' => 12, 'name' => 'currentScriptEditorBinding'], ['line' => 12, 'name' => 'string'], ['line' => 17, 'name' => 'reader'], ['line' => 17, 'name' => 'MessagePinReader'], ['line' => 17, 'name' => 'pins'], ['line' => 19, 'name' => 'pins']])];
+                return [
+                    new FixtureCase('core writes no domain model name (1)', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], [
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 5,
+                            'name' => 'Support',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'ConversationItem',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'currentConversations',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 15,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 15,
+                            'name' => 'PRODUCT',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'DomainReference',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'HANDLER',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'FolderReference',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'ROOT',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'DomainFixtureCall',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'createRecord',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'create',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 5,
+                            'name' => 'CoreDomainModelNames',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'CoreEditorPanel',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'currentScriptEditorBinding',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'reader',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'MessagePinReader',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'pins',
+                        ],
+                        [
+                            'line' => 19,
+                            'name' => 'pins',
+                        ],
+                    ]),
+                    new FixtureCase('a domain model name in a core name is found (1)', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], [
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 5,
+                            'name' => 'Support',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'ConversationItem',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'currentConversations',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 15,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 15,
+                            'name' => 'PRODUCT',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'DomainReference',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'HANDLER',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'FolderReference',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'ROOT',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 6,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 8,
+                            'name' => 'DomainFixtureCall',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'createRecord',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'DomainRecord',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'create',
+                        ],
+                        [
+                            'line' => 3,
+                            'name' => 'strict_types',
+                        ],
+                        [
+                            'line' => 5,
+                            'name' => 'CoreDomainModelNames',
+                        ],
+                        [
+                            'line' => 10,
+                            'name' => 'CoreEditorPanel',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'currentScriptEditorBinding',
+                        ],
+                        [
+                            'line' => 12,
+                            'name' => 'string',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'reader',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'MessagePinReader',
+                        ],
+                        [
+                            'line' => 17,
+                            'name' => 'pins',
+                        ],
+                        [
+                            'line' => 19,
+                            'name' => 'pins',
+                        ],
+                    ]),
+                ];
             }
         };
     }

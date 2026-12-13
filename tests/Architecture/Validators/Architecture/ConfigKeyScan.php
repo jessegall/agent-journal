@@ -47,7 +47,10 @@ final readonly class ConfigKeyScan extends CodeValidator
             public function test_every_named_config_key_exists(): void
             {
                 $config = $this->app->make(Repository::class);
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $missing = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(ConfigKeyScan::class, $folders) as $path => $keys) {

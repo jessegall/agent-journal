@@ -32,7 +32,9 @@ final readonly class ShellScriptValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.sh'];
+        return [
+            '*.sh',
+        ];
     }
 
     #[Override]
@@ -83,7 +85,9 @@ final readonly class ShellScriptValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a script with no main, a long comment and a loose variable fails',
-                        [$bad],
+                        [
+                            $bad,
+                        ],
                         [
                             "{$bad}:has no main function",
                             "{$bad}:does not end with main \"\$@\"",

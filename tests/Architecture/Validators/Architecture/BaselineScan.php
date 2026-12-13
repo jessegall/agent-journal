@@ -48,7 +48,10 @@ final readonly class BaselineScan extends CodeValidator
 
         foreach ($strings as $string) {
             if (self::regexMatch(self::BASELINE_FILE, $string->value) === 1) {
-                $found[] = ['line' => $string->getStartLine(), 'text' => $string->value];
+                $found[] = [
+                    'line' => $string->getStartLine(),
+                    'text' => $string->value,
+                ];
             }
         }
 
@@ -68,7 +71,19 @@ final readonly class BaselineScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no architecture test keeps a baseline', ['tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]), new FixtureCase('a string that names a baseline is found and another string is not', ['tests/Fixtures/Baselines/BaselineReadingValidator.php', 'tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']])];
+                return [
+                    new FixtureCase('no architecture test keeps a baseline', ['tests/Fixtures/Baselines'], [[
+                        'line' => 12,
+                        'text' => 'tests/Architecture/Support/fixture-baseline.json',
+                    ]]),
+                    new FixtureCase('a string that names a baseline is found and another string is not', [
+                        'tests/Fixtures/Baselines/BaselineReadingValidator.php',
+                        'tests/Fixtures/Baselines',
+                    ], [[
+                        'line' => 12,
+                        'text' => 'tests/Architecture/Support/fixture-baseline.json',
+                    ]]),
+                ];
             }
 
             private const string FIXTURES = 'tests/Fixtures/Baselines';
@@ -76,7 +91,9 @@ final readonly class BaselineScan extends CodeValidator
             public function test_a_string_that_names_a_baseline_is_found_and_another_string_is_not(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/Baselines/BaselineReadingValidator.php:12'],
+                    [
+                        'tests/Fixtures/Baselines/BaselineReadingValidator.php:12',
+                    ],
                     self::baselinesIn([base_path(self::FIXTURES)]),
                 );
             }
@@ -84,7 +101,10 @@ final readonly class BaselineScan extends CodeValidator
             #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the architecture tests and the test support.')]
             public function test_no_architecture_test_keeps_a_baseline(): void
             {
-                $this->assertNoResults(self::baselinesIn([base_path('tests/Architecture'), base_path('tests/Support')]));
+                $this->assertNoResults(self::baselinesIn([
+                    base_path('tests/Architecture'),
+                    base_path('tests/Support'),
+                ]));
             }
 
             /**

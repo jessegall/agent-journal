@@ -108,8 +108,14 @@ final readonly class StoreQueryValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a store method giving back a builder, a list query or a relation is found, and a private one is not',
-                        ['tests/Fixtures/StoreQueries'],
-                        ["17\tShelfStore::bookQuery", "22\tShelfStore::labels", "27\tShelfStore::listQuery"],
+                        [
+                            'tests/Fixtures/StoreQueries',
+                        ],
+                        [
+                            "17\tShelfStore::bookQuery",
+                            "22\tShelfStore::labels",
+                            "27\tShelfStore::listQuery",
+                        ],
                     ),
                 ];
             }

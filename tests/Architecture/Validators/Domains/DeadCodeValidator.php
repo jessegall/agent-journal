@@ -105,13 +105,21 @@ final readonly class DeadCodeValidator extends CodeValidator
                 $isFrameworkMethod = in_array($name, ['handle', 'boot', 'register', 'rules'], true);
 
                 if (! str_starts_with($name, '__') && ! $isFrameworkMethod) {
-                    $declarations[] = [$method->getStartLine(), $type, $name];
+                    $declarations[] = [
+                        $method->getStartLine(),
+                        $type,
+                        $name,
+                    ];
                 }
             }
         }
 
         foreach (NodeIndex::findInstanceOf($statements, Function_::class) as $function) {
-            $declarations[] = [$function->getStartLine(), '', $function->name->toString()];
+            $declarations[] = [
+                $function->getStartLine(),
+                '',
+                $function->name->toString(),
+            ];
         }
 
         $members = self::membersIn($file->code);
@@ -125,19 +133,21 @@ final readonly class DeadCodeValidator extends CodeValidator
         $strings = NodeIndex::findInstanceOf($statements, String_::class);
         $componentPaths = array_filter($strings, PageComponentLoadScan::isComponentPath(...));
 
-        return [[
-            'types' => $types,
-            'names' => self::namesIn($statements),
-            'members' => array_values(array_unique($members)),
-            'declarations' => $declarations,
-            'isTypeScript' => $isTypeScript,
-            'artisan' => $artisan,
-            'listeners' => $listeners,
-            'routes' => self::routes($file, $statements),
-            'config' => self::config($file, $statements),
-            'settings' => $settings,
-            'components' => array_values(array_map(self::valueOf(...), $componentPaths)),
-        ]];
+        return [
+            [
+                'types' => $types,
+                'names' => self::namesIn($statements),
+                'members' => array_values(array_unique($members)),
+                'declarations' => $declarations,
+                'isTypeScript' => $isTypeScript,
+                'artisan' => $artisan,
+                'listeners' => $listeners,
+                'routes' => self::routes($file, $statements),
+                'config' => self::config($file, $statements),
+                'settings' => $settings,
+                'components' => array_values(array_map(self::valueOf(...), $componentPaths)),
+            ],
+        ];
     }
 
     /**
@@ -259,7 +269,10 @@ final readonly class DeadCodeValidator extends CodeValidator
 
             foreach ($call->getArgs() as $argument) {
                 if ($argument->value instanceof Closure) {
-                    $prefixes[] = [$argument->value, self::groupPrefix($call, $groups)];
+                    $prefixes[] = [
+                        $argument->value,
+                        self::groupPrefix($call, $groups),
+                    ];
                 }
             }
         }

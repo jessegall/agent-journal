@@ -215,8 +215,12 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain only a page and its controller use is found, one a model uses is not',
-                        ['tests/Fixtures/RequiredDomainUse'],
-                        ['Zebras requires StablesDomain, which only StallPage, StallController use'],
+                        [
+                            'tests/Fixtures/RequiredDomainUse',
+                        ],
+                        [
+                            'Zebras requires StablesDomain, which only StallPage, StallController use',
+                        ],
                     ),
                 ];
             }

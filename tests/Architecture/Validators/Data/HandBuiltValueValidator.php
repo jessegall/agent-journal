@@ -47,7 +47,12 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     /**
      * The attributes that make ::from() treat a value otherwise than the constructor does.
      */
-    private const array TRANSFORMING_ATTRIBUTES = ['WithCast', 'WithCastAndTransformer', 'MapInputName', 'MapName'];
+    private const array TRANSFORMING_ATTRIBUTES = [
+        'WithCast',
+        'WithCastAndTransformer',
+        'MapInputName',
+        'MapName',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -159,7 +164,12 @@ final readonly class HandBuiltValueValidator extends CodeValidator
             $parent = $class->extends?->getAttribute('resolvedName', $class->extends)->toString();
 
             if ($name !== null && $parent !== null) {
-                $facts[] = ['type' => 'class', 'name' => $name, 'parent' => $parent, 'isBuildable' => self::isBuildable($class)];
+                $facts[] = [
+                    'type' => 'class',
+                    'name' => $name,
+                    'parent' => $parent,
+                    'isBuildable' => self::isBuildable($class),
+                ];
             }
         }
 
@@ -177,13 +187,22 @@ final readonly class HandBuiltValueValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($statements, New_::class) as $new) {
-            $isNamed = $new->class instanceof Name && ! in_array(strtolower($new->class->toString()), ['self', 'static', 'parent'], true);
+            $isNamed = $new->class instanceof Name && ! in_array(strtolower($new->class->toString()), [
+                'self',
+                'static',
+                'parent',
+            ], true);
             $spreads = array_filter($new->args, static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack) !== [];
 
             if ($isNamed && ! $spreads && ! $new->isFirstClassCallable()) {
                 $name = $new->class->getAttribute('resolvedName', $new->class)->toString();
 
-                $facts[] = ['type' => 'new', 'name' => $name, 'within' => self::classAround($new), 'location' => "{$path}:{$new->getStartLine()}"];
+                $facts[] = [
+                    'type' => 'new',
+                    'name' => $name,
+                    'within' => self::classAround($new),
+                    'location' => "{$path}:{$new->getStartLine()}",
+                ];
             }
         }
 
@@ -307,7 +326,9 @@ final readonly class HandBuiltValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value class built with new outside its class is found',
-                        ['tests/Fixtures/HandBuiltValues'],
+                        [
+                            'tests/Fixtures/HandBuiltValues',
+                        ],
                         [
                             "tests/Fixtures/HandBuiltValues/Labels.php:55\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",
                             "tests/Fixtures/HandBuiltValues/Labels.php:56\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",

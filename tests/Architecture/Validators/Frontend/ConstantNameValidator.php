@@ -98,8 +98,12 @@ final readonly class ConstantNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a constant in small letters is found, one in capitals and a value that can change are fine',
-                        ['tests/Fixtures/ConstantNames/NoteLimit.vue'],
-                        ['tests/Fixtures/ConstantNames/NoteLimit.vue: lineLimit becomes LINE_LIMIT'],
+                        [
+                            'tests/Fixtures/ConstantNames/NoteLimit.vue',
+                        ],
+                        [
+                            'tests/Fixtures/ConstantNames/NoteLimit.vue: lineLimit becomes LINE_LIMIT',
+                        ],
                     ),
                 ];
             }

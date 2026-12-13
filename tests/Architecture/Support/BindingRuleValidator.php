@@ -34,11 +34,24 @@ final readonly class BindingRuleValidator
      */
     private const string NO_OWNER = 'no owner';
 
-    private const array BINDING_METHODS = ['bind', 'bindIf', 'scoped', 'scopedIf', 'singleton', 'singletonIf'];
+    private const array BINDING_METHODS = [
+        'bind',
+        'bindIf',
+        'scoped',
+        'scopedIf',
+        'singleton',
+        'singletonIf',
+    ];
 
-    private const array SINGLETON_METHODS = ['singleton', 'singletonIf'];
+    private const array SINGLETON_METHODS = [
+        'singleton',
+        'singletonIf',
+    ];
 
-    private const array SCOPED_METHODS = ['scoped', 'scopedIf'];
+    private const array SCOPED_METHODS = [
+        'scoped',
+        'scopedIf',
+    ];
 
     /**
      * Values of one request that Core builds by a closure on each resolution, and the contract of the request's actor,
@@ -237,7 +250,10 @@ final readonly class BindingRuleValidator
      */
     public static function definitionsIn(ParsedFile $file): array
     {
-        return [...self::attributeDefinitions($file), ...self::providerDefinitions($file)];
+        return [
+            ...self::attributeDefinitions($file),
+            ...self::providerDefinitions($file),
+        ];
     }
 
     /**

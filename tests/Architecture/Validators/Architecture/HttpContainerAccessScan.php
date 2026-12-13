@@ -88,7 +88,14 @@ final readonly class HttpContainerAccessScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
+                return [
+                    new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], [
+                        '16	Inject the dependency.',
+                        '17	Inject the dependency.',
+                        '18	Inject the dependency.',
+                        '19	Inject the dependency.',
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain HTTP file.')]

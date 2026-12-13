@@ -145,7 +145,10 @@ final readonly class DataExitValidator extends CodeValidator
                 default => 'Data',
             };
 
-            $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
+            $bases[$type] = [
+                'base' => (string) $shape['base'],
+                'needed' => $needed,
+            ];
         }
 
         return $bases;
@@ -166,7 +169,10 @@ final readonly class DataExitValidator extends CodeValidator
 
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
-                $holds[$type] = [...$fields, $parent];
+                $holds[$type] = [
+                    ...$fields,
+                    $parent,
+                ];
 
                 $pending[] = $type;
             }
@@ -273,7 +279,21 @@ final readonly class DataExitValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'), DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'), DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'), DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'), DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'), DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'), DataExitRule::namedData(SummaryData::class)], leftAfterTool: [])];
+                return [
+                    new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [
+                        DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'),
+                        DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'),
+                        DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
+                        DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'),
+                        DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
+                        DataExitRule::namedData(SummaryData::class),
+                    ], leftAfterTool: []),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/DataExits';

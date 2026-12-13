@@ -273,8 +273,15 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a mixed and a split list are found; a right one, a list without checks and a plain class are not',
-                        [self::FIXTURE, 'tests/Fixtures/ValidationAttributeLists/PlainNote.php'],
-                        ["15\t{$fault}", "18\t{$fault}", "30\t{$fault}"],
+                        [
+                            self::FIXTURE,
+                            'tests/Fixtures/ValidationAttributeLists/PlainNote.php',
+                        ],
+                        [
+                            "15\t{$fault}",
+                            "18\t{$fault}",
+                            "30\t{$fault}",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

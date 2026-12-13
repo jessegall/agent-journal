@@ -112,8 +112,13 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a handler returning an id or a key is found; one returning its record, and a non-handler, are not',
-                        ['tests/Fixtures/HandlerReturnsRecord'],
-                        ["15\tStockShelfHandler::handle", "23\tLabelShelfHandler::handle"],
+                        [
+                            'tests/Fixtures/HandlerReturnsRecord',
+                        ],
+                        [
+                            "15\tStockShelfHandler::handle",
+                            "23\tLabelShelfHandler::handle",
+                        ],
                     ),
                 ];
             }

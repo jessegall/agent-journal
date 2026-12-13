@@ -56,7 +56,10 @@ final readonly class AffectedTestSelection
             $capacity -= count($methods);
 
             if ($methods !== []) {
-                $taken[$test['file']] = ['class' => $test['class'], 'methods' => $methods];
+                $taken[$test['file']] = [
+                    'class' => $test['class'],
+                    'methods' => $methods,
+                ];
             }
         }
 
@@ -86,7 +89,10 @@ final readonly class AffectedTestSelection
      */
     public function runFiles(): array
     {
-        return [...$this->testFiles(), ...array_keys($this->architectureByFile)];
+        return [
+            ...$this->testFiles(),
+            ...array_keys($this->architectureByFile),
+        ];
     }
 
     /**

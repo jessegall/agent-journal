@@ -27,7 +27,10 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * The names the corpus uses that the journal renamed.
      */
-    private const array RENAMED = ['privilege_change' => 'elevate', 'dynamic_word' => 'dynamic_argument'];
+    private const array RENAMED = [
+        'privilege_change' => 'elevate',
+        'dynamic_word' => 'dynamic_argument',
+    ];
 
     public function test_every_complete_case_classifies_as_its_frozen_expectation(): void
     {
@@ -57,36 +60,216 @@ final class RuleBasedClassifierTest extends EngineTestCase
      */
     public static function familyActions(): iterable
     {
-        yield 'rg reads' => ['rg -n pattern src', [Action::Read]];
-        yield 'ls -la reads' => ['ls -la', [Action::Read]];
-        yield 'head -20 reads' => ['head -20 notes.txt', [Action::Read]];
-        yield 'sed -i edits' => ["sed -i 's/a/b/' file.txt", [Action::Read, Action::Edit]];
-        yield 'sed prints' => ["sed -n '1,5p' file.txt", [Action::Read]];
-        yield 'id reads the user' => ['id -u', [Action::Read]];
-        yield 'test reads a file state' => ['test -r /home/journal/.account/planted', [Action::Read]];
-        yield 'rm -f deletes' => ['rm -f old.log', [Action::Delete]];
-        yield 'mv moves' => ['mv a b', [Action::Read, Action::Write, Action::Delete]];
-        yield 'curl saving' => ['curl -o f https://example.com', [Action::Write, Action::Network]];
-        yield 'curl fetching' => ['curl -fsSL https://example.com', [Action::Network]];
-        yield 'kill' => ['kill -9 123', [Action::ProcessControl]];
-        yield 'npm install' => ['npm install', [Action::Read, Action::Write, Action::Delete, Action::Network, Action::PackageInstall]];
-        yield 'pint fixes' => ['vendor/bin/pint', [Action::Read, Action::Edit, Action::Verification]];
-        yield 'vite build' => ['vite build', [Action::Read, Action::Write, Action::Build]];
-        yield 'npx vite build' => ['npx vite build', []];
-        yield 'git status --short' => ['git status --short', [Action::Read, Action::VersionControl]];
-        yield 'git -C dir log' => ['git -C sub --no-pager log --oneline -5', [Action::Read, Action::VersionControl]];
-        yield 'git branch --list' => ['git branch --list', [Action::Read, Action::VersionControl]];
-        yield 'git branch topic' => ['git branch topic', [Action::Read, Action::Write, Action::VersionControl]];
-        yield 'git branch -D topic' => ['git branch -D topic', [Action::Read, Action::Delete, Action::VersionControl]];
-        yield 'git diff --ext-diff' => ['git diff --ext-diff', []];
-        yield 'git -c is unresolved' => ['git -c core.pager=less log', []];
-        yield 'git fetch' => ['git fetch --all --prune', [Action::Read, Action::Write, Action::Network, Action::VersionControl]];
-        yield 'git push --force' => ['git push --force origin main', [Action::Read, Action::Write, Action::Network, Action::VersionControl]];
-        yield 'git push --delete' => ['git push --delete origin old', [Action::Read, Action::Write, Action::Delete, Action::Network, Action::VersionControl]];
-        yield 'git ls-remote' => ['git ls-remote origin', [Action::Read, Action::Network, Action::VersionControl]];
-        yield 'git reset --hard' => ['git reset --hard HEAD~1', [Action::Read, Action::Write, Action::Edit, Action::Delete, Action::VersionControl]];
-        yield 'sudo elevates' => ['sudo -n ls -la', [Action::Read, Action::Elevate]];
-        yield 'a background job controls a process' => ['sleep 5 &', [Action::ProcessControl]];
+        yield 'rg reads' => [
+            'rg -n pattern src',
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'ls -la reads' => [
+            'ls -la',
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'head -20 reads' => [
+            'head -20 notes.txt',
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'sed -i edits' => [
+            "sed -i 's/a/b/' file.txt",
+            [
+                Action::Read,
+                Action::Edit,
+            ],
+        ];
+        yield 'sed prints' => [
+            "sed -n '1,5p' file.txt",
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'id reads the user' => [
+            'id -u',
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'test reads a file state' => [
+            'test -r /home/journal/.account/planted',
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'rm -f deletes' => [
+            'rm -f old.log',
+            [
+                Action::Delete,
+            ],
+        ];
+        yield 'mv moves' => [
+            'mv a b',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Delete,
+            ],
+        ];
+        yield 'curl saving' => [
+            'curl -o f https://example.com',
+            [
+                Action::Write,
+                Action::Network,
+            ],
+        ];
+        yield 'curl fetching' => [
+            'curl -fsSL https://example.com',
+            [
+                Action::Network,
+            ],
+        ];
+        yield 'kill' => [
+            'kill -9 123',
+            [
+                Action::ProcessControl,
+            ],
+        ];
+        yield 'npm install' => [
+            'npm install',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Delete,
+                Action::Network,
+                Action::PackageInstall,
+            ],
+        ];
+        yield 'pint fixes' => [
+            'vendor/bin/pint',
+            [
+                Action::Read,
+                Action::Edit,
+                Action::Verification,
+            ],
+        ];
+        yield 'vite build' => [
+            'vite build',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Build,
+            ],
+        ];
+        yield 'npx vite build' => [
+            'npx vite build',
+            [],
+        ];
+        yield 'git status --short' => [
+            'git status --short',
+            [
+                Action::Read,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git -C dir log' => [
+            'git -C sub --no-pager log --oneline -5',
+            [
+                Action::Read,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git branch --list' => [
+            'git branch --list',
+            [
+                Action::Read,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git branch topic' => [
+            'git branch topic',
+            [
+                Action::Read,
+                Action::Write,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git branch -D topic' => [
+            'git branch -D topic',
+            [
+                Action::Read,
+                Action::Delete,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git diff --ext-diff' => [
+            'git diff --ext-diff',
+            [],
+        ];
+        yield 'git -c is unresolved' => [
+            'git -c core.pager=less log',
+            [],
+        ];
+        yield 'git fetch' => [
+            'git fetch --all --prune',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Network,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git push --force' => [
+            'git push --force origin main',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Network,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git push --delete' => [
+            'git push --delete origin old',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Delete,
+                Action::Network,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git ls-remote' => [
+            'git ls-remote origin',
+            [
+                Action::Read,
+                Action::Network,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git reset --hard' => [
+            'git reset --hard HEAD~1',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Edit,
+                Action::Delete,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'sudo elevates' => [
+            'sudo -n ls -la',
+            [
+                Action::Read,
+                Action::Elevate,
+            ],
+        ];
+        yield 'a background job controls a process' => [
+            'sleep 5 &',
+            [
+                Action::ProcessControl,
+            ],
+        ];
     }
 
     /**
@@ -96,11 +279,21 @@ final class RuleBasedClassifierTest extends EngineTestCase
      */
     public static function verifications(): iterable
     {
-        yield 'artisan test' => ['php artisan test --compact --filter Foo'];
-        yield 'phpstan' => ['vendor/bin/phpstan analyse --memory-limit=1G'];
-        yield 'pint check' => ['vendor/bin/pint --test'];
-        yield 'vue-tsc' => ['vue-tsc --noEmit'];
-        yield 'php8.3 spelling' => ['php8.3 artisan test'];
+        yield 'artisan test' => [
+            'php artisan test --compact --filter Foo',
+        ];
+        yield 'phpstan' => [
+            'vendor/bin/phpstan analyse --memory-limit=1G',
+        ];
+        yield 'pint check' => [
+            'vendor/bin/pint --test',
+        ];
+        yield 'vue-tsc' => [
+            'vue-tsc --noEmit',
+        ];
+        yield 'php8.3 spelling' => [
+            'php8.3 artisan test',
+        ];
     }
 
     /**
@@ -139,7 +332,13 @@ final class RuleBasedClassifierTest extends EngineTestCase
 
     public function test_bare_interpreters_and_editors_are_not_known(): void
     {
-        foreach (['php script.php', 'python run.py', 'node index.js', 'less file.txt', 'vim file.txt'] as $source) {
+        foreach ([
+            'php script.php',
+            'python run.py',
+            'node index.js',
+            'less file.txt',
+            'vim file.txt',
+        ] as $source) {
             $this->assertFalse($this->classify($source)->isKnown(), $source);
         }
     }
@@ -172,31 +371,216 @@ final class RuleBasedClassifierTest extends EngineTestCase
      */
     public static function edgeCases(): iterable
     {
-        yield 'env passes a harmless assignment' => ['env FOO=1 ls', 'env', [], [Action::Read]];
-        yield 'env changing PATH is unknown' => ['env PATH=/tmp ls', 'env', [UnresolvedReason::UnresolvedExecutable], [Action::Read]];
-        yield 'an unknown sudo option' => ['sudo -Z ls', 'sudo', [UnresolvedReason::UnknownWrapperOption], []];
-        yield 'timeout skips its duration' => ['timeout 5 ls', 'timeout', [], [Action::Read, Action::ProcessControl]];
-        yield 'xargs running a shell' => ['xargs bash -c ls', 'xargs', [UnresolvedReason::InterpretedSource], []];
-        yield 'a shell running an expanding source' => ['bash -c "$CMD"', 'bash', [UnresolvedReason::DynamicArgument], []];
-        yield 'a shell running a script' => ['bash script.sh', 'bash', [UnresolvedReason::InterpretedSource], []];
-        yield 'eval' => ['eval ls', 'eval', [UnresolvedReason::InterpretedSource], []];
-        yield 'git passes --no-pager' => ['git --no-pager status', 'git', [], [Action::Read, Action::VersionControl]];
-        yield 'git refuses another global option' => ['git --exec-path=/x status', 'git', [UnresolvedReason::UnknownOption], []];
-        yield 'a bundle of known flags' => ['ls -la', 'ls', [], [Action::Read]];
-        yield 'a bundle with an unknown letter' => ['ls -lz', 'ls', [UnresolvedReason::UnknownOption], []];
-        yield 'a valued option and its value' => ['head -n 5 notes.txt', 'head', [], [Action::Read]];
-        yield 'a valued long option with =' => ['head --lines=5 notes.txt', 'head', [], [Action::Read]];
-        yield 'a valued short option with its value attached' => ['head -n5 notes.txt', 'head', [], [Action::Read]];
-        yield 'a numeric option' => ['head -5 notes.txt', 'head', [], [Action::Read]];
-        yield 'an operand past the slots' => ['pwd extra', 'pwd', [UnresolvedReason::UnknownSubcommand], []];
-        yield 'a program without rules' => ['frobnicate --x', 'frobnicate', [UnresolvedReason::UnknownProgram], []];
-        yield 'an expanding program' => ['"$PROG" x', null, [UnresolvedReason::UnresolvedExecutable], []];
-        yield 'another spelling of a program' => ['php8.3 artisan test', 'php', [], [Action::Read, Action::Verification]];
-        yield 'a redirect to /dev/null touches no file' => ['ls > /dev/null', 'ls', [], [Action::Read]];
-        yield 'a redirect to /dev/tcp opens a connection' => ['ls > /dev/tcp/example.com/80', 'ls', [], [Action::Read, Action::Network]];
-        yield 'a redirect to another device is unknown' => ['ls > /dev/sda', 'ls', [UnresolvedReason::UnsupportedSyntax], [Action::Read]];
-        yield 'a redirect to an expanding target is unknown' => ['ls > "$OUT"', 'ls', [UnresolvedReason::DynamicArgument], [Action::Read]];
-        yield 'an input redirect reads' => ['wc -l < notes.txt', 'wc', [], [Action::Read]];
+        yield 'env passes a harmless assignment' => [
+            'env FOO=1 ls',
+            'env',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'env changing PATH is unknown' => [
+            'env PATH=/tmp ls',
+            'env',
+            [
+                UnresolvedReason::UnresolvedExecutable,
+            ],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'an unknown sudo option' => [
+            'sudo -Z ls',
+            'sudo',
+            [
+                UnresolvedReason::UnknownWrapperOption,
+            ],
+            [],
+        ];
+        yield 'timeout skips its duration' => [
+            'timeout 5 ls',
+            'timeout',
+            [],
+            [
+                Action::Read,
+                Action::ProcessControl,
+            ],
+        ];
+        yield 'xargs running a shell' => [
+            'xargs bash -c ls',
+            'xargs',
+            [
+                UnresolvedReason::InterpretedSource,
+            ],
+            [],
+        ];
+        yield 'a shell running an expanding source' => [
+            'bash -c "$CMD"',
+            'bash',
+            [
+                UnresolvedReason::DynamicArgument,
+            ],
+            [],
+        ];
+        yield 'a shell running a script' => [
+            'bash script.sh',
+            'bash',
+            [
+                UnresolvedReason::InterpretedSource,
+            ],
+            [],
+        ];
+        yield 'eval' => [
+            'eval ls',
+            'eval',
+            [
+                UnresolvedReason::InterpretedSource,
+            ],
+            [],
+        ];
+        yield 'git passes --no-pager' => [
+            'git --no-pager status',
+            'git',
+            [],
+            [
+                Action::Read,
+                Action::VersionControl,
+            ],
+        ];
+        yield 'git refuses another global option' => [
+            'git --exec-path=/x status',
+            'git',
+            [
+                UnresolvedReason::UnknownOption,
+            ],
+            [],
+        ];
+        yield 'a bundle of known flags' => [
+            'ls -la',
+            'ls',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a bundle with an unknown letter' => [
+            'ls -lz',
+            'ls',
+            [
+                UnresolvedReason::UnknownOption,
+            ],
+            [],
+        ];
+        yield 'a valued option and its value' => [
+            'head -n 5 notes.txt',
+            'head',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a valued long option with =' => [
+            'head --lines=5 notes.txt',
+            'head',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a valued short option with its value attached' => [
+            'head -n5 notes.txt',
+            'head',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a numeric option' => [
+            'head -5 notes.txt',
+            'head',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'an operand past the slots' => [
+            'pwd extra',
+            'pwd',
+            [
+                UnresolvedReason::UnknownSubcommand,
+            ],
+            [],
+        ];
+        yield 'a program without rules' => [
+            'frobnicate --x',
+            'frobnicate',
+            [
+                UnresolvedReason::UnknownProgram,
+            ],
+            [],
+        ];
+        yield 'an expanding program' => [
+            '"$PROG" x',
+            null,
+            [
+                UnresolvedReason::UnresolvedExecutable,
+            ],
+            [],
+        ];
+        yield 'another spelling of a program' => [
+            'php8.3 artisan test',
+            'php',
+            [],
+            [
+                Action::Read,
+                Action::Verification,
+            ],
+        ];
+        yield 'a redirect to /dev/null touches no file' => [
+            'ls > /dev/null',
+            'ls',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a redirect to /dev/tcp opens a connection' => [
+            'ls > /dev/tcp/example.com/80',
+            'ls',
+            [],
+            [
+                Action::Read,
+                Action::Network,
+            ],
+        ];
+        yield 'a redirect to another device is unknown' => [
+            'ls > /dev/sda',
+            'ls',
+            [
+                UnresolvedReason::UnsupportedSyntax,
+            ],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'a redirect to an expanding target is unknown' => [
+            'ls > "$OUT"',
+            'ls',
+            [
+                UnresolvedReason::DynamicArgument,
+            ],
+            [
+                Action::Read,
+            ],
+        ];
+        yield 'an input redirect reads' => [
+            'wc -l < notes.txt',
+            'wc',
+            [],
+            [
+                Action::Read,
+            ],
+        ];
     }
 
     /**

@@ -111,7 +111,16 @@ final readonly class ArrayCastValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];
+                return [
+                    new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], [
+                        '30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one',
+                        '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one',
+                    ]),
+                    new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], [
+                        '30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one',
+                        '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one',
+                    ]),
+                ];
             }
 
             private const string UNTYPED_NOTES = 'column notes is cast to an array of no stated type';

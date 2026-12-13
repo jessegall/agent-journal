@@ -94,11 +94,26 @@ final class ReleaseRepository
         $this->files->ensureDirectoryExists($folder);
 
         $this->git(['add', '--all']);
-        $this->git(['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '--allow-empty', '--message=release']);
+        $this->git([
+            '-c',
+            'user.name=Test',
+            '-c',
+            'user.email=test@example.com',
+            'commit',
+            '--quiet',
+            '--allow-empty',
+            '--message=release',
+        ]);
 
         $commit = trim($this->git(['rev-parse', 'HEAD']));
 
-        $this->git(['archive', '--format=tar.gz', '--prefix=agent-journal-'.$this->branch.'/', '--output='.$folder.'/'.$this->branch.'.tar.gz', 'HEAD']);
+        $this->git([
+            'archive',
+            '--format=tar.gz',
+            '--prefix=agent-journal-'.$this->branch.'/',
+            '--output='.$folder.'/'.$this->branch.'.tar.gz',
+            'HEAD',
+        ]);
 
         return $commit;
     }

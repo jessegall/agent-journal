@@ -53,21 +53,53 @@ final readonly class RawReflectionScan extends CodeValidator
      * PHP's own reflection classes and interfaces, lowercase.
      */
     private const array NATIVE_REFLECTORS = [
-        'reflection', 'reflectionattribute', 'reflectionclass', 'reflectionclassconstant', 'reflectionconstant',
-        'reflectionenum', 'reflectionenumbackedcase', 'reflectionenumunitcase', 'reflectionextension',
-        'reflectionfiber', 'reflectionfunction', 'reflectionfunctionabstract', 'reflectiongenerator',
-        'reflectionintersectiontype', 'reflectionmethod', 'reflectionnamedtype', 'reflectionobject',
-        'reflectionparameter', 'reflectionproperty', 'reflectionreference', 'reflectiontype',
-        'reflectionuniontype', 'reflectionzendextension', 'reflector',
+        'reflection',
+        'reflectionattribute',
+        'reflectionclass',
+        'reflectionclassconstant',
+        'reflectionconstant',
+        'reflectionenum',
+        'reflectionenumbackedcase',
+        'reflectionenumunitcase',
+        'reflectionextension',
+        'reflectionfiber',
+        'reflectionfunction',
+        'reflectionfunctionabstract',
+        'reflectiongenerator',
+        'reflectionintersectiontype',
+        'reflectionmethod',
+        'reflectionnamedtype',
+        'reflectionobject',
+        'reflectionparameter',
+        'reflectionproperty',
+        'reflectionreference',
+        'reflectiontype',
+        'reflectionuniontype',
+        'reflectionzendextension',
+        'reflector',
     ];
 
     /**
      * Method names only native reflectors answer in this project; on a receiver of no declared type they need one.
      */
     private const array REFLECTION_METHODS = [
-        'getattributes', 'getbackingtype', 'getcases', 'getconstructor', 'getdeclaringclass', 'getdoccomment',
-        'getinterfacenames', 'getmethods', 'getparentclass', 'getproperties', 'getreturntype', 'gettraitnames',
-        'implementsinterface', 'issubclassof', 'newinstanceargs', 'newinstancewithoutconstructor', 'newlazyghost',
+        'getattributes',
+        'getbackingtype',
+        'getcases',
+        'getconstructor',
+        'getdeclaringclass',
+        'getdoccomment',
+        'getinterfacenames',
+        'getmethods',
+        'getparentclass',
+        'getproperties',
+        'getreturntype',
+        'gettraitnames',
+        'implementsinterface',
+        'issubclassof',
+        'newinstanceargs',
+        'newinstancewithoutconstructor',
+        'newlazyghost',
         'newlazyproxy',
     ];
 
@@ -197,7 +229,10 @@ final readonly class RawReflectionScan extends CodeValidator
                 fn (string $name) => self::finding($node, "a class extending {$name}", self::INSTANTIATION_HINT),
                 self::natives(array_map(
                     fn (Name $name) => $name->toString(),
-                    [...($node->extends === null ? [] : [$node->extends]), ...$node->implements],
+                    [
+                        ...($node->extends === null ? [] : [$node->extends]),
+                        ...$node->implements,
+                    ],
                 )),
             ),
             default => [],
@@ -255,7 +290,9 @@ final readonly class RawReflectionScan extends CodeValidator
         if ($natives !== []) {
             $hint = self::WRAPPER_METHODS[strtolower($method)] ?? self::METHOD_HINT;
 
-            return [self::finding($node, implode('|', $natives)."::{$method}()", $hint)];
+            return [
+                self::finding($node, implode('|', $natives)."::{$method}()", $hint),
+            ];
         }
 
         // Only a receiver the code declares mixed, or leaves untyped, is unknown; one the reader cannot follow is not.
@@ -284,7 +321,10 @@ final readonly class RawReflectionScan extends CodeValidator
                     continue;
                 }
 
-                $types = [$method->returnType, ...array_map(fn (Param $parameter) => $parameter->type, $method->params)];
+                $types = [
+                    $method->returnType,
+                    ...array_map(fn (Param $parameter) => $parameter->type, $method->params),
+                ];
 
                 array_push($found, ...self::signatureFindings($method, $types));
             }
@@ -349,7 +389,10 @@ final readonly class RawReflectionScan extends CodeValidator
      */
     private static function finding(Node $node, string $message, string $hint): array
     {
-        return ['line' => $node->getStartLine(), 'message' => "{$message}\nUse {$hint}."];
+        return [
+            'line' => $node->getStartLine(),
+            'message' => "{$message}\nUse {$hint}.",
+        ];
     }
 
     // ----------[ Tests ]----------
@@ -396,7 +439,23 @@ Use a private native handle and a public answer that names no native reflector.'
             public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
             {
                 $this->assertSame(
-                    [18, 23, 28, 33, 34, 38, 40, 45, 52, 57, 65, 70, 71, 72, 73],
+                    [
+                        18,
+                        23,
+                        28,
+                        33,
+                        34,
+                        38,
+                        40,
+                        45,
+                        52,
+                        57,
+                        65,
+                        70,
+                        71,
+                        72,
+                        73,
+                    ],
                     $this->findings(new RawReflectionScan(), 'RawReflectionUse.php'),
                 );
             }
@@ -436,7 +495,11 @@ Use a private native handle and a public answer that names no native reflector.'
             /** @return list<string> */
             private static function projectPaths(): array
             {
-                $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
+                $roots = [
+                    app_path(),
+                    base_path('tests'),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $domainTests = DomainFileReader::domainFolders('tests');
                 $paths = DomainFileReader::in([...$roots, ...$domainTests]);
                 $projectPaths = array_filter($paths, self::isProjectCode(...));

@@ -20,7 +20,11 @@ final class CreateAccountControllerTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
-        $account = ['provider' => 'codex', 'label' => 'Work', 'secret' => ' an-api-key '];
+        $account = [
+            'provider' => 'codex',
+            'label' => 'Work',
+            'secret' => ' an-api-key ',
+        ];
 
         $response = $this->actingAs($user)->from('/setup/accounts')->post('/setup/accounts', $account);
 
@@ -39,7 +43,11 @@ final class CreateAccountControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $account = ['provider' => 'gemini', 'label' => 'Work', 'secret' => 'a-key'];
+        $account = [
+            'provider' => 'gemini',
+            'label' => 'Work',
+            'secret' => 'a-key',
+        ];
 
         $this->actingAs($user)->from('/setup/accounts')->post('/setup/accounts', $account)->assertSessionHasErrors('provider');
 

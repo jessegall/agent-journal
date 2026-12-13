@@ -33,13 +33,20 @@ final readonly class ReturnedCallLayoutValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/ReturnedCallLayout.php')];
+        return [
+            base_path('tests/Architecture/Support/ReturnedCallLayout.php'),
+        ];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
+        return [
+            ...parent::paths(),
+            base_path('tests'),
+            base_path('tools'),
+            ...self::domainFolders('tests'),
+        ];
     }
 
     #[Override]
@@ -82,7 +89,10 @@ final readonly class ReturnedCallLayoutValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each call that stands the wrong way is found, and no other',
-                        ['tests/Fixtures/RefactorTools/ReturnedCalls/Wrapped.php', 'tests/Fixtures/RefactorTools/ReturnedCalls/Kept.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/ReturnedCalls/Wrapped.php',
+                            'tests/Fixtures/RefactorTools/ReturnedCalls/Kept.php',
+                        ],
                         [
                             "18\ta returned or yielded call stands the wrong way",
                             "27\ta returned or yielded call stands the wrong way",

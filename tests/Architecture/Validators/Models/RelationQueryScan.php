@@ -28,8 +28,17 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class RelationQueryScan extends CodeValidator
 {
     private const array RELATION_TYPES = [
-        'BelongsTo', 'BelongsToMany', 'HasMany', 'HasOne', 'HasManyThrough', 'HasOneThrough',
-        'MorphTo', 'MorphMany', 'MorphOne', 'MorphToMany', 'MorphedByMany',
+        'BelongsTo',
+        'BelongsToMany',
+        'HasMany',
+        'HasOne',
+        'HasManyThrough',
+        'HasOneThrough',
+        'MorphTo',
+        'MorphMany',
+        'MorphOne',
+        'MorphToMany',
+        'MorphedByMany',
     ];
 
     /**
@@ -128,7 +137,19 @@ final readonly class RelationQueryScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no class queries a relation outside its model', ['tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines'])];
+                return [
+                    new FixtureCase('no class queries a relation outside its model', ['tests/Fixtures/RelationQueries'], [
+                        'relation:lines',
+                        'query:lines',
+                    ]),
+                    new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', [
+                        'tests/Fixtures/RelationQueries/Readers/NoteReader.php',
+                        'tests/Fixtures/RelationQueries',
+                    ], [
+                        'relation:lines',
+                        'query:lines',
+                    ]),
+                ];
             }
 
             private const string FIXTURES = 'tests/Fixtures/RelationQueries';
@@ -142,7 +163,10 @@ final readonly class RelationQueryScan extends CodeValidator
 
             public function test_no_class_queries_a_relation_outside_its_model(): void
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults(self::findingsIn($folders));
             }

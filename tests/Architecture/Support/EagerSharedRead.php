@@ -25,27 +25,85 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final readonly class EagerSharedRead
 {
-    private const array PAGE_PARENT_ENDINGS = ['Page', 'Layout', 'PageObject', 'Middleware'];
+    private const array PAGE_PARENT_ENDINGS = [
+        'Page',
+        'Layout',
+        'PageObject',
+        'Middleware',
+    ];
 
-    private const array EAGER_METHODS = ['__construct', 'share'];
+    private const array EAGER_METHODS = [
+        '__construct',
+        'share',
+    ];
 
     private const array BUILDER_TERMINALS = [
-        'get', 'first', 'firstOrFail', 'firstWhere', 'find', 'findOrFail', 'count', 'exists', 'doesntExist', 'pluck',
-        'paginate', 'simplePaginate', 'cursor', 'sole', 'value', 'sum', 'max', 'min', 'avg',
+        'get',
+        'first',
+        'firstOrFail',
+        'firstWhere',
+        'find',
+        'findOrFail',
+        'count',
+        'exists',
+        'doesntExist',
+        'pluck',
+        'paginate',
+        'simplePaginate',
+        'cursor',
+        'sole',
+        'value',
+        'sum',
+        'max',
+        'min',
+        'avg',
     ];
 
     private const array BUILDER_STARTS = [
-        'query', 'newQuery', 'where', 'whereIn', 'whereKey', 'with', 'without', 'latest', 'oldest', 'orderBy',
-        'select', 'has', 'whereHas', 'withCount', 'on',
+        'query',
+        'newQuery',
+        'where',
+        'whereIn',
+        'whereKey',
+        'with',
+        'without',
+        'latest',
+        'oldest',
+        'orderBy',
+        'select',
+        'has',
+        'whereHas',
+        'withCount',
+        'on',
     ];
 
     private const array MODEL_READS = [
-        'all', 'find', 'findOrFail', 'first', 'firstOrFail', 'count', 'sole', 'pluck', 'paginate',
+        'all',
+        'find',
+        'findOrFail',
+        'first',
+        'firstOrFail',
+        'count',
+        'sole',
+        'pluck',
+        'paginate',
     ];
 
-    private const array NOT_MODELS = ['Arr', 'Str', 'Collection', 'Cache', 'Config', 'Inertia', 'Session', 'Carbon'];
+    private const array NOT_MODELS = [
+        'Arr',
+        'Str',
+        'Collection',
+        'Cache',
+        'Config',
+        'Inertia',
+        'Session',
+        'Carbon',
+    ];
 
-    private const array ROLE_ENDINGS = ['Resolver', 'Reader'];
+    private const array ROLE_ENDINGS = [
+        'Resolver',
+        'Reader',
+    ];
 
     /**
      * @param  array<Node>  $statements

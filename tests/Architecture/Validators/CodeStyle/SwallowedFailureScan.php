@@ -24,7 +24,12 @@ use TypeError;
 /** @extends CodeValidator<string> */
 final readonly class SwallowedFailureScan extends CodeValidator
 {
-    private const array INPUT_FAILURES = [JsonException::class, DecryptException::class, CannotCreateData::class, TypeError::class];
+    private const array INPUT_FAILURES = [
+        JsonException::class,
+        DecryptException::class,
+        CannotCreateData::class,
+        TypeError::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -89,7 +94,11 @@ final readonly class SwallowedFailureScan extends CodeValidator
             $expression instanceof Scalar\Int_ => $expression->value === 0,
             $expression instanceof Scalar\Float_ => $expression->value === 0.0,
             $expression instanceof Expr\Array_ => $expression->items === [],
-            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), ['null', 'true', 'false'], true),
+            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), [
+                'null',
+                'true',
+                'false',
+            ], true),
             $expression instanceof Expr\New_ => $expression->args === [],
             $expression instanceof Expr\StaticCall => self::isDefaultFactory($expression),
             default => false,
@@ -103,7 +112,10 @@ final readonly class SwallowedFailureScan extends CodeValidator
     {
         return $call->class instanceof Name && $call->name instanceof Identifier
             && (in_array($call->name->toLowerString(), ['empty', 'none', 'headeronly', 'first'], true)
-                || (in_array($call->class->getLast(), ['None', 'Optional'], true) && $call->name->toString() === 'create'));
+                || (in_array($call->class->getLast(), [
+                    'None',
+                    'Optional',
+                ], true) && $call->name->toString() === 'create'));
     }
 
     /**
@@ -147,7 +159,13 @@ final readonly class SwallowedFailureScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence'])];
+                return [
+                    new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], [
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence',
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence',
+                        'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence',
+                    ]),
+                ];
             }
         };
     }

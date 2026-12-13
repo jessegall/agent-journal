@@ -55,7 +55,11 @@ final readonly class NamedTwiceScan extends CodeValidator
             $verb = substr($method->toString(), 0, -strlen(self::READER_SUFFIX));
 
             if (self::isMadeJustBefore($reader->var, $verb, $name)) {
-                $found[] = ['line' => $reader->getStartLine(), 'verb' => $verb, 'name' => $name];
+                $found[] = [
+                    'line' => $reader->getStartLine(),
+                    'verb' => $verb,
+                    'name' => $name,
+                ];
             }
         }
 
@@ -110,7 +114,18 @@ final readonly class NamedTwiceScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no test names a record twice to make and read it', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']]), new FixtureCase('the scan finds a name read back at once and passes the others', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']])];
+                return [
+                    new FixtureCase('no test names a record twice to make and read it', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [[
+                        'line' => 17,
+                        'verb' => 'task',
+                        'name' => 'Ship',
+                    ]]),
+                    new FixtureCase('the scan finds a name read back at once and passes the others', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [[
+                        'line' => 17,
+                        'verb' => 'task',
+                        'name' => 'Ship',
+                    ]]),
+                ];
             }
         };
     }

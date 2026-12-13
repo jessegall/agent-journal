@@ -21,7 +21,16 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class JournalReferenceValidator extends CodeValidator
 {
     private const array FOLDERS = [
-        'app', 'domain', 'tests', 'tools', 'scripts', '.docker', 'resources', 'config', 'database', '.ai/guidelines',
+        'app',
+        'domain',
+        'tests',
+        'tools',
+        'scripts',
+        '.docker',
+        'resources',
+        'config',
+        'database',
+        '.ai/guidelines',
     ];
 
     private const array NOT_JUDGED = [
@@ -49,7 +58,18 @@ final readonly class JournalReferenceValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.php', '*.sh', '*.ts', '*.vue', '*.js', '*.py', '*.css', '*Dockerfile', '*.conf', '*.md'];
+        return [
+            '*.php',
+            '*.sh',
+            '*.ts',
+            '*.vue',
+            '*.js',
+            '*.py',
+            '*.css',
+            '*Dockerfile',
+            '*.conf',
+            '*.md',
+        ];
     }
 
     /**
@@ -117,7 +137,9 @@ final readonly class JournalReferenceValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Fixtures/JournalReferences/ReferringComment.php'], [])];
+                return [
+                    new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Fixtures/JournalReferences/ReferringComment.php'], []),
+                ];
             }
         };
     }

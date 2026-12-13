@@ -79,7 +79,16 @@ final readonly class RepositoryNameScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
+                return [
+                    new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], [
+                        'GitRepository',
+                        'NoteRepository',
+                    ]),
+                    new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], [
+                        'GitRepository',
+                        'NoteRepository',
+                    ]),
+                ];
             }
 
             private const string FIXTURES = 'tests/Fixtures/Repositories';
@@ -95,7 +104,10 @@ final readonly class RepositoryNameScan extends CodeValidator
 
             public function test_no_repository_is_left(): void
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults(self::repositoriesIn($folders));
             }

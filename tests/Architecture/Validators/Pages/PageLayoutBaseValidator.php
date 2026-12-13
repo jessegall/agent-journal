@@ -77,7 +77,10 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue', '*.php'];
+        return [
+            '*.vue',
+            '*.php',
+        ];
     }
 
     /**
@@ -148,7 +151,14 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
 
         $name = $relative."\t".$location[2];
 
-        return [['kind' => 'page', 'scope' => $scope, 'name' => $name, 'items' => array_values($drawn)]];
+        return [
+            [
+                'kind' => 'page',
+                'scope' => $scope,
+                'name' => $name,
+                'items' => array_values($drawn),
+            ],
+        ];
     }
 
     /**
@@ -172,7 +182,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
                     'kind' => 'object',
                     'scope' => $scope,
                     'name' => $class->namespacedName->toString(),
-                    'items' => [$component],
+                    'items' => [
+                        $component,
+                    ],
                 ];
             }
         }

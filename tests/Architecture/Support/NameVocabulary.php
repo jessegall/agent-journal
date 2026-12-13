@@ -37,8 +37,14 @@ final readonly class NameVocabulary
         $inflected = NameGrammar::inflectedVerbsOf($names);
 
         return new self(
-            [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: true), ...$inflected],
-            [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: false), ...$inflected],
+            [
+                ...NameGrammar::verbsOf($names, shouldIncludeActionClasses: true),
+                ...$inflected,
+            ],
+            [
+                ...NameGrammar::verbsOf($names, shouldIncludeActionClasses: false),
+                ...$inflected,
+            ],
             NameGrammar::nounsOf($names),
             NameGrammar::sharedActionWordsOf($names),
             NameGrammar::happeningsOf($names),

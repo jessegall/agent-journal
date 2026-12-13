@@ -40,7 +40,10 @@ final readonly class HookAttributeValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [...parent::paths(), base_path('tests/Engine')];
+        return [
+            ...parent::paths(),
+            base_path('tests/Engine'),
+        ];
     }
 
     /**
@@ -49,7 +52,9 @@ final readonly class HookAttributeValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/HookHandlerReader.php')];
+        return [
+            base_path('tests/Architecture/Support/HookHandlerReader.php'),
+        ];
     }
 
     /**
@@ -61,7 +66,10 @@ final readonly class HookAttributeValidator extends CodeValidator
         $unmarked = array_map(self::unmarkedFaultOf(...), HookHandlerReader::unmarkedIn($file->statements));
         $misnamed = array_map(self::misnamedFaultOf(...), HookHandlerReader::misnamedIn($file->statements));
 
-        return [...$unmarked, ...$misnamed];
+        return [
+            ...$unmarked,
+            ...$misnamed,
+        ];
     }
 
     /**
@@ -127,7 +135,9 @@ final readonly class HookAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an unmarked or misnamed hook handler is found, a marked one named for its type is not',
-                        ['tests/Fixtures/HookAttributes/ShelfState.php'],
+                        [
+                            'tests/Fixtures/HookAttributes/ShelfState.php',
+                        ],
                         [
                             "19\tonToolRequested answers ToolRequested unmarked",
                             "36\twhenStopping answers StopRequested, so it is named onStopRequested",

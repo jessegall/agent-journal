@@ -254,8 +254,12 @@ final readonly class ToolCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a commandFor that repeats the base is found, one that does more is not',
-                        [self::FOLDER],
-                        [self::FOLDER."/ChangeTaskTool.php:20\tChangeTaskTool"],
+                        [
+                            self::FOLDER,
+                        ],
+                        [
+                            self::FOLDER."/ChangeTaskTool.php:20\tChangeTaskTool",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

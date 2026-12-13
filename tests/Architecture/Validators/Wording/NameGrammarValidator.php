@@ -49,7 +49,12 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.php', '*.ts', '*.vue', '*.sh'];
+        return [
+            '*.php',
+            '*.ts',
+            '*.vue',
+            '*.sh',
+        ];
     }
 
     /**
@@ -82,7 +87,10 @@ final readonly class NameGrammarValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         return match (pathinfo($file->path, PATHINFO_EXTENSION)) {
-            'php' => [...self::phpFactsOf($file), ...self::sqlFactsOf($file)],
+            'php' => [
+                ...self::phpFactsOf($file),
+                ...self::sqlFactsOf($file),
+            ],
             'ts', 'vue' => self::namesOf(new FrontendNamesValidator()->collect($file)),
             default => self::namesOf(new ShellNamesScan(base_path())->collect($file)),
         };
@@ -134,7 +142,10 @@ final readonly class NameGrammarValidator extends CodeValidator
     {
         $facts = new PhpNamesValidator()->collect($file);
 
-        return array_map(static fn (mixed $fact): array => ['php', $fact], $facts);
+        return array_map(static fn (mixed $fact): array => [
+            'php',
+            $fact,
+        ], $facts);
     }
 
     /**
@@ -157,7 +168,10 @@ final readonly class NameGrammarValidator extends CodeValidator
      */
     private static function namesOf(array $names): array
     {
-        return array_map(static fn (DeclaredName $name): array => ['name', $name], $names);
+        return array_map(static fn (DeclaredName $name): array => [
+            'name',
+            $name,
+        ], $names);
     }
 
     // ----------[ Tests ]----------
@@ -179,7 +193,9 @@ final readonly class NameGrammarValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a part: word alone passes, inside a longer name it is found',
-                        ['tests/Fixtures/NameGrammar/Greeter.php'],
+                        [
+                            'tests/Fixtures/NameGrammar/Greeter.php',
+                        ],
                         [
                             'variable $otherGreeting (Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
                                 .'new, wrong, outside, second) as part of a longer name',
@@ -187,7 +203,9 @@ final readonly class NameGrammarValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'an alias, a function and its parameters, and a binding in SQL are names',
-                        ['tests/Fixtures/NameGrammar/ShapeQuery.php'],
+                        [
+                            'tests/Fixtures/NameGrammar/ShapeQuery.php',
+                        ],
                         [
                             'function other_nearest (tests/Fixtures/NameGrammar/ShapeQuery.php:17): '
                                 .'holds other (say what it is: new, wrong, outside, second) as part of a longer name',

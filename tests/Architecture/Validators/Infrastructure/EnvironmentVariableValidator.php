@@ -23,13 +23,41 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
      * holds and the kind of fact they make.
      */
     private const array READS = [
-        ['#^\.env\.example$#', '/^([A-Z][A-Z0-9_]*)=/m', 'written'],
-        ['#^(?:vendor/laravel/framework/)?config/[^/]+\.php$#', "/env\\('([A-Z0-9_]+)'/", 'read'],
-        ['#^compose\.yaml$#', '/\$\{([A-Z][A-Z0-9_]*)/', 'read'],
-        ['#^(?:resources/js/|domain/(?:Core/)?[^/]+/resources/js/).*\.ts$#', '/(VITE_[A-Z0-9_]+)/', 'read'],
-        ['#^(?:scripts|\.docker)/.*\.sh$#', '/\$\{?([A-Z][A-Z0-9_]*)/', 'read'],
-        ['#^(?:scripts|\.docker)/.*\.sh$#', '/read_setting ([A-Z][A-Z0-9_]*)/', 'read'],
-        ['#^\.docker/.*Dockerfile$#', '/^ARG ([A-Z][A-Z0-9_]*)/m', 'read'],
+        [
+            '#^\.env\.example$#',
+            '/^([A-Z][A-Z0-9_]*)=/m',
+            'written',
+        ],
+        [
+            '#^(?:vendor/laravel/framework/)?config/[^/]+\.php$#',
+            "/env\\('([A-Z0-9_]+)'/",
+            'read',
+        ],
+        [
+            '#^compose\.yaml$#',
+            '/\$\{([A-Z][A-Z0-9_]*)/',
+            'read',
+        ],
+        [
+            '#^(?:resources/js/|domain/(?:Core/)?[^/]+/resources/js/).*\.ts$#',
+            '/(VITE_[A-Z0-9_]+)/',
+            'read',
+        ],
+        [
+            '#^(?:scripts|\.docker)/.*\.sh$#',
+            '/\$\{?([A-Z][A-Z0-9_]*)/',
+            'read',
+        ],
+        [
+            '#^(?:scripts|\.docker)/.*\.sh$#',
+            '/read_setting ([A-Z][A-Z0-9_]*)/',
+            'read',
+        ],
+        [
+            '#^\.docker/.*Dockerfile$#',
+            '/^ARG ([A-Z][A-Z0-9_]*)/m',
+            'read',
+        ],
     ];
 
     // ----------[ Rule ]----------
@@ -43,14 +71,31 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.php', '*.ts', '*.sh', 'Dockerfile', 'compose.yaml', '.env.example'];
+        return [
+            '*.php',
+            '*.ts',
+            '*.sh',
+            'Dockerfile',
+            'compose.yaml',
+            '.env.example',
+        ];
     }
 
     #[Override]
     public function paths(): array
     {
-        $paths = ['.env.example', 'compose.yaml', 'config', 'vendor/laravel/framework/config'];
-        $folders = ['resources/js', 'domain', 'scripts', '.docker'];
+        $paths = [
+            '.env.example',
+            'compose.yaml',
+            'config',
+            'vendor/laravel/framework/config',
+        ];
+        $folders = [
+            'resources/js',
+            'domain',
+            'scripts',
+            '.docker',
+        ];
 
         return array_map(base_path(...), [...$paths, ...$folders]);
     }
@@ -69,7 +114,10 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
             self::regexMatchAll($pattern, $file->code, $matches);
 
             foreach ($matches[1] as $name) {
-                $facts[] = ['kind' => $type, 'name' => $name];
+                $facts[] = [
+                    'kind' => $type,
+                    'name' => $name,
+                ];
             }
         }
 
@@ -91,7 +139,10 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
         return new class($this) extends CodeValidatorTestCase
         {
             // Variables Docker Compose reads itself, not through compose.yaml.
-            private const array COMPOSE_DECLARED = ['COMPOSE_PROFILES', 'COMPOSE_PROJECT_NAME'];
+            private const array COMPOSE_DECLARED = [
+                'COMPOSE_PROFILES',
+                'COMPOSE_PROJECT_NAME',
+            ];
 
             public function test_every_variable_the_setup_writes_is_read(): void
             {

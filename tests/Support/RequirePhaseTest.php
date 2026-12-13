@@ -28,7 +28,12 @@ final class RequirePhaseTest
      */
     public static function command(array $files): array
     {
-        return ['vendor/bin/phpunit', '--fail-on-empty-test-suite', '--fail-on-skipped', ...$files];
+        return [
+            'vendor/bin/phpunit',
+            '--fail-on-empty-test-suite',
+            '--fail-on-skipped',
+            ...$files,
+        ];
     }
 
     /**

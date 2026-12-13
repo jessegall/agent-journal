@@ -57,7 +57,10 @@ final readonly class DeprecatedUseValidator extends CodeValidator
 
         foreach ($types as $type) {
             if ($type->namespacedName !== null && self::isDomainClass($type)) {
-                $facts[] = ['fact' => 'domain', 'folder' => dirname($file->path)];
+                $facts[] = [
+                    'fact' => 'domain',
+                    'folder' => dirname($file->path),
+                ];
             }
         }
 
@@ -67,7 +70,12 @@ final readonly class DeprecatedUseValidator extends CodeValidator
             $class = $name->toString();
 
             if (self::isOld($file, $class)) {
-                $facts[] = ['fact' => 'use', 'path' => $relative, 'line' => $name->getStartLine(), 'class' => $class];
+                $facts[] = [
+                    'fact' => 'use',
+                    'path' => $relative,
+                    'line' => $name->getStartLine(),
+                    'class' => $class,
+                ];
             }
         }
 
@@ -179,7 +187,9 @@ final readonly class DeprecatedUseValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a rebuilt domain using a deprecated class is found, and an old folder using it is not',
-                        ['tests/Fixtures/DeprecatedUse'],
+                        [
+                            'tests/Fixtures/DeprecatedUse',
+                        ],
                         [
                             "tests/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:14\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
                             "tests/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:16\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",

@@ -59,7 +59,10 @@ final readonly class NegatedConditionScan extends CodeValidator
             };
 
             if ($fault !== null) {
-                $results[] = ['line' => $negation->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $negation->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -79,7 +82,28 @@ final readonly class NegatedConditionScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no comparison or and or is negated', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']]), new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']])];
+                return [
+                    new FixtureCase('no comparison or and or is negated', ['tests/Fixtures/NegatedConditions'], [
+                        [
+                            'line' => 14,
+                            'fault' => 'a negated comparison: write the opposite operator',
+                        ],
+                        [
+                            'line' => 19,
+                            'fault' => 'a negated && or ||: negate each side and swap the operator',
+                        ],
+                    ]),
+                    new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [
+                        [
+                            'line' => 14,
+                            'fault' => 'a negated comparison: write the opposite operator',
+                        ],
+                        [
+                            'line' => 19,
+                            'fault' => 'a negated && or ||: negate each side and swap the operator',
+                        ],
+                    ]),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/NegatedConditions';
@@ -97,7 +121,10 @@ final readonly class NegatedConditionScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    ['BookcaseValidator:14', 'BookcaseValidator:19'],
+                    [
+                        'BookcaseValidator:14',
+                        'BookcaseValidator:19',
+                    ],
                     $actual,
                 );
             }

@@ -91,7 +91,10 @@ final readonly class JournalCallScan extends CodeValidator
     {
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
-        return ['line' => $call->getStartLine(), 'method' => $name];
+        return [
+            'line' => $call->getStartLine(),
+            'method' => $name,
+        ];
     }
 
     // ----------[ Tests ]----------
@@ -110,7 +113,26 @@ final readonly class JournalCallScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
+                return [
+                    new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [
+                        [
+                            'line' => 17,
+                            'method' => 'put',
+                        ],
+                        [
+                            'line' => 22,
+                            'method' => 'idleAgent',
+                        ],
+                        [
+                            'line' => 22,
+                            'method' => 'owner',
+                        ],
+                        [
+                            'line' => 27,
+                            'method' => 'run',
+                        ],
+                    ]),
+                ];
             }
         };
     }

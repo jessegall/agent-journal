@@ -33,15 +33,43 @@ final readonly class MethodEffectScan extends CodeValidator
     /**
      * The functions that hand an event, a job or a broadcast to the framework.
      */
-    private const array DISPATCH_FUNCTIONS = ['event', 'dispatch', 'dispatch_sync', 'broadcast'];
+    private const array DISPATCH_FUNCTIONS = [
+        'event',
+        'dispatch',
+        'dispatch_sync',
+        'broadcast',
+    ];
 
     /**
      * The calls that end a query and fetch rows.
      */
     public const array READ_TERMINALS = [
-        'get', 'first', 'firstOrFail', 'find', 'findOrFail', 'findMany', 'exists', 'doesntExist', 'count', 'sum', 'max',
-        'min', 'avg', 'pluck', 'value', 'sole', 'lazy', 'lazyById', 'cursor', 'chunk', 'chunkById', 'each', 'paginate',
-        'simplePaginate', 'cursorPaginate', 'firstWhere',
+        'get',
+        'first',
+        'firstOrFail',
+        'find',
+        'findOrFail',
+        'findMany',
+        'exists',
+        'doesntExist',
+        'count',
+        'sum',
+        'max',
+        'min',
+        'avg',
+        'pluck',
+        'value',
+        'sole',
+        'lazy',
+        'lazyById',
+        'cursor',
+        'chunk',
+        'chunkById',
+        'each',
+        'paginate',
+        'simplePaginate',
+        'cursorPaginate',
+        'firstWhere',
     ];
 
     // ----------[ Rule ]----------
@@ -89,7 +117,12 @@ final readonly class MethodEffectScan extends CodeValidator
 
         if ($method->name->toString() !== '__construct') {
             foreach (NodeIndex::find($body, self::writesState(...)) as $write) {
-                $effects[] = ['kind' => 'state', 'from' => $from, 'what' => 'writes its own state', 'line' => $write->getStartLine()];
+                $effects[] = [
+                    'kind' => 'state',
+                    'from' => $from,
+                    'what' => 'writes its own state',
+                    'line' => $write->getStartLine(),
+                ];
             }
         }
 
@@ -97,7 +130,12 @@ final readonly class MethodEffectScan extends CodeValidator
             $name = $call->name instanceof Node\Name ? $call->name->toLowerString() : '';
 
             if (in_array($name, self::DISPATCH_FUNCTIONS, true)) {
-                $effects[] = ['kind' => 'dispatch', 'from' => $from, 'what' => "{$name}()", 'line' => $call->getStartLine()];
+                $effects[] = [
+                    'kind' => 'dispatch',
+                    'from' => $from,
+                    'what' => "{$name}()",
+                    'line' => $call->getStartLine(),
+                ];
             }
         }
 
@@ -107,7 +145,12 @@ final readonly class MethodEffectScan extends CodeValidator
             $relation = self::relationQueriedBy($call, $types);
 
             if ($relation !== null) {
-                $effects[] = ['kind' => 'read', 'from' => $from, 'what' => $relation, 'line' => $call->getStartLine()];
+                $effects[] = [
+                    'kind' => 'read',
+                    'from' => $from,
+                    'what' => $relation,
+                    'line' => $call->getStartLine(),
+                ];
             }
         }
 
@@ -214,7 +257,48 @@ final readonly class MethodEffectScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]]), new FixtureCase('no class a handler uses reads writes dispatches or keeps state (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]])];
+                return [
+                    new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (2)', ['tests/Fixtures/HandlerDependencies'], [
+                        [
+                            'kind' => 'state',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired',
+                            'what' => 'writes its own state',
+                            'line' => 16,
+                        ],
+                        [
+                            'kind' => 'read',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'dispatch',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'what' => 'event()',
+                            'line' => 14,
+                        ],
+                    ]),
+                    new FixtureCase('no class a handler uses reads writes dispatches or keeps state (2)', ['tests/Fixtures/HandlerDependencies'], [
+                        [
+                            'kind' => 'state',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired',
+                            'what' => 'writes its own state',
+                            'line' => 16,
+                        ],
+                        [
+                            'kind' => 'read',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'dispatch',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'what' => 'event()',
+                            'line' => 14,
+                        ],
+                    ]),
+                ];
             }
         };
     }

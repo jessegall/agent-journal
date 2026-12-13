@@ -41,9 +41,15 @@ final class ActAsDriverRunTest extends EngineTestCase
 
         $bodies = [
             '/agent/mcp/v1' => self::LIST_TOOLS,
-            '/hooks/claude' => ['hook_event_name' => 'SessionStart'],
-            '/shell-lines' => ['command' => 'ls'],
-            '/file-changes' => ['changes' => []],
+            '/hooks/claude' => [
+                'hook_event_name' => 'SessionStart',
+            ],
+            '/shell-lines' => [
+                'command' => 'ls',
+            ],
+            '/file-changes' => [
+                'changes' => [],
+            ],
         ];
 
         foreach ($bodies as $address => $body) {

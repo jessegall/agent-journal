@@ -40,7 +40,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['compose.yaml'];
+        return [
+            'compose.yaml',
+        ];
     }
 
     /**
@@ -49,7 +51,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('compose.yaml')];
+        return [
+            base_path('compose.yaml'),
+        ];
     }
 
     /**
@@ -112,7 +116,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
+                return [
+                    new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue']),
+                ];
             }
         };
     }

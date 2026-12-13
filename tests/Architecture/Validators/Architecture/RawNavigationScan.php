@@ -133,7 +133,9 @@ final readonly class RawNavigationScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Fixtures/RawNavigation'], [])];
+                return [
+                    new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Fixtures/RawNavigation'], []),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans frontend sources in the core and its domains.')]
@@ -159,13 +161,26 @@ final readonly class RawNavigationScan extends CodeValidator
                 $fixture = 'tests/Fixtures/RawNavigation';
                 $script = "{$fixture}/Visit.ts";
                 $component = "{$fixture}/Visit.vue";
-                $paths = [base_path($script), base_path($component)];
+                $paths = [
+                    base_path($script),
+                    base_path($component),
+                ];
                 $findings = $this->findingsIn($paths);
                 $locations = self::locationsOf($findings);
 
                 $this->assertSame(
-                    ["{$script}:8", "{$script}:9", "{$script}:10", "{$script}:11", "{$script}:12",
-                        "{$script}:13", "{$script}:14", "{$script}:15", "{$component}:3", "{$component}:7"],
+                    [
+                        "{$script}:8",
+                        "{$script}:9",
+                        "{$script}:10",
+                        "{$script}:11",
+                        "{$script}:12",
+                        "{$script}:13",
+                        "{$script}:14",
+                        "{$script}:15",
+                        "{$component}:3",
+                        "{$component}:7",
+                    ],
                     $locations,
                 );
             }

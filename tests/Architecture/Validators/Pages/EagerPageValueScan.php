@@ -32,7 +32,16 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class EagerPageValueScan extends CodeValidator
 {
-    private const array SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'null', 'true', 'false', 'Optional'];
+    private const array SCALAR_TYPES = [
+        'string',
+        'int',
+        'float',
+        'bool',
+        'null',
+        'true',
+        'false',
+        'Optional',
+    ];
 
     private const array LAZY_TYPES = [
         'ClosureLazy',
@@ -83,7 +92,10 @@ final readonly class EagerPageValueScan extends CodeValidator
         }
 
         $results = [];
-        $declared = [...self::promotedParameters($class), ...$class->getProperties()];
+        $declared = [
+            ...self::promotedParameters($class),
+            ...$class->getProperties(),
+        ];
         $properties = array_filter($declared, self::isSentValue(...));
 
         foreach ($properties as $property) {
@@ -91,7 +103,10 @@ final readonly class EagerPageValueScan extends CodeValidator
                 continue;
             }
 
-            $results[] = ['line' => $property->getStartLine(), 'fault' => self::faultOf($property->type)];
+            $results[] = [
+                'line' => $property->getStartLine(),
+                'fault' => self::faultOf($property->type),
+            ];
         }
 
         return $results;
@@ -165,7 +180,10 @@ final readonly class EagerPageValueScan extends CodeValidator
     {
         return match (true) {
             $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),
-            $type instanceof NullableType => ['null', ...self::membersOf($type->type)],
+            $type instanceof NullableType => [
+                'null',
+                ...self::membersOf($type->type),
+            ],
             $type instanceof Name => [$type->getLast()],
             $type instanceof Identifier => [$type->toLowerString()],
             default => [],
@@ -211,13 +229,38 @@ final readonly class EagerPageValueScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
+                return [
+                    new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', [
+                        'tests/Fixtures/LazyPageObjects',
+                        'tests/Fixtures/LazyPageObjects/NotePage.php',
+                    ], [
+                        [
+                            'line' => 50,
+                            'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
+                        ],
+                        [
+                            'line' => 18,
+                            'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
+                        ],
+                        [
+                            'line' => 22,
+                            'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop',
+                        ],
+                        [
+                            'line' => 26,
+                            'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_page_value_beyond_a_scalar_is_lazy(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders));
             }

@@ -67,12 +67,24 @@ final readonly class DataExitScan extends CodeValidator
      */
     public const string CALL_MARK = '@call:';
 
-    private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
+    private const array OUTPUT_METHODS = [
+        'toArray',
+        'toJson',
+        'jsonSerialize',
+        'toResponse',
+        'transform',
+        'all',
+    ];
 
     /**
      * The calls that hand their arguments out as a result or a response.
      */
-    private const array OUTPUT_CALLS = ['hasSucceeded', 'json', 'structured', 'response'];
+    private const array OUTPUT_CALLS = [
+        'hasSucceeded',
+        'json',
+        'structured',
+        'response',
+    ];
 
     private const string CARRIER_FOLDER = '#/(Events|Jobs|Commands)/|/States/.*State\.php$#';
 
@@ -426,7 +438,10 @@ final readonly class DataExitScan extends CodeValidator
         foreach ($class->getMethods() as $method) {
             $documented = self::documentedReturnsOf($method, $class);
 
-            $returns[$method->name->toString()] = [...self::namesIn($method->returnType), ...$documented];
+            $returns[$method->name->toString()] = [
+                ...self::namesIn($method->returnType),
+                ...$documented,
+            ];
         }
 
         return $returns;
@@ -480,7 +495,10 @@ final readonly class DataExitScan extends CodeValidator
         $isOnRunner = $runner instanceof Node\Expr\PropertyFetch && $runner->name instanceof Node\Identifier
             && $runner->name->toString() === 'pipelines';
 
-        return $isOnRunner && $call->name instanceof Node\Identifier && in_array($call->name->toString(), ['run', 'runSteps'], true);
+        return $isOnRunner && $call->name instanceof Node\Identifier && in_array($call->name->toString(), [
+            'run',
+            'runSteps',
+        ], true);
     }
 
     /**

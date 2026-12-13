@@ -36,7 +36,12 @@ final class CodexPatchWatcherTest extends EngineTestCase
 
         $changes = new CodexPatchWatcher()->changesOf($call);
 
-        $this->assertSame(['notes.md', 'fresh.md', 'moved.md', 'gone.md'], array_map(fn ($change) => $change->path, $changes));
+        $this->assertSame([
+            'notes.md',
+            'fresh.md',
+            'moved.md',
+            'gone.md',
+        ], array_map(fn ($change) => $change->path, $changes));
         $this->assertSame([1, 1], [$changes[0]->added, $changes[0]->removed]);
         $this->assertSame(FileChangeType::Create, $changes[1]->type);
         $this->assertSame(FileChangeType::Move, $changes[2]->type);

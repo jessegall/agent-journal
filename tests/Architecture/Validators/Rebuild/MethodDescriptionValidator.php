@@ -62,7 +62,10 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
             if (self::isDomainClass($type)) {
-                $facts[] = ['fact' => 'domain', 'folder' => self::domainFolderOf($relative)];
+                $facts[] = [
+                    'fact' => 'domain',
+                    'folder' => self::domainFolderOf($relative),
+                ];
             }
 
             $class = $type->namespacedName?->toString() ?? '';
@@ -73,7 +76,12 @@ final readonly class MethodDescriptionValidator extends CodeValidator
                 if ($need !== '') {
                     $name = ($type->name?->toString() ?? 'class@anonymous').'::'.$method->name->toString();
 
-                    $facts[] = ['fact' => 'undescribed', 'path' => $relative, 'line' => $method->getStartLine(), 'method' => "{$name}\t{$need}"];
+                    $facts[] = [
+                        'fact' => 'undescribed',
+                        'path' => $relative,
+                        'line' => $method->getStartLine(),
+                        'method' => "{$name}\t{$need}",
+                    ];
                 }
             }
         }
@@ -279,7 +287,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a rebuilt domain\'s own method needs a description, and one that fills in a contract needs none',
-                        ['tests/Fixtures/MethodDescriptions'],
+                        [
+                            'tests/Fixtures/MethodDescriptions',
+                        ],
                         [
                             "tests/Fixtures/MethodDescriptions/Shelf.php:30\tShelf::label\tdescription",
                             "tests/Fixtures/MethodDescriptions/Shelf.php:38\tShelf::books\tdescription",

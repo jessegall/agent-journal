@@ -19,9 +19,15 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class GatewayProgramsImageValidator extends CodeValidator
 {
-    private const array TARGETS = ['app', 'development'];
+    private const array TARGETS = [
+        'app',
+        'development',
+    ];
 
-    private const array PROGRAMS = ['/opt/sharing/bin/tunler', '/opt/sharing/bin/ngrok'];
+    private const array PROGRAMS = [
+        '/opt/sharing/bin/tunler',
+        '/opt/sharing/bin/ngrok',
+    ];
 
     private const string STAGE = '~^FROM\s+(\S+)\s+AS\s+(\S+)~i';
 
@@ -44,7 +50,10 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['Dockerfile', '*.Dockerfile'];
+        return [
+            'Dockerfile',
+            '*.Dockerfile',
+        ];
     }
 
     /**
@@ -53,7 +62,9 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('.docker/app/Dockerfile')];
+        return [
+            base_path('.docker/app/Dockerfile'),
+        ];
     }
 
     /**
@@ -142,7 +153,10 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
         $stages = [];
 
         foreach ($parents as $name => $parent) {
-            $stages[$name] = ['parent' => $parent, 'lines' => $lines[$name]];
+            $stages[$name] = [
+                'parent' => $parent,
+                'lines' => $lines[$name],
+            ];
         }
 
         return $stages;
@@ -164,7 +178,14 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('programs copied after the code or missing are caught', ['tests/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing'])];
+                return [
+                    new FixtureCase('programs copied after the code or missing are caught', ['tests/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], [
+                        'app: /opt/sharing/bin/tunler is copied after the code',
+                        'app: /opt/sharing/bin/ngrok is missing',
+                        'development: /opt/sharing/bin/tunler is copied after the code',
+                        'development: /opt/sharing/bin/ngrok is missing',
+                    ]),
+                ];
             }
         };
     }

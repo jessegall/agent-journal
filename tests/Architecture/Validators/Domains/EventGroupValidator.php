@@ -70,11 +70,19 @@ final readonly class EventGroupValidator extends CodeValidator
             }
 
             if ($type->isInterface() && self::isContract($file->path)) {
-                $facts[] = ['type' => 'group', 'class' => $class, 'folder' => $folder];
+                $facts[] = [
+                    'type' => 'group',
+                    'class' => $class,
+                    'folder' => $folder,
+                ];
             }
 
             if ($type->isInstantiable() && in_array($folder, $this->eventFolders(), true)) {
-                $facts[] = ['type' => 'event', 'class' => $class, 'folder' => $folder];
+                $facts[] = [
+                    'type' => 'event',
+                    'class' => $class,
+                    'folder' => $folder,
+                ];
             }
         }
 
@@ -428,14 +436,22 @@ final readonly class EventGroupValidator extends CodeValidator
             public function test_each_fault_of_a_group_is_pointed_out(): void
             {
                 $root = base_path('tests/Fixtures/EventGroups');
-                $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
+                $folders = [
+                    "{$root}/Membership/Events",
+                    "{$root}/ForeignBase/Events",
+                    "{$root}/Empty/Events",
+                ];
                 $groups = new EventGroupValidator($folders, $folders);
                 $facts = CodeValidatorRegistry::findingsByFile($groups, [$root]);
                 $events = $groups->eventsIn($facts);
                 $contracts = $groups->groupsIn($facts);
 
                 $actual = self::named($groups->baseFaults($events), $events);
-                $expected = [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class];
+                $expected = [
+                    RecordAddedWithoutBase::class,
+                    WrongBaseAttached::class,
+                    ItemHappened::class,
+                ];
 
                 sort($actual);
                 sort($expected);
@@ -447,7 +463,9 @@ final readonly class EventGroupValidator extends CodeValidator
                 $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]);
 
                 $this->assertSame(
-                    [ForeignRecordRecorded::class],
+                    [
+                        ForeignRecordRecorded::class,
+                    ],
                     $named,
                 );
             }

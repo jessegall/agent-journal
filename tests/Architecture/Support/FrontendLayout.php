@@ -40,7 +40,11 @@ final readonly class FrontendLayout
         $owners = self::ownersOf($project);
         $aliases = ['@/' => self::SHELL.'/'];
 
-        foreach (['components', 'layouts', 'shared'] as $folder) {
+        foreach ([
+            'components',
+            'layouts',
+            'shared',
+        ] as $folder) {
             $aliases["@{$folder}/"] = self::SHELL.'/'.$folder.'/';
         }
 
@@ -334,7 +338,12 @@ final readonly class FrontendLayout
     {
         $base = str_starts_with($specifier, '.') ? self::joined(dirname($file), $specifier) : $this->unaliased($specifier);
 
-        foreach ($base === null ? [] : [$base, "{$base}.ts", "{$base}.vue", "{$base}/index.ts"] as $candidate) {
+        foreach ($base === null ? [] : [
+            $base,
+            "{$base}.ts",
+            "{$base}.vue",
+            "{$base}/index.ts",
+        ] as $candidate) {
             if (is_file($this->project.'/'.$candidate)) {
                 return $candidate;
             }

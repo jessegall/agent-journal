@@ -106,7 +106,9 @@ final readonly class InlineValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a choice in a choice and a search in what a state starts with are found, a plain choice and a function are fine',
-                        ['tests/Fixtures/ComponentValues/NoteTab.vue'],
+                        [
+                            'tests/Fixtures/ComponentValues/NoteTab.vue',
+                        ],
                         [
                             'tests/Fixtures/ComponentValues/NoteTab.vue:13',
                             'tests/Fixtures/ComponentValues/NoteTab.vue:20',

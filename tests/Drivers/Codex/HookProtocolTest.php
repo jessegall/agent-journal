@@ -74,7 +74,9 @@ final class HookProtocolTest extends EngineTestCase
             'hook_event_name' => 'PreToolUse',
             'cwd' => '/work/app',
             'tool_name' => 'apply_patch',
-            'tool_input' => ['command' => $patch],
+            'tool_input' => [
+                'command' => $patch,
+            ],
         ];
 
         $call = new HookProtocol()->callOf($payload, new Some('/work/app'));
@@ -87,7 +89,9 @@ final class HookProtocolTest extends EngineTestCase
         $facts = new HookProtocol()->toolUseOf([
             'hook_event_name' => 'PostToolUse',
             'tool_use_id' => 'call_1',
-            'tool_input' => ['command' => 'ls'],
+            'tool_input' => [
+                'command' => 'ls',
+            ],
             'tool_response' => "a.txt\n",
         ]);
 

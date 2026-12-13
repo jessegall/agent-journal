@@ -15,7 +15,12 @@ final readonly class JournalReferenceScan
 
     private const string EXAMPLE = '/such as|like|e\.g\.|example|users name|users refer|how users|labelled|test user|within|named as/i';
 
-    private const array PHP_TEXT_TOKENS = [T_COMMENT, T_DOC_COMMENT, T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE];
+    private const array PHP_TEXT_TOKENS = [
+        T_COMMENT,
+        T_DOC_COMMENT,
+        T_CONSTANT_ENCAPSED_STRING,
+        T_ENCAPSED_AND_WHITESPACE,
+    ];
 
     private const string LINE_COMMENT = '~(?:#|//|<!--|^\s*\*)\s.*~';
 
@@ -57,14 +62,22 @@ final readonly class JournalReferenceScan
         }
 
         if (str_ends_with($path, '.md')) {
-            return [[1, $source]];
+            return [
+                [
+                    1,
+                    $source,
+                ],
+            ];
         }
 
         $comments = [];
 
         foreach (explode("\n", $source) as $index => $line) {
             if (preg_match(self::LINE_COMMENT, $line, $match) === 1) {
-                $comments[] = [$index + 1, $match[0]];
+                $comments[] = [
+                    $index + 1,
+                    $match[0],
+                ];
             }
         }
 
@@ -82,7 +95,10 @@ final readonly class JournalReferenceScan
 
         foreach (token_get_all($source) as $token) {
             if (is_array($token) && in_array($token[0], self::PHP_TEXT_TOKENS, true)) {
-                $texts[] = [$token[2], $token[1]];
+                $texts[] = [
+                    $token[2],
+                    $token[1],
+                ];
             }
         }
 

@@ -17,7 +17,13 @@ require __DIR__.'/worktree-databases.php';
 
 $script = $argv[1];
 $arguments = array_slice($argv, 2);
-$command = ['composer', 'run-script', $script, '--', ...$arguments];
+$command = [
+    'composer',
+    'run-script',
+    $script,
+    '--',
+    ...$arguments,
+];
 
 $checkout = dirname(__DIR__, 2);
 $worktreeAt = strpos($checkout, '/.journal/worktrees/');
@@ -25,7 +31,13 @@ $containerFolder = $worktreeAt === false ? '/app' : '/app'.substr($checkout, $wo
 
 if (! file_exists('/.dockerenv') && $script === 'test:affected-inside') {
     $arguments = affectedArgumentsFromHost($checkout, $arguments);
-    $command = ['composer', 'run-script', $script, '--', ...$arguments];
+    $command = [
+        'composer',
+        'run-script',
+        $script,
+        '--',
+        ...$arguments,
+    ];
 }
 
 if (! file_exists('/.dockerenv')) {
@@ -58,7 +70,10 @@ function worktreeDatabase(string $checkout, int|false $worktreeAt): array
         return [];
     }
 
-    return ['-e', 'DB_DATABASE='.worktreeDatabaseOf(basename($checkout))];
+    return [
+        '-e',
+        'DB_DATABASE='.worktreeDatabaseOf(basename($checkout)),
+    ];
 }
 
 /**
@@ -92,7 +107,10 @@ function affectedArgumentsFromHost(string $checkout, array $arguments): array
     };
 
     $files = $since === null
-        ? [...$git('diff --name-only HEAD'), ...$git('ls-files --others --exclude-standard')]
+        ? [
+            ...$git('diff --name-only HEAD'),
+            ...$git('ls-files --others --exclude-standard'),
+        ]
         : $git('diff --name-only '.escapeshellarg($since));
 
     return $files === [] ? ['--none'] : array_values(array_unique($files));

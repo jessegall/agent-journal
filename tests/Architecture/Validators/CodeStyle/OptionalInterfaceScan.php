@@ -79,7 +79,13 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         }
 
         [$yes, $no] = self::branches($node, $printer);
-        [$call, $default] = $condition instanceof Expr\BooleanNot ? [$no, $yes] : [$yes, $no];
+        [$call, $default] = $condition instanceof Expr\BooleanNot ? [
+            $no,
+            $yes,
+        ] : [
+            $yes,
+            $no,
+        ];
 
         return self::isDefault($default) && $call instanceof Expr\MethodCall && ! $call->isFirstClassCallable()
             && $printer->prettyPrintExpr($validation->expr) === $printer->prettyPrintExpr($call->var);
@@ -89,28 +95,43 @@ final readonly class OptionalInterfaceScan extends CodeValidator
     private static function branches(Expr\Ternary|Stmt\If_ $node, Standard $printer): array
     {
         if ($node instanceof Expr\Ternary) {
-            return [$node->if, $node->else];
+            return [
+                $node->if,
+                $node->else,
+            ];
         }
 
         if ($node->elseifs !== [] || count($node->stmts) !== 1) {
-            return [null, null];
+            return [
+                null,
+                null,
+            ];
         }
 
         $yes = $node->stmts[0];
         $no = $node->else === null ? self::nextStatement($node) : ($node->else->stmts[0] ?? null);
 
         if ($yes instanceof Stmt\Return_ && $no instanceof Stmt\Return_) {
-            return [$yes->expr, $no->expr];
+            return [
+                $yes->expr,
+                $no->expr,
+            ];
         }
 
         if ($node->else !== null && count($node->else->stmts) === 1
             && $yes instanceof Stmt\Expression && $no instanceof Stmt\Expression
             && $yes->expr instanceof Expr\Assign && $no->expr instanceof Expr\Assign
             && $printer->prettyPrintExpr($yes->expr->var) === $printer->prettyPrintExpr($no->expr->var)) {
-            return [$yes->expr->expr, $no->expr->expr];
+            return [
+                $yes->expr->expr,
+                $no->expr->expr,
+            ];
         }
 
-        return [null, null];
+        return [
+            null,
+            null,
+        ];
     }
 
     /**
@@ -171,7 +192,13 @@ final readonly class OptionalInterfaceScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
+                return [
+                    new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [
+                        12,
+                        17,
+                        26,
+                    ]),
+                ];
             }
 
             public function test_defaults_for_the_checked_receiver_are_found(): void
@@ -183,7 +210,10 @@ final readonly class OptionalInterfaceScan extends CodeValidator
 
             public function test_callers_use_decorators_for_optional_interfaces(): void
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $findings = [];
 

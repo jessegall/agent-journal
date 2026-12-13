@@ -248,7 +248,11 @@ final class UpdateScriptTest extends TestCase
     {
         $recordings = array_map(fn (string $name): string => $this->recording($name), $changes);
 
-        $this->docker = RecordedDocker::fromFiles([...$recordings, $this->recording('installed'), $this->recording('updated')]);
+        $this->docker = RecordedDocker::fromFiles([
+            ...$recordings,
+            $this->recording('installed'),
+            $this->recording('updated'),
+        ]);
         $this->repository = new ReleaseRepository($this->docker->home);
 
         $this->repository
@@ -296,7 +300,10 @@ final class UpdateScriptTest extends TestCase
      */
     private function sourceOf(): array
     {
-        return ['JOURNAL_REPOSITORY' => $this->repository()->address(), 'JOURNAL_BRANCH' => 'version-6'];
+        return [
+            'JOURNAL_REPOSITORY' => $this->repository()->address(),
+            'JOURNAL_BRANCH' => 'version-6',
+        ];
     }
 
     /**

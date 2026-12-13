@@ -37,7 +37,11 @@ final class AppServerDriverTest extends EngineTestCase
         $run->stop();
 
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], array_slice($events->texts, 0, 4));
-        $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted, DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertSame([
+            DriverOutputType::TurnCompleted,
+            DriverOutputType::TurnCompleted,
+            DriverOutputType::TurnFailed,
+        ], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 

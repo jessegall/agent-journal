@@ -109,7 +109,9 @@ final readonly class NullComparisonValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a text and the field of an item are found; a number and a value of an unknown type are fine',
-                        ['tests/Fixtures/NullComparisons'],
+                        [
+                            'tests/Fixtures/NullComparisons',
+                        ],
                         [
                             'resources/js/components/list/NoteFacts.vue:18: title !== null is title',
                             'resources/js/components/list/NoteFacts.vue:20: line.note === null is !line.note',

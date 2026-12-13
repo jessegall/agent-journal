@@ -179,8 +179,12 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'two writes are found; one write, one write in a loop, a read and a handler are not',
-                        ['tests/Fixtures/WritesOutsideHandlers'],
-                        ["19\tShelfStore::createShelfWithBook"],
+                        [
+                            'tests/Fixtures/WritesOutsideHandlers',
+                        ],
+                        [
+                            "19\tShelfStore::createShelfWithBook",
+                        ],
                     ),
                 ];
             }

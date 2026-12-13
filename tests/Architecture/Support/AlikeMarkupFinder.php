@@ -208,7 +208,9 @@ final readonly class AlikeMarkupFinder
                 if ($position === null) {
                     $found[] = [
                         'classes' => $classes,
-                        'pieces' => [$piece],
+                        'pieces' => [
+                            $piece,
+                        ],
                     ];
                 } else {
                     $found[$position]['pieces'][] = $piece;

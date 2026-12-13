@@ -124,8 +124,12 @@ final readonly class PropertyAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a loop over attributes that reads the property is found; one that asks the attribute is not',
-                        ['tests/Fixtures/PropertyAttributes'],
-                        ["15\t\$property"],
+                        [
+                            'tests/Fixtures/PropertyAttributes',
+                        ],
+                        [
+                            "15\t\$property",
+                        ],
                     ),
                 ];
             }

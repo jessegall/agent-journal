@@ -34,7 +34,9 @@ final readonly class ConstructorValidationValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php')];
+        return [
+            base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php'),
+        ];
     }
 
     #[Override]
@@ -73,7 +75,18 @@ final readonly class ConstructorValidationValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
+                return [
+                    new FixtureCase('a value class whose constructor throws is listed and others are not', [
+                        'tests/Fixtures/ConstructorChecks/CheckedByMethod.php',
+                        'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php',
+                        'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php',
+                        'tests/Fixtures/ConstructorChecks',
+                    ], [
+                        'tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12',
+                        'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
+                        'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
+                    ]),
+                ];
             }
 
             public function test_a_value_class_whose_constructor_throws_is_listed_and_others_are_not(): void

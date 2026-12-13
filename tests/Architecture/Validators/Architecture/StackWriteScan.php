@@ -28,14 +28,26 @@ final readonly class StackWriteScan extends CodeValidator
     /**
      * The stack row's persisting methods, named only by the stack row.
      */
-    private const array PERSISTING = ['insertIfMissing', 'saveFrames', 'closeAt'];
+    private const array PERSISTING = [
+        'insertIfMissing',
+        'saveFrames',
+        'closeAt',
+    ];
 
     /**
      * Persisting method names other classes share, judged only where the file names the stack row.
      */
-    private const array SHARED_NAMES = ['startFor', 'setRawAttributes', 'forceFill', 'update'];
+    private const array SHARED_NAMES = [
+        'startFor',
+        'setRawAttributes',
+        'forceFill',
+        'update',
+    ];
 
-    private const array COLUMNS = ['frames', 'status'];
+    private const array COLUMNS = [
+        'frames',
+        'status',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -149,7 +161,16 @@ final readonly class StackWriteScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
+                return [
+                    new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], [
+                        '25 calls saveFrames',
+                        '23 writes frames',
+                    ]),
+                    new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], [
+                        '25 calls saveFrames',
+                        '23 writes frames',
+                    ]),
+                ];
             }
 
             /**

@@ -77,7 +77,12 @@ final readonly class BindingRulesValidator extends CodeValidator
 
         $namespace = new NamespacesDeclared()->collect($file)[0]['name'] ?? '';
 
-        return [['namespace' => $namespace, 'definitions' => $definitions]];
+        return [
+            [
+                'namespace' => $namespace,
+                'definitions' => $definitions,
+            ],
+        ];
     }
 
     /**
@@ -344,8 +349,14 @@ final readonly class BindingRulesValidator extends CodeValidator
 
             public function test_the_project_binds_each_interface_in_its_own_area(): void
             {
-                $owners = [PublicOwner::core(), ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode())];
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $owners = [
+                    PublicOwner::core(),
+                    ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode()),
+                ];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $validator = new BindingRulesValidator();
 
                 $violations = BindingRulesValidator::faultsOf(
@@ -394,16 +405,40 @@ final readonly class BindingRulesValidator extends CodeValidator
                 );
 
                 $actual = array_map(
-                    fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
+                    fn (Violation $violation) => [
+                        basename($violation->file),
+                        $violation->line,
+                        $violation->subject,
+                    ],
                     $violations,
                 );
 
                 $this->assertSame([
-                    ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
-                    ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
-                    ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
-                    ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
-                    ['PlanCount.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
+                    [
+                        'PlanResolver.php',
+                        10,
+                        'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver',
+                    ],
+                    [
+                        'PlansServiceProvider.php',
+                        18,
+                        'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver',
+                    ],
+                    [
+                        'PlansServiceProvider.php',
+                        19,
+                        'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver',
+                    ],
+                    [
+                        'PlansServiceProvider.php',
+                        20,
+                        'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter',
+                    ],
+                    [
+                        'PlanCount.php',
+                        11,
+                        'Tests\\Fixtures\\Bindings\\Plans\\PlanCount',
+                    ],
                 ], $actual);
             }
         };

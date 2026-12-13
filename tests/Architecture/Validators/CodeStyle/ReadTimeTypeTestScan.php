@@ -30,7 +30,10 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ReadTimeTypeTestScan extends CodeValidator
 {
-    private const array TYPE_VALIDATIONS = ['is_subclass_of', 'is_a'];
+    private const array TYPE_VALIDATIONS = [
+        'is_subclass_of',
+        'is_a',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -122,13 +125,21 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', ['tests/Fixtures/RegisteredTypesChecked/TabReader.php', 'tests/Fixtures/RegisteredTypesChecked'], [['line' => 20]])];
+                return [
+                    new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', [
+                        'tests/Fixtures/RegisteredTypesChecked/TabReader.php',
+                        'tests/Fixtures/RegisteredTypesChecked',
+                    ], [['line' => 20]]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_loop_skips_entries_of_the_wrong_type_when_it_reads_them(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->skipsIn($folders), 'Check the type where the entry is registered: ');
             }

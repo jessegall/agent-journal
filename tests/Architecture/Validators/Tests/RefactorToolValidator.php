@@ -37,7 +37,11 @@ final readonly class RefactorToolValidator extends CodeValidator
     /**
      * The calls only the runner makes: a tool's or step's change reaches the files through them alone.
      */
-    private const array RUNNER_CALLS = ['commit', 'writeAll', 'run'];
+    private const array RUNNER_CALLS = [
+        'commit',
+        'writeAll',
+        'run',
+    ];
 
     /**
      * The classes only the runner builds.
@@ -47,7 +51,11 @@ final readonly class RefactorToolValidator extends CodeValidator
      */
     private const string FIXTURE_RECORDER = 'PHP/Tools/Tests/ToolFixtureRecorder.php';
 
-    private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
+    private const array RUNNER_CLASSES = [
+        CodebaseTree::class,
+        Committer::class,
+        Refactorer::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -68,7 +76,9 @@ final readonly class RefactorToolValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [$this->rootOf().'/tools/refactoring'];
+        return [
+            $this->rootOf().'/tools/refactoring',
+        ];
     }
 
     /**
@@ -80,7 +90,9 @@ final readonly class RefactorToolValidator extends CodeValidator
         $location = substr($file->path, strlen($this->rootOf().'/tools/refactoring/'));
 
         if (! str_starts_with($location, 'PHP/')) {
-            return ["{$location} lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it"];
+            return [
+                "{$location} lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it",
+            ];
         }
 
         $classes = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isNamed(...));
@@ -230,7 +242,17 @@ final readonly class RefactorToolValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorToolRegistry::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorToolRegistry::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], configuredValidator: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout')))];
+                return [
+                    new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], [
+                        'PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep',
+                        'PHP/Tools/CommittingTool.php:23 does what only the runner does',
+                        'PHP/Tools/CommittingTool.php:23 does what only the runner does',
+                        'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool',
+                        'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorToolRegistry::ALL',
+                        'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorToolRegistry::ALL',
+                        'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it',
+                    ], configuredValidator: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout'))),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/RefactorToolLayout';

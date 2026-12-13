@@ -33,9 +33,18 @@ final readonly class FrontendImportValidator extends CodeValidator
 
     private const string SHELL = 'resources/js';
 
-    private const array LEFT_OUT = ['generated', 'actions', 'routes', 'wayfinder'];
+    private const array LEFT_OUT = [
+        'generated',
+        'actions',
+        'routes',
+        'wayfinder',
+    ];
 
-    private const array SHARED = ['@components', '@layouts', '@shared'];
+    private const array SHARED = [
+        '@components',
+        '@layouts',
+        '@shared',
+    ];
 
     /**
      * The generated routes, named by route name rather than by owner, which any page may link to.
@@ -66,7 +75,10 @@ final readonly class FrontendImportValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue', '*.ts'];
+        return [
+            '*.vue',
+            '*.ts',
+        ];
     }
 
     /**
@@ -93,7 +105,11 @@ final readonly class FrontendImportValidator extends CodeValidator
 
         self::regexMatchAll(FrontendLayout::IMPORT, $file->code, $found);
 
-        return [['imports' => array_values(array_unique($found[2]))]];
+        return [
+            [
+                'imports' => array_values(array_unique($found[2])),
+            ],
+        ];
     }
 
     /**
@@ -233,7 +249,11 @@ final readonly class FrontendImportValidator extends CodeValidator
     {
         $aliases = ['@/' => self::SHELL.'/'];
 
-        foreach (['components', 'layouts', 'shared'] as $folder) {
+        foreach ([
+            'components',
+            'layouts',
+            'shared',
+        ] as $folder) {
             $aliases["@{$folder}/"] = self::SHELL.'/'.$folder.'/';
         }
 
@@ -259,7 +279,12 @@ final readonly class FrontendImportValidator extends CodeValidator
             ? FrontendLayout::joined(dirname($file), $specifier)
             : self::unaliased($specifier, $aliases);
 
-        foreach ($base === null ? [] : [$base, "{$base}.ts", "{$base}.vue", "{$base}/index.ts"] as $candidate) {
+        foreach ($base === null ? [] : [
+            $base,
+            "{$base}.ts",
+            "{$base}.vue",
+            "{$base}/index.ts",
+        ] as $candidate) {
             if (isset($imports[$candidate])) {
                 return $candidate;
             }
@@ -345,7 +370,12 @@ final readonly class FrontendImportValidator extends CodeValidator
      */
     private static function findingOf(string $type, string $file, string $text, string $domain = ''): array
     {
-        return ['kind' => $type, 'file' => $file, 'text' => $text, 'domain' => $domain];
+        return [
+            'kind' => $type,
+            'file' => $file,
+            'text' => $text,
+            'domain' => $domain,
+        ];
     }
 
     /**
@@ -655,7 +685,119 @@ final readonly class FrontendImportValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('core use keeps a file in core and a domain only import is reported', ['tests/Fixtures/CoreCodeOfOneDomain'], [['kind' => 'core-of-one-domain', 'file' => 'resources/js/shared/onlyImported.ts', 'text' => 'resources/js/shared/onlyImported.ts is imported only by the domain Importer: move it there', 'domain' => 'Importer']], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'), ['importer' => 'domain/Importer/resources/js'])), new FixtureCase('reaching into a domain and reading its output are refused', ['tests/Fixtures/FrontendBoundary'], [['kind' => 'layout', 'file' => 'domain/ImportedDomain/resources/js/PrivatePanel.vue', 'text' => 'domain/ImportedDomain/resources/js/PrivatePanel.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/', 'domain' => ''], ['kind' => 'layout', 'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue', 'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/', 'domain' => ''], ['kind' => 'layout', 'file' => 'resources/js/pages/Home.vue', 'text' => 'resources/js/pages/Home.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/', 'domain' => ''], ['kind' => 'boundary', 'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue', 'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: ../../../../ImportedDomain/resources/js/PrivatePanel.vue: a relative path leaves the domain', 'domain' => ''], ['kind' => 'boundary', 'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue', 'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: @/generated/types/core: the shell (@/) is not a domain\'s to import', 'domain' => ''], ['kind' => 'boundary', 'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue', 'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: @domain/imported-domain/pages/PrivatePanel.vue: another domain\'s files (@domain/imported-domain)', 'domain' => ''], ['kind' => 'boundary', 'file' => 'resources/js/pages/Home.vue', 'text' => 'resources/js/pages/Home.vue: @domain/importing-domain/pages/ImportPage.vue: core reaches into a domain\'s files (@domain/importing-domain); use its exports folder', 'domain' => ''], ['kind' => 'boundary', 'file' => 'resources/js/pages/Home.vue', 'text' => 'resources/js/pages/Home.vue: @generated/types/importing-domain: core reads a domain\'s generated types (@generated/types/importing-domain)', 'domain' => '']], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/FrontendBoundary'), ['importing-domain' => 'domain/ImportingDomain/resources/js', 'imported-domain' => 'domain/ImportedDomain/resources/js'])), new FixtureCase('a stray file a partial of another page and a component of one page are caught', ['tests/Fixtures/FrontendLayout'], [['kind' => 'layout', 'file' => 'resources/js/components/lonely/Lonely.vue', 'text' => 'resources/js/components/lonely/Lonely.vue is used by resources/js/pages/home/ alone: make it a partial of that page', 'domain' => ''], ['kind' => 'layout', 'file' => 'resources/js/library/OldButton.ts', 'text' => 'resources/js/library/OldButton.ts belongs in a component type folder or in shared/', 'domain' => ''], ['kind' => 'layout', 'file' => 'resources/js/loose/Stray.vue', 'text' => 'resources/js/loose/Stray.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/', 'domain' => ''], ['kind' => 'layout', 'file' => 'resources/js/pages/home/Home.vue', 'text' => 'resources/js/pages/home/Home.vue imports the partial resources/js/pages/away/partials/Secret.vue of another page', 'domain' => ''], ['kind' => 'unimported-page', 'file' => 'resources/js/pages/away/Away.vue', 'text' => 'resources/js/pages/away/Away.vue is no page a controller renders, and no code imports it', 'domain' => ''], ['kind' => 'unimported-page', 'file' => 'resources/js/pages/home/Home.vue', 'text' => 'resources/js/pages/home/Home.vue is no page a controller renders, and no code imports it', 'domain' => '']], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/FrontendLayout'), [])), new FixtureCase('an orphan page file is caught and an imported child and a registered file are not', ['tests/Fixtures/PageOwners'], [['kind' => 'unimported-page', 'file' => 'resources/js/pages/sample/Orphan.vue', 'text' => 'resources/js/pages/sample/Orphan.vue is no page a controller renders, and no code imports it', 'domain' => ''], ['kind' => 'unimported-page', 'file' => 'resources/js/pages/sample/Registered.vue', 'text' => 'resources/js/pages/sample/Registered.vue is no page a controller renders, and no code imports it', 'domain' => '']], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/PageOwners'), []))];
+                return [
+                    new FixtureCase('core use keeps a file in core and a domain only import is reported', ['tests/Fixtures/CoreCodeOfOneDomain'], [[
+                        'kind' => 'core-of-one-domain',
+                        'file' => 'resources/js/shared/onlyImported.ts',
+                        'text' => 'resources/js/shared/onlyImported.ts is imported only by the domain Importer: move it there',
+                        'domain' => 'Importer',
+                    ]], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'), ['importer' => 'domain/Importer/resources/js'])),
+                    new FixtureCase('reaching into a domain and reading its output are refused', ['tests/Fixtures/FrontendBoundary'], [
+                        [
+                            'kind' => 'layout',
+                            'file' => 'domain/ImportedDomain/resources/js/PrivatePanel.vue',
+                            'text' => 'domain/ImportedDomain/resources/js/PrivatePanel.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'layout',
+                            'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                            'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'layout',
+                            'file' => 'resources/js/pages/Home.vue',
+                            'text' => 'resources/js/pages/Home.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'boundary',
+                            'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                            'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: ../../../../ImportedDomain/resources/js/PrivatePanel.vue: a relative path leaves the domain',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'boundary',
+                            'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                            'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: @/generated/types/core: the shell (@/) is not a domain\'s to import',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'boundary',
+                            'file' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                            'text' => 'domain/ImportingDomain/resources/js/pages/ImportPage.vue: @domain/imported-domain/pages/PrivatePanel.vue: another domain\'s files (@domain/imported-domain)',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'boundary',
+                            'file' => 'resources/js/pages/Home.vue',
+                            'text' => 'resources/js/pages/Home.vue: @domain/importing-domain/pages/ImportPage.vue: core reaches into a domain\'s files (@domain/importing-domain); use its exports folder',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'boundary',
+                            'file' => 'resources/js/pages/Home.vue',
+                            'text' => 'resources/js/pages/Home.vue: @generated/types/importing-domain: core reads a domain\'s generated types (@generated/types/importing-domain)',
+                            'domain' => '',
+                        ],
+                    ], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/FrontendBoundary'), [
+                        'importing-domain' => 'domain/ImportingDomain/resources/js',
+                        'imported-domain' => 'domain/ImportedDomain/resources/js',
+                    ])),
+                    new FixtureCase('a stray file a partial of another page and a component of one page are caught', ['tests/Fixtures/FrontendLayout'], [
+                        [
+                            'kind' => 'layout',
+                            'file' => 'resources/js/components/lonely/Lonely.vue',
+                            'text' => 'resources/js/components/lonely/Lonely.vue is used by resources/js/pages/home/ alone: make it a partial of that page',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'layout',
+                            'file' => 'resources/js/library/OldButton.ts',
+                            'text' => 'resources/js/library/OldButton.ts belongs in a component type folder or in shared/',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'layout',
+                            'file' => 'resources/js/loose/Stray.vue',
+                            'text' => 'resources/js/loose/Stray.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'layout',
+                            'file' => 'resources/js/pages/home/Home.vue',
+                            'text' => 'resources/js/pages/home/Home.vue imports the partial resources/js/pages/away/partials/Secret.vue of another page',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'unimported-page',
+                            'file' => 'resources/js/pages/away/Away.vue',
+                            'text' => 'resources/js/pages/away/Away.vue is no page a controller renders, and no code imports it',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'unimported-page',
+                            'file' => 'resources/js/pages/home/Home.vue',
+                            'text' => 'resources/js/pages/home/Home.vue is no page a controller renders, and no code imports it',
+                            'domain' => '',
+                        ],
+                    ], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/FrontendLayout'), [])),
+                    new FixtureCase('an orphan page file is caught and an imported child and a registered file are not', ['tests/Fixtures/PageOwners'], [
+                        [
+                            'kind' => 'unimported-page',
+                            'file' => 'resources/js/pages/sample/Orphan.vue',
+                            'text' => 'resources/js/pages/sample/Orphan.vue is no page a controller renders, and no code imports it',
+                            'domain' => '',
+                        ],
+                        [
+                            'kind' => 'unimported-page',
+                            'file' => 'resources/js/pages/sample/Registered.vue',
+                            'text' => 'resources/js/pages/sample/Registered.vue is no page a controller renders, and no code imports it',
+                            'domain' => '',
+                        ],
+                    ], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/PageOwners'), [])),
+                ];
             }
 
             #[TimeLimit(seconds: 10, reason: 'It reads every script file of the shell and the domains.')]
@@ -686,11 +828,26 @@ final readonly class FrontendImportValidator extends CodeValidator
                 $imports = array_map(fn (array $fault) => array_slice(explode(': ', $fault['text']), 0, 2), $found);
 
                 $this->assertSame([
-                    ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '../../../../ImportedDomain/resources/js/PrivatePanel.vue'],
-                    ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '@/generated/types/core'],
-                    ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '@domain/imported-domain/pages/PrivatePanel.vue'],
-                    ['resources/js/pages/Home.vue', '@domain/importing-domain/pages/ImportPage.vue'],
-                    ['resources/js/pages/Home.vue', '@generated/types/importing-domain'],
+                    [
+                        'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                        '../../../../ImportedDomain/resources/js/PrivatePanel.vue',
+                    ],
+                    [
+                        'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                        '@/generated/types/core',
+                    ],
+                    [
+                        'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
+                        '@domain/imported-domain/pages/PrivatePanel.vue',
+                    ],
+                    [
+                        'resources/js/pages/Home.vue',
+                        '@domain/importing-domain/pages/ImportPage.vue',
+                    ],
+                    [
+                        'resources/js/pages/Home.vue',
+                        '@generated/types/importing-domain',
+                    ],
                 ], $imports);
             }
         };

@@ -16,7 +16,9 @@ final readonly class BookendsDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            optional: [TestDomain::class],
+            optional: [
+                TestDomain::class,
+            ],
         );
     }
 

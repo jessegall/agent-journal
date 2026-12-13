@@ -36,7 +36,12 @@ final readonly class AffectedTestPicker
     /**
      * The folders whose PHP files are read for the classes they declare and name.
      */
-    private const array CODE_FOLDERS = ['app', 'database', 'domain', 'tests'];
+    private const array CODE_FOLDERS = [
+        'app',
+        'database',
+        'domain',
+        'tests',
+    ];
 
     private const string TEST_FILE_ENDING = 'Test.php';
 
@@ -79,8 +84,14 @@ final readonly class AffectedTestPicker
                 $classes,
             ))), $reached));
 
-            $reached = [...$reached, ...$users];
-            $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $index['tests'])];
+            $reached = [
+                ...$reached,
+                ...$users,
+            ];
+            $ranked = [
+                ...$ranked,
+                ...$this->rankedAmong($users, $step, $classes, $index['tests']),
+            ];
             $classes = $this->classesDeclaredIn($users, $results, $index['links']);
         }
 
@@ -154,7 +165,10 @@ final readonly class AffectedTestPicker
                     $linked = explode(' ', substr($result, strlen(CodeReferenceScan::LINKS)));
 
                     foreach ($linked as $class) {
-                        $links[$class] = [...$links[$class] ?? [], ...array_diff($linked, [$class])];
+                        $links[$class] = [
+                            ...$links[$class] ?? [],
+                            ...array_diff($linked, [$class]),
+                        ];
                     }
                 }
             }
@@ -243,7 +257,11 @@ final readonly class AffectedTestPicker
      */
     private function testFileOf(array $found): array
     {
-        $test = ['class' => '', 'methods' => [], 'names' => []];
+        $test = [
+            'class' => '',
+            'methods' => [],
+            'names' => [],
+        ];
 
         foreach ($found as $result) {
             if ($test['class'] === '' && str_starts_with($result, CodeReferenceScan::DECLARES)) {
@@ -286,8 +304,14 @@ final readonly class AffectedTestPicker
             }
         }
 
-        usort($ranked, fn (array $first, array $second) => [$second['connections'], $first['file']]
-            <=> [$first['connections'], $second['file']]);
+        usort($ranked, fn (array $first, array $second) => [
+            $second['connections'],
+            $first['file'],
+        ]
+            <=> [
+                $first['connections'],
+                $second['file'],
+            ]);
 
         return $ranked;
     }

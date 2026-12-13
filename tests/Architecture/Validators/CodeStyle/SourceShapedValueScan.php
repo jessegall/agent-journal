@@ -58,7 +58,10 @@ final readonly class SourceShapedValueScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $assigned = [];
-            $findings = [...$findings, ...self::linesIn($function->getStmts() ?? [], $assigned)];
+            $findings = [
+                ...$findings,
+                ...self::linesIn($function->getStmts() ?? [], $assigned),
+            ];
         }
 
         return $findings;
@@ -81,7 +84,10 @@ final readonly class SourceShapedValueScan extends CodeValidator
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
                 $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
-                $lines = [...$lines, ...self::linesIn($children, $assigned)];
+                $lines = [
+                    ...$lines,
+                    ...self::linesIn($children, $assigned),
+                ];
             }
 
             if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)) {
@@ -194,13 +200,23 @@ final readonly class SourceShapedValueScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
+                return [
+                    new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [
+                        12,
+                        13,
+                        17,
+                        18,
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for callers that reshape method results.')]
             public function test_method_results_are_shaped_where_they_are_returned(): void
             {
-                $findings = CodeValidatorRegistry::findingsInFolders(SourceShapedValueScan::class, [app_path(), ...DomainFileReader::domainCode()]);
+                $findings = CodeValidatorRegistry::findingsInFolders(SourceShapedValueScan::class, [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ]);
                 $locations = [];
 
                 foreach ($findings as $path => $lines) {
@@ -216,7 +232,12 @@ final readonly class SourceShapedValueScan extends CodeValidator
             {
                 $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
 
-                $this->assertSame([12, 13, 17, 18], CodeValidatorRegistry::findings(SourceShapedValueScan::class, [$path]));
+                $this->assertSame([
+                    12,
+                    13,
+                    17,
+                    18,
+                ], CodeValidatorRegistry::findings(SourceShapedValueScan::class, [$path]));
             }
         };
     }

@@ -64,7 +64,10 @@ final readonly class ComparedValueScan extends CodeValidator
                 $value = self::valueOf($compared);
 
                 if ($value !== null) {
-                    $found[] = ['line' => $compared->getStartLine(), 'value' => $value];
+                    $found[] = [
+                        'line' => $compared->getStartLine(),
+                        'value' => $value,
+                    ];
                 }
             }
         }
@@ -81,7 +84,10 @@ final readonly class ComparedValueScan extends CodeValidator
     {
         return match (true) {
             $node instanceof Identical, $node instanceof NotIdentical,
-            $node instanceof Equal, $node instanceof NotEqual => [$node->left, $node->right],
+            $node instanceof Equal, $node instanceof NotEqual => [
+                $node->left,
+                $node->right,
+            ],
             $node instanceof Instanceof_ => [$node->class],
             $node instanceof Switch_ => array_values(array_filter(array_map(fn (Node\Stmt\Case_ $case) => $case->cond, $node->cases))),
             $node instanceof Match_ => array_merge(...array_map(fn (Node\MatchArm $arm) => $arm->conds ?? [], $node->arms)),
@@ -135,7 +141,36 @@ final readonly class ComparedValueScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']])];
+                return [
+                    new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [
+                        [
+                            'line' => 18,
+                            'value' => 'claude.stream-json',
+                        ],
+                        [
+                            'line' => 24,
+                            'value' => 'codex',
+                        ],
+                        [
+                            'line' => 31,
+                            'value' => 'App\Drivers\Claude\Hooks',
+                        ],
+                    ]),
+                    new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [
+                        [
+                            'line' => 18,
+                            'value' => 'claude.stream-json',
+                        ],
+                        [
+                            'line' => 24,
+                            'value' => 'codex',
+                        ],
+                        [
+                            'line' => 31,
+                            'value' => 'App\Drivers\Claude\Hooks',
+                        ],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
@@ -144,14 +179,21 @@ final readonly class ComparedValueScan extends CodeValidator
 
             public function test_no_code_validations_which_driver_it_runs_on(): void
             {
-                $this->assertNoResults($this->validatesIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
+                $this->assertNoResults($this->validatesIn([
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ]), self::HOW_TO_FIX);
             }
 
             public function test_a_validation_by_label_key_or_class_is_found_and_matching_two_records_passes(): void
             {
                 $fixture = self::FIXTURES.'/Greeting.php';
 
-                $this->assertSame(["{$fixture}:18", "{$fixture}:24", "{$fixture}:31"], $this->validatesIn([base_path(self::FIXTURES)]));
+                $this->assertSame([
+                    "{$fixture}:18",
+                    "{$fixture}:24",
+                    "{$fixture}:31",
+                ], $this->validatesIn([base_path(self::FIXTURES)]));
             }
 
             /**
@@ -191,17 +233,26 @@ final readonly class ComparedValueScan extends CodeValidator
                 $names = [];
                 $namespaces = [];
 
-                foreach (['Claude', 'Codex'] as $program) {
+                foreach ([
+                    'Claude',
+                    'Codex',
+                ] as $program) {
                     $folder = base_path("app/Drivers/{$program}");
 
                     $namespaces["App\\Drivers\\{$program}"] = $folder;
 
                     foreach (ParsedFile::filesMatching("{$folder}/*.php") as $file) {
-                        $names = [...$names, ...$this->identitiesOf($file)];
+                        $names = [
+                            ...$names,
+                            ...$this->identitiesOf($file),
+                        ];
                     }
                 }
 
-                return [array_values(array_unique($names)), $namespaces];
+                return [
+                    array_values(array_unique($names)),
+                    $namespaces,
+                ];
             }
 
             /**
@@ -218,7 +269,10 @@ final readonly class ComparedValueScan extends CodeValidator
                         $words[] = $class::key();
                     }
 
-                    foreach (['KEY', 'PROVIDER'] as $constant) {
+                    foreach ([
+                        'KEY',
+                        'PROVIDER',
+                    ] as $constant) {
                         $name = "{$class}::{$constant}";
 
                         if (defined($name)) {

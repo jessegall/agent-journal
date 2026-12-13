@@ -34,7 +34,9 @@ final readonly class FormattedDatesValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Validators/Pages/FormattedDateArgumentScan.php')];
+        return [
+            base_path('tests/Architecture/Validators/Pages/FormattedDateArgumentScan.php'),
+        ];
     }
 
     #[Override]
@@ -73,13 +75,20 @@ final readonly class FormattedDatesValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
+                return [
+                    new FixtureCase('a date formatted before a value is built is listed', [
+                        'tests/Fixtures/FormattedDates/DatedValue.php',
+                        'tests/Fixtures/FormattedDates',
+                    ], ['tests/Fixtures/FormattedDates/DatedValue.php:24']),
+                ];
             }
 
             public function test_a_date_formatted_before_a_value_is_built_is_listed(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/FormattedDates/DatedValue.php:24'],
+                    [
+                        'tests/Fixtures/FormattedDates/DatedValue.php:24',
+                    ],
                     self::locationsIn([base_path('tests/Fixtures/FormattedDates')]),
                 );
             }

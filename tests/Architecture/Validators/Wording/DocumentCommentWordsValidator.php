@@ -81,7 +81,11 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
             $description = self::descriptionOf((string) $node->getDocComment()?->getText());
 
             foreach (self::faultsOf($description) as $fault) {
-                $facts[] = ['path' => $relative, 'line' => $node->getStartLine(), 'fault' => $fault];
+                $facts[] = [
+                    'path' => $relative,
+                    'line' => $node->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -189,7 +193,9 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a metaphor word and a long description are found, a plain one is not',
-                        ['tests/Fixtures/DocCommentWords'],
+                        [
+                            'tests/Fixtures/DocCommentWords',
+                        ],
                         [
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"hears\"",
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"tells\"",

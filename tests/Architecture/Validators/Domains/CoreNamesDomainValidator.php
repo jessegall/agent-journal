@@ -47,7 +47,9 @@ final readonly class CoreNamesDomainValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/CoreDomainText.php')];
+        return [
+            base_path('tests/Architecture/Support/CoreDomainText.php'),
+        ];
     }
 
     /**
@@ -110,7 +112,26 @@ final readonly class CoreNamesDomainValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('core names no domain', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], ['tests/Fixtures/CoreDomainText/app/Support/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files']), new FixtureCase('a domain name is reported in core and its relation api and skipped in composition and generated caches', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], ['tests/Fixtures/CoreDomainText/app/Support/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files'])];
+                return [
+                    new FixtureCase('core names no domain', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], [
+                        'tests/Fixtures/CoreDomainText/app/Support/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                    ]),
+                    new FixtureCase('a domain name is reported in core and its relation api and skipped in composition and generated caches', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], [
+                        'tests/Fixtures/CoreDomainText/app/Support/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                        'tests/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files',
+                    ]),
+                ];
             }
         };
     }

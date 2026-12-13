@@ -33,22 +33,63 @@ final readonly class StateEffectScan extends CodeValidator
      * Method names that run, write, send or start, on any receiver.
      */
     private const array METHODS = [
-        'run', 'runGuarded', 'dispatch', 'dispatchSync', 'dispatchNow', 'save', 'saveQuietly', 'update', 'create',
-        'delete', 'forceDelete', 'insert', 'upsert', 'increment', 'decrement', 'push', 'pushOn', 'later', 'put',
-        'append', 'prepend', 'store', 'storeAs', 'raise', 'start',
+        'run',
+        'runGuarded',
+        'dispatch',
+        'dispatchSync',
+        'dispatchNow',
+        'save',
+        'saveQuietly',
+        'update',
+        'create',
+        'delete',
+        'forceDelete',
+        'insert',
+        'upsert',
+        'increment',
+        'decrement',
+        'push',
+        'pushOn',
+        'later',
+        'put',
+        'append',
+        'prepend',
+        'store',
+        'storeAs',
+        'raise',
+        'start',
     ];
 
     /**
      * Classes whose static calls only build a value, which changes nothing.
      */
-    private const array VALUE_CLASSES = ['PhpOption\\None', 'PhpOption\\Some', 'None', 'Some'];
+    private const array VALUE_CLASSES = [
+        'PhpOption\\None',
+        'PhpOption\\Some',
+        'None',
+        'Some',
+    ];
 
     /**
      * Functions that write files, start processes or send events.
      */
     private const array FUNCTIONS = [
-        'file_put_contents', 'fwrite', 'unlink', 'rename', 'mkdir', 'rmdir', 'copy', 'touch', 'exec', 'shell_exec',
-        'system', 'passthru', 'proc_open', 'popen', 'event', 'dispatch',
+        'file_put_contents',
+        'fwrite',
+        'unlink',
+        'rename',
+        'mkdir',
+        'rmdir',
+        'copy',
+        'touch',
+        'exec',
+        'shell_exec',
+        'system',
+        'passthru',
+        'proc_open',
+        'popen',
+        'event',
+        'dispatch',
     ];
 
     // ----------[ Rule ]----------
@@ -163,13 +204,25 @@ final readonly class StateEffectScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
+                return [
+                    new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], [
+                        '26 RunsTheBus::onStopRequested calls run',
+                        '21 WritesARecord::onStopRequested calls save',
+                    ]),
+                    new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], [
+                        '26 RunsTheBus::onStopRequested calls run',
+                        '21 WritesARecord::onStopRequested calls save',
+                    ]),
+                ];
             }
 
             /**
              * Where the states live: Core's areas and every domain's code.
              */
-            private const array STATE_FOLDERS = ['app', 'domain/*/src'];
+            private const array STATE_FOLDERS = [
+                'app',
+                'domain/*/src',
+            ];
 
             private const string FIXTURES = 'tests/Fixtures/Hooks/StateEffects';
 

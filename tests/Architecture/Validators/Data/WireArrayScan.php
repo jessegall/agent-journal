@@ -58,7 +58,10 @@ final readonly class WireArrayScan extends CodeValidator
             $target = $argument instanceof Node\Arg ? self::targetOf($argument->getAttribute('parent')) : null;
 
             if ($target !== null) {
-                $results[] = ['line' => $call->getStartLine(), 'target' => $target];
+                $results[] = [
+                    'line' => $call->getStartLine(),
+                    'target' => $target,
+                ];
             }
         }
 
@@ -101,7 +104,18 @@ final readonly class WireArrayScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];
+                return [
+                    new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [
+                        [
+                            'line' => 18,
+                            'target' => 'JsonResponse',
+                        ],
+                        [
+                            'line' => 23,
+                            'target' => 'ToolResult::succeeded',
+                        ],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = "Hand the Data itself; the response or the tool result turns it into an array:\n";
@@ -110,7 +124,10 @@ final readonly class WireArrayScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(WireArrayScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $calls) {
+                foreach (CodeValidatorRegistry::findingsInFolders(WireArrayScan::class, [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ]) as $path => $calls) {
                     foreach ($calls as $call) {
                         $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['target']}";
                     }

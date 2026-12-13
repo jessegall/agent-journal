@@ -25,7 +25,11 @@ final readonly class ComposeCredentialValidator extends CodeValidator
     /**
      * What only the credential service may hold: its settings file, its key and its volume.
      */
-    private const array CREDENTIAL_HOLDINGS = ['.credentials.env', 'INTEGRATION_CREDENTIALS_KEY', 'credentials-data:'];
+    private const array CREDENTIAL_HOLDINGS = [
+        '.credentials.env',
+        'INTEGRATION_CREDENTIALS_KEY',
+        'credentials-data:',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -44,7 +48,9 @@ final readonly class ComposeCredentialValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['compose*.yaml'];
+        return [
+            'compose*.yaml',
+        ];
     }
 
     /**
@@ -53,7 +59,10 @@ final readonly class ComposeCredentialValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('compose.yaml'), base_path('compose.override.yaml')];
+        return [
+            base_path('compose.yaml'),
+            base_path('compose.override.yaml'),
+        ];
     }
 
     /**
@@ -108,7 +117,12 @@ final readonly class ComposeCredentialValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
+                return [
+                    new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], [
+                        'queue	holds what only the credential service may hold',
+                        'worker	holds what only the credential service may hold',
+                    ]),
+                ];
             }
         };
     }

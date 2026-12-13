@@ -26,10 +26,18 @@ final readonly class PagerMetadataScan implements FileScan
 {
     private const string OWNER = 'app/Deprecated/Http/Pages/ListPage/Data/ListPagePagerData.php';
 
-    private const array PAGE_METHODS = ['currentPage', 'lastPage'];
+    private const array PAGE_METHODS = [
+        'currentPage',
+        'lastPage',
+    ];
 
     private const array PAGER_KEYS = [
-        'next_page_url', 'prev_page_url', 'first_page_url', 'last_page_url', 'last_page', 'current_page',
+        'next_page_url',
+        'prev_page_url',
+        'first_page_url',
+        'last_page_url',
+        'last_page',
+        'current_page',
     ];
 
     #[Override]

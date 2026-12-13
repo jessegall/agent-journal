@@ -114,7 +114,10 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
      */
     private static function hasThrowOnlyBranches(If_ $branch): bool
     {
-        $arms = [$branch->stmts, ...array_map(fn (Node $arm) => $arm->stmts, $branch->elseifs)];
+        $arms = [
+            $branch->stmts,
+            ...array_map(fn (Node $arm) => $arm->stmts, $branch->elseifs),
+        ];
 
         if ($branch->else !== null) {
             $arms[] = $branch->else->stmts;
@@ -149,20 +152,32 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Fixtures/ThrowOnlyGuards'], ['Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted', 'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow'])];
+                return [
+                    new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Fixtures/ThrowOnlyGuards'], [
+                        'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted',
+                        'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow',
+                    ]),
+                ];
             }
 
             public function test_a_throw_only_require_is_found_and_an_assert_and_an_replying_validation_pass(): void
             {
                 $this->assertSame(
-                    ['Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStarted', 'Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStartedNow'],
+                    [
+                        'Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStarted',
+                        'Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStartedNow',
+                    ],
                     $this->guardsIn([base_path('tests/Fixtures/ThrowOnlyGuards')]),
                 );
             }
 
             public function test_no_throw_only_method_of_the_core_or_the_domains_is_named_as_a_guard(): void
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Support')];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                    base_path('tests/Support'),
+                ];
 
                 $this->assertNoResults($this->guardsIn($folders));
             }

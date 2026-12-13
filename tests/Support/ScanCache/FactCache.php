@@ -113,7 +113,10 @@ final class FactCache
 
         if (! self::isShared()) {
             foreach ($values as $hash => $fields) {
-                self::$memory[$hash] = [...self::$memory[$hash] ?? [], ...$fields];
+                self::$memory[$hash] = [
+                    ...self::$memory[$hash] ?? [],
+                    ...$fields,
+                ];
             }
 
             return;
@@ -283,7 +286,10 @@ final class FactCache
             $connection = config('database.redis.cache');
 
             $connections = [
-                self::CONNECTION => [...$connection, 'database' => self::DATABASE],
+                self::CONNECTION => [
+                    ...$connection,
+                    'database' => self::DATABASE,
+                ],
                 'options' => config('database.redis.options', []),
             ];
 

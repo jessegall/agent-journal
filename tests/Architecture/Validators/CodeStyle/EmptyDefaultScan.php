@@ -22,9 +22,22 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<string> */
 final readonly class EmptyDefaultScan extends CodeValidator
 {
-    private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];
+    private const array INPUT_FUNCTIONS = [
+        'file_get_contents',
+        'fgets',
+        'getenv',
+        'json_decode',
+        'parse_ini_file',
+    ];
 
-    private const array REQUEST_READS = ['input', 'query', 'route', 'post', 'cookie', 'header'];
+    private const array REQUEST_READS = [
+        'input',
+        'query',
+        'route',
+        'post',
+        'cookie',
+        'header',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -69,7 +82,10 @@ final readonly class EmptyDefaultScan extends CodeValidator
             $expression instanceof Scalar\Int_ => $expression->value === 0,
             $expression instanceof Scalar\Float_ => $expression->value === 0.0,
             $expression instanceof Expr\Array_ => $expression->items === [],
-            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), ['true', 'false'], true),
+            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), [
+                'true',
+                'false',
+            ], true),
             $expression instanceof Expr\New_ => $expression->args === [],
             $expression instanceof Expr\StaticCall => self::isEmptyFactory($expression),
             default => false,
@@ -83,7 +99,10 @@ final readonly class EmptyDefaultScan extends CodeValidator
     {
         return $call->class instanceof Name && $call->name instanceof Identifier
             && $call->args === [] && (in_array($call->name->toLowerString(), ['empty', 'none'], true)
-                || (in_array($call->class->getLast(), ['None', 'Optional'], true) && $call->name->toString() === 'create'));
+                || (in_array($call->class->getLast(), [
+                    'None',
+                    'Optional',
+                ], true) && $call->name->toString() === 'create'));
     }
 
     /**
@@ -175,7 +194,14 @@ final readonly class EmptyDefaultScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('the scan distinguishes internal values from request and json input', ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php'], ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:14 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:22 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:30 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:35 supplies an empty default for an internal value'])];
+                return [
+                    new FixtureCase('the scan distinguishes internal values from request and json input', ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php'], [
+                        'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:14 supplies an empty default for an internal value',
+                        'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:22 supplies an empty default for an internal value',
+                        'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:30 supplies an empty default for an internal value',
+                        'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:35 supplies an empty default for an internal value',
+                    ]),
+                ];
             }
         };
     }

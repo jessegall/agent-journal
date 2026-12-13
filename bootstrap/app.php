@@ -39,8 +39,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
 
         $middleware->web(
-            append: [ActAsSignedInUser::class, InertiaMiddleware::class, RecordActorSign::class],
-            prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
+            append: [
+                ActAsSignedInUser::class,
+                InertiaMiddleware::class,
+                RecordActorSign::class,
+            ],
+            prepend: [
+                TrimStrings::class,
+                ConvertEmptyStringsToNull::class,
+            ],
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

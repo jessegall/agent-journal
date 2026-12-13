@@ -54,7 +54,9 @@ final readonly class ServiceNamesValidator extends CodeValidator
             return [];
         }
 
-        return ["{$name}\tis named with a gerund alone; name it <Subject>Service"];
+        return [
+            "{$name}\tis named with a gerund alone; name it <Subject>Service",
+        ];
     }
 
     #[Override]
@@ -84,7 +86,9 @@ final readonly class ServiceNamesValidator extends CodeValidator
                             'tests/Fixtures/ServiceNamesValidator/app/Support/TextReading.php',
                             'tests/Fixtures/ServiceNamesValidator/app/Support/PackageService.php',
                         ],
-                        ["Hosting\tis named with a gerund alone; name it <Subject>Service"],
+                        [
+                            "Hosting\tis named with a gerund alone; name it <Subject>Service",
+                        ],
                     ),
                 ];
             }

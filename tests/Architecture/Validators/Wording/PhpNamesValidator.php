@@ -45,7 +45,9 @@ final readonly class PhpNamesValidator extends CodeValidator
     {
         $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 3));
 
-        return [DeclaredNameReader::factsIn($path, $file->statements)];
+        return [
+            DeclaredNameReader::factsIn($path, $file->statements),
+        ];
     }
 
     #[Override]

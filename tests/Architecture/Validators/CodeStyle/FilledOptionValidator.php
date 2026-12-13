@@ -374,7 +374,9 @@ final readonly class FilledOptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an Option every call fills with a Some is found, one filled otherwise somewhere passes',
-                        ['tests/Fixtures/FilledOptions'],
+                        [
+                            'tests/Fixtures/FilledOptions',
+                        ],
                         [
                             "tests/Fixtures/FilledOptions/Greeting.php:18\t"
                                 .'Tests\\Fixtures\\FilledOptions\\Greeting::__construct $sender',

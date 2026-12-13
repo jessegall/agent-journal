@@ -95,7 +95,10 @@ final class TestAlarm
             return self::DEFAULT_SECONDS;
         }
 
-        foreach ([$test->get()->method($methodName), $test->get()] as $declaration) {
+        foreach ([
+            $test->get()->method($methodName),
+            $test->get(),
+        ] as $declaration) {
             if ($declaration->hasAttribute(TimeLimit::class)) {
                 return $declaration->attribute(TimeLimit::class)->seconds;
             }

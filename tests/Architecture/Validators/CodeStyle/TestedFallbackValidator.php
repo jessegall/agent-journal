@@ -150,8 +150,14 @@ final readonly class TestedFallbackValidator extends CodeValidator
             && count($value->getArgs()) === 1;
 
         return match (true) {
-            $isGetOrElse => [$assign->var->name, $value->getArgs()[0]->value],
-            $value instanceof Coalesce => [$assign->var->name, $value->right],
+            $isGetOrElse => [
+                $assign->var->name,
+                $value->getArgs()[0]->value,
+            ],
+            $value instanceof Coalesce => [
+                $assign->var->name,
+                $value->right,
+            ],
             default => null,
         };
     }
@@ -217,9 +223,17 @@ final readonly class TestedFallbackValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a fallback the next if throws or returns on is found; a use between, or an if doing more, is not',
-                        ['tests/Fixtures/TestedFallbacks'],
-                        ["14\t\$text", "25\t\$text", "36\t\$text"],
-                        leftAfterTool: ["28\t\$text"],
+                        [
+                            'tests/Fixtures/TestedFallbacks',
+                        ],
+                        [
+                            "14\t\$text",
+                            "25\t\$text",
+                            "36\t\$text",
+                        ],
+                        leftAfterTool: [
+                            "28\t\$text",
+                        ],
                     ),
                 ];
             }

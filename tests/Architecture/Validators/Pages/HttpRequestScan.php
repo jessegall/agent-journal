@@ -33,9 +33,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HttpRequestScan extends CodeValidator
 {
-    private const array SEND_VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'send'];
+    private const array SEND_VERBS = [
+        'get',
+        'post',
+        'put',
+        'patch',
+        'delete',
+        'head',
+        'send',
+    ];
 
-    private const array THROW_VERBS = ['throw', 'throwif', 'throwunless'];
+    private const array THROW_VERBS = [
+        'throw',
+        'throwif',
+        'throwunless',
+    ];
 
     private const array CLIENT_TYPES = [
         'Illuminate\\Http\\Client\\Factory',
@@ -76,7 +88,10 @@ final readonly class HttpRequestScan extends CodeValidator
 
             foreach ($calls as $call) {
                 if (self::isRequest($call, $clientProperties, $clientMethods)) {
-                    $requests[] = [$class, $call];
+                    $requests[] = [
+                        $class,
+                        $call,
+                    ];
                 }
             }
         }
@@ -278,7 +293,50 @@ final readonly class HttpRequestScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('an inline request and a response named otherwise are caught', ['tests/Fixtures/Architecture/HttpRequests/SendsRequest.php'], [['line' => 22, 'class' => 'SendsRequest', 'method' => 'inlineRequest', 'isPrivate' => false, 'requestCount' => 1, 'variable' => null], ['line' => 27, 'class' => 'SendsRequest', 'method' => 'heldAsReply', 'isPrivate' => false, 'requestCount' => 1, 'variable' => 'reply'], ['line' => 41, 'class' => 'SendsRequest', 'method' => 'fetchStatus', 'isPrivate' => true, 'requestCount' => 1, 'variable' => 'response'], ['line' => 48, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null], ['line' => 49, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null]])];
+                return [
+                    new FixtureCase('an inline request and a response named otherwise are caught', ['tests/Fixtures/Architecture/HttpRequests/SendsRequest.php'], [
+                        [
+                            'line' => 22,
+                            'class' => 'SendsRequest',
+                            'method' => 'inlineRequest',
+                            'isPrivate' => false,
+                            'requestCount' => 1,
+                            'variable' => null,
+                        ],
+                        [
+                            'line' => 27,
+                            'class' => 'SendsRequest',
+                            'method' => 'heldAsReply',
+                            'isPrivate' => false,
+                            'requestCount' => 1,
+                            'variable' => 'reply',
+                        ],
+                        [
+                            'line' => 41,
+                            'class' => 'SendsRequest',
+                            'method' => 'fetchStatus',
+                            'isPrivate' => true,
+                            'requestCount' => 1,
+                            'variable' => 'response',
+                        ],
+                        [
+                            'line' => 48,
+                            'class' => 'SendsRequest',
+                            'method' => 'pingTwice',
+                            'isPrivate' => true,
+                            'requestCount' => 2,
+                            'variable' => null,
+                        ],
+                        [
+                            'line' => 49,
+                            'class' => 'SendsRequest',
+                            'method' => 'pingTwice',
+                            'isPrivate' => true,
+                            'requestCount' => 2,
+                            'variable' => null,
+                        ],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_MOVE = 'Build and send each of these HTTP requests in a private method of its own, '
@@ -341,7 +399,10 @@ final readonly class HttpRequestScan extends CodeValidator
             private static function requestsByFile(): array
             {
                 $requestsByFile = [];
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(HttpRequestScan::class, $folders) as $path => $requests) {
                     $requestsByFile[substr($path, strlen(base_path()) + 1)] = $requests;

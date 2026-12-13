@@ -26,7 +26,10 @@ $application = require $root.'/bootstrap/app.php';
 $application->make(Kernel::class)->bootstrap();
 
 // The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database.
-$environment = [...getenv(), 'APP_ENV' => 'testing'];
+$environment = [
+    ...getenv(),
+    'APP_ENV' => 'testing',
+];
 
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $since = null;
@@ -74,8 +77,14 @@ if ($files === []) {
     $base = $since ?? ($isWorktree ? ($git('merge-base HEAD '.escapeshellarg(baseBranchOf($git)))[0] ?? null) : null);
 
     $files = $base === null
-        ? [...$git('diff --name-only HEAD'), ...$git('ls-files --others --exclude-standard')]
-        : [...$git('diff --name-only '.escapeshellarg($base)), ...$git('ls-files --others --exclude-standard')];
+        ? [
+            ...$git('diff --name-only HEAD'),
+            ...$git('ls-files --others --exclude-standard'),
+        ]
+        : [
+            ...$git('diff --name-only '.escapeshellarg($base)),
+            ...$git('ls-files --others --exclude-standard'),
+        ];
 }
 
 $files = array_values(array_unique(array_filter($files)));

@@ -226,7 +226,10 @@ final readonly class ModelWriteRule
             }
         }
 
-        return $missing === [] ? $types : [...$types, ...self::typesIn(array_values(array_unique($missing)))];
+        return $missing === [] ? $types : [
+            ...$types,
+            ...self::typesIn(array_values(array_unique($missing))),
+        ];
     }
 
     /**
@@ -277,7 +280,10 @@ final readonly class ModelWriteRule
                 ...array_map(fn (string $trait) => $byType[$trait]['methods'] ?? [], $model['traits']),
             );
 
-            $methods[$model['type']] = [...$model['methods'], ...$traitMethods];
+            $methods[$model['type']] = [
+                ...$model['methods'],
+                ...$traitMethods,
+            ];
         }
 
         $writers = array_map(fn () => [], $methods);
@@ -325,7 +331,11 @@ final readonly class ModelWriteRule
     private static function writesOf(array $method, array $type, array $writers): array
     {
         return [
-            ...array_map(fn (array $write) => [$write['line'], $write['form'], $write['evidence']], $method['writes']),
+            ...array_map(fn (array $write) => [
+                $write['line'],
+                $write['form'],
+                $write['evidence'],
+            ], $method['writes']),
             ...self::callWrites($method, $type['type'], $writers),
         ];
     }
@@ -345,7 +355,11 @@ final readonly class ModelWriteRule
             $form = self::callForm($call['class'], $call['method'], $class, $writers);
 
             if ($form !== null) {
-                $writes[] = [$call['line'], $form, $call['evidence']];
+                $writes[] = [
+                    $call['line'],
+                    $form,
+                    $call['evidence'],
+                ];
             }
         }
 

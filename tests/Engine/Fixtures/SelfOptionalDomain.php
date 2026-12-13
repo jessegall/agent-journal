@@ -16,7 +16,9 @@ final readonly class SelfOptionalDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            optional: [SelfOptionalDomain::class],
+            optional: [
+                SelfOptionalDomain::class,
+            ],
         );
     }
 }

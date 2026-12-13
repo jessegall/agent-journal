@@ -27,7 +27,11 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
 {
     private const string ID_NAME = '/(^id$|Id$)/';
 
-    private const array RULES = [Ulid::class, Uuid::class, ExternalId::class];
+    private const array RULES = [
+        Ulid::class,
+        Uuid::class,
+        ExternalId::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -139,7 +143,12 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Fixtures/IdProperties'], ['Tests\Fixtures\IdProperties\IdWithoutRule::agentId', 'Tests\Fixtures\IdProperties\IdWithoutRule::id'])];
+                return [
+                    new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Fixtures/IdProperties'], [
+                        'Tests\Fixtures\IdProperties\IdWithoutRule::agentId',
+                        'Tests\Fixtures\IdProperties\IdWithoutRule::id',
+                    ]),
+                ];
             }
         };
     }

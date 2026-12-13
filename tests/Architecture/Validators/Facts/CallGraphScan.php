@@ -83,16 +83,31 @@ final readonly class CallGraphScan extends CodeValidator
             $to = self::targetOf($call, $types);
 
             if ($to !== null) {
-                $facts[] = ['kind' => 'edge', 'from' => $from, 'to' => $to, 'line' => $call->getStartLine()];
+                $facts[] = [
+                    'kind' => 'edge',
+                    'from' => $from,
+                    'to' => $to,
+                    'line' => $call->getStartLine(),
+                ];
             }
         }
 
         if (self::isChange($class, $method, $file)) {
-            $facts[] = ['kind' => 'change', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
+            $facts[] = [
+                'kind' => 'change',
+                'from' => $from,
+                'to' => $from,
+                'line' => $method->getStartLine(),
+            ];
         }
 
         if ($method->name->toString() === 'handle' && ParsedFile::extendsType($class, CommandHandler::class)) {
-            $facts[] = ['kind' => 'entry', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
+            $facts[] = [
+                'kind' => 'entry',
+                'from' => $from,
+                'to' => $from,
+                'line' => $method->getStartLine(),
+            ];
         }
 
         return $facts;
@@ -244,7 +259,600 @@ final readonly class CallGraphScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (1)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => '?::value', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => '?::latest', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'line' => 34], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderValidator::isDue', 'line' => 36], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\SnoozeCalculator::nextDueAt', 'line' => 40], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil', 'line' => 41], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::lineOf', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'line' => 43], ['kind' => 'entry', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'line' => 32], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderStore::newestDueAt', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 53], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'line' => 53], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'line' => 54], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive', 'line' => 55], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'line' => 56], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'line' => 57], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute', 'line' => 18], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute', 'line' => 23], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute', 'line' => 33], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Illuminate\Database\Eloquent\Model::save', 'line' => 34], ['kind' => 'change', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'line' => 31], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasRelationships::hasMany', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => '?::getAttribute', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => 'App\Deprecated\Support\Resolver\AbstractResolver::resolve', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => 'App\Deprecated\Support\Resolver\ModelResolver::one', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => '?::value', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => '?::latest', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'to' => '?::first', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => '?::value', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => '?::latest', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 16], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'line' => 16]]), new FixtureCase('no class a handler uses reads writes dispatches or keeps state (1)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => '?::value', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => '?::latest', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'line' => 34], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderValidator::isDue', 'line' => 36], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\SnoozeCalculator::nextDueAt', 'line' => 40], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil', 'line' => 41], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::lineOf', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'line' => 43], ['kind' => 'entry', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle', 'line' => 32], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'line' => 51], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderStore::newestDueAt', 'line' => 52], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent', 'line' => 53], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'line' => 53], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'line' => 54], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive', 'line' => 55], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'line' => 56], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'line' => 57], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute', 'line' => 18], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute', 'line' => 23], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue', 'line' => 28], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute', 'line' => 33], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Illuminate\Database\Eloquent\Model::save', 'line' => 34], ['kind' => 'change', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'line' => 31], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes', 'to' => 'Illuminate\Database\Eloquent\Concerns\HasRelationships::hasMany', 'line' => 42], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => '?::getAttribute', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => 'App\Deprecated\Support\Resolver\AbstractResolver::resolve', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf', 'to' => 'App\Deprecated\Support\Resolver\ModelResolver::one', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => '?::value', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => '?::latest', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 20], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'to' => '?::first', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 15], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => '?::value', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => '?::latest', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'to' => 'Illuminate\Database\Eloquent\Model::query', 'line' => 14], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'to' => 'Illuminate\Database\Eloquent\Model::getKey', 'line' => 16], ['kind' => 'edge', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf', 'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt', 'line' => 16]])];
+                return [
+                    new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (1)', ['tests/Fixtures/HandlerDependencies'], [
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => '?::value',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => '?::latest',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'line' => 34,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderValidator::isDue',
+                            'line' => 36,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\SnoozeCalculator::nextDueAt',
+                            'line' => 40,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil',
+                            'line' => 41,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::lineOf',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'line' => 43,
+                        ],
+                        [
+                            'kind' => 'entry',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'line' => 32,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderStore::newestDueAt',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 53,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'line' => 53,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'line' => 54,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive',
+                            'line' => 55,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'line' => 56,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired',
+                            'line' => 57,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute',
+                            'line' => 18,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute',
+                            'line' => 23,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute',
+                            'line' => 33,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Illuminate\Database\Eloquent\Model::save',
+                            'line' => 34,
+                        ],
+                        [
+                            'kind' => 'change',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'line' => 31,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasRelationships::hasMany',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => '?::getAttribute',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => 'App\Deprecated\Support\Resolver\AbstractResolver::resolve',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => 'App\Deprecated\Support\Resolver\ModelResolver::one',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => '?::value',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => '?::latest',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'to' => '?::first',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => '?::value',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => '?::latest',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 16,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'line' => 16,
+                        ],
+                    ]),
+                    new FixtureCase('no class a handler uses reads writes dispatches or keeps state (1)', ['tests/Fixtures/HandlerDependencies'], [
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => '?::value',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => '?::latest',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\DatabaseReminderStore::newestDueAt',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'line' => 34,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderValidator::isDue',
+                            'line' => 36,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\SnoozeCalculator::nextDueAt',
+                            'line' => 40,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil',
+                            'line' => 41,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::lineOf',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'line' => 43,
+                        ],
+                        [
+                            'kind' => 'entry',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::handle',
+                            'line' => 32,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'line' => 51,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderStore::newestDueAt',
+                            'line' => 52,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\CalendarService::moveEvent',
+                            'line' => 53,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'line' => 53,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'line' => 54,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive',
+                            'line' => 55,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'line' => 56,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\FireReminderHandler::record',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired',
+                            'line' => 57,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute',
+                            'line' => 18,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozeUntil',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute',
+                            'line' => 23,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::getAttribute',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::resource',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::isDue',
+                            'line' => 28,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasAttributes::setAttribute',
+                            'line' => 33,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Illuminate\Database\Eloquent\Model::save',
+                            'line' => 34,
+                        ],
+                        [
+                            'kind' => 'change',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'line' => 31,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes',
+                            'to' => 'Illuminate\Database\Eloquent\Concerns\HasRelationships::hasMany',
+                            'line' => 42,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderArchiver::archive',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::archive',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => '?::getAttribute',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => 'App\Deprecated\Support\Resolver\AbstractResolver::resolve',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFinder::dueAtOf',
+                            'to' => 'App\Deprecated\Support\Resolver\ModelResolver::one',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => '?::value',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => '?::latest',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderFormatter::newestLine',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 20,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'to' => '?::first',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderLabeler::labelOf',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 15,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => '?::value',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => '?::latest',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'to' => 'Illuminate\Database\Eloquent\Model::query',
+                            'line' => 14,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'to' => 'Illuminate\Database\Eloquent\Model::getKey',
+                            'line' => 16,
+                        ],
+                        [
+                            'kind' => 'edge',
+                            'from' => 'Tests\Fixtures\HandlerDependencies\ReminderSummary::lineOf',
+                            'to' => 'Tests\Fixtures\HandlerDependencies\ReminderQuery::newestDueAt',
+                            'line' => 16,
+                        ],
+                    ]),
+                ];
             }
         };
     }

@@ -37,7 +37,13 @@ final readonly class RawRecordAccess extends CodeValidator
      */
     private const string TABLE_NAME = '/^[a-z_]+( as [a-z_]+)?$/';
 
-    private const array TABLE_NAMING_CALLS = ['from', 'join', 'leftjoin', 'rightjoin', 'crossjoin'];
+    private const array TABLE_NAMING_CALLS = [
+        'from',
+        'join',
+        'leftjoin',
+        'rightjoin',
+        'crossjoin',
+    ];
 
     /**
      * The DB facade methods that read or write rows.
@@ -77,7 +83,10 @@ final readonly class RawRecordAccess extends CodeValidator
         $hasFacade = stripos($file->code, 'db') !== false;
 
         $hasTableCall = array_any(
-            ['table', ...self::TABLE_NAMING_CALLS],
+            [
+                'table',
+                ...self::TABLE_NAMING_CALLS,
+            ],
             fn (string $method) => stripos($file->code, $method) !== false,
         );
 

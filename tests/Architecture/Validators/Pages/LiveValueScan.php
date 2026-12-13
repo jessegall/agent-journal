@@ -37,11 +37,28 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class LiveValueScan extends CodeValidator
 {
-    private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
+    private const array HAND_BUILT_CALLS = [
+        'value',
+        'mark',
+        'on',
+        'resolve',
+    ];
 
-    private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
+    private const array TOKEN_FUNCTIONS = [
+        'hrtime',
+        'microtime',
+        'time',
+        'now',
+        'md5',
+        'sha1',
+        'hash',
+        'crc32',
+    ];
 
-    private const array SIBLING_TYPES = [PageResolver::class, DataResolver::class];
+    private const array SIBLING_TYPES = [
+        PageResolver::class,
+        DataResolver::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -78,27 +95,39 @@ final readonly class LiveValueScan extends CodeValidator
         $listed = $class->getMethod('liveProps');
 
         if ($listed !== null) {
-            $results[] = ['line' => $listed->getStartLine(), 'fault' => 'lists live props: type each property LiveProp'];
+            $results[] = [
+                'line' => $listed->getStartLine(),
+                'fault' => 'lists live props: type each property LiveProp',
+            ];
         }
 
         $extra = $class->getMethod('extraProps');
         $handBuilt = $extra === null ? [] : NodeIndex::find($extra->stmts ?? [], self::isHandBuiltCall(...));
 
         foreach ($handBuilt as $call) {
-            $results[] = ['line' => $call->getStartLine(), 'fault' => 'extraProps() builds a prop by hand: declare it'];
+            $results[] = [
+                'line' => $call->getStartLine(),
+                'fault' => 'extraProps() builds a prop by hand: declare it',
+            ];
         }
 
         $made = self::isPage($class) ? NodeIndex::find($class->stmts, self::isLiveValueMade(...)) : [];
 
         foreach ($made as $value) {
-            $results[] = ['line' => $value->getStartLine(), 'fault' => 'makes a LiveProp by hand: type the property LiveProp'];
+            $results[] = [
+                'line' => $value->getStartLine(),
+                'fault' => 'makes a LiveProp by hand: type the property LiveProp',
+            ];
         }
 
         $isPageCode = self::isPageObject($class) || self::isPageResolver($class);
         $tokens = $isPageCode ? NodeIndex::find($class->stmts, self::isTokenCall(...)) : [];
 
         foreach ($tokens as $call) {
-            $results[] = ['line' => $call->getStartLine(), 'fault' => 'a clock or hash token: read a domain revision'];
+            $results[] = [
+                'line' => $call->getStartLine(),
+                'fault' => 'a clock or hash token: read a domain revision',
+            ];
         }
 
         $siblings = self::isPageResolver($class) ? NodeIndex::find($class->stmts, self::invokesResolver(...)) : [];
@@ -106,14 +135,23 @@ final readonly class LiveValueScan extends CodeValidator
         foreach ($siblings as $call) {
             $fault = 'invokes a resolver of a sibling prop: declare it';
 
-            $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
+            $results[] = [
+                'line' => $call->getStartLine(),
+                'fault' => $fault,
+            ];
         }
 
-        foreach ([...self::promotedParameters($class), ...$class->getProperties()] as $property) {
+        foreach ([
+            ...self::promotedParameters($class),
+            ...$class->getProperties(),
+        ] as $property) {
             if (self::isLiveTyped($property) && ! self::namesLiveEvents($property)) {
                 $fault = 'typed LiveProp, but its #[DataResolver] names no live events';
 
-                $results[] = ['line' => $property->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $property->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -280,13 +318,41 @@ final readonly class LiveValueScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[DataResolver] names no live events']])];
+                return [
+                    new FixtureCase('a list a hand built value a made live value and a live property without events are listed', [
+                        'tests/Fixtures/LivePageProps',
+                        'tests/Fixtures/LivePageProps/HandBuiltPage.php',
+                        'tests/Fixtures/LivePageProps/ListedPage.php',
+                        'tests/Fixtures/LivePageProps/NoteWindowPage.php',
+                        'tests/Fixtures/LivePageProps/UnnamedEventsPage.php',
+                    ], [
+                        [
+                            'line' => 23,
+                            'fault' => 'extraProps() builds a prop by hand: declare it',
+                        ],
+                        [
+                            'line' => 21,
+                            'fault' => 'lists live props: type each property LiveProp',
+                        ],
+                        [
+                            'line' => 14,
+                            'fault' => 'makes a LiveProp by hand: type the property LiveProp',
+                        ],
+                        [
+                            'line' => 14,
+                            'fault' => 'typed LiveProp, but its #[DataResolver] names no live events',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_live_page_value_is_a_property_typed_live(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
             }

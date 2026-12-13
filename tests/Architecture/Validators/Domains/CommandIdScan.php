@@ -56,7 +56,10 @@ final readonly class CommandIdScan extends CodeValidator
             $name = $class->namespacedName?->toString() ?? '';
 
             if (ParsedFile::extendsType($name, Model::class) && ! $class->isAbstract()) {
-                $facts[] = ['fact' => 'model', 'class' => $name];
+                $facts[] = [
+                    'fact' => 'model',
+                    'class' => $name,
+                ];
             }
 
             if (ParsedFile::extendsType($name, Model::class)) {
@@ -64,7 +67,12 @@ final readonly class CommandIdScan extends CodeValidator
             }
 
             if (ParsedFile::matchesType($name, Command::class) && ! $class->isAbstract()) {
-                $facts[] = ['fact' => 'command', 'class' => $name, 'line' => $class->getStartLine(), 'ids' => self::idsOf($class)];
+                $facts[] = [
+                    'fact' => 'command',
+                    'class' => $name,
+                    'line' => $class->getStartLine(),
+                    'ids' => self::idsOf($class),
+                ];
             }
         }
 
@@ -84,7 +92,12 @@ final readonly class CommandIdScan extends CodeValidator
             $ids = array_values(array_filter(array_map(self::nameOf(...), $method->params), self::isIdName(...)));
 
             if (self::isScope($method) && $ids !== []) {
-                $scopes[] = ['fact' => 'scope', 'class' => "{$name}::{$method->name}", 'line' => $method->getStartLine(), 'ids' => $ids];
+                $scopes[] = [
+                    'fact' => 'scope',
+                    'class' => "{$name}::{$method->name}",
+                    'line' => $method->getStartLine(),
+                    'ids' => $ids,
+                ];
             }
         }
 
@@ -175,7 +188,16 @@ final readonly class CommandIdScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('core writes no domain model name (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [])];
+                return [
+                    new FixtureCase('core writes no domain model name (2)', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], []),
+                    new FixtureCase('a domain model name in a core name is found (2)', [
+                        'tests/Fixtures/CoreDomainText',
+                        'tests/Fixtures/CoreDomainModelNames',
+                    ], []),
+                ];
             }
         };
     }

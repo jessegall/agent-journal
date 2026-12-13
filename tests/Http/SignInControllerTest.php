@@ -46,7 +46,10 @@ final class SignInControllerTest extends EngineTestCase
 
         $this->post('/logout');
 
-        $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/login/code');
+        $this->post('/login', [
+            'email' => 'ada@example.com',
+            'password' => 'secret-words',
+        ])->assertRedirect('/login/code');
 
         $this->assertGuest();
     }

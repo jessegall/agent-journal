@@ -76,7 +76,13 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('an abstract page object not named or placed as a layout is found', ['tests/Fixtures/PageLayoutNames'], ['12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not named a layout', '12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not in a Layouts folder', '12	Tests\Fixtures\PageLayoutNames\MisplacedPageLayout is not in a Layouts folder'])];
+                return [
+                    new FixtureCase('an abstract page object not named or placed as a layout is found', ['tests/Fixtures/PageLayoutNames'], [
+                        '12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not named a layout',
+                        '12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not in a Layouts folder',
+                        '12	Tests\Fixtures\PageLayoutNames\MisplacedPageLayout is not in a Layouts folder',
+                    ]),
+                ];
             }
 
             public function test_an_abstract_page_object_not_named_or_placed_as_a_layout_is_found(): void

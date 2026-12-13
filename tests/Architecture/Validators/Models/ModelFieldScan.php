@@ -140,14 +140,22 @@ final readonly class ModelFieldScan extends CodeValidator
                     $model = self::modelOf($expression, $models);
 
                     if ($model !== null) {
-                        $reads[] = [$model, self::WHOLE_MODEL, $argument->getStartLine()];
+                        $reads[] = [
+                            $model,
+                            self::WHOLE_MODEL,
+                            $argument->getStartLine(),
+                        ];
                     }
 
                     foreach (NodeIndex::findInstanceOf([$expression], PropertyFetch::class) as $fetch) {
                         $model = self::modelOf($fetch->var, $models);
 
                         if ($model !== null && $fetch->name instanceof Identifier) {
-                            $reads[] = [$model, $fetch->name->toString(), $argument->getStartLine()];
+                            $reads[] = [
+                                $model,
+                                $fetch->name->toString(),
+                                $argument->getStartLine(),
+                            ];
                         }
                     }
 

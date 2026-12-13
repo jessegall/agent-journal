@@ -26,9 +26,22 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DataClassScan extends CodeValidator
 {
-    private const array FOLDERS = ['Data', 'Values'];
+    private const array FOLDERS = [
+        'Data',
+        'Values',
+    ];
 
-    private const array SUPPORT_FOLDERS = ['Attributes', 'Builders', 'Casts', 'Exceptions', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
+    private const array SUPPORT_FOLDERS = [
+        'Attributes',
+        'Builders',
+        'Casts',
+        'Exceptions',
+        'Transformers',
+        'Validation',
+        'Normalizers',
+        'Mappers',
+        'Pipes',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -106,7 +119,25 @@ final readonly class DataClassScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto', 'folder' => 'Data'], ['line' => 10, 'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel', 'folder' => 'Data'], ['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel', 'folder' => 'Values']])];
+                return [
+                    new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [
+                        [
+                            'line' => 12,
+                            'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto',
+                            'folder' => 'Data',
+                        ],
+                        [
+                            'line' => 10,
+                            'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel',
+                            'folder' => 'Data',
+                        ],
+                        [
+                            'line' => 12,
+                            'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel',
+                            'folder' => 'Values',
+                        ],
+                    ]),
+                ];
             }
 
             public function test_a_plain_class_in_a_data_folder_and_any_class_in_a_values_folder_are_named(): void

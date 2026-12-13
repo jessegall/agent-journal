@@ -162,19 +162,25 @@ final class ProjectNameReader
         $pointer = $root.'/.git';
 
         if (! is_file($pointer) || ! str_contains($root, '/.journal/worktrees/')) {
-            return ['git'];
+            return [
+                'git',
+            ];
         }
 
         $metadata = trim(substr((string) file_get_contents($pointer), strlen('gitdir: ')));
 
         if (is_dir($metadata)) {
-            return ['git'];
+            return [
+                'git',
+            ];
         }
 
         $gitFolder = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
 
         if (! is_dir($gitFolder)) {
-            return ['git'];
+            return [
+                'git',
+            ];
         }
 
         return [

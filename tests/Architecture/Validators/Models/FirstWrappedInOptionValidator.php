@@ -265,8 +265,14 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a query or relation read with first() and wrapped is found, and a list or a reused local is not',
-                        ['tests/Fixtures/FirstWrappedInOption'],
-                        ["19{$fault}", "24{$fault}", "31{$fault}"],
+                        [
+                            'tests/Fixtures/FirstWrappedInOption',
+                        ],
+                        [
+                            "19{$fault}",
+                            "24{$fault}",
+                            "31{$fault}",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

@@ -24,7 +24,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ResourceBuildScan extends CodeValidator
 {
-    private const array BUILDING_METHODS = ['from', 'collect', 'factory'];
+    private const array BUILDING_METHODS = [
+        'from',
+        'collect',
+        'factory',
+    ];
 
     // ----------[ Rule ]----------
 

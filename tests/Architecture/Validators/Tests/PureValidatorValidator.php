@@ -38,12 +38,48 @@ final readonly class PureValidatorValidator extends CodeValidator
      * PHP functions that match text by a regular expression, read, write, list or state files.
      */
     private const array FORBIDDEN_FUNCTIONS = [
-        'preg_match', 'preg_match_all', 'preg_replace', 'preg_replace_callback', 'preg_split', 'preg_grep',
-        'preg_quote', 'file_get_contents', 'file', 'fopen', 'fread', 'fgets', 'glob', 'scandir', 'opendir',
-        'readdir', 'is_file', 'is_dir', 'file_exists', 'filemtime', 'filesize', 'sha1_file', 'md5_file',
-        'file_put_contents', 'fwrite', 'unlink', 'mkdir', 'rename', 'copy',
-        'token_get_all', 'class_exists', 'interface_exists', 'method_exists', 'is_a', 'is_subclass_of',
-        'call_user_func', 'call_user_func_array', 'shell_exec', 'exec', 'system', 'passthru', 'proc_open',
+        'preg_match',
+        'preg_match_all',
+        'preg_replace',
+        'preg_replace_callback',
+        'preg_split',
+        'preg_grep',
+        'preg_quote',
+        'file_get_contents',
+        'file',
+        'fopen',
+        'fread',
+        'fgets',
+        'glob',
+        'scandir',
+        'opendir',
+        'readdir',
+        'is_file',
+        'is_dir',
+        'file_exists',
+        'filemtime',
+        'filesize',
+        'sha1_file',
+        'md5_file',
+        'file_put_contents',
+        'fwrite',
+        'unlink',
+        'mkdir',
+        'rename',
+        'copy',
+        'token_get_all',
+        'class_exists',
+        'interface_exists',
+        'method_exists',
+        'is_a',
+        'is_subclass_of',
+        'call_user_func',
+        'call_user_func_array',
+        'shell_exec',
+        'exec',
+        'system',
+        'passthru',
+        'proc_open',
     ];
 
     /**
@@ -61,11 +97,24 @@ final readonly class PureValidatorValidator extends CodeValidator
      * Classes a validator may not make: each reads files, parses, reflects or runs a process.
      */
     private const array FORBIDDEN_NEW_CLASSES = [
-        'ReflectionClass', 'ReflectionMethod', 'ReflectionProperty', 'ReflectionFunction', 'ReflectionEnum',
-        'ReflectionObject', 'ReflectionNamedType', 'ReflectionParameter', 'SplFileObject', 'SplFileInfo',
-        'RecursiveDirectoryIterator', 'DirectoryIterator', 'FilesystemIterator',
-        'Symfony\\Component\\Process\\Process', 'Symfony\\Component\\Finder\\Finder',
-        'PhpParser\\ParserFactory', 'PhpParser\\NodeFinder', 'PhpParser\\NodeTraverser',
+        'ReflectionClass',
+        'ReflectionMethod',
+        'ReflectionProperty',
+        'ReflectionFunction',
+        'ReflectionEnum',
+        'ReflectionObject',
+        'ReflectionNamedType',
+        'ReflectionParameter',
+        'SplFileObject',
+        'SplFileInfo',
+        'RecursiveDirectoryIterator',
+        'DirectoryIterator',
+        'FilesystemIterator',
+        'Symfony\\Component\\Process\\Process',
+        'Symfony\\Component\\Finder\\Finder',
+        'PhpParser\\ParserFactory',
+        'PhpParser\\NodeFinder',
+        'PhpParser\\NodeTraverser',
     ];
 
     // ----------[ Rule ]----------
@@ -85,7 +134,11 @@ final readonly class PureValidatorValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('tests/Architecture'), base_path('tools/refactoring/PHP/Tools'), base_path('tools/refactoring/PHP/Steps')];
+        return [
+            base_path('tests/Architecture'),
+            base_path('tools/refactoring/PHP/Tools'),
+            base_path('tools/refactoring/PHP/Steps'),
+        ];
     }
 
     /**
@@ -264,7 +317,40 @@ final readonly class PureValidatorValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser'])];
+                return [
+                    new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Fixtures/PureValidators'], [
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()',
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()',
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser',
+                    ]),
+                    new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Fixtures/PureValidators'], [
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()',
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()',
+                        'tests/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder',
+                        'tests/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser',
+                    ]),
+                ];
             }
 
             private const string FIXTURES = 'tests/Fixtures/PureValidators';
@@ -300,7 +386,11 @@ final readonly class PureValidatorValidator extends CodeValidator
 
                 $actual = array_map(self::faultOf(...), $impure);
 
-                $this->assertSame(['file_get_contents()', 'file_put_contents()', 'new PhpParser\\ParserFactory'], $actual);
+                $this->assertSame([
+                    'file_get_contents()',
+                    'file_put_contents()',
+                    'new PhpParser\\ParserFactory',
+                ], $actual);
                 $this->assertSame([], $pure);
             }
 

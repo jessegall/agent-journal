@@ -225,7 +225,9 @@ final readonly class ToolDataValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value class built by hand is found, one built from the request is not',
-                        [self::TOOL],
+                        [
+                            self::TOOL,
+                        ],
                         [
                             self::TOOL.":18\tcommandFor() builds LabelData",
                             self::TOOL.":21\tcommandFor() builds TagNoteData",

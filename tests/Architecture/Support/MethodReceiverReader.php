@@ -19,22 +19,50 @@ final readonly class MethodReceiverReader
     /**
      * The calls on a query that answer one row.
      */
-    private const array RECORD_REPLIES = ['first', 'firstOrFail', 'sole', 'find', 'findOrFail', 'firstOr', 'firstWhere'];
+    private const array RECORD_REPLIES = [
+        'first',
+        'firstOrFail',
+        'sole',
+        'find',
+        'findOrFail',
+        'firstOr',
+        'firstWhere',
+    ];
 
     /**
      * The calls on a query that answer a collection of its rows.
      */
-    private const array RECORDS_REPLIES = ['get', 'all', 'keyBy', 'groupBy', 'cursor', 'lazy', 'findMany'];
+    private const array RECORDS_REPLIES = [
+        'get',
+        'all',
+        'keyBy',
+        'groupBy',
+        'cursor',
+        'lazy',
+        'findMany',
+    ];
 
     /**
      * The calls on the model itself that answer the same object.
      */
     private const array SAME_OBJECT = [
-        'fill', 'forceFill', 'setAttribute', 'setRawAttributes', 'refresh', 'setRelation', 'unsetRelation',
-        'syncOriginal', 'makeHidden', 'makeVisible',
+        'fill',
+        'forceFill',
+        'setAttribute',
+        'setRawAttributes',
+        'refresh',
+        'setRelation',
+        'unsetRelation',
+        'syncOriginal',
+        'makeHidden',
+        'makeVisible',
     ];
 
-    private const array SELF_QUERIES = ['newQuery', 'newModelQuery', 'query'];
+    private const array SELF_QUERIES = [
+        'newQuery',
+        'newModelQuery',
+        'query',
+    ];
 
     /**
      * @param  list<array{name: string, position: int, value: Expr|null}>  $assignments
@@ -66,7 +94,10 @@ final readonly class MethodReceiverReader
         $parameterTypes = [];
         $assignments = [];
 
-        foreach ([$method, ...$functions] as $function) {
+        foreach ([
+            $method,
+            ...$functions,
+        ] as $function) {
             foreach ($function->params as $parameter) {
                 $name = self::nameOf($parameter->var);
 
@@ -80,7 +111,11 @@ final readonly class MethodReceiverReader
             $name = self::nameOf($assign->var);
 
             if ($name !== null) {
-                $assignments[] = ['name' => $name, 'position' => $assign->getEndFilePos(), 'value' => $assign->expr];
+                $assignments[] = [
+                    'name' => $name,
+                    'position' => $assign->getEndFilePos(),
+                    'value' => $assign->expr,
+                ];
             }
         }
 
@@ -88,7 +123,11 @@ final readonly class MethodReceiverReader
             $name = self::nameOf($loop->valueVar);
 
             if ($name !== null) {
-                $assignments[] = ['name' => $name, 'position' => $loop->getStartFilePos(), 'value' => null];
+                $assignments[] = [
+                    'name' => $name,
+                    'position' => $loop->getStartFilePos(),
+                    'value' => null,
+                ];
             }
         }
 

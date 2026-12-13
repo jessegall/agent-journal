@@ -23,13 +23,32 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 {
     private const string SHELL = 'resources/js';
 
-    private const array LEFT_OUT = ['generated', 'routes', 'actions', 'wayfinder', 'testing'];
+    private const array LEFT_OUT = [
+        'generated',
+        'routes',
+        'actions',
+        'wayfinder',
+        'testing',
+    ];
 
-    private const array LEFT_OUT_NAMES = ['.test.ts', '.spec.ts', '.d.ts', 'Testing.ts'];
+    private const array LEFT_OUT_NAMES = [
+        '.test.ts',
+        '.spec.ts',
+        '.d.ts',
+        'Testing.ts',
+    ];
 
-    private const array FETCH_FILES = ['/resources/js/echo.ts', '/resources/js/composables/usePresenceHeartbeat.ts'];
+    private const array FETCH_FILES = [
+        '/resources/js/echo.ts',
+        '/resources/js/composables/usePresenceHeartbeat.ts',
+    ];
 
-    private const array NOT_HEADERS = ['if', 'while', 'for', 'switch'];
+    private const array NOT_HEADERS = [
+        'if',
+        'while',
+        'for',
+        'switch',
+    ];
 
     public const string FETCH_REQUESTS = 'page-owned requests use Inertia';
 
@@ -84,7 +103,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.js', '*.ts', '*.vue'];
+        return [
+            '*.js',
+            '*.ts',
+            '*.vue',
+        ];
     }
 
     /**
@@ -113,7 +136,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         foreach (self::scriptsOf($file->path, $file->code) as [$script, $base, $isPerInstance]) {
             foreach (self::faultsIn($file->path, $script, $isPerInstance) as [$offset, $fault]) {
-                $faults[] = [1 + substr_count($file->code, "\n", 0, $base + $offset), $fault];
+                $faults[] = [
+                    1 + substr_count($file->code, "\n", 0, $base + $offset),
+                    $fault,
+                ];
             }
         }
 
@@ -186,7 +212,13 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function scriptsOf(string $path, string $code): array
     {
         if (! str_ends_with($path, '.vue')) {
-            return [[$code, 0, false]];
+            return [
+                [
+                    $code,
+                    0,
+                    false,
+                ],
+            ];
         }
 
         self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
@@ -195,7 +227,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         foreach ($blocks as [, [$attributes], [$script, $start]]) {
             if (is_string($attributes) && is_string($script) && is_int($start)) {
-                $scripts[] = [$script, $start, self::regexMatch('~\bsetup\b~', $attributes) === 1];
+                $scripts[] = [
+                    $script,
+                    $start,
+                    self::regexMatch('~\bsetup\b~', $attributes) === 1,
+                ];
             }
         }
 
@@ -244,33 +280,59 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         $clean = self::masked($script, false);
         $bare = self::masked($script, true);
         $routers = self::routerNames($clean);
-        $faults = array_map(fn (int $offset) => [$offset, self::FETCH_REQUESTS], self::axiosImports($clean));
+        $faults = array_map(fn (int $offset) => [
+            $offset,
+            self::FETCH_REQUESTS,
+        ], self::axiosImports($clean));
 
         $others = [];
 
         if (! self::isFetchAllowed($path)) {
-            $others = [...$others, ...self::fetchCalls($bare)];
+            $others = [
+                ...$others,
+                ...self::fetchCalls($bare),
+            ];
         }
 
-        $others = [...$others, ...self::headerLiterals($clean), ...self::routerReplacements($bare, $routers)];
+        $others = [
+            ...$others,
+            ...self::headerLiterals($clean),
+            ...self::routerReplacements($bare, $routers),
+        ];
 
         if (! self::doesPathEndWith($path, self::RESOLVER_PAGES)) {
-            $others = [...$others, ...self::grownArrays($bare)];
+            $others = [
+                ...$others,
+                ...self::grownArrays($bare),
+            ];
         }
 
-        $others = [...$others, ...self::countedPages($bare), ...self::pageAddresses($clean)];
+        $others = [
+            ...$others,
+            ...self::countedPages($bare),
+            ...self::pageAddresses($clean),
+        ];
 
         if (! self::doesPathEndWith($path, self::KEYED_POST)) {
-            $others = [...$others, ...self::requestKeys($clean)];
+            $others = [
+                ...$others,
+                ...self::requestKeys($clean),
+            ];
         }
 
         if (! $isPerInstance) {
-            $others = [...$others, ...self::sharedState($bare)];
+            $others = [
+                ...$others,
+                ...self::sharedState($bare),
+            ];
         }
 
         usort($others, fn (array $first, array $second) => $first[0] <=> $second[0]);
 
-        return [...$faults, ...$others];
+        return [
+            ...$faults,
+            ...$others,
+        ];
     }
 
     /**
@@ -324,7 +386,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $offsets = self::offsetsOf('~(["\'`])(x-journal-chat-dock|x-journal-loader)\1~i', $clean);
 
-        return array_map(fn (int $offset) => [$offset, 'page reads use named props'], $offsets);
+        return array_map(fn (int $offset) => [
+            $offset,
+            'page reads use named props',
+        ], $offsets);
     }
 
     /**
@@ -347,12 +412,18 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         $objectCall = '~(?<![\w$.])Object\s*\.\s*(?:assign|defineProperty)\s*\(\s*([\w$]+)\s*[,)]~';
         $faults = [];
 
-        foreach ([$assigned, $objectCall] as $pattern) {
+        foreach ([
+            $assigned,
+            $objectCall,
+        ] as $pattern) {
             self::regexMatchAll($pattern, $bare, $found, PREG_OFFSET_CAPTURE);
 
             foreach ($found[1] as $index => [$name]) {
                 if (in_array($name, $routers, true)) {
-                    $faults[] = [$found[0][$index][1], self::ROUTER_REPLACED];
+                    $faults[] = [
+                        $found[0][$index][1],
+                        self::ROUTER_REPLACED,
+                    ];
                 }
             }
         }
@@ -376,7 +447,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         foreach ($pushes[1] as $index => [$arguments]) {
             if (self::spreadsReply($arguments)) {
-                $faults[] = [$pushes[0][$index][1], self::GROWN_ARRAY];
+                $faults[] = [
+                    $pushes[0][$index][1],
+                    self::GROWN_ARRAY,
+                ];
             }
         }
 
@@ -391,7 +465,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             ) === 1;
 
             if (! $isDeclaration && self::spreadsReply($elements)) {
-                $faults[] = [$offset, self::GROWN_ARRAY];
+                $faults[] = [
+                    $offset,
+                    self::GROWN_ARRAY,
+                ];
             }
         }
 
@@ -418,7 +495,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         $pattern = '~(?<![\w$.])(?:[\w$]+\s*\.\s*)*(?:page|cursor|offset|pageNumber|nextPage)'
             .'(?:\s*\.\s*value)*\s*\+\s*1(?![\w$.])~i';
 
-        return array_map(fn (int $offset) => [$offset, self::PAGE_COUNTED], self::offsetsOf($pattern, $bare));
+        return array_map(fn (int $offset) => [
+            $offset,
+            self::PAGE_COUNTED,
+        ], self::offsetsOf($pattern, $bare));
     }
 
     /**
@@ -428,7 +508,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $offsets = self::offsetsOf('~[?&](?:page|cursor)=~', $clean);
 
-        return array_map(fn (int $offset) => [$offset, self::PAGE_ADDRESS], $offsets);
+        return array_map(fn (int $offset) => [
+            $offset,
+            self::PAGE_ADDRESS,
+        ], $offsets);
     }
 
     /**
@@ -438,7 +521,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $offsets = self::offsetsOf('~(["\'`])idempotency-key\1~i', $clean);
 
-        return array_map(fn (int $offset) => [$offset, self::REQUEST_KEY], $offsets);
+        return array_map(fn (int $offset) => [
+            $offset,
+            self::REQUEST_KEY,
+        ], $offsets);
     }
 
     /**
@@ -483,7 +569,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             $fault = self::sharedStateFault($name, substr($bare, $offset + strlen($text)));
 
             if ($fault !== '') {
-                $faults[] = [$at, $fault];
+                $faults[] = [
+                    $at,
+                    $fault,
+                ];
             }
         }
 
@@ -549,7 +638,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
                 && ! self::isShadowed($shadows, $name, $offset);
 
             if ($isCall) {
-                $faults[] = [$offset, self::FETCH_REQUESTS];
+                $faults[] = [
+                    $offset,
+                    self::FETCH_REQUESTS,
+                ];
             }
         }
 
@@ -558,7 +650,10 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         self::regexMatchAll($windowed, $bare, $direct, PREG_OFFSET_CAPTURE);
 
         foreach ($direct[0] as [, $offset]) {
-            $faults[] = [$offset, self::FETCH_REQUESTS];
+            $faults[] = [
+                $offset,
+                self::FETCH_REQUESTS,
+            ];
         }
 
         return $faults;
@@ -588,7 +683,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
             $holdsFetch = $holdsFetch && self::holdsFetch($events, $initial[1], $offset);
 
-            $events[] = [$offset, $declared[1][$index][0], $holdsFetch];
+            $events[] = [
+                $offset,
+                $declared[1][$index][0],
+                $holdsFetch,
+            ];
         }
 
         return $events;
@@ -661,7 +760,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             $close = self::closing($bare, $open);
 
             foreach ($names[1] as $name) {
-                $shadows[] = [$name, $open, $close];
+                $shadows[] = [
+                    $name,
+                    $open,
+                    $close,
+                ];
             }
         }
 
@@ -778,7 +881,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
                 $locations = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], explode("\n", $findings));
 
                 $this->assertSame(
-                    ["{$folder}/Fetching.vue:4", "{$folder}/Header.ts:3", "{$folder}/Header.ts:5"],
+                    [
+                        "{$folder}/Fetching.vue:4",
+                        "{$folder}/Header.ts:3",
+                        "{$folder}/Header.ts:5",
+                    ],
                     $locations,
                 );
             }

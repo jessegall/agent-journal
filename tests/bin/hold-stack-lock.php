@@ -19,7 +19,9 @@ $database = new PDO(
     ),
     $environment('LOCK_DB_USERNAME'),
     $environment('LOCK_DB_PASSWORD'),
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ],
 );
 
 $database->beginTransaction();
@@ -56,11 +58,15 @@ $frames['frames'][] = [
     'subject' => null,
     'enteredAt' => new DateTimeImmutable()->format('Y-m-d\\TH:i:s.uP'),
     'values' => [
-        'tasks' => ['items' => [[
-            'taskId' => (string) $environment('LOCK_TASK_ID'),
-            'number' => (int) $environment('LOCK_TASK_NUMBER'),
-            'runNumber' => 1,
-        ]]],
+        'tasks' => [
+            'items' => [
+                [
+                    'taskId' => (string) $environment('LOCK_TASK_ID'),
+                    'number' => (int) $environment('LOCK_TASK_NUMBER'),
+                    'runNumber' => 1,
+                ],
+            ],
+        ],
     ],
 ];
 

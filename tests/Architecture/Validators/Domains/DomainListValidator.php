@@ -186,7 +186,9 @@ final readonly class DomainListValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain left out of the list and a core domain in it are found',
-                        ['tests/Fixtures/DomainList'],
+                        [
+                            'tests/Fixtures/DomainList',
+                        ],
                         [
                             "GiraffesDomain\tis not listed in config/journal.php",
                             "StablesDomain\tis a core domain, which always runs, and is listed in config/journal.php",

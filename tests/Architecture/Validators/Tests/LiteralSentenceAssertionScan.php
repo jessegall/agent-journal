@@ -246,14 +246,32 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             {
                 return [
                     new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [
-                        ['line' => 17, 'sentence' => 'The task was closed.'],
-                        ['line' => 25, 'sentence' => 'The task was closed.'],
-                        ['line' => 25, 'sentence' => 'The plan was started.'],
+                        [
+                            'line' => 17,
+                            'sentence' => 'The task was closed.',
+                        ],
+                        [
+                            'line' => 25,
+                            'sentence' => 'The task was closed.',
+                        ],
+                        [
+                            'line' => 25,
+                            'sentence' => 'The plan was started.',
+                        ],
                     ]),
                     new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [
-                        ['line' => 17, 'sentence' => 'The task was closed.'],
-                        ['line' => 25, 'sentence' => 'The task was closed.'],
-                        ['line' => 25, 'sentence' => 'The plan was started.'],
+                        [
+                            'line' => 17,
+                            'sentence' => 'The task was closed.',
+                        ],
+                        [
+                            'line' => 25,
+                            'sentence' => 'The task was closed.',
+                        ],
+                        [
+                            'line' => 25,
+                            'sentence' => 'The plan was started.',
+                        ],
                     ]),
                 ];
             }

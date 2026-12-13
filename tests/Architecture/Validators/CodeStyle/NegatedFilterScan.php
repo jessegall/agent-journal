@@ -103,7 +103,12 @@ final readonly class NegatedFilterScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a filter with a negated predicate is found', ['tests/Fixtures/NamedSteps/Filters.php'], [10, 11])];
+                return [
+                    new FixtureCase('a filter with a negated predicate is found', ['tests/Fixtures/NamedSteps/Filters.php'], [
+                        10,
+                        11,
+                    ]),
+                ];
             }
         };
     }

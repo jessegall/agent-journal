@@ -24,7 +24,10 @@ final class HookDatabase
     /**
      * @var list<string>
      */
-    private const array BASE_NAMES = [self::NAME, self::CHECKPOINT_NAME];
+    private const array BASE_NAMES = [
+        self::NAME,
+        self::CHECKPOINT_NAME,
+    ];
 
     private const string WORKTREE_BASE_PATTERN = '/^journal_hooks_test_wt_[a-z0-9]+$/';
 
@@ -81,7 +84,10 @@ final class HookDatabase
 
         $server = $database->connectUsing(
             self::BASE_VALIDATION_CONNECTION,
-            [...$database->connection()->getConfig(), 'database' => 'postgres'],
+            [
+                ...$database->connection()->getConfig(),
+                'database' => 'postgres',
+            ],
         );
 
         $exists = PostgresDatabase::existsOn(self::BASE_VALIDATION_CONNECTION, $selected);
@@ -166,7 +172,10 @@ final class HookDatabase
 
         $server = $database->connectUsing(
             self::BASE_VALIDATION_CONNECTION,
-            [...$database->connection()->getConfig(), 'database' => 'postgres'],
+            [
+                ...$database->connection()->getConfig(),
+                'database' => 'postgres',
+            ],
         );
 
         if (! PostgresDatabase::existsOn(self::BASE_VALIDATION_CONNECTION, $name)) {

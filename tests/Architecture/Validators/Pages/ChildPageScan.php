@@ -33,9 +33,19 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ChildPageScan extends CodeValidator
 {
-    private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
+    private const array SELECTED_VALUES = [
+        '{tab}',
+        '{section}',
+        '{view}',
+        '{panel}',
+    ];
 
-    private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
+    private const array ROUTE_METHODS = [
+        'get',
+        'post',
+        'match',
+        'any',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -57,16 +67,25 @@ final readonly class ChildPageScan extends CodeValidator
         $results = [];
 
         foreach (NodeIndex::find($file->statements, self::isRouteWithSelectedValue(...)) as $route) {
-            $results[] = ['line' => $route->getStartLine(), 'fault' => 'route picks what it shows from a value: give each its own child page and route'];
+            $results[] = [
+                'line' => $route->getStartLine(),
+                'fault' => 'route picks what it shows from a value: give each its own child page and route',
+            ];
         }
 
         foreach (NodeIndex::find($file->statements, self::isMisnamedPageResolver(...)) as $resolver) {
-            $results[] = ['line' => $resolver->getStartLine(), 'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver'];
+            $results[] = [
+                'line' => $resolver->getStartLine(),
+                'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver',
+            ];
         }
 
         if (self::isPageFolder($file->path)) {
             foreach (NodeIndex::find($file->statements, self::isPageReadClass(...)) as $read) {
-                $results[] = ['line' => $read->getStartLine(), 'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills'];
+                $results[] = [
+                    'line' => $read->getStartLine(),
+                    'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills',
+                ];
             }
         }
 
@@ -74,7 +93,10 @@ final readonly class ChildPageScan extends CodeValidator
 
         foreach ($targetRequests as $request) {
             foreach (NodeIndex::find($request->stmts, self::isSelfTargetIdRead(...)) as $read) {
-                $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()'];
+                $results[] = [
+                    'line' => $read->getStartLine(),
+                    'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()',
+                ];
             }
         }
 
@@ -82,12 +104,18 @@ final readonly class ChildPageScan extends CodeValidator
 
         foreach ($childPageClasses as $class) {
             foreach (NodeIndex::find($class->stmts, self::namesAnEnum(...)) as $type) {
-                $results[] = ['line' => $type->getStartLine(), 'fault' => 'a child page names an enum, a closed list: let each child page say it itself'];
+                $results[] = [
+                    'line' => $type->getStartLine(),
+                    'fault' => 'a child page names an enum, a closed list: let each child page say it itself',
+                ];
             }
         }
 
         foreach (NodeIndex::find($file->statements, self::readsSelectedTab(...)) as $read) {
-            $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads the chosen tab: make each tab a child page'];
+            $results[] = [
+                'line' => $read->getStartLine(),
+                'fault' => 'reads the chosen tab: make each tab a child page',
+            ];
         }
 
         return $results;
@@ -118,7 +146,11 @@ final readonly class ChildPageScan extends CodeValidator
     private static function isChildPageClass(Class_ $class): bool
     {
         $contracts = array_map(fn (Node\Name $contract): string => $contract->getLast(), $class->implements);
-        $isChildPageContract = array_intersect($contracts, ['ChildPage', 'ChildPageProvider', 'TabPageProvider']) !== [];
+        $isChildPageContract = array_intersect($contracts, [
+            'ChildPage',
+            'ChildPageProvider',
+            'TabPageProvider',
+        ]) !== [];
         $parent = $class->extends?->getLast() ?? '';
 
         return $isChildPageContract || str_ends_with($parent, 'ChildPage') || str_ends_with($parent, 'ShowPage');
@@ -225,7 +257,50 @@ final readonly class ChildPageScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a selected value a tab read a misnamed resolver and an enum on a child page are listed and the right ones not', ['tests/Fixtures/ChildPages', 'tests/Fixtures/ChildPages/Http/View/RecordPageRead.php', 'tests/Fixtures/ChildPages/PageResolvers.php', 'tests/Fixtures/ChildPages/PanelPages.php', 'tests/Fixtures/ChildPages/RecordRequest.php', 'tests/Fixtures/ChildPages/TargetRequests.php', 'tests/Fixtures/ChildPages/routes.php'], [['line' => 7, 'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills'], ['line' => 7, 'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver'], ['line' => 9, 'fault' => 'a child page names an enum, a closed list: let each child page say it itself'], ['line' => 9, 'fault' => 'reads the chosen tab: make each tab a child page'], ['line' => 13, 'fault' => 'reads the chosen tab: make each tab a child page'], ['line' => 7, 'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()'], ['line' => 8, 'fault' => 'route picks what it shows from a value: give each its own child page and route'], ['line' => 9, 'fault' => 'route picks what it shows from a value: give each its own child page and route']])];
+                return [
+                    new FixtureCase('a selected value a tab read a misnamed resolver and an enum on a child page are listed and the right ones not', [
+                        'tests/Fixtures/ChildPages',
+                        'tests/Fixtures/ChildPages/Http/View/RecordPageRead.php',
+                        'tests/Fixtures/ChildPages/PageResolvers.php',
+                        'tests/Fixtures/ChildPages/PanelPages.php',
+                        'tests/Fixtures/ChildPages/RecordRequest.php',
+                        'tests/Fixtures/ChildPages/TargetRequests.php',
+                        'tests/Fixtures/ChildPages/routes.php',
+                    ], [
+                        [
+                            'line' => 7,
+                            'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills',
+                        ],
+                        [
+                            'line' => 7,
+                            'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver',
+                        ],
+                        [
+                            'line' => 9,
+                            'fault' => 'a child page names an enum, a closed list: let each child page say it itself',
+                        ],
+                        [
+                            'line' => 9,
+                            'fault' => 'reads the chosen tab: make each tab a child page',
+                        ],
+                        [
+                            'line' => 13,
+                            'fault' => 'reads the chosen tab: make each tab a child page',
+                        ],
+                        [
+                            'line' => 7,
+                            'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()',
+                        ],
+                        [
+                            'line' => 8,
+                            'fault' => 'route picks what it shows from a value: give each its own child page and route',
+                        ],
+                        [
+                            'line' => 9,
+                            'fault' => 'route picks what it shows from a value: give each its own child page and route',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app, the routes and the domains.')]

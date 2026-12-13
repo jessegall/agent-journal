@@ -30,19 +30,40 @@ final readonly class RawSqlScan extends CodeValidator
      * The builder calls that take SQL text.
      */
     private const array RAW_CALLS = [
-        'whereRaw', 'orWhereRaw', 'selectRaw', 'fromRaw', 'orderByRaw', 'groupByRaw', 'havingRaw', 'orHavingRaw',
-        'whereNotRaw', 'orWhereNotRaw',
+        'whereRaw',
+        'orWhereRaw',
+        'selectRaw',
+        'fromRaw',
+        'orderByRaw',
+        'groupByRaw',
+        'havingRaw',
+        'orHavingRaw',
+        'whereNotRaw',
+        'orWhereNotRaw',
     ];
 
     /**
      * The connection calls that run the SQL text they are given, on any receiver.
      */
-    private const array STATEMENT_CALLS = ['statement', 'unprepared', 'raw'];
+    private const array STATEMENT_CALLS = [
+        'statement',
+        'unprepared',
+        'raw',
+    ];
 
     /**
      * The DB facade's calls that run SQL; a builder's select, insert, update and delete take no SQL.
      */
-    private const array FACADE_CALLS = ['statement', 'unprepared', 'raw', 'select', 'selectOne', 'insert', 'update', 'delete'];
+    private const array FACADE_CALLS = [
+        'statement',
+        'unprepared',
+        'raw',
+        'select',
+        'selectOne',
+        'insert',
+        'update',
+        'delete',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -142,7 +163,15 @@ final readonly class RawSqlScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
+                return [
+                    new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [
+                        16,
+                        22,
+                        23,
+                        24,
+                        25,
+                    ]),
+                ];
             }
 
             private const string QUERY_FOLDER = '/Models/Support/';
@@ -161,7 +190,10 @@ final readonly class RawSqlScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(RawSqlScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsInFolders(RawSqlScan::class, [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ]) as $path => $lines) {
                     $relative = self::relativeOf($path);
 
                     if (! str_contains($relative, self::QUERY_FOLDER)) {

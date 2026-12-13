@@ -98,7 +98,11 @@ final readonly class UnpackedObjectValidator extends CodeValidator
             $positions = $calls === [] ? [] : self::sharedPositions($calls);
 
             if ($positions !== []) {
-                $unpackings[] = ['method' => $method, 'positions' => $positions, 'calls' => $calls];
+                $unpackings[] = [
+                    'method' => $method,
+                    'positions' => $positions,
+                    'calls' => $calls,
+                ];
             }
         }
 
@@ -146,7 +150,10 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 
             $isClassCall = $call instanceof MethodCall
                 ? $call->var instanceof Variable && $call->var->name === 'this'
-                : $call->class instanceof Name && in_array(strtolower($call->class->toString()), ['self', 'static'], true);
+                : $call->class instanceof Name && in_array(strtolower($call->class->toString()), [
+                    'self',
+                    'static',
+                ], true);
 
             if ($isNamed && $isClassCall && ! $call->isFirstClassCallable()) {
                 $calls[] = $call;
@@ -266,8 +273,12 @@ final readonly class UnpackedObjectValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a private method handed properties of one object by every call is found',
-                        ['tests/Fixtures/UnpackedObjects/NoteWriter.php'],
-                        ["25\tlineOf() takes properties of one object"],
+                        [
+                            'tests/Fixtures/UnpackedObjects/NoteWriter.php',
+                        ],
+                        [
+                            "25\tlineOf() takes properties of one object",
+                        ],
                     ),
                 ];
             }

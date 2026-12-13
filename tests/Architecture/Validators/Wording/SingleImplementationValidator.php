@@ -206,7 +206,190 @@ final readonly class SingleImplementationValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every only implementation carries its contracts name', ['tests/Fixtures/SingleImplementations'], [['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Clock'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\FileStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Mailer', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Mailer'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger', 'implements' => ['Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware'], 'isAbstract' => false, 'line' => 12]]), new FixtureCase('an only implementation of another name is listed and named shared or other owners ones are not', ['tests/Fixtures/SingleImplementations'], [['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Clock'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\FileStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Mailer', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Mailer'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger', 'implements' => ['Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware'], 'isAbstract' => false, 'line' => 12]])];
+                return [
+                    new FixtureCase('every only implementation carries its contracts name', ['tests/Fixtures/SingleImplementations'], [
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Clock',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\FileStore',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Mailer',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                    ]),
+                    new FixtureCase('an only implementation of another name is listed and named shared or other owners ones are not', ['tests/Fixtures/SingleImplementations'], [
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'interface',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
+                            'implements' => [],
+                            'isAbstract' => false,
+                            'line' => 10,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Clock',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\FileStore',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Mailer',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                        [
+                            'type' => 'class',
+                            'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware',
+                            'implements' => [
+                                'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
+                            ],
+                            'isAbstract' => false,
+                            'line' => 12,
+                        ],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Name each class after its contract and import the contract as <Name>Contract: ';
@@ -239,7 +422,10 @@ final readonly class SingleImplementationValidator extends CodeValidator
                 foreach ($declarationsByFile as $path => $fileDeclarations) {
                     /** @var list<array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}> $fileDeclarations */
                     foreach ($fileDeclarations as $declaration) {
-                        $declarations[] = [...$declaration, 'file' => $path];
+                        $declarations[] = [
+                            ...$declaration,
+                            'file' => $path,
+                        ];
                     }
                 }
 

@@ -23,7 +23,11 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class PageComponentLoadScan extends CodeValidator
 {
-    private const array COMPONENT_FOLDERS = ['pages/', 'panels/', 'components/'];
+    private const array COMPONENT_FOLDERS = [
+        'pages/',
+        'panels/',
+        'components/',
+    ];
 
     private const string LOADER_IMPORT
         = '/import\s*\{[^}]*\b(load|loadAfter)\b[^}]*\}\s*from\s*["\']@(shared|kit)\/loaders["\']/';
@@ -59,7 +63,10 @@ final readonly class PageComponentLoadScan extends CodeValidator
             if (self::readsThroughALoader($component)) {
                 $fault = "{$path->value} reads its data through a loader: send it from the page's own resolver";
 
-                $results[] = ['line' => $path->getStartLine(), 'fault' => $fault];
+                $results[] = [
+                    'line' => $path->getStartLine(),
+                    'fault' => $fault,
+                ];
             }
         }
 
@@ -116,13 +123,24 @@ final readonly class PageComponentLoadScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
+                return [
+                    new FixtureCase('a named component that loads is listed and one that draws its props is not', [
+                        'tests/Fixtures/PageComponentLoads',
+                        'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php',
+                    ], [[
+                        'line' => 11,
+                        'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver',
+                    ]]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_component_a_page_names_reads_through_a_loader(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Send it from the page: ');
             }

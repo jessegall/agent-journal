@@ -65,7 +65,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [__DIR__.'/../Support/NameGrammar.php'];
+        return [
+            __DIR__.'/../Support/NameGrammar.php',
+        ];
     }
 
     /**
@@ -294,7 +296,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
+                return [
+                    new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: []),
+                ];
             }
         };
     }

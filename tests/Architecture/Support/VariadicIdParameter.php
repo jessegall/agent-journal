@@ -18,13 +18,27 @@ final readonly class VariadicIdParameter
     /**
      * The types an id list is declared with that the rule moves to variadic array|string.
      */
-    private const array LIST_TYPES = ['array', 'iterable', '?array', 'array|string', 'string|array', 'string|iterable',
-        'iterable|string', 'array|null', 'null|array'];
+    private const array LIST_TYPES = [
+        'array',
+        'iterable',
+        '?array',
+        'array|string',
+        'string|array',
+        'string|iterable',
+        'iterable|string',
+        'array|null',
+        'null|array',
+    ];
 
     /**
      * The types a variadic id parameter may carry.
      */
-    private const array VARIADIC_TYPES = ['array|string', 'string|array', 'string|iterable', 'iterable|string'];
+    private const array VARIADIC_TYPES = [
+        'array|string',
+        'string|array',
+        'string|iterable',
+        'iterable|string',
+    ];
 
     /**
      * Each parameter of ids the method declares the wrong way; none for a constructor, and none for a method that takes

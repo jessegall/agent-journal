@@ -37,7 +37,11 @@ final readonly class ScreenTextValidator extends CodeValidator
         'messages',
     ];
 
-    private const array SKIPPED_PATH_SEGMENTS = ['/generated/', '.test.', '/node_modules/'];
+    private const array SKIPPED_PATH_SEGMENTS = [
+        '/generated/',
+        '.test.',
+        '/node_modules/',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -56,7 +60,11 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue', '*.ts', '*.php'];
+        return [
+            '*.vue',
+            '*.ts',
+            '*.php',
+        ];
     }
 
     /**
@@ -84,7 +92,10 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         $found = match (pathinfo($file->path, PATHINFO_EXTENSION)) {
-            'vue' => [...self::inTemplate($file->code), ...self::inScript($file->code)],
+            'vue' => [
+                ...self::inTemplate($file->code),
+                ...self::inScript($file->code),
+            ],
             'ts' => self::inScript($file->code),
             default => self::inPhp($file),
         };
@@ -202,7 +213,10 @@ final readonly class ScreenTextValidator extends CodeValidator
     private static function inScript(string $source): array
     {
         $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
-        [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
+        [$code, $offset] = $hasScriptTag ? $match[1] : [
+            $source,
+            0,
+        ];
         $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
 
         self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
@@ -232,7 +246,10 @@ final readonly class ScreenTextValidator extends CodeValidator
 
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], String_::class) as $string) {
                 $texts[] = FrontendTextScan::isReadable($string->value)
-                    ? [$string->getStartLine(), FrontendTextScan::oneLine($string->value)]
+                    ? [
+                        $string->getStartLine(),
+                        FrontendTextScan::oneLine($string->value),
+                    ]
                     : null;
             }
         }
@@ -248,7 +265,10 @@ final readonly class ScreenTextValidator extends CodeValidator
         $leading = strlen($text) - strlen(ltrim($text));
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
-        return FrontendTextScan::isReadable($text) ? [$line, FrontendTextScan::oneLine($text)] : null;
+        return FrontendTextScan::isReadable($text) ? [
+            $line,
+            FrontendTextScan::oneLine($text),
+        ] : null;
     }
 
     // ----------[ Tests ]----------

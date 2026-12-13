@@ -299,8 +299,14 @@ final readonly class InlineLocalValidator extends CodeValidator
                     new FixtureCase(
                         'a local the next return or yield hands on is found; one passed as a plain argument, used twice or '
                             .'not handed on next is not',
-                        ['tests/Fixtures/InlineLocals'],
-                        ["13\t\$labels", "23\t\$titles", "32\t\$found"],
+                        [
+                            'tests/Fixtures/InlineLocals',
+                        ],
+                        [
+                            "13\t\$labels",
+                            "23\t\$titles",
+                            "32\t\$found",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

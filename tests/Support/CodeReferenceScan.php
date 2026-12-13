@@ -46,7 +46,10 @@ final readonly class CodeReferenceScan implements FileScan
     /**
      * The methods whose parameter types name what a handler or listener serves.
      */
-    private const array HANDLING_METHODS = ['handle', '__invoke'];
+    private const array HANDLING_METHODS = [
+        'handle',
+        '__invoke',
+    ];
 
     /**
      * {@inheritDoc}

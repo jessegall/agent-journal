@@ -25,7 +25,11 @@ final class ActorNameReaderTest extends EngineTestCase
 
         $this->domain(AgentsApi::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
 
-        $names = $this->app->make(ActorNameReader::class)->namesOf([$user->getKey(), $participant->getKey(), 'unknown']);
+        $names = $this->app->make(ActorNameReader::class)->namesOf([
+            $user->getKey(),
+            $participant->getKey(),
+            'unknown',
+        ]);
 
         $this->assertSame([$user->getKey() => $user->name, $participant->getKey() => 'Grace'], $names);
     }

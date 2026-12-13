@@ -81,7 +81,9 @@ final readonly class ArrayLineValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a returned array on one line, a cramped array and a split argument that fits are found',
-                        ['tests/Fixtures/ArrayLines/Lists.php'],
+                        [
+                            'tests/Fixtures/ArrayLines/Lists.php',
+                        ],
                         [
                             "17\tan array not laid out",
                             "25\tan array not laid out",

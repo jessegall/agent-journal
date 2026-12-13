@@ -90,8 +90,12 @@ final readonly class LanguageFileValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'nested keys and a broken text are found, a flat file in segments is fine',
-                        ['tests/Fixtures/LanguageFiles/lang/en'],
-                        ['tests/Fixtures/LanguageFiles/lang/en/nested.php'],
+                        [
+                            'tests/Fixtures/LanguageFiles/lang/en',
+                        ],
+                        [
+                            'tests/Fixtures/LanguageFiles/lang/en/nested.php',
+                        ],
                     ),
                 ];
             }

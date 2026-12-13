@@ -20,11 +20,26 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final readonly class HttpRequestCallScan
 {
-    private const array VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head'];
+    private const array VERBS = [
+        'get',
+        'post',
+        'put',
+        'patch',
+        'delete',
+        'head',
+    ];
 
-    private const array BODY_VERBS = ['post', 'put', 'patch', 'delete'];
+    private const array BODY_VERBS = [
+        'post',
+        'put',
+        'patch',
+        'delete',
+    ];
 
-    private const array CLIENT_TYPES = ['Factory', 'PendingRequest'];
+    private const array CLIENT_TYPES = [
+        'Factory',
+        'PendingRequest',
+    ];
 
     /**
      * @return list<MethodCall>

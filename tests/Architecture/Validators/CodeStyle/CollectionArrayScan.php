@@ -28,7 +28,10 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class CollectionArrayScan extends CodeValidator
 {
-    private const array ARRAY_CONVERSIONS = ['all', 'toArray'];
+    private const array ARRAY_CONVERSIONS = [
+        'all',
+        'toArray',
+    ];
 
     private const array COLLECTION_METHODS = [
         'array_column' => 'pluck',
@@ -64,7 +67,10 @@ final readonly class CollectionArrayScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $collections = [];
             $arrays = [];
-            $findings = [...$findings, ...self::findIn($function->getStmts() ?? [], $collections, $arrays)];
+            $findings = [
+                ...$findings,
+                ...self::findIn($function->getStmts() ?? [], $collections, $arrays),
+            ];
         }
 
         return $findings;
@@ -88,7 +94,10 @@ final readonly class CollectionArrayScan extends CodeValidator
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
                 $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
-                $findings = [...$findings, ...self::findIn($children, $collections, $arrays)];
+                $findings = [
+                    ...$findings,
+                    ...self::findIn($children, $collections, $arrays),
+                ];
             }
 
             if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)) {
@@ -113,7 +122,11 @@ final readonly class CollectionArrayScan extends CodeValidator
                 if (self::isConverted($argument->value, $collections, $arrays)) {
                     $method = self::COLLECTION_METHODS[$function] ?? 'the equivalent Collection method';
 
-                    $findings[] = ['line' => $node->getStartLine(), 'function' => $function, 'method' => $method];
+                    $findings[] = [
+                        'line' => $node->getStartLine(),
+                        'function' => $function,
+                        'method' => $method,
+                    ];
 
                     break;
                 }
@@ -179,13 +192,29 @@ final readonly class CollectionArrayScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
+                return [
+                    new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [
+                        [
+                            'line' => 13,
+                            'function' => 'array_filter',
+                            'method' => 'filter',
+                        ],
+                        [
+                            'line' => 14,
+                            'function' => 'array_values',
+                            'method' => 'values',
+                        ],
+                    ]),
+                ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for array functions that consume resolved collections.')]
             public function test_collection_operations_use_collection_methods(): void
             {
-                $paths = [app_path(), ...DomainFileReader::domainCode()];
+                $paths = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $findings = CodeValidatorRegistry::findingsInFolders(CollectionArrayScan::class, $paths);
 
                 $messages = [];
@@ -205,8 +234,16 @@ final readonly class CollectionArrayScan extends CodeValidator
                 $findings = CodeValidatorRegistry::findings(CollectionArrayScan::class, [$fixture]);
 
                 $this->assertSame([
-                    ['line' => 13, 'function' => 'array_filter', 'method' => 'filter'],
-                    ['line' => 14, 'function' => 'array_values', 'method' => 'values'],
+                    [
+                        'line' => 13,
+                        'function' => 'array_filter',
+                        'method' => 'filter',
+                    ],
+                    [
+                        'line' => 14,
+                        'function' => 'array_values',
+                        'method' => 'values',
+                    ],
                 ], $findings);
             }
         };

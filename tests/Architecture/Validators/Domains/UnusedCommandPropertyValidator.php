@@ -382,7 +382,10 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     private static function isSelfCallWith(Node $node, string $variable): bool
     {
-        $isSelfCall = ($node instanceof StaticCall && $node->class instanceof Name && in_array($node->class->toLowerString(), ['self', 'static'], true))
+        $isSelfCall = ($node instanceof StaticCall && $node->class instanceof Name && in_array($node->class->toLowerString(), [
+            'self',
+            'static',
+        ], true))
             || ($node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this');
 
         return $isSelfCall && ! $node->isFirstClassCallable() && array_any(
@@ -410,8 +413,13 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an actor id the handler never uses, and a command that uses the actor without the interface, are found',
-                        ['tests/Fixtures/UnusedCommandProperties'],
-                        ['LabelShelfCommand implements AuthenticatedCommand', 'StockShelfCommand::$authenticatedActorId'],
+                        [
+                            'tests/Fixtures/UnusedCommandProperties',
+                        ],
+                        [
+                            'LabelShelfCommand implements AuthenticatedCommand',
+                            'StockShelfCommand::$authenticatedActorId',
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

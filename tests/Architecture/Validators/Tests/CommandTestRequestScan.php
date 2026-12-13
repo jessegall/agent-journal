@@ -175,7 +175,13 @@ final readonly class CommandTestRequestScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [21, 23, 27])];
+                return [
+                    new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [
+                        21,
+                        23,
+                        27,
+                    ]),
+                ];
             }
         };
     }

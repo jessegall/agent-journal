@@ -152,8 +152,12 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command taken after a target is found; a command taken first, or not at all, is not',
-                        ['tests/Fixtures/HandlerCommandFirst'],
-                        ["13\tStockShelfHandler::handle"],
+                        [
+                            'tests/Fixtures/HandlerCommandFirst',
+                        ],
+                        [
+                            "13\tStockShelfHandler::handle",
+                        ],
                         leftAfterTool: [],
                     ),
                 ];

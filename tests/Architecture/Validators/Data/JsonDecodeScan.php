@@ -154,7 +154,10 @@ final readonly class JsonDecodeScan extends CodeValidator
 
             public function test_every_decoded_json_goes_straight_into_a_data_class(): void
             {
-                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $folders = [
+                    app_path(),
+                    ...DomainFileReader::domainCode(),
+                ];
                 $loose = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(JsonDecodeScan::class, $folders) as $path => $decodes) {
