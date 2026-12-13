@@ -34,10 +34,7 @@ final class CreateClonedProjectTest extends EngineTestCase
 
         $this->assertSame(RepositoryImportStatus::Cloned, $cloned->status);
 
-        $this->assertDatabaseHas('projects', [
-            'id' => $cloned->projectId->get(),
-            'name' => 'hello',
-            'folder' => $import->folder,
-        ]);
+        $this->assertDatabaseHas('projects', ['id' => $cloned->projectId->get(), 'name' => 'hello']);
+        $this->assertDatabaseHas('project_storage', ['location' => $import->folder]);
     }
 }

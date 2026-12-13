@@ -26,9 +26,10 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Project {$project->number}")
             ->where('reader.title', 'Agent journal')
-            ->where('reader.fields.0.value', '/Users/someone/projects/agent-journal')
-            ->where('reader.secondaryActions.1.dialog', 'projects.link')
-            ->where('reader.secondaryActions.2.label', 'Delete')
+            ->where('reader.sections.0.lines.0.text', '/Users/someone/projects/agent-journal')
+            ->where('reader.secondaryActions.1.label', __('projects.actions.check_files'))
+            ->where('reader.secondaryActions.2.dialog', 'projects.link')
+            ->where('reader.secondaryActions.3.label', 'Delete')
             ->where('reader.forms.0.dialog', 'projects.link'));
     }
 

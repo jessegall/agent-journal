@@ -13,10 +13,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptTestItemData extends JournalData
 {
-    private const string PASSED = 'Passed';
-
-    private const string FAILED = 'Failed';
-
     /**
      * @param  string  $commands  the commands the script would run; empty for none
      * @param  list<int>  $lines  the lines that gave something
@@ -41,7 +37,7 @@ final class ScriptTestItemData extends JournalData
             'trigger' => $result->case->trigger,
             'situation' => $result->case->situation,
             'hasPassed' => $result->hasPassed,
-            'resultLabel' => $result->hasPassed ? self::PASSED : self::FAILED,
+            'resultLabel' => $result->hasPassed ? __('scripts.test_item.passed') : __('scripts.test_item.failed'),
             'given' => self::givenText($result),
             'expected' => $result->case->expectation(),
             'commands' => implode(', ', $result->commands),

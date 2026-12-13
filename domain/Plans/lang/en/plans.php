@@ -63,6 +63,10 @@ return [
     'progress_line.no_tasks' => 'No tasks',
     'progress_line.of_tasks_done' => ':finished_task_count of :task_count tasks done',
 
+    // ----------[ Reader Progress ]----------
+
+    'reader_progress' => 'Progress',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Plan :number has ended; it cannot move to :status.',

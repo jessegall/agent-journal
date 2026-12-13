@@ -12,10 +12,6 @@ use Domain\Reminders\Models\Reminder;
  */
 final class ReminderReaderData extends RecordReaderData
 {
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_DUE = 'Due';
-
     /**
      * The reminder with its status and the time it is due.
      */
@@ -23,7 +19,7 @@ final class ReminderReaderData extends RecordReaderData
     {
         return self::titled(__('reminders.from_reminder.title', ['number' => $reminder->number]))
             ->withSubtitle($reminder->title)
-            ->withField(self::READER_STATUS, $reminder->status->value)
-            ->withField(self::READER_DUE, $reminder->due_at->toIso8601String());
+            ->withField(__('reminders.reader_status'), $reminder->status->value)
+            ->withField(__('reminders.reader_due'), $reminder->due_at->toIso8601String());
     }
 }

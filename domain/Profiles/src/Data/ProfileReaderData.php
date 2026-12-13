@@ -14,18 +14,6 @@ use Illuminate\Support\Str;
  */
 final class ProfileReaderData extends RecordReaderData
 {
-    private const string READER_PROGRAM = 'Program';
-
-    private const string READER_MODEL = 'Model';
-
-    private const string READER_EFFORT = 'Effort';
-
-    private const string READER_TOOLS = 'Tools';
-
-    private const string EVERYTHING = 'All';
-
-    private const string NO_REQUIREMENTS = 'None';
-
     /**
      * The profile with its program, its model and effort, what it allows and its brief.
      */
@@ -36,10 +24,10 @@ final class ProfileReaderData extends RecordReaderData
 
         return self::titled($profile->name)
             ->withMeta(__('profiles.from_profile.with_meta', ['number' => $profile->number]))
-            ->withField(self::READER_PROGRAM, $profile->program)
-            ->withField(self::READER_MODEL, $profile->model)
-            ->withField(self::READER_EFFORT, $profile->effort)
-            ->withField(self::READER_TOOLS, Str::ucfirst(self::listOf($tools)))
+            ->withField(__('profiles.reader_program'), $profile->program)
+            ->withField(__('profiles.reader_model'), $profile->model)
+            ->withField(__('profiles.reader_effort'), $profile->effort)
+            ->withField(__('profiles.reader_tools'), Str::ucfirst(self::listOf($tools)))
             ->withField(__('profiles.reader_journal_tools'), self::listOf($access->journalTools))
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
             ->withField(__('profiles.reader_requirements'), self::requirementsOf($profile))
@@ -54,7 +42,7 @@ final class ProfileReaderData extends RecordReaderData
         $requirements = $profile->requirements->toCollection();
 
         if ($requirements->isEmpty()) {
-            return self::NO_REQUIREMENTS;
+            return __('profiles.no_requirements');
         }
 
         return $requirements->map(static fn (ProfileRequirementData $requirement): string => "{$requirement->name}: {$requirement->command}")->implode(', ');
@@ -69,7 +57,7 @@ final class ProfileReaderData extends RecordReaderData
     private static function listOf(array $names): string
     {
         if ($names === []) {
-            return self::EVERYTHING;
+            return __('profiles.everything');
         }
 
         return implode(', ', $names);

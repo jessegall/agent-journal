@@ -13,8 +13,6 @@ use Domain\Plans\Models\Plan;
  */
 final class PlanReaderData extends RecordReaderData
 {
-    private const string READER_PROGRESS = 'Progress';
-
     /**
      * The plan with its number, state, progress, brief, and each phase with its tasks.
      */
@@ -27,7 +25,7 @@ final class PlanReaderData extends RecordReaderData
         $reader = self::titled($plan->title)
             ->withMeta(__('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->withState($plan->status->label(), $plan->status->tone())
-            ->withField(self::READER_PROGRESS, $plan->progressLine())
+            ->withField(__('plans.reader_progress'), $plan->progressLine())
             ->withBody($plan->brief);
 
         return array_reduce($phases, self::withPhase(...), $reader);

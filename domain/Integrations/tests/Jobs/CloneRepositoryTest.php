@@ -71,7 +71,8 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned']);
-        $this->assertDatabaseHas('projects', ['name' => 'hello', 'folder' => $import->folder]);
+        $this->assertDatabaseHas('projects', ['name' => 'hello']);
+        $this->assertDatabaseHas('project_storage', ['location' => $import->folder]);
     }
 
     public function test_the_container_gets_the_token_as_an_environment_value_and_the_folder_mounted(): void

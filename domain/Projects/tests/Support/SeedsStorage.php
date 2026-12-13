@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Support;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Settings\InstallationId;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectsApi;
+use Tests\Drivers\SeenDocker;
+
+/**
+ * Seeds projects with files, and the Docker that holds them.
+ */
+trait SeedsStorage
+{
+    /**
+     * A project whose files are in the folder.
+     */
+    private function projectIn(string $folder): Project
+    {
+        $projects = $this->domain(ProjectsApi::class);
+        $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => $folder]));
+
+        return $projects->findOrFail($created->id);
+    }
+
+    /**
+     * The agents' Docker, whose disk has 42 of its 200 GB free.
+     */
+    private function agentsDocker(): SeenDocker
+    {
+        $docker = new SeenDocker();
+
+        $docker->output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 209715200 165675008 44040192 79% /files\n";
+
+        $this->app->instance(DockerService::class, $docker);
+
+        return $docker;
+    }
+
+    /**
+     * A volume of this installation with more labels.
+     *
+     * @param  array<string, string>  $labels
+     * @return VolumeInspection
+     */
+    private function volumeOfInstallation(string $name, array $labels = []): VolumeInspection
+    {
+        $installation = $this->app->make(InstallationId::class)->value();
+
+        return new VolumeInspection($name, '2026-12-09T09:24:16Z', [
+            'journal.installation' => $installation,
+            ...$labels,
+        ]);
+    }
+}

@@ -8,6 +8,10 @@ return [
     'empty_notice.text' => 'An inbox holds the messages between you and your agents.',
     'empty_notice.title' => 'No inboxes yet',
 
+    // ----------[ Inbox ]----------
+
+    'inbox.reader_meta' => 'Inbox',
+
     // ----------[ Inbox Actions ]----------
 
     'inbox_actions.delete_question' => 'Delete this inbox?',

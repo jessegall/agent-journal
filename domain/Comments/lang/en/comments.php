@@ -45,6 +45,15 @@ return [
 
     'reader_addition.comment_label' => 'Comment',
     'reader_addition.form_for.placeholder' => 'What you want to say',
+    'reader_addition.section' => 'Comments',
+
+    // ----------[ Reader Record ]----------
+
+    'reader_record' => 'Record',
+
+    // ----------[ Reader Replies To ]----------
+
+    'reader_replies_to' => 'Answers',
 
     // ----------[ Replies Note ]----------
 

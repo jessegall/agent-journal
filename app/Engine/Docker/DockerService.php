@@ -135,6 +135,15 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumes(string $installationId): array
+    {
+        return $this->client->listVolumes($installationId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->client->recentLogs($containerId, $lineLimit);

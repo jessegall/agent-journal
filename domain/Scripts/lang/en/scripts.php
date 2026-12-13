@@ -8,6 +8,7 @@ return [
     'actions.delete_question' => 'Delete this script?',
     'actions.deleted' => 'Script deleted.',
     'actions.label' => 'New script',
+    'actions.rename' => 'Rename',
 
     // ----------[ Controllers ]----------
 
@@ -138,6 +139,10 @@ return [
 
     'panel.panel_of.label' => 'Beside the script',
 
+    // ----------[ Reader Meta ]----------
+
+    'reader_meta' => 'Script',
+
     // ----------[ Resource ]----------
 
     'resource.action_notice' => ':name saved.',
@@ -146,6 +151,11 @@ return [
     // ----------[ Test Case ]----------
 
     'test_case.expectation' => ':outcome with ":text"',
+
+    // ----------[ Test Item ]----------
+
+    'test_item.failed' => 'Failed',
+    'test_item.passed' => 'Passed',
 
     // ----------[ Test Outcome ]----------
 

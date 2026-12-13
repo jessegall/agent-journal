@@ -22,8 +22,6 @@ use Override;
  */
 final readonly class CommentsReaderAddition implements ReaderAddition
 {
-    private const string SECTION = 'Comments';
-
     /**
      * {@inheritDoc}
      */
@@ -50,7 +48,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
             return $withAction;
         }
 
-        return $withAction->withSection(self::SECTION, $lines);
+        return $withAction->withSection(__('comments.reader_addition.section'), $lines);
     }
 
     /**

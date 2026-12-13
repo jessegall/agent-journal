@@ -59,6 +59,14 @@ return [
 
     'navigation.label' => 'Memories',
 
+    // ----------[ Reader Status ]----------
+
+    'reader_status' => 'Status',
+
+    // ----------[ Reader Weight ]----------
+
+    'reader_weight' => 'Weight',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Memory :number has ended; it cannot move to :status.',

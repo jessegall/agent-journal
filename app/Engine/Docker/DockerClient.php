@@ -16,6 +16,8 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Support\DockerLogText;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
@@ -202,6 +204,22 @@ final readonly class DockerClient
         $containers = array_map(ContainerSummary::from(...), $listed);
 
         return array_values($containers);
+    }
+
+    /**
+     * Every volume that carries the installation's label.
+     *
+     * @return list<VolumeInspection>
+     */
+    public function listVolumes(string $installationId): array
+    {
+        $label = VolumeLabel::Installation->value."={$installationId}";
+        $filters = json_encode(['label' => [$label]], JSON_THROW_ON_ERROR);
+        $listed = $this->endpoint()->get('volumes', ['filters' => $filters])->throw()->collect('Volumes');
+
+        $volumes = array_map(VolumeInspection::from(...), $listed->all());
+
+        return array_values($volumes);
     }
 
     /**

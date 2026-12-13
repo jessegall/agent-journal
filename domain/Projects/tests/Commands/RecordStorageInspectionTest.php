@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
+use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Some;
+
+#[Tests(RecordStorageInspectionCommand::class)]
+final class RecordStorageInspectionTest extends EngineTestCase
+{
+    use SeedsStorage;
+
+    public function test_an_inspection_is_kept_and_one_of_a_storage_that_is_gone_changes_nothing(): void
+    {
+        $this->actor();
+
+        $project = $this->projectIn('/projects/atlas');
+        $known = $this->inspectionOf($project->getFolderStorage()->id, new Some(10), new Some(20));
+        $gone = $this->inspectionOf((string) Str::ulid(), None::create(), None::create());
+        $data = RecordStorageInspectionData::from(['inspections' => [$known, $gone]]);
+
+        $this->dispatch(new RecordStorageInspectionCommand($project->id, $data));
+
+        $this->assertDatabaseCount('project_storage', 1);
+
+        $this->assertDatabaseHas('project_storage', [
+            'project_id' => $project->id,
+            'status' => 'ready',
+            'free_bytes' => 10,
+        ]);
+    }
+
+    private function inspectionOf(string $storageId, Some|None $free, Some|None $total): StorageInspectionData
+    {
+        return StorageInspectionData::from([
+            'storageId' => $storageId,
+            'status' => ProjectStorageStatus::Ready,
+            'freeBytes' => $free,
+            'totalBytes' => $total,
+        ]);
+    }
+}

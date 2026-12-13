@@ -13,10 +13,6 @@ use Domain\Documents\Models\DocumentRevision;
  */
 final class DocumentReaderData extends RecordReaderData
 {
-    private const string READER_REVISION = 'Revision';
-
-    private const string READER_HISTORY = 'History';
-
     /**
      * The document with its status, its abstract and its body.
      */
@@ -31,7 +27,7 @@ final class DocumentReaderData extends RecordReaderData
             ->withSubtitle($document->abstract)
             ->withState($document->status->label(), $document->status->tone())
             ->withMarkdownBody($document->body)
-            ->withField(self::READER_REVISION, $number)
-            ->withSection(self::READER_HISTORY, $lines);
+            ->withField(__('documents.reader_revision'), $number)
+            ->withSection(__('documents.reader_history'), $lines);
     }
 }

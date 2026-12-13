@@ -18,6 +18,10 @@ return [
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
 
+    // ----------[ Author ]----------
+
+    'author.journal_name' => 'Journal',
+
     // ----------[ Controllers ]----------
 
     'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',

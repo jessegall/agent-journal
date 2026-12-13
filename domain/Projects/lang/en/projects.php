@@ -10,6 +10,8 @@ return [
     'actions.label' => 'New project',
     'actions.link' => 'Link a folder',
     'actions.link_submit' => 'Make the link line',
+    'actions.check_files' => 'Check files',
+    'actions.checking_files' => 'Checking the files.',
 
     // ----------[ Controllers ]----------
 
@@ -100,6 +102,10 @@ return [
     'pages.setups.ready.line' => 'You can add more projects anytime from Projects.',
     'pages.setups.ready.primary.label' => 'Finish setup',
     'pages.setups.ready.title' => 'You\'re ready',
+    'pages.unused_files.title' => 'Unused files',
+    'pages.unused_files.check' => 'Check now',
+    'pages.unused_files.empty_notice.title' => 'Nothing needs your look',
+    'pages.unused_files.empty_notice.text' => 'Storage in Docker that no project uses shows here after a check. Nothing is deleted.',
 
     // ----------[ Reader Link Line ]----------
 
@@ -126,4 +132,27 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Projects',
+
+    // ----------[ Storage Status ]----------
+
+    'storage_status.label.not_checked' => 'Not checked yet',
+    'storage_status.label.ready' => 'Ready',
+    'storage_status.label.missing' => 'This folder is gone',
+    'storage_status.label.changed' => 'This is not the folder you connected',
+
+    // ----------[ Volume Fault ]----------
+
+    'volume_fault.label.not_recorded' => 'No project uses it',
+    'volume_fault.label.other_labels' => 'Not the volume its project was given',
+
+    // ----------[ Reader ]----------
+
+    'reader.files' => 'Files',
+    'reader.storage_note' => ':status · :space',
+    'reader.space' => ':free free of :total',
+    'reader.space_unknown' => 'free space unknown',
+
+    // ----------[ Unknown Volume ]----------
+
+    'unknown_volume.line' => ':fault · made on :made_on',
 ];

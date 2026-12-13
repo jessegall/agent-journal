@@ -15,6 +15,7 @@ use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
 use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
 use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
+use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,7 @@ Route::page('/setup/local', LocalProjectSetupPage::class)->middleware(RecordSetu
 Route::page('/setup/connected', ProjectsConnectedSetupPage::class)->middleware(RecordSetupStep::class)->name('setup.connected');
 Route::page('/setup/ready', ReadySetupPage::class)->name('setup.ready');
 Route::page('/projects', ProjectsIndexPage::class)->name('projects.index');
+Route::page('/projects/unused-files', UnusedFilesPage::class)->name('projects.unused-files');
 Route::page('/projects/{project}', ProjectShowPage::class)->name('projects.show');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
 

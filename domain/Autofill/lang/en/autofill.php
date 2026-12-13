@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Commands ]----------
+
+    'commands.create_draft.drafter' => 'Drafter',
+
     // ----------[ Draft ]----------
 
     'draft.no_account' => 'Add an account first, so an agent can draft.',

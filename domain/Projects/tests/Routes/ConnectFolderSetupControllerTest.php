@@ -25,7 +25,7 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
         $project = Project::query()->firstOrFail();
 
         $this->assertSame('site', $project->name);
-        $this->assertSame($home.'/code/site', $project->folder);
+        $this->assertSame($home.'/code/site', $project->folderLocation()->get());
     }
 
     public function test_a_folder_the_bridge_does_not_show_is_refused_with_its_reason(): void

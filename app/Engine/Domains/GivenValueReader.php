@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
@@ -26,7 +27,9 @@ final readonly class GivenValueReader
         $values = [];
 
         foreach ($this->reflectors->make($data)->declaredProperties() as $property) {
-            if ($property->isPublic()) {
+            $isColumnValue = $property->isPublic() && ! $property->hasAttribute(ChildValue::class);
+
+            if ($isColumnValue) {
                 $values[$property->name()] = $property->readFrom($data);
             }
         }

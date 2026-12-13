@@ -31,6 +31,10 @@ return [
     'empty_notice.text' => 'A profile is a role for your agents: the model they run on, how they work and what they may do.',
     'empty_notice.title' => 'No profiles yet',
 
+    // ----------[ Everything ]----------
+
+    'everything' => 'All',
+
     // ----------[ Form ]----------
 
     'form.access_fields.label.folders_it_may' => 'Folders it may change',
@@ -97,10 +101,18 @@ return [
 
     'navigation.label' => 'Profiles',
 
+    // ----------[ No Requirements ]----------
+
+    'no_requirements' => 'None',
+
     // ----------[ Notices ]----------
 
     'notices.failed_requirements.text' => 'It works by the profile :profile. Not passed: :requirements.',
     'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
+
+    // ----------[ Reader Effort ]----------
+
+    'reader_effort' => 'Effort',
 
     // ----------[ Reader Folders ]----------
 
@@ -110,9 +122,21 @@ return [
 
     'reader_journal_tools' => 'Journal tools',
 
+    // ----------[ Reader Model ]----------
+
+    'reader_model' => 'Model',
+
+    // ----------[ Reader Program ]----------
+
+    'reader_program' => 'Program',
+
     // ----------[ Reader Requirements ]----------
 
     'reader_requirements' => 'Checks before it stops',
+
+    // ----------[ Reader Tools ]----------
+
+    'reader_tools' => 'Tools',
 
     // ----------[ Refused ]----------
 

@@ -12,18 +12,14 @@ use Domain\Memory\Models\Memory;
  */
 final class MemoryReaderData extends RecordReaderData
 {
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_WEIGHT = 'Weight';
-
     /**
      * The memory with its status, its weight and its text.
      */
     public static function fromMemory(Memory $memory): RecordReaderData
     {
         return self::titled(__('memory.from_memory.title', ['number' => $memory->number]))
-            ->withField(self::READER_STATUS, $memory->status->value)
-            ->withField(self::READER_WEIGHT, (string) $memory->weight)
+            ->withField(__('memory.reader_status'), $memory->status->value)
+            ->withField(__('memory.reader_weight'), (string) $memory->weight)
             ->withBody($memory->text);
     }
 }

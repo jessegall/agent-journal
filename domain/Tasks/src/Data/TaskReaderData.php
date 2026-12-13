@@ -13,10 +13,6 @@ use Domain\Tasks\Models\Task;
  */
 final class TaskReaderData extends RecordReaderData
 {
-    private const string READER_RESULT = 'Result';
-
-    private const string READER_LOG = 'Log';
-
     /**
      * The task with its brief, its outcome once it has one, and its log in order.
      */
@@ -29,7 +25,7 @@ final class TaskReaderData extends RecordReaderData
             ->withState($task->status->label(), $task->status->tone())
             ->withFieldWhenSet(self::outcomeLabel($task), $task->outcome)
             ->withBody($task->brief)
-            ->withSection(self::READER_LOG, $lines);
+            ->withSection(__('tasks.reader_log'), $lines);
     }
 
     /**
@@ -41,6 +37,6 @@ final class TaskReaderData extends RecordReaderData
             return __('tasks.reader_cancel_reason');
         }
 
-        return self::READER_RESULT;
+        return __('tasks.reader_result');
     }
 }

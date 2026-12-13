@@ -21,11 +21,6 @@ use PhpOption\Some;
 final readonly class CreateDraftHandler extends CommandHandler
 {
     /**
-     * The label of the drafter's chat.
-     */
-    private const string DRAFTER = 'Drafter';
-
-    /**
      * Starts the drafter's chat when there is none, creates the draft, and writes the drafter after the commit.
      */
     public function handle(CreateDraftCommand $command, Actor $actor): Generator
@@ -57,7 +52,7 @@ final readonly class CreateDraftHandler extends CommandHandler
     private static function chatSteps(DrafterChatData $newChat): Generator
     {
         $data = CreateChatData::from([
-            'label' => self::DRAFTER,
+            'label' => __('autofill.commands.create_draft.drafter'),
             'model' => $newChat->model,
             'effort' => $newChat->effort,
         ]);

@@ -56,14 +56,16 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
-     * The primary action: a new project.
+     * The primary action is a new project; behind its caret stand the unused files.
      */
     #[Override]
     final protected function actions(): PageActionSetData
     {
         $primary = PageActionData::dialog(__('projects.actions.label'), 'projects.create');
 
-        return PageActionSetData::withPrimary($primary);
+        $unusedFiles = PageActionData::visit(__('projects.pages.unused_files.title'), route('projects.unused-files'));
+
+        return PageActionSetData::withOptions($primary, [$unusedFiles]);
     }
 
     /**

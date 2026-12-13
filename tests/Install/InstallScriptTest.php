@@ -89,7 +89,7 @@ final class InstallScriptTest extends TestCase
     {
         $docker = $this->installedDocker();
 
-        $this->placeOldInstallation($docker);
+        $this->writeOldInstallation($docker);
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
 
@@ -101,9 +101,12 @@ final class InstallScriptTest extends TestCase
 
     public function test_replacing_stops_before_it_deletes_what_agents_made_without_a_second_yes(): void
     {
-        $docker = $this->docker = RecordedDocker::fromFiles([$this->recording('agent-storage'), $this->recording('installed')]);
+        $docker = $this->docker = RecordedDocker::fromFiles([
+            $this->recording('agent-storage'),
+            $this->recording('installed'),
+        ]);
 
-        $this->placeOldInstallation($docker);
+        $this->writeOldInstallation($docker);
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
 
@@ -116,9 +119,12 @@ final class InstallScriptTest extends TestCase
 
     public function test_replacing_goes_on_with_the_second_yes(): void
     {
-        $docker = $this->docker = RecordedDocker::fromFiles([$this->recording('agent-storage'), $this->recording('installed')]);
+        $docker = $this->docker = RecordedDocker::fromFiles([
+            $this->recording('agent-storage'),
+            $this->recording('installed'),
+        ]);
 
-        $this->placeOldInstallation($docker);
+        $this->writeOldInstallation($docker);
 
         mkdir($this->folder($docker).'/projects/atlas', recursive: true);
 
@@ -243,9 +249,9 @@ final class InstallScriptTest extends TestCase
     }
 
     /**
-     * Puts an installation where the new one goes, with a file to tell it by.
+     * Puts an installation where the new one goes, with a file that marks it.
      */
-    private function placeOldInstallation(RecordedDocker $docker): void
+    private function writeOldInstallation(RecordedDocker $docker): void
     {
         mkdir($this->folder($docker));
 
@@ -298,7 +304,13 @@ final class InstallScriptTest extends TestCase
     {
         $repository = new ReleaseRepository($docker->home);
 
-        $repository->addProjectFiles(['.env.example', 'compose.yaml', 'scripts/lib', 'installer', 'update.sh'])->publish();
+        $repository->addProjectFiles([
+            '.env.example',
+            'compose.yaml',
+            'scripts/lib',
+            'installer',
+            'update.sh',
+        ])->publish();
 
         return $repository;
     }

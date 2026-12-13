@@ -6,12 +6,16 @@ return [
     // ----------[ Account ]----------
 
     'account.agents' => 'Agents on this account',
+    'account.connected' => 'Connected',
     'account.consequence_of' => 'Its agents go on with :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
     'account.held' => 'Held by the journal',
     'account.local' => 'On your own machine',
+    'account.login' => 'Login',
     'account.once_removed' => 'Once it is removed',
+    'account.program' => 'Program',
     'account.removal_of.with_confirm' => 'Remove :label from the journal?',
+    'account.remove' => 'Remove',
     'account.removed' => 'Account removed.',
 
     // ----------[ Account Form ]----------
@@ -105,6 +109,14 @@ return [
     'pages.setups.accounts.line' => 'Optional. Lets agents run on the server while your machine is off.',
     'pages.setups.accounts.skip_label' => 'Skip for now',
     'pages.setups.accounts.title' => 'Connect an account',
+
+    // ----------[ Reader Effort ]----------
+
+    'reader_effort' => 'Effort',
+
+    // ----------[ Reader Model ]----------
+
+    'reader_model' => 'Model',
 
     // ----------[ Refused ]----------
 

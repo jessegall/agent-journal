@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Domains\ChildModel;
+use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectStorageUpdated;
+use Domain\Projects\Resources\ProjectStorageResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * One folder or volume that holds files of a project: where it is, which version of it the journal holds, and what the last check
+ * found.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property StorageType $type
+ * @property string $location
+ * @property string $generation
+ * @property ProjectStorageStatus $status
+ * @property Option<int> $free_bytes
+ * @property Option<int> $total_bytes
+ * @property Option<string> $checked_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Project $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('project_storage')]
+final class ProjectStorage extends ChildModel
+{
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'type' => StorageType::class,
+            'status' => ProjectStorageStatus::class,
+            'free_bytes' => OptionCast::class,
+            'total_bytes' => OptionCast::class,
+            'checked_at' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its project, for files that lie there already.
+     */
+    public static function create(Project $project, StorageType $type, string $location): self
+    {
+        $storage = new self();
+
+        $storage->project_id = $project->id;
+        $storage->type = $type;
+        $storage->location = $location;
+        $storage->generation = Str::lower((string) Str::ulid());
+        $storage->status = ProjectStorageStatus::NotChecked;
+        $storage->free_bytes = None::create();
+        $storage->total_bytes = None::create();
+        $storage->checked_at = None::create();
+
+        $storage->save();
+
+        return $storage;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Points to another place, as a new generation that was not checked yet.
+     */
+    public function moveTo(Project $project, string $location): void
+    {
+        $this->location = $location;
+        $this->generation = Str::lower((string) Str::ulid());
+        $this->status = ProjectStorageStatus::NotChecked;
+        $this->free_bytes = None::create();
+        $this->total_bytes = None::create();
+        $this->checked_at = None::create();
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Keeps what an inspection found.
+     */
+    public function recordInspection(Project $project, StorageInspectionData $data): void
+    {
+        $this->status = $data->status;
+        $this->free_bytes = $data->freeBytes;
+        $this->total_bytes = $data->totalBytes;
+        $this->checked_at = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the volume is the one this storage was made for, by its name and its labels.
+     */
+    public function isHeldBy(VolumeInspection $volume): bool
+    {
+        return $volume->name === $this->location && $volume->hasLabels([
+            VolumeLabel::Storage->value => $this->id,
+            VolumeLabel::Generation->value => $this->generation,
+        ]);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProjectStorageResource
+    {
+        return ProjectStorageResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+}

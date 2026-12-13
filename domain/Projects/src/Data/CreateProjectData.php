@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\ChildValue;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -18,6 +19,7 @@ final class CreateProjectData extends JournalData
         #[Trimmed]
         #[Max(120)]
         public readonly string $name,
+        #[ChildValue]
         #[Present, Max(400)]
         public readonly string $folder,
     ) {}

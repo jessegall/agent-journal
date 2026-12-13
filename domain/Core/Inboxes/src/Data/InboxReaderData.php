@@ -12,13 +12,11 @@ use Domain\Core\Inboxes\Models\Inbox;
  */
 final class InboxReaderData extends RecordReaderData
 {
-    private const string READER_META = 'Inbox';
-
     /**
      * The inbox with its members; its messages scroll below it.
      */
     public static function fromInbox(Inbox $inbox): RecordReaderData
     {
-        return self::titled($inbox->label)->withMeta(self::READER_META);
+        return self::titled($inbox->label)->withMeta(__('inboxes.inbox.reader_meta'));
     }
 }

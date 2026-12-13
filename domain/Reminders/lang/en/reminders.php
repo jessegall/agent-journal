@@ -34,6 +34,14 @@ return [
 
     'navigation.label' => 'Reminders',
 
+    // ----------[ Reader Due ]----------
+
+    'reader_due' => 'Due',
+
+    // ----------[ Reader Status ]----------
+
+    'reader_status' => 'Status',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Reminder :number has ended; it cannot move to :status.',

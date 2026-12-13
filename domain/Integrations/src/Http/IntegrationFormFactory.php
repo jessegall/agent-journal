@@ -18,11 +18,6 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 final readonly class IntegrationFormFactory
 {
     /**
-     * The word on the Disconnect button.
-     */
-    public const string DISCONNECT = 'Disconnect';
-
-    /**
      * The form that clones one of the account's repositories into a new project.
      */
     public static function cloneForm(IntegrationAccountResource $account): CreationFormData
@@ -40,7 +35,7 @@ final readonly class IntegrationFormFactory
         $values = ['notice' => $account->disconnectedNotice()];
         $href = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, $values);
 
-        return PageActionData::post(self::DISCONNECT, $href)
+        return PageActionData::post(__('integrations.form.disconnect'), $href)
             ->withConfirm(__('integrations.form.disconnect.with_confirm', ['label' => $account->provider->label()]));
     }
 }

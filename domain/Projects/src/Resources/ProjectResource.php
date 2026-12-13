@@ -24,7 +24,6 @@ final class ProjectResource extends JournalResource implements CreatedNotice
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $name,
-        public readonly string $folder,
     ) {}
 
     /**

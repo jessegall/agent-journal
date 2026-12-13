@@ -13,10 +13,6 @@ use PhpOption\Option;
  */
 final class CommentReaderData extends RecordReaderData
 {
-    private const string READER_RECORD = 'Record';
-
-    private const string READER_REPLIES_TO = 'Answers';
-
     /**
      * The comment with the record it is on, its author and its text.
      */
@@ -26,8 +22,8 @@ final class CommentReaderData extends RecordReaderData
 
         return self::titled($comment->text)
             ->withMeta(__('comments.from_comment.with_meta', ['number' => $comment->number]))
-            ->withField(self::READER_RECORD, $comment->record)
-            ->withFieldWhenSet(self::READER_REPLIES_TO, $replied);
+            ->withField(__('comments.reader_record'), $comment->record)
+            ->withFieldWhenSet(__('comments.reader_replies_to'), $replied);
     }
 
     /**

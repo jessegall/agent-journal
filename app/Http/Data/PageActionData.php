@@ -21,11 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageActionData extends JournalData
 {
     /**
-     * The word on every action that deletes a record.
-     */
-    private const string DELETE = 'Delete';
-
-    /**
      * @param  list<PageActionData>  $options
      * @param  list<string>  $only
      */
@@ -116,7 +111,7 @@ final class PageActionData extends JournalData
      */
     public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self
     {
-        return self::ofCommand(self::DELETE, $command, $recordId, ['notice' => $notice])->withConfirm($confirm);
+        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])->withConfirm($confirm);
     }
 
     /**

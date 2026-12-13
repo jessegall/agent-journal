@@ -14,6 +14,10 @@ use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
+use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
+use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
+use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Http\Setups\FolderSetupOption;
@@ -49,6 +53,10 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
             DeleteProjectCommand::class,
             CreateProjectLinkCommand::class,
             UpdateProjectLinkCommand::class,
+            StartStorageInspectionCommand::class,
+            RecordStorageInspectionCommand::class,
+            StartInstallationInspectionCommand::class,
+            RecordUnknownVolumesCommand::class,
         ];
     }
 

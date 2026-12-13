@@ -31,7 +31,7 @@ final class ConnectFolderRequest extends FormRequest
     /**
      * The folder chosen.
      */
-    public function folder(): string
+    public function folderLocation(): string
     {
         return rtrim((string) $this->validated('folder'), '/');
     }

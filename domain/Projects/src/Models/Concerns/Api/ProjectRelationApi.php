@@ -13,4 +13,6 @@ use App\Engine\Attributes\Generated;
 trait ProjectRelationApi
 {
     use ProjectLinkApi;
+    use ProjectStoragesApi;
+    use ProjectFolderStorageApi;
 }

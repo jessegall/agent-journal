@@ -20,9 +20,11 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
+use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectUpdated;
@@ -32,6 +34,8 @@ use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
@@ -44,10 +48,12 @@ use PhpOption\Option;
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property string $folder
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read ProjectStorage|null $folderStorage
  * @property-read ProjectLink|null $link
+ * @property-read Collection<int, ProjectStorage> $storages
+ * @property-read int|null $storages_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
@@ -88,8 +94,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $project->raise(new ProjectCreated($project->id, $project->number));
 
-        if ($project->folder === '') {
+        if ($data->folder === '') {
             $project->issueLinkCode();
+        } else {
+            $project->createStorage(StorageType::Folder, $data->folder);
         }
 
         return $project;
@@ -103,8 +111,30 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function updateWith(UpdateProjectData $data): void
     {
         $this->fillFromData($data);
+
         $this->save();
+
+        foreach ($data->givenFolder() as $folder) {
+            $this->moveFolder($folder);
+        }
+
         $this->raise(new ProjectUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Keeps what an inspection found of each storage it still has.
+     */
+    public function recordInspections(RecordStorageInspectionData $data): void
+    {
+        $storages = $this->allStorages()->keyBy('id');
+
+        foreach ($data->inspections as $inspection) {
+            $storage = $storages->get($inspection->storageId);
+
+            if ($storage !== null) {
+                $storage->recordInspection($this, $inspection);
+            }
+        }
     }
 
     /**
@@ -132,9 +162,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $link->updateWith($this, $data);
 
-        if ($this->folder === '') {
-            $this->folder = $data->folder;
-            $this->name = basename($this->folder);
+        if (! $this->hasFolderStorage()) {
+            $storage = $this->createStorage(StorageType::Folder, $data->folder);
+
+            $this->name = basename($storage->location);
 
             $this->save();
 
@@ -166,6 +197,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Where the project's folder is; none while it waits for one.
+     *
+     * @return Option<string>
+     */
+    public function folderLocation(): Option
+    {
+        return Option::fromValue($this->folderStorage?->location);
+    }
 
     /**
      * {@inheritDoc}
@@ -237,6 +278,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Points the project to another folder; the one it has already changes nothing.
+     */
+    private function moveFolder(string $folder): void
+    {
+        $storage = $this->findFolderStorage();
+
+        if ($storage->isEmpty()) {
+            $this->createStorage(StorageType::Folder, $folder);
+
+            return;
+        }
+
+        $isMoved = $storage->get()->location !== $folder;
+
+        if ($isMoved) {
+            $storage->get()->moveTo($this, $folder);
+        }
+    }
 
     /**
      * The line the user runs in a folder to link it, while the project's link waits on its code.
@@ -338,6 +399,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasOne(ProjectLink::class, 'project_id');
     }
 
+    /**
+     * Every folder and volume that holds files of the project, the first made first.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function storages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->orderBy('id');
+    }
+
+    /**
+     * The project's own folder.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function folderStorage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -371,13 +452,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Loads what each project's row shows beside its name: where its link stands.
+     * Loads what each project's item shows beside its name: its folder and where its link stands.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function listable(Builder $query): void
     {
-        $query->with('link');
+        $query->with(['link', 'folderStorage']);
     }
 }

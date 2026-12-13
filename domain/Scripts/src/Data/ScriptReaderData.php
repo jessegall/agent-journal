@@ -12,13 +12,11 @@ use Domain\Scripts\Models\Script;
  */
 final class ScriptReaderData extends RecordReaderData
 {
-    private const string READER_META = 'Script';
-
     /**
      * The script with its owner and its source.
      */
     public static function fromScript(Script $script): RecordReaderData
     {
-        return self::titled($script->name)->withMeta(self::READER_META);
+        return self::titled($script->name)->withMeta(__('scripts.reader_meta'));
     }
 }

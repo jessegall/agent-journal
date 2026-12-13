@@ -137,7 +137,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
 
         $linked = Project::query()->findOrFail($project->id);
 
-        $this->assertSame(['site', '/Users/someone/site'], [$linked->name, $linked->folder]);
+        $this->assertSame(['site', '/Users/someone/site'], [$linked->name, $linked->folderLocation()->get()]);
     }
 
     /**

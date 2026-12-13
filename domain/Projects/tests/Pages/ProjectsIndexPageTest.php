@@ -59,8 +59,9 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->missing('recordActions')
             ->reloadOnly('recordActions', fn (AssertableInertia $reload) => $reload
                 ->where('recordActions.forms.0.dialog', 'projects.link')
-                ->where('recordActions.actions.1.label', 'Delete')
-                ->where('recordActions.actions.1.method', 'post')));
+                ->where('recordActions.actions.0.label', __('projects.actions.check_files'))
+                ->where('recordActions.actions.2.label', 'Delete')
+                ->where('recordActions.actions.2.method', 'post')));
     }
 
     private function project(): ProjectResource

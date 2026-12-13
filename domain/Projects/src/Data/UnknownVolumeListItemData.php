@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use Domain\Projects\Models\UnknownVolume;
+
+/**
+ * A volume in the list of unused files.
+ */
+final class UnknownVolumeListItemData extends ListPageItemData
+{
+    /**
+     * The volume with the reason it needs a look and the day it was made.
+     */
+    public static function fromUnknownVolume(UnknownVolume $volume): ListPageItemData
+    {
+        $line = __('projects.unknown_volume.line', [
+            'fault' => $volume->fault->label(),
+            'made_on' => substr($volume->made_at, 0, 10),
+        ]);
+
+        $href = route('projects.unused-files');
+
+        return self::of($volume->id, $volume->name, Icon::File, $href)->withLine($line);
+    }
+}

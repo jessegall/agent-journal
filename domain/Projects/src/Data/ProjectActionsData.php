@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Models\Project;
 
 /**
@@ -24,7 +26,11 @@ final class ProjectActionsData extends RecordActionsData
         $url = route('projects.link', $project->id);
         $link = CreationFormData::of(self::LINK_DIALOG, __('projects.actions.link'), [], __('projects.actions.link_submit'), $url);
 
-        return self::of([])
+        $inspection = PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
+            'notice' => __('projects.actions.checking_files'),
+        ]);
+
+        return self::of([$inspection])
             ->withForm(__('projects.actions.link'), $link)
             ->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
     }

@@ -14,8 +14,6 @@ use Domain\Scripts\Models\Script;
  */
 final class ScriptActionsData extends RecordActionsData
 {
-    private const string RENAME = 'Rename';
-
     /**
      * Renaming the script, then deleting it.
      */
@@ -25,7 +23,7 @@ final class ScriptActionsData extends RecordActionsData
         $rename = CreationFormData::rename('scripts.rename', $script->name, 'name', $url);
 
         return self::of([])
-            ->withForm(self::RENAME, $rename)
+            ->withForm(__('scripts.actions.rename'), $rename)
             ->withDelete(DeleteScriptCommand::class, $script->id, __('scripts.actions.delete_question'), __('scripts.actions.deleted'));
     }
 }

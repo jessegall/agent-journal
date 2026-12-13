@@ -32,7 +32,8 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]), None::create()));
 
         $this->assertDatabaseCount('projects', 1);
-        $this->assertDatabaseHas('projects', ['name' => 'hello', 'folder' => $import->folder]);
+        $this->assertDatabaseHas('projects', ['name' => 'hello']);
+        $this->assertDatabaseHas('project_storage', ['location' => $import->folder]);
         $this->assertDatabaseMissing('repository_imports', ['id' => $import->id, 'project_id' => null]);
     }
 

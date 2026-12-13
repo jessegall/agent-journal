@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
+use App\Engine\Docker\Dtos\DiskSpace;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Models\ProjectStorage;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+
+/**
+ * What a check found of one storage.
+ */
+final class StorageInspectionData extends JournalData
+{
+    /**
+     * @param  Option<int>  $freeBytes
+     * @param  Option<int>  $totalBytes
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $storageId,
+        public readonly ProjectStorageStatus $status,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $freeBytes,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $totalBytes,
+    ) {}
+
+    /**
+     * The check of a storage that stands so, on a disk with the space; none when it was not measured.
+     *
+     * @param  Option<DiskSpace>  $space
+     * @return self
+     */
+    public static function of(ProjectStorage $storage, ProjectStorageStatus $status, Option $space): self
+    {
+        $freeBytes = $space->map(static fn (DiskSpace $disk): int => $disk->freeBytes);
+        $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
+
+        return new self($storage->id, $status, $freeBytes, $totalBytes);
+    }
+}

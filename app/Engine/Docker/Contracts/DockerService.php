@@ -12,6 +12,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\ExecOutput;
 use Closure;
@@ -139,4 +140,11 @@ interface DockerService
      * The processors and memory the agent daemon's machine offers.
      */
     public function machineCapacity(): MachineCapacityData;
+
+    /**
+     * Every volume that carries the installation's label, also one no container uses.
+     *
+     * @return list<VolumeInspection>
+     */
+    public function volumes(string $installationId): array;
 }

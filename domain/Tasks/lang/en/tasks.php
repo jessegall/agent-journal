@@ -64,6 +64,14 @@ return [
 
     'reader_cancel_reason' => 'Cancelled because',
 
+    // ----------[ Reader Log ]----------
+
+    'reader_log' => 'Log',
+
+    // ----------[ Reader Result ]----------
+
+    'reader_result' => 'Result',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Task :number has ended; it can only be reopened, not moved to :status.',

@@ -20,14 +20,6 @@ use PhpOption\Option;
  */
 final class AccountReaderData extends RecordReaderData
 {
-    private const string PROGRAM = 'Program';
-
-    private const string CONNECTED = 'Connected';
-
-    private const string LOGIN = 'Login';
-
-    private const string REMOVE = 'Remove';
-
     private const string DATE_FORMAT = 'j F Y';
 
     /**
@@ -49,9 +41,9 @@ final class AccountReaderData extends RecordReaderData
 
         $reader = self::titled($account->label)
             ->withMeta($account->provider->label())
-            ->withField(self::PROGRAM, $account->provider->label())
-            ->withField(self::CONNECTED, $connectedAt)
-            ->withField(self::LOGIN, $login)
+            ->withField(__('agents.account.program'), $account->provider->label())
+            ->withField(__('agents.account.connected'), $connectedAt)
+            ->withField(__('agents.account.login'), $login)
             ->withActions(RecordActionsData::of([self::removalOf($account)]));
 
         if ($agents->isEmpty()) {
@@ -83,6 +75,6 @@ final class AccountReaderData extends RecordReaderData
     {
         $href = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, ['notice' => __('agents.account.removed')]);
 
-        return PageActionData::post(self::REMOVE, $href)->withConfirm(__('agents.account.removal_of.with_confirm', ['label' => $account->label]));
+        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(__('agents.account.removal_of.with_confirm', ['label' => $account->label]));
     }
 }

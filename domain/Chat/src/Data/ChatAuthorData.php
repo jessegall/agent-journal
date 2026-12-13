@@ -19,8 +19,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatAuthorData extends JournalData
 {
-    private const string JOURNAL_NAME = 'Journal';
-
     /**
      * @param  Option<DriverMarkData>  $mark
      */
@@ -56,7 +54,7 @@ final class ChatAuthorData extends JournalData
      */
     public static function journal(): self
     {
-        return self::ofUser(self::JOURNAL_NAME);
+        return self::ofUser(__('chat.author.journal_name'));
     }
 
     /**

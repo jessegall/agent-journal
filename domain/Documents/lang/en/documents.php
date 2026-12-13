@@ -67,6 +67,14 @@ return [
 
     'navigation.label' => 'Documents',
 
+    // ----------[ Reader History ]----------
+
+    'reader_history' => 'History',
+
+    // ----------[ Reader Revision ]----------
+
+    'reader_revision' => 'Revision',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Document :number has ended; it cannot move to :status.',

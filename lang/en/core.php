@@ -51,8 +51,10 @@ return [
 
     // ----------[ Creation Form ]----------
 
+    'creation_form.cancel' => 'Cancel',
     'creation_form.name_label' => 'Name',
     'creation_form.rename.title' => 'Rename :name',
+    'creation_form.save' => 'Save',
 
     // ----------[ Drivers ]----------
 
@@ -249,6 +251,10 @@ return [
     'mcp.tools.update_setting.description.gives_a_setting' => 'Gives a setting a value.',
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
+
+    // ----------[ Page Action ]----------
+
+    'page_action.delete' => 'Delete',
 
     // ----------[ Pages ]----------
 

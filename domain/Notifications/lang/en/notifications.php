@@ -62,6 +62,10 @@ return [
 
     'navigation.label' => 'Notifications',
 
+    // ----------[ Reader Recipient ]----------
+
+    'reader_recipient' => 'For',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Notification :number has ended; it cannot move to :status.',

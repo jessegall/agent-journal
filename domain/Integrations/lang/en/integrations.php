@@ -46,6 +46,7 @@ return [
 
     'form.clone' => 'Clone a repository',
     'form.clone_form.label' => 'Repository',
+    'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label? The journal erases its copy of the token.',
 
     // ----------[ Github Repository ]----------

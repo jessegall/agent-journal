@@ -17,13 +17,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CreationFormData extends JournalData
 {
-    private const string CANCEL = 'Cancel';
-
-    /**
-     * The submit button of a rename dialog.
-     */
-    private const string SAVE = 'Save';
-
     /**
      * @param  list<CreationFieldData>  $fields
      * @param  string|null  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
@@ -60,7 +53,7 @@ final class CreationFormData extends JournalData
             'title' => $title,
             'fields' => $fields,
             'submit' => $submit,
-            'cancel' => self::CANCEL,
+            'cancel' => __('core.creation_form.cancel'),
             'url' => $url,
         ]);
     }
@@ -70,7 +63,7 @@ final class CreationFormData extends JournalData
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, $name)], self::SAVE, $url);
+        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, $name)], __('core.creation_form.save'), $url);
     }
 
     /**

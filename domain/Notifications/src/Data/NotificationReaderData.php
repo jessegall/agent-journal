@@ -12,8 +12,6 @@ use Domain\Notifications\Models\Notification;
  */
 final class NotificationReaderData extends RecordReaderData
 {
-    private const string READER_RECIPIENT = 'For';
-
     /**
      * The notification with its status, its recipient and its text.
      */
@@ -22,7 +20,7 @@ final class NotificationReaderData extends RecordReaderData
         return self::titled($notification->title)
             ->withMeta(__('notifications.from_notification.with_meta', ['number' => $notification->number]))
             ->withState($notification->status->label(), $notification->status->tone())
-            ->withField(self::READER_RECIPIENT, $notification->recipient)
+            ->withField(__('notifications.reader_recipient'), $notification->recipient)
             ->withMarkdownBody($notification->text);
     }
 }

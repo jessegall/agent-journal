@@ -12,10 +12,6 @@ use Domain\Core\Agents\Models\Agent;
  */
 final class AgentReaderData extends RecordReaderData
 {
-    private const string READER_MODEL = 'Model';
-
-    private const string READER_EFFORT = 'Effort';
-
     /**
      * The agent with the model and the effort it runs on.
      */
@@ -23,7 +19,7 @@ final class AgentReaderData extends RecordReaderData
     {
         return self::titled($agent->name)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
-            ->withField(self::READER_MODEL, $agent->model->key())
-            ->withField(self::READER_EFFORT, $agent->effort->key());
+            ->withField(__('agents.reader_model'), $agent->model->key())
+            ->withField(__('agents.reader_effort'), $agent->effort->key());
     }
 }

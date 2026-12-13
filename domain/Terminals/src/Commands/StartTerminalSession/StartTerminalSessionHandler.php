@@ -59,7 +59,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         yield new CreateAgentCommand($participant->id, $accountId, $command->data, None::create());
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
-        $workingFolder = Option::fromValue($project->folder, '');
+        $workingFolder = $project->folderLocation();
 
         yield new CreateDriverRunCommand(
             $participant->id,

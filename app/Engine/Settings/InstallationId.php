@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Settings;
+
+use App\Engine\Settings\Models\SettingValue;
+
+/**
+ * The one id this installation keeps for good, so what it made outside its database can be found by it.
+ */
+final readonly class InstallationId
+{
+    /**
+     * The key its value is stored under, which no setting declares, so no page or tool shows or changes it.
+     */
+    public const string KEY = 'installation.id';
+
+    /**
+     * The id, a ULID.
+     */
+    public function value(): string
+    {
+        return (string) SettingValue::query()->withKey(self::KEY)->firstOrFail()->value;
+    }
+}

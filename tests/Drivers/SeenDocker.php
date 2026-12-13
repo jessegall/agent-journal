@@ -14,9 +14,14 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\ExecOutput;
 use Carbon\CarbonImmutable;
 use Closure;
+use GuzzleHttp\Psr7;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use LogicException;
 use Override;
 
@@ -27,9 +32,33 @@ use Override;
 final class SeenDocker implements DockerService
 {
     /**
+     * What Docker answers when it is asked to mount a folder it does not reach.
+     */
+    private const string MISSING_SOURCE = '{"message":"invalid mount config for type \\"bind\\": bind source path does not exist: /gone"}';
+
+    /**
      * What every container printed, played from a recording; its program has exited.
      */
     public string $output = '';
+
+    /**
+     * How the command of a container ended.
+     */
+    public int $exitCode = 0;
+
+    /**
+     * Every volume this Docker holds.
+     *
+     * @var list<VolumeInspection>
+     */
+    public array $volumes = [];
+
+    /**
+     * The folders this Docker does not reach, which it refuses to mount.
+     *
+     * @var list<string>
+     */
+    public array $missingSources = [];
 
     /**
      * @var list<DockerImage>
@@ -116,7 +145,18 @@ final class SeenDocker implements DockerService
     #[Override]
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
-        throw self::notMade(__FUNCTION__);
+        $sources = array_column($start->mounts, 'source');
+
+        if (array_intersect($sources, $this->missingSources) !== []) {
+            throw new RequestException(new Response(new Psr7\Response(400, body: self::MISSING_SOURCE)));
+        }
+
+        $container = $this->startContainer($start);
+        $returned = $work($container);
+
+        $this->removeContainer($container->id);
+
+        return $returned;
     }
 
     /**
@@ -144,6 +184,18 @@ final class SeenDocker implements DockerService
     public function containers(): array
     {
         throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumes(string $installationId): array
+    {
+        $labels = [VolumeLabel::Installation->value => $installationId];
+        $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->hasLabels($labels);
+
+        return array_values(array_filter($this->volumes, $isOfInstallation));
     }
 
     /**
@@ -188,7 +240,7 @@ final class SeenDocker implements DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
-        throw self::notMade(__FUNCTION__);
+        return $this->exitCode;
     }
 
     /**

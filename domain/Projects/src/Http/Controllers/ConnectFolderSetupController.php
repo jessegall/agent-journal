@@ -30,7 +30,7 @@ final readonly class ConnectFolderSetupController
      */
     public function __invoke(ConnectFolderRequest $request): RedirectResponse
     {
-        $folder = $request->folder();
+        $folder = $request->folderLocation();
 
         $this->assertShown($folder);
 

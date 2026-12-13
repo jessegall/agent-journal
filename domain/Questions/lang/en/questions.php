@@ -46,6 +46,10 @@ return [
 
     'navigation.label' => 'Questions',
 
+    // ----------[ Reader Answer ]----------
+
+    'reader_answer' => 'Answer',
+
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Question :number has ended; it cannot move to :status.',

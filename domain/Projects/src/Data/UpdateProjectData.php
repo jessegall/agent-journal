@@ -6,6 +6,10 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\ChildValue;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -20,6 +24,21 @@ final class UpdateProjectData extends JournalData
         #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
         #[Max(400)]
+        #[ChildValue]
         public readonly string|Optional $folder = new Optional(),
     ) {}
+
+    /**
+     * The folder to point the project to; none when it stays where it is.
+     *
+     * @return Option<string>
+     */
+    public function givenFolder(): Option
+    {
+        if ($this->folder instanceof Optional) {
+            return None::create();
+        }
+
+        return new Some($this->folder);
+    }
 }

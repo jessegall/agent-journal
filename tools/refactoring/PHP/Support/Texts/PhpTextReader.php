@@ -149,7 +149,9 @@ final readonly class PhpTextReader
             return ProjectText::left($words, $path, $line, 'a single word in small letters, so a name');
         }
 
-        if ($isNamedText || $isSentence) {
+        $isShownWord = $holder instanceof Const_ && $this->isShown($holder, $words);
+
+        if ($isNamedText || $isSentence || $isShownWord) {
             return ProjectText::moved(
                 $words,
                 $path,
@@ -161,6 +163,44 @@ final readonly class PhpTextReader
         }
 
         return null;
+    }
+
+    /**
+     * Whether the constant holds one word with a capital that its class hands on as it is, such as the label of a field; a word the
+     * class compares, joins to another or gives to a function is a name.
+     */
+    private function isShown(Const_ $constant, string $words): bool
+    {
+        $name = $constant->name->toString();
+        $class = $constant->getAttribute('parent')?->getAttribute('parent');
+
+        if ($class === null || preg_match('/^\p{Lu}\p{Ll}+$/u', $words) !== 1) {
+            return false;
+        }
+
+        $isUse = static fn (Node $node): bool => $node instanceof Expr\ClassConstFetch
+            && $node->name instanceof Identifier && $node->name->toString() === $name;
+
+        $uses = TreeFile::findIn($class, $isUse);
+
+        return $uses !== [] && array_all($uses, $this->isHandedOn(...));
+    }
+
+    /**
+     * Whether the value is an argument of a method, or given back as it is.
+     */
+    private function isHandedOn(Node $value): bool
+    {
+        $holder = $this->holderOf($value);
+
+        if ($holder instanceof Arg) {
+            $call = $holder->getAttribute('parent');
+            $isOfText = $call instanceof Expr\StaticCall && $call->class instanceof Name && $call->class->getLast() === 'Str';
+
+            return ! $isOfText && ! $call instanceof Expr\FuncCall;
+        }
+
+        return $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
     }
 
     /**
