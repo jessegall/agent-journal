@@ -80,6 +80,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
+
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
             'repository' => 'someone/private',
             'branch' => self::READABLE_BRANCH,
@@ -99,6 +100,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
+
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
             'repository' => '../..',
             'branch' => self::READABLE_BRANCH,

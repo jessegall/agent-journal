@@ -27,9 +27,11 @@ final class StartCloneAttemptTest extends EngineTestCase
         $import = $this->waitingImport();
 
         $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('first')));
+
         $second = $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('second')));
 
         $this->assertSame(2, $second->attempt);
+
         $this->assertDatabaseHas('repository_imports', [
             'id' => $import->id,
             'token_digest' => hash('sha256', 'second'),
@@ -58,6 +60,7 @@ final class StartCloneAttemptTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());

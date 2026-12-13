@@ -115,6 +115,12 @@ return [
     'clone.failed' => 'The repository could not be cloned. Try again.',
     'clone.incomplete' => ':repository needs Git LFS or submodules from elsewhere, which the clone cannot bring yet, so it was not used.',
 
+    // ----------[ Reclone Menu ]----------
+
+    'reclone_menu.clone_again' => 'Clone again',
+    'reclone_menu.cloning' => 'Cloning the newest commit.',
+    'reclone_menu.question' => 'Clone the newest commit of this repository again?',
+
     // ----------[ Reader Addition ]----------
 
     'reader_addition.clone_failed' => 'Clone failed',

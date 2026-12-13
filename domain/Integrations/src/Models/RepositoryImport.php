@@ -207,6 +207,16 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     /**
+     * Refuses to clone again an import that did not fail.
+     */
+    public function assertFailed(): void
+    {
+        if ($this->status !== RepositoryImportStatus::Failed) {
+            throw RepositoryImportRefused::notAllowed($this->number, RepositoryImportStatus::Waiting->value);
+        }
+    }
+
+    /**
      * Refuses a new attempt for an import that ended.
      */
     private function assertWaiting(): void
@@ -237,7 +247,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the import of the account that was confirmed for that commit of the repository.
+     * Keeps the import of the account that was confirmed for that commit of the repository and did not fail.
      *
      * @param  Builder<self>  $query
      * @return void
@@ -245,7 +255,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     #[Scope]
     protected function confirmedAs(Builder $query, string $accountId, string $repository, string $commit): void
     {
-        $query->where('account_id', $accountId)->where('repository', $repository)->where('commit', $commit);
+        $query->where('account_id', $accountId)->where('repository', $repository)->where('commit', $commit)->where('status', '<>', RepositoryImportStatus::Failed);
     }
 
     /**
