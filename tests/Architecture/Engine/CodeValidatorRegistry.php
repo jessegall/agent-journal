@@ -10,12 +10,14 @@ use Tests\Architecture\Validators\Architecture\ClosedHookPointScan;
 use Tests\Architecture\Validators\Architecture\CodeReadScan;
 use Tests\Architecture\Validators\Architecture\ConfigKeyScan;
 use Tests\Architecture\Validators\Architecture\ContainerTagScan;
+use Tests\Architecture\Validators\Architecture\ContextMenuKeysValidator;
 use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
 use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
 use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
+use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
 use Tests\Architecture\Validators\Architecture\MethodEffectScan;
 use Tests\Architecture\Validators\Architecture\ParserMakingScan;
 use Tests\Architecture\Validators\Architecture\RawNavigationScan;
@@ -85,6 +87,7 @@ use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
+use Tests\Architecture\Validators\Data\ContextualDataValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
@@ -360,6 +363,9 @@ final class CodeValidatorRegistry
         PaddedSlotValidator::class,
         PagePollValidator::class,
         PageTabsValidator::class,
+        MenuActionParityValidator::class,
+        ContextMenuKeysValidator::class,
+        ContextualDataValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,
