@@ -20,7 +20,17 @@ const { provideMenuHost } = await import("@shared/useContextMenu");
 
 /** One control of the toolbar, as the conversation sends it. */
 function control(key: string, items: MenuItemData[] = []): MenuItemData {
-    return { key, label: key, icon: null, action: null, items, disabledReason: null, dangerous: false, shortcut: null };
+    return {
+        key,
+        label: key,
+        icon: null,
+        action: null,
+        items,
+        disabledReason: null,
+        dangerous: false,
+        shortcut: null,
+        display: null,
+    };
 }
 
 const CONTROLS = [

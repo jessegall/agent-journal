@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -49,6 +50,19 @@ final readonly class DriverRunStore implements ResourceStore
         $changes = self::runsOf($subject)->flatMap->getNewestFileChanges(self::READ_LIMIT);
 
         return $changes->take(self::READ_LIMIT)->map->asResource()->values()->all();
+    }
+
+    /**
+     * One file change among the newest of the subject's runs; none for one that is not among them.
+     *
+     * @return Option<DriverRunFileChangeResource>
+     */
+    public function fileChangeOf(string $subject, string $changeId): Option
+    {
+        $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+        $change = $runs->flatMap->getNewestFileChanges(self::READ_LIMIT)->firstWhere('id', $changeId);
+
+        return Option::fromValue($change)->map(static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource());
     }
 
     /**

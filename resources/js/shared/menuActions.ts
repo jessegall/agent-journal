@@ -4,6 +4,7 @@ import type {
     DownloadFileMenuActionData,
     MenuActionData,
     MenuData,
+    MenuItemData,
     PageActionData,
     PageMenuActionData,
 } from "@/generated/types/core";
@@ -92,6 +93,11 @@ export class MenuBinding {
         return entry.adapter as T;
     }
 
+    /** Whether the component lends the capability. */
+    lends<T>(capability: MenuCapability<T>): boolean {
+        return this.input.capabilities?.some((candidate) => candidate.capability === capability) ?? false;
+    }
+
     /** Refuses an action meant for another subject than the bound one. */
     requireSubject(id: string): void {
         if (id !== this.input.subject) throw new MenuSubjectChanged(id, this.input.subject);
@@ -101,6 +107,20 @@ export class MenuBinding {
 /** A capability's name made into its token. */
 export function menuCapability<T>(name: string): MenuCapability<T> {
     return { name };
+}
+
+/** What a component that shows all or fewer lines lends: whether it shows all of them now, and the switch. */
+export type ExpandableControls = { isExpanded: boolean; toggle: () => void };
+
+/** The capability of a component that shows all or fewer lines. */
+export const expandable = menuCapability<ExpandableControls>("expandable");
+
+/** Whether an item shows for the binding: one with a display condition only while the bound component matches it. */
+export function isItemShown(item: MenuItemData, binding: MenuBinding): boolean {
+    if (!item.display) return true;
+    if (!binding.lends(expandable)) return false;
+
+    return binding.require(expandable).isExpanded === (item.display === "expanded");
 }
 
 /** What a component lends for a capability, as an entry of its binding. */

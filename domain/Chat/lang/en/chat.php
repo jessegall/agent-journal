@@ -57,8 +57,6 @@ return [
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.replying_to' => 'Replying to',
     'frontend.form.composer_files.remove_the_file' => 'Remove the file',
-    'frontend.list.file_edit.show_all_lines' => 'Show all :length lines',
-    'frontend.list.file_edit.show_fewer_lines' => 'Show fewer lines',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
 
     // ----------[ Has Conversation ]----------
@@ -159,6 +157,12 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Chats',
+
+    // ----------[ Changed File Menu ]----------
+
+    'changed_file_menu.copy_path' => 'Copy path',
+    'changed_file_menu.show_all' => 'Show all :length lines',
+    'changed_file_menu.show_fewer' => 'Show fewer lines',
 
     // ----------[ File Menu ]----------
 

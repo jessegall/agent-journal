@@ -13,3 +13,15 @@ export function hosted(inner: Component): Component {
         },
     });
 }
+
+/** The component under the shell's menu host alone, given the props and slots of the component. */
+export function menuHosted(inner: Component): Component {
+    return defineComponent({
+        inheritAttrs: false,
+        setup: (_props, { attrs, slots }) => {
+            provideMenuHost();
+
+            return () => h(inner, attrs, slots);
+        },
+    });
+}

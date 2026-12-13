@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatFileEditData;
+use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Override;
 
@@ -30,7 +31,18 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
         $subject = $this->request->runSubject();
 
         $changes = $this->runs->fileChangesOf($subject);
+        $edits = array_values(ChatFileEditData::collect($changes));
 
-        return array_values(ChatFileEditData::collect($changes));
+        return array_map($this->withMark(...), $edits);
+    }
+
+    /**
+     * The edit with the mark of its menu in the chat the address names.
+     */
+    private function withMark(ChatFileEditData $edit): ChatFileEditData
+    {
+        $mark = ChangedFileMenu::markOf($this->request->recordId(), $edit->key);
+
+        return $edit->withContextMenu($mark);
     }
 }

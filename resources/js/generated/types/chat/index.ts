@@ -115,6 +115,11 @@ export type ChatEntryType = 'message' | 'mark' | 'card';
 export type ChatFileEditData = {
 readonly key: string,
 readonly change: DriverRunFileChangeResource,
+readonly isLong: boolean,
+readonly shownLines: number,
+readonly showAllLabel: string,
+readonly showFewerLabel: string,
+readonly contextMenu: string | null,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
@@ -398,6 +403,11 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type SetExpandedMenuActionData = {
+readonly subject: string,
+readonly isExpanded: boolean,
+type: string,
 };
 export type UpdateChatMarkData = {
 readonly label: string,

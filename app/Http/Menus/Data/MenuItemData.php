@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Actions\MenuActionData;
 use App\Http\Menus\Actions\PageMenuActionData;
+use App\Http\Menus\Enums\MenuItemDisplay;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,6 +32,7 @@ final class MenuItemData extends JournalData
         public readonly string|null $disabledReason = null,
         public readonly bool $dangerous = false,
         public readonly string|null $shortcut = null,
+        public readonly MenuItemDisplay|null $display = null,
     ) {}
 
     /**
@@ -94,6 +96,22 @@ final class MenuItemData extends JournalData
     public function withShortcut(string $keys): self
     {
         return clone ($this, ['shortcut' => $keys]);
+    }
+
+    /**
+     * The item, shown only while what the menu is open on is collapsed.
+     */
+    public function whenCollapsed(): self
+    {
+        return clone ($this, ['display' => MenuItemDisplay::Collapsed]);
+    }
+
+    /**
+     * The item, shown only while what the menu is open on is expanded.
+     */
+    public function whenExpanded(): self
+    {
+        return clone ($this, ['display' => MenuItemDisplay::Expanded]);
     }
 
     /**

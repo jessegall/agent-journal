@@ -4,7 +4,8 @@ import { computed, shallowRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { MenuItemData, ShellData } from "@/generated/types/core";
+import type { MenuData, MenuItemData, ShellData } from "@/generated/types/core";
+import { isItemShown } from "@shared/menuActions";
 import { useMenuHost } from "@shared/useContextMenu";
 
 /**
@@ -39,11 +40,12 @@ const page = usePage<{ shell?: ShellData }>();
 // ----------[ Computed ]----------
 
 const texts = computed(() => page.props.shell?.menu ?? null);
-const hasItems = computed(() => host.menu.value?.groups.some((group) => group.items.length > 0) ?? false);
+const hasItems = computed(() => shownMenu.value?.groups.some((group) => group.items.length > 0) ?? false);
+const shownMenu = computed(() => shownMenuOf(host.menu.value));
 
 const choices = computed(() => {
     const parent = drilled.value;
-    const menu = host.menu.value;
+    const menu = shownMenu.value;
 
     return parent === null || menu === null ? null : { ...menu, groups: [{ key: parent.key, items: parent.items }] };
 });
@@ -65,13 +67,29 @@ const statusText = computed(() => {
 // ----------[ Watchers ]----------
 
 watch(host.menu, () => (drilled.value = null));
+
+// ----------[ Methods ]----------
+
+function shownMenuOf(menu: MenuData | null): MenuData | null {
+    const binding = host.opened.value?.binding;
+
+    if (menu === null || binding === undefined) return menu;
+
+    return {
+        ...menu,
+        groups: menu.groups.map((group) => ({
+            ...group,
+            items: group.items.filter((item) => isItemShown(item, binding)),
+        })),
+    };
+}
 </script>
 
 <template>
     <SwitchCase :value="shownCase">
         <template #menu>
             <MenuDataGroups
-                :menu="host.menu.value!"
+                :menu="shownMenu!"
                 :drills-down="props.inSheet"
                 @choose="emit('choose', $event)"
                 @drill="drilled = $event"

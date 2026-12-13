@@ -47,6 +47,7 @@ function item(label: string, given: Partial<MenuItemData> = {}, page: Partial<Pa
         disabledReason: null,
         dangerous: false,
         shortcut: null,
+        display: null,
         ...given,
     };
 }

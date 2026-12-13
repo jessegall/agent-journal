@@ -1,9 +1,10 @@
 import type {
+    SetExpandedMenuActionData,
     QuoteMessageMenuActionData,
     ReactToMessageMenuActionData,
     ReplyToMessageMenuActionData,
 } from "@generated/types/chat";
-import { menuCapability, type Execution } from "@shared/menuActions";
+import { expandable, menuCapability, type Execution } from "@shared/menuActions";
 
 /** What a message lends to its menu: writing a reply to it, quoting it and giving it a reaction, in its own chat. */
 export type ChatMessageControls = {
@@ -22,6 +23,15 @@ function controlsOf(messageId: string, context: Execution): ChatMessageControls 
     return context.binding.require(chatMessage);
 }
 
+/** Shows all or fewer lines of the bound component, only when it does not show them so already. */
+function setExpanded(action: SetExpandedMenuActionData, context: Execution): void {
+    context.binding.requireSubject(action.subject);
+
+    const controls = context.binding.require(expandable);
+
+    if (controls.isExpanded !== action.isExpanded) controls.toggle();
+}
+
 export default {
     "chat.reply": {
         execute: (action: ReplyToMessageMenuActionData, context: Execution) =>
@@ -34,5 +44,8 @@ export default {
     "chat.react": {
         execute: (action: ReactToMessageMenuActionData, context: Execution) =>
             controlsOf(action.messageId, context).react(action.reaction),
+    },
+    "chat.set-expanded": {
+        execute: (action: SetExpandedMenuActionData, context: Execution) => setExpanded(action, context),
     },
 };

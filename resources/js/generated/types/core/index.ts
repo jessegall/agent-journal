@@ -613,7 +613,9 @@ readonly items: MenuItemData[],
 readonly disabledReason: string | null,
 readonly dangerous: boolean,
 readonly shortcut: string | null,
+readonly display: MenuItemDisplay | null,
 };
+export type MenuItemDisplay = 'collapsed' | 'expanded';
 export type MenuReplyData = {
 readonly opening: string,
 readonly key: string,
