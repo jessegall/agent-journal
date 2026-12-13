@@ -5,14 +5,24 @@ import type { SetupHeaderData, SetupStepLayoutData } from "@generated/types/core
 /**
  * The column of a setup step, sliding in from its side; a form that Enter submits on a page that has one.
  */
-const props = defineProps<{ stage: SetupHeaderData["stage"]; layout: SetupStepLayoutData; isForm: boolean }>();
-const emit = defineEmits<{ submit: [] }>();
 
-const slide = setupSlide.transitionTo(props.stage);
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    stage: SetupHeaderData["stage"];
+    layout: SetupStepLayoutData;
+    isForm: boolean;
+}>();
+
+const emit = defineEmits<{
+    submit: [];
+}>();
+
+const SLIDE = setupSlide.transitionTo(props.stage);
 </script>
 
 <template>
-    <Transition appear :name="slide">
+    <Transition appear :name="SLIDE">
         <component
             :is="isForm ? 'form' : 'div'"
             class="relative mt-6 mb-[52px] flex w-[calc(100%-32px)] flex-col gap-5"

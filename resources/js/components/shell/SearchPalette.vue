@@ -14,24 +14,39 @@ import type { SearchResultData, ShellData } from "@/generated/types/all";
  * The search palette, a dialog opened from the topbar or with Control or Command and K: words typed in its box list the
  * records every domain found, its ListBox moves the active one with Up and Down, and Enter or a click opens its page.
  */
-defineProps<{ shell: ShellData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    shell: ShellData;
+}>();
+
+const LIST_ID = `search-${useId()}`;
+
+// ----------[ State ]----------
+
+const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
+const activeId = ref<string | null>(null);
+
+// ----------[ Composables ]----------
 
 const { isSearchOpen } = useShellOverlays();
 const { words, results, isLoading, isTooShort, reset } = useSearchResults();
-const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
-const activeId = ref<string | null>(null);
-const listId = `search-${useId()}`;
 
-// A new search starts at its first result.
+// ----------[ Watchers ]----------
+
 watch(results, () => (activeId.value = null));
+
 watch(isSearchOpen, (isOpen) => {
     if (!isOpen) {
         reset();
     }
 });
 
+// ----------[ Methods ]----------
+
 function resultId(index: number): string {
-    return `${listId}-${index}`;
+    return `${LIST_ID}-${index}`;
 }
 
 function close(): void {
@@ -43,7 +58,6 @@ function open(result: SearchResultData): void {
     router.visit(result.address);
 }
 
-// Up, Down and Enter of the search box move and choose in the list.
 function press(event: KeyboardEvent): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter") {
         list.value?.controlKeys(event);
@@ -67,14 +81,14 @@ function press(event: KeyboardEvent): void {
                     type="search"
                     autocomplete="off"
                     :aria-label="shell.searchLabel"
-                    :aria-controls="listId"
+                    :aria-controls="LIST_ID"
                     :aria-activedescendant="activeId ?? undefined"
                     :placeholder="shell.searchLabel"
                     class="w-full"
                 />
             </div>
             <ListBox
-                :id="listId"
+                :id="LIST_ID"
                 ref="list"
                 v-model:active-id="activeId"
                 size="bare"
@@ -98,7 +112,7 @@ function press(event: KeyboardEvent): void {
                         @mouseenter="activeId = resultId(index)"
                     >
                         <template #title>{{ result.title }}</template>
-                        <template v-if="result.line !== null" #subline>{{ result.line }}</template>
+                        <template v-if="result.line" #subline>{{ result.line }}</template>
                     </ListItem>
                 </template>
             </ListBox>

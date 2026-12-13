@@ -9,14 +9,27 @@ import type { QuestionCardData } from "@generated/types/questions";
  * What stands under a question's title on its card: why it is asked, then a field to answer it in place, or the answer
  * once given.
  */
-const props = defineProps<{ card: QuestionCardData }>();
-const emit = defineEmits<{ changed: [] }>();
 
-// The words of the card's own parts.
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    card: QuestionCardData;
+}>();
+
+const emit = defineEmits<{
+    changed: [];
+}>();
+
 const ANSWER_PLACEHOLDER = "Write your answer";
 const ANSWER_LABEL = "Answer";
 
-const form = useForm({ answer: "" });
+// ----------[ State ]----------
+
+const form = useForm({
+    answer: "",
+});
+
+// ----------[ Methods ]----------
 
 function answer(): void {
     form.post(props.card.answerUrl, {
@@ -48,7 +61,7 @@ function answer(): void {
             </PrimaryButton>
         </form>
     </template>
-    <template v-else-if="card.answer !== null">
+    <template v-else-if="card.answer">
         <p
             class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text"
             data-question-answer

@@ -32,7 +32,9 @@ function open(): void {
 }
 
 function press(key: string): void {
-    document.body.querySelector("[data-search-input]")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    document.body
+        .querySelector("[data-search-input]")
+        ?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
 
 function activeTitles(): string[] {

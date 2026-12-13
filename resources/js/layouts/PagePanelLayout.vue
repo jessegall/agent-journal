@@ -13,14 +13,28 @@ import type { PagePanelData } from "@/generated/types/core";
  * splitter between the two. A panel that can close has its button; a page with none open is drawn alone, and so is a
  * panel whose content takes the page's place.
  */
-const props = defineProps<{ panel: PagePanelData; isPanelAlone?: boolean }>();
 
-// The page's share of the width, from 0 to 1, as the viewer left it at this sort of page.
-const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.6);
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    panel: PagePanelData;
+    isPanelAlone?: boolean;
+}>();
+
+// ----------[ State ]----------
 
 const frame = useTemplateRef<HTMLElement>("frame");
+
+// ----------[ Composables ]----------
+
+const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.6);
+
+// ----------[ Computed ]----------
+
 const isOpen = computed(() => props.panel.openKey !== undefined);
-// The page itself stays as it is, so closing the panel never loses the place in it.
+
+// ----------[ Methods ]----------
+
 function visit(href: string | undefined): void {
     if (href !== undefined) router.visit(href, { preserveScroll: true, preserveState: true });
 }
@@ -52,7 +66,7 @@ function visit(href: string | undefined): void {
                         data-page-panel-tabs
                     />
                     <div class="flex items-center self-center" data-panel-options />
-                    <template v-if="panel.closeHref !== undefined">
+                    <template v-if="panel.closeHref">
                         <IconButton
                             icon="close"
                             size="xs"

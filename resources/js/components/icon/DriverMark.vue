@@ -10,10 +10,22 @@ import type { DriverMarkData } from "@generated/types/core";
  * works, greys while it idles, waits or failed, and carries a badge while it waits or after it failed. It is 11 px inside
  * a small avatar, 12 px in a tab and 16 px in rows and a large avatar.
  */
-const props = withDefaults(defineProps<{ mark: DriverMarkData | null; size?: 11 | 12 | 16; state?: AgentState }>(), {
-    size: 16,
-    state: undefined,
-});
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        mark: DriverMarkData | null;
+        size?: 11 | 12 | 16;
+        state?: AgentState;
+    }>(),
+    {
+        size: 16,
+        state: undefined,
+    },
+);
+
+// ----------[ Computed ]----------
 
 const driverName = computed(() => props.mark?.label ?? "");
 const label = computed(() => (props.state === undefined ? driverName.value : agentStateWords[props.state]));

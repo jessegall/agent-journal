@@ -8,7 +8,16 @@ import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated
  * A panel beside a chat that lists what its agents did: the activity, the subagents and the terminal, each line alone
  * or open to its input and output, as the viewer chose.
  */
-const props = defineProps<{ panel: ChatPanelData; layout: ChatLayoutData; items?: ChatActivityData[] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    panel: ChatPanelData;
+    layout: ChatLayoutData;
+    items?: ChatActivityData[];
+}>();
+
+// ----------[ Composables ]----------
 
 const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
     { key: "lines", label: "One line each" },

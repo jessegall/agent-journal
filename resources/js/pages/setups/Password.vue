@@ -7,8 +7,18 @@ import type { PasswordSetupPage } from "@generated/types/core";
 /**
  * The third stage of the first account: the password, which creates the account.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<PasswordSetupPage>>();
-const form = useForm({ password: "" });
+
+// ----------[ State ]----------
+
+const form = useForm({
+    password: "",
+});
+
+// ----------[ Methods ]----------
 
 function create(): void {
     form.post(props.createHref, { onError: () => form.reset("password") });

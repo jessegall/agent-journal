@@ -8,10 +8,36 @@ import { useShortcuts } from "@shared/shortcuts";
  * (Down, Up, Home and End move and wrap, Enter chooses) or calls moveActive and chooseActive, and names the list and
  * the active option (the activeId model) in its aria attributes.
  */
-withDefaults(defineProps<{ label: string; size?: "popover" | "palette" | "bare" }>(), { size: "popover" });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        label: string;
+        size?: "popover" | "palette" | "bare";
+    }>(),
+    {
+        size: "popover",
+    },
+);
 
 const activeId = defineModel<string | null>("activeId", { default: null });
+
+// ----------[ State ]----------
+
 const list = useTemplateRef<HTMLElement>("list");
+
+// ----------[ Watchers ]----------
+
+watch(activeId, async (id) => {
+    await nextTick();
+
+    options()
+        .find((option) => option.id === id)
+        ?.scrollIntoView({ block: "nearest" });
+});
+
+// ----------[ Lifecycle ]----------
 
 provide(listBoxActiveKey, activeId);
 
@@ -19,6 +45,11 @@ useShortcuts("Menus and lists", [
     { keys: ["↑", "↓"], does: "Move between items" },
     { keys: ["Enter"], does: "Choose the active item" },
 ]);
+
+onMounted(keepAnActiveOption);
+onUpdated(keepAnActiveOption);
+
+// ----------[ Methods ]----------
 
 function options(): HTMLElement[] {
     if (list.value === null) {
@@ -71,32 +102,21 @@ function keepAnActiveOption(): void {
     activeId.value = shown[0]?.id ?? null;
 }
 
-onMounted(keepAnActiveOption);
-onUpdated(keepAnActiveOption);
-
-watch(activeId, async (id) => {
-    await nextTick();
-
-    options()
-        .find((option) => option.id === id)
-        ?.scrollIntoView({ block: "nearest" });
-});
-
-/**
- * Moves the active option one step down or up, wrapping at the ends.
- */
 function moveActive(step: 1 | -1): void {
     controlKeys(new KeyboardEvent("keydown", { key: step === 1 ? "ArrowDown" : "ArrowUp" }));
 }
 
-/**
- * Chooses the active option, as Enter does.
- */
 function chooseActive(): void {
     controlKeys(new KeyboardEvent("keydown", { key: "Enter" }));
 }
 
-defineExpose({ controlKeys, moveActive, chooseActive });
+// ----------[ Exports ]----------
+
+defineExpose({
+    controlKeys,
+    moveActive,
+    chooseActive,
+});
 </script>
 
 <template>

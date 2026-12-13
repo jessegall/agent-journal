@@ -20,6 +20,8 @@ final class VueFile
         '@components/' => 'resources/js/components/',
         '@layouts/' => 'resources/js/layouts/',
         '@shared/' => 'resources/js/shared/',
+        '@generated/types/' => 'resources/js/generated/types/',
+        '@generated/routes/' => 'resources/js/routes/',
         '@/' => 'resources/js/',
     ];
 

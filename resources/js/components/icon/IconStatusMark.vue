@@ -8,7 +8,18 @@ import type { IconStatus } from "./iconStatus";
  * A round mark on the corner of an icon's tile, half the tile's width so it grows and shrinks with it, saying where
  * the record or run it stands for is: locked, busy, done (a white tick on green), failed (a white ! on red) or ended.
  */
-withDefaults(defineProps<{ status: IconStatus; label?: string }>(), { label: undefined });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        status: IconStatus;
+        label?: string;
+    }>(),
+    {
+        label: undefined,
+    },
+);
 
 const FILLS: Record<IconStatus, string> = {
     locked: "bg-bg text-text-2",

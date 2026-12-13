@@ -11,15 +11,29 @@ import type { NewChatAccountData, NewChatFormData } from "@generated/types/chat"
  * The agent of a new chat as the design draws it: a card naming the account it runs on with its model and effort,
  * opening a popover that chooses the account and sets the model and effort.
  */
-const props = defineProps<{ form: NewChatFormData; disabled: boolean }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    form: NewChatFormData;
+    disabled: boolean;
+}>();
+
 const accountId = defineModel<string>("account", { required: true });
 const model = defineModel<string>("model", { required: true });
 const effort = defineModel<string>("effort", { required: true });
 
+// ----------[ State ]----------
+
 const isOpen = ref(false);
+
+// ----------[ Computed ]----------
+
 const account = computed(() => props.form.accounts.find((choice) => choice.id === accountId.value));
 const models = computed(() => (account.value?.models ?? []).map((value) => ({ value, label: value })));
 const efforts = computed(() => (account.value?.efforts ?? []).map((value) => ({ value, label: value })));
+
+// ----------[ Methods ]----------
 
 function chooseAccount(choice: NewChatAccountData): void {
     accountId.value = choice.id;
@@ -43,7 +57,7 @@ function chooseAccount(choice: NewChatAccountData): void {
                 </CardButton>
             </template>
             <AgentAccountList :form="form" :account-id="accountId" @choose-account="chooseAccount" />
-            <template v-if="account !== undefined">
+            <template v-if="account">
                 <div class="space-y-2 border-t border-line px-3 py-2.5">
                     <SelectSetting v-model="model" :title="form.modelLabel" :options="models" data-agent-model />
                     <SelectSetting v-model="effort" :title="form.effortLabel" :options="efforts" data-agent-effort />

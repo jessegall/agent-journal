@@ -13,6 +13,9 @@ import SwitchMark from "@components/form/SwitchMark.vue";
  * names on the same record), else a button. A ticked item is a menuitemcheckbox or menuitemradio with a tick or switch;
  * a pending item shows a spinner, and in a ListBox it is an option with the active look.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         id?: string;
@@ -42,7 +45,12 @@ const props = withDefaults(
     },
 );
 
+// ----------[ Composables ]----------
+
 const listBoxActiveId = inject(listBoxActiveKey, ref(null));
+
+// ----------[ Computed ]----------
+
 const isLink = computed(() => props.href !== undefined && !props.disabled);
 const isActive = computed(() => props.active || (props.id !== undefined && props.id === listBoxActiveId.value));
 
@@ -57,6 +65,8 @@ const role = computed(() => {
 
     return props.radio ? "menuitemradio" : "menuitemcheckbox";
 });
+
+// ----------[ Methods ]----------
 
 function clickLinkOnSpace(event: KeyboardEvent): void {
     if (!isLink.value || event.key !== " ") {

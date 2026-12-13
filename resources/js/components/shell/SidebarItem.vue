@@ -8,6 +8,9 @@ import type { NavigationItemData } from "@/generated/types/all";
  * One navigation item of the sidebar: its icon and label, marked as the current page when it is, and its visible children indented below it in the full
  * form. The current page has the selection colour, weight 500 and the brand's marker bar at the sidebar's edge. An item without a link of its own is shown but cannot be followed.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     item: NavigationItemData;
     currentKey: string | null;
@@ -15,8 +18,10 @@ const props = defineProps<{
     depth: number;
 }>();
 
+// ----------[ Computed ]----------
+
 const isCurrent = computed(() => props.item.key === props.currentKey);
-// One box in both widths, so collapsing hides only the labels and never moves an icon.
+
 const itemClass = computed(() => [
     "h-8 px-2",
     props.depth > 0 && !props.isMini ? "pl-7" : "",
@@ -25,7 +30,7 @@ const itemClass = computed(() => [
 </script>
 
 <template>
-    <template v-if="item.url !== undefined">
+    <template v-if="item.url">
         <Link
             :href="item.url"
             :title="isMini ? item.label : undefined"
@@ -40,7 +45,7 @@ const itemClass = computed(() => [
                     class="absolute inset-y-2 -left-2 w-0.5 rounded-full bg-brand"
                 ></span>
             </template>
-            <template v-if="item.icon !== undefined">
+            <template v-if="item.icon">
                 <Icon :name="item.icon" :size="16" />
             </template>
             <template v-if="!isMini">
@@ -54,7 +59,7 @@ const itemClass = computed(() => [
             :class="itemClass"
             aria-disabled="true"
         >
-            <template v-if="item.icon !== undefined">
+            <template v-if="item.icon">
                 <Icon :name="item.icon" :size="16" />
             </template>
             <template v-if="!isMini">

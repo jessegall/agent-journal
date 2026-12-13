@@ -10,18 +10,23 @@ import { useId } from "vue";
  * focus inside it, moves the focus to its heading when it opens and back to what opened it when it closes; Escape and
  * Close ask the owner to close it.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     isOpen: boolean;
     title: string;
+}>();
+
+defineSlots<{
+    default?: () => unknown;
 }>();
 
 const emit = defineEmits<{
     close: [];
 }>();
 
-defineSlots<{
-    default?: () => unknown;
-}>();
+// ----------[ Composables ]----------
 
 const titleId = useId();
 </script>

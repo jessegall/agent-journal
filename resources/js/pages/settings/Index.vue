@@ -9,6 +9,9 @@ import type { SettingsPage } from "@/generated/types/core";
  * The settings page: every part of the journal's settings as a group, each setting with its control. A switch saves as
  * it is flipped; a text or number saves with its button; a changed setting can go back to its default.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<SettingsPage>();
 </script>
 

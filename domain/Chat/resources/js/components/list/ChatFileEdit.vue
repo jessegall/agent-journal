@@ -7,16 +7,30 @@ import type { ChatFileEditData } from "@generated/types/chat";
  * One file a chat's agent changed: its path, the lines it added and removed, and its first changed lines, which open to
  * all of them unless every line shows already.
  */
-const props = defineProps<{ edit: ChatFileEditData; isFlush: boolean; showsEveryLine: boolean }>();
 
-// The lines a card shows until it is opened.
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    edit: ChatFileEditData;
+    isFlush: boolean;
+    showsEveryLine: boolean;
+}>();
+
 const SHOWN_ITEMS = 5;
+
+// ----------[ State ]----------
+
 const isOpen = ref(false);
+
+// ----------[ Computed ]----------
+
 const shownEntries = computed(() => {
     const entries = props.edit.change.entries;
 
     return props.showsEveryLine || isOpen.value ? entries : entries.slice(0, SHOWN_ITEMS);
 });
+
+// ----------[ Methods ]----------
 
 function itemClass(type: string): string {
     if (type === "add") return "bg-tone-good/10 text-tone-good";

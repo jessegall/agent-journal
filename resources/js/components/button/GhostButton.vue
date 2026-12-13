@@ -5,6 +5,9 @@ import FramedButton from "@components/button/FramedButton.vue";
 /**
  * A quiet action, such as Cancel, that shows its frame only under the pointer.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<FramedButtonProps>();
 </script>
 

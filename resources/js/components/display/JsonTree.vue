@@ -6,9 +6,19 @@ import { computed } from "vue";
  * A JSON text under its heading as a tree whose objects and lists fold open and shut, in a box that stops at 320 px
  * and scrolls inside itself; a text that is no JSON shows as it is.
  */
-const props = defineProps<{ heading: string; text: string }>();
+
+// ----------[ Types ]----------
 
 type ParsedText = { isJson: true; value: unknown } | { isJson: false };
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    heading: string;
+    text: string;
+}>();
+
+// ----------[ Computed ]----------
 
 const parsed = computed((): ParsedText => {
     try {

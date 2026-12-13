@@ -8,6 +8,9 @@ import type { ReadySetupPage } from "@generated/types/projects";
 /**
  * The setup's last step: the success mark above the greeting, and Finish setup to the journal.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<ReadySetupPage>>();
 </script>
 

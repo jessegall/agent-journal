@@ -10,15 +10,9 @@ import Spinner from "@components/feedback/Spinner.vue";
  * Renders its default slot as it is, with no tooltip around it and nothing to describe it; its one button is the
  * root, so a parent that anchors to the icon button gets the button's element.
  */
-const PlainSlot = (
-    _props: unknown,
-    { slots }: { slots: { default?: (scope: { describedBy: undefined }) => VNode[] } },
-) => slots.default?.({ describedBy: undefined })[0];
 
-/**
- * An icon-only action, or a link when it has an href. Its label is read aloud and shows as its tooltip, which a close
- * icon leaves out unless `tooltip` asks for it. `strong` marks the action that is ready; `busy` shows a spinner.
- */
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         icon: IconName;
@@ -47,19 +41,32 @@ const props = withDefaults(
     },
 );
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ Computed ]----------
 
 const hasTooltip = computed(() => !props.busy && (props.tooltip ?? props.icon !== "close"));
+
 const iconSize = computed(() => {
     if (props.size === "lg") return 24;
 
     return props.size === "xs" || props.dense ? "sm" : "md";
 });
+
 const look = computed(() => {
     if (props.pressed) return "bg-sel text-text";
 
     return props.strong ? "text-text hover:bg-hover" : "text-text-3 hover:bg-hover hover:text-text";
 });
+
+// ----------[ Methods ]----------
+
+const PlainSlot = (
+    _props: unknown,
+    { slots }: { slots: { default?: (scope: { describedBy: undefined }) => VNode[] } },
+) => slots.default?.({ describedBy: undefined })[0];
 </script>
 
 <template>

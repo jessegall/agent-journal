@@ -5,7 +5,19 @@ import Icon, { type IconName } from "@components/icon/Icon.vue";
 /**
  * A card that is one way on: its icon (or the mark the slot draws) in a grey square, a title, the line under it and a chevron, all one button.
  */
-withDefaults(defineProps<{ icon?: IconName; title: string; line: string }>(), { icon: undefined });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        icon?: IconName;
+        title: string;
+        line: string;
+    }>(),
+    {
+        icon: undefined,
+    },
+);
 </script>
 
 <template>
@@ -15,7 +27,7 @@ withDefaults(defineProps<{ icon?: IconName; title: string; line: string }>(), { 
     >
         <span class="flex size-9 flex-none items-center justify-center rounded-button bg-chip text-text-2">
             <slot name="mark">
-                <template v-if="icon !== undefined"><Icon :name="icon" :size="18" /></template>
+                <template v-if="icon"><Icon :name="icon" :size="18" /></template>
             </slot>
         </span>
         <span class="flex min-w-0 flex-1 flex-col gap-1">

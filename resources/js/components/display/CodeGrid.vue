@@ -2,7 +2,12 @@
 /**
  * Codes to keep, two to a row in a fixed-width font, such as two-step sign-in's backup codes.
  */
-defineProps<{ codes: string[] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    codes: string[];
+}>();
 </script>
 
 <template>

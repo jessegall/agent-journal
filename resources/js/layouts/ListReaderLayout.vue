@@ -6,6 +6,9 @@ import BackToList from "@components/layout/BackToList.vue";
  * stack, or only the one the page names shows, with a Back to the list. Without a reader, or with the list hidden, the
  * other takes the whole width.
  */
+
+// ----------[ Setup ]----------
+
 withDefaults(
     defineProps<{
         listWidth?: number;

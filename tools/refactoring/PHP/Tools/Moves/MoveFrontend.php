@@ -15,7 +15,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves Vue and TypeScript files, each with its test beside it, and rewrites every import that names them, in the
- * project's frontend: through an alias of vite.domains.ts where the new folder has one, else as a relative path. Given
+ * project's frontend: through an alias of vite.config.ts where the new folder has one, else as a relative path. Given
  * as `old/path.vue:new/path.vue` pairs from the project's root.
  */
 final class MoveFrontend extends RefactorTool implements ArgumentReceiver
@@ -68,10 +68,11 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
     private function moveFiles(CodebaseTree $tree): void
     {
-        $moves = $this->withTests($this->moves);
-        $aliases = $this->aliasesOf($tree->textFile("{$this->root}/vite.domains.ts")->committedCode());
+        $files = $this->frontendFiles($tree);
+        $moves = $this->withTests($this->withFolders($files));
+        $aliases = $this->aliasesOf($tree->textFile("{$this->root}/vite.config.ts")->committedCode());
 
-        foreach ($this->frontendFiles($tree) as $file) {
+        foreach ($files as $file) {
             $path = substr($file->path, strlen($this->root) + 1);
             $destination = $moves[$path] ?? $path;
             $source = $file->committedCode();
@@ -85,6 +86,29 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $file->rewriteText($rewritten);
             }
         }
+    }
+
+    /**
+     * The moves with each folder replaced by the files in it.
+     *
+     * @param  list<TreeFile>  $files
+     * @return array<string, string>
+     */
+    private function withFolders(array $files): array
+    {
+        $moves = [];
+
+        foreach ($this->moves as $old => $new) {
+            foreach ($files as $file) {
+                $path = substr($file->path, strlen($this->root) + 1);
+
+                if ($path === $old || str_starts_with($path, "{$old}/")) {
+                    $moves[$path] = $new.substr($path, strlen($old));
+                }
+            }
+        }
+
+        return $moves;
     }
 
     /**
@@ -120,9 +144,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     private function aliasesOf(string $source): array
     {
-        preg_match_all("/'(@[\\w\\/-]*)':\\s*'([^']+)'/", $source, $matches, PREG_SET_ORDER);
+        preg_match_all("/'(@[\\w\\/-]*)':\\s*(?:fileURLToPath\\(new URL\\()?'([^']+)'/", $source, $matches, PREG_SET_ORDER);
 
-        $aliases = [];
+        $aliases = ['@' => 'resources/js'];
 
         foreach ($matches as $match) {
             $aliases[$match[1]] = rtrim($match[2], '/');
@@ -289,7 +313,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             {
                 $this->tree = sys_get_temp_dir().'/move-frontend-'.bin2hex(random_bytes(4));
 
-                $this->write('vite.domains.ts', "export const domainAliases = {\n    '@components': 'resources/js/components',\n};\n");
+                $this->write('vite.config.ts', "alias: {\n    '@components': fileURLToPath(new URL('resources/js/components', import.meta.url)),\n},\n");
                 $this->write(self::OLD, "<script setup lang=\"ts\">\nimport Field from \"./Field.vue\";\n</script>\n");
                 $this->write('resources/js/components/form/Pair.test.ts', "import Pair from \"@components/form/Pair.vue\";\n");
                 $this->write('resources/js/components/form/Field.vue', "<template><input /></template>\n");
@@ -310,6 +334,14 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $this->assertStringContainsString('"./partials/Pair.vue"', $files[$this->tree.'/resources/js/pages/account/Name.vue']->committedCode());
                 $this->assertStringContainsString('"./Pair.vue"', $files[$this->tree.'/resources/js/pages/account/partials/Pair.test.ts']->committedCode());
                 $this->assertStringContainsString('"@components/form/Field.vue"', $files[$this->tree.'/'.self::NEW]->committedCode());
+            }
+
+            public function test_a_folder_moves_with_all_it_holds(): void
+            {
+                $files = $this->move('resources/js/components/form:resources/js/components/field');
+
+                $this->assertTrue($files[$this->tree.'/'.self::OLD]->isDeleted());
+                $this->assertStringContainsString('"@components/field/Pair.vue"', $files[$this->tree.'/resources/js/pages/account/Name.vue']->committedCode());
             }
 
             public function test_nothing_is_written(): void

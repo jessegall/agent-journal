@@ -12,7 +12,9 @@ import { tabsKey } from "@components/display/tabs";
  * closes on its button, Delete, Backspace or a middle click. A page tab is a prefetched Link; a tab of the same record
  * selects only the props its page sends.
  */
-defineOptions({ inheritAttrs: false });
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     id?: string;
     strip?: boolean;
@@ -25,8 +27,17 @@ const props = defineProps<{
     href?: string;
     only?: string[];
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ Composables ]----------
+
 const group = inject(tabsKey);
-// A tab in a strip, such as the thread page's open threads: a bordered cell, raised and underlined while chosen.
+
+// ----------[ Computed ]----------
+
 const stripLook = computed(() => {
     const state =
         group?.active.value === props.value
@@ -35,6 +46,7 @@ const stripLook = computed(() => {
 
     return ["max-w-[220px] shrink-0 items-stretch border-r border-line text-small", state];
 });
+
 const look = computed(() => {
     if (group?.active.value !== props.value) {
         return "text-text-3 hover:text-text-2";
@@ -61,16 +73,12 @@ const buttonClass = computed(() => {
         return undefined;
     }
 
-    // The tab fills the whole strip, so a click anywhere its hover shows opens it, not only on its name.
     return [
         "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap",
         props.closable ? "" : "pr-2.5",
     ];
 });
 
-/**
- * A page's tab is a link that prefetches its page on hover; any other tab is a plain element that chooses itself.
- */
 const linkOptions = computed(() =>
     props.href === undefined
         ? {}
@@ -82,6 +90,8 @@ const linkOptions = computed(() =>
               preserveState: group?.keepsPageState.value ?? false,
           },
 );
+
+// ----------[ Methods ]----------
 
 function press(event: KeyboardEvent): void {
     if (props.closable && (event.key === "Delete" || event.key === "Backspace")) {
@@ -95,9 +105,6 @@ function press(event: KeyboardEvent): void {
     }
 }
 
-/**
- * A page's tab follows its link, which visits the tab's page; any other tab is chosen in place.
- */
 function choose(event: KeyboardEvent): void {
     if (props.href !== undefined) {
         (event.currentTarget as HTMLElement).click();

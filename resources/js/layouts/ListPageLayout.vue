@@ -27,8 +27,8 @@ import { pageComponent, UndeclaredDialog } from "./pageComponents";
  * the page's own row component), empty state, pager, and the reader beside the list. A creation form or a dialog its
  * frame declares opens when an action names it.
  */
-// The page's own attributes, such as its data marker, go on the list.
-defineOptions({ inheritAttrs: false });
+
+// ----------[ Setup ]----------
 
 const props = defineProps<{
     results: ListResultsData;
@@ -36,22 +36,58 @@ const props = defineProps<{
     filters: ListFiltersData;
     selectedKey: string | null;
     readerWidth?: "settings" | "unrestricted";
-    /** The page's own props, handed to the component the page names for its slot. */
     pageProps?: Record<string, unknown>;
 }>();
-defineSlots<{ row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
-// The form the chosen action opens; none while no dialog is open. It is kept whole, since a refusal sends the page
-// back without the actions a context menu read.
+defineOptions({
+    inheritAttrs: false,
+});
+
+defineSlots<{
+    row?: (props: { item: ListPageItemData; selected: boolean }) => unknown;
+}>();
+
+const FILTERING_ONLY = ["results", "filters"];
+
+// ----------[ State ]----------
+
 const shownForm = shallowRef<CreationFormData | null>(null);
-// The page's own dialog the chosen action opens; none while it is closed.
 const shownDialog = shallowRef<Component | null>(null);
-// Whether the open dialog's action lets an agent draft it from a sentence.
 const isOpenDrafted = ref(false);
+const searchWords = ref(props.filters.search?.words ?? "");
+
+// ----------[ Composables ]----------
+
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
-const shownDraft = computed(() => dialogDraft.value.value ?? null);
-// The actions of the record a context menu opened on, with the forms they open.
 const recordActions = useProp<RecordActionsData | undefined>("recordActions");
+
+// ----------[ Computed ]----------
+
+const shownDraft = computed(() => dialogDraft.value.value ?? null);
+const listSearch = computed(() => props.filters.search);
+const isSearched = computed(() => listSearch.value !== null && listSearch.value.words !== "");
+const start = computed(() => props.frame.start);
+const primary = computed(() => props.frame.actions.primary);
+
+const slotComponent = computed(() => {
+    const named = props.frame.slotComponent;
+
+    return named === undefined ? null : pageComponent(named);
+});
+
+const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
+const isReaderShown = computed(() => slotComponent.value !== null);
+const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
+const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => listSearch.value?.words,
+    (words) => (searchWords.value = words ?? ""),
+);
+
+// ----------[ Methods ]----------
 
 function openDialog(action: PageActionData): void {
     const forms = [...props.frame.forms, ...(recordActions.value.value?.forms ?? [])];
@@ -71,7 +107,6 @@ function closeDialog(): void {
     shownDialog.value = null;
 }
 
-/** The component of a dialog the page declares; an action that names any other is a mistake of the page. */
 function dialogNamed(name: string | null): Component {
     const named = props.frame.dialogs.find((dialog) => dialog.name === name);
 
@@ -80,31 +115,6 @@ function dialogNamed(name: string | null): Component {
     return pageComponent(named.component);
 }
 
-// The parts of the layout the template draws, each by its own name.
-const listSearch = computed(() => props.filters.search);
-const searchWords = ref(listSearch.value?.words ?? "");
-watch(
-    () => listSearch.value?.words,
-    (words) => (searchWords.value = words ?? ""),
-);
-const isSearched = computed(() => listSearch.value !== null && listSearch.value.words !== "");
-const start = computed(() => props.frame.start);
-const primary = computed(() => props.frame.actions.primary);
-const FILTERING_ONLY = ["results", "filters"];
-// The child page's component the backend names for the reader slot, drawn with the page's own props.
-const slotComponent = computed(() => {
-    const named = props.frame.slotComponent;
-
-    return named === undefined ? null : pageComponent(named);
-});
-// The way back to the list, which its record shows itself while the list is hidden.
-const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
-// Whether a record or another page of its own fills the place beside the list.
-const isReaderShown = computed(() => slotComponent.value !== null);
-// A page whose record needs the width, such as an editor, hides the list while a record is open.
-const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
-const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
-/** Reads the list again with the words searched for, from its first page. */
 function search(words: string): void {
     const query = listSearch.value;
 

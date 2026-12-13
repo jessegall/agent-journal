@@ -6,7 +6,13 @@ import type { ListFrameData, PageActionData } from "@/generated/types/core";
 /**
  * What a list page shows when it has nothing to list, with the page's first action.
  */
-defineProps<{ notice: ListFrameData["empty"]; action?: PageActionData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    notice: ListFrameData["empty"];
+    action?: PageActionData;
+}>();
 </script>
 
 <template>

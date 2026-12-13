@@ -9,9 +9,23 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 /**
  * Signing in to a new account in a dialog. Mount it when it opens, so it starts at the first step.
  */
-defineOptions({ inheritAttrs: false });
-defineProps<{ addAccount: AddAccountDialogData; accountLogins: AgentsIndexPage["accountLogins"] }>();
-const emit = defineEmits<{ close: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    addAccount: AddAccountDialogData;
+    accountLogins: AgentsIndexPage["accountLogins"];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const emit = defineEmits<{
+    close: [];
+}>();
+
+// ----------[ State ]----------
 
 const progress = ref({ step: 1, count: 3 });
 </script>

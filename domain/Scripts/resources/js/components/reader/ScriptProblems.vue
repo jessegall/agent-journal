@@ -5,8 +5,16 @@ import type { ScriptCompilationData } from "@generated/types/scripts";
 /**
  * The problems of a script, each with the line it stands on.
  */
-defineProps<{ compilation: ScriptCompilationData }>();
-const emit = defineEmits<{ line: [line: number] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    compilation: ScriptCompilationData;
+}>();
+
+const emit = defineEmits<{
+    line: [line: number];
+}>();
 </script>
 
 <template>

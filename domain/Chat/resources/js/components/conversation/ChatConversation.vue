@@ -17,96 +17,41 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
  * The conversation of one chat: its messages and marks in order, following the newest, with the box to write in it and
  * the agent's line under that. It fills the page or the panel that holds it, and knows nothing of either.
  */
-defineOptions({ inheritAttrs: false });
+
+// ----------[ Setup ]----------
+
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
         Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity">>
 >();
 
-const { entries: shownEntries, generation } = useChatEntries(props);
+defineOptions({
+    inheritAttrs: false,
+});
 
-const form = useForm({ body: "", repliesToMessageId: null as string | null, files: [] as File[] });
-const replyingTo = ref<ChatReplyData | null>(null);
-
-// How far from the edge the next page is read, in pixels, so it is there before the reader is.
 const SCROLL_BUFFER = 600;
-
-// The start of a message the line above the composer shows.
 const REPLY_TEXT_LENGTH = 140;
 
-// The mark whose dialog is open, if any.
+// ----------[ State ]----------
+
+const replyingTo = ref<ChatReplyData | null>(null);
 const openMark = ref<ChatEntryData | null>(null);
-
-// The agent menu's Recent activity and Terminal open their panel's page beside the chat.
-function openPanelOf(key: string): void {
-    const panel = props.conversation.panels.find((candidate) => candidate.key === key);
-
-    if (panel !== undefined) router.visit(panel.href, { preserveScroll: true, preserveState: true });
-}
-
-// The text of the message on its way, shown as pending until the chat holds it.
 const pendingText = ref<string | null>(null);
+const messageLog = useTemplateRef<HTMLElement>("messageLog");
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
-// The composer empties as the message leaves, since a live reload of the chat can end the send's own visit before
-// it reports back; a refused send puts the text, the files and the reply back.
-function writeMessage(): void {
-    const sent = { body: form.body, files: form.files, replyTo: replyingTo.value };
-    form.repliesToMessageId = sent.replyTo?.id ?? null;
-    pendingText.value = sent.body;
-    form.submit(writeChatMessage(props.conversation.key), {
-        preserveScroll: true,
-        onError: () => {
-            form.body = sent.body;
-            form.files = sent.files;
-            replyingTo.value = sent.replyTo;
-        },
-        onFinish: () => {
-            pendingText.value = null;
-        },
-    });
-    form.body = "";
-    form.files = [];
-    replyingTo.value = null;
-}
+const form = useForm({
+    body: "",
+    repliesToMessageId: null as string | null,
+    files: [] as File[],
+});
 
-// Stopping asks nothing: what the agent did stays, and the next message goes on from there.
-function stopTurn(): void {
-    const bar = props.agentBar;
+// ----------[ Composables ]----------
 
-    if (!bar?.stop) return;
+const { entries: shownEntries, generation } = useChatEntries(props);
 
-    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
-    router
-        .optimistic(() => ({ agentBar: stopping }))
-        .post(bar.stop.url, {}, { preserveScroll: true, preserveState: true });
-}
+// ----------[ Computed ]----------
 
-function react(entry: ChatEntryData, reaction: string): void {
-    const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
-    const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
-    router.post(address.url, { reaction }, options);
-}
-
-// What stands around an entry is read again where the reader is, also far from the newest.
-function readAgain(entry: ChatEntryData): void {
-    router.reload({ only: ["entries"], data: { entries: `around:${entry.position}` }, preserveUrl: true });
-}
-
-function replyTo(entry: ChatEntryData): void {
-    replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
-}
-
-// A quote goes into the composer as Markdown quote lines, after what is written there.
-function quote(entry: ChatEntryData): void {
-    const quoted = entry.text
-        .split("\n")
-        .map((line) => `> ${line}`)
-        .join("\n");
-    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
-}
-
-// A message that follows another message of the same author drops its head and sits closer, as one run; marks of
-// one kind that follow each other fold into one turn.
 const turns = computed(() => {
     const folded: { entry: ChatEntryData; marks: ChatEntryData[]; continuesRun: boolean; showsReplyTo: boolean }[] = [];
 
@@ -130,7 +75,89 @@ const turns = computed(() => {
     return folded;
 });
 
-// Two marks are of one kind when they say the same with the same icon.
+const newestMessageId = computed(() => shownEntries.value.findLast((entry) => entry.type === "message")?.id);
+const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
+
+// ----------[ Watchers ]----------
+
+watch(() => props.conversation.key, openChat);
+watch(generation, openAtFirstUnread);
+
+watch(
+    () => props.conversation.key,
+    () => composer.value?.focus(),
+);
+
+watch(newestMessageId, (id) => {
+    if (id !== undefined) markRead();
+});
+
+// ----------[ Lifecycle ]----------
+
+useFollowBottom(messageLog, () => newestEntryId.value);
+onMounted(openChat);
+
+// ----------[ Methods ]----------
+
+function openPanelOf(key: string): void {
+    const panel = props.conversation.panels.find((candidate) => candidate.key === key);
+
+    if (panel !== undefined) router.visit(panel.href, { preserveScroll: true, preserveState: true });
+}
+
+function writeMessage(): void {
+    const sent = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    form.repliesToMessageId = sent.replyTo?.id ?? null;
+    pendingText.value = sent.body;
+    form.submit(writeChatMessage(props.conversation.key), {
+        preserveScroll: true,
+        onError: () => {
+            form.body = sent.body;
+            form.files = sent.files;
+            replyingTo.value = sent.replyTo;
+        },
+        onFinish: () => {
+            pendingText.value = null;
+        },
+    });
+    form.body = "";
+    form.files = [];
+    replyingTo.value = null;
+}
+
+function stopTurn(): void {
+    const bar = props.agentBar;
+
+    if (!bar?.stop) return;
+
+    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
+    router
+        .optimistic(() => ({ agentBar: stopping }))
+        .post(bar.stop.url, {}, { preserveScroll: true, preserveState: true });
+}
+
+function react(entry: ChatEntryData, reaction: string): void {
+    const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
+    const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
+    router.post(address.url, { reaction }, options);
+}
+
+function readAgain(entry: ChatEntryData): void {
+    router.reload({ only: ["entries"], data: { entries: `around:${entry.position}` }, preserveUrl: true });
+}
+
+function replyTo(entry: ChatEntryData): void {
+    replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
+}
+
+function quote(entry: ChatEntryData): void {
+    const quoted = entry.text
+        .split("\n")
+        .map((line) => `> ${line}`)
+        .join("\n");
+    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
+}
+
 function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
     return (
         previous.type === "mark" &&
@@ -149,7 +176,6 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
     );
 }
 
-// A reply to the message just before it, marks between them aside, needs no line saying what it answers.
 function isReplyToPreviousMessage(index: number, entry: ChatEntryData): boolean {
     const previous = shownEntries.value.slice(0, index).filter((candidate) => candidate.type === "message");
 
@@ -160,19 +186,10 @@ function isContinuedAt(index: number): boolean {
     return turns.value[index + 1]?.continuesRun === true;
 }
 
-const newestMessageId = computed(() => shownEntries.value.findLast((entry) => entry.type === "message")?.id);
-
-// Showing the chat reads its messages, so its tab's unread count clears as each new one arrives.
 function markRead(): void {
     router.visit(readChat(props.conversation.key), { preserveScroll: true, preserveState: true, only: ["layout"] });
 }
 
-const messageLog = useTemplateRef<HTMLElement>("messageLog");
-const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
-// New messages keep the conversation at its end, unless the reader scrolled up to read back.
-useFollowBottom(messageLog, () => newestEntryId.value);
-
-// Opening a chat lands at once on the first message not read yet, or at the end when every message is read.
 async function openAtFirstUnread(): Promise<void> {
     await nextTick();
     const firstUnreadKey = props.conversation.firstUnreadKey;
@@ -187,27 +204,10 @@ async function openAtFirstUnread(): Promise<void> {
     messageLog.value?.scrollTo({ top: messageLog.value.scrollHeight, behavior: "instant" });
 }
 
-const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
-
-// The first unread message shows before the chat counts as read.
 async function openChat(): Promise<void> {
     await openAtFirstUnread();
     markRead();
 }
-
-onMounted(openChat);
-watch(() => props.conversation.key, openChat);
-// A page that took the place of the others, such as after writing from far back, shows its end.
-watch(generation, openAtFirstUnread);
-// Switching to another chat's tab hands the keyboard to its composer.
-watch(
-    () => props.conversation.key,
-    () => composer.value?.focus(),
-);
-
-watch(newestMessageId, (id) => {
-    if (id !== undefined) markRead();
-});
 </script>
 
 <template>
@@ -246,12 +246,11 @@ watch(newestMessageId, (id) => {
                         />
                     </div>
                 </template>
-                <template v-if="pendingText !== null">
+                <template v-if="pendingText">
                     <ChatPendingMessage :text="pendingText" />
                 </template>
             </InfiniteScroll>
         </div>
-        <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
         <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="form.errors.body">
                 <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
@@ -279,7 +278,7 @@ watch(newestMessageId, (id) => {
             </template>
         </div>
     </div>
-    <template v-if="openMark !== null">
+    <template v-if="openMark">
         <ChatMarkDialog
             :mark="openMark"
             :when-label="conversation.markWhenLabel"

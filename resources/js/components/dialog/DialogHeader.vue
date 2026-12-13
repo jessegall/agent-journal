@@ -6,9 +6,17 @@ import IconButton from "@components/button/IconButton.vue";
  * The top of a Dialog, 48 high with padding 0 8 0 16 and a --line border below: a leading slot (an Avatar), the
  * DialogTitle that takes the free width, a trailing slot (guide dots) and a close IconButton that emits close.
  */
-defineProps<{ title: string; description?: string }>();
 
-const emit = defineEmits<{ close: [] }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    description?: string;
+}>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>

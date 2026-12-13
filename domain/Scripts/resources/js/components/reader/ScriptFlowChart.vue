@@ -6,10 +6,19 @@ import type { FlowLayout, FlowNode } from "../../scriptFlowLayout";
  * One handler of a script as a flowchart: its trigger, its statements and its end, joined by lines, an IF with its yes and
  * no side by side. Choosing a box goes to its line.
  */
-defineProps<{ layout: FlowLayout }>();
-const emit = defineEmits<{ line: [line: number] }>();
 
-/** The box's line, as its number alone where there is little room. */
+// ----------[ Setup ]----------
+
+defineProps<{
+    layout: FlowLayout;
+}>();
+
+const emit = defineEmits<{
+    line: [line: number];
+}>();
+
+// ----------[ Methods ]----------
+
 function lineText(node: FlowNode): string {
     return node.width < 150 ? `${node.line}` : `line ${node.line}`;
 }

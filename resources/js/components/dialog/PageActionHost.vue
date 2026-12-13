@@ -12,11 +12,19 @@ import type { PageActionData } from "@/generated/types/core";
  * Runs every action drawn inside it, such as from a header, a menu or an item, and asks the question of one that has it
  * in one dialog. An action that names a dialog is handed on.
  */
-const emit = defineEmits<{ dialog: [action: PageActionData] }>();
+
+// ----------[ Setup ]----------
+
+const emit = defineEmits<{
+    dialog: [action: PageActionData];
+}>();
+
+// ----------[ Composables ]----------
 
 const { pendingAction, confirm, cancel } = providePageActions((action) => emit("dialog", action));
 
-// A question belongs to the page it was opened on.
+// ----------[ Lifecycle ]----------
+
 onUnmounted(router.on("navigate", cancel));
 </script>
 

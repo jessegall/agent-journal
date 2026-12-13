@@ -5,7 +5,12 @@ import type { PageLinkData } from "@/generated/types/core";
 /**
  * A page's views under its header, such as Sequences beside Runs, at the header's own spacing.
  */
-defineProps<{ views: PageLinkData[] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    views: PageLinkData[];
+}>();
 </script>
 
 <template>

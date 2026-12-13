@@ -10,18 +10,36 @@ import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@gener
  * The terminal beside a chat: every command its agents ran, one line each and the newest at the bottom, above a prompt
  * that waits. It is dark in both colour schemes; choosing a line opens the whole command with what it printed.
  */
-const props = defineProps<{ panel: ChatPanelData; layout: ChatLayoutData; items?: ChatTerminalLineData[] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    panel: ChatPanelData;
+    layout: ChatLayoutData;
+    items?: ChatTerminalLineData[];
+}>();
+
+// ----------[ State ]----------
 
 const screen = useTemplateRef<HTMLElement>("screen");
-useFollowBottom(screen, () => props.items?.length);
+const turnedKeys = reactive(new Set<string>());
+
+// ----------[ Composables ]----------
 
 const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
     { key: "lines", label: "One line each" },
     { key: "open", label: "With output" },
 ]);
 
-// The lines the viewer turned around from what the menu chose for all of them.
-const turnedKeys = reactive(new Set<string>());
+// ----------[ Watchers ]----------
+
+watch(detail, () => turnedKeys.clear());
+
+// ----------[ Lifecycle ]----------
+
+useFollowBottom(screen, () => props.items?.length);
+
+// ----------[ Methods ]----------
 
 function isOpen(line: ChatTerminalLineData): boolean {
     return (detail.value === "open") !== turnedKeys.has(line.key);
@@ -30,8 +48,6 @@ function isOpen(line: ChatTerminalLineData): boolean {
 function turn(line: ChatTerminalLineData): void {
     if (!turnedKeys.delete(line.key)) turnedKeys.add(line.key);
 }
-
-watch(detail, () => turnedKeys.clear());
 </script>
 
 <template>

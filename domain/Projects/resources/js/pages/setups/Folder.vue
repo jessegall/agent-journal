@@ -13,21 +13,35 @@ import type { FolderSetupPage } from "@generated/types/projects";
  * The step that chooses the project's folder: the picker reads the machine's folders through the system bridge a
  * folder at a time, and Select connects the chosen folder; the command way runs one command in the folder instead.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<
     Required<Omit<FolderSetupPage, "folderListing" | "folderMatches">> &
         Pick<FolderSetupPage, "folderListing" | "folderMatches">
 >();
+
+// ----------[ State ]----------
 
 const isPicking = ref(false);
 const children = ref<Record<string, string[]>>({});
 const loadingPaths = ref<string[]>([]);
 const failure = ref<string | null>(null);
 const searchedWords = ref("");
+
+// ----------[ Composables ]----------
+
+const connectError = usePageError("folder");
+
+// ----------[ Computed ]----------
+
 const matches = computed(() =>
     searchedWords.value === "" || props.folderMatches === undefined ? null : props.folderMatches.folders,
 );
-const connectError = usePageError("folder");
+
 const shownFailure = computed(() => failure.value ?? connectError.value ?? null);
+
+// ----------[ Methods ]----------
 
 function choose(option: { choice: string }): void {
     if (option.choice === "command") {
@@ -95,7 +109,7 @@ function connect(folder: string): void {
         <template v-if="!isBridgeOn">
             <NoteBox data-bridge-note>{{ bridgeNote }}</NoteBox>
         </template>
-        <template v-if="shownFailure !== null">
+        <template v-if="shownFailure">
             <div class="flex flex-col gap-2" data-folder-failure>
                 <FieldNote tone="error" role="alert">{{ shownFailure }}</FieldNote>
                 <SecondaryButton size="small" class="self-start" data-folder-try-again @click="openPicker">

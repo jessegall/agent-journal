@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
+
 /**
  * A boxed list of choices, each a title with a line under it; choosing one gives its key.
  */
-defineProps<{ choices: { key: string; title: string; line: string }[] }>();
 
-const emit = defineEmits<{ choose: [key: string] }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    choices: { key: string; title: string; line: string }[];
+}>();
+
+const emit = defineEmits<{
+    choose: [key: string];
+}>();
 </script>
 
 <template>

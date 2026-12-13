@@ -5,9 +5,16 @@ import type { StateTone } from "@/generated/types/core";
  * A short state beside a record, such as Working: a dot and the word in its tone; a state waiting to start has a hollow
  * dot, and a busy dot, or any that `pulses`, goes up and down, but not under reduced motion.
  */
-defineProps<{ label: string; tone: StateTone; pulses?: boolean }>();
 
-const tones: Record<StateTone, string> = {
+// ----------[ Setup ]----------
+
+defineProps<{
+    label: string;
+    tone: StateTone;
+    pulses?: boolean;
+}>();
+
+const TONES: Record<StateTone, string> = {
     good: "text-tone-good",
     warn: "text-tone-warn",
     danger: "text-danger",
@@ -18,7 +25,7 @@ const tones: Record<StateTone, string> = {
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-1.5 text-small" :class="tones[tone]" data-state-badge>
+    <span class="inline-flex items-center gap-1.5 text-small" :class="TONES[tone]" data-state-badge>
         <template v-if="tone === 'waiting'">
             <span class="size-[7px] rounded-full border-[1.5px] border-current bg-transparent" aria-hidden="true" />
         </template>

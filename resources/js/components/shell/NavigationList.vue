@@ -7,16 +7,22 @@ import SidebarItem from "./SidebarItem.vue";
  * The navigation the server merged for this user, in its order and without group heads: the pages, then the bottom
  * items in their own region, with the current page marked. The sidebar draws it, and the phone's sheet draws it again.
  */
-defineProps<{ isMini: boolean }>();
 
-// The navigation comes with every signed-in page, the only pages with a sidebar.
+// ----------[ Setup ]----------
+
+defineProps<{
+    isMini: boolean;
+}>();
+
+// ----------[ Composables ]----------
+
 const { navigation } = useAppContext();
 
+// ----------[ Computed ]----------
+
 const currentKey = computed(() => navigation.value?.current.at(-1) ?? null);
-// The items above the bottom region in the server's order, one plain list as the design draws it.
 const sidebarItems = computed(() => (navigation.value?.items ?? []).filter((root) => root.isInSidebar));
 const mainItems = computed(() => sidebarItems.value.filter((root) => !root.isAtBottom));
-
 const bottomItems = computed(() => sidebarItems.value.filter((root) => root.isAtBottom));
 </script>
 

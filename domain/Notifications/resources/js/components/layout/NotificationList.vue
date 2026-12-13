@@ -6,10 +6,14 @@ import type { NotificationBellPropsData } from "@generated/types/notifications";
 /**
  * The newest notifications, each opening its own, with a link to them all.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     recent: NonNullable<NotificationBellPropsData["recentNotificationItems"]>;
     bell: NonNullable<NotificationBellPropsData["notificationBell"]>;
 }>();
+
 const isOpen = defineModel<boolean>("isOpen", { required: true });
 </script>
 

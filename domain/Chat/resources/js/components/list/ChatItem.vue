@@ -8,7 +8,12 @@ import type { ChatListItemData } from "@generated/types/chat";
  * One chat in the chats list: its label, and at its right end how many messages you have not read and a chevron to
  * open it. Whether it is selected falls through to the row.
  */
-defineProps<{ item: ChatListItemData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    item: ChatListItemData;
+}>();
 </script>
 
 <template>

@@ -30,7 +30,7 @@ final class AddAccountDialogData extends JournalData
      */
     private const string DIALOG = 'accounts.add';
 
-    private const string COMPONENT = 'components/addAccount/AddAccountDialog';
+    private const string COMPONENT = 'components/account/AddAccountDialog';
 
     /**
      * @param  list<AccountProviderChoiceData>  $providers

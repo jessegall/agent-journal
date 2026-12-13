@@ -2,6 +2,8 @@
 import type { IconName } from "@components/icon/Icon.vue";
 import Icon from "@components/icon/Icon.vue";
 
+// ----------[ Setup ]----------
+
 defineProps<{
     density?: "compact" | "panel" | "results" | "spacious";
     title: string;

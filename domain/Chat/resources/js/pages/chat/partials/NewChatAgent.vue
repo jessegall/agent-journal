@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import SettingItem from "@components/display/SettingItem.vue";
-import TextLink from "@components/Text/TextLink.vue";
+import TextLink from "@components/text/TextLink.vue";
 import AgentChoiceCard from "../../../components/form/AgentChoiceCard.vue";
 import type { ChatNewPage } from "@generated/types/chat";
 
 /**
  * What the agent of a new chat runs on, or the way to add an account when there is none.
  */
-defineProps<{ form: Required<ChatNewPage>["form"]; disabled: boolean }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    form: Required<ChatNewPage>["form"];
+    disabled: boolean;
+}>();
+
 const account = defineModel<string>("account", { required: true });
 const model = defineModel<string>("model", { required: true });
 const effort = defineModel<string>("effort", { required: true });

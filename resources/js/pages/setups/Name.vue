@@ -7,8 +7,19 @@ import type { NameSetupPage } from "@generated/types/core";
 /**
  * The first stage of the first account: the first and last name side by side, kept for the next steps.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<NameSetupPage>>();
-const form = useForm({ first_name: props.firstName, last_name: props.lastName });
+
+// ----------[ State ]----------
+
+const form = useForm({
+    first_name: props.firstName,
+    last_name: props.lastName,
+});
+
+// ----------[ Methods ]----------
 
 function save(): void {
     form.post(props.saveHref);

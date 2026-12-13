@@ -6,6 +6,9 @@ import { computed, useTemplateRef } from "vue";
  * box and the resize handle for the composer and the comment bar, in field size or, for the composer, body size. One
  * that `grows` is as high as its text, up to 170 px, then scrolls. A parent that holds it by ref can focus() it.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         rows?: number;
@@ -22,7 +25,15 @@ const props = withDefaults(
         grows: false,
     },
 );
+
 const value = defineModel<string>({ default: "" });
+
+// ----------[ State ]----------
+
+const element = useTemplateRef<HTMLTextAreaElement>("element");
+
+// ----------[ Computed ]----------
+
 const look = computed(() => {
     if (!props.bare) {
         return "input min-h-17.5 resize-y";
@@ -34,9 +45,13 @@ const look = computed(() => {
         props.grows && "field-sizing-content max-h-42.5",
     ];
 });
-const element = useTemplateRef<HTMLTextAreaElement>("element");
 
-defineExpose({ focus: (): void => element.value?.focus(), element });
+// ----------[ Exports ]----------
+
+defineExpose({
+    focus: (): void => element.value?.focus(),
+    element,
+});
 </script>
 
 <template>

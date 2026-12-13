@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the Save that
- * makes it run, and beside it the panel the page opened, whose tab and component any domain adds.
- */
 import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
 import { EditorSelection, EditorState } from "@codemirror/state";
@@ -26,15 +22,25 @@ import { scriptKeys } from "../../scriptKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
 
-defineOptions({ inheritAttrs: false });
+/**
+ * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the Save that
+ * makes it run, and beside it the panel the page opened, whose tab and component any domain adds.
+ */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<
     Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel"> & {
         back?: { href: string; label: string };
     }
 >();
 
-/** How long the editor waits after the last key before it keeps and checks the working copy. */
+defineOptions({
+    inheritAttrs: false,
+});
+
 const KEEP_AFTER_MS = 600;
+
 const EXAMPLE = `ON StopRequested
   IF NOT hook.stop.closingWords
     YIELD "Say in one line what you did."
@@ -42,16 +48,32 @@ const EXAMPLE = `ON StopRequested
 END
 `;
 
+// ----------[ State ]----------
+
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const isEmpty = ref(workingText() === "");
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
+let keptText = workingText();
+const offeredText = ref<string | null>(null);
+const taken = ref<{ textBefore: string; from: number; to: number } | null>(null);
+
+// ----------[ Composables ]----------
+
+const schemeKey = useStoredChoice(
+    "script-color-scheme",
+    scriptColorSchemes.map((scheme) => scheme.key),
+);
+
+const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
+
+// ----------[ Computed ]----------
 
 const problemCount = computed(() => props.compilation.problems.length);
 const isChanged = computed(() => workingText() !== props.script.source);
-// What the header says beside Save: first what keeps it from being saved, else whether it is.
+
 const status = computed(() => {
     if (problemCount.value > 0) {
         return { text: problemCount.value === 1 ? "1 problem" : `${problemCount.value} problems`, look: "text-danger" };
@@ -62,31 +84,10 @@ const status = computed(() => {
     return { text: "Saved", look: "text-tone-good" };
 });
 
-const schemeKey = useStoredChoice(
-    "script-color-scheme",
-    scriptColorSchemes.map((scheme) => scheme.key),
-);
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
-// The flow stands beside the editor or large in its place, as the viewer left it in this browser.
-const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
 const viewOptions = computed(() => [{ label: "Colours", choices: scriptColorSchemes, chosen: schemeKey.value }]);
 
-function vocabularyOf(): ScriptVocabulary {
-    return {
-        keywords: props.vocabulary.keywords,
-        members: {},
-        commands: [],
-        hooks: Object.fromEntries(props.vocabulary.hooks.map((hook) => [hook, []])),
-    };
-}
-
-// The text the server has, as the editor last sent or took it; anything else in the editor is typed since.
-let keptText = workingText();
-// A text someone else wrote while this editor held typing that was not kept yet.
-const offeredText = ref<string | null>(null);
-// The change someone else made that the editor just took over, to be undone until the viewer types.
-const taken = ref<{ textBefore: string; from: number; to: number } | null>(null);
 const takenLines = computed(() => {
     if (taken.value === null) return "";
 
@@ -95,42 +96,8 @@ const takenLines = computed(() => {
     return from === to ? `Line ${from} was just changed.` : `Lines ${from} to ${to} were just changed.`;
 });
 
-function workingText(): string {
-    return props.script.workingCopy ?? props.script.source;
-}
+// ----------[ Watchers ]----------
 
-/** Puts the text in the editor, where only what differs changes, and gives that part's first and last line. */
-function replaceText(text: string): { from: number; to: number } | null {
-    if (view === null) return null;
-
-    const change = differenceOf(view.state.doc.toString(), text);
-    view.dispatch({ changes: change });
-    const changedEnd = change.from + change.insert.length;
-
-    return { from: view.state.doc.lineAt(change.from).number, to: view.state.doc.lineAt(changedEnd).number };
-}
-
-function takeOver(text: string): void {
-    if (view === null) return;
-
-    const textBefore = view.state.doc.toString();
-    keptText = text;
-    offeredText.value = null;
-    const lines = replaceText(text);
-    view.dispatch({ effects: showChangedLines.of(lines) });
-    if (lines !== null) taken.value = { textBefore, ...lines };
-}
-
-/** Puts back the text from before someone else's change, and keeps it. */
-function undoTaken(): void {
-    if (taken.value === null) return;
-
-    replaceText(taken.value.textBefore);
-    taken.value = null;
-    keep();
-}
-
-// An agent that changes the working copy shows in the open editor at once, unless something was typed since.
 watch(workingText, (text) => {
     if (view === null || text === keptText) return;
 
@@ -139,75 +106,9 @@ watch(workingText, (text) => {
     offeredText.value = text;
 });
 
-/** Keeps the typed text on the server, which checks it and sends back the check. */
-function keep(onSuccess?: () => void): void {
-    if (view === null) return;
-
-    if (keepTimer !== null) clearTimeout(keepTimer);
-    keepTimer = null;
-    keptText = view.state.doc.toString();
-
-    router.post(
-        update.url(props.script.id),
-        { workingCopy: keptText },
-        { preserveScroll: true, preserveState: true, only: ["compilation", "script"], onSuccess },
-    );
-}
-
-function keepSoon(): void {
-    if (keepTimer !== null) clearTimeout(keepTimer);
-    keepTimer = setTimeout(() => keep(), KEEP_AFTER_MS);
-}
-
-/** Saves the script, which makes it the one that runs; what was typed just before is kept first. */
-function save(): boolean {
-    if (keepTimer !== null) {
-        keep(store);
-
-        return true;
-    }
-
-    store();
-
-    return true;
-}
-
-function store(): void {
-    if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
-
-    isSaving.value = true;
-    router.post(
-        update.url(props.script.id),
-        { source: workingText() },
-        { preserveScroll: true, preserveState: true, onFinish: () => (isSaving.value = false) },
-    );
-}
-
-/** Goes to the line in the editor, which comes back beside a flow that was shown large. */
-async function goToLine(line: number): Promise<void> {
-    if (view === null || line < 1 || line > view.state.doc.lines) return;
-
-    if (isFlowLarge.value) {
-        flowPosition.value = "beside";
-        await nextTick();
-    }
-
-    const position = view.state.doc.line(line).from;
-    view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
-    view.focus();
-}
-
-function markProblems(): void {
-    view?.dispatch({ effects: showProblems.of(props.compilation.problems) });
-}
-
 watch(() => props.compilation.problems, markProblems);
 
-/** Fills the empty editor with a small script that works, to change from there. */
-function writeExample(): void {
-    view?.dispatch({ changes: { from: 0, insert: EXAMPLE } });
-    view?.focus();
-}
+// ----------[ Lifecycle ]----------
 
 onMounted(() => {
     const vocabulary = vocabularyOf();
@@ -243,6 +144,114 @@ onBeforeUnmount(() => {
     if (keepTimer !== null) clearTimeout(keepTimer);
     view?.destroy();
 });
+
+// ----------[ Methods ]----------
+
+function vocabularyOf(): ScriptVocabulary {
+    return {
+        keywords: props.vocabulary.keywords,
+        members: {},
+        commands: [],
+        hooks: Object.fromEntries(props.vocabulary.hooks.map((hook) => [hook, []])),
+    };
+}
+
+function workingText(): string {
+    return props.script.workingCopy ?? props.script.source;
+}
+
+function replaceText(text: string): { from: number; to: number } | null {
+    if (view === null) return null;
+
+    const change = differenceOf(view.state.doc.toString(), text);
+    view.dispatch({ changes: change });
+    const changedEnd = change.from + change.insert.length;
+
+    return { from: view.state.doc.lineAt(change.from).number, to: view.state.doc.lineAt(changedEnd).number };
+}
+
+function takeOver(text: string): void {
+    if (view === null) return;
+
+    const textBefore = view.state.doc.toString();
+    keptText = text;
+    offeredText.value = null;
+    const lines = replaceText(text);
+    view.dispatch({ effects: showChangedLines.of(lines) });
+    if (lines !== null) taken.value = { textBefore, ...lines };
+}
+
+function undoTaken(): void {
+    if (taken.value === null) return;
+
+    replaceText(taken.value.textBefore);
+    taken.value = null;
+    keep();
+}
+
+function keep(onSuccess?: () => void): void {
+    if (view === null) return;
+
+    if (keepTimer !== null) clearTimeout(keepTimer);
+    keepTimer = null;
+    keptText = view.state.doc.toString();
+
+    router.post(
+        update.url(props.script.id),
+        { workingCopy: keptText },
+        { preserveScroll: true, preserveState: true, only: ["compilation", "script"], onSuccess },
+    );
+}
+
+function keepSoon(): void {
+    if (keepTimer !== null) clearTimeout(keepTimer);
+    keepTimer = setTimeout(() => keep(), KEEP_AFTER_MS);
+}
+
+function save(): boolean {
+    if (keepTimer !== null) {
+        keep(store);
+
+        return true;
+    }
+
+    store();
+
+    return true;
+}
+
+function store(): void {
+    if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
+
+    isSaving.value = true;
+    router.post(
+        update.url(props.script.id),
+        { source: workingText() },
+        { preserveScroll: true, preserveState: true, onFinish: () => (isSaving.value = false) },
+    );
+}
+
+async function goToLine(line: number): Promise<void> {
+    if (view === null || line < 1 || line > view.state.doc.lines) return;
+
+    if (isFlowLarge.value) {
+        flowPosition.value = "beside";
+        await nextTick();
+    }
+
+    const position = view.state.doc.line(line).from;
+    view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
+    view.focus();
+}
+
+function markProblems(): void {
+    view?.dispatch({ effects: showProblems.of(props.compilation.problems) });
+}
+
+function writeExample(): void {
+    view?.dispatch({ changes: { from: 0, insert: EXAMPLE } });
+    view?.focus();
+}
 </script>
 
 <template>
@@ -274,7 +283,7 @@ onBeforeUnmount(() => {
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
-                <template v-if="offeredText !== null">
+                <template v-if="offeredText">
                     <ScriptNotice text="This script was changed while you were typing." data-script-offered>
                         <SecondaryButton size="small" data-script-take-over @click="takeOver(offeredText)">
                             Take that version

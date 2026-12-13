@@ -4,6 +4,9 @@
  * the title. A chosen card has the blue outline. It is a radio: OptionCards moves the choice with the arrow keys and
  * names the one card the Tab key stops at.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     title: string;
     aside: string;
@@ -12,15 +15,17 @@ defineProps<{
     isTabStop: boolean;
 }>();
 
+defineSlots<{
+    icon?: () => unknown;
+    aside?: () => unknown;
+}>();
+
 const emit = defineEmits<{
     choose: [];
     confirm: [];
 }>();
 
-defineSlots<{
-    icon?: () => unknown;
-    aside?: () => unknown;
-}>();
+// ----------[ Methods ]----------
 
 function chooseByKey(event: KeyboardEvent): void {
     if (event.key !== " " && event.key !== "Enter") {

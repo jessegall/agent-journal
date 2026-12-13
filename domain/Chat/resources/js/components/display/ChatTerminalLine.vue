@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
-
 import type { ChatTerminalLineData } from "@generated/types/chat";
 
 /**
  * One command in the terminal beside a chat, opening to the whole command with what it printed.
  */
-defineProps<{ line: ChatTerminalLineData; isOpen: boolean }>();
-const emit = defineEmits<{ turn: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    line: ChatTerminalLineData;
+    isOpen: boolean;
+}>();
+
+const emit = defineEmits<{
+    turn: [];
+}>();
 </script>
 
 <template>
@@ -24,11 +32,11 @@ const emit = defineEmits<{ turn: [] }>();
                 data-chat-terminal-text
                 v-text="line.text"
             />
-            <template v-if="line.refusal !== null">
+            <template v-if="line.refusal">
                 <span class="shrink-0" data-chat-terminal-refused>refused</span>
             </template>
         </BaseButton>
-        <template v-if="isOpen && (line.refusal ?? line.output) !== null">
+        <template v-if="isOpen && (line.refusal ?? line.output)">
             <pre
                 class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out"
                 data-chat-terminal-output

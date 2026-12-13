@@ -2,7 +2,13 @@
 /**
  * A text after the label that says what it is.
  */
-defineProps<{ label: string; text: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    label: string;
+    text: string;
+}>();
 </script>
 
 <template>

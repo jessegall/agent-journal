@@ -7,6 +7,9 @@ import type { ChatActivityData } from "@generated/types/chat";
 /**
  * One use of a tool, opening to its whole input and output.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     isOpenByDefault?: boolean;
     line: ChatActivityData;
@@ -22,7 +25,7 @@ defineProps<{
         <template #title>
             <span class="flex min-w-0 items-baseline gap-2">
                 <span class="shrink-0">{{ line.label }}</span>
-                <template v-if="line.line !== null">
+                <template v-if="line.line">
                     <span class="min-w-0 truncate font-mono text-[11px] text-text-3" data-chat-activity-detail>
                         {{ line.line }}
                     </span>
@@ -32,7 +35,7 @@ defineProps<{
         <template #detail>
             <div class="flex flex-col gap-2.5 px-3 pt-2 pb-3">
                 <JsonTree :heading="inputLabel" :text="line.input" />
-                <template v-if="line.output !== null">
+                <template v-if="line.output">
                     <JsonTree :heading="outputLabel" :text="line.output" />
                 </template>
                 <template v-else>

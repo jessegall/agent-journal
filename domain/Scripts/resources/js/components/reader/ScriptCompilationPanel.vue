@@ -7,11 +7,25 @@ import type { ScriptCompilationData } from "@generated/types/scripts";
 /**
  * The editor's Check tab: whether the script is right, or each problem with its line. Choosing a problem goes to its line.
  */
-defineOptions({ inheritAttrs: false });
-const props = defineProps<{ compilation: ScriptCompilationData }>();
-const emit = defineEmits<{ line: [line: number] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    compilation: ScriptCompilationData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const emit = defineEmits<{
+    line: [line: number];
+}>();
+
+// ----------[ Computed ]----------
 
 const problemCount = computed(() => props.compilation.problems.length);
+
 const title = computed(() => {
     if (problemCount.value === 0) return "No problems found";
 

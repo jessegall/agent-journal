@@ -12,6 +12,9 @@ import { optionIdIn } from "@components/list/optionIds";
  * A choice of one value: a button opening a Popover with a list that scrolls in its panel, with a search field once it
  * holds more than SEARCH_FROM options. Keys open, move and choose; Escape, Tab or a scroll outside the panel close it.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         options: readonly { value: Value; label: string; disabled?: boolean }[];
@@ -19,26 +22,36 @@ const props = withDefaults(
         invalid?: boolean;
         searchLabel?: string;
     }>(),
-    { placeholder: "Choose one", invalid: false, searchLabel: "Search" },
+    {
+        placeholder: "Choose one",
+        invalid: false,
+        searchLabel: "Search",
+    },
 );
 
-defineOptions({ inheritAttrs: false });
-
-/**
- * The most options a list shows without a search field.
- */
-const SEARCH_FROM = 8;
+defineOptions({
+    inheritAttrs: false,
+});
 
 const value = defineModel<Value | null>({ default: null });
+
+const SEARCH_FROM = 8;
+const LIST_ID = `select-${useId()}`;
+
+// ----------[ State ]----------
+
 const isOpen = ref(false);
 const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
 const activeId = ref<string | null>(null);
 const words = ref("");
-const listId = `select-${useId()}`;
+
+// ----------[ Computed ]----------
+
 const selected = computed(() => props.options.find((option) => option.value === value.value));
 const isSearchable = computed(() => props.options.length > SEARCH_FROM);
+
 const shown = computed(() => {
     const query = words.value.trim().toLowerCase();
 
@@ -49,8 +62,10 @@ const shown = computed(() => {
     return props.options.filter((option) => option.label.toLowerCase().includes(query));
 });
 
+// ----------[ Methods ]----------
+
 function optionId(option: { value: Value }): string {
-    return optionIdIn(listId, props.options, option.value);
+    return optionIdIn(LIST_ID, props.options, option.value);
 }
 
 function toggleFromButton(): void {
@@ -63,7 +78,6 @@ function toggleFromButton(): void {
     isOpen.value = true;
 }
 
-// Once the list is placed it starts on the chosen option, and a long one takes the focus in its search field.
 function startList(): void {
     activeId.value = selected.value === undefined ? null : optionId(selected.value);
 
@@ -72,7 +86,6 @@ function startList(): void {
     }
 }
 
-// However the list closes, by a choice, a key or a click outside, it forgets its search.
 function forgetSearch(): void {
     words.value = "";
 }
@@ -82,7 +95,6 @@ function choose(picked: Value): void {
     popover.value?.close();
 }
 
-// A key of the list moves or chooses in it while it is open, and opens it while it is shut.
 function passOrOpen(event: KeyboardEvent): void {
     if (isOpen.value) {
         list.value?.controlKeys(event);
@@ -139,14 +151,14 @@ function passOrOpen(event: KeyboardEvent): void {
                         v-model="words"
                         :label="searchLabel"
                         :placeholder="searchLabel"
-                        :controls="listId"
+                        :controls="LIST_ID"
                         :active-descendant="activeId ?? undefined"
                         @move="(step: 1 | -1) => list?.moveActive(step)"
                         @run="list?.chooseActive()"
                     />
                 </template>
                 <ListBox
-                    :id="listId"
+                    :id="LIST_ID"
                     ref="list"
                     v-model:active-id="activeId"
                     label="Choices"

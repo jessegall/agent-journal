@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
+
 /**
  * A choice drawn as a box on a chart or board: a keyword, its text cut off where there is no room, and a note at the
  * end. It takes its place and width from its style.
  */
-defineProps<{ keyword: string; text?: string; note?: string; round?: boolean; quiet?: boolean }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    keyword: string;
+    text?: string;
+    note?: string;
+    round?: boolean;
+    quiet?: boolean;
+}>();
 </script>
 
 <template>

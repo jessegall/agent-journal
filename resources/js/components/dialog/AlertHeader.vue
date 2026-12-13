@@ -2,7 +2,15 @@
 /**
  * The mark, the title and the description of an alert.
  */
-defineProps<{ titleId: string; title: string; description?: string; descriptionId: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    titleId: string;
+    title: string;
+    description?: string;
+    descriptionId: string;
+}>();
 </script>
 
 <template>

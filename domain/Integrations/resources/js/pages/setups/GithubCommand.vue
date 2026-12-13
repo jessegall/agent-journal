@@ -8,7 +8,12 @@ import type { GithubCommandSetupPage } from "@generated/types/integrations";
 /**
  * The command that sends the GitHub CLI's token to the journal, waiting until it runs and then moving on by itself.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<GithubCommandSetupPage>>();
+
+// ----------[ Lifecycle ]----------
 
 visitWhen(
     () => props.isConnected,

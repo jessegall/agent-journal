@@ -14,18 +14,36 @@ import type { LoginPage } from "@generated/types/core";
  * it. A sign-in that did not match keeps the email, empties the password and puts the cursor in it; too many tries keep
  * Sign in off; a setup opened once an account exists says so above the fields.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<LoginPage>>();
 
 const NOTE_FLASH_KEY = "signInNote";
 const TRIES_FIELD = "tries";
 
-const form = useForm({ email: props.form.email, password: props.form.password, remember: props.form.shouldRemember });
+// ----------[ State ]----------
+
 const password = useTemplateRef<InstanceType<typeof Field>>("password");
+
+const form = useForm({
+    email: props.form.email,
+    password: props.form.password,
+    remember: props.form.shouldRemember,
+});
+
+// ----------[ Composables ]----------
+
 const page = usePage();
+
+// ----------[ Computed ]----------
+
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const setupNote = computed(() => page.flash[NOTE_FLASH_KEY] as string | undefined);
 const isWrong = computed(() => errors.value.email !== undefined);
 const isThrottled = computed(() => errors.value[TRIES_FIELD] !== undefined);
+
+// ----------[ Methods ]----------
 
 function signIn(): void {
     form.post(store().url, {
@@ -47,7 +65,7 @@ function signIn(): void {
         :is-disabled="isThrottled"
         @primary="signIn"
     >
-        <template v-if="setupNote !== undefined && !isWrong && !isThrottled">
+        <template v-if="setupNote && !isWrong && !isThrottled">
             <NoteBox data-sign-in-note>
                 <template #leading><Icon name="info" :size="14" /></template>
                 {{ setupNote }}

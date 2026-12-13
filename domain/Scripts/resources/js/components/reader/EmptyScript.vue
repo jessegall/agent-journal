@@ -4,7 +4,12 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 /**
  * What an empty script shows: a way to start from an example.
  */
-const emit = defineEmits<{ writeExample: [] }>();
+
+// ----------[ Setup ]----------
+
+const emit = defineEmits<{
+    writeExample: [];
+}>();
 </script>
 
 <template>

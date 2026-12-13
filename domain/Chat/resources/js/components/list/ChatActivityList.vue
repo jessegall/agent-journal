@@ -7,6 +7,9 @@ import type { ChatActivityData, ChatPanelData } from "@generated/types/chat";
  * The tools or subagents a chat's agent used, the newest first: each with its icon, its tool and what it was given,
  * opening to its whole input and output as JSON that folds open and shut.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     lines: ChatActivityData[] | undefined;
     empty: ChatPanelData["emptyNotice"];

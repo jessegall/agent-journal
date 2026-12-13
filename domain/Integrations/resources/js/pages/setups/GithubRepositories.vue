@@ -1,24 +1,52 @@
 <script setup lang="ts">
 import { Deferred, router } from "@inertiajs/vue3";
-import { ref } from "vue";
-import NoteBox from "@components/feedback/NoteBox.vue";
+import { computed, ref } from "vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import SearchField from "@components/form/SearchField.vue";
 import ChoiceList from "@components/list/ChoiceList.vue";
 import { usePageError } from "@shared/usePageError";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import type { GithubRepositoriesSetupPage, GithubRepositoryData } from "@generated/types/integrations";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import RepositoriesFailure from "./partials/RepositoriesFailure.vue";
+import type { GithubRepositoriesSetupPage } from "@generated/types/integrations";
 
 /**
  * The repository picker: the repositories the account reads, searched by name; choosing one starts its import.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<
     Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">
 >();
+
+// ----------[ State ]----------
+
 const query = ref("");
+
+// ----------[ Composables ]----------
+
 const importError = usePageError("repository");
+
+// ----------[ Computed ]----------
+
+const outcome = computed(() => {
+    if (props.listing === undefined) return "none";
+    if (props.listing.failure !== null) return "failure";
+
+    return props.listing.repositories.length === 0 ? "noMatch" : "repositories";
+});
+
+const choices = computed(() =>
+    (props.listing?.repositories ?? []).map((repository) => ({
+        key: repository.fullName,
+        title: repository.fullName,
+        line: repository.line,
+    })),
+);
+
+// ----------[ Methods ]----------
 
 function search(words: string): void {
     router.reload({ only: ["listing"], data: { words }, preserveUrl: true, preserveErrors: true });
@@ -26,14 +54,6 @@ function search(words: string): void {
 
 function retry(): void {
     search(query.value);
-}
-
-function choicesOf(repositories: GithubRepositoryData[]): { key: string; title: string; line: string }[] {
-    return repositories.map((repository) => ({
-        key: repository.fullName,
-        title: repository.fullName,
-        line: repository.line,
-    }));
 }
 
 function pick(repository: string): void {
@@ -51,27 +71,28 @@ function pick(repository: string): void {
                 :search-delay="300"
                 @search="search"
             />
-            <template v-if="importError !== undefined">
+            <template v-if="importError">
                 <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
             </template>
             <Deferred data="listing">
                 <template #fallback>
                     <LoadingText :text="loadingText" />
                 </template>
-                <template v-if="listing !== undefined && listing.failure !== null">
-                    <div class="flex flex-col gap-2">
-                        <NoteBox tone="danger" role="alert">{{ listing.failure }}</NoteBox>
-                        <SecondaryButton size="small" class="self-start" @click="retry">
-                            {{ tryAgainLabel }}
-                        </SecondaryButton>
-                    </div>
-                </template>
-                <template v-else-if="listing !== undefined && listing.repositories.length === 0">
-                    <p class="text-small text-text-3">{{ noMatchText }}</p>
-                </template>
-                <template v-else-if="listing !== undefined">
-                    <ChoiceList :choices="choicesOf(listing.repositories)" @choose="pick" />
-                </template>
+                <SwitchCase :value="outcome">
+                    <template #failure>
+                        <RepositoriesFailure
+                            :text="listing?.failure ?? ''"
+                            :try-again-label="tryAgainLabel"
+                            @retry="retry"
+                        />
+                    </template>
+                    <template #noMatch>
+                        <p class="text-small text-text-3">{{ noMatchText }}</p>
+                    </template>
+                    <template #repositories>
+                        <ChoiceList :choices="choices" @choose="pick" />
+                    </template>
+                </SwitchCase>
             </Deferred>
         </div>
     </SetupStepPageLayout>

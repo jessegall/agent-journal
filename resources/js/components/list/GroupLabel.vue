@@ -2,9 +2,17 @@
 /**
  * The heading of a group: small caps. Its margin follows its place: a menu has its own, while a settings section's head and the graph place it themselves.
  */
-withDefaults(defineProps<{ place?: "section" | "menu" | "graph" }>(), {
-    place: "section",
-});
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        place?: "section" | "menu" | "graph";
+    }>(),
+    {
+        place: "section",
+    },
+);
 </script>
 
 <template>

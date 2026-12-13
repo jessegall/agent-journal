@@ -8,7 +8,15 @@ import type { PageActionData } from "@/generated/types/core";
  * What the place beside a list holds while nothing is chosen: the page's mark, its name, what it is for and its first
  * action, centred both ways.
  */
-defineProps<{ icon: IconName; title: string; text: string; action?: PageActionData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    icon: IconName;
+    title: string;
+    text: string;
+    action?: PageActionData;
+}>();
 </script>
 
 <template>

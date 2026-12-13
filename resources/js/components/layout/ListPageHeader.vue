@@ -8,9 +8,20 @@ import type { ListFrameData, ListResultsData, ListSearchData } from "@/generated
 /**
  * The head of a list page: its title, its search, its actions and its views.
  */
-defineProps<{ frame: ListFrameData; results: ListResultsData; listSearch: ListSearchData | null }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    frame: ListFrameData;
+    results: ListResultsData;
+    listSearch: ListSearchData | null;
+}>();
+
+const emit = defineEmits<{
+    search: [words: string];
+}>();
+
 const searchWords = defineModel<string>("searchWords", { required: true });
-const emit = defineEmits<{ search: [words: string] }>();
 </script>
 
 <template>

@@ -4,7 +4,17 @@
  * in the place of an icon (md) and 28 px alone in the middle of a step (lg). It turns once per 0.9 s, and per 3 s under reduced motion. It is hidden
  * from assistive technology; the Status word carries the meaning.
  */
-withDefaults(defineProps<{ size?: "sm" | "md" | "lg" }>(), { size: "sm" });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        size?: "sm" | "md" | "lg";
+    }>(),
+    {
+        size: "sm",
+    },
+);
 </script>
 
 <template>

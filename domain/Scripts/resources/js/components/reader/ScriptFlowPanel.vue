@@ -10,33 +10,55 @@ import ScriptFlowChart from "./ScriptFlowChart.vue";
  * The editor's Flow tab: the flowchart of every handler under each other, in an area to move and zoom, beside the editor or
  * large in its place. Choosing a box goes to its line.
  */
-defineOptions({ inheritAttrs: false });
-const props = defineProps<{ compilation: ScriptCompilationData; isLarge: boolean }>();
-const emit = defineEmits<{ line: [line: number]; large: [isLarge: boolean] }>();
 
-/** What a chart takes at most beside the editor, and large, where its branches have room for their whole text. */
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    compilation: ScriptCompilationData;
+    isLarge: boolean;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const emit = defineEmits<{
+    line: [line: number];
+    large: [isLarge: boolean];
+}>();
+
 const CHART_WIDTH = 404;
 const LARGE_CHART_WIDTH = 720;
 const CHART_GAP = 40;
 
-const hasProblems = computed(() => props.compilation.problems.length > 0);
-// The flow of the last text without problems stays in view, dimmed, while there are problems.
+// ----------[ State ]----------
+
 const lastFlows = ref(props.compilation.flows);
-watch(
-    () => props.compilation.flows,
-    (flows) => {
-        if (!hasProblems.value) lastFlows.value = flows;
-    },
-);
+
+// ----------[ Computed ]----------
+
+const hasProblems = computed(() => props.compilation.problems.length > 0);
 const isKeptFlow = computed(() => hasProblems.value && lastFlows.value.length > 0);
+
 const layouts = computed(() => {
     const chartWidth = props.isLarge ? LARGE_CHART_WIDTH : CHART_WIDTH;
 
     return lastFlows.value.map((flow) => ({ flow, layout: layoutFlow(flow, chartWidth) }));
 });
+
 const width = computed(() => Math.max(...layouts.value.map(({ layout }) => layout.width)));
+
 const height = computed(() =>
     layouts.value.reduce((total, { layout }) => total + layout.height + CHART_GAP, -CHART_GAP),
+);
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => props.compilation.flows,
+    (flows) => {
+        if (!hasProblems.value) lastFlows.value = flows;
+    },
 );
 </script>
 

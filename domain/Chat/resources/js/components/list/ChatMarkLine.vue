@@ -6,8 +6,16 @@ import type { ChatEntryData } from "@generated/types/chat";
  * A mark in the chat as the design draws it: one quiet line of an icon and what the agent is doing or did, which
  * opens the mark's dialog when clicked.
  */
-defineProps<{ mark: ChatEntryData }>();
-const emit = defineEmits<{ open: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    mark: ChatEntryData;
+}>();
+
+const emit = defineEmits<{
+    open: [];
+}>();
 </script>
 
 <template>

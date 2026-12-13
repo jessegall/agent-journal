@@ -5,6 +5,9 @@ import FramedButton from "@components/button/FramedButton.vue";
 /**
  * The action a page or a dialog is about.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<FramedButtonProps>();
 </script>
 

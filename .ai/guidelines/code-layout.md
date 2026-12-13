@@ -18,6 +18,10 @@
 - A returned or yielded call stands on one line when the whole statement fits in 120 characters and no call in it takes
   more than five arguments; else its arguments go one per line. A chain over several lines and a call with an array, a
   closure or a comment keep their layout (`ReturnedCallLayoutValidator`, `php tools/refactor returned-calls --apply`).
+- A language file is one flat list: every key written out in full with dots, in segments by the first part of the key, each
+  under its divider with a blank line above and below it, and every text on one line however long
+  (`LanguageFileValidator`, `php tools/refactor language-files --apply`). Config and language files have no limit to the
+  length of a line.
 - A divider that opens a section of a class is written `// ----------[ Grammar ]----------`, with one word, or two where
   one does not say it, never a sentence (`SectionDividerValidator`, `php tools/refactor section-dividers --apply`).
 - The code style the project keeps beyond Pint is a set of rules with their tools, run by `composer lint`: typed

@@ -9,20 +9,32 @@ import { segmentedKey } from "@components/display/segmented";
  * and padding 2. Left and Right (and Up, Down, Home and End) move the choice and the focus, round the ends. An item's
  * icon comes through the icon slot.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     label: string;
     items: readonly { value: TValue; label: string; disabled?: boolean; hint?: string }[];
     bare?: boolean;
     disabled?: boolean;
 }>();
-const selected = defineModel<TValue>({ required: true });
 
 defineSlots<{
     items?: () => unknown;
     icon?: (props: { value: TValue; isOn: boolean }) => unknown;
 }>();
 
+const selected = defineModel<TValue>({ required: true });
+
+// ----------[ State ]----------
+
 const root = useTemplateRef<HTMLElement>("root");
+
+// ----------[ Lifecycle ]----------
+
+provide(segmentedKey, { chosen: computed(() => selected.value), choose });
+
+// ----------[ Methods ]----------
 
 function choose(value: string): void {
     const item = props.items.find((candidate) => candidate.value === value);
@@ -30,8 +42,6 @@ function choose(value: string): void {
         selected.value = item.value;
     }
 }
-
-provide(segmentedKey, { chosen: computed(() => selected.value), choose });
 
 async function moveBy(event: KeyboardEvent): Promise<void> {
     if (props.disabled) {

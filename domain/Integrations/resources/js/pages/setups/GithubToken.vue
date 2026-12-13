@@ -7,8 +7,18 @@ import type { GithubTokenSetupPage } from "@generated/types/integrations";
 /**
  * The personal access token form: Connect checks the token with GitHub and goes on to the repositories.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<GithubTokenSetupPage>>();
-const form = useForm({ token: "" });
+
+// ----------[ State ]----------
+
+const form = useForm({
+    token: "",
+});
+
+// ----------[ Methods ]----------
 
 function connect(): void {
     form.post(props.connectHref, { preserveScroll: true });

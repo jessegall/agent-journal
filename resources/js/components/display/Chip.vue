@@ -1,8 +1,16 @@
 <script setup lang="ts">
 /** A small static label. Faint swaps the stronger border and text for the hairline and muted text. */
-withDefaults(defineProps<{ variant?: "default" | "faint" | "danger" | "filled" }>(), {
-    variant: "default",
-});
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        variant?: "default" | "faint" | "danger" | "filled";
+    }>(),
+    {
+        variant: "default",
+    },
+);
 </script>
 
 <template>

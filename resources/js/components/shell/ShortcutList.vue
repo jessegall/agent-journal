@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { listedShortcuts } from "@shared/shortcuts";
-import KeyboardKey from "@components/Text/KeyboardKey.vue";
+import KeyboardKey from "@components/text/KeyboardKey.vue";
 
 /**
  * The shortcuts that work now, the keys on the left and what they do on the right.
  */
+
+// ----------[ Computed ]----------
 
 const shortcuts = computed(listedShortcuts);
 </script>

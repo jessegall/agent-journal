@@ -2,7 +2,12 @@
 /**
  * A line above the script editor that says something about the script, with its buttons after it.
  */
-defineProps<{ text: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    text: string;
+}>();
 </script>
 
 <template>

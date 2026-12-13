@@ -8,6 +8,9 @@ import type { ProjectsConnectedSetupPage } from "@generated/types/projects";
 /**
  * The projects connected so far, with the way to another one and Continue to the accounts step.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<ProjectsConnectedSetupPage>>();
 </script>
 

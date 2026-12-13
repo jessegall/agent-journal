@@ -7,7 +7,13 @@ import Icon from "@components/icon/Icon.vue";
 /**
  * The end of the user menu, where the actor signs out.
  */
-defineProps<{ href: string; label: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    href: string;
+    label: string;
+}>();
 </script>
 
 <template>

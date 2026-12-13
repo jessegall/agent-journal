@@ -11,15 +11,25 @@ import { projectLabel, useProject } from "@/composables/useProject";
 import ConnectionIndicator from "./ConnectionIndicator.vue";
 import ProjectMenu from "./ProjectMenu.vue";
 
-defineProps<{ title: string; shell: ShellData }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    shell: ShellData;
+}>();
+
+// ----------[ Composables ]----------
 
 const { installation } = useAppContext();
-const appName = computed(() => installation.value.name);
 const { selected, projects } = useProject();
-const projectName = computed(() => (selected.value === null ? null : projectLabel(selected.value, projects.value)));
 const { toggle: toggleSidebar } = useSidebar();
 const { isSearchOpen } = useShellOverlays();
 const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocusMode();
+
+// ----------[ Computed ]----------
+
+const appName = computed(() => installation.value.name);
+const projectName = computed(() => (selected.value === null ? null : projectLabel(selected.value, projects.value)));
 </script>
 
 <template>

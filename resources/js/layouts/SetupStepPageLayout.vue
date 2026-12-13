@@ -15,6 +15,9 @@ import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@gen
  * mark, title, line, option cards, content and buttons, sliding in from their side. Leading buttons sit after Back,
  * action buttons beside the primary one, and a form page makes the column a form that Enter submits.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         header: SetupHeaderData;
@@ -24,16 +27,29 @@ const props = withDefaults(
         pendingLabel?: string;
         isDisabled?: boolean;
     }>(),
-    { isForm: false, isPending: false, pendingLabel: undefined, isDisabled: false },
+    {
+        isForm: false,
+        isPending: false,
+        pendingLabel: undefined,
+        isDisabled: false,
+    },
 );
-const emit = defineEmits<{ primary: []; option: [option: SetupOptionData] }>();
 
-// The setup shows before the shell does, so it follows the chosen light or dark itself.
-useAppearance();
+const emit = defineEmits<{
+    primary: [];
+    option: [option: SetupOptionData];
+}>();
+
+// ----------[ Computed ]----------
 
 const skip = computed(() => props.header.skip);
 
-// A card with an address goes there; the page acts on any other.
+// ----------[ Lifecycle ]----------
+
+useAppearance();
+
+// ----------[ Methods ]----------
+
 function choose(option: SetupOptionData): void {
     if (option.href === null) {
         emit("option", option);
@@ -55,7 +71,7 @@ function choose(option: SetupOptionData): void {
             </template>
             <span class="flex-1" />
             <slot name="header" />
-            <template v-if="skip !== undefined && skip.href !== null">
+            <template v-if="skip && skip.href">
                 <GhostButton size="small" :href="{ url: skip.href, method: 'post' }" data-setup-skip>
                     {{ skip.label }}
                 </GhostButton>

@@ -8,8 +8,22 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
  * A command that holds a one-time code, hidden until Show, with Copy beside it, as a terminal line to paste into a
  * shell.
  */
-const props = defineProps<{ command: string; showLabel: string; copyLabel: string; copiedLabel: string }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    command: string;
+    showLabel: string;
+    copyLabel: string;
+    copiedLabel: string;
+}>();
+
+// ----------[ State ]----------
+
 const isShown = ref(false);
+
+// ----------[ Composables ]----------
+
 const { outcome, copy } = useCopy();
 </script>
 

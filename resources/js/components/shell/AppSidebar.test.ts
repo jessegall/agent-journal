@@ -9,7 +9,13 @@ const page = reactive({
     url: "/boards?state=open",
     props: {
         viewer: { type: "owner", name: "Sam Rivers", canShare: true },
-        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
+        installation: {
+            name: "Journal",
+            version: "6",
+            host: "journal.example.com",
+            isHosted: true,
+            isDevelopment: false,
+        },
         navigation: { items: [], groups: [], current: [] } as {
             items: NavigationItemData[];
             groups: { key: string; label: string }[];

@@ -1,18 +1,55 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, onUpdated, useTemplateRef, watch } from "vue";
 import { tabsKey } from "@components/display/tabs";
-const props = defineProps<{ label?: string; variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare" }>();
+
+/**
+ * Scrolls the band sideways until the chosen tab shows whole. Only the band moves, never the page around it.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    label?: string;
+    variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare";
+}>();
+
+// ----------[ State ]----------
+
 const list = useTemplateRef<HTMLElement>("list");
+let tabCount = 0;
+
+// ----------[ Composables ]----------
+
+const group = inject(tabsKey, null);
+
+// ----------[ Computed ]----------
+
+const tabGap = computed(() => (props.variant === "toolbar" ? "gap-1" : "gap-4"));
+
+// ----------[ Watchers ]----------
+
+watch(() => group?.active.value, showChosenTab, { flush: "post" });
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    setEntryTarget();
+    showChosenTabWhenTabsChange();
+});
+
+onUpdated(() => {
+    setEntryTarget();
+    showChosenTabWhenTabsChange();
+});
+
+// ----------[ Methods ]----------
+
 function setEntryTarget(): void {
     const tabs = Array.from(list.value?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
     const entry = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? tabs[0];
     for (const tab of tabs) tab.tabIndex = tab === entry ? 0 : -1;
 }
-const group = inject(tabsKey, null);
 
-/**
- * Scrolls the band sideways until the chosen tab shows whole. Only the band moves, never the page around it.
- */
 function showChosenTab(): void {
     const band = list.value;
     const tab = band?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
@@ -24,24 +61,11 @@ function showChosenTab(): void {
     else if (tabBox.right > bandBox.right) band.scrollLeft += tabBox.right - bandBox.right;
 }
 
-let tabCount = 0;
-
-// Another draw of the same tabs leaves the band where the reader scrolled it.
 function showChosenTabWhenTabsChange(): void {
     const count = list.value?.querySelectorAll('[role="tab"]').length ?? 0;
     if (count !== tabCount) showChosenTab();
     tabCount = count;
 }
-
-onMounted(() => {
-    setEntryTarget();
-    showChosenTabWhenTabsChange();
-});
-onUpdated(() => {
-    setEntryTarget();
-    showChosenTabWhenTabsChange();
-});
-watch(() => group?.active.value, showChosenTab, { flush: "post" });
 
 async function move(event: KeyboardEvent): Promise<void> {
     const tabs = [...(list.value?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
@@ -64,8 +88,6 @@ async function move(event: KeyboardEvent): Promise<void> {
     await nextTick();
     tabs[targets[event.key]].focus();
 }
-
-const tabGap = computed(() => (props.variant === "toolbar" ? "gap-1" : "gap-4"));
 </script>
 
 <template>

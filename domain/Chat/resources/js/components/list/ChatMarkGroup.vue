@@ -9,18 +9,29 @@ import ChatMarkLine from "./ChatMarkLine.vue";
  * Marks of one kind that follow each other, folded into one quiet line with their count; opening it lists each mark,
  * and a mark opens its own dialog.
  */
-const props = defineProps<{ marks: ChatEntryData[] }>();
-const emit = defineEmits<{ open: [mark: ChatEntryData] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    marks: ChatEntryData[];
+}>();
+
+const emit = defineEmits<{
+    open: [mark: ChatEntryData];
+}>();
+
+const FIRST = props.marks[0];
+
+// ----------[ State ]----------
 
 const isOpen = ref(false);
-const first = props.marks[0];
 </script>
 
 <template>
     <div class="flex flex-col gap-1.5 self-start" data-chat-mark-group>
         <QuietLine
-            :icon="first.icon"
-            :text="first.text"
+            :icon="FIRST.icon"
+            :text="FIRST.text"
             :aria-expanded="isOpen"
             data-chat-mark-group-toggle
             @click="isOpen = !isOpen"

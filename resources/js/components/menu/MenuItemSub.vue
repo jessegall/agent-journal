@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TruncatedText from "@components/Text/TruncatedText.vue";
+import TruncatedText from "@components/text/TruncatedText.vue";
 
 /**
  * The second line of a MenuItem: one line of --text-badge text in --text-3 under its label, ending in an ellipsis.

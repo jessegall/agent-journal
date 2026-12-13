@@ -8,15 +8,26 @@ import { computed } from "vue";
  * An action that reads as part of the text: a button when it acts, an Inertia link to a page of the journal, or a
  * plain anchor to another site or a place on this page. Inline is underlined; quiet is small, muted and darkens.
  */
-const props = withDefaults(defineProps<{ variant?: "inline" | "quiet"; href?: string | UrlMethodPair }>(), {
-    variant: "inline",
-    href: undefined,
-});
-// A route object or an address of this journal is a page of the app; another site or a place on this page is not.
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        variant?: "inline" | "quiet";
+        href?: string | UrlMethodPair;
+    }>(),
+    {
+        variant: "inline",
+        href: undefined,
+    },
+);
+
+// ----------[ Computed ]----------
+
 const isJournalPage = computed(
     () => !isDifferentSite(props.href) && !(typeof props.href === "string" && props.href.startsWith("#")),
 );
-// A button when it acts, an Inertia link to a page of the journal, or a plain anchor otherwise.
+
 const tag = computed(() => {
     if (!props.href) {
         return "button";

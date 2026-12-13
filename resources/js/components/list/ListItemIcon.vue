@@ -7,7 +7,15 @@ import type { IconStatus } from "@components/icon/iconStatus";
  * The icon a list row leads with, in its square tile, with the row's state as a small round mark on its corner,
  * named for a screen reader.
  */
-defineProps<{ name: IconName; mark?: IconStatus | null; markLabel?: string; tone?: "danger" }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    name: IconName;
+    mark?: IconStatus | null;
+    markLabel?: string;
+    tone?: "danger";
+}>();
 </script>
 
 <template>

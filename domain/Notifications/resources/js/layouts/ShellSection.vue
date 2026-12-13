@@ -13,20 +13,21 @@ import type { NotificationBellPropsData } from "@generated/types/notifications";
  * the newest notifications that opens beside it, each opening its notification, with a link to them all. Its texts
  * come from the server. A notification that arrives while the page is open shows as a toast.
  */
+
+// ----------[ State ]----------
+
+const isOpen = ref(false);
+const seenKeys = new Set<string>();
+
+// ----------[ Composables ]----------
+
 const page = usePage<NotificationBellPropsData>();
+
+// ----------[ Computed ]----------
+
 const bell = computed(() => page.props.notificationBell);
 const unread = computed(() => page.props.unreadNotifications);
 const recent = computed(() => page.props.recentNotificationItems ?? []);
-const isOpen = ref(false);
-// The notifications already on screen; one that arrives later is new and shows as a toast.
-const seenKeys = new Set(recent.value.map((item) => item.key));
-
-watch(recent, (items) => {
-    for (const item of items) {
-        if (!seenKeys.has(item.key)) showToast(item.label);
-        seenKeys.add(item.key);
-    }
-});
 
 const label = computed(() => {
     if (bell.value === undefined || unread.value === undefined || unread.value === 0) {
@@ -35,10 +36,23 @@ const label = computed(() => {
 
     return `${bell.value.label}, ${unread.value} ${bell.value.unreadLabel}`;
 });
+
+// ----------[ Watchers ]----------
+
+watch(recent, (items) => {
+    for (const item of items) {
+        if (!seenKeys.has(item.key)) showToast(item.label);
+        seenKeys.add(item.key);
+    }
+});
+
+// ----------[ Lifecycle ]----------
+
+recent.value.forEach((item) => seenKeys.add(item.key));
 </script>
 
 <template>
-    <template v-if="bell !== undefined">
+    <template v-if="bell">
         <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="340">
             <template #trigger="{ toggle }">
                 <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">

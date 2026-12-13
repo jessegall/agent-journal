@@ -5,7 +5,12 @@ import GhostButton from "@components/button/GhostButton.vue";
 /**
  * The way back from a record to its list, where only one of them fits.
  */
-defineProps<{ back: { href: string; label: string } }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    back: { href: string; label: string };
+}>();
 </script>
 
 <template>

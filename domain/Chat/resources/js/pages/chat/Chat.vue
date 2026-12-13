@@ -8,11 +8,17 @@ import type { ChatShowPage } from "@generated/types/chat";
  * One chat: the tabs of the viewer's chats, its conversation, and the open panel's page beside it, drawn by the component
  * that panel names with the items its page sends.
  */
-defineOptions({ inheritAttrs: false });
+
+// ----------[ Setup ]----------
+
 defineProps<
     Required<Pick<ChatShowPage, "layout" | "conversation" | "entries">> &
         Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity">>
 >();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

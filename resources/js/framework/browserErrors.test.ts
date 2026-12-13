@@ -17,7 +17,9 @@ it("keeps app exceptions and drops extension, other-site and non-script errors",
     const collector = watchBrowserErrors(window, journalScript, false);
 
     try {
-        window.dispatchEvent(new ErrorEvent("error", { filename: journalScript, lineno: 8, colno: 2, message: "Failed" }));
+        window.dispatchEvent(
+            new ErrorEvent("error", { filename: journalScript, lineno: 8, colno: 2, message: "Failed" }),
+        );
         window.dispatchEvent(
             new ErrorEvent("error", { filename: "chrome-extension://example/content.js", message: "Extension" }),
         );
@@ -43,7 +45,8 @@ it("records Vue errors and Vite rejections, including blocked request bursts", (
         app.config.errorHandler?.(error, null, "render");
 
         const burst = new RequestBurst(["GET /agents/1", "GET /agents/1", "GET /agents/1"]);
-        burst.stack = "Error: Burst\n    at watch (http://localhost:5173/resources/js/framework/requestBursts.ts:35:12)";
+        burst.stack =
+            "Error: Burst\n    at watch (http://localhost:5173/resources/js/framework/requestBursts.ts:35:12)";
         const rejected = new Event("unhandledrejection");
         Object.defineProperty(rejected, "reason", { value: burst });
         window.dispatchEvent(rejected);

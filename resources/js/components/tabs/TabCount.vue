@@ -2,7 +2,19 @@
 /**
  * The number a tab shows beside its label, in a round badge; the alert look is a red badge for what waits unread.
  */
-withDefaults(defineProps<{ count: number; hideZero?: boolean; alert?: boolean }>(), { alert: false });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        count: number;
+        hideZero?: boolean;
+        alert?: boolean;
+    }>(),
+    {
+        alert: false,
+    },
+);
 </script>
 
 <template>

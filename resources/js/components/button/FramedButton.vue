@@ -6,6 +6,9 @@ import type { FramedButtonProps } from "@components/button/buttonProps";
  * A button with words in a frame, in the colours it is given. A pending one keeps its width, and a disabled one takes no
  * pointer, so its reason goes on a Tooltip around it.
  */
+
+// ----------[ Setup ]----------
+
 withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
     type: undefined,
     href: undefined,

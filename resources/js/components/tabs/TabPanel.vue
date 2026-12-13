@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { inject } from "vue";
 import { tabsKey } from "@components/display/tabs";
-defineProps<{ value: string; labelledBy?: string; scroll?: boolean }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    value: string;
+    labelledBy?: string;
+    scroll?: boolean;
+}>();
+
+// ----------[ Composables ]----------
+
 const group = inject(tabsKey);
 </script>
 

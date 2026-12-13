@@ -9,10 +9,18 @@ import type { ListFrameData, ListResultsData } from "@/generated/types/core";
 /**
  * The items of a list page, with its note above them and its pager under them.
  */
-const props = defineProps<{ frame: ListFrameData; results: ListResultsData; selectedKey: string | null }>();
 
-// Paging and filtering read only what they change; the frame and the selected row stay as they are.
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    frame: ListFrameData;
+    results: ListResultsData;
+    selectedKey: string | null;
+}>();
+
 const PAGING_ONLY = ["results"];
+
+// ----------[ Computed ]----------
 
 const pager = computed(() => props.results.pager);
 

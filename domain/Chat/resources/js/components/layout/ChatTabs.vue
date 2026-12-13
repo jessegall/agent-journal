@@ -11,8 +11,16 @@ import type { ChatLayoutData } from "@generated/types/chat";
 /**
  * The open chats, each a tab that can be closed.
  */
-defineProps<{ layout: ChatLayoutData }>();
-const emit = defineEmits<{ closeTab: [key: string] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    layout: ChatLayoutData;
+}>();
+
+const emit = defineEmits<{
+    closeTab: [key: string];
+}>();
 </script>
 
 <template>
@@ -37,7 +45,7 @@ const emit = defineEmits<{ closeTab: [key: string] }>();
                     :data-chat-tab="tab.key"
                     class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                 >
-                    <template v-if="tab.mark !== null">
+                    <template v-if="tab.mark">
                         <DriverMark :mark="tab.mark" :size="12" :state="tab.isWorking ? 'working' : 'idle'" />
                     </template>
                     <span class="min-w-0 truncate">{{ tab.label }}</span>

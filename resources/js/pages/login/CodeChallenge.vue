@@ -8,8 +8,18 @@ import type { AppCodeChallengePage, BackupCodeChallengePage } from "@generated/t
 /**
  * The two-step code at sign-in: the app's six digits or a saved backup code, with a way to switch between the two.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<AppCodeChallengePage> | Required<BackupCodeChallengePage>>();
-const form = useForm<Record<string, string>>({ [props.codeField]: "" });
+
+// ----------[ State ]----------
+
+const form = useForm<Record<string, string>>({
+    [props.codeField]: "",
+});
+
+// ----------[ Methods ]----------
 
 function confirm(): void {
     form.post(props.confirmHref, { onError: () => form.reset() });

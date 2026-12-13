@@ -6,6 +6,9 @@ import { computed, useId } from "vue";
  * One setting in a SettingGroup: a title with its hint on one side and its control from the slot on the other, or below
  * it in a block row. The slot receives titleId and hintId, so a control can name itself with them.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         title: string;
@@ -22,10 +25,13 @@ const props = withDefaults(
     },
 );
 
+// ----------[ Composables ]----------
+
 const titleId = useId();
 const hintId = useId();
 
-/** A block row stacks its control below, a start row aligns to the top, any other row centres. */
+// ----------[ Computed ]----------
+
 const layout = computed(() => {
     if (props.block) {
         return "flex flex-col items-stretch";
@@ -34,7 +40,6 @@ const layout = computed(() => {
     return props.start ? "flex items-start" : "flex items-center";
 });
 
-/** Where the control sits: the full width of a block row, beside the title in a compact one, else at the end. */
 const controlClass = computed(() => {
     if (props.block) {
         return "";

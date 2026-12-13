@@ -3,7 +3,12 @@
  * The look of an on or off switch: a 32 × 20 track whose 14 px knob keeps 3 px from every edge. It only draws; the
  * control around it (a Toggle, a menu item) takes the clicks and says the state to assistive technology.
  */
-defineProps<{ checked: boolean }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    checked: boolean;
+}>();
 </script>
 
 <template>

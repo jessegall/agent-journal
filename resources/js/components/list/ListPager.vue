@@ -6,6 +6,9 @@ import type { ListPagePagerData } from "@generated/types/core";
  * The pager under a paged list: the way to the first, previous, next and last page around the page it is on; a list of
  * one page has none. A list names the props a step reads again in `only`.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<ListPagePagerData & { only?: string[] }>();
 </script>
 

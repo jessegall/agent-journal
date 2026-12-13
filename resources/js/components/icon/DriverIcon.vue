@@ -7,14 +7,25 @@ import type { DriverMarkData } from "@generated/types/core";
  * so it keeps them in light and dark, and a mark in the text colour as a mask, so it follows light and dark. Without a
  * mark it draws the neutral users icon.
  */
-withDefaults(defineProps<{ mark: DriverMarkData | null; size?: 12 | 14 | 16 | 18 }>(), { size: 16 });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        mark: DriverMarkData | null;
+        size?: 12 | 14 | 16 | 18;
+    }>(),
+    {
+        size: 16,
+    },
+);
 </script>
 
 <template>
-    <template v-if="mark !== null && mark.hasBrandColours">
+    <template v-if="mark && mark.hasBrandColours">
         <img :src="mark.markUrl" :width="size" :height="size" alt="" aria-hidden="true" class="block flex-none" />
     </template>
-    <template v-else-if="mark !== null">
+    <template v-else-if="mark">
         <span
             aria-hidden="true"
             class="block flex-none bg-current"

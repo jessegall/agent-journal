@@ -1,5 +1,11 @@
 <script setup lang="ts">
-defineProps<{ title: string; level?: 2 | 3; compact?: boolean }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    level?: 2 | 3;
+    compact?: boolean;
+}>();
 </script>
 
 <template>

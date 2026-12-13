@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support\Vue;
+
+use Tests\Architecture\Support\VueTemplateReader;
+use Tests\Architecture\Support\VueText;
+use Tools\Refactoring\PHP\Support\SourceEdit;
+
+/**
+ * Gives names of a component's script another name, in the script and in the code of the template.
+ */
+final readonly class ScriptRenamer
+{
+    private const string TOKEN = '~/\*.*?\*/|//[^\n]*|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`|[A-Za-z_$][\w$]*|\s+|\.\.\.|.~s';
+
+    private const string SCRIPT = '~<script setup[^>]*>\n(.*?)</script>~s';
+
+    /**
+     * @param  array<string, string>  $names  the new name by the old one
+     */
+    public function __construct(private array $names) {}
+
+    /**
+     * The code of the Vue file with the new names.
+     */
+    public function renamed(string $code): string
+    {
+        $edits = [];
+
+        if (preg_match(self::SCRIPT, $code, $script, PREG_OFFSET_CAPTURE) === 1) {
+            $edits[] = $this->edit($script[1][0], $script[1][1]);
+        }
+
+        foreach (VueTemplateReader::templateOf($code)?->withDescendants() ?? [] as $element) {
+            foreach ($element->attributes as $attribute) {
+                if ($attribute->isBound() && $attribute->value !== null) {
+                    $offset = strpos($code, $attribute->value, $attribute->start + strlen($attribute->name));
+
+                    $edits[] = $this->edit($attribute->value, (int) $offset);
+                }
+            }
+
+            foreach ($element->children as $child) {
+                array_push($edits, ...($child instanceof VueText ? $this->editsIn($child) : []));
+            }
+        }
+
+        usort($edits, static fn (SourceEdit $one, SourceEdit $other): int => $other->start <=> $one->start);
+
+        foreach ($edits as $edit) {
+            $code = substr_replace($code, $edit->text, $edit->start, $edit->end - $edit->start);
+        }
+
+        return $code;
+    }
+
+    /**
+     * @return list<SourceEdit>
+     */
+    private function editsIn(VueText $text): array
+    {
+        preg_match_all('/\{\{(.*?)\}\}/s', $text->text, $values, PREG_OFFSET_CAPTURE);
+
+        return array_map(fn (array $value): SourceEdit => $this->edit($value[0], $text->start + $value[1]), $values[1]);
+    }
+
+    private function edit(string $code, int $start): SourceEdit
+    {
+        return SourceEdit::between($start, $start + strlen($code), $this->renamedIn($code));
+    }
+
+    /**
+     * The TypeScript with the new names: a field of something else and a key keep their name, and a value written by its name alone
+     * in an object keeps its key.
+     */
+    private function renamedIn(string $code): string
+    {
+        preg_match_all(self::TOKEN, $code, $matches);
+
+        $tokens = $matches[0];
+        $words = array_values(array_filter($tokens, static fn (string $token): bool => trim($token) !== ''));
+        $written = '';
+        $position = 0;
+        $lists = [];
+
+        foreach ($tokens as $token) {
+            if (trim($token) === '') {
+                $written .= $token;
+
+                continue;
+            }
+
+            $before = $words[$position - 1] ?? '';
+            $after = $words[$position + 1] ?? '';
+
+            if ($token === '{') {
+                $lists[] = in_array($before, ['(', ',', '=', ':', '[', '?', 'return', '...'], true);
+            } elseif ($token === '}') {
+                array_pop($lists);
+            }
+
+            $isInObject = array_last($lists) === true;
+            $isEntry = $isInObject && in_array($before, ['{', ','], true);
+            $name = $this->names[$token] ?? null;
+
+            $written .= match (true) {
+                str_starts_with($token, '`') => $this->renamedInText($token),
+                $name === null, $before === '.', $isEntry && $after === ':' => $token,
+                $isEntry && in_array($after, [',', '}'], true) => "{$token}: {$name}",
+                default => $name,
+            };
+
+            $position++;
+        }
+
+        return $written;
+    }
+
+    /**
+     * The text with the new names in the values it holds.
+     */
+    private function renamedInText(string $text): string
+    {
+        return (string) preg_replace_callback(
+            '/\$\{([^{}]*)\}/',
+            fn (array $value): string => '${'.$this->renamedIn($value[1]).'}',
+            $text,
+        );
+    }
+}

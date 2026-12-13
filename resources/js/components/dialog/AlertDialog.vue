@@ -4,8 +4,18 @@ import DialogRoot from "./DialogRoot.vue";
 import Scrim from "./Scrim.vue";
 import AlertHeader from "@components/dialog/AlertHeader.vue";
 
-defineProps<{ open: boolean; title: string; description?: string; initialFocus?: string }>();
-defineEmits<{ close: [] }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    open: boolean;
+    title: string;
+    description?: string;
+    initialFocus?: string;
+}>();
+
+defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>

@@ -3,13 +3,14 @@ import { computed, onBeforeUnmount, useAttrs, useSlots, useTemplateRef } from "v
 import Icon from "@components/icon/Icon.vue";
 import Input from "@components/form/Input.vue";
 
-defineOptions({ inheritAttrs: false });
-
 /**
  * The one search bar: a faint search icon inside the field, and in an inset field one trailing control, such as a
  * filter button, in its end slot. With `controls` it drives a list as a combobox: Up and Down move the list's active
  * row, Enter runs it and Escape closes. With `searchDelay` it notifies `search` with the words once typing stops.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     inset?: boolean;
     expanded?: boolean;
@@ -19,31 +20,55 @@ const props = defineProps<{
     activeDescendant?: string;
     searchDelay?: number;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const emit = defineEmits<{
+    move: [step: 1 | -1];
+    run: [];
+    focus: [];
+    close: [];
+    search: [words: string];
+}>();
+
 const value = defineModel<string>({ default: "" });
-const emit = defineEmits<{ move: [step: 1 | -1]; run: []; focus: []; close: []; search: [words: string] }>();
+
+// ----------[ State ]----------
+
+const anchor = useTemplateRef<HTMLElement>("anchor");
+const input = useTemplateRef<InstanceType<typeof Input>>("input");
+let timer: number | undefined;
+
+// ----------[ Composables ]----------
 
 const slots = useSlots();
 const attrs = useAttrs();
-const anchor = useTemplateRef<HTMLElement>("anchor");
-const input = useTemplateRef<InstanceType<typeof Input>>("input");
-defineExpose({ anchor, focus: () => input.value?.focus() });
+
+// ----------[ Computed ]----------
 
 const isCombobox = computed(() => props.controls !== undefined);
 const inputAttributes = computed(() => Object.fromEntries(Object.entries(attrs).filter(isInputAttribute)));
-let timer: number | undefined;
+
+const fieldLook = computed(() => {
+    if (!props.inset) {
+        return "flex-1";
+    }
+
+    return slots.end ? "w-full pl-7 pr-[30px]" : "w-full pl-7";
+});
+
+// ----------[ Lifecycle ]----------
 
 onBeforeUnmount(() => window.clearTimeout(timer));
 
-/**
- * Every attribute but the class goes to the input; the class sizes the bar itself.
- */
+// ----------[ Methods ]----------
+
 function isInputAttribute([name]: [string, unknown]): boolean {
     return name !== "class";
 }
 
-/**
- * Typing waits for a pause before it searches, so a word is searched once; words set from outside never search.
- */
 function notifySearch(): void {
     if (props.searchDelay === undefined) {
         return;
@@ -67,13 +92,11 @@ function press(event: KeyboardEvent): void {
     }
 }
 
-// An inset field leaves room for its icon, and for its end slot when it has one.
-const fieldLook = computed(() => {
-    if (!props.inset) {
-        return "flex-1";
-    }
+// ----------[ Exports ]----------
 
-    return slots.end ? "w-full pl-7 pr-[30px]" : "w-full pl-7";
+defineExpose({
+    anchor,
+    focus: () => input.value?.focus(),
 });
 </script>
 

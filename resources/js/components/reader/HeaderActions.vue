@@ -10,8 +10,15 @@ import type { PageActionSetData } from "@/generated/types/core";
  * A page header's actions, drawn one way on every page: the secondary actions, then the one primary action with its
  * options behind a caret when it has any, then the menu behind a vertical ellipsis in the corner.
  */
-// An empty state's or reader start's one action takes the light call-to-action look.
-defineProps<{ actions: PageActionSetData; isCallToAction?: boolean }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    actions: PageActionSetData;
+    isCallToAction?: boolean;
+}>();
+
+// ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
 </script>
@@ -37,7 +44,7 @@ const { choose } = useHostedActions();
     <template v-else-if="actions.primary">
         <PageActionButton :action="actions.primary" :is-primary="isCallToAction" data-page-primary />
     </template>
-    <template v-if="actions.menu !== undefined">
+    <template v-if="actions.menu">
         <Menu :label="actions.menu.label" data-page-menu>
             <template v-for="action in actions.menu.actions" :key="action.label">
                 <PageActionMenuItem :action="action" />

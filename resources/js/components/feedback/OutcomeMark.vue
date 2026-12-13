@@ -3,7 +3,18 @@
  * A round mark of how something ended, 40 px (48 px when large, above a setup's last title): success in the brand's
  * colour, good in the good tone, danger, or quiet.
  */
-withDefaults(defineProps<{ tone: "success" | "good" | "danger" | "quiet"; large?: boolean }>(), { large: false });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        tone: "success" | "good" | "danger" | "quiet";
+        large?: boolean;
+    }>(),
+    {
+        large: false,
+    },
+);
 </script>
 
 <template>

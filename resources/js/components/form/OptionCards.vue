@@ -7,6 +7,9 @@ import { nextTick, ref } from "vue";
  * A radio group of option cards: a click or an arrow key chooses a card, and Enter or a double click confirms the
  * chosen one. Nothing is chosen until the user chooses.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     label: string;
     options: readonly {
@@ -18,18 +21,22 @@ const props = defineProps<{
     }[];
 }>();
 
-const selected = defineModel<TValue | null>({ required: true });
-
-const emit = defineEmits<{
-    confirm: [value: TValue];
-}>();
-
 defineSlots<{
     icon?: (props: { value: TValue }) => unknown;
     aside?: (props: { value: TValue; aside: string; warning: boolean }) => unknown;
 }>();
 
+const emit = defineEmits<{
+    confirm: [value: TValue];
+}>();
+
+const selected = defineModel<TValue | null>({ required: true });
+
+// ----------[ State ]----------
+
 const group = ref<HTMLElement | null>(null);
+
+// ----------[ Methods ]----------
 
 async function moveBy(event: KeyboardEvent): Promise<void> {
     const values = props.options.map((option) => option.value);
@@ -45,9 +52,6 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
     group.value?.querySelectorAll<HTMLElement>('[role="radio"]')[values.indexOf(next)]?.focus();
 }
 
-/**
- * The card that takes the focus when the user tabs in: the chosen one, or the first while none is chosen.
- */
 function isTabStop(value: TValue, index: number): boolean {
     return selected.value === null ? index === 0 : selected.value === value;
 }

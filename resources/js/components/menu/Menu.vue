@@ -9,6 +9,9 @@ import Popover from "@components/menu/Popover.vue";
  * A button that opens a labelled menu in a Popover, moved through and closed by a menu's keys. Its items stay mounted, so a
  * form keeps its state. An external menu draws no button: its owner opens it at a point, such as a right click.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         label: string;
@@ -36,15 +39,59 @@ const props = withDefaults(
     },
 );
 
-const emit = defineEmits<{ opened: []; closed: [] }>();
+const emit = defineEmits<{
+    opened: [];
+    closed: [];
+}>();
 
 const isOpen = defineModel<boolean>("open", { default: false });
+
+// ----------[ State ]----------
+
 const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
 const panel = useTemplateRef<HTMLElement>("panel");
-const { items, focusAt, onKeydown } = useMenuKeys(panel);
 const point = ref<{ x: number; y: number } | undefined>(undefined);
 const invoker = ref<HTMLElement | null>(null);
 let firstFocus: "first" | "last" = "first";
+
+// ----------[ Composables ]----------
+
+const { items, focusAt, onKeydown } = useMenuKeys(panel);
+
+// ----------[ Watchers ]----------
+
+watch(
+    isOpen,
+    (shown) => {
+        if (shown) {
+            focusAt(firstFocus);
+            firstFocus = "first";
+        }
+    },
+    { flush: "post" },
+);
+
+// ----------[ Lifecycle ]----------
+
+onUpdated(() => {
+    if (!isOpen.value) {
+        return;
+    }
+
+    if (items().length === 0) {
+        if (!props.keepsOpenWithoutItems) {
+            closeToButton();
+        }
+
+        return;
+    }
+
+    if (!panel.value?.contains(document.activeElement)) {
+        focusAt("first");
+    }
+});
+
+// ----------[ Methods ]----------
 
 function openAt(position: "first" | "last"): void {
     firstFocus = position;
@@ -58,17 +105,6 @@ function openAt(position: "first" | "last"): void {
     isOpen.value = true;
     emit("opened");
 }
-
-watch(
-    isOpen,
-    (shown) => {
-        if (shown) {
-            focusAt(firstFocus);
-            firstFocus = "first";
-        }
-    },
-    { flush: "post" },
-);
 
 function toggleFromButton(): void {
     if (isOpen.value) {
@@ -84,9 +120,6 @@ function closeToButton(): void {
     popover.value?.close();
 }
 
-/**
- * Opens the menu at a point of the window, such as where a right click fell, its focus to go back to the invoker.
- */
 function openAtPoint(left: number, top: number, from: HTMLElement): void {
     point.value = { x: left, y: top };
     invoker.value = from;
@@ -109,34 +142,19 @@ function closeAfterChoice(event: MouseEvent): void {
     closeToButton();
 }
 
-/**
- * Whether the chosen item sent focus somewhere of its own, such as Reply to the composer, which keeps it there.
- */
 function hasChoiceMovedFocus(): boolean {
     const focused = document.activeElement;
 
     return focused !== null && focused !== document.body && panel.value?.contains(focused) !== true;
 }
 
-onUpdated(() => {
-    if (!isOpen.value) {
-        return;
-    }
+// ----------[ Exports ]----------
 
-    if (items().length === 0) {
-        if (!props.keepsOpenWithoutItems) {
-            closeToButton();
-        }
-
-        return;
-    }
-
-    if (!panel.value?.contains(document.activeElement)) {
-        focusAt("first");
-    }
+defineExpose({
+    open: () => openAt("first"),
+    openAtPoint,
+    close: closeToButton,
 });
-
-defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton });
 </script>
 
 <template>

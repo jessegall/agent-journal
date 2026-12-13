@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
+import { computed } from "vue";
+
 /**
  * A chip that acts or toggles, such as a reaction, a sequence run, a window chip or a suggested answer, in four sizes,
  * square or pill, with a leading icon, dot or spinner and a trailing count. A toggle is pressed; `own` marks the
  * viewer's own reaction and `selected` the active window.
  */
-import { computed } from "vue";
+
+// ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
@@ -27,6 +30,8 @@ const props = withDefaults(
         own: false,
     },
 );
+
+// ----------[ Computed ]----------
 
 const corners = computed(() => {
     if (props.shape === "pill") {

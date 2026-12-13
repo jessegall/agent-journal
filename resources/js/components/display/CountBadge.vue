@@ -5,7 +5,20 @@ import { computed } from "vue";
  * A small count pinned to the corner of the control it sits in, for a slot of that control: nothing at zero, and the
  * count capped as `99+` from a hundred. It is hidden from assistive technology; the control's own label says the count.
  */
-const props = withDefaults(defineProps<{ count: number; max?: number }>(), { max: 99 });
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        count: number;
+        max?: number;
+    }>(),
+    {
+        max: 99,
+    },
+);
+
+// ----------[ Computed ]----------
 
 const text = computed(() => (props.count > props.max ? `${props.max}+` : String(props.count)));
 </script>

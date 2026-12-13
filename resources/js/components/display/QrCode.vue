@@ -2,7 +2,13 @@
 /**
  * A code to scan with a phone, drawn from the SVG image the server made, on a white card so any theme keeps it legible.
  */
-defineProps<{ svg: string; label: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    svg: string;
+    label: string;
+}>();
 </script>
 
 <template>

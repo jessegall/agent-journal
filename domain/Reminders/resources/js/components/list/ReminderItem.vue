@@ -7,7 +7,12 @@ import type { ReminderListItemData } from "@generated/types/reminders";
  * One reminder in the list: its title, and when it is due in the viewer's own time with its state. Whether it is
  * selected falls through to the row.
  */
-defineProps<{ item: ReminderListItemData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    item: ReminderListItemData;
+}>();
 </script>
 
 <template>

@@ -11,7 +11,12 @@ import type { GithubConnectingSetupPage } from "@generated/types/integrations";
 /**
  * Waits while the chosen repository is copied, and moves on once it is a project; a failed copy offers Try again.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<GithubConnectingSetupPage>>();
+
+// ----------[ Lifecycle ]----------
 
 visitWhen(
     () => props.importStatus === "cloned",

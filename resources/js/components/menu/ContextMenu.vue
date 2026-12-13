@@ -9,20 +9,39 @@ import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from
  * The context menu of a list page: a right click, Shift+F10 or the menu key on an item whose record offers actions
  * opens them, read from the server.
  */
+
+// ----------[ State ]----------
+
 const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
+
+// ----------[ Composables ]----------
+
 const { status, actions, read, close } = useContextMenu();
+
+// ----------[ Lifecycle ]----------
 
 useShortcuts("Menus and lists", [
     { keys: ["Menu"], does: "Open the context menu of the focused item" },
     { keys: ["Shift", "F10"], does: "Open the context menu of the focused item" },
 ]);
 
+onMounted(() => {
+    document.addEventListener("contextmenu", openFromPointer);
+    document.addEventListener("keydown", openFromKeys);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener("contextmenu", openFromPointer);
+    document.removeEventListener("keydown", openFromKeys);
+});
+
+// ----------[ Methods ]----------
+
 function openOn(opened: ContextSurface, left: number, top: number): void {
     read(opened);
     void menuPanel.value?.openAtPoint(left, top, opened.element);
 }
 
-/** A right click on an item opens its record's menu; the browser's own menu shows only in text being edited. */
 function openFromPointer(event: MouseEvent): void {
     const opened = keepsBrowserMenu(event) ? null : surfaceOf(event);
 
@@ -42,16 +61,6 @@ function openFromKeys(event: KeyboardEvent): void {
     const box = opened.element.getBoundingClientRect();
     openOn(opened, box.left, box.bottom);
 }
-
-onMounted(() => {
-    document.addEventListener("contextmenu", openFromPointer);
-    document.addEventListener("keydown", openFromKeys);
-});
-
-onBeforeUnmount(() => {
-    document.removeEventListener("contextmenu", openFromPointer);
-    document.removeEventListener("keydown", openFromKeys);
-});
 </script>
 
 <template>

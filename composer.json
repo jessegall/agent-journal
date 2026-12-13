@@ -137,6 +137,8 @@
             "@php tools/refactor model-sections --in=app,domain --apply",
             "@php tools/refactor statement-spacing --in=app,domain,tests,tools --apply",
             "pint --parallel",
+            "@php tools/refactor constant-names --apply",
+            "@php tools/refactor component-sections --apply",
             "@php tools/refactor guideline-code --apply"
         ],
         "lint:check": [
@@ -150,6 +152,8 @@
             "@php tools/refactor returned-calls --in=app,domain,tests,tools --check",
             "@php tools/refactor model-sections --in=app,domain --check",
             "@php tools/refactor statement-spacing --in=app,domain,tests,tools --check",
+            "@php tools/refactor constant-names --check",
+            "@php tools/refactor component-sections --check",
             "@php tools/refactor guideline-code --check"
         ],
         "ci:check": [

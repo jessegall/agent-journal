@@ -5,7 +5,12 @@ import type { ViewOption } from "@shared/useViewOption";
 /**
  * The view options of the open panel beside a page, shown in the panel's header.
  */
-defineProps<{ options: ViewOption[] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    options: ViewOption[];
+}>();
 </script>
 
 <template>

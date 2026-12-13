@@ -6,6 +6,10 @@ import Tab from "@components/tabs/Tab.vue";
 import { tabsKey } from "@components/display/tabs";
 import type { TabItem } from "@components/display/tabs";
 
+/** Whether the tabs hold their own panels; a strip of tabs that are pages of their own holds none. */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         fill?: boolean;
@@ -14,15 +18,29 @@ const props = withDefaults(
         variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare";
         line?: "brand" | "quiet";
         keepsPageState?: boolean;
-        /** Whether the tabs hold their own panels; a strip of tabs that are pages of their own holds none. */
         hasPanels?: boolean;
     }>(),
-    { tabs: () => [], label: undefined, variant: "inline", line: "brand", keepsPageState: false, hasPanels: true },
+    {
+        tabs: () => [],
+        label: undefined,
+        variant: "inline",
+        line: "brand",
+        keepsPageState: false,
+        hasPanels: true,
+    },
 );
+
+const emit = defineEmits<{
+    close: [key: string];
+}>();
+
 const active = defineModel<string>({ required: true });
-const emit = defineEmits<{ close: [key: string] }>();
+
+// ----------[ Composables ]----------
 
 const idPrefix = useId();
+
+// ----------[ Lifecycle ]----------
 
 provide(tabsKey, {
     active,

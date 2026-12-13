@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import TickedList from "@components/list/TickedList.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
-import AccountSignIn from "../../components/addAccount/AccountSignIn.vue";
+import AccountSignIn from "../../components/account/AccountSignIn.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { AccountsSetupPage } from "@generated/types/agents";
@@ -10,10 +10,19 @@ import type { AccountsSetupPage } from "@generated/types/agents";
 /**
  * The setup's accounts step: signing in to an account, and once one is connected, the accounts with a tick and the way on.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<AccountsSetupPage>>();
 
-const isFollowing = props.accountLogins.some(({ status }) => status === "starting" || status === "waiting");
-const isSigningIn = ref(props.accounts.length === 0 || isFollowing);
+const IS_FOLLOWING = props.accountLogins.some(({ status }) => status === "starting" || status === "waiting");
+
+// ----------[ State ]----------
+
+const isSigningIn = ref(props.accounts.length === 0 || IS_FOLLOWING);
+
+// ----------[ Computed ]----------
+
 const connected = computed(() =>
     props.accounts.map((account) => ({ name: account.name, line: `${account.program} · ${props.connectedState}` })),
 );

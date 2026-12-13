@@ -9,8 +9,16 @@ import type { BackupCodesSetupPage } from "@generated/types/core";
 /**
  * The backup codes to keep, with Copy and Download, and the way on once they are saved.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<BackupCodesSetupPage>>();
+
+// ----------[ Composables ]----------
+
 const { outcome, copy } = useCopy();
+
+// ----------[ Methods ]----------
 
 function codesText(): string {
     return `${props.codes.join("\n")}\n`;

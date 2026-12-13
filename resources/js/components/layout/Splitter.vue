@@ -6,17 +6,31 @@ import { computed, ref } from "vue";
  * ratio (0 to 1, the first pane's share) is clamped so each pane keeps 140 px of the span. The arrows along its
  * axis move it 5%, a double click resets it to 50%, and a pointer drag starts after 5 px. The parent places it.
  */
-const props = defineProps<{ axis: "x" | "y"; span: number }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    axis: "x" | "y";
+    span: number;
+}>();
+
 const ratio = defineModel<number>({ default: 0.5 });
 
 const MIN_PANE = 140;
 const STEP = 0.05;
 const DRAG_START = 5;
 
-const lowest = computed(() => Math.min(MIN_PANE / props.span, 0.5));
-const highest = computed(() => 1 - lowest.value);
+// ----------[ State ]----------
+
 const dragging = ref(false);
 let origin = { point: 0, ratio: 0, moved: false };
+
+// ----------[ Computed ]----------
+
+const lowest = computed(() => Math.min(MIN_PANE / props.span, 0.5));
+const highest = computed(() => 1 - lowest.value);
+
+// ----------[ Methods ]----------
 
 function clamp(next: number): number {
     return Math.min(highest.value, Math.max(lowest.value, next));
@@ -30,7 +44,6 @@ function press(event: PointerEvent): void {
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     origin = { point: pointOf(event), ratio: ratio.value, moved: false };
     dragging.value = true;
-    // The panes stop easing their size while the splitter is dragged, so they follow the pointer.
     document.body.classList.add(props.axis === "x" ? "resizing" : "resizing-y");
 }
 

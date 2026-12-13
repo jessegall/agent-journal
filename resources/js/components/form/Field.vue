@@ -11,6 +11,9 @@ import { hasCommandKey } from "@shared/hasCommandKey";
  * is never filled in by the browser, a secret field hides what is typed, and Enter (with Command or Control in a
  * textarea) emits submit. A parent holding it by ref can focus() its input.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         id?: string;
@@ -50,30 +53,38 @@ const props = withDefaults(
     },
 );
 
+const emit = defineEmits<{
+    submit: [];
+}>();
+
 const value = defineModel<string>({ default: "" });
-const emit = defineEmits<{ submit: [] }>();
+
+// ----------[ State ]----------
+
 const input = useTemplateRef<InstanceType<typeof Input>>("input");
 
-defineExpose({ focus: (): void => input.value?.focus() });
+// ----------[ Composables ]----------
 
 const fallbackId = useId();
+
+// ----------[ Computed ]----------
+
 const inputId = computed(() => props.id ?? fallbackId);
 const hintId = computed(() => `${inputId.value}-hint`);
 const errorId = computed(() => `${inputId.value}-error`);
+
 const describedBy = computed(
     () => [props.hint && hintId.value, props.error && errorId.value].filter(Boolean).join(" ") || undefined,
 );
+
 const invalid = computed(() => (props.error ? true : undefined));
+
 const inputType = computed(() => {
     if (props.secret) return "password";
 
     return props.email ? "email" : "text";
 });
 
-/**
- * What the browser may fill in: nothing it keeps for a code, a new password for a secret unless the field asks for the
- * current one (signing in), else what the field asks for.
- */
 const autocompleteValue = computed(() => {
     if (props.code) {
         return "one-time-code";
@@ -85,6 +96,8 @@ const autocompleteValue = computed(() => {
 
     return props.autocomplete;
 });
+
+// ----------[ Methods ]----------
 
 function submitFromKeys(event: KeyboardEvent): void {
     if (event.key !== "Enter") {
@@ -99,6 +112,12 @@ function submitFromKeys(event: KeyboardEvent): void {
         emit("submit");
     }
 }
+
+// ----------[ Exports ]----------
+
+defineExpose({
+    focus: (): void => input.value?.focus(),
+});
 </script>
 
 <template>

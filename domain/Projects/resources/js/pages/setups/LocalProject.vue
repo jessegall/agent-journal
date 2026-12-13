@@ -10,7 +10,12 @@ import type { LocalProjectSetupPage } from "@generated/types/projects";
 /**
  * The command that links the project's folder, waiting until it runs and then moving on by itself.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<LocalProjectSetupPage>>();
+
+// ----------[ Lifecycle ]----------
 
 visitWhen(
     () => props.isLinked,

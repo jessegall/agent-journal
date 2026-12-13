@@ -6,8 +6,16 @@ import type { ChatConversationData } from "@generated/types/chat";
 /**
  * The panels that open beside the chat of an agent.
  */
-defineProps<{ panels: ChatConversationData["panels"] }>();
-const emit = defineEmits<{ showPanel: [key: string] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    panels: ChatConversationData["panels"];
+}>();
+
+const emit = defineEmits<{
+    showPanel: [key: string];
+}>();
 </script>
 
 <template>

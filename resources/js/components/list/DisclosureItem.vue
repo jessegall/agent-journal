@@ -7,18 +7,36 @@ import { ref, useId, watch } from "vue";
  * A list row that opens and shuts its detail under it: a chevron before the row's own lead, title and subline, and
  * the detail while the row is open. A row open by default opens, or shuts, again when that changes.
  */
-const props = withDefaults(defineProps<{ variant?: "single" | "two"; isOpenByDefault?: boolean }>(), {
-    variant: "two",
-    isOpenByDefault: false,
-});
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        variant?: "single" | "two";
+        isOpenByDefault?: boolean;
+    }>(),
+    {
+        variant: "two",
+        isOpenByDefault: false,
+    },
+);
+
+// ----------[ State ]----------
 
 const isOpen = ref(props.isOpenByDefault);
+
+// ----------[ Composables ]----------
+
+const detailId = useId();
+
+// ----------[ Watchers ]----------
 
 watch(
     () => props.isOpenByDefault,
     (isOpenNow) => (isOpen.value = isOpenNow),
 );
-const detailId = useId();
+
+// ----------[ Methods ]----------
 
 function toggle(): void {
     isOpen.value = !isOpen.value;

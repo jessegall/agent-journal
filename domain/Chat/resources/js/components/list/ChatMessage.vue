@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import RichText from "@components/Text/RichText.vue";
+import RichText from "@components/text/RichText.vue";
 import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
@@ -16,6 +16,9 @@ import type { ChatEntryData } from "@generated/types/chat";
  * the left in a fainter bubble, drawn from its Markdown, under a head of avatar, name and time unless it follows another
  * message of the same author.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         message: ChatEntryData;
@@ -23,35 +26,39 @@ const props = withDefaults(
         showsReplyTo?: boolean;
         reactionChoices?: string[];
     }>(),
-    { showsReplyTo: true, reactionChoices: () => [] },
+    {
+        showsReplyTo: true,
+        reactionChoices: () => [],
+    },
 );
-const emit = defineEmits<{ reply: []; quote: []; react: [reaction: string] }>();
 
-const isPicking = ref(false);
+const emit = defineEmits<{
+    reply: [];
+    quote: [];
+    react: [reaction: string];
+}>();
 
-function react(reaction: string): void {
-    isPicking.value = false;
-    emit("react", reaction);
-}
-
-// The words of the message's own actions.
 const REPLY_LABEL = "Reply";
 const QUOTE_LABEL = "Quote";
 const COPY_LABEL = "Copy";
 const REACT_LABEL = "React";
 const DELIVERED_LABEL = "Delivered";
 const READ_LABEL = "Read";
-
-const { copy } = useCopy();
-
-function copyText(): void {
-    void copy(props.message.text);
-}
-
-const time = computed(() => clockTime(props.message.at));
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
 const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
+
+// ----------[ State ]----------
+
+const isPicking = ref(false);
+
+// ----------[ Composables ]----------
+
+const { copy } = useCopy();
+
+// ----------[ Computed ]----------
+
+const time = computed(() => clockTime(props.message.at));
 
 const look = computed(() => {
     if (props.message.isByViewer) {
@@ -60,6 +67,17 @@ const look = computed(() => {
 
     return props.continuesRun ? [DIFFERENT_LOOK, RUN_LOOK] : DIFFERENT_LOOK;
 });
+
+// ----------[ Methods ]----------
+
+function react(reaction: string): void {
+    isPicking.value = false;
+    emit("react", reaction);
+}
+
+function copyText(): void {
+    void copy(props.message.text);
+}
 </script>
 
 <template>
@@ -97,7 +115,7 @@ const look = computed(() => {
                 <IconButton icon="smile" size="xs" :label="REACT_LABEL" data-chat-react @click="isPicking = true" />
             </template>
         </span>
-        <template v-if="message.replyTo !== null && showsReplyTo">
+        <template v-if="message.replyTo && showsReplyTo">
             <a
                 :href="`#message-${message.replyTo.id}`"
                 class="mb-1 flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2 text-small text-text-3 hover:text-text-2"

@@ -7,8 +7,18 @@ import type { EmailSetupPage } from "@generated/types/core";
 /**
  * The second stage of the first account: the email the user signs in with.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<EmailSetupPage>>();
-const form = useForm({ email: props.email });
+
+// ----------[ State ]----------
+
+const form = useForm({
+    email: props.email,
+});
+
+// ----------[ Methods ]----------
 
 function save(): void {
     form.post(props.saveHref);

@@ -7,26 +7,42 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
  * hides on leaving and on Escape, and never past the window's edge. The slot's trigger gets its id as describedBy: it
  * never holds a control's only name.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
-    defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number; disabled?: boolean }>(),
+    defineProps<{
+        text: string;
+        side?: "above" | "right" | "left";
+        delay?: number;
+        disabled?: boolean;
+    }>(),
     {
         side: "above",
         delay: 300,
     },
 );
 
-/** The gap between the trigger and the tooltip, in pixels. */
 const GAP = 6;
-
-/** The room a tooltip above its trigger takes, in pixels; with less above the trigger it opens below it. */
 const CAPACITY_ABOVE = 32;
 
-const id = useId();
+// ----------[ State ]----------
+
 const shown = ref(false);
 const trigger = ref<HTMLElement | null>(null);
 const coordinates = ref<CSSProperties>({});
 const tip = useTemplateRef<HTMLElement>("tip");
 let timer: ReturnType<typeof setTimeout> | undefined;
+
+// ----------[ Composables ]----------
+
+const id = useId();
+
+// ----------[ Lifecycle ]----------
+
+onBeforeUnmount(() => clearTimeout(timer));
+
+// ----------[ Methods ]----------
 
 function showSoon(): void {
     timer = setTimeout(() => void show(), props.delay);
@@ -47,7 +63,6 @@ async function show(): Promise<void> {
     keepInWindow();
 }
 
-/** Moves a shown tooltip sideways by what it reaches past the window's left or right edge. */
 function keepInWindow(): void {
     const box = tip.value?.getBoundingClientRect();
 
@@ -64,7 +79,6 @@ function keepInWindow(): void {
     }
 }
 
-/** Where the tooltip sits on the page: centred above its trigger (below it at the top of the window), or beside it. */
 function positionBy(box: DOMRect | undefined): CSSProperties {
     if (box === undefined) {
         return {};
@@ -93,8 +107,6 @@ function hide(): void {
     clearTimeout(timer);
     shown.value = false;
 }
-
-onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>

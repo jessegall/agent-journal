@@ -9,8 +9,16 @@ import type { RecordCardData } from "@/generated/types/core";
  * The card of a record: what it is called, its status and its title, with the part its domain draws under it. `changed`
  * says that the part changed the record, so what shows the card reads it again.
  */
-defineProps<{ card: RecordCardData }>();
-defineEmits<{ changed: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    card: RecordCardData;
+}>();
+
+defineEmits<{
+    changed: [];
+}>();
 </script>
 
 <template>
@@ -21,7 +29,7 @@ defineEmits<{ changed: [] }>();
             <StateBadge class="ml-auto pl-4" v-bind="card.badge" />
         </p>
         <p class="text-body font-medium text-text">{{ card.title }}</p>
-        <template v-if="card.body !== undefined">
+        <template v-if="card.body">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>
     </article>

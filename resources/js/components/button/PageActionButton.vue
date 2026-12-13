@@ -9,10 +9,23 @@ import type { PageActionData } from "@/generated/types/core";
 /**
  * An action of a page as a button; a plain link when all it does is go to its address.
  */
-const props = defineProps<{ action: PageActionData; isPrimary?: boolean }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    action: PageActionData;
+    isPrimary?: boolean;
+}>();
+
+// ----------[ Composables ]----------
 
 const { linkOf, choose } = useHostedActions();
+
+// ----------[ Computed ]----------
+
 const href = computed(() => linkOf(props.action));
+
+// ----------[ Methods ]----------
 
 function press(event: Event): void {
     event.stopPropagation();

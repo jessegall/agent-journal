@@ -12,9 +12,21 @@ import type { ListPageItemData } from "@/generated/types/core";
  * The list page's row: an item's icon and mark, its label and line, and the actions it offers, opening the item when it
  * has an address. A page that draws its own row fills only what differs.
  */
-const props = withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { selected: false });
 
-// Whether the item offers something of its own at its end: its actions, or the menu of its record.
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        item: ListPageItemData;
+        selected?: boolean;
+    }>(),
+    {
+        selected: false,
+    },
+);
+
+// ----------[ Computed ]----------
+
 const offersActions = computed(() => props.item.hasActions || props.item.actions.length > 0);
 </script>
 

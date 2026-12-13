@@ -8,23 +8,38 @@ import { computed, ref } from "vue";
  * One value of a JSON tree under its key: an object or a list folds open and shut on its line and shows how many
  * entries it holds while shut; a plain value shows coloured by its type, a text with its line breaks.
  */
-const props = defineProps<{ name?: string; value: unknown; depth: number; hasComma?: boolean }>();
 
-// Values this deep and shallower show open at first.
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    name?: string;
+    value: unknown;
+    depth: number;
+    hasComma?: boolean;
+}>();
+
 const OPEN_DEPTH = 1;
 
+// ----------[ State ]----------
+
 const isOpen = ref(props.depth <= OPEN_DEPTH);
+
+// ----------[ Computed ]----------
+
 const isBranch = computed(() => typeof props.value === "object" && props.value !== null);
 const isList = computed(() => Array.isArray(props.value));
 const entries = computed(() => Object.entries(props.value as object));
 const opening = computed(() => (isList.value ? "[" : "{"));
 const closing = computed(() => (isList.value ? "]" : "}"));
 const leafText = computed(() => (typeof props.value === "string" ? `"${props.value}"` : JSON.stringify(props.value)));
+
 const leafColour = computed(() => {
     const colours: Record<string, string> = { string: "text-sx-str", number: "text-sx-num" };
 
     return colours[typeof props.value] ?? "text-sx-lit";
 });
+
+// ----------[ Methods ]----------
 
 function toggle(): void {
     isOpen.value = !isOpen.value;

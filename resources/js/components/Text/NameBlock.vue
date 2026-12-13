@@ -1,12 +1,24 @@
 <script setup lang="ts">
-import TruncatedText from "@components/Text/TruncatedText.vue";
+import TruncatedText from "./TruncatedText.vue";
 
 /**
  * The title and subline of a ListItem, one above the other and filling the room between the lead and the trail. The
  * title is one line that ends in an ellipsis, and --text-3 when dim. The subline is one line of --text-small --text-3
  * and is left out when the slot is.
  */
-withDefaults(defineProps<{ dim?: boolean; tight?: boolean; mono?: boolean }>(), { dim: false });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        dim?: boolean;
+        tight?: boolean;
+        mono?: boolean;
+    }>(),
+    {
+        dim: false,
+    },
+);
 </script>
 
 <template>

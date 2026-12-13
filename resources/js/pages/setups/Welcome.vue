@@ -6,6 +6,9 @@ import type { WelcomeSetupPage } from "@generated/types/core";
 /**
  * The greeting of a journal without an account: Get started opens the name step.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<WelcomeSetupPage>>();
 </script>
 

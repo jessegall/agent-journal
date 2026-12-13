@@ -8,8 +8,17 @@ import type { NewChatFormData, NewChatAccountData } from "@generated/types/chat"
 /**
  * The accounts an agent can run on, and the way to add one.
  */
-defineProps<{ form: NewChatFormData; accountId: string }>();
-const emit = defineEmits<{ chooseAccount: [choice: NewChatAccountData] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    form: NewChatFormData;
+    accountId: string;
+}>();
+
+const emit = defineEmits<{
+    chooseAccount: [choice: NewChatAccountData];
+}>();
 </script>
 
 <template>

@@ -8,6 +8,9 @@ import type { DoneSetupPage } from "@generated/types/core";
 /**
  * The last step of the first account: a green check above the greeting, and the way on to a project.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<DoneSetupPage>>();
 </script>
 

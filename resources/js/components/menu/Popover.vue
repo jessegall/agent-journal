@@ -13,6 +13,9 @@ import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixed
  * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus
  * back, and on a press outside. It takes the focus as a dialog does, unless it keeps the focus where it was.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         label: string;
@@ -42,19 +45,71 @@ const props = withDefaults(
         closesOnFocusLeave: false,
     },
 );
-const open = defineModel<boolean>("open", { default: false });
-const emit = defineEmits<{ placed: []; closed: [] }>();
 
-const panelId = useId();
-const token = Symbol("popover");
+const emit = defineEmits<{
+    placed: [];
+    closed: [];
+}>();
+
+const open = defineModel<boolean>("open", { default: false });
+
+const TOKEN = Symbol("popover");
+
+// ----------[ State ]----------
+
+const growth = new ResizeObserver(() => {
+    if (panel.value && open.value) positionPanel(panel.value);
+});
+
 const panel = useTemplateRef<HTMLElement>("panel");
 const trigger = useTemplateRef<HTMLElement>("trigger");
 const panelStyle = ref<Record<string, string>>({});
 const minWidth = ref(0);
 
-/**
- * The element the slot draws first: the box the panel opens beside and takes the focus back to.
- */
+// ----------[ Composables ]----------
+
+const panelId = useId();
+
+// ----------[ Watchers ]----------
+
+watch(
+    open,
+    (isOpen) => {
+        if (isOpen) {
+            listen();
+            void showPanel();
+
+            return;
+        }
+
+        forget();
+        emit("closed");
+    },
+    { flush: "post" },
+);
+
+watch(
+    () => props.point,
+    () => {
+        if (open.value) {
+            void showPanel();
+        }
+    },
+);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    if (open.value) {
+        listen();
+        void showPanel();
+    }
+});
+
+onBeforeUnmount(forget);
+
+// ----------[ Methods ]----------
+
 function triggerElement(): HTMLElement | null {
     return props.invoker ?? (trigger.value?.firstElementChild as HTMLElement | null | undefined) ?? null;
 }
@@ -71,17 +126,11 @@ function toggle(): void {
     open.value = !open.value;
 }
 
-/**
- * Closes the panel and gives the focus back to its trigger.
- */
 function close(): void {
     dismiss();
     triggerElement()?.focus();
 }
 
-/**
- * Closes the panel and leaves the focus where it is.
- */
 function dismiss(): void {
     open.value = false;
 }
@@ -104,11 +153,6 @@ async function showPanel(): Promise<void> {
 
     emit("placed");
 }
-
-// What the panel holds can come after it opened, such as the actions of a context menu: it is placed again as it grows.
-const growth = new ResizeObserver(() => {
-    if (panel.value && open.value) positionPanel(panel.value);
-});
 
 function positionPanel(element: HTMLElement): void {
     const box = triggerBox();
@@ -150,7 +194,7 @@ function pressKey(event: KeyboardEvent): void {
         return;
     }
 
-    if (event.key === "Escape" && openPopovers[openPopovers.length - 1] === token) {
+    if (event.key === "Escape" && openPopovers[openPopovers.length - 1] === TOKEN) {
         event.stopPropagation();
         close();
     }
@@ -169,7 +213,7 @@ function leaveFocus(event: FocusEvent): void {
 }
 
 function listen(): void {
-    openPopovers.push(token);
+    openPopovers.push(TOKEN);
     window.addEventListener("pointerdown", pressOutside, true);
     window.addEventListener("keydown", pressKey, true);
 
@@ -179,7 +223,7 @@ function listen(): void {
 }
 
 function forget(): void {
-    const index = openPopovers.indexOf(token);
+    const index = openPopovers.indexOf(TOKEN);
 
     if (index !== -1) {
         openPopovers.splice(index, 1);
@@ -191,38 +235,14 @@ function forget(): void {
     window.removeEventListener("scroll", scrollOutside, true);
 }
 
-watch(
+// ----------[ Exports ]----------
+
+defineExpose({
     open,
-    (isOpen) => {
-        if (isOpen) {
-            listen();
-            void showPanel();
-
-            return;
-        }
-
-        forget();
-        emit("closed");
-    },
-    { flush: "post" },
-);
-watch(
-    () => props.point,
-    () => {
-        if (open.value) {
-            void showPanel();
-        }
-    },
-);
-onMounted(() => {
-    if (open.value) {
-        listen();
-        void showPanel();
-    }
+    toggle,
+    close,
+    dismiss,
 });
-onBeforeUnmount(forget);
-
-defineExpose({ open, toggle, close, dismiss });
 </script>
 
 <template>

@@ -10,12 +10,24 @@ import { useAppContext } from "@/framework/appContext";
 import NavigationList from "./NavigationList.vue";
 import SidebarUserCard from "./SidebarUserCard.vue";
 
-defineProps<{ shell?: ShellData }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    shell?: ShellData;
+}>();
+
+// ----------[ State ]----------
+
+const isAccountOpen = ref(false);
+const isPhoneAccountOpen = ref(false);
+
+// ----------[ Composables ]----------
+
 const page = usePage();
 const { installation } = useAppContext();
 const { isMini, isOpenOnPhone, closeOnPhone, toggle } = useSidebar();
-const isAccountOpen = ref(false);
-const isPhoneAccountOpen = ref(false);
+
+// ----------[ Watchers ]----------
 
 watch(
     () => page.url,
@@ -25,6 +37,8 @@ watch(
         closeOnPhone();
     },
 );
+
+// ----------[ Methods ]----------
 
 function changeSidebar(): void {
     isAccountOpen.value = false;

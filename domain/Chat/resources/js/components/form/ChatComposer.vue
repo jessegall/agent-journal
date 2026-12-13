@@ -10,6 +10,9 @@ import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
  * The box a chat message is written in. Its one button sends what is written or, with nothing written, stops the turn
  * that runs. Enter sends and never stops; Escape cancels the reply first and, pressed twice, stops the turn.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         placeholder: string;
@@ -23,30 +26,75 @@ const props = withDefaults(
         stop: null,
     },
 );
+
+const emit = defineEmits<{
+    send: [];
+    cancelReply: [];
+    stop: [];
+}>();
+
 const body = defineModel<string>({ required: true });
 const files = defineModel<File[]>("files", { default: () => [] });
-const emit = defineEmits<{ send: []; cancelReply: []; stop: [] }>();
 
-// The words of the line that shows the message being answered.
 const REPLYING_TO_LABEL = "Replying to";
 const CANCEL_REPLY_LABEL = "Cancel the reply";
 const ATTACH_LABEL = "Attach files";
 const FILES_NEED_TEXT = "Add a message to send your files";
 const STOP_HINT = "Press Escape again to stop";
-
-// Stop takes no click just after it appeared, or the second click on Send would stop the turn it started.
 const STOP_READY_AFTER_MS = 500;
-
-// How long the first Escape waits for the second.
 const STOP_HINT_MS = 3000;
 
+// ----------[ State ]----------
+
 const picker = useTemplateRef<InstanceType<typeof Input>>("picker");
+const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
+const isStopReady = ref(false);
+const isHintShown = ref(false);
+let readyTimer: number | undefined;
+let hintTimer: number | undefined;
+
+// ----------[ Computed ]----------
+
+const hasText = computed(() => body.value.trim() !== "");
+
+const action = computed(() => {
+    if (props.isSending) return "sending";
+    if (hasText.value) return "send";
+    if (props.stop === null) return "rest";
+
+    return props.stop.isRequested ? "stopping" : "stop";
+});
+
+const isStop = computed(() => action.value === "stop" || action.value === "stopping");
+const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
+const buttonLabel = computed(() => (isStop.value ? (props.stop?.label ?? "") : props.sendLabel));
+const shownPlaceholder = computed(() => (files.value.length > 0 ? FILES_NEED_TEXT : props.placeholder));
+
+// ----------[ Watchers ]----------
+
+watch(action, holdStop);
+
+watch(
+    () => props.stop,
+    (stop) => stop === null && hideHint(),
+);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(focusField);
+onMounted(holdStop);
+
+onBeforeUnmount(() => {
+    window.clearTimeout(readyTimer);
+    window.clearTimeout(hintTimer);
+});
+
+// ----------[ Methods ]----------
 
 function pickFiles(): void {
     picker.value?.openFilePicker();
 }
 
-// Files picked join those already chosen.
 function addPicked(picked: File[]): void {
     files.value = [...files.value, ...picked];
 }
@@ -55,52 +103,19 @@ function removeFile(index: number): void {
     files.value = files.value.filter((_, location) => location !== index);
 }
 
-const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
-const hasText = computed(() => body.value.trim() !== "");
-
 function focusField(): void {
     field.value?.focus();
 }
 
-// The composer takes the keyboard when the chat opens, so typing goes straight into a message.
-onMounted(focusField);
-defineExpose({ focus: focusField });
-
 function send(): void {
     if (hasText.value) emit("send");
 }
-
-// What the one button does now: the first of these that holds.
-const action = computed(() => {
-    if (props.isSending) return "sending";
-    if (hasText.value) return "send";
-    if (props.stop === null) return "rest";
-
-    return props.stop.isRequested ? "stopping" : "stop";
-});
-const isStop = computed(() => action.value === "stop" || action.value === "stopping");
-const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
-const buttonLabel = computed(() => (isStop.value ? (props.stop?.label ?? "") : props.sendLabel));
-const shownPlaceholder = computed(() => (files.value.length > 0 ? FILES_NEED_TEXT : props.placeholder));
-
-const isStopReady = ref(false);
-const isHintShown = ref(false);
-let readyTimer: number | undefined;
-let hintTimer: number | undefined;
 
 function holdStop(): void {
     window.clearTimeout(readyTimer);
     isStopReady.value = false;
     if (action.value === "stop") readyTimer = window.setTimeout(() => (isStopReady.value = true), STOP_READY_AFTER_MS);
 }
-
-onMounted(holdStop);
-watch(action, holdStop);
-
-onBeforeUnmount(() => {
-    window.clearTimeout(readyTimer);
-    window.clearTimeout(hintTimer);
-});
 
 function hideHint(): void {
     window.clearTimeout(hintTimer);
@@ -128,11 +143,11 @@ function pressEscape(): void {
     hintTimer = window.setTimeout(hideHint, STOP_HINT_MS);
 }
 
-// A turn that ended takes its hint along.
-watch(
-    () => props.stop,
-    (stop) => stop === null && hideHint(),
-);
+// ----------[ Exports ]----------
+
+defineExpose({
+    focus: focusField,
+});
 </script>
 
 <template>
@@ -143,7 +158,7 @@ watch(
         @click="focusField"
         @submit.prevent="send"
     >
-        <template v-if="replyTo !== null">
+        <template v-if="replyTo">
             <div
                 class="mb-2 flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2 text-small text-text-3"
                 data-chat-replying-to

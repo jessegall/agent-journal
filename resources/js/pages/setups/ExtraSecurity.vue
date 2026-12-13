@@ -7,8 +7,16 @@ import type { ExtraSecuritySetupPage } from "@generated/types/core";
 /**
  * The offer of two-step sign-in: Not now goes on without it, Turn it on makes its secret and shows the code to scan.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<ExtraSecuritySetupPage>>();
+
+// ----------[ State ]----------
+
 const form = useForm({});
+
+// ----------[ Methods ]----------
 
 function turnOn(): void {
     form.post(props.turnOnHref);

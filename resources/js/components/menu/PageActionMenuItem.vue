@@ -6,7 +6,14 @@ import type { PageActionData } from "@/generated/types/core";
 /**
  * An action of a page as an item of a menu; a plain link when all it does is go to its address.
  */
-defineProps<{ action: PageActionData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    action: PageActionData;
+}>();
+
+// ----------[ Composables ]----------
 
 const { linkOf, choose } = useHostedActions();
 </script>

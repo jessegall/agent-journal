@@ -6,11 +6,15 @@ import type { ChatShellSegmentData } from "@generated/types/chat";
  * The segments of a shell call, each with how long it ran, a running mark while it runs and its exit code when it
  * failed.
  */
-defineProps<{ segments: ChatShellSegmentData[] }>();
 
-/**
- * What a segment's time says: running, how long it ran, and its exit code when it failed.
- */
+// ----------[ Setup ]----------
+
+defineProps<{
+    segments: ChatShellSegmentData[];
+}>();
+
+// ----------[ Methods ]----------
+
 function timeOf(segment: ChatShellSegmentData): string {
     const ran = segment.milliseconds === null ? "" : duration(segment.milliseconds);
     const time = segment.isRunning ? "running" : ran;

@@ -18,6 +18,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionNamer;
+use Tools\Refactoring\PHP\Tools\CodeStyle\LanguageFileFormatter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalArgumentRenamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongCallBreaker;
@@ -67,7 +68,11 @@ use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
+use Tools\Refactoring\PHP\Tools\Frontend\ComponentSectioner;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentSplitter;
+use Tools\Refactoring\PHP\Tools\Frontend\ConstantRenamer;
+use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
+use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
@@ -125,6 +130,7 @@ final class RefactorToolRegistry
         'find-attribute' => FindAttribute::class,
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
+        'language-files' => LanguageFileFormatter::class,
         'statement-spacing' => StatementSpacer::class,
         'returned-calls' => ReturnedCallWriter::class,
         'section-dividers' => SectionDividerWriter::class,
@@ -155,8 +161,12 @@ final class RefactorToolRegistry
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
         'move-frontend' => MoveFrontend::class,
+        'derived-properties' => DerivedPropertyMover::class,
+        'constant-names' => ConstantRenamer::class,
+        'component-sections' => ComponentSectioner::class,
         'extract-components' => ComponentExtractor::class,
         'flat-templates' => TemplateFlattener::class,
+        'null-comparisons' => NullComparisonShortener::class,
         'split-component' => ComponentSplitter::class,
 
         'unused-command-properties' => UnusedCommandPropertyRemover::class,

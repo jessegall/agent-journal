@@ -5,8 +5,16 @@ import type { SetupStepLayoutData, SetupOptionData } from "@generated/types/core
 /**
  * The ways on from a setup step, each a card.
  */
-defineProps<{ layout: SetupStepLayoutData }>();
-const emit = defineEmits<{ choose: [option: SetupOptionData] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    layout: SetupStepLayoutData;
+}>();
+
+const emit = defineEmits<{
+    choose: [option: SetupOptionData];
+}>();
 </script>
 
 <template>

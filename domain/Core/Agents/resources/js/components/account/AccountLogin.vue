@@ -12,14 +12,24 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 /**
  * A sign-in at the provider: starting, failed, or waiting with its link and the code to give or to enter.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     dialog: AddAccountDialogData;
     login: AgentsIndexPage["accountLogins"][number] | undefined;
     formId: string;
 }>();
+
 const isSending = defineModel<boolean>("isSending", { required: true });
 
-const codeForm = useForm({ code: "" });
+// ----------[ State ]----------
+
+const codeForm = useForm({
+    code: "",
+});
+
+// ----------[ Methods ]----------
 
 function sendCode(loginId: string): void {
     codeForm.post(loginCodeRoute(loginId).url, {
@@ -32,7 +42,7 @@ function sendCode(loginId: string): void {
 </script>
 
 <template>
-    <template v-if="login === undefined || login.status === 'starting'">
+    <template v-if="!login || login.status === 'starting'">
         <CenteredState class="text-center" role="status">
             <Spinner size="lg" class="text-brand" />
             <OutcomeText>{{ dialog.startingText }}</OutcomeText>
@@ -45,12 +55,12 @@ function sendCode(loginId: string): void {
     </template>
     <template v-else>
         <div class="flex flex-1 flex-col gap-3" data-account-login>
-            <template v-if="login.challengeUrl !== null">
+            <template v-if="login.challengeUrl">
                 <SecondaryButton :href="login.challengeUrl" class="self-start" data-open-sign-in>
                     {{ dialog.openLinkLabel }}
                 </SecondaryButton>
             </template>
-            <template v-if="login.challengeCode !== null">
+            <template v-if="login.challengeCode">
                 <p class="text-field text-text-2">{{ dialog.deviceCodeText }}</p>
                 <p class="font-mono text-title tracking-[0.2em] text-text" data-device-code>
                     {{ login.challengeCode }}

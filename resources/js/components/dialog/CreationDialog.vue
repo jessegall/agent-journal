@@ -15,33 +15,59 @@ import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/gen
  * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form
  * gives it; mount the dialog when it opens. A drafted dialog also takes a sentence an agent fills the fields from.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
-    defineProps<{ form: CreationFormData; isDrafted?: boolean; draft?: DialogDraftData | null }>(),
+    defineProps<{
+        form: CreationFormData;
+        isDrafted?: boolean;
+        draft?: DialogDraftData | null;
+    }>(),
     {
         isDrafted: false,
         draft: null,
     },
 );
-const emit = defineEmits<{ close: [] }>();
 
+const emit = defineEmits<{
+    close: [];
+}>();
+
+const FIELD_NAMES = props.form.fields.map((field) => field.name);
+const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
+
+// ----------[ State ]----------
+
+const sentence = ref("");
+const isDrafting = ref(false);
+const refusal = ref<string | null>(null);
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
 
-function startValueOf(field: CreationFieldData): CreationValue {
-    if (field.type === "choices") return [...field.chosen];
+// ----------[ Computed ]----------
 
-    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : field.value;
-}
+const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
 
-/** The options a field of one choice offers now: all of them, or those of what its parent field has chosen. */
-function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
-    const parentName = field.parentName;
+// ----------[ Watchers ]----------
 
-    if (parentName === null) return field.options;
+watch(
+    () => props.draft,
+    (draft) => {
+        const isReply = draft !== null && draft.dialog === props.form.dialog && draft.status !== "waiting";
 
-    return field.options.filter((option) => option.parentValue === values[parentName]);
-}
+        if (!isDrafting.value || !isReply) return;
 
-// A choice that its parent field no longer offers gives way to the first that it does.
+        isDrafting.value = false;
+        refusal.value = draft.refusal;
+
+        for (const [name, value] of Object.entries(draft.values)) {
+            if (name in values) values[name] = value;
+        }
+    },
+);
+
+// ----------[ Lifecycle ]----------
+
 for (const field of props.form.fields.filter((candidate) => candidate.parentName !== null)) {
     watch(
         () => optionsOf(field).map((option) => option.value),
@@ -51,31 +77,34 @@ for (const field of props.form.fields.filter((candidate) => candidate.parentName
     );
 }
 
-const fieldNames = props.form.fields.map((field) => field.name);
+// ----------[ Methods ]----------
 
-// A refusal names its value by a path, such as requirements.0.command or access.folders. It shows under the first field
-// the path names.
+function startValueOf(field: CreationFieldData): CreationValue {
+    if (field.type === "choices") return [...field.chosen];
+
+    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : field.value;
+}
+
+function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
+    const parentName = field.parentName;
+
+    if (parentName === null) return field.options;
+
+    return field.options.filter((option) => option.parentValue === values[parentName]);
+}
+
 function errorOf(name: string): string | undefined {
     const key = Object.keys(values.errors).find(
-        (path) => path.split(".").find((segment) => fieldNames.includes(segment)) === name,
+        (path) => path.split(".").find((segment) => FIELD_NAMES.includes(segment)) === name,
     );
 
     return key === undefined ? undefined : values.errors[key];
 }
 
-// Each field's label goes along, so a refusal names the field as the dialog does.
-const labels = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
-
 function send(): void {
-    values.transform((sent) => ({ ...sent, labels }));
+    values.transform((sent) => ({ ...sent, labels: LABELS }));
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
 }
-
-// The sentence to draft from. The page's address names the draft it asked for, so any other draft is not this dialog's.
-const sentence = ref("");
-const isDrafting = ref(false);
-const refusal = ref<string | null>(null);
-const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
 
 function requestDraft(): void {
     if (props.form.draftUrl === null) return;
@@ -93,23 +122,6 @@ function requestDraft(): void {
 function stopDrafting(): void {
     isDrafting.value = false;
 }
-
-/** Fills the fields from a new answer of the agent for this dialog, or shows its refusal. */
-watch(
-    () => props.draft,
-    (draft) => {
-        const isReply = draft !== null && draft.dialog === props.form.dialog && draft.status !== "waiting";
-
-        if (!isDrafting.value || !isReply) return;
-
-        isDrafting.value = false;
-        refusal.value = draft.refusal;
-
-        for (const [name, value] of Object.entries(draft.values)) {
-            if (name in values) values[name] = value;
-        }
-    },
-);
 </script>
 
 <template>

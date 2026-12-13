@@ -6,12 +6,21 @@ import type { PageNoticeData } from "@/generated/types/core";
 /**
  * The items of a panel once they are there: a spinner until then, and the notice when there are none.
  */
-defineProps<{ items: Item[] | undefined; empty: PageNoticeData }>();
-defineSlots<{ default: (props: { items: Item[] }) => unknown }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    items: Item[] | undefined;
+    empty: PageNoticeData;
+}>();
+
+defineSlots<{
+    default: (props: { items: Item[] }) => unknown;
+}>();
 </script>
 
 <template>
-    <template v-if="items === undefined">
+    <template v-if="!items">
         <div class="flex justify-center p-4"><Spinner /></div>
     </template>
     <template v-else-if="items.length === 0">

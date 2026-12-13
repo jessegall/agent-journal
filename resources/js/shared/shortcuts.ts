@@ -52,7 +52,11 @@ export function useShortcuts(
     }
 
     onMounted(() => {
-        watch(() => toValue(isOn), (on) => (on ? show() : hide()), { immediate: true });
+        watch(
+            () => toValue(isOn),
+            (on) => (on ? show() : hide()),
+            { immediate: true },
+        );
     });
     onBeforeUnmount(hide);
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NameBlock from "@components/Text/NameBlock.vue";
+import NameBlock from "@components/text/NameBlock.vue";
 import { ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -13,14 +13,24 @@ import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@gen
  * The chat's agent at the right of the bar under the composer, whose menu opens above it: the agent with its driver
  * and model and a link to its page, dropdowns of its model and effort, and the panels the page opens beside the chat.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     agent: ChatAgentData;
     bar: ChatAgentBarData;
     panels: ChatConversationData["panels"];
 }>();
-const emit = defineEmits<{ panel: [key: string] }>();
+
+const emit = defineEmits<{
+    panel: [key: string];
+}>();
+
+// ----------[ State ]----------
 
 const isOpen = ref(false);
+
+// ----------[ Methods ]----------
 
 function showPanel(key: string): void {
     isOpen.value = false;

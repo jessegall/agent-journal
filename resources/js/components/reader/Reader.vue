@@ -6,7 +6,15 @@ import IconButton from "@components/button/IconButton.vue";
  * which brings its own padding. One that `fills` takes the whole height and width, for content that scrolls by itself.
  * `back` leads to the list the record came from, where that list is hidden.
  */
-defineProps<{ title: string; abstract?: string; fills?: boolean; back?: { href: string; label: string } }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    abstract?: string;
+    fills?: boolean;
+    back?: { href: string; label: string };
+}>();
 </script>
 
 <template>

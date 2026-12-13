@@ -54,9 +54,7 @@ export type RequestOptions = Record<string, unknown> & { onHttpException?: (resp
  * Stands in for Inertia's useHttp: each request answers what `reply` gives for its address, the data its transform
  * gives and its options, so a test reads what was asked and settles it.
  */
-export function standInHttp(
-    reply: (url: string, data: unknown, options: RequestOptions) => unknown = () => null,
-) {
+export function standInHttp(reply: (url: string, data: unknown, options: RequestOptions) => unknown = () => null) {
     return () => {
         let payload = (): unknown => ({});
         const http = {

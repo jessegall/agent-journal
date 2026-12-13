@@ -10,6 +10,9 @@ import { useActivityQueue } from "../../composables/useActivityQueue";
  * the same place, the command it runs, each rolling up into place, or what it waits for; on the right the agent and its
  * menu. Nothing in it but the menu takes a click.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         bar: ChatAgentBarData;
@@ -20,23 +23,52 @@ const props = withDefaults(
         activity: () => [],
     },
 );
-const emit = defineEmits<{ panel: [key: string] }>();
+
+const emit = defineEmits<{
+    panel: [key: string];
+}>();
+
+// ----------[ State ]----------
+
+const queuedKeys = new Set<string>();
+
+// ----------[ Composables ]----------
 
 const queue = useActivityQueue();
+
+// ----------[ Computed ]----------
+
 const isStopping = computed(() => props.bar.isWorking && props.bar.stop?.isRequested === true);
 const waitingFor = computed(() => (props.bar.isWorking ? null : props.bar.waitingFor));
 const isOffline = computed(() => !props.bar.isWorking && waitingFor.value === null && props.bar.isOffline);
+
 const state = computed(() => {
     if (isStopping.value) return props.bar.stoppingLabel;
     if (props.bar.isWorking) return queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel;
 
     return waitingFor.value === null ? props.bar.restingLabel : props.bar.waitingLabel;
 });
+
 const isCommandShown = computed(() => props.bar.isWorking && !isStopping.value && !queue.isThinking.value);
 const command = computed(() => (isCommandShown.value ? queue.shown.value : null));
-const queuedKeys = new Set<string>();
 
-/** Queues the activities of this chat's agent it has not queued before: a list is delivered again with each new one. */
+// ----------[ Watchers ]----------
+
+watch(() => props.activity, queueNew, { deep: true });
+
+watch(
+    () => props.bar.isWorking,
+    (isWorking) => (isWorking ? queue.start() : queue.clear()),
+    { immediate: true },
+);
+
+// ----------[ Lifecycle ]----------
+
+props.activity.slice(0, -1).forEach((activity) => queuedKeys.add(activity.key));
+queueNew(props.activity);
+
+// ----------[ Methods ]----------
+
 function queueNew(activities: ChatAgentActivityData[]): void {
     for (const activity of activities) {
         const isNew = activity.actorId === props.bar.agent?.actorId && !queuedKeys.has(activity.key);
@@ -47,18 +79,6 @@ function queueNew(activities: ChatAgentActivityData[]): void {
         }
     }
 }
-
-// A page opened in the middle of a turn shows the turn's latest activity at once, never the ones before it.
-props.activity.slice(0, -1).forEach((activity) => queuedKeys.add(activity.key));
-queueNew(props.activity);
-
-watch(() => props.activity, queueNew, { deep: true });
-
-watch(
-    () => props.bar.isWorking,
-    (isWorking) => (isWorking ? queue.start() : queue.clear()),
-    { immediate: true },
-);
 </script>
 
 <template>
@@ -74,7 +94,7 @@ watch(
             />
             <Transition name="roll" mode="out-in">
                 <span
-                    v-if="command !== null"
+                    v-if="command"
                     :key="command.key"
                     class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
                     data-chat-activity-line
@@ -84,11 +104,7 @@ watch(
                         {{ command.arguments }}
                     </span>
                 </span>
-                <span
-                    v-else-if="waitingFor !== null"
-                    class="min-w-0 truncate text-small text-text-4"
-                    data-chat-waiting-for
-                >
+                <span v-else-if="waitingFor" class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
                     {{ waitingFor }}
                 </span>
             </Transition>

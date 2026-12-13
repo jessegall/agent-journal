@@ -4,7 +4,12 @@ import Spinner from "@components/feedback/Spinner.vue";
 /**
  * A line that says what is being loaded, after a spinner.
  */
-defineProps<{ text: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    text: string;
+}>();
 </script>
 
 <template>

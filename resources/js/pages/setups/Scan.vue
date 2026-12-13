@@ -9,8 +9,18 @@ import type { ScanSetupPage } from "@generated/types/core";
  * The code to scan with an authenticator app, its key to type instead, and the six-digit code that turns two-step
  * sign-in on.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<ScanSetupPage>>();
-const form = useForm({ code: "" });
+
+// ----------[ State ]----------
+
+const form = useForm({
+    code: "",
+});
+
+// ----------[ Methods ]----------
 
 function confirm(): void {
     form.post(props.confirmHref, { onError: () => form.reset("code") });

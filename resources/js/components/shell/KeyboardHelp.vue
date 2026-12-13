@@ -8,6 +8,9 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
  * that work now, each declared by the part that handles it, its keys in KeyboardKey right-aligned on the left and what they do on the right. It scrolls inside the dialog,
  * traps the focus, and Escape closes it and gives the focus back to what opened it.
  */
+
+// ----------[ Composables ]----------
+
 const { isHelpOpen } = useShellOverlays();
 </script>
 

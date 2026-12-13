@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import NameBlock from "@components/Text/NameBlock.vue";
+import NameBlock from "./NameBlock.vue";
 
 describe("NameBlock", () => {
     it("shows a title and optional feedback independently of the subline", () => {

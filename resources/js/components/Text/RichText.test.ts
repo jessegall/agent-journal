@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import RichText from "@components/Text/RichText.vue";
+import RichText from "./RichText.vue";
 
 describe("rendered Markdown", () => {
     it("shows the safe HTML it is given in the document text styles", () => {

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-defineProps<{ term: string; header?: boolean }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    term: string;
+    header?: boolean;
+}>();
 </script>
 <template>
     <div :class="header ? 'flex flex-col gap-0.5 px-2.5 py-1.5 md:flex-row md:gap-3' : 'contents'">

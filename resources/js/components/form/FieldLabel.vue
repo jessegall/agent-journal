@@ -1,6 +1,11 @@
 <script setup lang="ts">
 /** The label above a field: --text-badge in --text-3, 4 px above the input. It names the input by `for`. */
-defineProps<{ for?: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    for?: string;
+}>();
 </script>
 
 <template>

@@ -2,11 +2,16 @@
 /**
  * The key a JSON value stands under, quoted and followed by its colon; nothing for a value of a list.
  */
-defineProps<{ name?: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    name?: string;
+}>();
 </script>
 
 <template>
-    <template v-if="name !== undefined">
+    <template v-if="name">
         <span class="text-sx-key">"{{ name }}"</span>
         <span class="text-sx-punct">{{ ": " }}</span>
     </template>

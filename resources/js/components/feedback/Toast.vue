@@ -2,7 +2,12 @@
 /**
  * A short notice that floats over the page, such as what a form just did.
  */
-defineProps<{ text: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    text: string;
+}>();
 </script>
 
 <template>

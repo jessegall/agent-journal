@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import NameBlock from "@components/Text/NameBlock.vue";
+import NameBlock from "@components/text/NameBlock.vue";
 import Icon from "@components/icon/Icon.vue";
 
 /**
  * A boxed list of names that are done, each with a tick and, where it has one, a line under it.
  */
-defineProps<{ items: { name: string; line?: string }[] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    items: { name: string; line?: string }[];
+}>();
 </script>
 
 <template>

@@ -2,6 +2,9 @@
 import { provide, useId } from "vue";
 import { dialogTitleIdKey } from "@components/display/dialogTitleId";
 import DialogDescription from "@components/dialog/DialogDescription.vue";
+
+// ----------[ Setup ]----------
+
 withDefaults(
     defineProps<{
         size: "xs" | "sm" | "md" | "lg";
@@ -10,10 +13,20 @@ withDefaults(
         role?: "dialog" | "alertdialog";
         described?: boolean;
     }>(),
-    { header: false, role: "dialog", described: false },
+    {
+        header: false,
+        role: "dialog",
+        described: false,
+    },
 );
+
+// ----------[ Composables ]----------
+
 const titleId = useId();
 const descriptionId = useId();
+
+// ----------[ Lifecycle ]----------
+
 provide(dialogTitleIdKey, titleId);
 </script>
 <template>

@@ -3,10 +3,19 @@
  * A keyboard shortcut. Boxed (the keyboard help) has a border at 28% of the text colour; bare (a menu item's
  * trailing slot) is plain muted mono text, hidden from assistive technology when the item's label already names it.
  */
-withDefaults(defineProps<{ variant?: "boxed" | "bare"; decorative?: boolean }>(), {
-    variant: "boxed",
-    decorative: false,
-});
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        variant?: "boxed" | "bare";
+        decorative?: boolean;
+    }>(),
+    {
+        variant: "boxed",
+        decorative: false,
+    },
+);
 </script>
 
 <template>

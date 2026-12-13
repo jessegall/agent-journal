@@ -5,6 +5,9 @@ import IconButton from "@components/button/IconButton.vue";
  * The visible way into an item's context menu: a vertical ellipsis that opens, below itself, the menu a right click on
  * the item opens, by sending the same contextmenu event.
  */
+
+// ----------[ Methods ]----------
+
 function openMenu(event: MouseEvent): void {
     const button = event.currentTarget as HTMLElement;
     const bounds = button.getBoundingClientRect();

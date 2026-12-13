@@ -15,28 +15,39 @@ import type { ChatNewPage } from "@generated/types/chat";
  * The page that starts a new chat, as the design draws it: its name, the profile and project it starts from, and the
  * agent card with the account, model and effort, then Start chat.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<Required<ChatNewPage>>();
 
-const firstAccount = props.form.accounts[0];
+const FIRST_ACCOUNT = props.form.accounts[0];
+
+// ----------[ State ]----------
+
 const values = useForm({
     label: "",
     profile: props.form.defaultProfile ?? "",
     project: "",
-    account: firstAccount?.id ?? "",
-    model: firstAccount?.models[0] ?? "",
-    effort: firstAccount?.efforts[0] ?? "",
+    account: FIRST_ACCOUNT?.id ?? "",
+    model: FIRST_ACCOUNT?.models[0] ?? "",
+    effort: FIRST_ACCOUNT?.efforts[0] ?? "",
 });
+
+// ----------[ Computed ]----------
 
 const profileOptions = computed(() => [
     { value: "", label: props.form.noProfileLabel },
     ...props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),
 ]);
+
 const projectOptions = computed(() =>
     props.form.projects.map((choice) => ({ value: choice.value, label: choice.label })),
 );
+
 const refusal = computed(() => Object.values(values.errors)[0]);
 
-// A profile names the model and effort it starts with, which the agent takes when its account offers them.
+// ----------[ Methods ]----------
+
 function chooseProfile(value: string | null): void {
     values.profile = value ?? "";
     const chosen = props.form.profiles.find((choice) => choice.value === value);

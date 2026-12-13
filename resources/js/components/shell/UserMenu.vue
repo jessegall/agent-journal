@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import NameBlock from "@components/Text/NameBlock.vue";
-import KeyboardKey from "@components/Text/KeyboardKey.vue";
+import NameBlock from "@components/text/NameBlock.vue";
+import KeyboardKey from "@components/text/KeyboardKey.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
@@ -8,6 +8,7 @@ import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import { useAppearance, type Appearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
+import { useViewer } from "@/composables/useViewer";
 import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
 import ViewerAvatar from "./ViewerAvatar.vue";
@@ -17,23 +18,31 @@ import UserMenuFooter from "@components/shell/UserMenuFooter.vue";
  * The menu of the signed-in user, opening above its button: who they are and the version at its top, the colour
  * scheme, full screen, the keyboard help and sign out. The button's own look comes in by its slot and class.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<{
     shell: ShellData;
-    name: string;
-    roleLabel: string;
-    initials: string;
     triggerClass: string;
     describedBy?: string;
 }>();
-const { installation } = useAppContext();
+
 const open = defineModel<boolean>("open", { required: true });
-const { appearance, update } = useAppearance();
-const { isHelpOpen } = useShellOverlays();
-const schemes = {
+
+const SCHEMES = {
     light: "sun",
     dark: "moon",
     system: "monitor",
 } as const;
+
+// ----------[ Composables ]----------
+
+const { name, roleLabel } = useViewer();
+const { installation } = useAppContext();
+const { appearance, update } = useAppearance();
+const { isHelpOpen } = useShellOverlays();
+
+// ----------[ Methods ]----------
 
 function changeAppearance(scheme: Appearance): void {
     update(scheme);
@@ -69,7 +78,7 @@ function shortcuts(): void {
         <template #trigger><slot name="trigger" /></template>
         <template #header>
             <div class="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
-                <ViewerAvatar :initials="initials" large />
+                <ViewerAvatar large />
                 <NameBlock>
                     <template #title>
                         <b class="text-field font-medium">{{ name }}</b>
@@ -82,7 +91,7 @@ function shortcuts(): void {
             </div>
         </template>
         <MenuGroup :label="shell.schemeLabel">
-            <template v-for="(icon, scheme) in schemes" :key="scheme">
+            <template v-for="(icon, scheme) in SCHEMES" :key="scheme">
                 <MenuItem radio :checked="appearance === scheme" @click="changeAppearance(scheme)">
                     <template #leading><Icon :name="icon" :size="14" /></template>
                     {{ shell.schemes[scheme] }}

@@ -1,5 +1,19 @@
 <script setup lang="ts">
-defineProps<{ initials: string; large?: boolean }>();
+import { useViewer } from "@/composables/useViewer";
+
+/**
+ * The first letters of who is signed in, in a circle.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    large?: boolean;
+}>();
+
+// ----------[ Composables ]----------
+
+const { initials } = useViewer();
 </script>
 
 <template>

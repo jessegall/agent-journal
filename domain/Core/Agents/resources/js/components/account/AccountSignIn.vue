@@ -1,0 +1,190 @@
+<script setup lang="ts">
+import { router, useForm } from "@inertiajs/vue3";
+import { computed, ref, useId, watch } from "vue";
+import IconButton from "@components/button/IconButton.vue";
+import AccountChoice from "./AccountChoice.vue";
+import AccountLoginStep from "./AccountLoginStep.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import OutcomeNotice from "../feedback/OutcomeNotice.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
+
+/**
+ * Signs in to a new account in three steps: choose the provider and how to sign in, sign in, and see it connected. It
+ * follows the sign-in the address names, so each tab has its own.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    dialog: AddAccountDialogData;
+    logins: AgentsIndexPage["accountLogins"];
+}>();
+
+const emit = defineEmits<{
+    done: [];
+    step: [step: number, count: number];
+}>();
+
+const STEPS = ["choose", "login", "connected"] as const;
+const RUNNING = props.logins.find((candidate) => candidate.status === "starting" || candidate.status === "waiting");
+const FORM_ID = `add-account-${useId()}`;
+
+// ----------[ State ]----------
+
+const step = ref<(typeof STEPS)[number]>(RUNNING === undefined ? "choose" : "login");
+const provider = ref(RUNNING?.provider ?? props.dialog.providers[0]?.value ?? "");
+const method = ref(firstMethod());
+const isSendingCode = ref(false);
+const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
+const isStarting = ref(false);
+
+const secretForm = useForm({
+    provider: provider.value,
+    label: "",
+    secret: "",
+});
+
+const loginForm = useForm({
+    provider: provider.value,
+});
+
+// ----------[ Computed ]----------
+
+const chosen = computed(() => props.dialog.providers.find((choice) => choice.value === provider.value));
+const signIn = computed(() => chosen.value?.signIns.find((choice) => choice.value === method.value));
+const login = computed(() => props.logins.find((candidate) => candidate.id === followedLoginId.value));
+
+const connectedLabel = computed(() =>
+    signIn.value?.isLogin === true ? (chosen.value?.mark.label ?? "") : secretForm.label,
+);
+
+const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
+const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
+
+const nextStep = computed(() => {
+    if (shownStep.value === "connected") return "finish";
+    if (shownStep.value === "choose") return "continue";
+    if (signIn.value?.isLogin !== true) return "connect";
+    if (login.value?.status === "failed") return "tryAgain";
+
+    return login.value?.status === "waiting" && login.value.challengeCode === null ? "sendCode" : "none";
+});
+
+// ----------[ Watchers ]----------
+
+watch(
+    [step, isConnected],
+    () => emit("step", isConnected.value ? STEPS.length : STEPS.indexOf(step.value) + 1, STEPS.length),
+    { immediate: true },
+);
+
+watch(isConnected, (connected) => {
+    if (connected) router.reload({ only: ["results", "accounts"] });
+});
+
+// ----------[ Methods ]----------
+
+function firstMethod(): string | null {
+    const ways = props.dialog.providers.find((choice) => choice.value === RUNNING?.provider)?.signIns;
+
+    return ways?.find((choice) => choice.isLogin)?.value ?? null;
+}
+
+function continueWithChoice(): void {
+    if (method.value === null) return;
+
+    secretForm.provider = provider.value;
+    loginForm.provider = provider.value;
+    step.value = "login";
+
+    if (signIn.value?.isLogin === true) startLogin();
+}
+
+function connect(): void {
+    secretForm.post(props.dialog.url, { preserveScroll: true, onSuccess: () => (step.value = "connected") });
+}
+
+function startLogin(): void {
+    isStarting.value = true;
+    loginForm.post(props.dialog.loginUrl, {
+        preserveScroll: true,
+        onSuccess: () => (followedLoginId.value = props.logins[0]?.id ?? null),
+        onFinish: () => (isStarting.value = false),
+    });
+}
+
+function chooseAgain(): void {
+    followedLoginId.value = null;
+    step.value = "choose";
+}
+</script>
+
+<template>
+    <div class="flex flex-col" data-add-account>
+        <div class="flex min-h-[420px] flex-1 flex-col gap-4 px-4 py-3.5">
+            <SwitchCase :value="shownStep">
+                <template #connected>
+                    <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
+                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b>
+                        ·
+                        {{ chosen?.mark.label }}
+                    </OutcomeNotice>
+                </template>
+                <template #choose>
+                    <AccountChoice
+                        v-model:provider="provider"
+                        v-model:method="method"
+                        :dialog="dialog"
+                        @confirm="continueWithChoice"
+                    />
+                </template>
+                <template #login>
+                    <template v-if="chosen && signIn">
+                        <AccountLoginStep
+                            v-model:secret="secretForm.secret"
+                            v-model:label="secretForm.label"
+                            v-model:is-sending="isSendingCode"
+                            :dialog="dialog"
+                            :provider="chosen"
+                            :sign-in="signIn"
+                            :login="login"
+                            :errors="secretForm.errors"
+                            :form-id="FORM_ID"
+                            @connect="connect"
+                        />
+                    </template>
+                </template>
+            </SwitchCase>
+        </div>
+        <div class="flex items-center gap-2 border-t border-line px-4 py-3" data-account-buttons>
+            <template v-if="shownStep === 'login'">
+                <IconButton icon="back" :label="dialog.backLabel" @click="chooseAgain" />
+            </template>
+            <span class="flex-1" />
+            <SwitchCase :value="nextStep">
+                <template #finish>
+                    <PrimaryButton @click="emit('done')">{{ dialog.doneLabel }}</PrimaryButton>
+                </template>
+                <template #continue>
+                    <PrimaryButton :disabled="method === null" @click="continueWithChoice">
+                        {{ dialog.continueLabel }}
+                    </PrimaryButton>
+                </template>
+                <template #connect>
+                    <PrimaryButton type="submit" :form="FORM_ID" :pending="secretForm.processing">
+                        {{ dialog.connectLabel }}
+                    </PrimaryButton>
+                </template>
+                <template #tryAgain>
+                    <PrimaryButton data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
+                </template>
+                <template #sendCode>
+                    <PrimaryButton type="submit" :form="FORM_ID" :pending="isSendingCode">
+                        {{ dialog.sendCodeLabel }}
+                    </PrimaryButton>
+                </template>
+            </SwitchCase>
+        </div>
+    </div>
+</template>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-defineProps<{ tone?: "quiet" | "danger"; role?: "note" | "alert" | "status" }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    tone?: "quiet" | "danger";
+    role?: "note" | "alert" | "status";
+}>();
 </script>
 
 <template>

@@ -2,7 +2,17 @@
 /**
  * The small frame a mark stands in beside a name: a rounded square, or a circle for a user.
  */
-withDefaults(defineProps<{ isRound?: boolean }>(), { isRound: false });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        isRound?: boolean;
+    }>(),
+    {
+        isRound: false,
+    },
+);
 </script>
 
 <template>

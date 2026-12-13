@@ -6,8 +6,16 @@ import IconButton from "@components/button/IconButton.vue";
 /**
  * The files a message takes along, each with a button that leaves it out.
  */
-defineProps<{ files: File[] }>();
-const emit = defineEmits<{ removeFile: [index: number] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    files: File[];
+}>();
+
+const emit = defineEmits<{
+    removeFile: [index: number];
+}>();
 
 const REMOVE_FILE_LABEL = "Remove the file";
 </script>

@@ -2,7 +2,16 @@
 import { Link } from "@inertiajs/vue3";
 import type { VisitOptions } from "@inertiajs/core";
 
-const props = defineProps<{ href?: string; only?: string[]; preserveState?: boolean; preserveErrors?: boolean }>();
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    href?: string;
+    only?: string[];
+    preserveState?: boolean;
+    preserveErrors?: boolean;
+}>();
+
+// ----------[ Methods ]----------
 
 function visitOptions(_href: string, options: VisitOptions): VisitOptions {
     return props.preserveErrors ? { ...options, preserveErrors: true } : options;

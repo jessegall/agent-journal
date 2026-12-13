@@ -17,7 +17,7 @@ describe("an action card", () => {
     it("draws the slot's mark in place of an icon", () => {
         const view = mount(ActionCard, {
             props: { title: "Codex", line: "Sign in." },
-            slots: { mark: '<i data-driver-mark></i>' },
+            slots: { mark: "<i data-driver-mark></i>" },
         });
 
         expect(view.find("[data-driver-mark]").exists()).toBe(true);

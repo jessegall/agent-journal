@@ -6,8 +6,16 @@ import type { ListSearchData } from "@/generated/types/core";
 /**
  * What a list shows when nothing matches the words searched for.
  */
-defineProps<{ listSearch: ListSearchData }>();
-const emit = defineEmits<{ search: [words: string] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    listSearch: ListSearchData;
+}>();
+
+const emit = defineEmits<{
+    search: [words: string];
+}>();
 </script>
 
 <template>

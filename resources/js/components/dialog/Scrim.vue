@@ -3,9 +3,21 @@
  * The backdrop under a modal dialog, the full scrim or a light one that only sets a panel apart. A click on it asks the
  * dialog to close.
  */
-withDefaults(defineProps<{ strength?: "full" | "light" }>(), { strength: "full" });
 
-defineEmits<{ close: [] }>();
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        strength?: "full" | "light";
+    }>(),
+    {
+        strength: "full",
+    },
+);
+
+defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>

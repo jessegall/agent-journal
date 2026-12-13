@@ -18,7 +18,12 @@ function harness(props: Record<string, unknown> = {}) {
             setup: () => () =>
                 h(
                     Popover,
-                    { open: open.value, label: "Choices", "onUpdate:open": (value: boolean) => (open.value = value), ...props },
+                    {
+                        open: open.value,
+                        label: "Choices",
+                        "onUpdate:open": (value: boolean) => (open.value = value),
+                        ...props,
+                    },
                     {
                         trigger: ({ toggle }: { toggle: () => void }) => h("button", { onClick: toggle }, "Open"),
                         default: () => h("p", "Inside"),

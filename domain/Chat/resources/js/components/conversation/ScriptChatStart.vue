@@ -10,10 +10,25 @@ import type { ScriptChatStartData } from "@generated/types/chat";
 /**
  * The Chat tab of a script nobody talked about yet: what it is for, and the box whose first message starts the chat.
  */
-defineOptions({ inheritAttrs: false });
-const props = defineProps<{ start: ScriptChatStartData }>();
 
-const form = useForm({ body: "", files: [] as File[] });
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    start: ScriptChatStartData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ State ]----------
+
+const form = useForm({
+    body: "",
+    files: [] as File[],
+});
+
+// ----------[ Methods ]----------
 
 function send(): void {
     form.post(props.start.url, { preserveScroll: true, preserveState: true });

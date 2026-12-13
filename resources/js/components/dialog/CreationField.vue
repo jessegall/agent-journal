@@ -10,9 +10,20 @@ import type { CreationFieldData } from "@/generated/types/core";
 /**
  * One field of a creation form, drawn by its type.
  */
-defineProps<{ field: CreationFieldData; options: CreationFieldData["options"]; error: string | undefined }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    field: CreationFieldData;
+    options: CreationFieldData["options"];
+    error: string | undefined;
+}>();
+
+const emit = defineEmits<{
+    submit: [];
+}>();
+
 const value = defineModel<CreationValue>({ required: true });
-const emit = defineEmits<{ submit: [] }>();
 </script>
 
 <template>

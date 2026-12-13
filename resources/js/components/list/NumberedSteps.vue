@@ -2,7 +2,12 @@
 /**
  * Short lines in the order they happen, each after its number.
  */
-defineProps<{ steps: string[] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    steps: string[];
+}>();
 </script>
 
 <template>

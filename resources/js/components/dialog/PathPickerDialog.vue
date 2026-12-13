@@ -12,6 +12,9 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
  * A dialog that picks one folder from a tree the page loads lazily: opening a folder asks the page for the folders in
  * it, typing asks the page for the folders whose names match, and Select gives the chosen path.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     open: boolean;
     title: string;
@@ -30,17 +33,28 @@ const props = defineProps<{
     cancelLabel: string;
 }>();
 
-const emit = defineEmits<{ expand: [path: string]; search: [words: string]; select: [path: string]; close: [] }>();
+const emit = defineEmits<{
+    expand: [path: string];
+    search: [words: string];
+    select: [path: string];
+    close: [];
+}>();
+
+// ----------[ State ]----------
 
 const query = ref("");
 const expanded = ref(new Set<string>());
 const picked = ref<string | null>(null);
+
+// ----------[ Computed ]----------
 
 const isSearching = computed(() => query.value.trim() !== "" && props.matches !== null);
 const tops = computed(() => (isSearching.value ? (props.matches ?? []) : (props.children[props.rootPath] ?? [])));
 const items = computed(() => tops.value.flatMap((path) => itemsOf(path, 0)));
 const isRootLoading = computed(() => !isSearching.value && props.loadingPaths.includes(props.rootPath));
 const isNoMatch = computed(() => isSearching.value && tops.value.length === 0);
+
+// ----------[ Methods ]----------
 
 function itemsOf(path: string, depth: number): FolderTreeEntry[] {
     const isOpen = expanded.value.has(path);

@@ -6,7 +6,13 @@ import OutcomeText from "@components/feedback/OutcomeText.vue";
 /**
  * How something ended, in the middle of a dialog: a mark, a title and a line under it.
  */
-defineProps<{ tone: "success" | "danger"; title: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    tone: "success" | "danger";
+    title: string;
+}>();
 </script>
 
 <template>

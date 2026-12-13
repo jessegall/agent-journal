@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import NameBlock from "@components/Text/NameBlock.vue";
+import NameBlock from "@components/text/NameBlock.vue";
 
 /**
  * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
  * from row to row, in the single, two or grid form. A row that opens is the pointer target while its link stays the
  * keyboard's control; in a listbox it is an option.
  */
+
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         variant?: "single" | "two" | "grid";
@@ -27,6 +30,8 @@ const props = withDefaults(
     },
 );
 
+// ----------[ Computed ]----------
+
 const shape = computed(
     () =>
         ({
@@ -35,6 +40,8 @@ const shape = computed(
             grid: "grid items-center gap-3 px-3 py-1",
         })[props.variant],
 );
+
+// ----------[ Methods ]----------
 
 function moveBetweenOptions(event: KeyboardEvent): void {
     if (!props.option || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) {

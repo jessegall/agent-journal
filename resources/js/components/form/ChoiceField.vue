@@ -8,6 +8,9 @@ import SearchField from "@components/form/SearchField.vue";
  * A field in which any number of options can be chosen, each a chip that is pressed while it is chosen. While none is,
  * the placeholder says what that means. Many options come with a search and scroll in a box of their own.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     label: string;
     options: readonly { value: string; label: string }[];
@@ -15,16 +18,24 @@ const props = defineProps<{
     hint?: string;
     error?: string;
 }>();
+
 const chosen = defineModel<string[]>({ default: () => [] });
 
-// More options than this are searched rather than read.
 const SEARCHED_OPTIONS = 12;
 
+// ----------[ State ]----------
+
 const words = ref("");
+
+// ----------[ Computed ]----------
+
 const isSearched = computed(() => props.options.length > SEARCHED_OPTIONS);
+
 const shown = computed(() =>
     props.options.filter((option) => option.label.toLowerCase().includes(words.value.trim().toLowerCase())),
 );
+
+// ----------[ Methods ]----------
 
 function toggle(value: string): void {
     chosen.value = chosen.value.includes(value)

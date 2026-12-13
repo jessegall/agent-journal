@@ -5,7 +5,12 @@ import type { ChatEntryData } from "@generated/types/chat";
 /**
  * The files of a message.
  */
-defineProps<{ message: ChatEntryData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    message: ChatEntryData;
+}>();
 </script>
 
 <template>

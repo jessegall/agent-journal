@@ -4,9 +4,13 @@ import Spinner from "@components/feedback/Spinner.vue";
 /**
  * Your message on its way, drawn as your own message with a spinner until the chat holds it.
  */
-defineProps<{ text: string }>();
 
-// The words of the line that says the message is on its way.
+// ----------[ Setup ]----------
+
+defineProps<{
+    text: string;
+}>();
+
 const SENDING_LABEL = "Sending";
 </script>
 

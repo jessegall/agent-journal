@@ -4,7 +4,27 @@ import { computed } from "vue";
 /**
  * The hand-drawn version 5 icons (16 px box, stroke 1.4), only the shapes version 6 uses so far.
  */
-const shapes = {
+
+// ----------[ Types ]----------
+
+export type IconName = keyof typeof SHAPES;
+export type IconSize = "sm" | "md" | "lg" | number;
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        name: IconName;
+        size?: IconSize;
+        bold?: boolean;
+    }>(),
+    {
+        size: "lg",
+        bold: false,
+    },
+);
+
+const SHAPES = {
     command:
         '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',
     page: '<path d="M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5ZM2.5 5.5h11M5 8.5h6M5 11h3.5"/>',
@@ -119,19 +139,10 @@ const shapes = {
     records: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
 } as const;
 
-export type IconName = keyof typeof shapes;
-
-/** The three named sizes read the --icon-sm, --icon-md and --icon-lg tokens; a number is a pixel size. */
-export type IconSize = "sm" | "md" | "lg" | number;
-
-const props = withDefaults(defineProps<{ name: IconName; size?: IconSize; bold?: boolean }>(), {
-    size: "lg",
-    bold: false,
-});
+// ----------[ Computed ]----------
 
 const side = computed(() => (typeof props.size === "number" ? `${props.size}px` : `var(--icon-${props.size})`));
-
-const shape = computed(() => shapes[props.name]);
+const shape = computed(() => SHAPES[props.name]);
 </script>
 
 <template>

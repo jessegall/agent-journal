@@ -4,6 +4,8 @@ import DialogRoot from "@components/dialog/DialogRoot.vue";
 import DialogContent from "@components/dialog/DialogContent.vue";
 import Scrim from "@components/dialog/Scrim.vue";
 
+// ----------[ Setup ]----------
+
 withDefaults(
     defineProps<{
         open: boolean;
@@ -28,8 +30,6 @@ withDefaults(
     },
 );
 
-const emit = defineEmits<{ close: [] }>();
-
 defineSlots<{
     description?: () => unknown;
     mark?: () => unknown;
@@ -38,11 +38,15 @@ defineSlots<{
     secondary?: () => unknown;
     footer?: () => unknown;
 }>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>
     <AlertDialog
-        v-if="alertDescription !== undefined"
+        v-if="alertDescription"
         :open="open"
         :title="title"
         :description="alertDescription"

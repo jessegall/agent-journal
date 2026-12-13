@@ -19,28 +19,67 @@ import {
  * and fitted whole with one button. It never leaves the area past its own edges, and a grid behind it moves and zooms along.
  * It stays centred when the area changes its width. The drawing is the default slot, at its own size; the slot `tools` takes buttons beside those for zooming.
  */
-const props = defineProps<{ width: number; height: number; label: string }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    width: number;
+    height: number;
+    label: string;
+}>();
 
 const ZOOM_STEP = 1.2;
 const MOVE_STEP = 48;
 const DRAG_START = 4;
 
+const KEYS: Record<string, () => void> = {
+    ArrowLeft: () => change(moveDrawing(view.value, MOVE_STEP, 0)),
+    ArrowRight: () => change(moveDrawing(view.value, -MOVE_STEP, 0)),
+    ArrowUp: () => change(moveDrawing(view.value, 0, MOVE_STEP)),
+    ArrowDown: () => change(moveDrawing(view.value, 0, -MOVE_STEP)),
+    "+": () => zoom(ZOOM_STEP),
+    "=": () => zoom(ZOOM_STEP),
+    "-": () => zoom(1 / ZOOM_STEP),
+    "0": fit,
+};
+
+// ----------[ State ]----------
+
 const frame = useTemplateRef<HTMLElement>("frame");
 const area = ref<Size>({ width: 0, height: 0 });
 const view = ref<DrawingView>({ scale: 1, x: 0, y: 0 });
-const drawing = computed<Size>(() => ({ width: props.width, height: props.height }));
-// Once the viewer moved or zoomed it, only its middle follows the area.
 const isMoved = ref(false);
 const isDragging = ref(false);
 let pressed: Point | null = null;
 let observer: ResizeObserver | null = null;
+
+// ----------[ Computed ]----------
+
+const drawing = computed<Size>(() => ({ width: props.width, height: props.height }));
 
 const grid = computed(() => {
     const step = gridStep(view.value.scale);
 
     return { backgroundSize: `${step}px ${step}px`, backgroundPosition: `${view.value.x}px ${view.value.y}px` };
 });
+
 const transform = computed(() => `translate(${view.value.x}px, ${view.value.y}px) scale(${view.value.scale})`);
+
+// ----------[ Watchers ]----------
+
+watch(drawing, measure);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    measure();
+    observer = new ResizeObserver(measure);
+    observer.observe(frame.value!);
+});
+
+onBeforeUnmount(() => observer?.disconnect());
+
+// ----------[ Methods ]----------
 
 function measure(): void {
     if (frame.value === null) return;
@@ -75,7 +114,6 @@ function positionOf(event: MouseEvent): Point {
 }
 
 function scroll(event: WheelEvent): void {
-    // A pinch arrives as a wheel with Control held.
     if (hasCommandKey(event)) return zoom(Math.exp(-event.deltaY / 200), positionOf(event));
 
     change(moveDrawing(view.value, -event.deltaX, -event.deltaY));
@@ -93,7 +131,6 @@ function drag(event: PointerEvent): void {
 
     if (!isDragging.value && Math.hypot(across, down) < DRAG_START) return;
 
-    // From here on the area has the pointer, so letting go over a box of the drawing does not choose it.
     frame.value?.setPointerCapture?.(event.pointerId);
     isDragging.value = true;
     pressed = { x: event.clientX, y: event.clientY };
@@ -105,33 +142,14 @@ function release(): void {
     isDragging.value = false;
 }
 
-const keys: Record<string, () => void> = {
-    ArrowLeft: () => change(moveDrawing(view.value, MOVE_STEP, 0)),
-    ArrowRight: () => change(moveDrawing(view.value, -MOVE_STEP, 0)),
-    ArrowUp: () => change(moveDrawing(view.value, 0, MOVE_STEP)),
-    ArrowDown: () => change(moveDrawing(view.value, 0, -MOVE_STEP)),
-    "+": () => zoom(ZOOM_STEP),
-    "=": () => zoom(ZOOM_STEP),
-    "-": () => zoom(1 / ZOOM_STEP),
-    "0": fit,
-};
-
 function pressKey(event: KeyboardEvent): void {
-    const action = keys[event.key];
+    const action = KEYS[event.key];
 
     if (action === undefined || event.altKey || hasCommandKey(event)) return;
 
     event.preventDefault();
     action();
 }
-
-onMounted(() => {
-    measure();
-    observer = new ResizeObserver(measure);
-    observer.observe(frame.value!);
-});
-onBeforeUnmount(() => observer?.disconnect());
-watch(drawing, measure);
 </script>
 
 <template>

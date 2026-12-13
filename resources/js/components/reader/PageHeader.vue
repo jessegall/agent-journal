@@ -2,7 +2,13 @@
 /**
  * A page's title with an optional count, and its buttons at the right end.
  */
-defineProps<{ title: string; count?: number }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    count?: number;
+}>();
 </script>
 
 <template>

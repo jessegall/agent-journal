@@ -6,6 +6,9 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 /**
  * The files a chat's agent changed, newest first, each a card or flush against the next.
  */
+
+// ----------[ Setup ]----------
+
 withDefaults(
     defineProps<{
         edits: ChatFileEditData[] | undefined;
@@ -13,7 +16,10 @@ withDefaults(
         isFlush?: boolean;
         showsEveryLine?: boolean;
     }>(),
-    { isFlush: false, showsEveryLine: false },
+    {
+        isFlush: false,
+        showsEveryLine: false,
+    },
 );
 </script>
 

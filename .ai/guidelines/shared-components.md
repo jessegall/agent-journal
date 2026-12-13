@@ -15,6 +15,28 @@ Shared Vue components live in `resources/js/components/<type>` and are imported 
 - A template nests at most six levels below the file's own `<template>`; every tag counts, an inner `<template>` too
   (`TemplateDepthValidator`). `php tools/refactor flat-templates` moves a piece that is one thing on the screen to a
   component of its own. First see whether an element around the piece is needed at all, or whether a shared part draws it.
+- The script of a component stands in sections, each under its divider and left out when it is empty: Types, Setup (the
+  props, then the options, the emits, the models and the constants, with a blank line between them), State (`ref`, `reactive`, a
+  template reference, and the forms last), Composables, Computed, Watchers, Lifecycle (with all that runs when the
+  component is made), Methods, Exports. The imports and the doc comment
+  of the component stand above them. Each prop, event, option and exposed value has a line of its own, also a single one.
+  A form has a blank line around it and a line for each of its values.
+  Any other comment, in the script or the template, goes: a name says it instead
+  (`ComponentSectionValidator`, `php tools/refactor component-sections --apply`).
+- A value that has to be worked out never stands in `ref(...)`, and a choice never stands inside a choice: it gets a
+  function named for what it gives, such as `const method = ref(firstMethod())` (`InlineValueValidator`).
+- A component never gets a value it can work out from what it gets too, or read itself from a composable such as
+  `useViewer` (`DerivedPropertyValidator`, `php tools/refactor derived-properties --apply`). Where its parent needs the value
+  as well, both call one function of a shared module.
+- A constant of a component is written in capitals, such as `SEARCH_DELAY` (`ConstantNameValidator`,
+  `php tools/refactor constant-names --apply`).
+- A folder of the frontend has a plain name in small letters, with dashes when it needs two words, for what it holds:
+  `account`, never `addAccount` (`FrontendFolderValidator`, `php tools/refactor move-frontend <folder>:<folder> --apply`).
+- A condition in a template asks for the value itself: `v-if="title"`, never `v-if="title !== null"`, and `!title` for its
+  absence. A number and a boolean keep their comparison, as 0 and false are values (`NullComparisonValidator`,
+  `php tools/refactor null-comparisons --apply`).
+- Three or more conditions after each other are one choice: the component works out which case it is, by name, in a computed
+  value, and `SwitchCase` draws each case in its slot (`ConditionChainValidator`).
 - A button is the component of its look, never a look chosen by a prop: `PrimaryButton` for what the page or dialog is
   about, `SecondaryButton` beside it, `GhostButton` for a quiet one such as Cancel, `DangerButton` for what cannot be
   undone, `CardButton` for a choice drawn as a card, `IconButton` for an icon alone. All stand on `BaseButton`, which is a

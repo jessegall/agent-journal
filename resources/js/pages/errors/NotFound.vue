@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import EmptyState from "@components/feedback/EmptyState.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+
 /**
  * An address with no page, or a record that does not exist, with a way back to the home page.
  */
-import EmptyState from "@components/feedback/EmptyState.vue";
-import PrimaryButton from "@components/button/PrimaryButton.vue";
+
+// ----------[ Setup ]----------
 
 defineProps<{
     title: string;

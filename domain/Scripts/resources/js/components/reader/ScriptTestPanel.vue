@@ -10,11 +10,26 @@ import type { ScriptTestPanelData } from "@generated/types/scripts";
  * The editor's Test tab: the cases of a test run, each with what the script gave and what it had to give, a choice of
  * earlier runs, and the same cases run again on the working copy as it is now.
  */
-defineOptions({ inheritAttrs: false });
-const props = defineProps<{ test?: ScriptTestPanelData | null }>();
-const emit = defineEmits<{ line: [line: number] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    test?: ScriptTestPanelData | null;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const emit = defineEmits<{
+    line: [line: number];
+}>();
+
+// ----------[ State ]----------
 
 const isRunning = ref(false);
+
+// ----------[ Methods ]----------
 
 function choose(runId: string | null): void {
     router.reload({ only: ["test"], data: { testRun: runId ?? undefined }, preserveErrors: true });

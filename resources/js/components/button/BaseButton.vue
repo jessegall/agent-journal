@@ -9,9 +9,18 @@ import { isDifferentSite } from "@shared/externalSite";
  * A button without a look, which every other button stands on. With an address it is a link: a page of the journal opens
  * in place and another site in a new tab.
  */
-const props = withDefaults(defineProps<ButtonProps>(), { type: "button", href: undefined });
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(defineProps<ButtonProps>(), {
+    type: "button",
+    href: undefined,
+});
+
+// ----------[ Computed ]----------
 
 const isOutside = computed(() => isDifferentSite(props.href));
+
 const tag = computed(() => {
     if (props.href === undefined) return "button";
 

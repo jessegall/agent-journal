@@ -5,6 +5,9 @@ import FramedButton from "@components/button/FramedButton.vue";
 /**
  * An action that cannot be undone, such as Delete.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<FramedButtonProps>();
 </script>
 

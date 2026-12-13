@@ -7,13 +7,28 @@ import MenuItem from "@components/menu/MenuItem.vue";
 /**
  * A menu of view options behind an icon: each group a question with its choices, the chosen one ticked.
  */
+
+// ----------[ Types ]----------
+
 export type ViewMenuOption = { label: string; choices: readonly { key: string; label: string }[]; chosen: string };
 
-withDefaults(defineProps<{ options: ViewMenuOption[]; label?: string; icon?: IconName }>(), {
-    label: "View options",
-    icon: "layout",
-});
-const emit = defineEmits<{ choose: [index: number, choice: string] }>();
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        options: ViewMenuOption[];
+        label?: string;
+        icon?: IconName;
+    }>(),
+    {
+        label: "View options",
+        icon: "layout",
+    },
+);
+
+const emit = defineEmits<{
+    choose: [index: number, choice: string];
+}>();
 </script>
 
 <template>

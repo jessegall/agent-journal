@@ -8,6 +8,9 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
  * A field that holds any number of entries, each with the same few inputs: one button adds an entry and one beside each
  * removes it. While there is none, the placeholder says what that means.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     label: string;
     columns: readonly { name: string; label: string; placeholder: string | null }[];
@@ -16,7 +19,10 @@ const props = defineProps<{
     hint?: string;
     error?: string;
 }>();
+
 const entries = defineModel<Record<string, string>[]>({ default: () => [] });
+
+// ----------[ Methods ]----------
 
 function add(): void {
     entries.value = [...entries.value, Object.fromEntries(props.columns.map((column) => [column.name, ""]))];

@@ -15,6 +15,9 @@ import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all
 /**
  * The persistent shell every signed-in page sits in.
  */
+
+// ----------[ Composables ]----------
+
 const page = usePage<{
     viewer: ViewerData;
     frame?: ListFrameData;
@@ -22,16 +25,22 @@ const page = usePage<{
     shell?: ShellData;
     title?: string;
 }>();
-useRecoveryGate();
-useShellShortcuts();
-// The page's own title, such as Documents, from its list frame or its layout; a page that names none shows its component.
+
+const documentTitle = useDocumentTitle(() => tabTitle.value);
+
+// ----------[ Computed ]----------
+
 const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? null);
 const title = computed(() => tabTitle.value ?? page.component);
-const documentTitle = useDocumentTitle(() => tabTitle.value);
+
+// ----------[ Lifecycle ]----------
+
+useRecoveryGate();
+useShellShortcuts();
 </script>
 
 <template>
-    <template v-if="tabTitle !== null">
+    <template v-if="tabTitle">
         <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">

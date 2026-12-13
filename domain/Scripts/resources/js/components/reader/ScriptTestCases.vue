@@ -7,8 +7,16 @@ import type { ScriptTestPanelData } from "@generated/types/scripts";
 /**
  * The cases of a test run, each with what it got and what it expected.
  */
-defineProps<{ test: ScriptTestPanelData }>();
-const emit = defineEmits<{ line: [line: number] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    test: ScriptTestPanelData;
+}>();
+
+const emit = defineEmits<{
+    line: [line: number];
+}>();
 </script>
 
 <template>

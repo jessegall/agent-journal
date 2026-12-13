@@ -9,8 +9,15 @@ import type { ChatLayoutData } from "@generated/types/chat";
  * mark, state and unread count, and the way to every chat; the conversation in the reading width, with the chat's child
  * pages in the panel beside it. The page fills both.
  */
-const props = defineProps<{ layout: ChatLayoutData }>();
-// Closing a tab takes the chat out of the bar; opening the chat again brings its tab back.
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    layout: ChatLayoutData;
+}>();
+
+// ----------[ Methods ]----------
+
 function closeTab(key: string): void {
     const tab = props.layout.tabs.find((candidate) => candidate.key === key);
 

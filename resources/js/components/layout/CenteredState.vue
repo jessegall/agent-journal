@@ -2,7 +2,17 @@
 /**
  * A column in the middle of the room its parent leaves.
  */
-withDefaults(defineProps<{ element?: "div" | "main" }>(), { element: "div" });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        element?: "div" | "main";
+    }>(),
+    {
+        element: "div",
+    },
+);
 </script>
 
 <template>

@@ -13,8 +13,19 @@ import { projectLabel, useProject } from "@/composables/useProject";
  * The topbar's project menu, as the Home v6 design draws it: a pill with the tab's choice, and under a Projects heading
  * All projects first, then each project by its label. It is drawn only for the owner, to whom projects are offered.
  */
-const props = defineProps<{ shell: ShellData }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    shell: ShellData;
+}>();
+
+// ----------[ Composables ]----------
+
 const { projects, isOffered, selected, choose } = useProject();
+
+// ----------[ Computed ]----------
+
 const buttonLabel = computed(() =>
     selected.value === null ? props.shell.allProjects : projectLabel(selected.value, projects.value),
 );

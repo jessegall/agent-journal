@@ -132,12 +132,19 @@ use Tests\Architecture\Validators\Facts\TraitsUsed;
 use Tests\Architecture\Validators\Facts\TypesDeclared;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
+use Tests\Architecture\Validators\Frontend\ComponentSectionValidator;
+use Tests\Architecture\Validators\Frontend\ConditionChainValidator;
+use Tests\Architecture\Validators\Frontend\ConstantNameValidator;
+use Tests\Architecture\Validators\Frontend\DerivedPropertyValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
+use Tests\Architecture\Validators\Frontend\FrontendFolderValidator;
 use Tests\Architecture\Validators\Frontend\FrontendGlobScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
 use Tests\Architecture\Validators\Frontend\FrontendInventedValueValidator;
+use Tests\Architecture\Validators\Frontend\InlineValueValidator;
 use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
+use Tests\Architecture\Validators\Frontend\NullComparisonValidator;
 use Tests\Architecture\Validators\Frontend\PaddedSlotValidator;
 use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
@@ -230,6 +237,7 @@ use Tests\Architecture\Validators\Wording\DocumentCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\ImportedNameScan;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
+use Tests\Architecture\Validators\Wording\LanguageFileValidator;
 use Tests\Architecture\Validators\Wording\LocalArgumentNameValidator;
 use Tests\Architecture\Validators\Wording\NamedTwiceScan;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
@@ -381,6 +389,13 @@ final class CodeValidatorRegistry
         SharedMarkupValidator::class,
         PreservedTextValidator::class,
         ButtonElementValidator::class,
+        ComponentSectionValidator::class,
+        InlineValueValidator::class,
+        DerivedPropertyValidator::class,
+        ConditionChainValidator::class,
+        ConstantNameValidator::class,
+        FrontendFolderValidator::class,
+        NullComparisonValidator::class,
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
@@ -450,6 +465,7 @@ final class CodeValidatorRegistry
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,
+        LanguageFileValidator::class,
         NameGrammarValidator::class,
         ImportAliasValidator::class,
         UnusedParameterValidator::class,

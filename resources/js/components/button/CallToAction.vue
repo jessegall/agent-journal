@@ -6,7 +6,14 @@ import type { PageActionData } from "@/generated/types/core";
 /**
  * The one action of an empty place, as a single light button without its options, led by a plus when it brings no icon.
  */
-const props = defineProps<{ action: PageActionData }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    action: PageActionData;
+}>();
+
+// ----------[ Computed ]----------
 
 const actions = computed(() => ({
     primary: { ...props.action, icon: props.action.icon ?? "plus", options: [], optionsLabel: null },

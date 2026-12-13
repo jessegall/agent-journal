@@ -3,6 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue
 import { overlayTarget } from "@shared/overlayLayer";
 import { useShortcuts } from "@shared/shortcuts";
 
+// ----------[ Setup ]----------
+
 const props = withDefaults(
     defineProps<{
         open: boolean;
@@ -21,13 +23,32 @@ const props = withDefaults(
     },
 );
 
-const emit = defineEmits<{ close: [] }>();
+defineSlots<{
+    default: () => unknown;
+}>();
 
-defineSlots<{ default: () => unknown }>();
+const emit = defineEmits<{
+    close: [];
+}>();
 
 const FOCUSABLE =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
+
+// ----------[ State ]----------
+
+const content = useTemplateRef<HTMLElement>("overlay");
+let opener: HTMLElement | null = null;
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => props.open,
+    (isOpen) => (isOpen ? void takeFocus() : giveFocusBack()),
+);
+
+// ----------[ Lifecycle ]----------
 
 useShortcuts(
     "Anywhere",
@@ -35,8 +56,19 @@ useShortcuts(
     () => props.open,
 );
 
-const content = useTemplateRef<HTMLElement>("overlay");
-let opener: HTMLElement | null = null;
+onMounted(() => {
+    if (props.open) {
+        void takeFocus();
+    }
+});
+
+onBeforeUnmount(() => {
+    if (props.open) {
+        giveFocusBack();
+    }
+});
+
+// ----------[ Methods ]----------
 
 function dialogElement(): HTMLElement | null {
     return content.value?.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? null;
@@ -93,24 +125,6 @@ function keepFocusInside(event: KeyboardEvent): void {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();
 }
-
-watch(
-    () => props.open,
-    (isOpen) => (isOpen ? void takeFocus() : giveFocusBack()),
-);
-
-// A dialog open from the first paint takes the focus once it is in the browser, never while rendered on the server.
-onMounted(() => {
-    if (props.open) {
-        void takeFocus();
-    }
-});
-
-onBeforeUnmount(() => {
-    if (props.open) {
-        giveFocusBack();
-    }
-});
 </script>
 
 <template>

@@ -8,14 +8,25 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
  * The panel beside a chat that lists the files its agents changed, as cards or flush, with five lines of each change
  * or all of them, as the viewer chose.
  */
-// Every panel is handed the chat's layout too; this one draws without it.
-defineOptions({ inheritAttrs: false });
-const props = defineProps<{ panel: ChatPanelData; items?: ChatFileEditData[] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    panel: ChatPanelData;
+    items?: ChatFileEditData[];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ Composables ]----------
 
 const { chosen: look, option: lookOption } = useViewOption(`chat-panel-look:${props.panel.key}`, "Show as", [
     { key: "cards", label: "Cards" },
     { key: "flush", label: "Flush" },
 ]);
+
 const { chosen: length, option: lengthOption } = useViewOption(`chat-panel-length:${props.panel.key}`, "Lines", [
     { key: "short", label: "5 lines a change" },
     { key: "all", label: "Every line" },

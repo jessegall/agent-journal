@@ -11,9 +11,22 @@ import type { SettingData } from "@/generated/types/core";
  * One setting with its control: a switch saves as it is flipped, a text or number with its button, and a changed one can
  * go back to its default.
  */
-const props = defineProps<{ setting: SettingData; saveLabel: string; resetLabel: string }>();
 
-const form = useForm({ value: String(props.setting.value) });
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    setting: SettingData;
+    saveLabel: string;
+    resetLabel: string;
+}>();
+
+// ----------[ State ]----------
+
+const form = useForm({
+    value: String(props.setting.value),
+});
+
+// ----------[ Methods ]----------
 
 function save(): void {
     form.post(update.url(props.setting.key), { preserveScroll: true });

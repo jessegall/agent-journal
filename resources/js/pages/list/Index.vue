@@ -5,13 +5,19 @@ import type { ListFiltersData, ListFrameData, ListResultsData } from "@/generate
 /**
  * Every list page: the layout its page object sends, and the page's own props for the components it names.
  */
-defineOptions({ inheritAttrs: false });
+
+// ----------[ Setup ]----------
+
 defineProps<{
     results: ListResultsData;
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

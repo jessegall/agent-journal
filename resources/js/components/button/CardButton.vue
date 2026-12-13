@@ -5,6 +5,9 @@ import type { ButtonProps } from "@components/button/buttonProps";
 /**
  * A choice drawn as a card that fills its width and lays out what it holds.
  */
+
+// ----------[ Setup ]----------
+
 defineProps<ButtonProps>();
 </script>
 

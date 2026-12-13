@@ -4,7 +4,19 @@
  * colour runs up to the step shown; as dots (a setup's bar), the steps done are grey, the step shown is a long dark dot
  * and the steps ahead are light.
  */
-withDefaults(defineProps<{ count: number; step: number; shape?: "bar" | "dot" }>(), { shape: "bar" });
+
+// ----------[ Setup ]----------
+
+withDefaults(
+    defineProps<{
+        count: number;
+        step: number;
+        shape?: "bar" | "dot";
+    }>(),
+    {
+        shape: "bar",
+    },
+);
 </script>
 
 <template>

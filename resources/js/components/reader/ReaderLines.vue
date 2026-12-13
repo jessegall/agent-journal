@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import type { ReaderLineData } from "@/generated/types/core";
+
 /**
  * The lines of a reader's section, each with its note beside it, such as a time or a number.
  */
-import type { ReaderLineData } from "@/generated/types/core";
 
-defineProps<{ lines: readonly ReaderLineData[] }>();
+// ----------[ Setup ]----------
+
+defineProps<{
+    lines: readonly ReaderLineData[];
+}>();
 </script>
 
 <template>

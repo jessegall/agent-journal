@@ -2,8 +2,16 @@
 /**
  * A panel beside a page's own content, such as its child pages: a raised column with a line on its left, named for screen readers, that asks its owner to close it on Escape.
  */
-defineProps<{ label: string }>();
-const emit = defineEmits<{ close: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    label: string;
+}>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>

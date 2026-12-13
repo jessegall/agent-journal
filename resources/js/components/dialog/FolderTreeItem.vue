@@ -9,8 +9,19 @@ import type { FolderTreeEntry } from "@components/dialog/folderTree";
 /**
  * One line of a tree of folders, further in the deeper it stands.
  */
-defineProps<{ entry: FolderTreeEntry; isPicked: boolean; loadingText: string; emptyText: string }>();
-const emit = defineEmits<{ choose: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    entry: FolderTreeEntry;
+    isPicked: boolean;
+    loadingText: string;
+    emptyText: string;
+}>();
+
+const emit = defineEmits<{
+    choose: [];
+}>();
 </script>
 
 <template>

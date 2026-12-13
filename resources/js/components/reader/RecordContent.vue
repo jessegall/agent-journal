@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { hasFactsIn } from "@components/reader/readerFacts";
 import FactList from "@components/list/FactList.vue";
 import FactItem from "@components/list/FactItem.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import RichText from "@components/Text/RichText.vue";
+import RichText from "@components/text/RichText.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -10,7 +12,16 @@ import type { RecordReaderData } from "@/generated/types/core";
 /**
  * What a record says: its state and fields, its text and its sections.
  */
-defineProps<{ hasFacts: boolean; reader: RecordReaderData }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    reader: RecordReaderData;
+}>();
+
+// ----------[ Computed ]----------
+
+const hasFacts = computed(() => hasFactsIn(props.reader));
 </script>
 
 <template>

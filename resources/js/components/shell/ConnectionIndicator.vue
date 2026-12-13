@@ -8,7 +8,14 @@ import type { ShellData } from "@/generated/types/all";
  * A small mark in the topbar while the live connection is lost: the shell's reconnecting text and a button that asks
  * the connection to open again. Nothing shows while the connection holds.
  */
-defineProps<{ shell: ShellData }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    shell: ShellData;
+}>();
+
+// ----------[ Composables ]----------
 
 const { isLost, retry } = useLiveConnection();
 </script>

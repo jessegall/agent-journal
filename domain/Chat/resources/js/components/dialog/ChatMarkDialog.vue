@@ -8,8 +8,18 @@ import type { ChatEntryData } from "@generated/types/chat";
  * A chat mark opened: what happened as its title, when it happened, each of its details under its label, and how long
  * each segment of a shell call ran.
  */
-defineProps<{ mark: ChatEntryData; whenLabel: string; segmentsLabel: string }>();
-const emit = defineEmits<{ close: [] }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    mark: ChatEntryData;
+    whenLabel: string;
+    segmentsLabel: string;
+}>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
 </script>
 
 <template>

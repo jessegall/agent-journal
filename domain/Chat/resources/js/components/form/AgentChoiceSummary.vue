@@ -2,17 +2,23 @@
 import MarkFrame from "@components/icon/MarkFrame.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
-
 import type { NewChatAccountData } from "@generated/types/chat";
 
 /**
  * The account, the model and the effort an agent runs on.
  */
-defineProps<{ account?: NewChatAccountData; model: string; effort: string }>();
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    account?: NewChatAccountData;
+    model: string;
+    effort: string;
+}>();
 </script>
 
 <template>
-    <template v-if="account !== undefined">
+    <template v-if="account">
         <MarkFrame>
             <DriverMark :mark="account.mark" :size="11" />
         </MarkFrame>

@@ -14,8 +14,6 @@ use Tools\Refactoring\PHP\Support\Exceptions\MarkupLeft;
  */
 final class PieceDrafter
 {
-    private const string ITEM = '/^\s*(.+?)\s+(?:in|of)\s+(.+)$/s';
-
     private const string EMITTED = '/^\$?emit\(\s*["\']([\w:-]+)["\']\s*(?:,\s*(.+))?\)$/s';
 
     private const string CALLED = '/^(\w+)(?:\((.*)\))?$/s';
@@ -68,7 +66,7 @@ final class PieceDrafter
     private function __construct(
         private readonly TemplatePiece $piece,
         private readonly VueScript $script,
-        private readonly ScriptTypeReader $types,
+        private readonly TemplateScope $template,
     ) {}
 
     /**
@@ -79,7 +77,9 @@ final class PieceDrafter
      */
     public static function draftOf(TemplatePiece $piece, ScriptTypeReader $types, array $givenTypes): PieceDraft
     {
-        return new self($piece, new VueScript($piece->file, $types, $givenTypes), $types)->draft();
+        $script = new VueScript($piece->file, $types, $givenTypes);
+
+        return new self($piece, $script, new TemplateScope($script, $types, $piece->file->path))->draft();
     }
 
     /**
@@ -92,12 +92,12 @@ final class PieceDrafter
         foreach ($this->piece->around as $element) {
             $this->scope = [
                 ...$this->scope,
-                ...$this->namesGivenBy($element),
+                ...$this->template->namesGivenBy($element, $this->scope),
             ];
         }
 
         foreach ($this->piece->elements() as $element) {
-            array_push($this->innerNames, ...array_keys($this->namesGivenBy($element)));
+            array_push($this->innerNames, ...array_keys($this->template->namesGivenBy($element, $this->scope)));
         }
 
         foreach ($this->piece->elements() as $element) {
@@ -122,64 +122,6 @@ final class PieceDrafter
             array_reverse($this->declarations),
             array_values(array_unique($this->typeNames)),
         );
-    }
-
-    /**
-     * The names an element gives what stands in it: the item of a list, or what a slot hands on, whose type nobody writes.
-     *
-     * @return array<string, ScriptType|null>
-     */
-    private function namesGivenBy(VueElement $element): array
-    {
-        $names = [];
-
-        foreach ($element->attributes as $attribute) {
-            $isSlot = str_starts_with($attribute->name, '#') || str_starts_with($attribute->name, 'v-slot');
-
-            if ($isSlot) {
-                $names = [
-                    ...$names,
-                    ...array_fill_keys(self::namesIn((string) $attribute->value), null),
-                ];
-            }
-
-            if ($attribute->name === 'v-for' && preg_match(self::ITEM, (string) $attribute->value, $match) === 1) {
-                $names = [
-                    ...$names,
-                    ...$this->itemNames(self::namesIn($match[1]), $match[2]),
-                ];
-            }
-        }
-
-        return $names;
-    }
-
-    /**
-     * The type of the item, then that of its place in the list.
-     *
-     * @param  list<string>  $names
-     * @return array<string, ScriptType|null>
-     */
-    private function itemNames(array $names, string $list): array
-    {
-        $type = $this->script->typeOf($list, array_filter($this->scope));
-        $position = new ScriptType('number', $this->piece->file->path);
-
-        return array_combine($names, array_slice([
-            $type === null ? null : $this->types->itemOf($type),
-            $position,
-            $position,
-        ], 0, count($names)));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function namesIn(string $code): array
-    {
-        preg_match_all('/[A-Za-z_$][\w$]*/', $code, $names);
-
-        return $names[0];
     }
 
     /**
@@ -269,7 +211,7 @@ final class PieceDrafter
 
         match (true) {
             $attribute->isListener() => $this->readListener($attribute),
-            $attribute->name === 'v-for' => $this->readCode((string) preg_replace(self::ITEM, '$2', $attribute->value)),
+            $attribute->name === 'v-for' => $this->readCode((string) preg_replace(TemplateScope::ITEM, '$2', $attribute->value)),
             str_starts_with($attribute->name, 'v-model') => $this->readModel($attribute->value),
             default => $this->readCode($attribute->value),
         };

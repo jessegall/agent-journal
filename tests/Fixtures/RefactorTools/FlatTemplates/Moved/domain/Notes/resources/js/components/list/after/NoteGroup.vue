@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
-import type { NoteGroupData, NoteLineData } from "@/generated/types/notes";
+import type { NoteGroupData, NoteLineData } from "@generated/types/notes";
 
 /**
  * One group of notes.

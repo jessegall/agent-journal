@@ -8,6 +8,9 @@ import Spinner from "@components/feedback/Spinner.vue";
  * A one-time command to run elsewhere, with the line above it, a waiting line and when it stops working, shown on
  * the viewer's own clock.
  */
+
+// ----------[ Setup ]----------
+
 const props = defineProps<{
     line: string;
     command: string;
@@ -19,8 +22,12 @@ const props = defineProps<{
     expiresAt: string;
 }>();
 
-// The viewer's own clock is only known in the browser, so the time is written once the part is there.
+// ----------[ State ]----------
+
 const expiry = ref("");
+
+// ----------[ Lifecycle ]----------
+
 onMounted(() => {
     expiry.value = clockTime(props.expiresAt);
 });

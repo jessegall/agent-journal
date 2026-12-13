@@ -97,13 +97,7 @@ router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
     const scope = started.get(visit.id);
     started.delete(visit.id);
 
-    if (
-        scope === undefined ||
-        !visit.completed ||
-        visit.cancelled ||
-        visit.interrupted ||
-        !isLatest(scope)
-    ) {
+    if (scope === undefined || !visit.completed || visit.cancelled || visit.interrupted || !isLatest(scope)) {
         return;
     }
 
