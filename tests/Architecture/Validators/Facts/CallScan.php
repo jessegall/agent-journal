@@ -153,6 +153,7 @@ final readonly class CallScan extends CodeValidator
                     base_path('tests'),
                     ...DomainFileReader::domainFolders('tests'),
                 ];
+
                 $bare = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(CallScan::class, $folders) as $path => $calls) {

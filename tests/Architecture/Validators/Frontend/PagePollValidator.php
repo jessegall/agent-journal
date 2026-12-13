@@ -336,6 +336,7 @@ final readonly class PagePollValidator extends CodeValidator
             public function test_browser_pages_do_not_poll_for_server_data(): void
             {
                 $root = base_path();
+
                 $folders = [
                     $root.'/resources/js',
                     ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),

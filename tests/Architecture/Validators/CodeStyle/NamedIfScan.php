@@ -202,6 +202,7 @@ final readonly class NamedIfScan extends CodeValidator
                     base_path('app'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $findings = CodeValidatorRegistry::findingsInFolders(NamedIfScan::class, $folders);
                 $faults = [];
 
@@ -243,6 +244,7 @@ final readonly class NamedIfScan extends CodeValidator
                         'name-if-conditions',
                         "--in={$folder}",
                     ];
+
                     $printed = new Process($tool, base_path())->mustRun()->getOutput();
                     $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));
 

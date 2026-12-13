@@ -89,6 +89,7 @@ final class SecretStorageTest extends EngineTestCase
             'secret' => self::FAKE_SECRET,
             'owner' => self::OWNER,
         ])->assertOk();
+
         $reference = $sealed->json('reference');
 
         $this->postJson('credentials/open', ['reference' => $reference, 'owner' => self::OWNER])

@@ -96,6 +96,7 @@ final readonly class MappedCollectionScan extends CodeValidator
         foreach (NodeIndex::find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
             /** @var New_|StaticCall $build */
             $class = self::classOf($build, $className);
+
             $slots = [
                 ...$slots,
                 ...self::slotsOf($build, $class),

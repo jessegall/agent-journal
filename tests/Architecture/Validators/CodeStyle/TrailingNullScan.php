@@ -629,6 +629,7 @@ final readonly class TrailingNullScan extends CodeValidator
                     base_path('app'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $findings = CodeValidatorRegistry::findingsInFolders(TrailingNullScan::class, $folders);
 
                 $this->assertNoResults($this->faultsIn($findings));

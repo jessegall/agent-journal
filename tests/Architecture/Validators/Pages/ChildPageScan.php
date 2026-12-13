@@ -146,11 +146,13 @@ final readonly class ChildPageScan extends CodeValidator
     private static function isChildPageClass(Class_ $class): bool
     {
         $contracts = array_map(fn (Node\Name $contract): string => $contract->getLast(), $class->implements);
+
         $isChildPageContract = array_intersect($contracts, [
             'ChildPage',
             'ChildPageProvider',
             'TabPageProvider',
         ]) !== [];
+
         $parent = $class->extends?->getLast() ?? '';
 
         return $isChildPageContract || str_ends_with($parent, 'ChildPage') || str_ends_with($parent, 'ShowPage');

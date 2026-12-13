@@ -161,10 +161,12 @@ final readonly class RawNavigationScan extends CodeValidator
                 $fixture = 'tests/Fixtures/RawNavigation';
                 $script = "{$fixture}/Visit.ts";
                 $component = "{$fixture}/Visit.vue";
+
                 $paths = [
                     base_path($script),
                     base_path($component),
                 ];
+
                 $findings = $this->findingsIn($paths);
                 $locations = self::locationsOf($findings);
 

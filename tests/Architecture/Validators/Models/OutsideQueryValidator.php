@@ -184,6 +184,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                 $model,
                 self::traitsOf($class),
             ];
+
             $facts[] = [
                 'parent',
                 $model,

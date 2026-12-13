@@ -90,11 +90,13 @@ final class DeadCode
         $allTestFiles = DomainFileReader::in(array_values(array_filter($testFolders, is_dir(...))));
         $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
         $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
+
         $phpFiles = [
             ...$files,
             ...$rootFiles,
             ...$testFiles,
         ];
+
         $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
         $wordsByFile = self::referencesIn($root, [...$rootFiles, ...$testFiles, ...$files]);
@@ -425,6 +427,7 @@ final class DeadCode
     private static function frontendWordsIn(string $root): array
     {
         $words = [];
+
         $folders = [
             "{$root}/resources/js",
             ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
@@ -524,6 +527,7 @@ final class DeadCode
     {
         $files = $php;
         $paths = array_map(static fn (string $folder) => "{$root}/{$folder}", self::REFERENCE_FOLDERS);
+
         $folders = [
             ...$paths,
             ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
@@ -538,11 +542,13 @@ final class DeadCode
         }
 
         $rootFiles = array_filter(DomainFileReader::pathsMatching("{$root}/*"), self::isReferenceFile(...));
+
         $files = [
             ...$files,
             ...$rootFiles,
             ...self::packageSourceFiles($root, $php),
         ];
+
         $references = [];
 
         $unique = array_values(array_unique($files));
@@ -583,6 +589,7 @@ final class DeadCode
     private static function isReferenceFile(string $file): bool
     {
         $name = basename($file);
+
         $extensions = [
             'md',
             'sh',

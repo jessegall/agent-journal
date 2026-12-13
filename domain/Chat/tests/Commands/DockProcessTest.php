@@ -54,11 +54,14 @@ final class DockProcessTest extends EngineTestCase
         $processId = $this->commandIn($chatId, 'call-3');
 
         $this->dispatch(new DockProcessCommand($processId, $chatId));
+
         $this->travel(4)->seconds();
+
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
             'output' => '',
             'exitCode' => 0,
         ])));
+
         $this->travel(1)->seconds();
         $this->runQueued();
 

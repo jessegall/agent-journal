@@ -72,6 +72,7 @@ final readonly class ClassesDeclared extends CodeValidator
                     base_path('tests/Unit'),
                     ...DomainFileReader::domainFolders('tests/Unit'),
                 ];
+
                 $stored = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(ClassesDeclared::class, $folders) as $classes) {

@@ -58,6 +58,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $assigned = [];
+
             $findings = [
                 ...$findings,
                 ...self::linesIn($function->getStmts() ?? [], $assigned),
@@ -84,6 +85,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
                 $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
+
                 $lines = [
                     ...$lines,
                     ...self::linesIn($children, $assigned),
@@ -217,6 +219,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
                     app_path(),
                     ...DomainFileReader::domainCode(),
                 ]);
+
                 $locations = [];
 
                 foreach ($findings as $path => $lines) {

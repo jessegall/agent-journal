@@ -167,6 +167,7 @@ final class TerminalDriverTest extends EngineTestCase
         $this->trustFolder($home, '/projects/a "quoted" folder');
 
         $settings = File::json("{$home}/.claude.json");
+
         $trust = [
             'hasTrustDialogAccepted' => true,
             'hasCompletedProjectOnboarding' => true,

@@ -399,6 +399,7 @@ final readonly class HttpRequestScan extends CodeValidator
             private static function requestsByFile(): array
             {
                 $requestsByFile = [];
+
                 $folders = [
                     app_path(),
                     ...DomainFileReader::domainCode(),

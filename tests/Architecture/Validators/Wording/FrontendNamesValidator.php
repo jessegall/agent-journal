@@ -525,6 +525,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     {
         $length = strlen($clean);
         $i = self::skipSpace($clean, $close + 1);
+
         $none = [
             'kind' => 'none',
             'body' => null,

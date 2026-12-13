@@ -280,6 +280,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         $clean = self::masked($script, false);
         $bare = self::masked($script, true);
         $routers = self::routerNames($clean);
+
         $faults = array_map(fn (int $offset) => [
             $offset,
             self::FETCH_REQUESTS,

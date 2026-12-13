@@ -71,6 +71,7 @@ final class DriverKeyReader
     {
         foreach ($keys as $key) {
             [$program, $mode] = explode('.', $key, 2) + [1 => ''];
+
             $pieces = [
                 $key,
                 ".{$mode}",

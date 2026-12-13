@@ -66,18 +66,21 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'ls -la reads' => [
             'ls -la',
             [
                 Action::Read,
             ],
         ];
+
         yield 'head -20 reads' => [
             'head -20 notes.txt',
             [
                 Action::Read,
             ],
         ];
+
         yield 'sed -i edits' => [
             "sed -i 's/a/b/' file.txt",
             [
@@ -85,30 +88,35 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Edit,
             ],
         ];
+
         yield 'sed prints' => [
             "sed -n '1,5p' file.txt",
             [
                 Action::Read,
             ],
         ];
+
         yield 'id reads the user' => [
             'id -u',
             [
                 Action::Read,
             ],
         ];
+
         yield 'test reads a file state' => [
             'test -r /home/journal/.account/planted',
             [
                 Action::Read,
             ],
         ];
+
         yield 'rm -f deletes' => [
             'rm -f old.log',
             [
                 Action::Delete,
             ],
         ];
+
         yield 'mv moves' => [
             'mv a b',
             [
@@ -117,6 +125,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Delete,
             ],
         ];
+
         yield 'curl saving' => [
             'curl -o f https://example.com',
             [
@@ -124,18 +133,21 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Network,
             ],
         ];
+
         yield 'curl fetching' => [
             'curl -fsSL https://example.com',
             [
                 Action::Network,
             ],
         ];
+
         yield 'kill' => [
             'kill -9 123',
             [
                 Action::ProcessControl,
             ],
         ];
+
         yield 'npm install' => [
             'npm install',
             [
@@ -146,6 +158,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::PackageInstall,
             ],
         ];
+
         yield 'pint fixes' => [
             'vendor/bin/pint',
             [
@@ -154,6 +167,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Verification,
             ],
         ];
+
         yield 'vite build' => [
             'vite build',
             [
@@ -162,10 +176,12 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Build,
             ],
         ];
+
         yield 'npx vite build' => [
             'npx vite build',
             [],
         ];
+
         yield 'git status --short' => [
             'git status --short',
             [
@@ -173,6 +189,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git -C dir log' => [
             'git -C sub --no-pager log --oneline -5',
             [
@@ -180,6 +197,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git branch --list' => [
             'git branch --list',
             [
@@ -187,6 +205,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git branch topic' => [
             'git branch topic',
             [
@@ -195,6 +214,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git branch -D topic' => [
             'git branch -D topic',
             [
@@ -203,14 +223,17 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git diff --ext-diff' => [
             'git diff --ext-diff',
             [],
         ];
+
         yield 'git -c is unresolved' => [
             'git -c core.pager=less log',
             [],
         ];
+
         yield 'git fetch' => [
             'git fetch --all --prune',
             [
@@ -220,6 +243,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git push --force' => [
             'git push --force origin main',
             [
@@ -229,6 +253,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git push --delete' => [
             'git push --delete origin old',
             [
@@ -239,6 +264,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git ls-remote' => [
             'git ls-remote origin',
             [
@@ -247,6 +273,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git reset --hard' => [
             'git reset --hard HEAD~1',
             [
@@ -257,6 +284,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'sudo elevates' => [
             'sudo -n ls -la',
             [
@@ -264,6 +292,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Elevate,
             ],
         ];
+
         yield 'a background job controls a process' => [
             'sleep 5 &',
             [
@@ -282,15 +311,19 @@ final class RuleBasedClassifierTest extends EngineTestCase
         yield 'artisan test' => [
             'php artisan test --compact --filter Foo',
         ];
+
         yield 'phpstan' => [
             'vendor/bin/phpstan analyse --memory-limit=1G',
         ];
+
         yield 'pint check' => [
             'vendor/bin/pint --test',
         ];
+
         yield 'vue-tsc' => [
             'vue-tsc --noEmit',
         ];
+
         yield 'php8.3 spelling' => [
             'php8.3 artisan test',
         ];
@@ -379,6 +412,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'env changing PATH is unknown' => [
             'env PATH=/tmp ls',
             'env',
@@ -389,6 +423,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'an unknown sudo option' => [
             'sudo -Z ls',
             'sudo',
@@ -397,6 +432,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'timeout skips its duration' => [
             'timeout 5 ls',
             'timeout',
@@ -406,6 +442,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::ProcessControl,
             ],
         ];
+
         yield 'xargs running a shell' => [
             'xargs bash -c ls',
             'xargs',
@@ -414,6 +451,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'a shell running an expanding source' => [
             'bash -c "$CMD"',
             'bash',
@@ -422,6 +460,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'a shell running a script' => [
             'bash script.sh',
             'bash',
@@ -430,6 +469,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'eval' => [
             'eval ls',
             'eval',
@@ -438,6 +478,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'git passes --no-pager' => [
             'git --no-pager status',
             'git',
@@ -447,6 +488,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::VersionControl,
             ],
         ];
+
         yield 'git refuses another global option' => [
             'git --exec-path=/x status',
             'git',
@@ -455,6 +497,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'a bundle of known flags' => [
             'ls -la',
             'ls',
@@ -463,6 +506,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a bundle with an unknown letter' => [
             'ls -lz',
             'ls',
@@ -471,6 +515,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'a valued option and its value' => [
             'head -n 5 notes.txt',
             'head',
@@ -479,6 +524,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a valued long option with =' => [
             'head --lines=5 notes.txt',
             'head',
@@ -487,6 +533,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a valued short option with its value attached' => [
             'head -n5 notes.txt',
             'head',
@@ -495,6 +542,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a numeric option' => [
             'head -5 notes.txt',
             'head',
@@ -503,6 +551,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'an operand past the slots' => [
             'pwd extra',
             'pwd',
@@ -511,6 +560,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'a program without rules' => [
             'frobnicate --x',
             'frobnicate',
@@ -519,6 +569,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'an expanding program' => [
             '"$PROG" x',
             null,
@@ -527,6 +578,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
             ],
             [],
         ];
+
         yield 'another spelling of a program' => [
             'php8.3 artisan test',
             'php',
@@ -536,6 +588,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Verification,
             ],
         ];
+
         yield 'a redirect to /dev/null touches no file' => [
             'ls > /dev/null',
             'ls',
@@ -544,6 +597,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a redirect to /dev/tcp opens a connection' => [
             'ls > /dev/tcp/example.com/80',
             'ls',
@@ -553,6 +607,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Network,
             ],
         ];
+
         yield 'a redirect to another device is unknown' => [
             'ls > /dev/sda',
             'ls',
@@ -563,6 +618,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'a redirect to an expanding target is unknown' => [
             'ls > "$OUT"',
             'ls',
@@ -573,6 +629,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
                 Action::Read,
             ],
         ];
+
         yield 'an input redirect reads' => [
             'wc -l < notes.txt',
             'wc',

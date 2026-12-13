@@ -253,6 +253,7 @@ final class UpdateScriptTest extends TestCase
             $this->recording('installed'),
             $this->recording('updated'),
         ]);
+
         $this->repository = new ReleaseRepository($this->docker->home);
 
         $this->repository

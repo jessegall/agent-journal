@@ -302,6 +302,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     {
         $tokens = self::tokensOf($script);
         $pairs = self::pairsOf($tokens);
+
         $ranges = [[
             0,
             count($tokens),

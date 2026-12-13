@@ -90,6 +90,7 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
             'config',
             'vendor/laravel/framework/config',
         ];
+
         $folders = [
             'resources/js',
             'domain',

@@ -326,6 +326,7 @@ final readonly class TestNameValidator extends CodeValidator
             {
                 $coreFolders = DomainFileReader::foldersMatching(base_path('tests/*'));
                 $domainFolders = DomainFileReader::foldersMatching(base_path('domain/*/tests/*'));
+
                 $folders = [
                     ...$coreFolders,
                     ...$domainFolders,

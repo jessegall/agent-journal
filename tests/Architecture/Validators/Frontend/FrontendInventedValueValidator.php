@@ -378,6 +378,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             $segment = trim(self::regexReplace('~^\.\.\.~', '', trim($segment)));
             $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $segment);
             $bound = self::regexMatch('~^[^:]+:\s*(.+)$~s', $bound, $renamed) === 1 ? $renamed[1] : $bound;
+
             $names = [
                 ...$names,
                 ...self::namesBound($bound),

@@ -133,6 +133,7 @@ final readonly class ValueConstructorScan extends CodeValidator
 
         $class = ParsedFile::reflectionOf($className);
         $parents = array_slice($class->classAndParents(), 1);
+
         $declarers = [
             ...$parents,
             ...$class->interfaces(),
@@ -265,6 +266,7 @@ final readonly class ValueConstructorScan extends CodeValidator
                     base_path('app'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $faults = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(ValueConstructorScan::class, $folders) as $path => $lines) {

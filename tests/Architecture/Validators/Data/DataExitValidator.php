@@ -169,6 +169,7 @@ final readonly class DataExitValidator extends CodeValidator
 
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
+
                 $holds[$type] = [
                     ...$fields,
                     $parent,

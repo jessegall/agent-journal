@@ -17,12 +17,14 @@ final readonly class CoreClassUsage
     public function usedByOneDomain(): array
     {
         $core = DomainFileReader::in([$this->root.'/app']);
+
         $roots = [
             $this->root.'/routes',
             $this->root.'/bootstrap',
             $this->root.'/config',
             $this->root.'/database',
         ];
+
         $coreFiles = [
             ...$core,
             ...DomainFileReader::in(array_values(array_filter($roots, is_dir(...)))),

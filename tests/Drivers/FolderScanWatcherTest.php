@@ -75,6 +75,7 @@ final class FolderScanWatcherTest extends EngineTestCase
             'added' => 1,
             'removed' => 1,
         ], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
+
         $this->assertContains(['type' => 'del', 'text' => 'two'], $changes['src/notes.md']['entries']);
         $this->assertSame('create', $changes['fresh.txt']['type']);
     }

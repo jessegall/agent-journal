@@ -114,6 +114,7 @@ final readonly class PageComponentFileScan extends CodeValidator
                     app_path('Http/Layouts'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $faults = $this->missingComponentsIn($folders);
 
                 $this->assertNoResults($faults);

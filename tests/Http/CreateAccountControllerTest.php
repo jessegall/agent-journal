@@ -20,6 +20,7 @@ final class CreateAccountControllerTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
         $account = [
             'provider' => 'codex',
             'label' => 'Work',

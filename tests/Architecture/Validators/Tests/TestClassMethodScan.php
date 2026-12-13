@@ -157,6 +157,7 @@ final readonly class TestClassMethodScan extends CodeValidator
                     base_path('tests'),
                     ...DomainFileReader::domainFolders('tests'),
                 ];
+
                 $paths = DomainFileReader::in($folders);
                 $fixtures = base_path('tests/Fixtures').'/';
                 $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));

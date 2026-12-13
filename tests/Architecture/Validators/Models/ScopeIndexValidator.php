@@ -336,11 +336,13 @@ final readonly class ScopeIndexValidator extends CodeValidator
     private static function faultOfQuery(array $query, array $model, array $indexes): string|null
     {
         $table = $model['table'];
+
         $use = [
             'equal' => [],
             'ranged' => [],
             'scopes' => [],
         ];
+
         $names = [];
 
         foreach ($query[3] as [$name, $callUse]) {
@@ -543,6 +545,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             'ranged' => [],
             'scopes' => [],
         ];
+
         $qualified = [];
 
         foreach (NodeIndex::findInstanceOf($nodes, Node\Expr\Assign::class) as $assign) {

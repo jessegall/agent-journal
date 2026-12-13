@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
  */
 final readonly class RawTextValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]

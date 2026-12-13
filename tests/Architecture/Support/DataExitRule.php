@@ -139,6 +139,7 @@ final readonly class DataExitRule
 
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
+
                 $holds[$type] = [
                     ...$fields,
                     $parent,

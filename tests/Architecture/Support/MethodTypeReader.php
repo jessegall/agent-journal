@@ -714,6 +714,7 @@ final class MethodTypeReader
     {
         $classes = array_filter($arguments, self::isClassName(...));
         $selves = array_intersect($arguments, ['self', 'static', '$this']);
+
         $found = [
             ...array_values($classes),
             ...array_values($selves),

@@ -36,6 +36,7 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
         1 => STDOUT,
         2 => STDERR,
     ];
+
     $process = proc_open($command, $streams, $pipes, $root, $environment);
 
     if (! is_resource($process)) {

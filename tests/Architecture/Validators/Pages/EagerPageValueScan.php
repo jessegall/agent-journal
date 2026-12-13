@@ -92,10 +92,12 @@ final readonly class EagerPageValueScan extends CodeValidator
         }
 
         $results = [];
+
         $declared = [
             ...self::promotedParameters($class),
             ...$class->getProperties(),
         ];
+
         $properties = array_filter($declared, self::isSentValue(...));
 
         foreach ($properties as $property) {

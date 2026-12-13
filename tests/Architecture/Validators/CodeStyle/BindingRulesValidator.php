@@ -353,10 +353,12 @@ final readonly class BindingRulesValidator extends CodeValidator
                     PublicOwner::core(),
                     ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode()),
                 ];
+
                 $folders = [
                     base_path('app'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $validator = new BindingRulesValidator();
 
                 $violations = BindingRulesValidator::faultsOf(

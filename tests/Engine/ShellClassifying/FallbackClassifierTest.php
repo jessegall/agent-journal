@@ -178,6 +178,7 @@ final class FallbackClassifierTest extends EngineTestCase
     private function insertShape(array $values): void
     {
         $program = explode(' ', $values['shape'])[0];
+
         $record = [
             'program' => $program,
             ...$values,

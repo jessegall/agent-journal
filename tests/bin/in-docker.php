@@ -31,6 +31,7 @@ $containerFolder = $worktreeAt === false ? '/app' : '/app'.substr($checkout, $wo
 
 if (! file_exists('/.dockerenv') && $script === 'test:affected-inside') {
     $arguments = affectedArgumentsFromHost($checkout, $arguments);
+
     $command = [
         'composer',
         'run-script',

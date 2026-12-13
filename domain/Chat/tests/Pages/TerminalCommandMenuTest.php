@@ -44,7 +44,9 @@ final class TerminalCommandMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
         $this->startChatRun($actor, $chat->id);
+
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('canStartFor')->andReturnTrue();

@@ -62,7 +62,9 @@ final class DocumentShowPageTest extends EngineTestCase
     public function test_a_code_block_in_the_text_has_a_menu_that_copies_it(): void
     {
         $this->actor();
+
         $code = implode("\n", ['first();', '']);
+
         $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
             'title' => 'Plan',
             'abstract' => 'What we do next.',

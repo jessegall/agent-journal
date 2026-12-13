@@ -391,6 +391,7 @@ final readonly class PureValidatorValidator extends CodeValidator
                     'file_put_contents()',
                     'new PhpParser\\ParserFactory',
                 ], $actual);
+
                 $this->assertSame([], $pure);
             }
 

@@ -88,10 +88,12 @@ final readonly class AffectedTestPicker
                 ...$reached,
                 ...$users,
             ];
+
             $ranked = [
                 ...$ranked,
                 ...$this->rankedAmong($users, $step, $classes, $index['tests']),
             ];
+
             $classes = $this->classesDeclaredIn($users, $results, $index['links']);
         }
 

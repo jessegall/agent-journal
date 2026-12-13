@@ -73,6 +73,7 @@ final readonly class DriverKeyValidator extends CodeValidator
         }
 
         $keys = array_keys(DriverKeyReader::declaredIn($file->statements));
+
         $facts = array_map(static fn (string $key): array => [
             'key',
             $key,

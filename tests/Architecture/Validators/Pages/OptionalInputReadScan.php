@@ -141,6 +141,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
             $condition->left,
             $condition->right,
         ];
+
         $hasEmptyString = array_any($sides, self::isEmptyString(...));
         $readSide = array_values(array_filter($sides, fn (Node $side) => ! self::isEmptyString($side)))[0] ?? null;
 

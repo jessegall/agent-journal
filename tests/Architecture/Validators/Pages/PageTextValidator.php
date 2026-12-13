@@ -147,10 +147,12 @@ final readonly class PageTextValidator extends CodeValidator
     private static function inScript(string $source): array
     {
         $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
+
         [$code, $offset] = $hasScriptTag ? $match[1] : [
             $source,
             0,
         ];
+
         $keys = str_replace('-', '', self::LABEL_KEYS);
 
         self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
@@ -236,6 +238,7 @@ final readonly class PageTextValidator extends CodeValidator
             public function test_no_layout_or_list_page_of_the_project_writes_its_words(): void
             {
                 $root = base_path();
+
                 $folders = [
                     $root.'/resources/js',
                     ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),

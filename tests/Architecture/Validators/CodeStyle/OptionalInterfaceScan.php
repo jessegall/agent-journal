@@ -79,6 +79,7 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         }
 
         [$yes, $no] = self::branches($node, $printer);
+
         [$call, $default] = $condition instanceof Expr\BooleanNot ? [
             $no,
             $yes,

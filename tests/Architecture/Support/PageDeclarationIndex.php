@@ -634,6 +634,7 @@ final class PageDeclarationIndex
         foreach ($class->stmts as $statement) {
             if ($statement instanceof TraitUse) {
                 $used = array_map(fn (Name $trait) => $trait->toString(), array_values($statement->traits));
+
                 $traits = [
                     ...$traits,
                     ...$used,

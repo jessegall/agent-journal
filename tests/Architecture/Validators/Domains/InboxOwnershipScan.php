@@ -92,6 +92,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
                     base_path('domain/Core/Inboxes/src/Models'),
                     base_path('domain/Core/Inboxes/src/Commands'),
                 ];
+
                 $found = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {

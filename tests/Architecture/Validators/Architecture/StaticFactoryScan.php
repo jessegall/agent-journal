@@ -281,6 +281,7 @@ final readonly class StaticFactoryScan extends CodeValidator
                     app_path(),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $lines = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(StaticFactoryScan::class, $folders) as $path => $results) {

@@ -52,6 +52,7 @@ final class LearnShellClassificationTest extends EngineTestCase
         $this->classify('zork --fast other/out', [Action::Write]);
 
         $this->assertDatabaseCount('shell_dynamic_learned_classifications', 1);
+
         $this->assertDatabaseHas('shell_dynamic_learned_classifications', [
             'shape' => self::SAMPLE_SHAPE,
             'actions' => 'write',

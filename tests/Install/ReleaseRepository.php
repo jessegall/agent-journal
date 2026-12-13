@@ -94,6 +94,7 @@ final class ReleaseRepository
         $this->files->ensureDirectoryExists($folder);
 
         $this->git(['add', '--all']);
+
         $this->git([
             '-c',
             'user.name=Test',

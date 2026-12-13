@@ -23,6 +23,7 @@ final class DockPlanTest extends EngineTestCase
     public function test_a_started_plan_shows_in_the_chat_of_its_agent_and_a_rename_elsewhere_docks_nothing(): void
     {
         $firstChatId = $this->workingChat();
+
         $planId = $this->domain(PlansApi::class)->create(CreatePlanData::from([
             'title' => 'Dock',
             'brief' => 'Cards.',

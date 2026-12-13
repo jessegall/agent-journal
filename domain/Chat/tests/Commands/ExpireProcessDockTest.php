@@ -28,6 +28,7 @@ final class ExpireProcessDockTest extends EngineTestCase
             'output' => '',
             'exitCode' => 0,
         ])));
+
         $this->dispatch(new ExpireProcessDockCommand($processId));
 
         Queue::assertPushed(CloseWellEndedProcessDock::class, static fn (CloseWellEndedProcessDock $job): bool => $job->delay === 5);
@@ -43,6 +44,7 @@ final class ExpireProcessDockTest extends EngineTestCase
             'output' => '',
             'exitCode' => 2,
         ])));
+
         $this->dispatch(new ExpireProcessDockCommand($processId));
 
         Queue::assertNotPushed(CloseWellEndedProcessDock::class);

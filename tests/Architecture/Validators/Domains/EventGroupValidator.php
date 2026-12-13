@@ -436,17 +436,20 @@ final readonly class EventGroupValidator extends CodeValidator
             public function test_each_fault_of_a_group_is_pointed_out(): void
             {
                 $root = base_path('tests/Fixtures/EventGroups');
+
                 $folders = [
                     "{$root}/Membership/Events",
                     "{$root}/ForeignBase/Events",
                     "{$root}/Empty/Events",
                 ];
+
                 $groups = new EventGroupValidator($folders, $folders);
                 $facts = CodeValidatorRegistry::findingsByFile($groups, [$root]);
                 $events = $groups->eventsIn($facts);
                 $contracts = $groups->groupsIn($facts);
 
                 $actual = self::named($groups->baseFaults($events), $events);
+
                 $expected = [
                     RecordAddedWithoutBase::class,
                     WrongBaseAttached::class,

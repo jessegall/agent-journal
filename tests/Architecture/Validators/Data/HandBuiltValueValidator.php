@@ -192,6 +192,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
                 'static',
                 'parent',
             ], true);
+
             $spreads = array_filter($new->args, static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack) !== [];
 
             if ($isNamed && ! $spreads && ! $new->isFirstClassCallable()) {

@@ -41,6 +41,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $oldest = $this->entriesOf($chatId, ChatEntryCursor::olderThan($older['items'][0]['position']));
 
         $this->assertTrue($newest['isAtEnd']);
+
         $expected = self::messageTexts(self::MESSAGE_COUNT);
         $actual = array_column([...$oldest['items'], ...$older['items'], ...$newest['items']], 'text');
 

@@ -500,6 +500,7 @@ Use a private native handle and a public answer that names no native reflector.'
                     base_path('tests'),
                     ...DomainFileReader::domainCode(),
                 ];
+
                 $domainTests = DomainFileReader::domainFolders('tests');
                 $paths = DomainFileReader::in([...$roots, ...$domainTests]);
                 $projectPaths = array_filter($paths, self::isProjectCode(...));
