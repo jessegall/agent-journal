@@ -182,7 +182,7 @@ final class FrontendTextReader
     private function saysSomething(string $words): bool
     {
         $withoutArguments = (string) preg_replace('/:[a-z_]+/', '', $words);
-        $hasWord = preg_match('/\p{L}{2,}/u', $withoutArguments) === 1;
+        $hasWord = preg_match(FrontendTextScan::WHOLE_WORD, $withoutArguments) === 1;
         $isStyle = preg_match('/^[^\p{Lu}]*\b[a-z]+-[a-z0-9\[]+/u', $withoutArguments) === 1;
         $isCode = preg_match('/\w extends \w|\w\.\w+\(|^#|^\p{Lu}+$/u', $words) === 1;
 

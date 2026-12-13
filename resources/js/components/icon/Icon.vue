@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { translate } from "@shared/translate";
 
 /**
  * The hand-drawn version 5 icons (16 px box, stroke 1.4), only the shapes version 6 uses so far.
@@ -26,20 +25,22 @@ const props = withDefaults(
 );
 
 const SHAPES = {
-    command: '<path d=translate("core.frontend.icon.m6_6h4v4h6zm6_6v4_5a1")/>',
-    page: '<path d=translate("core.frontend.icon.m4_2_5h8a1_5")/>',
-    document: '<path d=translate("core.frontend.icon.m4_1_8h5_5l12_5_5v9_2h4v1_8zm9_5_1_8v5h3m6_8")/>',
-    report: '<path d=translate("core.frontend.icon.m5_5_2_5h5v2h")/>',
-    file: '<path d=translate("core.frontend.icon.m4_1_8h5_5l12_5_5v9_2h4v1_8zm9_5_1_8v5h3m7_8")/>',
+    command:
+        '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',
+    page: '<path d="M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5ZM2.5 5.5h11M5 8.5h6M5 11h3.5"/>',
+    document: '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M6 8.5h4M6 11h4"/>',
+    report: '<path d="M5.5 2.5h5v2h-5zM5.5 3.5H3.5v10.5h9V3.5h-2M6 9l1.4 1.4L10 7.8"/>',
+    file: '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M7 8.3 5.6 9.8 7 11.3M9.3 8.3l1.4 1.5-1.4 1.5"/>',
     "sidebar-collapse":
-        '<path d=translate("core.frontend.icon.m4_3h8a1_5_1_5_0_0_1_1_5_1_5v7a1_5_1_5_0_0_1_12_13h4a1_5_1_5_0")/>',
+        '<path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M11 6.3 9.3 8l1.7 1.7"/>',
     "sidebar-expand":
-        '<path d=translate("core.frontend.icon.m4_3h8a1_5_1_5_0_0_1_1_5_1_5v7a1_5_1_5_0_0_1_12_13h4a1_5_1_5_0")/>',
+        '<path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M9.3 6.3 11 8 9.3 9.7"/>',
     "sign-out": '<path d="M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5"/>',
-    keyboard: '<path d=translate("core.frontend.icon.m3_4h10a_5_5")/>',
+    keyboard:
+        '<path d="M3 4h10a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-7A.5.5 0 0 1 3 4ZM5 6.6h.01M7 6.6h.01M9 6.6h.01M11 6.6h.01M5.5 9.4h5"/>',
     sun: '<path d="M5.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1"/>',
     moon: '<path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6Z"/>',
-    monitor: '<path d=translate("core.frontend.icon.m2_5_3_5h11v7")/>',
+    monitor: '<path d="M2.5 3.5h11v7.5h-11zM6 13.5h4M8 11v2.5"/>',
     "account-caret": '<path d="M5.5 6 8 3.5 10.5 6M5.5 10 8 12.5 10.5 10"/>',
     home: '<path d="M2.5 7.5L8 2.75l5.5 4.75v6.25h-3.75v-4h-3.5v4H2.5V7.5Z"/>',
     todos: '<circle cx="8" cy="8" r="5.75"/><path d="M5.6 8.1l1.7 1.7 3.2-3.5"/>',
@@ -57,7 +58,7 @@ const SHAPES = {
     arrow: '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>',
     back: '<path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/>',
     caret: '<path d="M5 6.5l3 3 3-3"/>',
-    warn: '<path d=translate("core.frontend.icon.m8_2_6_14")/>',
+    warn: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1"/>',
     users: '<circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 13c.4-2.2 1.9-3.5 3.8-3.5s3.4 1.3 3.8 3.5"/><circle cx="11.2" cy="6" r="1.8"/><path d="M11 9.6c1.6 0 2.8 1.1 3.1 3"/>',
     userplus:
         '<circle cx="6.5" cy="5.5" r="2.4"/><path d="M2 13.2c.4-2.4 2.1-3.7 4.5-3.7s4.1 1.3 4.5 3.7M12.5 4.5v4M10.5 6.5h4"/>',
@@ -98,7 +99,7 @@ const SHAPES = {
     upload: '<path d="M8 10V2.5M5 5.5l3-3 3 3"/><path d="M3 11v2h10v-2"/>',
     columns: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M8 3v10"/>',
     rows: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 8h11"/>',
-    tab: '<path d=translate("core.frontend.icon.m2_5_5_5h11v13h")/>',
+    tab: '<path d="M2.5 5.5h11V13h-11zM2.5 5.5V3h5v2.5"/>',
     minimize: '<path d="M4 8h8"/>',
     dock: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M8 5.5V10M5.8 7.8 8 10l2.2-2.2"/>',
     pencil: '<path d="M10.6 2.8l2.6 2.6-7.4 7.4-3.3.7.7-3.3z"/><path d="M9.2 4.2l2.6 2.6"/>',
@@ -108,17 +109,17 @@ const SHAPES = {
     "dots-vertical":
         '<circle cx="8" cy="3.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="12.5" r="1.3" fill="currentColor" stroke="none"/>',
     bolt: '<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/>',
-    chip: '<rect x="4" y="4" width="8" height="8" rx="1.2"/><path d=translate("core.frontend.icon.m6_5_6_5h3v3h")/>',
+    chip: '<rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.5 6.5h3v3h-3zM6 1.8V4M10 1.8V4M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/>',
     ram: '<rect x="1.8" y="4.5" width="12.4" height="6" rx="1"/><path d="M4.5 6.6v1.8M7 6.6v1.8M9.5 6.6v1.8M12 6.6v1.8M4 10.5v1.8M8 10.5v1.8M12 10.5v1.8"/>',
     journal: '<rect x="3.5" y="1.8" width="9.5" height="12.4" rx="1.2"/><path d="M6 1.8v12.4M8.3 5h2.4M8.3 7.5h2.4"/>',
     knot: '<path d="M8 2.2c2.6 0 4 1.6 4 3.3S10.4 8 8 8 4 9.4 4 10.8s1.4 3 4 3 4-1.4 4-3-1.4-2.8-4-2.8-4-1.3-4-2.5 1.4-3.3 4-3.3Z"/>',
     reply: '<path d="M6.5 3.5 2.5 7.5l4 4"/><path d="M2.5 7.5h6.2a4.3 4.3 0 0 1 4.3 4.3v.7"/>',
     smile: '<circle cx="8" cy="8" r="5.75"/><path d="M5.6 9.4a2.9 2.9 0 0 0 4.8 0"/><path d="M6 6.4v.1M10 6.4v.1"/>',
-    pin: '<path d=translate("core.frontend.icon.m6_2_5h4l_6")/>',
+    pin: '<path d="M6 2.5h4l-.6 3.4 2.1 2.1H4.5l2.1-2.1ZM8 8v5.5"/>',
     term: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/>',
     question:
         '<circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3"/><path d="M8 11.2v.1"/>',
-    warning: '<path d=translate("core.frontend.icon.m8_2_6_14") stroke-linejoin="round"/>',
+    warning: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1" stroke-linejoin="round"/>',
     alert: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8v3.8M8 11v.1"/>',
     book: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
@@ -129,13 +130,13 @@ const SHAPES = {
     refresh:
         '<path d="M13.5 7a5.6 5.6 0 0 0-9.6-2.8L2.5 6M2.5 2.5V6H6M2.5 9a5.6 5.6 0 0 0 9.6 2.8l1.4-1.8M13.5 13.5V10H10"/>',
     github: '<g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g>',
-    bulb: '<path d=translate("core.frontend.icon.m8_2_2a3_3")/>',
+    bulb: '<path d="M8 2.2a3.3 3.3 0 0 0-3.3 3.3c0 1.2.6 2 1.2 2.7.4.5.6 1 .6 1.6h3c0-.6.2-1.1.6-1.6.6-.7 1.2-1.5 1.2-2.7A3.3 3.3 0 0 0 8 2.2ZM6.5 12.2h3M7 14h2"/>',
     clock: '<path d="M2.6 8a5.4 5.4 0 1 0 1.6-3.8"/><path d="M2.4 2.6v2.6H5"/><path d="M8 5.2V8l1.9 1.3"/>',
     copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
     attach: '<path d="M12.6 7.6 8 12.2a3 3 0 0 1-4.2-4.2l4.9-4.9a2 2 0 0 1 2.8 2.8L6.6 10.8a1 1 0 0 1-1.4-1.4L9.6 5"/>',
     send: '<path d="M8 13V3.5M4 7.2 8 3.2l4 4"/>',
     filter: '<path d="M2.5 3.5h11L9.2 8.6v4.2l-2.4 1.2V8.6z"/>',
-    records: '<path d=translate("core.frontend.icon.m2_5_2_5h4")/>',
+    records: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
 } as const;
 
 // ----------[ Computed ]----------

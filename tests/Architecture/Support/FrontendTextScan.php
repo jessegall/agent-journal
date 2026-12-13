@@ -12,6 +12,11 @@ namespace Tests\Architecture\Support;
 final class FrontendTextScan
 {
     /**
+     * A word of two letters or more that no digit or letter touches, which drawing data such as M2.5 2.5h4 never holds.
+     */
+    public const string WHOLE_WORD = '/(?<![\p{L}\d.])\p{L}{2,}(?![\p{L}\d])/u';
+
+    /**
      * The attributes and script keys whose value a user reads.
      */
     public const string LABEL_KEYS = 'title|label|placeholder|aria-label|alt|description|heading|hint|aside|message|summary|empty-text|confirm-label|text|send-label|confirmation|guided-way';
@@ -83,7 +88,7 @@ final class FrontendTextScan
     {
         $words = trim((string) preg_replace('/\{\{.*?\}\}/s', '', $text));
 
-        if (preg_match('/\p{L}{2,}/u', $words) !== 1) {
+        if (preg_match(self::WHOLE_WORD, $words) !== 1) {
             return false;
         }
 
