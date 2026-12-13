@@ -6,6 +6,7 @@ namespace App\Http\RecordCards;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordCardData;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\RecordCard;
 use Illuminate\Contracts\Container\Container;
 
@@ -55,7 +56,9 @@ final readonly class RecordCardReader
         $cards = [];
 
         foreach ($this->container->make($class)->cardsOf($recordIds) as $recordId => $card) {
-            $cards[new RecordReference($type, $recordId)->toText()] = $card;
+            $reference = new RecordReference($type, $recordId);
+
+            $cards[$reference->toText()] = $card->withContextMenu(RecordMenu::markOfReference($reference));
         }
 
         return $cards;

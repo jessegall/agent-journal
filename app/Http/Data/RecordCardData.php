@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use App\Http\Enums\RecordCardStatus;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * card with a part of its own under the title extends it and names the component that draws that part.
  */
 #[TypeScript]
-class RecordCardData extends JournalData
+class RecordCardData extends JournalData implements Contextual
 {
     public function __construct(
         public readonly string $label,
@@ -25,5 +26,14 @@ class RecordCardData extends JournalData
         public readonly RecordCardStatus $status,
         public readonly string $href,
         public readonly PageComponentData|Optional $body = new Optional(),
+        public readonly string|null $contextMenu = null,
     ) {}
+
+    /**
+     * The card with the mark of its record's menu.
+     */
+    public function withContextMenu(string $mark): static
+    {
+        return clone ($this, ['contextMenu' => $mark]);
+    }
 }

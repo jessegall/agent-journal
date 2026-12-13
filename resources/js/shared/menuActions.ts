@@ -16,12 +16,16 @@ export type MenuCapability<T> = { readonly name: string; readonly lent?: T };
 /** One capability with what the component lends for it. */
 export type MenuCapabilityEntry = { capability: MenuCapability<unknown>; adapter: unknown };
 
-/** What a component binds to its menu: the menu's key and subject, what it lends, and the menu when the page holds it. */
+/**
+ * What a component binds to its menu: the menu's key and subject, what it lends, the menu when the page holds it, and the
+ * version of its record, whose change closes an open menu.
+ */
 export type MenuBindingInput = {
     key: string;
     subject: string;
     capabilities?: readonly MenuCapabilityEntry[];
     menu?: MenuData | null;
+    version?: string;
 };
 
 /** The actions of the page a menu runs a page action through. */

@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\RecordCardStatus;
+use App\Http\Menus\RecordMenu;
 use App\Http\RecordCards\Exceptions\RecordCardRefused;
 use App\Http\RecordCards\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
@@ -39,6 +40,7 @@ final class RecordCardReaderTest extends EngineTestCase
         $this->assertInstanceOf(QuestionCardData::class, $cards[$open->toText()]);
         $this->assertSame(RecordCardStatus::Waiting, $cards[$open->toText()]->status);
         $this->assertSame(RecordCardStatus::Ended, $cards[$settled->toText()]->status);
+        $this->assertSame(RecordMenu::markOfReference($open), $cards[$open->toText()]->contextMenu);
     }
 
     public function test_a_record_that_is_gone_and_one_of_a_type_without_a_card_have_none(): void

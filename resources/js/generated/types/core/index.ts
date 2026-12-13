@@ -823,6 +823,7 @@ readonly badge: ReaderStateData,
 readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
+readonly contextMenu: string | null,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordFileChangesData = {

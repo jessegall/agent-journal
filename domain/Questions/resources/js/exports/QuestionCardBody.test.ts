@@ -21,6 +21,7 @@ const card = {
     context: "Postgres or SQLite.",
     answer: null,
     answerUrl: "/actions/AnswerQuestionCommand/q1",
+    contextMenu: "record/question:q1",
 };
 
 describe("QuestionCardBody", () => {
