@@ -38,6 +38,7 @@ main() {
     write_environment "$folder" "$port"
     write_credentials_key
     start_services
+    migrate_database
     wait_for_install "http://127.0.0.1:$port"
     write_installed_commit "$commit"
     print_address "http://localhost:$port" "$folder"
@@ -152,6 +153,12 @@ place_release() {
 start_services() {
     echo "Building and starting the journal; the first build takes a while"
     docker compose up -d --build || fail "The journal did not start: read why with docker compose logs."
+}
+
+# A fresh database gets its tables before the first page is asked for.
+migrate_database() {
+    echo "Preparing the database"
+    docker compose exec -T app php artisan migrate --force || fail "The database could not be prepared: read why with docker compose logs app."
 }
 
 wait_for_install() {

@@ -192,7 +192,9 @@ final readonly class DockerClient
             'stderr' => 1,
         ];
 
-        return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+        $body = $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+
+        return DockerLogText::of($body);
     }
 
     /**

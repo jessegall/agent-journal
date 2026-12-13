@@ -17,6 +17,8 @@ final class InstallScriptTest extends TestCase
 {
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --build';
 
+    private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
+
     private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
 
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
@@ -54,7 +56,11 @@ final class InstallScriptTest extends TestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
-        $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
+        $start = array_search(self::SAMPLE_COMPOSE_UP_D, $docker->calls(), true);
+        $migration = array_search(self::SAMPLE_COMPOSE_MIGRATE, $docker->calls(), true);
+
+        $this->assertIsInt($start);
+        $this->assertGreaterThan($start, $migration);
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }

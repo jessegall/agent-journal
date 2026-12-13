@@ -36,7 +36,9 @@ use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
@@ -160,9 +162,20 @@ final class EngineServiceProvider extends ServiceProvider
 
         foreach ($this->app->make(DomainRegistry::class)->providing(ScheduledJobProvider::class) as $domain) {
             foreach ($domain->scheduledJobs() as $job) {
-                $schedule->job($job->job)->cron("*/{$job->minutes} * * * *")->name($job->job);
+                $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->job])->cron("*/{$job->minutes} * * * *")->name($job->job);
             }
         }
+    }
+
+    /**
+     * Sends a domain's scheduled job to the queue through the job dispatcher, as the command bus sends every job; Laravel's
+     * own scheduled job reads queue settings the journal's jobs do not have.
+     *
+     * @param  class-string<ShouldQueue>  $job
+     */
+    private function dispatchScheduledJob(QueueingDispatcher $jobs, string $job): void
+    {
+        $jobs->dispatch($this->app->make($job));
     }
 
     /**

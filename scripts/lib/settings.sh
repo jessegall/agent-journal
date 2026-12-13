@@ -7,11 +7,6 @@ read_setting() {
     sed -n "s/^$1=//p" .env | tail -n 1
 }
 
-# The option that turns on the arrangement's services: a contained installation also runs the contained profile.
-compose_profiles() {
-    [ "$(read_setting AGENTS_ARRANGEMENT)" != contained ] || echo "--profile contained"
-}
-
 # Writes a setting into .env, replacing the line that sets it or adding one; the value never shows in a program's
 # arguments, and .env keeps its owner and mode.
 set_setting() {

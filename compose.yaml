@@ -6,7 +6,6 @@ x-journal-environment: &journal-environment
     # Every port the journal listens on is in its own range from 54700: the web server 54700, Reverb 54705 and the
     # app 54706, set here over any older .env.
     REVERB_PORT: "54705"
-    # Where agents run (doc 61): local on this machine, or contained in the agent daemon's containers.
 
 x-worker-environment: &worker-environment
     <<: *journal-environment
@@ -276,7 +275,6 @@ services:
     agent-docker:
         labels:
             journal.role: Agent daemon
-        profiles: [contained]
         restart: unless-stopped
         image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
         runtime: ${AGENT_DAEMON_RUNTIME:-runc}
