@@ -31,8 +31,6 @@ final class CreateDockItemData extends JournalData
     {
         $record = Container::getInstance()->make(RecordTypeRegistry::class)->referenceOf($request->string('record')->toString());
 
-        return self::validateAndCreate([
-            'record' => $record->toText(),
-        ]);
+        return self::validateAndCreate(['record' => $record->toText()]);
     }
 }

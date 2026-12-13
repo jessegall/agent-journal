@@ -21,11 +21,13 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
+use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
@@ -43,6 +45,8 @@ use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\ScriptChatPage;
 use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
+use Domain\Chat\Listeners\CloseDeletedDocument;
+use Domain\Chat\Listeners\DockCreatedDocument;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -62,6 +66,9 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Events\DocumentCreated;
+use Domain\Documents\Events\DocumentDeleted;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\Events\QuestionAnswered;
@@ -89,6 +96,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             optional: [
                 QuestionsDomain::class,
                 ScriptsDomain::class,
+                DocumentsDomain::class,
             ],
         );
     }
@@ -113,6 +121,8 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             PinDockItemCommand::class,
             UnpinDockItemCommand::class,
             CloseDockItemCommand::class,
+            OfferDockItemCommand::class,
+            CloseDockItemsCommand::class,
         ];
     }
 
@@ -161,6 +171,12 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             QuestionAnswered::class => [
                 WriteQuestionAnswer::class,
+            ],
+            DocumentCreated::class => [
+                DockCreatedDocument::class,
+            ],
+            DocumentDeleted::class => [
+                CloseDeletedDocument::class,
             ],
         ];
     }

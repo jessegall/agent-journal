@@ -28,7 +28,9 @@ use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -57,6 +59,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withRevisionCount()
  *
  * @mixin \Eloquent
  */
@@ -230,5 +233,18 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public function recordActions(): RecordActionsData
     {
         return DocumentActionsData::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Counts each document's revisions into revisions_count.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withRevisionCount(Builder $query): void
+    {
+        $query->withCount('revisions');
     }
 }

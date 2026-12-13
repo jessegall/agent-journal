@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Card ]----------
+
+    'card.from_document.label' => 'Document :number',
+    'card.from_document.revision' => 'Revision :number',
+
     // ----------[ Action ]----------
 
     'action.label.reopen' => 'Reopen',

@@ -10,9 +10,11 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
@@ -22,7 +24,7 @@ use Override;
 /**
  * The Documents domain: lasting knowledge about the project, revised and referred to later.
  */
-final readonly class DocumentsDomain implements Domain
+final readonly class DocumentsDomain implements Domain, RecordCardProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -112,5 +114,13 @@ final readonly class DocumentsDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function recordCards(): array
+    {
+        return [
+            DocumentCard::class,
+        ];
     }
 }

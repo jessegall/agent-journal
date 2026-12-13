@@ -42,11 +42,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->assertTrue($newest['isAtEnd']);
         $expected = self::messageTexts(self::MESSAGE_COUNT);
-        $actual = array_column([
-            ...$oldest['items'],
-            ...$older['items'],
-            ...$newest['items'],
-        ], 'text');
+        $actual = array_column([...$oldest['items'], ...$older['items'], ...$newest['items']], 'text');
 
         $this->assertSame($expected, $actual);
 

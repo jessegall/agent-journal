@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\OfferDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
@@ -46,6 +47,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -99,10 +101,8 @@ final class DockItem extends RootModel
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
      * @return self
      */
-    public static function create(Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems, array $markInboxIds): self
+    public static function create(Inbox $inbox, CreateDockItemData $data, array $openItems, array $markInboxIds): self
     {
-        $inbox->assertMember($actor);
-
         $record = RecordReference::fromText($data->record);
 
         self::assertBoundTo($record, $inbox->id, $markInboxIds);
@@ -124,6 +124,19 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Closes the card because its record ended or is gone, also when it is pinned or waits.
+     */
+    public function closeForRecord(): void
+    {
+        $this->closed_at = new Some(now()->toIso8601String());
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+    }
 
     /**
      * Shows a closed card again, making room among the inbox's open cards; a card that shows stays where it is.
@@ -311,6 +324,35 @@ final class DockItem extends RootModel
     // ----------[ Queries ]----------
 
     /**
+     * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
+     * or would push out a pinned or waiting card.
+     *
+     * @param  Option<self>  $existing  the record's card in the inbox, open or closed
+     * @param  array<int, self>  $openItems  the inbox's open cards
+     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @return bool
+     */
+    public static function isOfferedIn(string $inboxId, OfferDockItemData $data, Option $existing, array $openItems, array $markInboxIds): bool
+    {
+        $record = RecordReference::fromText($data->record);
+
+        return $existing->isEmpty() && self::isDockableIn($record, $inboxId, $markInboxIds) && self::hasSpaceAmong($openItems);
+    }
+
+    /**
+     * Whether one more card fits among the open ones: fewer than six, or one that may leave.
+     *
+     * @param  array<int, self>  $openItems
+     * @return bool
+     */
+    public static function hasSpaceAmong(array $openItems): bool
+    {
+        $isFull = count($openItems) >= self::MAX_OPEN;
+
+        return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
+    }
+
+    /**
      * Whether the record may be docked in the inbox: a question or a command only in a chat that holds its mark.
      *
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
@@ -345,6 +387,17 @@ final class DockItem extends RootModel
     protected function inShownOrder(Builder $query): void
     {
         $query->orderBy('shown_at')->orderBy('id');
+    }
+
+    /**
+     * The open cards of a record, in every inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openOfRecord(Builder $query, RecordReference $record): void
+    {
+        $query->where('record', $record->toText())->whereNull('closed_at');
     }
 
     /**

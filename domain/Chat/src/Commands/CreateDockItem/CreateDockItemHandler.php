@@ -49,7 +49,9 @@ final readonly class CreateDockItemHandler extends CommandHandler
         $record = RecordReference::fromText($data->record);
         $markInboxIds = ChatMark::query()->ofRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
-        return DockItem::create($inbox, $actor, $data, $openItems, $markInboxIds);
+        $inbox->assertMember($actor);
+
+        return DockItem::create($inbox, $data, $openItems, $markInboxIds);
     }
 
     /**
