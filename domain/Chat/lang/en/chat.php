@@ -3,6 +3,16 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Dock Form ]----------
+
+    'dock_form.chat_label' => 'Chat',
+    'dock_form.label' => 'Dock in chat',
+    'dock_form.no_chats' => 'You have no chats yet.',
+
+    // ----------[ Dock Item ]----------
+
+    'dock_item.created_notice' => 'Docked in :chat.',
+
     // ----------[ Dock ]----------
 
     'dock.close_label' => 'Close',

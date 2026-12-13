@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -38,7 +39,9 @@ use PhpOption\Some;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
@@ -204,6 +207,18 @@ final class DockItem extends RootModel
         return DockItemResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The chat the record is docked in.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -213,11 +228,7 @@ final class DockItem extends RootModel
      */
     private static function assertBoundTo(RecordReference $record, string $inboxId, array $markInboxIds): void
     {
-        $isBound = in_array($record->type, self::CHAT_BOUND_TYPES, true);
-
-        $isElsewhere = $isBound && ! in_array($inboxId, $markInboxIds, true);
-
-        if ($isElsewhere) {
+        if (! self::isDockableIn($record, $inboxId, $markInboxIds)) {
             throw DockItemRefused::wrongChat();
         }
     }
@@ -295,6 +306,21 @@ final class DockItem extends RootModel
     private static function compareShownTimes(self $first, self $second): int
     {
         return $first->shown_at <=> $second->shown_at;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * Whether the record may be docked in the inbox: a question or a command only in a chat that holds its mark.
+     *
+     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @return bool
+     */
+    public static function isDockableIn(RecordReference $record, string $inboxId, array $markInboxIds): bool
+    {
+        $isBound = in_array($record->type, self::CHAT_BOUND_TYPES, true);
+
+        return ! $isBound || in_array($inboxId, $markInboxIds, true);
     }
 
     // ----------[ Scopes ]----------

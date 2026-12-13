@@ -49,6 +49,17 @@ final class RecordCardRegistry
     }
 
     /**
+     * Whether records of the class have a card.
+     *
+     * @param  class-string  $recordClass
+     * @return bool
+     */
+    public function hasCard(string $recordClass): bool
+    {
+        return array_key_exists($recordClass, $this->cards);
+    }
+
+    /**
      * The event groups that change what any card shows, each once.
      *
      * @return list<class-string>

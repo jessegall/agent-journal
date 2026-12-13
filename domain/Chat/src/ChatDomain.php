@@ -18,6 +18,7 @@ use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
+use App\Http\Menus\Contracts\MenuAdditionProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -29,6 +30,7 @@ use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
+use Domain\Chat\Http\Menus\DockMenuAddition;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
@@ -67,7 +69,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain
+final readonly class ChatDomain implements ContextMenuProvider, Domain, MenuAdditionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -221,6 +223,14 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain
             FileMenu::class,
             ChangedFileMenu::class,
             TerminalCommandMenu::class,
+        ];
+    }
+
+    #[Override]
+    public function menuAdditions(): array
+    {
+        return [
+            DockMenuAddition::class,
         ];
     }
 

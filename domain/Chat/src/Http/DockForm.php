@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http;
+
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\CreationOptionData;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+
+/**
+ * The form that docks a record in one of the viewer's chats.
+ */
+final class DockForm
+{
+    public const string DIALOG = 'chat.dock';
+
+    /**
+     * The form for the record, with one chat to choose, the first chosen.
+     *
+     * @param  non-empty-list<CreationOptionData>  $chats
+     * @return CreationFormData
+     */
+    public static function forRecord(string $record, array $chats): CreationFormData
+    {
+        $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
+        $label = __('chat.dock_form.label');
+        $firstChat = $chats[0]->value;
+        $fields = [CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, $firstChat)];
+
+        return CreationFormData::of(self::DIALOG, $label, $fields, $label, $url);
+    }
+}
