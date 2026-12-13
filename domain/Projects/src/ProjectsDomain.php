@@ -20,6 +20,8 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
+use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -73,6 +75,8 @@ final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, Set
             UpdateStorageOperationCommand::class,
             RequestFolderAccessCommand::class,
             CancelFolderAccessCommand::class,
+            ReconnectProjectStorageCommand::class,
+            KeepProjectLinkFilesCommand::class,
         ];
     }
 

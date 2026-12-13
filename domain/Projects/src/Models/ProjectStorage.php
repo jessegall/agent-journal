@@ -131,7 +131,28 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Waits until the agents' Docker is given this folder.
+     * Takes the folder at that path in place of the one that went missing or changed, not yet inspected. Raises the event for
+     * it.
+     */
+    public function reconnect(Project $project, string $folder): void
+    {
+        $this->assertReconnectable();
+
+        $this->location = $folder;
+        $this->status = ProjectStorageStatus::NotChecked;
+        $this->identity = None::create();
+        $this->note = '';
+        $this->free_bytes = None::create();
+        $this->total_bytes = None::create();
+        $this->checked_at = None::create();
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Writes down that the folder waits until the server gave the agents' Docker access to it. Raises the event for it.
      */
     public function awaitAccess(Project $project): void
     {
@@ -239,6 +260,16 @@ final class ProjectStorage extends ChildModel
     {
         if (! $this->awaitsAccess()) {
             throw ProjectRefused::accessGiven();
+        }
+    }
+
+    /**
+     * Refuses a folder that has not gone missing, changed or been refused.
+     */
+    public function assertReconnectable(): void
+    {
+        if (! $this->status->isReconnectable()) {
+            throw ProjectRefused::notReconnectable();
         }
     }
 }

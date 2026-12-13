@@ -22,9 +22,8 @@ final readonly class PageCommandInput implements CommandInput
     public function __construct(private Request $request) {}
 
     /**
-     * The record for the command's target, which is a choice of the form or the one the address names, or the value an Option
-     * takes; a command that needs any other is not found, as
-     * no action fills it.
+     * The record for the command's target, which is a choice of the form or the one the address names, the value an Option
+     * takes, or the id of another record the action names.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -34,12 +33,24 @@ final readonly class PageCommandInput implements CommandInput
         }
 
         if (! $parameter->hasAttribute(Target::class)) {
-            throw new NotFoundHttpException();
+            return $this->sentIdOf($parameter);
         }
 
         $chosen = $this->request->string(ToolCommandInput::argumentOf($parameter->name()))->toString();
 
         return Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
+    }
+
+    /**
+     * The id of another record the action names by the value of that name, such as storage for storageId; an action that
+     * names none is not found.
+     */
+    private function sentIdOf(ReflectedParameter $parameter): string
+    {
+        $name = ToolCommandInput::argumentOf($parameter->name());
+        $sent = $this->request->string($name)->toString();
+
+        return Option::fromValue($sent, '')->getOrThrow(new NotFoundHttpException());
     }
 
     /**

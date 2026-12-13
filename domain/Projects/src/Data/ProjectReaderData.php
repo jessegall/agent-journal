@@ -11,12 +11,15 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Number;
+use PhpOption\Option;
 
 /**
  * A project as the reader beside its list shows it, built from the model.
  */
 final class ProjectReaderData extends RecordReaderData
 {
+    private const string ACCESS_LINE = './scripts/folder-access.sh';
+
     /**
      * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
      * folder it is linked to.
@@ -31,15 +34,27 @@ final class ProjectReaderData extends RecordReaderData
             ->withFieldWhenSet(__('projects.reader_link_line'), $line)
             ->withFieldWhenSet(__('projects.reader_linked_folder'), $linkedFolder);
 
-        $reader = self::withFilesOf($project, $reader);
-
-        $reader = self::withReportOf($project, $reader);
+        $reader = self::withFoldersOf($project, $reader);
 
         foreach ($project->linkStatus() as $status) {
             $reader = $reader->withState($status->label(), $status->tone());
         }
 
         return $reader;
+    }
+
+    /**
+     * The reader with the project's files, the line to run on the server, where agents work and the link's report.
+     */
+    private static function withFoldersOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        $reader = self::withFilesOf($project, $reader);
+
+        $reader = self::withAccessLineOf($project, $reader);
+
+        $reader = self::withAgentWorkOf($project, $reader);
+
+        return self::withReportOf($project, $reader);
     }
 
     /**
@@ -53,22 +68,96 @@ final class ProjectReaderData extends RecordReaderData
             return $reader;
         }
 
-        $lines = $storages->map(self::lineOf(...))->values()->all();
+        $link = $project->findLink();
+        $lines = $storages->map(static fn (ProjectStorage $storage): ReaderLineData => self::lineOf($storage, $link))->values()->all();
 
         return $reader->withSection(__('projects.reader.files'), $lines);
     }
 
     /**
-     * Where the storage is, with what the last inspection found of it and of its disk.
+     * Where the storage is and on which machine, with what the last inspection found of it and of its disk.
+     *
+     * @param  Option<ProjectLink>  $link
+     * @return ReaderLineData
      */
-    private static function lineOf(ProjectStorage $storage): ReaderLineData
+    private static function lineOf(ProjectStorage $storage, Option $link): ReaderLineData
     {
         $note = __('projects.reader.storage_note', [
             'status' => $storage->status->label(),
             'space' => self::spaceOf($storage),
+            'machine' => self::machineNameOf($storage, $link),
         ]);
 
-        return ReaderLineData::from(['text' => $storage->location, 'note' => $note]);
+        return ReaderLineData::from(['text' => $storage->location, 'note' => trim("{$note} {$storage->note}")]);
+    }
+
+    /**
+     * The machine that holds the storage: the machine of the link for its folder, else this server.
+     *
+     * @param  Option<ProjectLink>  $link
+     * @return string
+     */
+    private static function machineNameOf(ProjectStorage $storage, Option $link): string
+    {
+        $machine = $link->filter(static fn (ProjectLink $linked): bool => $linked->folder->getOrElse('') === $storage->location)->flatMap(self::machineOf(...));
+
+        return $machine->map(self::onMachine(...))->getOrElse(__('projects.reader.on_server'));
+    }
+
+    /**
+     * The words for a folder on that machine.
+     */
+    private static function onMachine(string $machine): string
+    {
+        return __('projects.reader.on_machine', ['machine' => $machine]);
+    }
+
+    /**
+     * The machine a confirmed link's folder is on.
+     *
+     * @return Option<string>
+     */
+    private static function machineOf(ProjectLink $link): Option
+    {
+        return $link->machine;
+    }
+
+    /**
+     * The reader with the line to run on the server while a folder waits for access there.
+     */
+    private static function withAccessLineOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        $isWaiting = $project->allStorages()->contains(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess());
+
+        if (! $isWaiting) {
+            return $reader;
+        }
+
+        return $reader->withField(__('projects.reader.run_on_server'), self::ACCESS_LINE);
+    }
+
+    /**
+     * The reader with where agents work on a linked folder: through a program on its machine, or the server, which needs a
+     * repository it can reach or files you send.
+     */
+    private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        foreach ($project->findLink()->filter(self::isLinked(...)) as $link) {
+            $machine = $link->machine->getOrElse('');
+            $text = $link->keeps_files ? __('projects.reader.kept_on_machine', ['machine' => $machine]) : __('projects.reader.server_needs_files');
+
+            return $reader->withField(__('projects.reader.agents'), $text);
+        }
+
+        return $reader;
+    }
+
+    /**
+     * Whether the link is linked to a folder.
+     */
+    private static function isLinked(ProjectLink $link): bool
+    {
+        return $link->status === ProjectLinkStatus::Linked;
     }
 
     /**

@@ -62,4 +62,20 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.access_given', __('projects.refused.access_given'));
     }
+
+    /**
+     * A folder that is where it should be is reconnected.
+     */
+    public static function notReconnectable(): self
+    {
+        return new self('project.not_reconnectable', __('projects.refused.not_reconnectable'));
+    }
+
+    /**
+     * Files are kept on a machine before a folder there is linked.
+     */
+    public static function notLinked(): self
+    {
+        return new self('project.not_linked', __('projects.refused.not_linked'));
+    }
 }

@@ -8,7 +8,7 @@ return [
     'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
     'actions.deleted' => 'Project deleted.',
     'actions.label' => 'New project',
-    'actions.link' => 'Link a folder',
+    'actions.link' => 'Link a folder on your computer',
     'actions.link_submit' => 'Make the link line',
     'actions.check_files' => 'Check files',
     'actions.checking_files' => 'Checking the files.',
@@ -18,6 +18,16 @@ return [
     'actions.cancel_folder' => 'Cancel',
     'actions.folder_confirmed' => 'The folder is linked.',
     'actions.folder_cancelled' => 'The folder was not linked.',
+    'actions.connect' => 'Connect a folder',
+    'actions.connect_submit' => 'Connect',
+    'actions.folder_label' => 'Folder on the server',
+    'actions.folder_placeholder' => '/srv/projects/atlas',
+    'actions.cancel_access' => 'Cancel the folder request',
+    'actions.access_cancelled' => 'The folder request is cancelled.',
+    'actions.reconnect' => 'Reconnect',
+    'actions.reconnect_submit' => 'Reconnect',
+    'actions.keep_files' => 'Keep files on this computer',
+    'actions.files_kept' => 'The files stay on your computer.',
 
     // ----------[ Controllers ]----------
 
@@ -130,6 +140,8 @@ return [
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
     'refused.nothing_reported' => 'No folder waits for your confirmation.',
     'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
+    'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
+    'refused.not_linked' => 'No folder on your computer is linked yet.',
 
     // ----------[ Resource ]----------
 
@@ -162,12 +174,18 @@ return [
     // ----------[ Reader ]----------
 
     'reader.files' => 'Files',
-    'reader.storage_note' => ':status · :space',
+    'reader.storage_note' => ':machine · :status · :space',
     'reader.space' => ':free free of :total',
     'reader.space_unknown' => 'free space unknown',
     'reader.reported_machine' => 'Computer',
     'reader.reported_folder' => 'Reported folder',
     'reader.reported_journal' => 'Journal',
+    'reader.on_server' => 'On this server',
+    'reader.on_machine' => 'On :machine',
+    'reader.run_on_server' => 'Run this on the server',
+    'reader.agents' => 'Agents',
+    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a program in your terminal there.',
+    'reader.server_needs_files' => 'An agent on the server cannot reach this folder. It needs a repository it can reach, or files you send.',
 
     // ----------[ Unknown Volume ]----------
 

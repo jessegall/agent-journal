@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
+use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
+use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectStorage;
 
 /**
  * A project's actions, in its list item's menu and on its page, built from the model.
@@ -22,8 +30,12 @@ final class ProjectActionsData extends RecordActionsData
 {
     private const string LINK_DIALOG = 'projects.link';
 
+    private const string CONNECT_DIALOG = 'projects.connect';
+
+    private const string RECONNECT_DIALOG = 'projects.reconnect.';
+
     /**
-     * Linking a folder of the user's machine to the project, then deleting it.
+     * Connecting a folder of the server or linking one of the user's machine, the actions on its folders, then deleting it.
      */
     public static function fromProject(Project $project): self
     {
@@ -34,9 +46,66 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.checking_files'),
         ]);
 
-        return self::of(self::filesActionsOf($project, $inspection))
-            ->withForm(__('projects.actions.link'), $link)
-            ->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
+        $actions = self::of(self::filesActionsOf($project, $inspection))
+            ->withForm(__('projects.actions.connect'), self::connectFormOf($project))
+            ->withForm(__('projects.actions.link'), $link);
+
+        $actions = self::withStorageActionsOf($project, $actions);
+
+        return $actions->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
+    }
+
+    /**
+     * The actions with Cancel for each folder that waits for access, and Reconnect for each that went missing, changed or was
+     * refused.
+     */
+    private static function withStorageActionsOf(Project $project, self $actions): self
+    {
+        foreach ($project->allStorages() as $storage) {
+            if ($storage->awaitsAccess()) {
+                $actions = $actions->withAction(self::cancelActionOf($project, $storage));
+            }
+
+            if ($storage->status->isReconnectable()) {
+                $actions = $actions->withForm(__('projects.actions.reconnect'), self::reconnectFormOf($project, $storage));
+            }
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The form that connects a folder of the server to the project.
+     */
+    private static function connectFormOf(Project $project): CreationFormData
+    {
+        $url = ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id);
+        $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), __('projects.actions.folder_placeholder'));
+
+        return CreationFormData::of(self::CONNECT_DIALOG, __('projects.actions.connect'), [$field], __('projects.actions.connect_submit'), $url);
+    }
+
+    /**
+     * Cancelling the request for access to a folder.
+     */
+    private static function cancelActionOf(Project $project, ProjectStorage $storage): PageActionData
+    {
+        return PageActionData::ofCommand(__('projects.actions.cancel_access'), CancelFolderAccessCommand::class, $project->id, [
+            'storage' => $storage->id,
+            'notice' => __('projects.actions.access_cancelled'),
+        ]);
+    }
+
+    /**
+     * The form that takes a folder again, filled with the path it had.
+     */
+    private static function reconnectFormOf(Project $project, ProjectStorage $storage): CreationFormData
+    {
+        $url = ReaderActionAddress::of(ReconnectProjectStorageCommand::class, $project->id, ['storage' => $storage->id]);
+        $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), $storage->location, $storage->location);
+        $dialog = self::RECONNECT_DIALOG.$storage->id;
+
+        return CreationFormData::of($dialog, __('projects.actions.reconnect'), [$field], __('projects.actions.reconnect_submit'), $url);
     }
 
     /**
@@ -69,6 +138,17 @@ final class ProjectActionsData extends RecordActionsData
                     'notice' => __('projects.actions.folder_cancelled'),
                 ]),
                 $inspection,
+            ];
+        }
+
+        $isLinkedHere = $project->findLink()->filter(static fn (ProjectLink $link): bool => $link->status === ProjectLinkStatus::Linked && ! $link->keeps_files)->isDefined();
+
+        if ($isLinkedHere) {
+            return [
+                $inspection,
+                PageActionData::ofCommand(__('projects.actions.keep_files'), KeepProjectLinkFilesCommand::class, $project->id, [
+                    'notice' => __('projects.actions.files_kept'),
+                ]),
             ];
         }
 

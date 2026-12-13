@@ -30,4 +30,12 @@ enum ProjectStorageStatus: string
             self::Refused => __('projects.storage_status.label.refused'),
         };
     }
+
+    /**
+     * Whether the owner may give the folder again: after it went missing, changed or was refused.
+     */
+    public function isReconnectable(): bool
+    {
+        return in_array($this, [self::Missing, self::Changed, self::Refused], true);
+    }
 }

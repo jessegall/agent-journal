@@ -249,15 +249,37 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Writes down a folder of the owner's server that waits for the agents' Docker to be given it.
+     * Writes a new folder of the project down, not yet inspected.
      */
-    public function requestFolderAccess(string $folder): ProjectStorage
+    public function connectFolder(string $folder): ProjectStorage
     {
         $storage = $this->createStorage(StorageType::Folder, $folder);
 
-        $storage->awaitAccess($this);
+        $this->raise(new ProjectStorageUpdated($this->id, $this->number));
 
         return $storage;
+    }
+
+    /**
+     * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew.
+     */
+    public function reconnectStorage(string $storageId, string $folder): ProjectStorage
+    {
+        $storage = $this->getStorage($storageId);
+
+        $storage->reconnect($this, $folder);
+
+        return $storage;
+    }
+
+    /**
+     * Keeps the linked folder's files on the machine of the link, where agents work through a program in a terminal there.
+     */
+    public function keepLinkedFiles(): void
+    {
+        $this->assertHasLink();
+
+        $this->getLink()->keepFiles($this);
     }
 
     /**

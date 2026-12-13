@@ -14,7 +14,7 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderInspector;
-use Illuminate\Container\Attributes\Config;
+use Domain\Projects\Support\SharedProjectsFolder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use PhpOption\None;
 
@@ -33,7 +33,7 @@ final class InspectFolder implements BusMessage, ShouldQueue
     /**
      * Checks the folder; a project or folder that is gone is left alone.
      */
-    public function handle(FolderInspector $inspector, CommandBus $commands, #[Config('journal.projects.host_folder')] string|null $sharedFolder = null): void
+    public function handle(FolderInspector $inspector, CommandBus $commands, SharedProjectsFolder $sharedFolder): void
     {
         foreach (Project::findById($this->projectId) as $project) {
             $storage = $project->allStorages()->firstWhere('id', $this->storageId);
@@ -50,11 +50,9 @@ final class InspectFolder implements BusMessage, ShouldQueue
     /**
      * Where the agents' Docker finds the folder: as it is inside the shared projects folder, or else where it was given.
      */
-    private static function sourceOf(ProjectStorage $storage, string|null $sharedFolder = null): string
+    private static function sourceOf(ProjectStorage $storage, SharedProjectsFolder $sharedFolder): string
     {
-        $isShared = $sharedFolder !== null && $sharedFolder !== '' && str_starts_with($storage->location, "{$sharedFolder}/");
-
-        if ($isShared) {
+        if ($sharedFolder->contains($storage->location)) {
             return $storage->location;
         }
 

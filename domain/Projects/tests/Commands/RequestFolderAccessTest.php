@@ -9,7 +9,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Bus;
 
 #[Tests(RequestFolderAccessCommand::class)]
 final class RequestFolderAccessTest extends EngineTestCase
@@ -37,5 +39,25 @@ final class RequestFolderAccessTest extends EngineTestCase
             $storage->id,
             self::FOLDER,
         ])."\n", file_get_contents("{$exports}/asked.list"));
+    }
+
+    public function test_a_folder_in_the_shared_projects_folder_is_inspected_without_a_request(): void
+    {
+        $this->actor();
+
+        config(['journal.projects.host_folder' => '/projects']);
+        Bus::fake([InspectFolder::class]);
+
+        $exports = $this->exportsFolder();
+        $project = $this->projectIn('');
+        $data = RequestFolderAccessData::from(['folder' => '/projects/atlas']);
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
+
+        $storage = $project->allStorages()->sole();
+
+        $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
+        $this->assertFileDoesNotExist("{$exports}/asked.list");
+        Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $storage->id);
     }
 }

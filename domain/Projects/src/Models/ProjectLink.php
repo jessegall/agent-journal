@@ -39,6 +39,8 @@ use PhpOption\Some;
  * @property Option<string> $report_folder
  * @property Option<string> $report_remote
  * @property Option<string> $key_issued_at
+ * @property Option<string> $machine
+ * @property bool $keeps_files
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -60,6 +62,13 @@ final class ProjectLink extends ChildModel
     private const string KEY_PURPOSE = 'key';
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'keeps_files' => false,
+    ];
+
+    /**
      * @return array<string, mixed>
      */
     #[Override]
@@ -72,6 +81,8 @@ final class ProjectLink extends ChildModel
             'folder' => OptionCast::class,
             'remote' => OptionCast::class,
             'key_digest' => OptionCast::class,
+            'machine' => OptionCast::class,
+            'keeps_files' => 'boolean',
             'report_machine' => OptionCast::class,
             'report_folder' => OptionCast::class,
             'report_remote' => OptionCast::class,
@@ -151,12 +162,28 @@ final class ProjectLink extends ChildModel
 
         $this->status = ProjectLinkStatus::Linked;
         $this->folder = $this->report_folder;
+        $this->machine = $this->report_machine;
         $this->remote = $this->report_remote;
         $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
         $this->report_machine = None::create();
         $this->report_folder = None::create();
         $this->report_remote = None::create();
         $this->key_digest = $this->key()->map(self::digestOf(...));
+
+        $this->save();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Keeps the files on the machine of the link, so agents work there through a program in a terminal and the server asks
+     * for no access. Raises the event for it.
+     */
+    public function keepFiles(Project $project): void
+    {
+        $this->assertLinked();
+
+        $this->keeps_files = true;
 
         $this->save();
 
@@ -235,6 +262,16 @@ final class ProjectLink extends ChildModel
     {
         if ($this->status !== ProjectLinkStatus::Reported) {
             throw ProjectRefused::nothingReported();
+        }
+    }
+
+    /**
+     * Refuses a link that is not linked to a folder yet.
+     */
+    public function assertLinked(): void
+    {
+        if ($this->status !== ProjectLinkStatus::Linked) {
+            throw ProjectRefused::notLinked();
         }
     }
 
