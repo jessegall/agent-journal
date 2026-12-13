@@ -8,12 +8,17 @@ use App\Engine\Data\JournalDto;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What the backup script printed: the key, location, digest and disk of the backup, or why it refused it.
  */
 final class ProjectBackupReport extends JournalDto
 {
+    private const string DAMAGED = 'damaged';
+
     /**
      * @param  array<string, string>  $values  each printed line by its first word
      */
@@ -87,5 +92,22 @@ final class ProjectBackupReport extends JournalDto
         $disk = $this->values['disk'] ?? throw ProjectRefused::backupUnsaved();
 
         return BackupDisk::from($disk);
+    }
+
+    /**
+     * Why the test restore did not give back every file equal; none when it did.
+     *
+     * @return Option<string>
+     */
+    public function restoreFault(): Option
+    {
+        $restore = $this->values['restore'] ?? self::DAMAGED;
+        $path = Str::after($restore, ' ');
+
+        return match (Str::before($restore, ' ')) {
+            'equal' => None::create(),
+            'differs' => new Some(__('projects.project_backup_report.restore_differs', ['path' => $path])),
+            default => new Some(__('projects.project_backup_report.restore_damaged')),
+        };
     }
 }

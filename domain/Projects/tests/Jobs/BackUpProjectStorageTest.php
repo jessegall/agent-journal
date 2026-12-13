@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Dtos\ProjectBackupReport;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -18,10 +20,12 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Drivers\SeenDocker;
 
 #[Tests(BackUpProjectStorage::class)]
 final class BackUpProjectStorageTest extends EngineTestCase
@@ -53,6 +57,107 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->assertTrue($container->isOffline);
         $this->assertTrue($container->mounts[0]->isReadOnly);
         $this->assertFalse($container->mounts[1]->isReadOnly);
+    }
+
+    public function test_the_backup_is_restored_once_into_a_new_volume_that_goes_afterwards_and_shows_tested(): void
+    {
+        $this->actor();
+
+        $this->fakeSecrets();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Same), 'restore equal'];
+
+        $this->runJob($project, $backup);
+
+        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $restore = $docker->startedContainers[1];
+
+        $this->assertTrue($stored->is_restore_tested);
+        $this->assertTrue($stored->restore_fault->isEmpty());
+        $this->assertSame(BackupDisk::Same, $stored->disk);
+        $this->assertTrue($restore->isOffline);
+        $this->assertSame(self::KEY, $restore->environment['KEY']);
+        $this->assertSame([$restore->mounts[2]->source], $docker->removedVolumes);
+        $this->assertSame([], $docker->volumes);
+    }
+
+    public function test_a_backup_that_comes_back_different_or_damaged_is_kept_and_says_why(): void
+    {
+        $this->actor();
+
+        $this->fakeSecrets();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Unknown), 'restore differs src/app.php'];
+
+        $this->runJob($project, $backup);
+
+        $stored = ProjectBackup::query()->findOrFail($backup->id);
+        $differs = ProjectBackupReport::fromPrinted('restore differs src/app.php')->restoreFault()->get();
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+
+        $this->assertFalse($stored->is_restore_tested);
+        $this->assertSame($differs, $stored->restore_fault->get());
+        $this->assertSame("{$backup->id}.tar.age", $stored->location->get());
+        $this->assertSame(BackupDisk::Unknown, $stored->disk);
+        $this->assertSame(StorageOperationStatus::Done, $operation->status);
+        $this->assertNotSame($differs, ProjectBackupReport::fromPrinted('restore damaged')->restoreFault()->get());
+    }
+
+    public function test_a_backup_whose_key_cannot_be_read_is_kept_untested(): void
+    {
+        $this->actor();
+
+        $secrets = $this->fakeSecrets();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Other)];
+
+        $this->runJobStoppedAtRestore($project, $backup, $docker);
+
+        $stored = ProjectBackup::query()->findOrFail($backup->id);
+
+        $secrets->erase($stored->key_reference->get());
+
+        $this->runJob($project, $backup);
+
+        $stored->refresh();
+
+        $this->assertFalse($stored->is_restore_tested);
+        $this->assertSame(__('projects.back_up_project_storage.restore_key_missing'), $stored->restore_fault->get());
+        $this->assertCount(1, $docker->startedContainers);
+    }
+
+    public function test_a_restore_test_that_stopped_halfway_runs_again_and_still_deletes_its_volume(): void
+    {
+        $this->actor();
+
+        $this->fakeSecrets();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Other)];
+
+        $this->runJobStoppedAtRestore($project, $backup, $docker);
+
+        $docker->output = 'restore equal';
+
+        $this->runJob($project, $backup);
+
+        $stored = ProjectBackup::query()->findOrFail($backup->id);
+
+        $this->assertTrue($stored->is_restore_tested);
+        $this->assertTrue($stored->restore_fault->isEmpty());
+        $this->assertCount(2, $docker->removedVolumes);
+        $this->assertSame([], $docker->volumes);
     }
 
     public function test_the_backup_waits_while_an_agent_writes_in_the_folder(): void
@@ -114,11 +219,13 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/assets");
         File::ensureDirectoryExists("{$folder}/vendor/lib");
+
         File::put("{$folder}/assets/video.mp4", "version https://git-lfs.github.com/spec/v1\noid sha256:abc\n");
 
         $this->assertSame(['refused', 'lfs', 'assets/video.mp4'], $this->scriptPrints($folder));
 
         File::delete("{$folder}/assets/video.mp4");
+
         File::put("{$folder}/vendor/lib/.git", "gitdir: /elsewhere/modules/lib\n");
 
         $this->assertSame(['refused', 'submodule', 'vendor/lib'], $this->scriptPrints($folder));
@@ -132,6 +239,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
     private function scriptPrints(string $folder): array
     {
         $script = base_path('domain/Projects/resources/backup/backup.sh');
+
         $environment = [
             'SOURCE' => $folder,
             'BACKUPS' => sys_get_temp_dir(),
@@ -165,6 +273,37 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
 
         return [$project, ProjectBackup::query()->findOrFail($created->id)];
+    }
+
+    /**
+     * What the backup script prints once it wrote the backup.
+     */
+    private function writtenBackupOf(ProjectBackup $backup, BackupDisk $disk): string
+    {
+        $lines = [
+            'key '.self::KEY,
+            "location {$backup->id}.tar.age",
+            'digest '.str_repeat('a', 64),
+            "disk {$disk->value}",
+        ];
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Runs the job until its restore container cannot start, so it stops with the backup written and the restore left.
+     */
+    private function runJobStoppedAtRestore(Project $project, ProjectBackup $backup, SeenDocker $docker): void
+    {
+        $installationId = $this->app->make(InstallationId::class)->value();
+
+        $docker->missingSources = ["journal-{$installationId}-{$backup->storage_id}-{$backup->id}"];
+
+        try {
+            $this->runJob($project, $backup);
+        } catch (RequestException) {
+            $docker->missingSources = [];
+        }
     }
 
     /**

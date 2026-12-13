@@ -15,6 +15,7 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeRemoval;
 use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
@@ -169,6 +170,19 @@ final readonly class DockerService implements Contracts\DockerService
     public function inspectVolume(string $name): Option
     {
         return $this->client->findVolume($name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeVolume(VolumeRemoval $removal): void
+    {
+        foreach ($this->client->findVolume($removal->volume->name) as $found) {
+            $removal->assertSame($found);
+
+            $this->client->deleteVolume($found->name);
+        }
     }
 
     /**

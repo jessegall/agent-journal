@@ -36,12 +36,8 @@ final readonly class VolumeDiskReader
      */
     public function space(): DiskSpace
     {
-        $reservation = VolumeReservation::from([
-            'installationId' => $this->installation->value(),
-            'storageId' => self::PROBE,
-            'generationId' => self::PROBE,
-            'purpose' => VolumePurpose::DiskProbe,
-        ]);
+        $installationId = $this->installation->value();
+        $reservation = VolumeReservation::of($installationId, self::PROBE, self::PROBE, VolumePurpose::DiskProbe);
 
         $probe = $this->docker->ensureVolume($reservation);
 

@@ -22,6 +22,7 @@ final class ProjectBackupResource extends JournalResource
     /**
      * @param  Option<string>  $location
      * @param  Option<string>  $digest
+     * @param  Option<string>  $restoreFault
      */
     public function __construct(
         #[Ulid]
@@ -36,5 +37,7 @@ final class ProjectBackupResource extends JournalResource
         public readonly Option $digest,
         public readonly BackupDisk $disk,
         public readonly bool $isRestoreTested,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $restoreFault,
     ) {}
 }

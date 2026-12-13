@@ -15,6 +15,7 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeRemoval;
 use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Enums\VolumeLabel;
@@ -24,6 +25,7 @@ use Closure;
 use GuzzleHttp\Psr7;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Str;
 use LogicException;
 use Override;
 use PhpOption\Option;
@@ -45,6 +47,13 @@ final class SeenDocker implements DockerService
     public string $output = '';
 
     /**
+     * What each container printed, in the order they were started, in place of the output every container prints.
+     *
+     * @var list<string>
+     */
+    public array $containerOutputs = [];
+
+    /**
      * How the command of a container ended.
      */
     public int $exitCode = 0;
@@ -55,6 +64,13 @@ final class SeenDocker implements DockerService
      * @var list<VolumeInspection>
      */
     public array $volumes = [];
+
+    /**
+     * The names of the volumes deleted, in order.
+     *
+     * @var list<string>
+     */
+    public array $removedVolumes = [];
 
     /**
      * The folders this Docker does not reach, which it refuses to mount.
@@ -226,6 +242,21 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeVolume(VolumeRemoval $removal): void
+    {
+        foreach ($this->inspectVolume($removal->volume->name) as $found) {
+            $removal->assertSame($found);
+
+            $this->removedVolumes[] = $found->name;
+
+            $this->volumes = array_values(array_filter($this->volumes, static fn (VolumeInspection $volume): bool => $volume !== $found));
+        }
+    }
+
+    /**
      * A new volume for the reservation, kept as Docker keeps it.
      */
     private function madeVolume(VolumeReservation $reservation): VolumeInspection
@@ -270,7 +301,9 @@ final class SeenDocker implements DockerService
     #[Override]
     public function outputOf(string $containerId): string
     {
-        return $this->output;
+        $startIndex = (int) Str::after($containerId, 'container-') - 1;
+
+        return $this->containerOutputs[$startIndex] ?? $this->output;
     }
 
     /**

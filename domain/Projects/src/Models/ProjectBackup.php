@@ -7,9 +7,11 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use Domain\Projects\Data\ConfirmProjectBackupData;
+use Domain\Projects\Data\UpdateProjectBackupData;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Events\ProjectBackupConfirmed;
 use Domain\Projects\Events\ProjectBackupCreated;
+use Domain\Projects\Events\ProjectBackupUpdated;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
@@ -31,6 +33,7 @@ use PhpOption\Some;
  * @property Option<string> $key_reference
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
+ * @property Option<string> $restore_fault
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -65,6 +68,7 @@ final class ProjectBackup extends RootModel
             'key_reference' => OptionCast::class,
             'disk' => BackupDisk::class,
             'is_restore_tested' => 'boolean',
+            'restore_fault' => OptionCast::class,
         ];
     }
 
@@ -104,6 +108,18 @@ final class ProjectBackup extends RootModel
         $this->save();
 
         $this->raise(new ProjectBackupConfirmed($project->id, $project->number, $this->id));
+    }
+
+    /**
+     * Takes how the test restore went.
+     */
+    public function updateWith(Project $project, UpdateProjectBackupData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
     }
 
     // ----------[ Getters ]----------

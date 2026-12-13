@@ -84,6 +84,15 @@ return [
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
 
+    // ----------[ Project Backup Report ]----------
+
+    'project_backup_report.restore_damaged' => 'The backup could not be opened and unpacked: it is damaged. It is kept; make a new backup.',
+    'project_backup_report.restore_differs' => 'The backup came back different at :path. It is kept; make a new backup.',
+
+    // ----------[ Back Up Project Storage ]----------
+
+    'back_up_project_storage.restore_key_missing' => 'The key that opens this backup could not be read, so it was not restored to test it. It is kept.',
+
     // ----------[ Storage Work Waiting ]----------
 
     'storage_work_waiting.for_writer' => 'Waits until :name is done writing in this folder.',

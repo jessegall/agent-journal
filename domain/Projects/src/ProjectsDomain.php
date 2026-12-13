@@ -49,6 +49,7 @@ use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspec
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCommand;
@@ -128,6 +129,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             WriteProjectInstructionsCommand::class,
             CreateProjectBackupCommand::class,
             ConfirmProjectBackupCommand::class,
+            UpdateProjectBackupCommand::class,
         ];
     }
 

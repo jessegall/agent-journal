@@ -9,11 +9,15 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
+use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
 use Domain\Projects\Data\ConfirmProjectBackupData;
+use Domain\Projects\Data\UpdateProjectBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\FolderSourceResolver;
@@ -22,6 +26,8 @@ use Illuminate\Container\Container;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * Backs up the project's own folder: an encrypted archive of every file in the backups folder, whose key is sealed in the
@@ -38,6 +44,7 @@ final class BackUpProjectStorage extends StorageJob
         return [
             $this->waitForWriters(...),
             $this->writeBackup(...),
+            $this->testRestore(...),
         ];
     }
 
@@ -82,6 +89,48 @@ final class BackUpProjectStorage extends StorageJob
         self::container(CommandBus::class)->dispatch(new ConfirmProjectBackupCommand($project->id, $backup->id, $data));
 
         return None::create();
+    }
+
+    /**
+     * Restores the backup once into a new volume, compares it with the folder and keeps whether all came back equal.
+     *
+     * @return Option<VolumeInspectionData>
+     */
+    private function testRestore(Project $project, StorageOperation $operation): Option
+    {
+        $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
+        $fault = self::restoreFaultOf($project, $backup);
+
+        $data = UpdateProjectBackupData::from([
+            'isRestoreTested' => $fault->isEmpty(),
+            'restoreFault' => $fault->getOrElse(Optional::create()),
+        ]);
+
+        self::container(CommandBus::class)->dispatch(new UpdateProjectBackupCommand($project->id, $backup->id, $data));
+
+        return None::create();
+    }
+
+    /**
+     * Why the backup could not be restored equal; none when every file came back as it is in the folder.
+     *
+     * @return Option<string>
+     */
+    private static function restoreFaultOf(Project $project, ProjectBackup $backup): Option
+    {
+        $storage = $project->getStorage($backup->storage_id);
+        $source = self::container(FolderSourceResolver::class)->sourceOf($storage);
+        $keyReference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
+
+        try {
+            $key = self::container(SecretStorage::class)->open($keyReference, "project:{$project->id}");
+        } catch (SecretServiceUnreachable|SecretUnreadable) {
+            return new Some(__('projects.back_up_project_storage.restore_key_missing'));
+        }
+
+        $report = self::container(ProjectBackupRunner::class)->testRestore($source, $backup->asResource(), $key);
+
+        return $report->restoreFault();
     }
 
     /**

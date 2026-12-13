@@ -13,6 +13,7 @@ use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeRemoval;
 use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\VolumeRefused;
@@ -172,4 +173,11 @@ interface DockerService
      * @return Option<VolumeInspection>
      */
     public function inspectVolume(string $name): Option;
+
+    /**
+     * Deletes a volume the journal made, once nothing uses it; a volume that is gone already counts as deleted.
+     *
+     * @throws VolumeRefused when a volume of that name is not the one the journal made
+     */
+    public function removeVolume(VolumeRemoval $removal): void;
 }

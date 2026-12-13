@@ -241,6 +241,18 @@ final readonly class DockerClient
     }
 
     /**
+     * Deletes the volume of that name; one Docker no longer holds counts as deleted.
+     */
+    public function deleteVolume(string $name): void
+    {
+        $response = $this->endpoint()->delete("volumes/{$name}");
+
+        if (! $response->notFound()) {
+            $response->throw();
+        }
+    }
+
+    /**
      * Every volume that carries the installation's label.
      *
      * @return list<VolumeInspection>

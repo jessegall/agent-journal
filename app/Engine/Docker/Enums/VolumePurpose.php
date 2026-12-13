@@ -14,4 +14,5 @@ enum VolumePurpose: string
     case Scratch = 'scratch';
     case PrivateView = 'private-view';
     case DiskProbe = 'disk-probe';
+    case RestoreTest = 'restore-test';
 }

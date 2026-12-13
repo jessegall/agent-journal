@@ -26,6 +26,18 @@ final class VolumeReservation extends JournalDto
     ) {}
 
     /**
+     * The reservation of the volume of one generation of a storage, for its purpose.
+     */
+    public static function of(
+        string $installationId,
+        string $storageId,
+        string $generationId,
+        VolumePurpose $purpose,
+    ): self {
+        return new self($installationId, $storageId, $generationId, $purpose);
+    }
+
+    /**
      * The volume's name in Docker.
      */
     public function name(): string

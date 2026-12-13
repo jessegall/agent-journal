@@ -59,9 +59,12 @@ write_archive() {
     mv "$2.partial" "$2"
 }
 
-# same when the backups lie on the disk of the folder, other when not.
+# same when the backups lie on the disk of the folder, other when not, unknown when a disk cannot be read.
 find_disk() {
-    if [ "$(stat -c %d "$1")" = "$(stat -c %d "$2")" ]; then echo same; else echo other; fi
+    local source backups
+    source=$(stat -c %d "$1" 2> /dev/null) || { echo unknown; return 0; }
+    backups=$(stat -c %d "$2" 2> /dev/null) || { echo unknown; return 0; }
+    if [ "$source" = "$backups" ]; then echo same; else echo other; fi
 }
 
 main "$@"

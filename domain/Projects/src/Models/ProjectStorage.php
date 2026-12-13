@@ -297,12 +297,7 @@ final class ProjectStorage extends ChildModel
      */
     public function reservation(string $installationId): VolumeReservation
     {
-        return VolumeReservation::from([
-            'installationId' => $installationId,
-            'storageId' => $this->id,
-            'generationId' => $this->generation,
-            'purpose' => $this->purpose,
-        ]);
+        return VolumeReservation::of($installationId, $this->id, $this->generation, $this->purpose);
     }
 
     /**

@@ -62,12 +62,7 @@ final class ScratchVolume extends RootModel
      */
     public function reservation(string $installationId): VolumeReservation
     {
-        return VolumeReservation::from([
-            'installationId' => $installationId,
-            'storageId' => $this->id,
-            'generationId' => $this->generation,
-            'purpose' => VolumePurpose::Scratch,
-        ]);
+        return VolumeReservation::of($installationId, $this->id, $this->generation, VolumePurpose::Scratch);
     }
 
     /**

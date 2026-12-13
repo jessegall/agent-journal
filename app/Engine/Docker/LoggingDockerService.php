@@ -14,6 +14,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeRemoval;
 use App\Engine\Docker\Dtos\VolumeReservation;
 use Closure;
 use Illuminate\Log\LogManager;
@@ -136,6 +137,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
         return $this->logged('ensure volume', $reservation->name(), fn () => $this->docker->ensureVolume($reservation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeVolume(VolumeRemoval $removal): void
+    {
+        $this->logged('remove volume', $removal->volume->name, fn () => $this->docker->removeVolume($removal));
     }
 
     /**
