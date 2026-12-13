@@ -48,6 +48,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> ofCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openInAny(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unpinned()
@@ -427,6 +428,18 @@ final class DockItem extends RootModel
                 $carded->orWhereLike('record', "{$type}:%");
             }
         });
+    }
+
+    /**
+     * The open cards of any of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function openInAny(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds)->whereNull('closed_at');
     }
 
     /**

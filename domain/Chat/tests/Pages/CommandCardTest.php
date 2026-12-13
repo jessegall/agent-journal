@@ -35,7 +35,10 @@ final class CommandCardTest extends EngineTestCase
         $run = $this->workInRun($this->current()->actor(), 'inbox:'.$chatId);
         $process = $this->dispatch(new CreateProcessCommand($this->current()->actor()->getKey(), $run->id, ShellCall::requested('call-1', 'make')));
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from(['output' => "<b>ok</b>\n", 'exitCode' => 0])));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([
+            'output' => "<b>ok</b>\n",
+            'exitCode' => 0,
+        ])));
 
         $reference = RecordReference::to(Process::class, $process->id);
         $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];

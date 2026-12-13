@@ -367,6 +367,9 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type FloatingDockItemsPropsData = {
+floatingDockItems: DockItemData[],
+};
 export type NewChatAccountData = {
 readonly id: string,
 readonly label: string,

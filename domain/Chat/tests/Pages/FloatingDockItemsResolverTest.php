@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
+use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
+use Domain\Chat\Models\DockItem;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(FloatingDockItemsResolver::class)]
+final class FloatingDockItemsResolverTest extends EngineTestCase
+{
+    use SeedsDockItems;
+
+    public function test_any_page_reads_the_open_floating_cards_of_the_viewers_chats_only_on_request(): void
+    {
+        $chatId = $this->dockChat();
+        $shown = $this->dockTask($chatId);
+        $closed = $this->dockTask($chatId);
+
+        $this->dispatch(new CloseDockItemCommand($chatId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+
+        $foreignId = $this->foreignDockItem();
+        $query = http_build_query(['dockItems' => [$shown->id, $closed->id, $foreignId]]);
+
+        $this->get("/tasks?{$query}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('floatingDockItems')
+            ->reloadOnly('floatingDockItems', fn (AssertableInertia $reload) => $reload
+                ->has('floatingDockItems', 1)
+                ->where('floatingDockItems.0.key', $shown->id)));
+    }
+
+    /**
+     * An open docked card in a chat the viewer is not in, by its id.
+     */
+    private function foreignDockItem(): string
+    {
+        $item = DockItem::query()->firstOrFail();
+        $foreignId = (string) Str::ulid();
+        $foreignInbox = (string) Str::ulid();
+
+        DB::table('inboxes')->insert([
+            'id' => $foreignInbox,
+            'label' => 'Elsewhere',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('chat_dock_items')->insert([
+            'id' => $foreignId,
+            'inbox_id' => $foreignInbox,
+            'record' => $item->record,
+            'is_pinned' => false,
+            'is_waiting' => false,
+            'shown_at' => now(),
+            'version' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $foreignId;
+    }
+}

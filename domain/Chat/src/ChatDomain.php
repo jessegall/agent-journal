@@ -21,6 +21,7 @@ use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -41,6 +42,7 @@ use Domain\Chat\Commands\RecordChatMarkReply\RecordChatMarkReplyCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\DockMenuAddition;
@@ -106,7 +108,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -339,6 +341,14 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     {
         return [
             CommandCard::class,
+        ];
+    }
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return [
+            FloatingDockItemsPropsData::from([]),
         ];
     }
 }
