@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Tests\Pages;
+
+use App\Engine\Records\RecordReference;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Enums\RecordCardStatus;
+use App\Http\RecordCards\RecordCardReader;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\PlanCardData;
+use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Http\PlanCard;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\PlansApi;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\TasksApi;
+use Illuminate\Support\Facades\DB;
+
+#[Tests(PlanCard::class)]
+final class PlanCardTest extends EngineTestCase
+{
+    public function test_a_plan_shows_how_many_tasks_are_done_and_the_number_moves_when_one_closes(): void
+    {
+        $this->actor();
+
+        $planId = $this->domain(PlansApi::class)->create(CreatePlanData::from([
+            'title' => 'Dock',
+            'brief' => 'Cards.',
+        ]))->id;
+
+        $phaseId = $this->domain(PlansApi::class)->createPhase($planId, CreatePhaseData::from([
+            'title' => 'First',
+            'goal' => 'Works.',
+        ]))->id;
+
+        $taskIds = [];
+
+        foreach (range(1, 2) as $ignored) {
+            $taskIds[] = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+                'title' => 'Fix',
+                'brief' => 'It drops.',
+            ]))->id;
+        }
+
+        foreach ($taskIds as $taskId) {
+            $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $taskId));
+        }
+
+        $before = $this->cardOf($planId)->badge->label;
+
+        $this->domain(TasksApi::class)->update($taskIds[0], UpdateTaskData::from(['status' => TaskStatus::Cancelled]));
+
+        $after = $this->cardOf($planId)->badge->label;
+
+        $this->assertStringContainsString(__('plans.progress_line.of_tasks_done', [
+            'finished_task_count' => 0,
+            'task_count' => 2,
+        ]), $before);
+
+        $this->assertStringContainsString(__('plans.progress_line.of_tasks_done', [
+            'finished_task_count' => 1,
+            'task_count' => 2,
+        ]), $after);
+    }
+
+    public function test_an_ended_plan_is_an_ended_card_and_three_plans_are_read_at_once(): void
+    {
+        $this->actor();
+
+        $planIds = [];
+
+        foreach (range(1, 3) as $ignored) {
+            $planIds[] = $this->domain(PlansApi::class)->create(CreatePlanData::from([
+                'title' => 'Dock',
+                'brief' => 'Cards.',
+            ]))->id;
+        }
+
+        $this->domain(PlansApi::class)->update($planIds[0], UpdatePlanData::from(['status' => PlanStatus::Cancelled]));
+
+        $references = array_map(static fn (string $planId): RecordReference => RecordReference::to(Plan::class, $planId), $planIds);
+
+        DB::enableQueryLog();
+
+        $cards = $this->domain(RecordCardReader::class)->cardsOf($references);
+
+        $this->assertCount(1, DB::getQueryLog());
+        $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
+        $this->assertSame(RecordCardStatus::Open, $cards[$references[1]->toText()]->status);
+    }
+
+    /**
+     * The card of the plan.
+     */
+    private function cardOf(string $planId): PlanCardData
+    {
+        $reference = RecordReference::to(Plan::class, $planId);
+        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(PlanCardData::class, $card);
+
+        return $card;
+    }
+}

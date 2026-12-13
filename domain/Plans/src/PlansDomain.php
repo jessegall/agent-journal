@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -17,6 +18,7 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Listeners\RemoveTaskFromPlan;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
@@ -33,7 +35,7 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain
+final readonly class PlansDomain implements Domain, RecordCardProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -139,5 +141,13 @@ final readonly class PlansDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function recordCards(): array
+    {
+        return [
+            PlanCard::class,
+        ];
     }
 }
