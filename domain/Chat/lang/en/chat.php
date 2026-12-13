@@ -179,6 +179,7 @@ return [
     'pages.new.form_of.no_profile_label' => 'No profile',
     'pages.new.form_of.no_project_label' => 'No project',
     'pages.new.form_of.profile_label' => 'Profile',
+    'pages.new.form_of.busy_folder_note' => 'Another agent works in this project folder now, so this agent gets a separate copy on a branch of its own.',
     'pages.new.form_of.folder_label' => 'Works in',
     'pages.new.form_of.project_folder' => 'Project folder',
     'pages.new.form_of.separate_copy' => 'Separate copy',

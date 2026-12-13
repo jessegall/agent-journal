@@ -12,12 +12,19 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\ProjectsDomain;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
+    use SeedsStorage;
+
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
@@ -49,6 +56,24 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.folderLabel', __('chat.pages.new.form_of.folder_label'))
             ->where('form.folderOptions.0.value', FolderMode::ProjectFolder->value)
             ->where('form.folderOptions.1.value', FolderMode::SeparateCopy->value));
+    }
+
+    public function test_a_project_whose_folder_another_agent_writes_in_is_marked_busy(): void
+    {
+        $this->actor();
+
+        Bus::fake();
+
+        $busy = $this->readyProject();
+        $free = $this->readyProject();
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+
+        $this->asActor($this->newActor(), fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($busy->id, $data)));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.busyProjects', [$busy->id])
+            ->where('form.busyFolderNote', __('chat.pages.new.form_of.busy_folder_note'))
+            ->where('form.projects', fn (Collection $projects): bool => $projects->pluck('value')->contains($free->id)));
     }
 
     public function test_without_projects_the_form_offers_no_project(): void

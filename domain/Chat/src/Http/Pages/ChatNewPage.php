@@ -107,6 +107,8 @@ final class ChatNewPage extends PageObject
             ->projects($projects)
             ->folderLabel(__('chat.pages.new.form_of.folder_label'))
             ->folderOptions(self::folderOptions())
+            ->busyProjects($this->projectChoices->busyFor($this->current->actor()))
+            ->busyFolderNote(__('chat.pages.new.form_of.busy_folder_note'))
             ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
             ->modelLabel(__('chat.pages.new.form_of.model_label'))

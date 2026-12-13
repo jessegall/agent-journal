@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -46,8 +46,17 @@ const projectOptions = computed(() =>
 );
 
 const refusal = computed(() => Object.values(values.errors)[0]);
+const isBusyFolder = computed(() => props.form.busyProjects.includes(values.project));
+
+// ----------[ Watchers ]----------
+
+watch(isBusyFolder, chooseCopyForBusyFolder);
 
 // ----------[ Methods ]----------
+
+function chooseCopyForBusyFolder(isBusy: boolean): void {
+    if (isBusy) values.folder = "separate-copy";
+}
 
 function chooseProfile(value: string | null): void {
     values.profile = value ?? "";
@@ -149,6 +158,7 @@ function start(): void {
                             :aria-labelledby="titleId"
                             data-new-chat-folder
                         />
+                        <FieldNote v-if="isBusyFolder" tone="hint" data-new-chat-busy-folder>{{ form.busyFolderNote }}</FieldNote>
                     </SettingItem>
                     <NewChatAgent
                         v-model:account="values.account"

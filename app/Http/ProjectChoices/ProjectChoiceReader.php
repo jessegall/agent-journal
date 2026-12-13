@@ -41,4 +41,28 @@ final readonly class ProjectChoiceReader
 
         return $choices;
     }
+
+    /**
+     * The ids of the projects whose own folder an agent writes in now, from every domain that offers projects.
+     *
+     * @return list<string>
+     */
+    public function busyFor(Actor $actor): array
+    {
+        $busy = [];
+
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            $busy = [
+                ...$busy,
+                ...$source->busyFor($actor),
+            ];
+        }
+
+        return $busy;
+    }
 }

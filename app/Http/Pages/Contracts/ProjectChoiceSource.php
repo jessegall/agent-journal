@@ -18,4 +18,11 @@ interface ProjectChoiceSource
      * @return list<CreationOptionData>
      */
     public function choicesFor(Actor $actor): array;
+
+    /**
+     * The ids of the projects whose own folder an agent writes in now, so a new agent there gets a separate copy.
+     *
+     * @return list<string>
+     */
+    public function busyFor(Actor $actor): array;
 }

@@ -32,6 +32,8 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'projects',
         'folderLabel',
         'folderOptions',
+        'busyProjects',
+        'busyFolderNote',
         'agentLabel',
         'accounts',
         'modelLabel',
@@ -149,6 +151,25 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function folderOptions(array $folderOptions): self
     {
         return $this->with('folderOptions', $folderOptions);
+    }
+
+    /**
+     * The builder with the busy projects set.
+     *
+     * @param  list<string>  $busyProjects
+     * @return self
+     */
+    public function busyProjects(array $busyProjects): self
+    {
+        return $this->with('busyProjects', $busyProjects);
+    }
+
+    /**
+     * The builder with the busy folder note set.
+     */
+    public function busyFolderNote(string $busyFolderNote): self
+    {
+        return $this->with('busyFolderNote', $busyFolderNote);
     }
 
     /**

@@ -15,6 +15,9 @@ use Override;
  */
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function choicesFor(Actor $actor): array
     {
@@ -25,5 +28,26 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         }
 
         return $choices;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function busyFor(Actor $actor): array
+    {
+        $busy = Project::query()->get()->filter(self::isBusy(...))->pluck('id')->all();
+
+        return array_values($busy);
+    }
+
+    /**
+     * Whether an agent writes in the project's own folder now.
+     */
+    private static function isBusy(Project $project): bool
+    {
+        $folder = $project->firstReadySource();
+
+        return $folder->isDefined() && $project->hasWritersIn($folder->get()->id);
     }
 }
