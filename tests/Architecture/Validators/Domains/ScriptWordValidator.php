@@ -1,0 +1,435 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Domains;
+
+use App\Engine\Scripting\Contracts\ScriptKeyword;
+use Override;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every class that fills a script contract with a provider, such as a keyword, is named by the provider of exactly one
+ * domain, and no word of a keyword is written as a text outside the keyword's own class. A contract counts when the
+ * engine's scripting contracts hold an interface of its name with Provider after it.
+ *
+ * @phpstan-type Fact array{type: string, class: string, value: string, where: string}
+ *
+ * @extends CodeValidator<Fact>
+ */
+final readonly class ScriptWordValidator extends CodeValidator
+{
+    /**
+     * The namespace of the engine's scripting contracts.
+     */
+    private const string CONTRACTS = 'App\\Engine\\Scripting\\Contracts\\';
+
+    /**
+     * The interface a domain class implements to name the classes of a contract.
+     */
+    private const string PROVIDER_SUFFIX = 'Provider';
+
+    /**
+     * A text that could be a word of the language: capital letters, words split by one space.
+     */
+    private const string WORD_TEXT = '/^[A-Z]+( [A-Z]+)*$/';
+
+    // ----------[ Rule ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return 'script-words:1';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function paths(): array
+    {
+        return [
+            base_path('app'),
+            ...self::domainCode(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            $facts = [
+                ...$facts,
+                ...self::factsOfClass($file, $class),
+            ];
+        }
+
+        return $facts;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validate(array $facts): array
+    {
+        $all = array_merge([], ...array_values($facts));
+        $byType = self::byType($all);
+
+        return [
+            ...self::namingFindings($byType['filled'], $byType['named']),
+            ...self::wordFindings($byType['words'], $byType['text']),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function message(): string
+    {
+        return 'Name each script class in the provider method of one domain class, and read a word of the language from its keyword, as IfKeyword::words().';
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * What one class says: the contracts it fills, the classes it names as a provider, its words as a keyword, and the
+     * texts it writes that could be words.
+     *
+     * @return list<Fact>
+     */
+    private static function factsOfClass(ParsedFile $file, Class_ $class): array
+    {
+        $name = $class->namespacedName?->toString() ?? '';
+        $where = self::whereOf($file);
+        $reflector = $file->reflectorOf($name);
+
+        if ($reflector->isEmpty()) {
+            return self::textsOf($class, $name, $where);
+        }
+
+        $facts = self::textsOf($class, $name, $where);
+
+        foreach ($reflector->get()->interfaces() as $interface) {
+            $facts = [
+                ...$facts,
+                ...self::factsOfInterface($file, $class, $name, $interface->name()),
+            ];
+        }
+
+        return $facts;
+    }
+
+    /**
+     * What a class says by one interface it implements.
+     *
+     * @return list<Fact>
+     */
+    private static function factsOfInterface(ParsedFile $file, Class_ $class, string $name, string $interface): array
+    {
+        if (! str_starts_with($interface, self::CONTRACTS)) {
+            return [];
+        }
+
+        if (str_ends_with($interface, self::PROVIDER_SUFFIX)) {
+            return self::namedBy($file, $class, $name, $interface);
+        }
+
+        $hasProvider = $file->reflectorOf($interface.self::PROVIDER_SUFFIX)->isDefined();
+
+        if (! $hasProvider) {
+            return [];
+        }
+
+        $filled = self::fact('filled', $name, $interface, $name);
+
+        if ($interface !== ScriptKeyword::class) {
+            return [
+                $filled,
+            ];
+        }
+
+        return [
+            $filled,
+            ...self::wordsOf($class, $name),
+        ];
+    }
+
+    /**
+     * The classes the provider methods of the class name.
+     *
+     * @return list<Fact>
+     */
+    private static function namedBy(ParsedFile $file, Class_ $class, string $name, string $provider): array
+    {
+        $facts = [];
+        $methods = $file->reflectorOf($provider)->map(static fn ($reflector): array => $reflector->methods())->getOrElse([]);
+
+        foreach ($methods as $method) {
+            $declared = $class->getMethod($method->name());
+
+            foreach (self::classesReturnedBy($declared) as $named) {
+                $facts[] = self::fact('named', $named, $name, $name);
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The classes a method returns by their ::class names; none for a method the class does not declare.
+     *
+     * @return list<string>
+     */
+    private static function classesReturnedBy(ClassMethod|null $method): array
+    {
+        if ($method === null) {
+            return [];
+        }
+
+        $fetches = NodeIndex::findInstanceOf($method, ClassConstFetch::class);
+        $classFetches = array_filter($fetches, self::isClassName(...));
+
+        return array_values(array_map(self::classOf(...), $classFetches));
+    }
+
+    /**
+     * Whether the fetch reads a class's name, such as IfKeyword::class.
+     */
+    private static function isClassName(ClassConstFetch $fetch): bool
+    {
+        return $fetch->name instanceof Identifier && $fetch->name->toString() === 'class' && $fetch->class instanceof Name;
+    }
+
+    /**
+     * The class a ::class fetch names.
+     */
+    private static function classOf(ClassConstFetch $fetch): string
+    {
+        $class = $fetch->class;
+
+        if ($class instanceof Name) {
+            return $class->toString();
+        }
+
+        return '';
+    }
+
+    /**
+     * The words a keyword's words() method returns.
+     *
+     * @return list<Fact>
+     */
+    private static function wordsOf(Class_ $class, string $name): array
+    {
+        $method = $class->getMethod('words');
+        $returns = $method === null ? [] : NodeIndex::findInstanceOf($method, Return_::class);
+        $facts = [];
+
+        foreach ($returns as $return) {
+            if ($return->expr instanceof String_) {
+                $facts[] = self::fact('words', $name, $return->expr->value, $name);
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The texts the class writes that could be words of the language, each with its line.
+     *
+     * @return list<Fact>
+     */
+    private static function textsOf(Class_ $class, string $name, string $where): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($class, String_::class) as $text) {
+            $isWord = self::regexMatch(self::WORD_TEXT, $text->value) === 1;
+
+            if ($isWord) {
+                $facts[] = self::fact('text', $name, $text->value, "{$where}:{$text->getStartLine()}");
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * One fact.
+     *
+     * @return Fact
+     */
+    private static function fact(string $type, string $class, string $value, string $where): array
+    {
+        return [
+            'type' => $type,
+            'class' => $class,
+            'value' => $value,
+            'where' => $where,
+        ];
+    }
+
+    /**
+     * The facts by their type.
+     *
+     * @param  list<Fact>  $facts
+     * @return array{filled: list<Fact>, named: list<Fact>, words: list<Fact>, text: list<Fact>}
+     */
+    private static function byType(array $facts): array
+    {
+        return [
+            'filled' => self::ofType($facts, 'filled'),
+            'named' => self::ofType($facts, 'named'),
+            'words' => self::ofType($facts, 'words'),
+            'text' => self::ofType($facts, 'text'),
+        ];
+    }
+
+    /**
+     * The facts of one type.
+     *
+     * @param  list<Fact>  $facts
+     * @return list<Fact>
+     */
+    private static function ofType(array $facts, string $type): array
+    {
+        $ofType = array_filter($facts, static fn (array $fact): bool => $fact['type'] === $type);
+
+        return array_values($ofType);
+    }
+
+    /**
+     * A finding for each class of a contract that no provider names, or that two name.
+     *
+     * @param  list<Fact>  $filled
+     * @param  list<Fact>  $named
+     * @return list<string>
+     */
+    private static function namingFindings(array $filled, array $named): array
+    {
+        $findings = [];
+
+        foreach ($filled as $fact) {
+            $namers = self::namersOf($fact['class'], $named);
+            $contract = class_basename($fact['value']);
+
+            if ($namers === []) {
+                $findings[] = "{$fact['class']} fills {$contract}, but no domain names it: name it in the provider method of its domain class";
+            }
+
+            if (count($namers) > 1) {
+                $both = implode(' and ', $namers);
+
+                $findings[] = "{$fact['class']} is named by {$both}: name it in one domain class";
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * The classes whose provider names the class.
+     *
+     * @param  list<Fact>  $named
+     * @return list<string>
+     */
+    private static function namersOf(string $class, array $named): array
+    {
+        $namers = [];
+
+        foreach ($named as $fact) {
+            if ($fact['class'] === $class) {
+                $namers[] = $fact['value'];
+            }
+        }
+
+        return array_values(array_unique($namers));
+    }
+
+    /**
+     * A finding for each text that writes a keyword's words outside the keyword's class.
+     *
+     * @param  list<Fact>  $words
+     * @param  list<Fact>  $texts
+     * @return list<string>
+     */
+    private static function wordFindings(array $words, array $texts): array
+    {
+        $keywordOf = array_column($words, 'class', 'value');
+        $findings = [];
+
+        foreach ($texts as $text) {
+            $keyword = $keywordOf[$text['value']] ?? $text['class'];
+
+            if ($keyword !== $text['class']) {
+                $short = class_basename($keyword);
+
+                $findings[] = "{$text['where']} writes {$text['value']} outside {$short}: read it from {$short}::words()";
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * The file's path from the project root.
+     */
+    private static function whereOf(ParsedFile $file): string
+    {
+        return substr($file->path, strlen(base_path()) + 1);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a keyword no domain names, one two domains name, and a word written outside its keyword are found',
+                        [
+                            'tests/Fixtures/ScriptWords',
+                        ],
+                        [
+                            'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: name it in the provider method of its domain class',
+                            'Tests\\Fixtures\\ScriptWords\\SharedKeyword is named by Tests\\Fixtures\\ScriptWords\\GardenDomain and Tests\\Fixtures\\ScriptWords\\OrchardDomain: name it in one domain class',
+                            'tests/Fixtures/ScriptWords/WordParser.php:17 writes SHOUT outside ShoutKeyword: read it from ShoutKeyword::words()',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

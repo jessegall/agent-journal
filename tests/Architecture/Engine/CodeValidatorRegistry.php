@@ -123,6 +123,7 @@ use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
+use Tests\Architecture\Validators\Domains\ScriptWordValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
@@ -433,6 +434,7 @@ final class CodeValidatorRegistry
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
+        ScriptWordValidator::class,
         StoreQueryValidator::class,
         DomainBoundaryValidator::class,
         DomainApiValidator::class,
