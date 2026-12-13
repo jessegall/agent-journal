@@ -33,6 +33,7 @@ final readonly class CreateProjectLinkController
     public function __invoke(ProjectRequest $request): RedirectResponse
     {
         $project = $this->commands->dispatch(new CreateProjectLinkCommand($request->recordId()));
+
         $this->inertia->flash(self::NOTICE, $project->linkLineNotice());
 
         return $this->redirect->back();

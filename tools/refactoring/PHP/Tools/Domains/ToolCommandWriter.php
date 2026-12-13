@@ -64,7 +64,9 @@ final class ToolCommandWriter extends RefactorTool
             $name = new ClassConstFetch($built->class, 'class');
             $item = new PropertyItem(self::PROPERTY, $name);
             $property = new Property(Modifiers::PROTECTED, [$item], type: new Identifier('string'));
+
             array_splice($class->stmts, $this->positionAfterProperties($class), 0, [$property]);
+
             $file->markChanged();
         }
 

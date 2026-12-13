@@ -25,7 +25,9 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $command = new ToggleMessageReactionCommand($chat->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Party]));
 
         $this->dispatch($command);
+
         $isGiven = $inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party);
+
         $this->dispatch($command);
 
         $this->assertTrue($isGiven);

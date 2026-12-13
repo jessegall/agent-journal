@@ -55,6 +55,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
         }
 
         $cursor->advance($wrapper->leadingOperands);
+
         $segment = SegmentClassification::known($call->program, $wrapper->actions)->withUnresolved($unresolved->get());
 
         return $this->withCommand($call, $wrapper, $segment, $this->commandOf($wrapper, $cursor->rest()));
@@ -81,6 +82,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
 
             if ($variable->isDefined()) {
                 array_push($unresolved, ...$this->assignments->unresolvedOf($variable->get()));
+
                 $cursor->advance();
 
                 continue;

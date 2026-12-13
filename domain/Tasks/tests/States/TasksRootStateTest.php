@@ -36,6 +36,7 @@ final class TasksRootStateTest extends EngineTestCase
     public function test_a_stop_with_no_task_started_passes(): void
     {
         $this->actor();
+
         $agent = $this->domain(ActorsApi::class)->create();
 
         $response = $this->dispatch(new ListenHookCommand($agent->id, $this->stopCall(false)));
@@ -49,6 +50,7 @@ final class TasksRootStateTest extends EngineTestCase
     private function agentWithStartedTask(): Actor
     {
         $this->actor();
+
         $agent = $this->domain(ActorsApi::class)->create();
         $actor = $this->domain(ActorsApi::class)->findOrFail($agent->id);
         $tasks = $this->domain(TasksApi::class);

@@ -76,6 +76,7 @@ final class ExecRun extends OneShotRun
 
             if ($event->isThreadStarted()) {
                 $threadId = $event->threadId();
+
                 $this->sessionId = Some::create($threadId);
             }
 
@@ -105,6 +106,7 @@ final class ExecRun extends OneShotRun
     private function deliverMessage(ExecEvent $event): void
     {
         $this->lastText = $event->agentText();
+
         $this->deliver(DriverOutputType::Text, $this->lastText);
     }
 }

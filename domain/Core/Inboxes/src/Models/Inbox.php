@@ -91,6 +91,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public static function create(CreateInboxData $data): self
     {
         $inbox = new self();
+
         $inbox->fillFromData($data);
         $inbox->save();
         $inbox->raise(new InboxCreated($inbox->id));
@@ -118,6 +119,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     {
         $inboxId = $this->id;
         $deleted = (bool) parent::delete();
+
         $this->raise(new InboxDeleted($inboxId));
 
         return $deleted;
@@ -149,7 +151,9 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
     {
         $this->assertMember($actor);
+
         $member = $this->firstMembershipsOf($actor)->get();
+
         $member->updateWith($data);
     }
 

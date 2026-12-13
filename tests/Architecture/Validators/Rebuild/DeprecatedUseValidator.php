@@ -99,6 +99,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
         }
 
         $found = array_keys($findings);
+
         sort($found);
 
         return $found;

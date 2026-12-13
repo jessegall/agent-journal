@@ -74,10 +74,15 @@ abstract class InteractiveRun implements RunningDriver
         }
 
         $token = $this->start->hookToken()->getOrThrow(HookTokenMissing::in(static::class));
+
         $this->isBusy = true;
+
         $terminal = $this->sendPrompt($prompt);
+
         $this->terminal = new Some($terminal);
+
         $this->readTurn($terminal, $token);
+
         $this->isBusy = false;
     }
 
@@ -89,7 +94,9 @@ abstract class InteractiveRun implements RunningDriver
         }
 
         $this->hasEnded = true;
+
         $this->closeTerminal();
+
         $this->events->ended(new DriverExit(DriverExitReason::Stopped));
     }
 
@@ -133,7 +140,9 @@ abstract class InteractiveRun implements RunningDriver
     private function typePrompt(TerminalConnection $terminal, string $prompt): TerminalConnection
     {
         $terminal->type($prompt);
+
         $this->waitUntilQuiet($terminal);
+
         $terminal->type(self::ENTER);
 
         return $terminal;
@@ -166,6 +175,7 @@ abstract class InteractiveRun implements RunningDriver
 
             foreach ($this->hookLog->callsAfter($token, $this->lastCallNumber) as $call) {
                 $this->lastCallNumber = $call->number;
+
                 $this->learnSessionFrom($call);
 
                 $isStop = $call->event === HookType::StopRequested->value;
@@ -189,6 +199,7 @@ abstract class InteractiveRun implements RunningDriver
     private function wasRefused(DriverRunHookCallResource $stop, TerminalConnection $terminal, string $token): bool
     {
         $terminal->readScreen(self::QUIET_SECONDS);
+
         $calls = $this->hookLog->callsAfter($token, $stop->number - 1);
 
         return array_any($calls, static fn (DriverRunHookCallResource $call): bool => $call->number === $stop->number
@@ -219,6 +230,7 @@ abstract class InteractiveRun implements RunningDriver
         }
 
         $words = $stop->closingWords()->get();
+
         $this->emitOutput(DriverOutputType::Text, $words);
         $this->emitOutput(DriverOutputType::TurnCompleted, $words);
     }
@@ -229,6 +241,7 @@ abstract class InteractiveRun implements RunningDriver
     private function failTurn(): void
     {
         $this->closeTerminal();
+
         $this->emitOutput(DriverOutputType::TurnFailed, '');
     }
 
@@ -238,6 +251,7 @@ abstract class InteractiveRun implements RunningDriver
     private function closeTerminal(): void
     {
         $this->terminal->forAll(static fn (TerminalConnection $terminal) => $terminal->close());
+
         $this->terminal = None::create();
     }
 

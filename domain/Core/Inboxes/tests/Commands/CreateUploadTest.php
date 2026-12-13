@@ -26,8 +26,10 @@ final class CreateUploadTest extends EngineTestCase
     public function test_a_stored_file_is_given_to_the_message_that_names_it(): void
     {
         Storage::fake('uploads');
+
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
+
         $this->recordEvents();
 
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
@@ -41,14 +43,17 @@ final class CreateUploadTest extends EngineTestCase
     public function test_a_file_is_kept_in_the_folder_of_its_inbox_under_its_name(): void
     {
         Storage::fake('uploads');
+
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
 
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
 
         $storedPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
+
         $this->assertStringStartsWith(Inbox::query()->findOrFail($inbox->id)->uploadFolder().'/', $storedPath);
         $this->assertStringEndsWith('/notes.txt', $storedPath);
+
         Storage::disk('uploads')->assertExists($storedPath);
     }
 

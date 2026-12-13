@@ -179,6 +179,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
             if ($shape !== null) {
                 $line = 1 + substr_count($code, "\n", 0, $base + $shape['start']);
+
                 $shapes[] = ['line' => $line, 'shape' => $shape['shape']];
             }
         }
@@ -203,7 +204,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
             $gap = substr($script, $end, $start - $end);
             $word = self::wordOf($raw);
+
             $tokens[] = ['raw' => $raw, 'word' => $word, 'start' => $start, 'newline' => str_contains($gap, "\n")];
+
             $end = $start + strlen($raw);
         }
 
@@ -325,6 +328,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
             if (self::endsAt($tokens, $location, $closesBlock)) {
                 $statements[] = [$start, $location];
+
                 $start = $location;
             }
         }

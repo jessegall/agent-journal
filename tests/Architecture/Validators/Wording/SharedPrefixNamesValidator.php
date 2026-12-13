@@ -121,6 +121,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
         foreach ($method->getParams() as $parameter) {
             $name = $this->parameterName($parameter);
             $short = $this->shortened($name);
+
             $isAmbiguous = $short === null || in_array($short, self::BARE_NAMES, true)
                 || in_array($this->leadingWord($name), NameGrammar::QUESTION_WORDS, true)
                 || in_array($short, $names, true) || $shortenings[$short] > 1
@@ -128,6 +129,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
 
             if (! $isAmbiguous) {
                 $shownClass = $class->name?->toString() ?? 'class';
+
                 $faults[] = "{$parameter->getStartLine()}\t{$shownClass}::{$methodName}\t\${$name}\t\${$short}";
             }
         }

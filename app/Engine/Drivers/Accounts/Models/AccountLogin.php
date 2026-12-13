@@ -71,12 +71,16 @@ final class AccountLogin extends RootModel
     public static function create(Actor $actor, StartAccountLoginData $data): self
     {
         $login = new self();
+
         $login->fillFromData($data);
+
         $login->actor_id = $actor->getKey();
         $login->challenge_url = None::create();
         $login->challenge_code = None::create();
         $login->failure = None::create();
+
         $login->save();
+
         $login->raise(new AccountLoginChanged($login->id, $login->actor_id));
 
         return $login;
@@ -90,10 +94,13 @@ final class AccountLogin extends RootModel
     public function showChallenge(LoginChallengeData $challenge): void
     {
         $this->assertLive();
+
         $this->status = AccountLoginStatus::Waiting;
         $this->challenge_url = new Some($challenge->url);
         $this->challenge_code = $challenge->code;
+
         $this->save();
+
         $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
     }
 
@@ -103,8 +110,11 @@ final class AccountLogin extends RootModel
     public function markConnected(): void
     {
         $this->assertLive();
+
         $this->status = AccountLoginStatus::Connected;
+
         $this->save();
+
         $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
     }
 
@@ -114,9 +124,12 @@ final class AccountLogin extends RootModel
     public function fail(string $reason): void
     {
         $this->assertLive();
+
         $this->status = AccountLoginStatus::Failed;
         $this->failure = new Some($reason);
+
         $this->save();
+
         $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
     }
 

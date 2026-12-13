@@ -19,6 +19,7 @@ final class DeleteTaskTest extends EngineTestCase
     public function test_the_task_goes_with_its_log(): void
     {
         $task = $this->task();
+
         $this->actor();
         $this->domain(TasksApi::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
         $this->recordEvents();

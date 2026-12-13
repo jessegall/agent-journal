@@ -24,6 +24,7 @@ trait SeedsChatQuestions
     private function chatOf(Actor $actor): InboxResource
     {
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
         $this->workInRun($actor, InboxSubject::of($chat->id));
 
         return $chat;

@@ -90,10 +90,12 @@ final readonly class ScriptParser
         $tokens = new ScriptLexer()->lex($source);
         $cursor = new ParseCursor($this, $source, $tokens);
         $handlers = [];
+
         $cursor->skipLineBreaks();
 
         while (! $cursor->isAtEnd()) {
             $handlers[] = $this->handlers->parse($cursor);
+
             $cursor->skipLineBreaks();
         }
 

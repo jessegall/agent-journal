@@ -33,6 +33,7 @@ final class StringScan
 
             $line = $string->getStartLine();
             $name = ProjectRootList::withoutLeadingBackslash($string->value);
+
             $uses[] = new NameUse(
                 $file->path,
                 $line,

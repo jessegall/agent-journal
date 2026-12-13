@@ -44,6 +44,7 @@ final readonly class YieldParser implements StatementTypeParser
         }
 
         $token = $cursor->next();
+
         $cursor->expectLineEnd(self::TAKES_TEXT);
 
         if (! $token->isValue()) {

@@ -38,6 +38,7 @@ final class UpdateProfileToolTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $access = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access;
+
         $this->assertEquals(ProfileAccessData::from(['tools' => ['read'], 'folders' => ['docs']]), $access);
     }
 

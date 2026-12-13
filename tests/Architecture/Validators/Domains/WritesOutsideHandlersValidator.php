@@ -129,6 +129,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
         }
 
         $receiver = $node->var;
+
         $isStoreCall = $receiver instanceof PropertyFetch
             && $receiver->name instanceof Identifier
             && in_array($receiver->name->name, $stores, true);

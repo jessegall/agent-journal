@@ -21,6 +21,7 @@ final class UpdateCommentTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $comment = $this->comment();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateCommentCommand($comment->id, UpdateCommentData::from(['text' => self::SAMPLE_CURRENT_NEEDS_TWO])));

@@ -150,8 +150,10 @@ final class NameGrammar
 
         foreach ($names as $declared) {
             $isTest = preg_match('#Test\.php|tests/Support/#', $declared->location) === 1;
+
             $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true)
                 && ! str_contains($declared->location, '.sh');
+
             $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';
 
             if (! $isTest && ($isCommand || $isActionClass)) {
@@ -296,17 +298,21 @@ final class NameGrammar
         $ownerName = (string) preg_replace('/^.*\\\\/', '', $declared->owner);
         $nameOwner = (string) preg_replace('/::.*$/', '', $declared->name);
         $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->location), PATHINFO_FILENAME);
+
         $companionWords = [
             ...$nameWords,
             ...NameWordSplitter::of($ownerName),
             ...NameWordSplitter::of($nameOwner),
             ...NameWordSplitter::of($fileName),
         ];
+
         $isAllowedBy = fn (string $location) => str_starts_with($location, 'with:')
             ? in_array(substr($location, strlen('with:')), $companionWords, true)
             : str_contains($declared->location, $location);
+
         $isForbiddenHere = fn (string $word) => isset($forbidden[$word])
             && ! array_any($allowedFolders[$word] ?? [], $isAllowedBy);
+
         $words = array_values(array_unique(array_filter($nameWords, $isForbiddenHere)));
 
         if ($words === []) {
@@ -394,6 +400,7 @@ final class NameGrammar
     private static function actionClassFault(DeclaredName $declared, array $commandVerbs, array $nouns, array $sharedVerbs): string|null
     {
         $first = $declared->firstWord();
+
         $isNoun = ! isset($commandVerbs[$first]) && ! isset($sharedVerbs[$first])
             && (isset($nouns[$first]) || isset($nouns[rtrim($first, 's')]));
 
@@ -420,6 +427,7 @@ final class NameGrammar
 
             if ($declared->declarationType === 'class' && $isInActionFolder) {
                 $first = $declared->firstWord();
+
                 $counts[$first] = ($counts[$first] ?? 0) + 1;
             }
         }
@@ -440,6 +448,7 @@ final class NameGrammar
         foreach ($names as $declared) {
             if (in_array($declared->declarationType, ['class', 'interface', 'enum', 'trait', 'type', 'component'], true)) {
                 $words = $declared->words();
+
                 $nouns[(string) end($words)] = true;
             }
         }
@@ -498,6 +507,7 @@ final class NameGrammar
         }
 
         $first = $declared->firstWord();
+
         $stateWords = [
             'shown',
             'chosen',
@@ -531,6 +541,7 @@ final class NameGrammar
         }
 
         $words = $declared->words();
+
         [$verb, $participle] = [
             $words[0] ?? '',
             $words[1] ?? '',
@@ -606,6 +617,7 @@ final class NameGrammar
             substr($word, 0, -3),
             preg_replace('/ied$/', 'y', $word),
         ];
+
         $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string|null $stem = null) => $stem !== null && $stem !== '' && isset($verbs[$stem]));
 
         return $isRegular || in_array($word, self::IRREGULAR_PARTICIPLES, true);
@@ -806,6 +818,7 @@ final class NameGrammar
 
             if ($isWordLine && ! str_starts_with($line, 'type:')) {
                 [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
+
                 $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
             }
         }
@@ -827,6 +840,7 @@ final class NameGrammar
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             if (str_starts_with($line, 'allow:')) {
                 [$word, $folder] = explode(' ', substr($line, strlen('allow:')), 2) + [1 => ''];
+
                 $folders[strtolower(trim($word))][] = trim($folder);
             }
         }
@@ -847,6 +861,7 @@ final class NameGrammar
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             if (str_starts_with($line, 'type:')) {
                 [$word, $why] = explode("\t", substr($line, strlen('type:')), 2) + [1 => ''];
+
                 $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
             }
         }
@@ -867,6 +882,7 @@ final class NameGrammar
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             if (str_starts_with($line, 'part:')) {
                 [$word, $why] = explode("\t", substr($line, strlen('part:')), 2) + [1 => ''];
+
                 $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
             }
         }
@@ -886,6 +902,7 @@ final class NameGrammar
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             if (str_starts_with($line, 'verb:')) {
                 [$verb, $why] = explode("\t", substr($line, strlen('verb:')), 2) + [1 => ''];
+
                 $verbs[strtolower(trim($verb))] = trim($why);
             }
         }

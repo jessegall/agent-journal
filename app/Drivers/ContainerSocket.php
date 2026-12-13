@@ -31,7 +31,9 @@ final readonly class ContainerSocket implements ProgramSocket
     public function close(): void
     {
         $this->socket->close();
+
         $this->docker->stopContainer($this->containerId, self::STOP_GRACE_SECONDS);
+
         $this->docker->removeContainer($this->containerId);
     }
 }

@@ -27,6 +27,7 @@ final class CreateProjectLinkControllerTest extends EngineTestCase
 
         $project = Project::query()->findOrFail($created->id);
         $notice = $project->asResource()->linkLineNotice();
+
         $response->assertRedirect("/projects/{$created->id}")->assertInertiaFlash('notice', $notice);
         $this->assertTrue($project->findLink()->isDefined());
     }

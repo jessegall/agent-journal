@@ -27,6 +27,7 @@ final class CreateChatControllerTest extends EngineTestCase
     public function test_a_new_chat_starts_an_agent_on_the_chosen_account_model_and_effort_and_opens(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
         $viewer = $this->actor();
 
         $data = CreateAccountData::from([
@@ -56,6 +57,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $chat = $this->domain(InboxesApi::class)->forActor($viewer)->first();
         $agent = Agent::query()->first();
+
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertDatabaseHas('agent_profiles', ['profile_id' => $profile->id, 'actor_id' => $agent->actor_id]);

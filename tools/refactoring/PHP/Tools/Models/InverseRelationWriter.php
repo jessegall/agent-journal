@@ -127,6 +127,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
             }
 
             $relatedPairs["{$related}|{$owner}"] = true;
+
             $missing[$file->path][] = [
                 $name,
                 self::inverseText($type, $owner, $method, $name, $arguments),
@@ -169,6 +170,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     {
         $short = Str::camel(ClassNameText::shortName($owner));
         $name = self::INVERSE_OF[$type] === 'belongsTo' ? $short : Str::plural($short);
+
         $plainNames = [
             Str::camel(ClassNameText::shortName($related)),
             Str::plural(Str::camel(ClassNameText::shortName($related))),
@@ -203,6 +205,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         $inverse = self::INVERSE_OF[$type];
         $short = ClassNameText::shortName($owner);
         $type = ucfirst($inverse);
+
         $keys = match ($type) {
             'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
@@ -213,6 +216,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
             ]),
             default => array_filter([$arguments[0] ?? '', $arguments[1] ?? '']),
         };
+
         $quoted = array_map(static fn (string $key): string => "'{$key}'", array_values($keys));
         $call = implode(', ', ["{$short}::class", ...$quoted]);
 

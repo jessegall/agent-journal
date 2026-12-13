@@ -21,6 +21,7 @@ final class InboxShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First']));
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second']));
 

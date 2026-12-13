@@ -40,7 +40,9 @@ final readonly class WordReader implements TokenReader
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();
+
         $cursor->skipUntilAny(self::BOUNDARIES);
+
         $word = $cursor->tokenFrom($start, ScriptTokenType::Word);
 
         if ($this->isName($word->text)) {

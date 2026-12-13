@@ -110,7 +110,9 @@ final class QueryOptionCallWriter extends RefactorTool
         }
 
         array_splice($statements, $position, 1);
+
         $function->stmts = $statements;
+
         $file->markChanged();
     }
 

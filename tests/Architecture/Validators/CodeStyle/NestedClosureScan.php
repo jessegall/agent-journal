@@ -146,6 +146,7 @@ final readonly class NestedClosureScan extends CodeValidator
                 preg_match_all('#NestedClosures/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['GrammarService:19', 'GrammarService:26', 'GrammarService:31'],
                     $actual,

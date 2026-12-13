@@ -24,6 +24,7 @@ final class DriverRunHookLogTest extends EngineTestCase
     public function test_a_run_reads_its_hook_calls_after_a_number_in_their_order(): void
     {
         $runId = $this->startRun(self::TOKEN);
+
         $this->record($runId, 'SessionStart', ['session_id' => 'fake-session']);
         $this->record($runId, 'UserPromptSubmit', ['prompt' => 'apple']);
         $this->record($runId, 'Stop', ['last_assistant_message' => 'apple']);
@@ -40,6 +41,7 @@ final class DriverRunHookLogTest extends EngineTestCase
     public function test_a_call_gives_its_closing_words_and_its_provider_session(): void
     {
         $runId = $this->startRun(self::TOKEN);
+
         $this->record($runId, 'Stop', ['session_id' => 'fake-session', 'last_assistant_message' => 'apple']);
         $this->record($runId, 'SessionEnd', []);
 

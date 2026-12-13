@@ -126,9 +126,12 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public static function create(Actor $actor, CreateProfileData $data): self
     {
         $profile = new self();
+
         $profile->fillFromData($data);
+
         $profile->actor_id = $actor->getKey();
         $profile->number = NumberAllocator::of(self::class)->next();
+
         $profile->setMissingEffort();
         $profile->validateChangedStart();
         $profile->save();
@@ -143,7 +146,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public static function createHidden(Actor $actor, string $key, CreateProfileData $data): self
     {
         $profile = self::create($actor, $data);
+
         $profile->key = new Some($key);
+
         $profile->save();
 
         return $profile;
@@ -182,6 +187,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->assertOffered();
 
         $deleted = (bool) parent::delete();
+
         $this->raise(new ProfileDeleted($this->id, $this->number));
 
         return $deleted;
@@ -193,6 +199,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function addAgent(Actor $agent): void
     {
         $this->createAgent($agent);
+
         $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->getKey()));
     }
 
@@ -266,7 +273,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         }
 
         $provider = $providers->of($this->program);
+
         $provider->modelOf($this->model);
+
         $provider->effortOf($this->effort);
     }
 

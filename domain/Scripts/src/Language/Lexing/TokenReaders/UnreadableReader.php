@@ -24,6 +24,7 @@ final readonly class UnreadableReader implements TokenReader
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();
+
         $cursor->advance();
 
         return $cursor->tokenFrom($start, ScriptTokenType::Unreadable);

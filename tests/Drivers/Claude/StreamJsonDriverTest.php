@@ -29,9 +29,11 @@ final class StreamJsonDriverTest extends EngineTestCase
         $driver = new StreamJsonDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
+
         $run->send('Reply with exactly the word: apple');
         $run->send('Reply with exactly the word: banana');
         $run->send('Count slowly from 1 to 200, one number per line.');
+
         $run->stop();
         $run->stop();
 
@@ -47,6 +49,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $driver = new StreamJsonDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), $events);
+
         $run->send('Answer with the word banana.');
 
         $this->assertSame(['banana', 'banana'], $events->texts);
@@ -57,6 +60,7 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($launcher);
+
         $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
 
         $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), new EventRecorder());
@@ -73,6 +77,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $arguments = $launcher->starts[0]->arguments;
         $effortAt = array_search('--effort', $arguments, true);
+
         $this->assertSame('high', $arguments[$effortAt + 1]);
     }
 }

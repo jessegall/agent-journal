@@ -24,7 +24,9 @@ final class CreateAccountTest extends EngineTestCase
         $account = $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $this->assertEquals([self::FOLDER, new ClaudeAccountProvider()], [$account->id, $account->provider]);
+
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/.credentials.json'), true);
+
         $this->assertSame('a-setup-token', $login['claudeAiOauth']['accessToken']);
     }
 
@@ -36,12 +38,14 @@ final class CreateAccountTest extends EngineTestCase
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/auth.json'), true);
+
         $this->assertSame(['OPENAI_API_KEY' => 'an-api-key'], $login);
     }
 
     private function accountsRoot(): string
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
+
         config(['journal.accounts.root' => $root]);
 
         return $root;

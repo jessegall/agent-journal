@@ -19,6 +19,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_the_filled_form_changes_the_profile_and_what_it_allows(): void
     {
         $this->actor();
+
         $profile = $this->profile();
 
         $form = [
@@ -34,6 +35,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $form)->assertRedirect(route('profiles.show', $profile->id));
 
         $changed = $this->domain(ProfilesApi::class)->findOrFail($profile->id);
+
         $this->assertSame('Reviewer', $changed->name);
 
         $expected = ProfileAccessData::from([
@@ -48,7 +50,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_an_unknown_tool_and_a_folder_outside_the_project_come_back_as_errors(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
+
         $profile = $this->profile();
         $address = route('profiles.update', $profile->id);
 
@@ -58,13 +62,16 @@ final class UpdateProfileControllerTest extends EngineTestCase
         ])->assertSessionHasErrors('journalTools.0');
 
         $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('access.folders');
+
         $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'name' => 'Worker']);
     }
 
     public function test_the_requirements_are_saved_and_a_chain_of_commands_comes_back_as_an_error(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
+
         $profile = $this->profile();
         $address = route('profiles.update', $profile->id);
 

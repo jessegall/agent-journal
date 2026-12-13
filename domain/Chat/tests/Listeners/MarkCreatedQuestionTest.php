@@ -54,8 +54,11 @@ final class MarkCreatedQuestionTest extends EngineTestCase
     public function test_a_question_shows_only_in_the_chat_of_its_agent(): void
     {
         $actor = $this->actor();
+
         $this->chatOf($actor);
+
         $this->question();
+
         $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
 
         $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));

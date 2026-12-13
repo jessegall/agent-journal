@@ -170,6 +170,7 @@ final class ReflectedMethod
         }
 
         $type = $this->method->getReturnType();
+
         $this->returnType = $this->declaredType($type);
 
         return $this->returnType;

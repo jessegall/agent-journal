@@ -24,9 +24,13 @@ final readonly class GroupParser implements CommandTypeParser
     public function parse(ParseCursor $cursor): Node
     {
         $cursor->enter();
+
         $cursor->expectKeyword('{');
+
         $body = $cursor->nonEmptyCommandList();
+
         $cursor->expectKeyword('}');
+
         $cursor->leave();
 
         return CompoundNode::from(['body' => $body, 'isSubshell' => false, 'redirects' => $cursor->redirects()]);

@@ -41,10 +41,14 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";
         $copy = "{$home}/journal-projects/project-1";
+
         File::ensureDirectoryExists($folder);
+
         Process::path($folder)->run(['git', 'init', '--quiet'])->throw();
         Process::path($folder)->run(['git', 'remote', 'add', 'origin', 'git@example.com:someone/project.git'])->throw();
+
         File::put("{$folder}/README.md", 'A project.');
+
         Process::path($folder)->run(['git', 'add', 'README.md'])->throw();
 
         Process::path($folder)
@@ -63,6 +67,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'COPY_FOLDER' => $copy]);
+
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
 
         $result = Process::path($folder)
@@ -72,7 +77,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
+
         $report = File::json("{$home}/report.json");
+
         $this->assertSame(self::SAMPLE_BEARER.str_repeat('a', 64), $report['authorization']);
         $this->assertSame(realpath($folder), $report['fields']['folder']);
         $this->assertSame('git@example.com:someone/project.git', $report['fields']['remote']);
@@ -80,7 +87,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame('0600', substr(sprintf('%o', fileperms("{$folder}/.journal/journal.test/key")), -4));
         $this->assertStringContainsString('.journal/', File::get("{$folder}/.git/info/exclude"));
         $this->assertFileExists("{$copy}/README.md");
+
         $remote = Process::path($folder)->run(['git', 'remote', 'get-url', 'journal'])->throw()->output();
+
         $this->assertSame($copy, trim($remote));
         $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
         $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
@@ -90,12 +99,17 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";
+
         File::ensureDirectoryExists($folder);
         File::ensureDirectoryExists("{$home}/bin");
+
         $another = "#!/bin/sh\necho another\n";
+
         File::put("{$home}/bin/journal", $another);
+
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'COPY_FOLDER' => '']);
+
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
 
         $result = Process::path($folder)
@@ -121,6 +135,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $created = $projects->create(CreateProjectData::from(['name' => 'Journal', 'folder' => '/projects/journal']));
 
         $projects->createLink($created->id);
+
         $project = Project::query()->findOrFail($created->id);
 
         return $project->findLink()->get()->oneTimeCode()->get();

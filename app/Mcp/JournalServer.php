@@ -69,6 +69,7 @@ final class JournalServer extends Server
     public static function toolNames(): array
     {
         $names = array_map(self::nameOf(...), self::toolClasses());
+
         sort($names);
 
         return $names;

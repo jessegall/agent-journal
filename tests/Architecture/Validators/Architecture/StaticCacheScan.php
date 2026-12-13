@@ -115,6 +115,7 @@ final readonly class StaticCacheScan extends CodeValidator
                 preg_match_all('#StaticCache/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['ReportBookcase:23', 'ReportBookcase:25', 'ReportBookcase:27'],
                     $actual,

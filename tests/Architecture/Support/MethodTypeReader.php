@@ -177,6 +177,7 @@ final class MethodTypeReader
     private function addDocumentedItems(string $comment, string $tag): void
     {
         $file = $this->fileOfClass();
+
         preg_match_all('/'.$tag.'\s+\??([\\\\\w]+)\s+\$(\w+)/', $comment, $plain, PREG_SET_ORDER);
 
         foreach ($plain as [, $type, $name]) {
@@ -191,9 +192,11 @@ final class MethodTypeReader
 
         foreach ($matches as [, $container, $arguments, $name]) {
             $item = self::itemArgumentOf(array_map(trim(...), explode(',', $arguments)));
+
             $containerClass = in_array($container, ['list', 'array', 'iterable'], true)
                 ? $container
                 : (self::fullNameOf($container, $this->class, $file) ?? $container);
+
             $isItemList = $item !== null && self::isContainer($containerClass);
             $class = $isItemList ? self::fullNameOf($item, $this->class, $file) : null;
 
@@ -385,6 +388,7 @@ final class MethodTypeReader
 
         $first = $call->getArgs()[0]->value ?? null;
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
         $isClassArgument = $first instanceof Expr\ClassConstFetch && $first->name instanceof Node\Identifier
             && $first->name->toString() === 'class';
 
@@ -650,11 +654,14 @@ final class MethodTypeReader
     private static function importsOf(string $file): array
     {
         $code = is_file($file) ? (string) file_get_contents($file) : '';
+
         preg_match_all('/^use ([\\\\\w]+?)(?: as (\w+))?;$/m', $code, $matches, PREG_SET_ORDER);
+
         $imports = [];
 
         foreach ($matches as $match) {
             $alias = ($match[2] ?? '') !== '' ? $match[2] : substr((string) strrchr('\\'.$match[1], '\\'), 1);
+
             $imports[$alias] = $match[1];
         }
 

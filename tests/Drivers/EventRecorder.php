@@ -43,6 +43,7 @@ final class EventRecorder implements DriverListener
         }
 
         $this->turnEnds[] = $output->type;
+
         $this->texts[] = $output->text;
     }
 

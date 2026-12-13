@@ -21,6 +21,7 @@ final class CreateInboxTest extends EngineTestCase
     public function test_an_inbox_is_made_with_its_first_members(): void
     {
         $this->recordEvents();
+
         $member = $this->newActor();
 
         $inbox = $this->dispatch(new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [$member->getKey()]));

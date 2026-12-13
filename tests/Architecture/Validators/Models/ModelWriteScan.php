@@ -252,6 +252,7 @@ final readonly class ModelWriteScan extends CodeValidator
         foreach ($type->getMethods() as $method) {
             $receivers = MethodReceiverReader::of($name, false, $method);
             $returns = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
+
             $repliesNewRecords = $returns !== [] && array_all(
                 $returns,
                 fn (Stmt\Return_ $return) => $return->expr !== null
@@ -441,6 +442,7 @@ final readonly class ModelWriteScan extends CodeValidator
     private function selfStaticWrites(string $method, Expr\StaticCall $call, MethodReceiverReader $context): array
     {
         $listener = $call->args[0] ?? null;
+
         $isClosure = $listener instanceof Node\Arg
             && ($listener->value instanceof Expr\Closure || $listener->value instanceof Expr\ArrowFunction);
 
@@ -513,6 +515,7 @@ final readonly class ModelWriteScan extends CodeValidator
         }
 
         $value = $first->value;
+
         $name = match (true) {
             $value instanceof Expr\ClassConstFetch && $value->class instanceof Node\Name => $value->class->toString(),
             $value instanceof Node\Scalar\String_ => $value->value,

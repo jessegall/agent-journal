@@ -18,6 +18,7 @@ final class DeleteProfileTest extends EngineTestCase
     public function test_the_profile_goes(): void
     {
         $profile = $this->profile();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteProfileCommand($profile->id));

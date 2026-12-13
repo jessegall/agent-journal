@@ -26,6 +26,7 @@ final class PlansIndexPageTest extends EngineTestCase
     public function test_the_plans_show_newest_number_first(): void
     {
         $this->plan();
+
         $newest = $this->plan();
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
@@ -41,9 +42,12 @@ final class PlansIndexPageTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
         $plans = $this->domain(PlansApi::class);
         $done = $this->task();
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
+
         $finished = UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']);
+
         $this->domain(TasksApi::class)->update($done->id, $finished);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page

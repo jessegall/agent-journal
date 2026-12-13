@@ -31,8 +31,10 @@ abstract class TestDomainTestCase extends EngineTestCase
         parent::setUp();
 
         $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+
         $this->app->instance(DomainRegistry::class, $domains);
         $this->app->instance(HandlerRegistry::class, new HandlerRegistry($domains));
+
         $this->app->forgetScopedInstances();
 
         Schema::create('engine_boxes', function (Blueprint $table): void {

@@ -50,6 +50,7 @@ final readonly class StackWalk
     public function enter(ActorState $state): WalkResult
     {
         $result = new WalkResult();
+
         $this->addYields($result, $state, $state->onEnter());
 
         return $result;
@@ -61,6 +62,7 @@ final readonly class StackWalk
     public function leave(ActorState $state): WalkResult
     {
         $result = new WalkResult();
+
         $this->addYields($result, $state, $state->onExit());
 
         return $result;

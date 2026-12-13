@@ -38,10 +38,12 @@ final class CreateHiddenProfileTest extends EngineTestCase
     public function test_no_list_page_search_or_read_gives_it(): void
     {
         $this->actor();
+
         $hidden = $this->hiddenProfile('Help with the sample.');
         $profiles = $this->domain(ProfilesApi::class);
 
         $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 0));
+
         $this->assertCount(0, $profiles->all());
         $this->assertTrue($profiles->find($hidden->id)->isEmpty());
         $this->assertSame([], $this->app->make(ProfileSearch::class)->search($hidden->name, 5));
@@ -50,6 +52,7 @@ final class CreateHiddenProfileTest extends EngineTestCase
     public function test_it_is_neither_changed_nor_deleted_by_hand(): void
     {
         $this->actor();
+
         $hidden = $this->hiddenProfile('Help with the sample.');
 
         $this->assertThrows(fn () => $this->dispatch(new UpdateProfileCommand($hidden->id, UpdateProfileData::from(['name' => 'Mine']))), ProfileRefused::class);

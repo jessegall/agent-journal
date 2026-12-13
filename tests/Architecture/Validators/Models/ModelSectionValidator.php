@@ -47,6 +47,7 @@ final readonly class ModelSectionValidator extends CodeValidator
         foreach (ModelClassReader::in($file) as $model) {
             foreach (ModelSectionReader::faultsOf($file->code, $model) as $fault) {
                 [$line, $text] = explode("\t", $fault, 2);
+
                 $facts[] = ['fault', (int) $line, $text];
             }
 
@@ -137,10 +138,12 @@ final readonly class ModelSectionValidator extends CodeValidator
     private function callCounts(string $code): array
     {
         self::regexMatchAll(self::STATIC_CALL, $code, $calls, PREG_SET_ORDER);
+
         $counts = [];
 
         foreach ($calls as [, $class, $method]) {
             $key = "{$class}::{$method}";
+
             $counts[$key] = ($counts[$key] ?? 0) + 1;
         }
 

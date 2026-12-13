@@ -124,6 +124,7 @@ final readonly class DomainListValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, ClassConstFetch::class) as $named) {
             if ($named->class instanceof Name) {
                 $resolved = $named->class->getAttribute('resolvedName', $named->class);
+
                 $classes[] = $resolved instanceof Name ? $resolved->toString() : $named->class->toString();
             }
         }

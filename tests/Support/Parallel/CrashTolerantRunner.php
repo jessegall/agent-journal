@@ -52,6 +52,7 @@ final class CrashTolerantRunner implements RunnerInterface
         }
 
         $count = count($this->crashes);
+
         $this->output->writeln("{$count} worker(s) crashed: their tests failed and the rest of the run went on.");
 
         return max($exitCode, 2);
@@ -101,6 +102,7 @@ final class CrashTolerantRunner implements RunnerInterface
                 }
 
                 $this->{$list} = $kept;
+
                 @unlink($crashedFile);
             }
         }, $this->runner, WrapperRunner::class);
@@ -116,13 +118,18 @@ final class CrashTolerantRunner implements RunnerInterface
     {
         return Closure::bind(function (Closure $crashed, Closure $forget): int {
             ExcludeList::addDirectory(InstalledVersions::getInstallPath('brianium/paratest').'/src');
+
             $suiteLoader = new SuiteLoader($this->options, $this->output, $this->codeCoverageFilterRegistry);
             $result = TestResult\Facade::result();
 
             $this->pending = $suiteLoader->tests;
+
             $this->printer->setTestCount($suiteLoader->testCount);
+
             $this->printer->start();
+
             $this->runTmpDir = $this->createRunTmpDir();
+
             $this->startWorkers();
 
             while ($this->pending !== [] && $this->workers !== []) {
@@ -130,8 +137,11 @@ final class CrashTolerantRunner implements RunnerInterface
                     if (! $worker->isRunning()) {
                         // A dead worker's results file never comes: its tests count as failed and a new worker takes over.
                         $crashed($worker);
+
                         $forget($worker);
+
                         unset($this->workers[$token]);
+
                         $worker = $this->startWorker($token);
                     }
 
@@ -143,6 +153,7 @@ final class CrashTolerantRunner implements RunnerInterface
 
                     if ($this->options->maxBatchSize !== 0 && $this->batches[$token] >= $this->options->maxBatchSize) {
                         $this->destroyWorker($token);
+
                         $worker = $this->startWorker($token);
                     }
 
@@ -150,6 +161,7 @@ final class CrashTolerantRunner implements RunnerInterface
 
                     if ($pending !== null) {
                         $worker->assign($pending);
+
                         $this->batches[$token] += count($pending);
                     }
                 }
@@ -164,6 +176,7 @@ final class CrashTolerantRunner implements RunnerInterface
                     if ($worker->isRunning()) {
                         if (! isset($stopped[$token]) && $worker->isFree()) {
                             $worker->stop();
+
                             $stopped[$token] = true;
                         }
 
@@ -174,6 +187,7 @@ final class CrashTolerantRunner implements RunnerInterface
                         $this->flushWorker($worker);
                     } else {
                         $crashed($worker);
+
                         $forget($worker);
                     }
 

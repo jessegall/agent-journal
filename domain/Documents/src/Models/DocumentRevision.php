@@ -50,12 +50,14 @@ final class DocumentRevision extends ChildModel
     public static function create(Document $document, Actor $actor): self
     {
         $revision = new self();
+
         $revision->document_id = $document->id;
         $revision->number = NumberAllocator::nextAmong($document->revisions());
         $revision->actor_id = $actor->getKey();
         $revision->title = $document->title;
         $revision->abstract = $document->abstract;
         $revision->body = $document->body;
+
         $revision->save();
 
         return $revision;

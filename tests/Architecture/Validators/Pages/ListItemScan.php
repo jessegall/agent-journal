@@ -45,6 +45,7 @@ final readonly class ListItemScan extends CodeValidator
             ...NodeIndex::findInstanceOf($file->statements, Param::class),
             ...NodeIndex::findInstanceOf($file->statements, Property::class),
         ];
+
         $results = [];
 
         foreach ($holders as $holder) {
@@ -58,6 +59,7 @@ final readonly class ListItemScan extends CodeValidator
 
             if ($name !== 'items' && ! str_ends_with($name, 'Items')) {
                 $fault = "\${$name} holds list items: name it items or <subject>Items";
+
                 $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
             }
 
@@ -65,6 +67,7 @@ final readonly class ListItemScan extends CodeValidator
 
             if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsDataResolver')) {
                 $fault = "{$resolver} resolves list items: name it <subject>ItemsDataResolver";
+
                 $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
             }
         }

@@ -28,6 +28,7 @@ final readonly class SourceLayout
             }
 
             $spaces = strspn($line, ' ');
+
             $lines[$position] = $to.str_repeat(' ', max(0, $spaces - strlen($from))).ltrim($line, ' ');
         }
 
@@ -53,9 +54,11 @@ final readonly class SourceLayout
         }
 
         $inner = $indent.self::STEP;
+
         $opening = $fits("<{$open}>")
             ? '<'.$open
             : "<{$tag}\n{$inner}".implode("\n{$inner}", $attributes)."\n{$indent}";
+
         $isBroken = str_contains($opening, "\n");
 
         if ($isEmpty) {

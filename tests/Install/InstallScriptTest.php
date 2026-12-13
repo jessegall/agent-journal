@@ -38,6 +38,7 @@ final class InstallScriptTest extends TestCase
         }
 
         $this->listeners = [];
+
         parent::tearDown();
     }
 
@@ -68,7 +69,9 @@ final class InstallScriptTest extends TestCase
     public function test_an_existing_folder_is_refused_and_left_as_it_was(): void
     {
         $docker = $this->installedDocker();
+
         mkdir($this->folder($docker));
+
         file_put_contents($this->folder($docker).'/keep.txt', 'mine');
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
@@ -82,7 +85,9 @@ final class InstallScriptTest extends TestCase
     public function test_an_existing_folder_is_replaced_with_its_containers_and_volumes_when_replacing_is_named(): void
     {
         $docker = $this->installedDocker();
+
         mkdir($this->folder($docker));
+
         file_put_contents($this->folder($docker).'/compose.yaml', "services: {}\n");
         file_put_contents($this->folder($docker).'/old.txt', 'old');
 
@@ -121,6 +126,7 @@ final class InstallScriptTest extends TestCase
     public function test_nothing_is_installed_when_docker_is_missing(): void
     {
         $docker = RecordedDocker::missing();
+
         $this->docker = $docker;
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
@@ -133,6 +139,7 @@ final class InstallScriptTest extends TestCase
     public function test_nothing_is_installed_when_the_docker_daemon_is_stopped(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('daemon-stopped'));
+
         $this->docker = $docker;
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
@@ -150,7 +157,9 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $port]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $settings = $this->settings($docker);
+
         $this->assertMatchesRegularExpression('/^base64:[A-Za-z0-9+\/]{43}=$/', $settings['APP_KEY']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $settings['REVERB_APP_ID']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['REVERB_APP_KEY']);
@@ -162,7 +171,9 @@ final class InstallScriptTest extends TestCase
         $this->assertSame('compose.yaml', $settings['COMPOSE_FILE']);
         $this->assertSame('', $settings['LOCAL_SIGN_IN_PASSWORD']);
         $this->assertArrayNotHasKey('INTEGRATION_CREDENTIALS_KEY', $settings);
+
         $credentials = (string) file_get_contents($this->folder($docker).'/.credentials.env');
+
         $this->assertMatchesRegularExpression('/^INTEGRATION_CREDENTIALS_KEY=[A-Za-z0-9+\/]{43}=$/', trim($credentials));
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.env'));
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
@@ -175,7 +186,9 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $settings = $this->settings($docker);
+
         $this->assertSame('off', $settings['JOURNAL_SYSTEM_BRIDGE']);
         $this->assertSame('', $settings['JOURNAL_BRIDGE_FOLDER']);
     }
@@ -187,7 +200,9 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_SYSTEM_BRIDGE' => 'on']);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $settings = $this->settings($docker);
+
         $this->assertSame('on', $settings['JOURNAL_SYSTEM_BRIDGE']);
         $this->assertSame($docker->home, $settings['JOURNAL_BRIDGE_FOLDER']);
     }
@@ -238,6 +253,7 @@ final class InstallScriptTest extends TestCase
     private function repositoryFor(RecordedDocker $docker): ReleaseRepository
     {
         $repository = new ReleaseRepository($docker->home);
+
         $repository->addProjectFiles(['.env.example', 'compose.yaml', 'scripts/lib', 'installer', 'update.sh'])->publish();
 
         return $repository;
@@ -284,6 +300,7 @@ final class InstallScriptTest extends TestCase
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         $port = (int) substr(strrchr((string) stream_socket_get_name($socket, false), ':'), 1);
+
         fclose($socket);
 
         return $port;
@@ -300,7 +317,9 @@ final class InstallScriptTest extends TestCase
         } while ($next === false);
 
         fclose($next);
+
         $taken = stream_socket_server('tcp://127.0.0.1:'.$port);
+
         $this->listeners[] = $taken;
 
         return $port;

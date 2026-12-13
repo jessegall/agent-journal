@@ -52,6 +52,7 @@ final readonly class ActorNameReader
         foreach ($this->domains->providing(ActorNameSourceProvider::class) as $domain) {
             $classes = $domain->actorNameSources();
             $made = array_map($this->container->make(...), $classes);
+
             array_push($sources, ...$made);
         }
 

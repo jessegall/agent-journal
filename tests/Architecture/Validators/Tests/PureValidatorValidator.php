@@ -95,6 +95,7 @@ final readonly class PureValidatorValidator extends CodeValidator
 
             foreach ($faults as $fault) {
                 $location = substr($file->path, strlen(base_path()) + 1).':'.$fault->getStartLine();
+
                 $findings[] = $location.' '.self::nameOf($fault);
             }
         }
@@ -247,6 +248,7 @@ final readonly class PureValidatorValidator extends CodeValidator
                 $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
 
                 $actual = array_map(self::faultOf(...), $impure);
+
                 $this->assertSame([
                     'preg_match()',
                     'preg_match()',
@@ -260,6 +262,7 @@ final readonly class PureValidatorValidator extends CodeValidator
                     'new PhpParser\\NodeFinder',
                     'new PhpParser\\NodeTraverser',
                 ], $actual);
+
                 $this->assertSame([], $pure);
             }
 
@@ -269,6 +272,7 @@ final readonly class PureValidatorValidator extends CodeValidator
                 $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
 
                 $actual = array_map(self::faultOf(...), $impure);
+
                 $this->assertSame(['file_get_contents()', 'file_put_contents()', 'new PhpParser\\ParserFactory'], $actual);
                 $this->assertSame([], $pure);
             }

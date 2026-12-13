@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 if (! isset($argv[1])) {
     fwrite(STDERR, "Name the composer script to run.\n");
+
     exit(2);
 }
 
@@ -89,6 +90,7 @@ function affectedArgumentsFromHost(string $checkout, array $arguments): array
 
         return $lines;
     };
+
     $files = $since === null
         ? [...$git('diff --name-only HEAD'), ...$git('ls-files --others --exclude-standard')]
         : $git('diff --name-only '.escapeshellarg($since));

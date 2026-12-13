@@ -77,10 +77,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public static function create(Actor $actor, CreateProjectData $data): self
     {
         $project = new self();
+
         $project->fillFromData($data);
+
         $project->actor_id = $actor->getKey();
         $project->number = NumberAllocator::of(self::class)->next();
+
         $project->save();
+
         $project->raise(new ProjectCreated($project->id, $project->number));
 
         if ($project->folder === '') {
@@ -122,13 +126,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function linkFolder(UpdateProjectLinkData $data): void
     {
         $this->assertHasLink();
+
         $link = $this->getLink();
+
         $link->updateWith($this, $data);
 
         if ($this->folder === '') {
             $this->folder = $data->folder;
             $this->name = basename($this->folder);
+
             $this->save();
+
             $this->raise(new ProjectUpdated($this->id, $this->number));
         }
     }
@@ -137,6 +145,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new ProjectDeleted($this->id, $this->number));
 
         return $deleted;

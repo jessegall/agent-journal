@@ -41,6 +41,7 @@ final readonly class NamedIfScan extends CodeValidator
         foreach (self::conditionsIn($file) as $condition) {
             $start = $condition->getStartFilePos();
             $length = $condition->getEndFilePos() + 1 - $start;
+
             $findings[] = [
                 'line' => $condition->getStartLine(),
                 'condition' => substr($file->code, $start, $length),
@@ -161,6 +162,7 @@ final readonly class NamedIfScan extends CodeValidator
                 foreach ($findings as $path => $sites) {
                     foreach ($sites as $site) {
                         $file = str_replace(base_path().'/', '', $path);
+
                         $faults[] = "{$file}:{$site['line']} {$site['condition']}";
                     }
                 }
@@ -181,18 +183,24 @@ final readonly class NamedIfScan extends CodeValidator
                 $folder = 'tests/Fixtures/NamedIfApplied';
                 $copy = base_path("{$folder}/Release.php");
                 $plan = tempnam(sys_get_temp_dir(), 'if-plan-');
+
                 $this->assertIsString($plan);
+
                 mkdir(base_path($folder));
 
                 try {
                     copy(base_path('tests/Fixtures/NamedIf/Release.php'), $copy);
+
                     $tool = [PHP_BINARY, base_path('tools/refactor'), 'name-if-conditions', "--in={$folder}"];
                     $printed = new Process($tool, base_path())->mustRun()->getOutput();
                     $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));
+
                     file_put_contents($plan, implode("\n", $lines)."\n");
+
                     new Process([...$tool, "--list={$plan}", '--apply'], base_path())->mustRun();
 
                     $code = (string) file_get_contents($copy);
+
                     $this->assertStringContainsString('$this->isValidVersion($version)', $code);
                     $this->assertStringContainsString('$this->isVersionEqualToPrevious(', $code);
                     $this->assertSame([], CodeValidatorRegistry::findings(NamedIfScan::class, [$copy]));

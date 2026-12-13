@@ -24,6 +24,7 @@ final class CreateClonedProjectTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));

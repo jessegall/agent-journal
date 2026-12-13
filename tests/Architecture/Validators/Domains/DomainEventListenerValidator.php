@@ -67,6 +67,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     public function validate(array $facts): array
     {
         $faults = array_merge([], ...array_values($facts));
+
         sort($faults);
 
         return $faults;

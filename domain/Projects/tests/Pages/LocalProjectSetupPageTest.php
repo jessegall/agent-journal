@@ -15,6 +15,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
     public function test_the_step_shows_as_designed(): void
     {
         $this->actor();
+
         $this->post('/setup/local');
 
         $this->get('/setup/local')->assertInertia(fn (AssertableInertia $page) => $page

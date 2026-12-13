@@ -31,6 +31,7 @@ final class TraitInterfaceScan
 
             foreach ($type->allTraits() as $used) {
                 $trait = $used->name();
+
                 $interfacesByTrait[$trait] = isset($interfacesByTrait[$trait])
                     ? array_intersect($interfacesByTrait[$trait], $interfaces)
                     : $interfaces;

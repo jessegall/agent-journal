@@ -32,6 +32,7 @@ final class SecretStorageTest extends EngineTestCase
         parent::setUp();
 
         $this->folder = storage_path('framework/testing/secrets-'.uniqid());
+
         config(['journal.secrets.folder' => $this->folder]);
     }
 
@@ -76,6 +77,7 @@ final class SecretStorageTest extends EngineTestCase
     public function test_a_missing_key_refuses_to_seal(): void
     {
         config(['journal.secrets.key' => 'not-a-key']);
+
         $store = $this->app->make(SealedFileStorage::class);
 
         $this->assertThrows(fn () => $store->seal(self::FAKE_SECRET, self::OWNER), SecretKeyMissing::class);
@@ -89,9 +91,11 @@ final class SecretStorageTest extends EngineTestCase
         $this->postJson('credentials/open', ['reference' => $reference, 'owner' => self::OWNER])
             ->assertOk()
             ->assertJson(['secret' => self::FAKE_SECRET]);
+
         $this->postJson('credentials/open', ['reference' => $reference, 'owner' => 'actor-two|github'])
             ->assertStatus(422)
             ->assertHeader(CredentialServiceClient::REFUSAL_HEADER, CredentialServiceClient::UNREADABLE);
+
         $this->postJson('credentials/erase', ['reference' => $reference])->assertNoContent();
     }
 
@@ -109,13 +113,16 @@ final class SecretStorageTest extends EngineTestCase
             'credentials/open' => Http::response(['secret' => self::FAKE_SECRET]),
             'credentials/erase' => Http::response(null, 204),
         ]);
+
         $client = $this->app->make(CredentialServiceClient::class);
 
         $reference = $client->seal(self::FAKE_SECRET, self::OWNER);
 
         $this->assertSame('k2-00000000000000000000000001', $reference);
         $this->assertSame(self::FAKE_SECRET, $client->open($reference, self::OWNER));
+
         $client->erase($reference);
+
         Http::assertSentCount(3);
     }
 
@@ -125,6 +132,7 @@ final class SecretStorageTest extends EngineTestCase
             'credentials/open' => Http::response(null, 422, [CredentialServiceClient::REFUSAL_HEADER => CredentialServiceClient::UNREADABLE]),
             'credentials/erase' => fn () => throw new ConnectionException('no socket'),
         ]);
+
         $client = $this->app->make(CredentialServiceClient::class);
 
         $this->assertThrows(fn () => $client->open('k2-00000000000000000000000001', self::OWNER), SecretUnreadable::class);

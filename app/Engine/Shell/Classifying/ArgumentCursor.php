@@ -92,6 +92,7 @@ final class ArgumentCursor
         for ($index = $this->position + 1; $index < count($this->arguments); $index++) {
             if (in_array($this->textAt($index), $texts, true)) {
                 $taken = array_slice($this->arguments, $this->position + 1, $index - $this->position - 1);
+
                 $this->position = $index;
 
                 return new Some($taken);

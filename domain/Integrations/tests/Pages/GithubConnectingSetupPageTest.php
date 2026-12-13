@@ -27,6 +27,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
@@ -45,11 +46,13 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $dataData = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
         $failedData = UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]);
+
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData, None::create()));
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])

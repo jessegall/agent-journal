@@ -24,6 +24,7 @@ final class UpdateMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Draft']));
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Final'])));

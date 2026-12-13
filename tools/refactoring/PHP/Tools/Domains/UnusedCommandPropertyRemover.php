@@ -56,6 +56,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
             }
 
             [$command, $property] = explode('::$', $finding);
+
             $this->removeProperty($tree, $command, $property);
         }
     }
@@ -69,7 +70,9 @@ final class UnusedCommandPropertyRemover extends RefactorTool
             foreach ($file->find(static fn ($node): bool => $node instanceof Class_ && $node->name?->toString() === $command) as $class) {
                 if ($class instanceof Class_) {
                     $class->implements[] = new Name('AuthenticatedCommand');
+
                     $file->import(self::ACTOR_INTERFACE);
+
                     $file->markChanged();
                 }
             }
@@ -93,6 +96,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
                 if ($class->name?->toString() === $command) {
                     $class->implements = array_values(array_filter($class->implements, self::isForeignInterface(...)));
                     $class->stmts = array_values(array_filter($class->stmts, self::isNoActorTrait(...)));
+
                     $file->markChanged();
                 }
             }

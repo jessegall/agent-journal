@@ -252,6 +252,7 @@ final class PageDeclarationIndex
             array_keys($this->componentsByClass),
             fn (string $class) => array_intersect($this->componentsAbove($class), $pages) !== [],
         );
+
         $classes = [];
 
         foreach ($drawing as $class) {
@@ -300,10 +301,12 @@ final class PageDeclarationIndex
 
         if (preg_match(self::CLASS_LINE, $code, $match) === 1) {
             $namespace = preg_match('/^namespace\s+([\w\\\\]+);/m', $code, $found) === 1 ? $found[1].'\\' : '';
+
             $this->classFiles[$namespace.$match[1]] = $file;
         }
 
         $isPageSource = self::isPageSource($code);
+
         $isDataSource = str_contains($code, 'extends '.self::DATA_PARENT)
             || preg_match(self::PREFIXED_NAME, $code) === 1;
 
@@ -312,6 +315,7 @@ final class PageDeclarationIndex
         }
 
         $parsed = ParsedFile::fromCode($file, $code);
+
         $this->inventory[] = $file;
 
         foreach (NodeIndex::findInstanceOf($parsed->statements, StaticCall::class) as $call) {
@@ -357,7 +361,9 @@ final class PageDeclarationIndex
         }
 
         $this->componentsByClass[$name] = self::componentsOf($class);
+
         $this->traits[$name] = self::traitsUsedBy($class);
+
         $this->rootsByClass[$name] = [];
 
         foreach ($class->getProperties() as $property) {
@@ -391,6 +397,7 @@ final class PageDeclarationIndex
         }
 
         $this->sharedClasses[$name] = true;
+
         $resolvers = self::resolverParametersOf($class);
 
         foreach (NodeIndex::findInstanceOf(self::reachedMethods($class, $method), Return_::class) as $return) {
@@ -400,6 +407,7 @@ final class PageDeclarationIndex
                 if ($key !== null) {
                     $resolver = self::resolverIn($item->value, $resolvers);
                     $line = $item->getStartLine();
+
                     $this->rootsByClass[$name][] = new PageRoot($key, $name, $file, $line, $resolver, []);
                 }
             }
@@ -440,6 +448,7 @@ final class PageDeclarationIndex
 
                 if ($called !== null && ! isset($reached[$called->name->toString()])) {
                     $reached[$called->name->toString()] = $called;
+
                     $waiting[] = $called;
                 }
             }
@@ -618,6 +627,7 @@ final class PageDeclarationIndex
         }
 
         $hooks = $declaration->hooks;
+
         $called = array_map(
             fn (MethodCall $call) => $call->name instanceof Identifier
                 ? $class->getMethod($call->name->toString())
@@ -637,6 +647,7 @@ final class PageDeclarationIndex
             $type === null => [],
             default => [$type],
         };
+
         $names = array_map(fn (Node $segment) => $segment instanceof Name ? $segment->toString() : '', $types);
 
         return array_values(array_filter(
@@ -757,7 +768,9 @@ final class PageDeclarationIndex
 
             if ($item->key instanceof String_ && $prefix instanceof String_ && str_ends_with($prefix->value, '_')) {
                 $typedField = $call->class->getLast().'.'.$item->key->value;
+
                 $this->fieldFamilies[$typedField] = "{$file}:{$item->getStartLine()}";
+
                 $this->families[$prefix->value] ??= "{$file}:{$item->getStartLine()}";
             }
         }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

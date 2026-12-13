@@ -57,6 +57,7 @@ final class ActorFrame extends RootModel
     public function saveData(array $data): void
     {
         $this->data = $data;
+
         $this->save();
     }
 
@@ -79,10 +80,12 @@ final class ActorFrame extends RootModel
     private static function createAt(Actor $actor, int $depth, string $type, array $data): self
     {
         $frame = new self();
+
         $frame->actor_id = $actor->getKey();
         $frame->depth = $depth;
         $frame->type = $type;
         $frame->data = $data;
+
         $frame->save();
 
         return $frame;

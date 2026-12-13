@@ -36,6 +36,7 @@ final readonly class ShellSegmentController
         }
 
         $data = RecordShellSegmentSignalData::from([...$request->json()->all(), 'at' => microtime(true)]);
+
         $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);

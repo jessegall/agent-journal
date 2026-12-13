@@ -97,6 +97,7 @@ final readonly class CodeReferenceScan implements FileScan
         }
 
         $findInstance = $finder->findInstanceOf($file->statements, Name\FullyQualified::class);
+
         $names = array_map(
             fn (Name\FullyQualified $name) => $name->toString(),
             $findInstance,

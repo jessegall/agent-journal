@@ -32,6 +32,7 @@ final readonly class FolderRemover
     {
         $names = array_map(static fn (string $folder): string => rtrim($folder, '/'), $folders);
         $named = array_filter($names, static fn (string $name): bool => $name !== '');
+
         usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));
 
         return $named;

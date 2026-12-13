@@ -31,6 +31,7 @@ final readonly class RecordSetupProgressController
     {
         $setup = $this->setupOf($request->setupKey());
         $data = $request->change();
+
         $this->commands->dispatch(new RecordSetupProgressCommand($setup->key, $data));
 
         return $this->redirect->to($this->nextHrefOf($setup, $data->change));

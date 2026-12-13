@@ -69,8 +69,10 @@ final class NamespaceImporter extends RefactorTool
         $imported = NamespacePrefix::importedNamespaceOf($parent, $prefix);
         $alias = (string) $item->alias;
         $written = $prefix === '' ? $item->name->getLast() : "{$prefix}\\{$item->name->getLast()}";
+
         $this->renameNames($file, $alias, $written);
         $this->renameInDocumentComments($file, $alias, $written);
+
         NamespacePrefix::removeImport($file, $item);
 
         if ($isImported) {
@@ -87,6 +89,7 @@ final class NamespaceImporter extends RefactorTool
     {
         foreach ($file->find(static fn (Node $node): bool => self::isAliasName($node, $alias)) as $name) {
             $rest = array_slice($name->getParts(), 1);
+
             $file->replace($name, new Name([$written, ...$rest], $name->getAttributes()));
         }
     }

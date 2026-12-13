@@ -17,6 +17,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
     public function test_the_report_links_the_project_and_returns_its_key_and_copy(): void
     {
         config(['journal.projects.host_folder' => '/Users/someone/agent-journal/projects']);
+
         [$project, $code] = $this->waitingProject();
 
         $response = $this->withHeader('Authorization', "Bearer {$code}")
@@ -25,12 +26,14 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
         $key = $project->findLink()->get()->key()->get();
         $copy = "/Users/someone/agent-journal/projects/project-{$project->number}";
         $expected = "key={$key}\ncopy={$copy}";
+
         $response->assertOk()->assertSeeText($expected, false);
     }
 
     public function test_a_wrong_code_is_refused(): void
     {
         $this->waitingProject();
+
         $this->withExceptionHandling();
 
         $this->withHeader('Authorization', 'Bearer '.str_repeat('0', 64))
@@ -51,6 +54,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
         $created = $projects->create(CreateProjectData::from(['name' => 'Journal', 'folder' => '/projects/journal']));
 
         $projects->createLink($created->id);
+
         $project = Project::query()->findOrFail($created->id);
 
         return [

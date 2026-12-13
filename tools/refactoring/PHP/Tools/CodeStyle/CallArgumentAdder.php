@@ -83,6 +83,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
             foreach ($this->arguments as [$named, $parameter, $value]) {
                 if ($class === $named && ! self::passes($new, $named, $parameter)) {
                     $new->args[] = new Node\Arg(clone $value, name: new Node\Identifier($parameter));
+
                     $file->markChanged();
                 }
             }

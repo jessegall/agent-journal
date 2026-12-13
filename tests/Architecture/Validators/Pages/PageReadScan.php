@@ -75,6 +75,7 @@ final readonly class PageReadScan extends CodeValidator
         ];
 
         $lines = array_values(array_unique($lines));
+
         sort($lines);
 
         return $lines;

@@ -15,8 +15,10 @@ return new class extends Migration
     {
         Schema::create('scripts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('name', 120);
+
             $table->text('source');
             $table->timestampsTz();
         });

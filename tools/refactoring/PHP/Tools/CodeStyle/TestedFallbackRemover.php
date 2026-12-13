@@ -80,6 +80,7 @@ final class TestedFallbackRemover extends RefactorTool
         };
 
         array_splice($holder->stmts, $position + 1, 1);
+
         $file->markChanged();
     }
 

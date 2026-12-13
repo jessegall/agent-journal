@@ -44,6 +44,7 @@ final readonly class SealedFileStorage implements SecretStorage
     {
         $reference = self::KEY_ID.'-'.Str::lower((string) Str::ulid());
         $bytes = $this->sealedBytesOf($secret, $reference, $owner);
+
         $this->write($reference, $bytes);
 
         return $reference;
@@ -89,6 +90,7 @@ final readonly class SealedFileStorage implements SecretStorage
     private function write(string $reference, string $bytes): void
     {
         $path = $this->pathOf($reference);
+
         $this->files->ensureDirectoryExists($this->folder, 0700);
         $this->files->put($path, $bytes);
         $this->files->chmod($path, self::FILE_MODE);

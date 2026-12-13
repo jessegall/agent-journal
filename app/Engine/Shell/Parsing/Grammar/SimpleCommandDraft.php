@@ -71,6 +71,7 @@ final class SimpleCommandDraft
     public function addRedirect(Redirect $redirect): void
     {
         $this->redirects[] = $redirect;
+
         $this->end = $redirect->span->end;
     }
 

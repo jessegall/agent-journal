@@ -101,10 +101,14 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     public static function create(Actor $actor, CreateTaskData $data): self
     {
         $task = new self();
+
         $task->fillFromData($data);
+
         $task->actor_id = $actor->getKey();
         $task->number = NumberAllocator::of(self::class)->next();
+
         $task->save();
+
         $task->raise(new TaskCreated($task->id, $task->number));
 
         return $task;
@@ -129,6 +133,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new TaskDeleted($this->id, $this->number));
 
         return $deleted;
@@ -194,6 +199,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     {
         if ($value instanceof TaskStatus) {
             $this->assertCanChangeTo($value);
+
             $this->status = $value;
 
             if (! $value->isEnded()) {

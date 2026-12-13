@@ -38,6 +38,7 @@ final readonly class ShellSegmentCache
     public function register(string $actorId, string $toolCallId, array $segments): void
     {
         $ids = array_map(self::idOf(...), $segments);
+
         $this->cache->put($this->toolCallKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
 
         foreach ($segments as $segment) {
@@ -51,6 +52,7 @@ final readonly class ShellSegmentCache
 
         $actorKey = $this->actorKey($actorId);
         $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
+
         $this->cache->put($actorKey, $recent, self::KEPT_SECONDS_LIMIT);
     }
 
@@ -60,7 +62,9 @@ final readonly class ShellSegmentCache
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
     {
         $segment = WrappedSegmentData::from(['id' => $processId, 'text' => $command]);
+
         $this->register($actorId, $processId, [$segment]);
+
         $this->change($processId, ['tokenHash' => self::hashOf($token)]);
     }
 

@@ -108,6 +108,7 @@ final readonly class TestOverlapValidator extends CodeValidator
         foreach (NodeIndex::find($method->stmts ?? [], static fn (Node $node) => true) as $node) {
             if ($node instanceof New_ && $node->class instanceof Name) {
                 $class = $node->class->getLast();
+
                 $facts[] = str_ends_with($class, 'Command') ? "runs {$class}" : "makes {$class}";
             }
 
@@ -129,6 +130,7 @@ final readonly class TestOverlapValidator extends CodeValidator
 
             if ($node instanceof MethodCall && $node->name instanceof Identifier) {
                 $name = $node->name->toString();
+
                 $facts[] = str_starts_with($name, 'assert') ? "asserts {$name}" : "calls {$name}";
             }
 
@@ -288,6 +290,7 @@ final readonly class TestOverlapValidator extends CodeValidator
 
             foreach ($second as $column => $other) {
                 $cost = $fact === $other ? 0 : 1;
+
                 $current[] = min($previous[$column + 1] + 1, $current[$column] + 1, $previous[$column] + $cost);
             }
 
@@ -344,6 +347,7 @@ final readonly class TestOverlapValidator extends CodeValidator
                 $lines = array_map(fn (string $line) => explode("\t", $line), $this->overlapLines());
 
                 $actual = array_map(fn (array $line) => [$line[0], $line[1], self::method($line[2]), self::method($line[3])], $lines);
+
                 $this->assertSame([
                     ['doesOverlap', '0.87', 'test_a_stacked_book_is_on_the_bookcase', 'test_a_stacked_book_is_the_only_one'],
                     [

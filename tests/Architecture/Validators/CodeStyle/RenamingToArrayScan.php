@@ -46,6 +46,7 @@ final readonly class RenamingToArrayScan extends CodeValidator
                 $name = $class->namespacedName?->toString() ?? '';
                 $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
                 $line = $method->getStartLine();
+
                 $findings[] = "{$name}|{$path}:{$line}";
             }
         }

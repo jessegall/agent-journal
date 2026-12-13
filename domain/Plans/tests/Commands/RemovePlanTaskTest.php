@@ -26,6 +26,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
         $this->recordEvents();
 
@@ -40,6 +41,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         $this->domain(TasksApi::class)->delete($task->id);

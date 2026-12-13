@@ -93,6 +93,7 @@ final class ModelResourceWriter extends RefactorTool
         $code = $file->committedCode();
         $start = $return->getStartFilePos();
         $end = $return->getEndFilePos() + 1;
+
         $file->rewriteText(substr($code, 0, $start)."return {$shortName}::from(\$this);".substr($code, $end));
 
         return [
@@ -165,6 +166,7 @@ final class ModelResourceWriter extends RefactorTool
 
         foreach ($new->args as $index => $argument) {
             $value = $argument->value;
+
             $isModelColumn = $value instanceof PropertyFetch
                 && $value->var instanceof Variable
                 && $value->var->name === 'this'
@@ -195,6 +197,7 @@ final class ModelResourceWriter extends RefactorTool
         $lineStart = strrpos(substr($code, 0, $classStart), "\n") + 1;
         $mapped = substr($code, 0, $lineStart)."#[MapInputName(SnakeCaseMapper::class)]\n".substr($code, $lineStart);
         $onResource = (string) preg_replace('/\bextends Data\b/', 'extends Resource', $mapped, 1);
+
         $file->rewriteText($this->withImports($onResource));
     }
 

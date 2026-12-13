@@ -60,6 +60,7 @@ final readonly class StyleClassReader
     public static function classesOf(VueElement $element): array
     {
         $bound = $element->attribute(':class')->value ?? $element->attribute('v-bind:class')->value ?? '';
+
         $classes = [
             ...self::fixedClassesOf($element),
             ...self::split(self::boundWords($bound)),

@@ -51,6 +51,7 @@ final readonly class ReaderDecorator
         foreach ($this->domains->providing(ReaderAdditionProvider::class) as $domain) {
             $classes = $domain->readerAdditions();
             $made = array_map($this->container->make(...), $classes);
+
             array_push($additions, ...$made);
         }
 

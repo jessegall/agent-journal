@@ -54,6 +54,7 @@ final class ValueFromWriter extends RefactorTool
 
             foreach (HandBuiltValueValidator::classFactsIn($file->statements) as $fact) {
                 $parents[$fact['name']] = $fact['parent'];
+
                 $buildable[$fact['name']] = $fact['isBuildable'];
             }
         }
@@ -63,9 +64,11 @@ final class ValueFromWriter extends RefactorTool
         foreach ($tree->files() as $file) {
             foreach ($finder->findInstanceOf($file->statements, New_::class) as $new) {
                 $target = $new->class instanceof Name ? $new->class->getAttribute('resolvedName', $new->class)->toString() : null;
+
                 $isHandBuilt = $target !== null && ($buildable[$target] ?? false)
                     && HandBuiltValueValidator::isValueClass($target, $parents)
                     && HandBuiltValueValidator::classAround($new) !== $target && isset($classes[$target]);
+
                 $items = $isHandBuilt ? self::keyedArguments($new, HandBuiltValueValidator::parameterNamesOf($classes[$target])) : null;
 
                 if ($items === null) {
@@ -73,6 +76,7 @@ final class ValueFromWriter extends RefactorTool
                 }
 
                 self::replace($new, new StaticCall(clone $new->class, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]));
+
                 $file->markChanged();
             }
         }

@@ -143,6 +143,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
             ...ParsedFile::filesMatching(base_path('domain/*/src/*Domain.php')),
             ...ParsedFile::filesMatching(base_path(self::FIXTURE_DOMAINS.'/*/src/*Domain.php')),
         ];
+
         $words = [];
 
         foreach (array_filter($classes, self::isOutsideCore(...)) as $class) {
@@ -150,6 +151,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
 
             if ($requiresOthers) {
                 $word = strtolower(basename(dirname($class, 2)));
+
                 array_push($words, $word, self::pluralOf($word), self::singularOf($word));
             }
         }
@@ -185,6 +187,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
 
         foreach (array_keys($words) as $index) {
             $next = $words[$index + 1] ?? '';
+
             $joined[] = $words[$index].$next;
         }
 

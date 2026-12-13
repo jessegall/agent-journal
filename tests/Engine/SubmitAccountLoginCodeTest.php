@@ -25,9 +25,12 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
     public function test_a_waiting_claude_login_gets_the_pasted_code(): void
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
+
         config(['journal.accounts.root' => $root]);
+
         $login = $this->startedLogin(new ClaudeAccountProvider());
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
+
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, ' fake-code '));
@@ -40,6 +43,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
         $login = $this->startedLogin(new CodexAccountProvider());
 
         $this->expectException(AccountRefused::class);
+
         $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, 'fake-code'));
     }
 
@@ -49,8 +53,11 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
+
         $data = new StartAccountLoginData($provider);
+
         $this->actor();
+
         $started = $this->dispatch(new StartAccountLoginCommand($data));
 
         return AccountLogin::query()->findOrFail($started->id);

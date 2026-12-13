@@ -188,6 +188,7 @@ final readonly class StateEffectScan extends CodeValidator
 
                     foreach ($effects as $effect) {
                         [$line, $call] = explode(' ', $effect, 2);
+
                         $found[] = "{$file}:{$line} {$call}";
                     }
                 }

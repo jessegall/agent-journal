@@ -35,7 +35,9 @@ final readonly class LiteralReader implements ArgumentValueReader
     public function readUntil(LexingCursor $cursor, string $stops): ArgumentValue
     {
         $start = $cursor->position();
+
         $cursor->advance();
+
         $cursor->skipUntilAny($stops);
 
         return $cursor->valueFrom($start, ArgumentValueType::Literal);

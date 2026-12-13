@@ -130,6 +130,7 @@ final readonly class TestedFallbackValidator extends CodeValidator
         }
 
         $value = $assign->expr;
+
         $isGetOrElse = $value instanceof MethodCall
             && $value->name instanceof Identifier
             && $value->name->name === 'getOrElse'

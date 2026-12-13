@@ -39,6 +39,7 @@ final class SourceNodeAttributeReader
 
         if (! $this->hasAttributeReply($attribute, $replies)) {
             $replies[$attribute] = $node->getAttributes($attribute) !== [];
+
             $this->replies[$node] = $replies;
         }
 

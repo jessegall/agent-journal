@@ -55,6 +55,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         }
 
         $inboxes->read($this->inboxId);
+
         $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
         $newestId = $waitingIds[array_key_last($waitingIds)];
 

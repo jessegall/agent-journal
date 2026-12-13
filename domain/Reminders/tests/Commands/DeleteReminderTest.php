@@ -19,6 +19,7 @@ final class DeleteReminderTest extends EngineTestCase
     public function test_the_reminder_goes(): void
     {
         $reminder = $this->reminder();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteReminderCommand($reminder->id));

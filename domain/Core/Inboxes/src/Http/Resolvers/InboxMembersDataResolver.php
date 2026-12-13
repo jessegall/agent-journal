@@ -43,6 +43,7 @@ final readonly class InboxMembersDataResolver implements PageResolver
 
         foreach ($memberIds as $memberId) {
             $text = Option::fromArraysValue($names, $memberId)->getOrElse($memberId);
+
             $lines[] = ReaderLineData::from(['text' => $text, 'note' => Optional::create()]);
         }
 

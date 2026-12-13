@@ -73,6 +73,7 @@ abstract class TokenCursor
     public function next(): Token
     {
         $token = $this->tokens[$this->index] ?? $this->refuse('The line ends where more is needed.');
+
         $this->index++;
         $this->lastEnd = $token->span()->end;
 

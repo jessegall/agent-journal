@@ -106,6 +106,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         $entered = $this->walk->enter($state);
         $name = $this->types->nameOf($state);
         $values = $this->builder->valuesOf($state);
+
         $insert($actor, $name, $values);
 
         yield from $entered->messages;
@@ -130,6 +131,7 @@ abstract readonly class StateStackHandler extends CommandHandler
             }
 
             $left = $this->walk->leave($state);
+
             $frame->delete();
 
             yield from $left->messages;

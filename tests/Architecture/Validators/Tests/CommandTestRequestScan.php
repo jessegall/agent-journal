@@ -82,6 +82,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
     {
         $calls = NodeIndex::find($file->statements, self::sendsRequestCall(...));
         $lines = array_unique(array_map(self::lineOf(...), $calls));
+
         sort($lines);
 
         return $lines;

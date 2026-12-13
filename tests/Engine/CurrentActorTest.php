@@ -43,6 +43,7 @@ final class CurrentActorTest extends EngineTestCase
         $queued = $context->dehydrate();
 
         $this->actor();
+
         $context->hydrate($queued);
 
         $this->assertSame($requester->getKey(), $this->current()->actor()->getKey());

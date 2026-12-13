@@ -49,6 +49,7 @@ final readonly class RelationQueryScan extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $facts = str_contains($file->path, '/Models/') ? self::relationsIn($file) : self::queriesIn($file);
+
         sort($facts);
 
         return array_values(array_unique($facts));
@@ -80,6 +81,7 @@ final readonly class RelationQueryScan extends CodeValidator
     private static function queriesIn(ParsedFile $file): array
     {
         $queries = [];
+
         $calls = NodeIndex::find(
             $file->statements,
             static fn ($node) => $node instanceof MethodCall || $node instanceof NullsafeMethodCall,

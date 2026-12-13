@@ -33,7 +33,9 @@ final readonly class ParameterReader implements ArgumentValueReader
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();
+
         $cursor->advance();
+
         $this->skipParameter($cursor, $start);
 
         return $cursor->valueFrom($start, ArgumentValueType::Parameter);
@@ -52,6 +54,7 @@ final readonly class ParameterReader implements ArgumentValueReader
 
         if (str_contains(self::NAME_START, $cursor->peek())) {
             $length = strspn($cursor->rest(), self::NAME);
+
             $cursor->advance($length);
 
             return;

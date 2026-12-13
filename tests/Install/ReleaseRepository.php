@@ -21,7 +21,9 @@ final class ReleaseRepository
     {
         $this->source = $home.'/source';
         $this->files = new Filesystem();
+
         mkdir($this->source, 0777, true);
+
         $this->git(['init', '--quiet', '--initial-branch=main']);
     }
 
@@ -66,6 +68,7 @@ final class ReleaseRepository
     public function write(string $path, string $contents): self
     {
         $this->files->ensureDirectoryExists(dirname("$this->source/$path"));
+
         file_put_contents("$this->source/$path", $contents);
 
         return $this;
@@ -87,10 +90,14 @@ final class ReleaseRepository
     public function publish(): string
     {
         $folder = $this->home.'/repository/archive/refs/heads';
+
         $this->files->ensureDirectoryExists($folder);
+
         $this->git(['add', '--all']);
         $this->git(['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '--allow-empty', '--message=release']);
+
         $commit = trim($this->git(['rev-parse', 'HEAD']));
+
         $this->git(['archive', '--format=tar.gz', '--prefix=agent-journal-'.$this->branch.'/', '--output='.$folder.'/'.$this->branch.'.tar.gz', 'HEAD']);
 
         return $commit;
@@ -110,6 +117,7 @@ final class ReleaseRepository
     private function copy(string $from, string $path): void
     {
         $this->files->ensureDirectoryExists(dirname("$this->source/$path"));
+
         new Process(['cp', '-R', $from, "$this->source/$path"])->mustRun();
     }
 

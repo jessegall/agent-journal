@@ -37,12 +37,14 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]);
 
         $response = $this->from("/tasks/{$task->id}")->post($address);
 
         $started = Task::query()->findOrFail($task->id)->asResource();
+
         $response->assertRedirect("/tasks/{$task->id}")->assertInertiaFlash('notice', $started->actionNotice());
         $this->assertSame(TaskStatus::Started, $started->status);
     }
@@ -50,8 +52,11 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_a_value_the_command_refuses_comes_back_as_an_error(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+
         $this->withExceptionHandling();
+
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => 'paused']);
 
         $this->from("/tasks/{$task->id}")->post($address)->assertSessionHasErrors('status');
@@ -60,6 +65,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_a_refused_field_is_named_by_the_label_the_form_showed(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $form = [
@@ -80,6 +86,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_a_delete_from_the_record_s_page_goes_to_its_list(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
 
         $this->from("/tasks/{$task->id}")->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks');
@@ -90,6 +97,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_a_delete_from_the_list_goes_back_to_the_list_as_it_was(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
 
         $this->from('/tasks?filter=open')->post($this->deleteAddressOf($task->id))->assertRedirect('/tasks?filter=open');
@@ -106,6 +114,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_an_action_without_a_record_takes_its_values_from_the_address(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $record = "task:{$task->id}";
         $address = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
@@ -124,11 +133,13 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public function test_a_new_record_is_made_and_the_page_comes_back_with_its_notice(string $command, string $model, array $values): void
     {
         $this->actor();
+
         $address = ReaderActionAddress::withoutRecord($command);
 
         $response = $this->from('/')->post($address, [...$values, 'weight' => 5]);
 
         $created = $model::query()->firstOrFail();
+
         $response->assertRedirect('/')->assertInertiaFlash('notice', $created->asResource()->createdNotice());
         $this->assertSame($values, $created->only(array_keys($values)));
     }

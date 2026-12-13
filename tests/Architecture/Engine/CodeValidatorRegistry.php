@@ -36,7 +36,6 @@ use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
 use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
-use Tests\Architecture\Validators\CodeStyle\BlankLineAfterBlockValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionArrayScan;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\ComparedValueScan;
@@ -47,12 +46,10 @@ use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ForwardingConstantScan;
-use Tests\Architecture\Validators\CodeStyle\HandlerStepSpacing;
 use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Architecture\Validators\CodeStyle\MappedCollectionScan;
-use Tests\Architecture\Validators\CodeStyle\MultilineStatementSpacingValidator;
 use Tests\Architecture\Validators\CodeStyle\NamedIfScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedFilterScan;
@@ -85,7 +82,6 @@ use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
-use Tests\Architecture\Validators\CodeStyle\YieldSpacingValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
@@ -430,7 +426,6 @@ final class CodeValidatorRegistry
         FindAttributeValidator::class,
         InlineLocalValidator::class,
         StatementSpacingValidator::class,
-        YieldSpacingValidator::class,
         ReturnedCallLayoutValidator::class,
         StandaloneTernaryValidator::class,
         FilledOptionValidator::class,
@@ -439,9 +434,7 @@ final class CodeValidatorRegistry
         AttributeOrderValidator::class,
         OverrideAttributeValidator::class,
         StandaloneAttributeValidator::class,
-        BlankLineAfterBlockValidator::class,
         TernaryReturnValidator::class,
-        MultilineStatementSpacingValidator::class,
         ArrayLineValidator::class,
         JournalBaseValidator::class,
         ValidationAttributeListValidator::class,
@@ -466,7 +459,6 @@ final class CodeValidatorRegistry
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
         ForwardingConstantScan::class,
-        HandlerStepSpacing::class,
         HookMethodNameScan::class,
         InlineArgumentScan::class,
         LiteralSentenceAssertionScan::class,
@@ -622,6 +614,7 @@ final class CodeValidatorRegistry
     {
         if (! self::$isWalked) {
             self::warmAll();
+
             self::$isWalked = true;
         }
     }
@@ -661,13 +654,16 @@ final class CodeValidatorRegistry
     {
         $memoKey = self::memoKeyOf($validator);
         $files = self::withoutDeprecated(self::filesAt($paths, self::fileNamesOf($validator)));
+
         sort($files);
+
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
         if ($missing !== []) {
             $walked = ScanCache::walkScoped([self::scanOf($validator)], [$missing]);
             $known = array_replace($known, $walked[0]);
+
             self::keep($memoKey, $known, is_string($validator));
         }
 
@@ -727,7 +723,9 @@ final class CodeValidatorRegistry
         $filesByValidator = array_map(self::filesOf(...), $validators);
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));
         $ruleCount = count($classes);
+
         self::notify("Architecture walk: {$ruleCount} rules over {$fileCount} files");
+
         $started = microtime(true);
         $isWalked = ScanCache::warmUnlessDone($validators, $filesByValidator, self::notifyProgress(...));
 
@@ -738,6 +736,7 @@ final class CodeValidatorRegistry
         }
 
         $seconds = round(microtime(true) - $started, 1);
+
         self::notify("Architecture walk: done in {$seconds}s");
 
         foreach (WalkTimer::lines(25) as $line) {
@@ -756,6 +755,7 @@ final class CodeValidatorRegistry
 
         if ($isDue) {
             self::$notifiedAt = $now;
+
             self::notify("Architecture walk: {$walked}/{$total} files");
         }
     }
@@ -769,6 +769,7 @@ final class CodeValidatorRegistry
         $worker = $process === false ? '' : " (worker {$process})";
 
         fwrite(STDERR, $line.$worker.PHP_EOL);
+
         file_put_contents(self::progressFile(), $line.$worker.PHP_EOL, FILE_APPEND | LOCK_EX);
     }
 

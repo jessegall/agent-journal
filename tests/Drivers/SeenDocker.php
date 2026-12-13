@@ -70,7 +70,9 @@ final class SeenDocker implements DockerService
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
+
         $id = 'container-'.count($this->startedContainers);
+
         $this->kept[$start->name] = self::inspectionOf($id, $start);
 
         return new Container($id, $start->name);
@@ -83,6 +85,7 @@ final class SeenDocker implements DockerService
     public function removeContainer(string $containerId): void
     {
         $this->removedContainers[] = $containerId;
+
         $this->kept = array_filter($this->kept, static fn (ContainerInspection $kept): bool => $kept->id !== $containerId);
     }
 

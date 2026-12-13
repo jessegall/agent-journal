@@ -57,6 +57,7 @@ abstract class EngineTestCase extends TestCase
          * @var Application $app
          */
         $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
+
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
@@ -82,7 +83,9 @@ abstract class EngineTestCase extends TestCase
     protected function actor(): Actor
     {
         $user = $this->newActor();
+
         $this->actingAs($user);
+
         $this->current()->actAs($user);
 
         return $user;
@@ -120,6 +123,7 @@ abstract class EngineTestCase extends TestCase
 
         $runId = $this->dispatch($command)->id;
         $run = DriverRun::query()->whereKey($runId)->firstOrFail();
+
         $this->app->make(CurrentRun::class)->enter($run);
 
         return $run;
@@ -139,9 +143,11 @@ abstract class EngineTestCase extends TestCase
     protected function newActor(): User
     {
         $user = new User();
+
         $user->name = 'Tester';
         $user->email = Str::ulid()->toBase32().'@example.com';
         $user->password = 'secret-words';
+
         $user->save();
 
         return $user;

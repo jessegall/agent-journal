@@ -107,14 +107,19 @@ final class Upload extends ChildModel
 
         $file = $data->file;
         $upload = new self();
+
         $upload->inbox_id = $inbox->id;
         $upload->actor_id = $actor->getKey();
         $upload->name = $file->getClientOriginalName();
         $upload->mime_type = (string) $file->getMimeType();
         $upload->size = (int) $file->getSize();
+
         $folder = $inbox->uploadFolder().'/'.Str::ulid();
+
         $upload->stored_path = (string) Storage::disk(self::DISK)->putFileAs($folder, $file, basename($upload->name));
+
         $upload->save();
+
         $upload->raise(new UploadCreated($inbox->id, $upload->id));
 
         return $upload;
@@ -128,7 +133,9 @@ final class Upload extends ChildModel
     public function attachTo(Message $message): void
     {
         $this->message_id = new Some($message->id);
+
         $this->save();
+
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
     }
 
@@ -138,10 +145,15 @@ final class Upload extends ChildModel
     public function share(): void
     {
         $this->assertNotShared();
+
         $sharedPath = self::SHARED_FOLDER.'/'.Str::ulid().'/'.basename($this->stored_path);
+
         Storage::disk(self::DISK)->move($this->stored_path, $sharedPath);
+
         $this->stored_path = $sharedPath;
+
         $this->save();
+
         $this->raise(new UploadUpdated($this->inbox_id, $this->id));
     }
 

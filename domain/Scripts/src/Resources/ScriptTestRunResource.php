@@ -38,6 +38,7 @@ final class ScriptTestRunResource extends JournalResource
     ) {
         $outcomes = array_column($results, 'hasPassed');
         $passed = array_filter($outcomes);
+
         $this->passed = count($passed);
     }
 }

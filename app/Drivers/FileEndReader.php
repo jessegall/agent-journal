@@ -25,6 +25,7 @@ final readonly class FileEndReader
 
         $file = new SplFileObject($path);
         $start = max(0, $file->getSize() - $bytesLimit);
+
         $file->fseek($start);
 
         return mb_scrub((string) $file->fread($bytesLimit), 'UTF-8');

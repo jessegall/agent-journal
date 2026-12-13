@@ -225,6 +225,7 @@ final readonly class InlineLocalValidator extends CodeValidator
 
         $isChainStart = self::isVariable(self::chainStartOf($handed), $name);
         $arguments = $handed instanceof CallLike && ! $handed->isFirstClassCallable() ? $handed->getArgs() : [];
+
         $isArrayArgument = $value instanceof Array_
             && array_any($arguments, static fn (Arg $argument): bool => self::isVariable($argument->value, $name));
 

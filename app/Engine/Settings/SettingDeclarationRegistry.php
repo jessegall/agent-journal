@@ -37,7 +37,9 @@ final readonly class SettingDeclarationRegistry
     public function all(): array
     {
         $perDomain = array_map(self::settingsOf(...), $this->domains->domains());
+
         $perDomain[] = self::engineSettings();
+
         $declarations = array_merge([], ...$perDomain);
         $keys = array_map(static fn (SettingDeclaration $declaration): string => $declaration->key, $declarations);
 

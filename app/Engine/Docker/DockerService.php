@@ -53,6 +53,7 @@ final readonly class DockerService implements Contracts\DockerService
         ]);
 
         $this->assertMountsAsRequested($container, $start->mounts);
+
         $this->client->startContainer($container->id);
 
         return $container;

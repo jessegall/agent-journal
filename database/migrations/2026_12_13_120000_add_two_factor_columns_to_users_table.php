@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table): void {
             $table->text('two_factor_secret')->nullable();
             $table->text('two_factor_recovery_codes')->nullable();
+
             $table->timestampTz('two_factor_confirmed_at')->nullable();
         });
     }

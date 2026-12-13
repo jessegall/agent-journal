@@ -20,12 +20,14 @@ final class UpdateInboxMemberTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $actor->getKey(), 'is_hidden' => true]);
 
         $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => false])));
+
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $actor->getKey(), 'is_hidden' => false]);
         $this->assertRaised(InboxMemberUpdated::class);
     }

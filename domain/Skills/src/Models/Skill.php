@@ -95,10 +95,14 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public static function create(Actor $actor, CreateSkillData $data): self
     {
         $skill = new self();
+
         $skill->fillFromData($data);
+
         $skill->actor_id = $actor->getKey();
         $skill->number = NumberAllocator::of(self::class)->next();
+
         $skill->save();
+
         $skill->raise(new SkillCreated($skill->id, $skill->number));
 
         return $skill;
@@ -126,6 +130,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         }
 
         $this->createReader($actor);
+
         $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
     }
 
@@ -133,6 +138,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new SkillDeleted($this->id, $this->number));
 
         return $deleted;

@@ -21,6 +21,7 @@ final class PlanReaderData extends RecordReaderData
     public static function fromPlan(Plan $plan): RecordReaderData
     {
         $plan->loadCount($plan->taskProgressCounts());
+
         $phases = $plan->phases()->inOrder()->with('phaseTasks.task')->get()->all();
 
         $reader = self::titled($plan->title)

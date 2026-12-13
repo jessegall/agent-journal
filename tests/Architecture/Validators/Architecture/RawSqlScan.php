@@ -57,6 +57,7 @@ final readonly class RawSqlScan extends CodeValidator
     {
         $nodes = NodeIndex::find($file->statements, self::isRawSql(...));
         $lines = array_values(array_unique(array_map(self::lineOf(...), $nodes)));
+
         sort($lines);
 
         return $lines;

@@ -24,6 +24,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $data = MessageReactionData::from(['reaction' => Reaction::ThumbsUp]);
+
         $this->recordEvents();
 
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));

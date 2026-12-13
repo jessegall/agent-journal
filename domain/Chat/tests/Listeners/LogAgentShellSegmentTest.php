@@ -26,7 +26,9 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login'])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
+
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
@@ -75,7 +77,9 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'STAGE=test'])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
+
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
@@ -90,6 +94,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     public function test_a_segment_no_longer_kept_reaches_nobody(): void
     {
         $this->actor();
+
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', RecordShellSegmentSignalData::from([

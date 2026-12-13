@@ -69,7 +69,9 @@ final class LineWrapperTest extends EngineTestCase
         $this->assertNotSame($line->segments[0]->id, $line->segments[1]->id);
         $this->assertSame(self::SAMPLE_CAT, $line->segments[0]->text);
         $this->assertSame(self::SAMPLE_GREP, $line->segments[1]->text);
+
         $wrapped = LineWrapper::WRAPPER." {$line->segments[1]->id} grep";
+
         $this->assertStringContainsString($wrapped, $line->source);
     }
 
@@ -84,13 +86,16 @@ final class LineWrapperTest extends EngineTestCase
     public function test_the_wrapper_script_reports_the_start_and_stop_and_keeps_the_exit_code(): void
     {
         $folder = $this->scriptFolder();
+
         File::put("{$folder}/origin", "http://journal.test\n");
 
         $run = $this->runScript($folder, ['seg_1', 'sh', '-c', 'echo out; exit 3']);
 
         $this->assertSame(3, $run->exitCode());
         $this->assertSame("out\n", $run->output());
+
         $calls = File::get("{$folder}/curl.log");
+
         $this->assertSame(2, substr_count($calls, 'http://journal.test/shell-segments/seg_1'));
         $this->assertStringContainsString('{"signal":"started"}', $calls);
         $this->assertStringContainsString('{"signal":"stopped","exitCode":3}', $calls);
@@ -113,9 +118,11 @@ final class LineWrapperTest extends EngineTestCase
     private function scriptFolder(): string
     {
         $folder = sys_get_temp_dir().'/segment-wrapper-'.Str::random(8);
+
         File::ensureDirectoryExists("{$folder}/bin");
         File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
         File::chmod("{$folder}/bin/curl", 0755);
+
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($folder));
 
         return $folder;

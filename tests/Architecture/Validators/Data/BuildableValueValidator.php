@@ -102,6 +102,7 @@ final readonly class BuildableValueValidator extends CodeValidator
         foreach ($all as $fact) {
             if ($fact['type'] === 'class') {
                 $parents[$fact['name']] = $fact['parent'];
+
                 $buildable[$fact['name']] = $fact['isBuildable'];
             }
 
@@ -121,6 +122,7 @@ final readonly class BuildableValueValidator extends CodeValidator
 
             if ($isValue) {
                 $state = isset($marked[$fact['name']]) ? 'not through its builder()' : 'and is not #[Buildable]';
+
                 $findings[] = "{$fact['location']}\t{$fact['name']} built with {$fact['count']} values {$state}";
             }
         }

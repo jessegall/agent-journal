@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/EnableTwoStepController.php:24
+* @see Http/Controllers/Setup/EnableTwoStepController.php:24
 * @route '/setup/security'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/EnableTwoStepController.php:24
+* @see Http/Controllers/Setup/EnableTwoStepController.php:24
 * @route '/setup/security'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/EnableTwoStepController.php:24
+* @see Http/Controllers/Setup/EnableTwoStepController.php:24
 * @route '/setup/security'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -99,6 +99,7 @@ final readonly class NegatedConditionScan extends CodeValidator
                 preg_match_all('#NegatedConditions/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['BookcaseValidator:14', 'BookcaseValidator:19'],
                     $actual,

@@ -21,13 +21,17 @@ final class StopProcessToolTest extends AgentContainerTestCase
     public function test_a_stopped_process_keeps_what_it_printed_and_ends_the_wait_for_it(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
+
         $this->writeOutput($process, 'listening');
+
         $this->recordEvents();
 
         JournalServer::tool(StopProcessTool::class, ['process' => $process->id])->assertHasNoErrors();
 
         $stopped = Process::query()->findOrFail($process->id);
+
         $this->assertSame(ProcessStatus::Stopped, $stopped->status);
         $this->assertSame('listening', $stopped->output->get());
         $this->assertRaised(ShellSegmentStopped::class, fn (ShellSegmentStopped $ended): bool => $ended->segmentId === $process->id);
@@ -36,7 +40,9 @@ final class StopProcessToolTest extends AgentContainerTestCase
     public function test_a_process_that_ended_is_not_stopped_again(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
+
         JournalServer::tool(StopProcessTool::class, ['process' => $process->id])->assertHasNoErrors();
 
         $this->assertThrows(fn () => $this->dispatch(new StopProcessCommand($process->id)), ProcessRefused::class);

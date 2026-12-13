@@ -28,6 +28,7 @@ final readonly class TextReader implements TokenReader
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();
+
         $cursor->advance();
 
         while ($this->isInside($cursor)) {
@@ -58,6 +59,7 @@ final readonly class TextReader implements TokenReader
     {
         $escapesNext = $cursor->peek() === self::ESCAPE && $cursor->peek(1) !== ScriptCursor::NEWLINE;
         $count = $escapesNext ? 2 : 1;
+
         $cursor->advance($count);
     }
 }

@@ -17,6 +17,7 @@ final class NameWordSplitter
     public static function of(string $name): array
     {
         $bare = ltrim((string) preg_replace('/^.*::/', '', $name), '$');
+
         $spaced = preg_replace([
             '/([a-z0-9])([A-Z])/',
             '/([A-Z]+)([A-Z][a-z])/',

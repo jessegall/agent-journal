@@ -96,6 +96,7 @@ final readonly class AffectedTestSelection
 
         foreach ($this->testsByFile as $test) {
             $methods = implode('|', array_map(fn (string $method) => preg_quote($method, '/'), $test['methods']));
+
             $names[] = preg_quote($test['class'], '/')."::(?:{$methods})(?: with data set .*)?";
         }
 

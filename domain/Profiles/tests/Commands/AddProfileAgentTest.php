@@ -22,8 +22,10 @@ final class AddProfileAgentTest extends EngineTestCase
     public function test_an_agent_works_by_the_profile(): void
     {
         $this->actor();
+
         $profile = $this->profile();
         $agent = $this->agentActor();
+
         $this->recordEvents();
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
@@ -35,8 +37,11 @@ final class AddProfileAgentTest extends EngineTestCase
     public function test_another_profile_replaces_the_first(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
+
         $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+
         $reviewer = $this->profile(['name' => 'Reviewer']);
 
         $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->getKey()));
@@ -48,8 +53,10 @@ final class AddProfileAgentTest extends EngineTestCase
     public function test_a_deleted_profile_leaves_its_agents_without_one(): void
     {
         $this->actor();
+
         $profile = $this->profile();
         $agent = $this->agentActor();
+
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
         $this->dispatch(new DeleteProfileCommand($profile->id));
@@ -60,6 +67,7 @@ final class AddProfileAgentTest extends EngineTestCase
     public function test_an_unknown_profile_is_refused(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
 
         $this->assertThrows(fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->getKey())), ModelNotFoundException::class);

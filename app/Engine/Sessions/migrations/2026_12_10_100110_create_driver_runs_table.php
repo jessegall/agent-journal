@@ -18,9 +18,11 @@ return new class extends Migration
     {
         Schema::create('driver_runs', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('subject', 64);
             $table->string('token_hash', 64)->unique();
+
             $table->timestampsTz();
         });
     }

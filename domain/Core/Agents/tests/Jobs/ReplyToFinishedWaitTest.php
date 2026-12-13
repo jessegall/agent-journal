@@ -27,7 +27,9 @@ final class ReplyToFinishedWaitTest extends EngineTestCase
     public function test_the_agents_turn_on_the_notice_ends_with_a_new_message_in_the_inbox(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
+
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);

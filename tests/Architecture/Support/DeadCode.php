@@ -105,7 +105,9 @@ final class DeadCode
             foreach ($scanned[$file] as $facts) {
                 foreach ($facts['types'] as $type) {
                     $declared[$type] = $file;
+
                     $names[$type] = $facts['names'];
+
                     $short = class_basename($type);
                     $isInRootFolder = preg_match(self::ROOT_FOLDERS, $file) === 1;
                     $startsApplication = $isInRootFolder || str_ends_with($file, 'Domain.php');
@@ -139,15 +141,19 @@ final class DeadCode
         $commands = array_filter($declared, static fn (string $file) => preg_match(self::COMMAND_FILE, $file) === 1);
         $production = self::reachedFrom(array_keys($roots), $names, $declared);
         $retained = self::reachedFrom([...array_keys($roots), ...array_keys($commands)], $names, $declared);
+
         $commands = array_filter(
             array_diff_key($commands, $production),
             static fn (string $type) => str_ends_with($type, 'Command'),
             ARRAY_FILTER_USE_KEY,
         );
+
         $dead = array_diff_key($declared, $retained);
+
         ksort($dead);
         ksort($commands);
         ksort($artisan);
+
         $codeScans = array_intersect_key($scanned, array_fill_keys([...$files, ...$rootFiles], true));
 
         return [
@@ -255,12 +261,14 @@ final class DeadCode
                 foreach ($facts['declarations'] as [$line, $owner, $member]) {
                     $isOnlyTested = ! self::isNamedAmong($productionMembers, $member)
                         && self::isNamedAmong($testMembers, $member);
+
                     $isOwnerDead = $owner !== '' && isset($dead[$owner]);
 
                     $users = $productionTypes[$owner] ?? [];
 
                     if (! $isOwnerDead && $isOnlyTested && ! self::isFrameworkCall($owner, $member, $users)) {
                         $symbol = $owner === '' ? $member : "{$owner}::{$member}";
+
                         $findings[] = "{$file}:{$line}:{$symbol}";
                     }
                 }
@@ -335,7 +343,9 @@ final class DeadCode
 
         while ($parent->isDefined()) {
             $base = $parent->get();
+
             $parents[] = $base;
+
             $parent = $base->parent();
         }
 
@@ -410,6 +420,7 @@ final class DeadCode
                 }
 
                 preg_match_all('/[A-Z]\w+/', (string) file_get_contents($file->getPathname()), $found);
+
                 $words += array_fill_keys($found[0], true);
             }
         }
@@ -471,6 +482,7 @@ final class DeadCode
             }
 
             $reached[$type] = true;
+
             array_push($pending, ...($names[$type] ?? []));
 
             $handler = preg_replace('/Command$/', 'Handler', $type);

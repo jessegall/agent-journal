@@ -53,6 +53,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $findInstance = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
+
         $named = array_filter(
             $findInstance,
             fn (ClassLike $type): bool => self::isJudged($type) && self::isVerbPhrase((string) $type->name),
@@ -135,6 +136,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
             private function verbNamedIn(array $folders): array
             {
                 $found = CodeValidatorRegistry::findings(VerbNamedTypeScan::class, DomainFileReader::in($folders));
+
                 sort($found);
 
                 return $found;

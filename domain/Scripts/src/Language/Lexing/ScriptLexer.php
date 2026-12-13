@@ -46,10 +46,12 @@ final readonly class ScriptLexer
     {
         $cursor = new ScriptCursor($source->text);
         $tokens = [];
+
         $cursor->skipBlanks();
 
         while (! $cursor->isAtEnd()) {
             $tokens[] = $this->readToken($cursor);
+
             $cursor->skipBlanks();
         }
 

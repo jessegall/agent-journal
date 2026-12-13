@@ -149,6 +149,7 @@ final readonly class ModelFieldScan extends CodeValidator
                 }
 
                 $reaching = $next;
+
                 $previous = $reaching === []
                     ? 0
                     : min(array_map(fn (Expr $expression) => $expression->getStartFilePos(), $reaching));

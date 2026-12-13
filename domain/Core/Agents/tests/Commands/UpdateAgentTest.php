@@ -25,6 +25,7 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_only_the_name_changes(): void
     {
         $agent = $this->agent();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
@@ -59,12 +60,14 @@ final class UpdateAgentTest extends EngineTestCase
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
         $stored = $this->domain(AgentsApi::class)->findOrFail($agent->id);
+
         $this->assertSame([Model::Opus, Effort::High], [$stored->model, $stored->effort]);
     }
 
     public function test_the_same_name_changes_nothing(): void
     {
         $agent = $this->agent();
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Ada'])));

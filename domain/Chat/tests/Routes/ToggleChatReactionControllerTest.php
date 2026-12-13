@@ -35,6 +35,7 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
             ->where('entries.items.0.reactions.0.isViewers', true));
 
         $this->from("/chats/{$chat->id}")->post($address, $reaction);
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items.0.reactions', 0));
     }
 }

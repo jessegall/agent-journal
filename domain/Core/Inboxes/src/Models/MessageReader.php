@@ -44,8 +44,10 @@ final class MessageReader extends ChildModel
     public static function create(Message $message, Actor $actor): self
     {
         $reader = new self();
+
         $reader->message_id = $message->id;
         $reader->actor_id = $actor->getKey();
+
         $reader->save();
 
         return $reader;

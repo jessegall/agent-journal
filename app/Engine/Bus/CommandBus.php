@@ -89,6 +89,7 @@ final class CommandBus implements Contracts\CommandBus
     private function runInTransaction(Command $command): mixed
     {
         $this->running = $command;
+
         $this->messages->open();
 
         try {
@@ -138,6 +139,7 @@ final class CommandBus implements Contracts\CommandBus
             }
 
             $this->messages->collect($yielded);
+
             $result->next();
         }
 
@@ -160,12 +162,14 @@ final class CommandBus implements Contracts\CommandBus
 
             if ($yielded instanceof Command) {
                 $response = $this->runNow($yielded);
+
                 $steps->send($response);
 
                 continue;
             }
 
             $this->messages->collect($yielded);
+
             $steps->next();
         }
 

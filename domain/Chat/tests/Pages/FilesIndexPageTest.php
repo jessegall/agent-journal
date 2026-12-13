@@ -22,16 +22,21 @@ final class FilesIndexPageTest extends EngineTestCase
     public function test_the_files_of_the_viewers_chats_show_newest_first_with_where_they_lie(): void
     {
         Storage::fake('uploads');
+
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);
         $notes = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+
         $this->dispatch(new UpdateUploadCommand($chat->id, $notes->id));
+
         $this->travel(1)->minutes();
+
         $plan = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)])));
         $secret = CreateUploadData::from(['file' => UploadedFile::fake()->create('secret.txt', 1)]);
+
         $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -48,12 +53,14 @@ final class FilesIndexPageTest extends EngineTestCase
     public function test_the_second_page_and_a_search_are_read_from_the_database(): void
     {
         Storage::fake('uploads');
+
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {
             $data = CreateUploadData::from(['file' => UploadedFile::fake()->create("notes-{$number}.txt", 1)]);
+
             $inboxes->createUpload($chat->id, $data);
         }
 

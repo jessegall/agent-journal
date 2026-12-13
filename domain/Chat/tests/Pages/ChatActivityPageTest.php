@@ -25,6 +25,7 @@ final class ChatActivityPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
+
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'mcp__journal__memories_create', ToolType::Journal, 'The socket drops');
@@ -43,8 +44,11 @@ final class ChatActivityPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
+
         $this->finishTool($runId, 'toolu-1', ['title' => 'Fix'], ['number' => 7], 'mcp__journal__tasks_create', ToolType::Journal);
+
         $this->useTool($runId, 'mcp__journal__search', ToolType::Journal, 'socket');
+
         $input = json_encode(['title' => 'Fix'], JSON_PRETTY_PRINT);
         $output = json_encode(['number' => 7], JSON_PRETTY_PRINT);
 

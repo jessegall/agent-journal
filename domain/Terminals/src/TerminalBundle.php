@@ -87,6 +87,7 @@ final readonly class TerminalBundle
         }
 
         $contents[self::PROGRAMS_NAME] = $this->programs();
+
         ksort($contents);
 
         return $contents;
@@ -142,6 +143,7 @@ final readonly class TerminalBundle
     private function build(array $contents, string $path): void
     {
         $this->files->ensureDirectoryExists(dirname($path));
+
         $staged = $path.'.'.getmypid().'.tar';
         $archive = new PharData($staged);
 

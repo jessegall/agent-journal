@@ -67,6 +67,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
             ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt')),
             ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt')),
         );
+
         $faults = [];
 
         foreach (self::commentsOf($file) as [$line, $prose]) {

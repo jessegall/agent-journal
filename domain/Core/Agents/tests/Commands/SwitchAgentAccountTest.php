@@ -108,12 +108,14 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $actor]);
 
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello.']));
+
         $this->asActor($actor, fn () => $inboxes->read($inbox->id));
         $this->workInRun($actor, InboxSubject::of($inbox->id));
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($actor));
 
         $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), StreamJsonDriver::class, 'claude-1'));
+
         $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->account_id;
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna()));

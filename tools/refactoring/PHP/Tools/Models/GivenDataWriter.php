@@ -50,6 +50,7 @@ final class GivenDataWriter extends RefactorTool
 
                 if ($sets !== []) {
                     $method->stmts = self::withoutSets($method, $sets, $variable);
+
                     $file->markChanged();
                 }
             }
@@ -72,8 +73,11 @@ final class GivenDataWriter extends RefactorTool
 
                 $others = array_values(array_filter($method->stmts ?? [], static fn (Stmt $statement): bool => $statement !== $late['call']));
                 $start = (int) array_search($late['sets'][0], $others, true);
+
                 array_splice($others, $start, 0, [$late['call']]);
+
                 $method->stmts = $others;
+
                 $file->markChanged();
             }
         }

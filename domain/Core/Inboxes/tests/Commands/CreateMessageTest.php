@@ -23,6 +23,7 @@ final class CreateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
+
         $this->recordEvents();
 
         $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'One']), None::create()));
@@ -36,6 +37,7 @@ final class CreateMessageTest extends EngineTestCase
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
         $this->actor();
+
         $inbox = $this->inboxWith();
 
         $this->assertThrows(

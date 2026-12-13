@@ -85,11 +85,15 @@ final class ChatMark extends RootModel
     public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data, Option $toolCallId): self
     {
         $mark = new self();
+
         $mark->fillFromData($data, self::columnValueOf(...));
+
         $mark->inbox_id = $inboxId;
         $mark->actor_id = $actor->getKey();
         $mark->tool_call_id = $toolCallId;
+
         $mark->save();
+
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
 
         return $mark;
@@ -103,9 +107,13 @@ final class ChatMark extends RootModel
     public function updateWith(UpdateChatMarkData $data): void
     {
         $details = array_column($this->details->toArray(), 'value', 'label');
+
         $details[$data->label] = $data->value;
+
         $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+
         $this->save();
+
         $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
     }
 
@@ -125,6 +133,7 @@ final class ChatMark extends RootModel
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new ChatMarkDeleted($this->inbox_id, $this->id));
 
         return $deleted;

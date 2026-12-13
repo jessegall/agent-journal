@@ -46,6 +46,7 @@ final readonly class CreateFirstUserController
         );
 
         $this->guard->login($this->commands->dispatch($command));
+
         FirstAccountDraftData::forgetIn($session);
 
         return $this->redirect->route('setup.security');

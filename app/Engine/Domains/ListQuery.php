@@ -37,6 +37,7 @@ final readonly class ListQuery
         }
 
         $query = clone $this->records;
+
         $filter($query);
 
         return $query->paginate($size);

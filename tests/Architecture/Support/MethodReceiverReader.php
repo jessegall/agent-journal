@@ -57,10 +57,12 @@ final readonly class MethodReceiverReader
     public static function of(string $type, bool $records, Stmt\ClassMethod $method, array $recordMakers = []): self
     {
         $statements = $method->stmts ?? [];
+
         $functions = [
             ...NodeIndex::findInstanceOf($statements, Expr\Closure::class),
             ...NodeIndex::findInstanceOf($statements, Expr\ArrowFunction::class),
         ];
+
         $parameterTypes = [];
         $assignments = [];
 

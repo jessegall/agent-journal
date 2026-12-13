@@ -58,10 +58,14 @@ final class Phase extends ChildModel
         $position = (int) $plan->phases()->max('position') + 1;
 
         $phase = new self();
+
         $phase->fillFromData($data);
+
         $phase->plan_id = $plan->id;
         $phase->position = $position;
+
         $phase->save();
+
         $phase->raise(new PhaseCreated($plan->id, $phase->id));
 
         return $phase;
@@ -76,6 +80,7 @@ final class Phase extends ChildModel
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new PhaseDeleted($this->plan_id, $this->id));
 
         return $deleted;
@@ -87,9 +92,11 @@ final class Phase extends ChildModel
     public function addTask(Plan $plan, string $taskId): PhaseTask
     {
         $this->assertNotPlanned($plan, $taskId);
+
         $last = $this->firstPhaseTasksFromLast()->map(static fn (PhaseTask $task): int => $task->position);
         $position = $last->getOrElse(0) + 1;
         $location = $this->createPhaseTask($taskId, $position);
+
         $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $taskId));
 
         return $location;

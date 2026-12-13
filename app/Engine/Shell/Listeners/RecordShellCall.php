@@ -51,6 +51,7 @@ final readonly class RecordShellCall
     {
         foreach ($this->processes->findByToolCall($call->runId, $shell->toolCallId) as $process) {
             $data = FinishProcessData::from(['output' => $shell->output->getOrElse('')]);
+
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
     }

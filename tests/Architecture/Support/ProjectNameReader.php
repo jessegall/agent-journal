@@ -72,6 +72,7 @@ final class ProjectNameReader
         $shellScan = new ShellNamesScan($root);
         $frontendScan = new FrontendNamesValidator();
         $roots = array_map(fn (string $path) => self::projectPath(realpath($path) ?: $path, $root), $frontendRoots ?: $paths);
+
         $frontendFiles = array_filter(
             $frontend,
             fn (string $path) => self::isFrontendNameSource(self::projectPath($path, $root), $roots),
@@ -81,15 +82,20 @@ final class ProjectNameReader
 
         foreach (array_chunk($php, 256) as $batch) {
             array_push($phpNames, ...ScanCache::findings($phpScan, $batch));
+
             ScanCache::forget();
         }
 
         $names = DeclaredNameReader::withTraitOverrides($phpNames);
+
         unset($phpNames);
 
         array_push($names, ...ScanCache::findings($frontendScan, array_values($frontendFiles)));
+
         ScanCache::forget();
+
         array_push($names, ...ScanCache::findings($shellScan, $shell), ...self::fileNames($files));
+
         ScanCache::forget();
 
         return $names;

@@ -72,6 +72,7 @@ final class ScopeStubWriter extends CodeGenerator
         }
 
         ksort($scopes);
+
         $path = $tree->root().'/'.self::STUB_FILE;
 
         return [
@@ -187,7 +188,9 @@ final class ScopeStubWriter extends CodeGenerator
             {
                 $path = base_path('tests/Fixtures/RefactorTools/ScopeStubs/Book.php');
                 $tree = new CodebaseTree([$path]);
+
                 new ScopeStubWriter()->run($tree, new Committer(false), new Container());
+
                 $stubs = $tree->codeOf($tree->root().'/'.ScopeStubWriter::STUB_FILE);
 
                 $this->assertStringContainsString(self::SCOPE_LINE, $stubs);

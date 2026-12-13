@@ -35,18 +35,23 @@ final class TurnQueueTest extends EngineTestCase
     public function test_a_turn_of_an_agent_at_work_waits_and_one_of_another_agent_does_not(): void
     {
         Queue::fake();
+
         $lock = $this->lockOfAnotherWorker();
+
         $lock->hasTaken(self::AGENT);
+
         $turns = [];
 
         $this->runTurn(function () use (&$turns): void {
             $turns[] = self::AGENT;
         });
+
         $this->runTurn(function () use (&$turns): void {
             $turns[] = self::SECOND_AGENT;
         }, self::SECOND_AGENT);
 
         $lock->release(self::AGENT);
+
         $this->assertSame([self::SECOND_AGENT], $turns);
         Queue::assertPushed(ReplyToMessage::class, 1);
     }

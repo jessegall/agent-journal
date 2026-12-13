@@ -48,6 +48,7 @@ final readonly class JsonDecodeScan extends CodeValidator
 
             $argument = $call->getAttribute('parent');
             $receivingCall = $argument instanceof Node\Arg ? $argument->getAttribute('parent') : null;
+
             $isStatic = $receivingCall instanceof Expr\StaticCall
                 && $receivingCall->class instanceof Node\Name
                 && $receivingCall->name instanceof Node\Identifier;

@@ -41,6 +41,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
 
             if (str_contains($named, '::')) {
                 [$class, $method] = explode('::', ltrim($named, '\\'), 2);
+
                 $methods[] = [
                     $class,
                     $method,
@@ -116,6 +117,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
             $declaration->stmts,
             static fn ($member): bool => ! ($member instanceof ClassMethod && $member->name->toString() === $method),
         ));
+
         $file->markChanged();
     }
 
@@ -154,6 +156,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
                     '',
                     '\\App\\Shelf::called',
                 ]);
+
                 $methods = new ReflectionProperty($tool, 'methods');
 
                 $this->assertSame([['App\\Shelf', 'unused'], ['App\\Shelf', 'called']], $methods->getValue($tool));

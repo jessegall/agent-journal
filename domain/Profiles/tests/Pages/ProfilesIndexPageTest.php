@@ -19,6 +19,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
     public function test_the_profiles_show_newest_number_first(): void
     {
         $this->profile();
+
         $newest = $this->profile();
 
         $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page
@@ -52,6 +53,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
     public function test_the_form_offers_the_models_and_efforts_of_each_program(): void
     {
         $this->actor();
+
         $providers = $this->app->make(AccountProviderRegistry::class)->all();
         $models = [];
 

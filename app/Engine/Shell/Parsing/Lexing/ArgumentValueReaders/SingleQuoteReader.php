@@ -37,10 +37,15 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
     private function readQuotedText(LexingCursor $cursor, bool $hasEscapes, int $start): string
     {
         $opening = $hasEscapes ? 2 : 1;
+
         $cursor->advance($opening);
+
         $textStart = $cursor->position();
+
         $cursor->skipToClosing("'", $hasEscapes, $start, 'The quote opened here is never closed.');
+
         $text = substr($cursor->source, $textStart, $cursor->position() - $textStart);
+
         $cursor->advance();
 
         return $text;

@@ -42,6 +42,7 @@ final readonly class AppServerDriver implements Driver
 
         $connection = $this->launcher->start($program);
         $run = new AppServerRun($connection, $events);
+
         $run->initialize($start);
 
         return $run;

@@ -142,6 +142,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     private static function membersIn(string $code): array
     {
         self::regexMatchAll('/(?:->|::|\?->)(\w+)|[\'"](\w+)[\'"]/', $code, $matches);
+
         $names = array_filter([...$matches[1], ...$matches[2]], self::isNotEmpty(...));
 
         return array_values(array_unique($names));
@@ -173,6 +174,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     private static function namesIn(array $statements): array
     {
         $names = array_map(self::fullNameOf(...), NodeIndex::findInstanceOf($statements, Name::class));
+
         array_push($names, ...self::documentCommentNamesIn($statements));
 
         return array_values(array_unique($names));
@@ -226,6 +228,7 @@ final readonly class DeadCodeValidator extends CodeValidator
         $names = [];
         $prefixes = [];
         $groups = [];
+
         $calls = [
             ...NodeIndex::findInstanceOf($statements, MethodCall::class),
             ...NodeIndex::findInstanceOf($statements, StaticCall::class),
@@ -302,6 +305,7 @@ final readonly class DeadCodeValidator extends CodeValidator
         while ($call instanceof MethodCall || $call instanceof StaticCall) {
             if (self::calls($call, 'name')) {
                 $groups[$call->getStartTokenPos()] = true;
+
                 $prefix = $call->getArgs()[0]->value ?? null;
 
                 if ($prefix instanceof String_) {

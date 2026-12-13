@@ -29,6 +29,7 @@ final readonly class StartProcessHandler extends CommandHandler
         $start = new ProcessStartOptions($command->processId, $process->actor_id, $process->command, $token);
 
         $this->segments->registerProcess($process->actor_id, $command->processId, $process->command, $token);
+
         $this->launcher->start($start);
     }
 }

@@ -27,6 +27,7 @@ trait RefreshHookDatabase
     public function beginDatabaseTransaction(): void
     {
         HookDatabase::select($this->app);
+
         $this->rebuildWhenMigrationsChanged();
 
         // A test's commits need not wait for the disk: what a test writes is thrown away, and the setting holds for
@@ -50,6 +51,7 @@ trait RefreshHookDatabase
 
         // The wrapper stands in for a bus transaction, so a command a request runs (such as a heartbeat) may join it.
         $connection = $this->app->make(DatabaseManager::class)->connection();
+
         $connection->statement("SET LOCAL lock_timeout = '5000ms'");
         $connection->statement("SET LOCAL statement_timeout = '30000ms'");
     }
@@ -69,6 +71,7 @@ trait RefreshHookDatabase
         }
 
         $digest = HookDatabase::migrationDigest($this->app);
+
         $stored = $connection->scalar(
             "select shobj_description(oid, 'pg_database') from pg_database where datname = current_database()",
         );
@@ -105,10 +108,12 @@ trait RefreshHookDatabase
     {
         $connection = $this->app->make(DatabaseManager::class)->connection();
         $select = $connection->select("select tablename from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
+
         $tables = array_map(
             fn (object $table) => (string) $table->tablename,
             $select,
         );
+
         $validations = array_map(fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")", $tables);
 
         return $validations === [] ? [] : array_map(
@@ -128,6 +133,7 @@ trait RefreshHookDatabase
         }
 
         $quoted = implode(', ', array_map(fn (string $table) => '"'.$table.'"', $tables));
+
         $this->app->make(DatabaseManager::class)->connection()->statement("truncate table {$quoted} restart identity cascade");
     }
 }

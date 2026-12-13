@@ -49,6 +49,7 @@ final readonly class HookController
     {
         $recorded = $this->record($run, $call);
         $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+
         $this->recordRefusal($recorded, $run, $response);
 
         return $response;

@@ -35,7 +35,9 @@ final readonly class ScanSmokeRun implements FileScan
     public function collect(ParsedFile $file): array
     {
         NameScan::of($file);
+
         $file->docblockNames();
+
         StringScan::of($file, $this->roots);
 
         return [];

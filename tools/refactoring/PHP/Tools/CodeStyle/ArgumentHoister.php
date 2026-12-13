@@ -155,6 +155,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $line) {
             [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
+
             $names[$location] = $name;
         }
 
@@ -224,7 +225,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
 
             foreach ($arguments as $index => $moving) {
                 self::hoistArgument($statement, $moving, $names[$index]);
+
                 $moved[spl_object_id($moving)] = true;
+
                 unset($pending[spl_object_id($moving)]);
             }
 
@@ -293,7 +296,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $assignment = new Expr\Assign(new Expr\Variable($name), $value);
         $assigned = new Stmt\Expression($assignment);
         $container = $statement->getAttribute('parent');
+
         $argument->value = new Expr\Variable($name);
+
         $argument->value->setAttribute('parent', $argument);
         $assignment->var->setAttribute('parent', $assignment);
         $value->setAttribute('parent', $assignment);
@@ -353,6 +358,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             }
 
             $previousLevels[] = $level;
+
             $child = $node;
             $node = $node->getAttribute('parent');
         }
@@ -479,6 +485,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             }
 
             $names[] = $name;
+
             $taken[spl_object_id($function)][$name] = true;
         }
 

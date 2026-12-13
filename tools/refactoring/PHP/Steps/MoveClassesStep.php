@@ -88,7 +88,9 @@ final readonly class MoveClassesStep implements RefactorStep
 
             if ($renamed !== $string->value) {
                 $string->value = $renamed;
+
                 $string->setAttribute('rawValue', null);
+
                 $file->markChanged();
             }
         }
@@ -137,11 +139,13 @@ final readonly class MoveClassesStep implements RefactorStep
 
             $oldShort = ClassNameText::shortName($full);
             $newShort = ClassNameText::shortName($new);
+
             $file->markChanged();
 
             if ($item->alias === null && self::isTakenByAnother($file, $new, $full)) {
                 foreach (self::writtenThroughNamespace($file, $new) as $written) {
                     NamespacePrefix::removeImport($file, $item);
+
                     $shortRenames[strtolower($oldShort)] = $written;
 
                     continue 2;
@@ -186,6 +190,7 @@ final readonly class MoveClassesStep implements RefactorStep
 
         if (isset($file->imports()[$first])) {
             $renamedFirst = $shortRenames[$first] ?? $name->getFirst();
+
             $name->name = implode('\\', [$renamedFirst, ...array_slice($name->getParts(), 1)]);
 
             return;
@@ -261,6 +266,7 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach ($comments as $comment) {
             $text = $renames->renamedText($comment->getText());
             $text = ClassNameText::renamedBareNames($text, $shortRenames, $moves, $namespace, $imported);
+
             $renamed[] = $text === $comment->getText() ? $comment : self::commentLike($comment, $text);
         }
 
@@ -269,6 +275,7 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         $node->setAttribute('comments', $renamed);
+
         $file->markChanged();
     }
 
@@ -300,12 +307,14 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         $declaration->name = new Identifier(ClassNameText::shortName($new));
+
         $namespace = $file->namespaceNode();
         $newNamespace = ClassNameText::namespaceOf($new);
 
         if ($namespace !== null && $namespace->name?->toString() !== $newNamespace) {
             $this->importOldNeighbours($file, $namespace->name?->toString() ?? '', $old);
             $this->importDocumentNeighbours($tree, $file, $namespace->name?->toString() ?? '', $old);
+
             $namespace->name = new Name($newNamespace);
         }
 
@@ -320,6 +329,7 @@ final readonly class MoveClassesStep implements RefactorStep
     {
         foreach ($file->nodesOf(Name::class) as $name) {
             $resolved = CodebaseTree::resolvedNameOf($name);
+
             $isNeighbour = ! $name->isQualified() && ! $name->isFullyQualified() && ! $name->isSpecialClassName()
                 && ClassNameText::namespaceOf($resolved) === $oldNamespace && $this->staysBehind($resolved, $moved);
 
@@ -343,6 +353,7 @@ final readonly class MoveClassesStep implements RefactorStep
 
             foreach ($tags[1] as $tag) {
                 preg_match_all('/(?<![\\\w$])([A-Z][A-Za-z0-9_]*)\b/', $tag, $names);
+
                 array_push($words, ...$names[1]);
             }
         }

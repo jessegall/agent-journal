@@ -28,6 +28,7 @@ final class CreateFirstUserControllerTest extends EngineTestCase
         $this->post('/setup', ['password' => self::STRONG_PASSWORD])->assertRedirect('/setup/security');
 
         $user = User::query()->firstOrFail();
+
         $this->assertSame(['Ada', 'Lovelace', 'ada@example.com'], [$user->first_name, $user->last_name, $user->email]);
         $this->assertSame(implode(' ', [$user->first_name, $user->last_name]), $user->name);
         $this->assertAuthenticatedAs($user);

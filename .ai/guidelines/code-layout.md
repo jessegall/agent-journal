@@ -7,7 +7,10 @@
 - A method that overrides a method of a parent class, or fills in one of an interface, carries `#[Override]`, so PHP
   refuses the class once that method is gone or renamed. Constructors and private methods are left out
   (`OverrideAttributeValidator`, `php tools/refactor override-attributes --apply`).
-- A statement that yields has a blank line above and below it; one-line yields that follow each other may stand together (`YieldSpacingValidator`, `php tools/refactor yield-blank-lines --apply`).
+- A blank line stands between two statements that do not belong together. They belong together when both set something on
+  one object, both make a local, both yield, both call methods of one verb (`singleton` and `singleton`, `assertSame` and
+  `assertTrue`), or stand in a run of three or more different calls on one object. A statement over several lines, a block
+  and a return always stand apart (`StatementSpacingValidator`, `php tools/refactor statement-spacing --apply`).
 - A method parameter its body never reads goes, with its argument at every call; an inherited signature, a listener's handle and a state's hook keep theirs (`UnusedParameterValidator`, `php tools/refactor remove-unused-parameters --apply`).
 - A returned or yielded array opens one item per line at every level, even with one item; any other array of two or
   more items that share a line goes one to a line, and an argument that fits its line once joined stands on one line
@@ -18,8 +21,8 @@
 - A divider that opens a section of a class is written `// ----------[ Grammar ]----------`, with one word, or two where
   one does not say it, never a sentence (`SectionDividerValidator`, `php tools/refactor section-dividers --apply`).
 - The code style the project keeps beyond Pint is a set of rules with their tools, run by `composer lint`: typed
-  constants, attribute order, standalone attributes, ternary returns, model sections, handler steps, blank lines around
-  multi-line statements and after blocks, and array lines. No php-cs-fixer.
+  constants, attribute order, standalone attributes, ternary returns, model sections, blank lines between statements, and
+  array lines. No php-cs-fixer.
 - A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`
   (`ReturnTagValidator`, `php tools/refactor return-tags --apply`). Pint keeps a `@return` that repeats the native type.
 - Model docs are generated: `composer models:docs` writes each model's doc block from scratch (ide-helper with `--reset`

@@ -27,8 +27,10 @@ final class ExecDriverTest extends EngineTestCase
         $driver = new ExecDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
+
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
+
         $run->stop();
         $run->stop();
 
@@ -45,7 +47,9 @@ final class ExecDriverTest extends EngineTestCase
         $driver = new ExecDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
+
         $run->send('Reply with exactly the word: apple');
+
         $run->stop();
 
         $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);

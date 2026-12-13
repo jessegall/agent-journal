@@ -18,6 +18,7 @@ final class LearnShellClassificationToolTest extends EngineTestCase
     public function test_a_command_the_journal_could_not_classify_is_classified_by_its_shape(): void
     {
         $this->actor();
+
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
         JournalServer::tool(LearnShellClassificationTool::class, ['segment' => 'zork --fast build/out', 'actions' => ['read', 'build']])

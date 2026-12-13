@@ -47,6 +47,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
             ->flatMap(static fn (Reflector $reflector) => $reflector->constructor())
             ->map(static fn (ReflectedMethod $constructor): array => array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $constructor->parameters()))
             ->getOrElse(null);
+
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {

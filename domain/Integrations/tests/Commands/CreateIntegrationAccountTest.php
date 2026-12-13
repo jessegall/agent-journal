@@ -23,6 +23,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
     public function test_the_account_waits_for_its_token_behind_a_code(): void
     {
         $this->recordEvents();
+
         $actor = $this->actor();
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
 
@@ -50,7 +51,9 @@ final class CreateIntegrationAccountTest extends EngineTestCase
     public function test_an_actor_holds_one_account_with_a_service(): void
     {
         $actor = $this->actor();
+
         $this->waitingAccount($actor);
+
         $command = new CreateIntegrationAccountCommand(new CreateIntegrationAccountData(IntegrationProvider::Github, None::create()));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);

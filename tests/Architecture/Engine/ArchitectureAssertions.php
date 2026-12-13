@@ -33,6 +33,7 @@ trait ArchitectureAssertions
 
         if (is_string($results)) {
             $lines = array_filter(explode("\n", $results), fn (string $line) => self::namesAny($line, $changed));
+
             $this->assertSame('', $changed === [] ? $results : implode("\n", $lines), $message);
 
             return;
@@ -43,6 +44,7 @@ trait ArchitectureAssertions
             fn (mixed $result, int|string $key) => self::namesAny((string) json_encode([$key, $result]), $changed),
             ARRAY_FILTER_USE_BOTH,
         );
+
         $this->assertSame([], $kept, $message);
     }
 
@@ -103,7 +105,9 @@ trait ArchitectureAssertions
         $named = array_values(array_filter($absolute, is_file(...)));
         $files = [...$named, ...DomainFileReader::matching($absolute, $rule->fileNames())];
         $tree = new CodebaseTree(array_values(array_filter($files, self::isPhp(...))));
+
         $tool->run($tree, new Committer(false), app());
+
         $findings = [];
 
         foreach ($files as $path) {

@@ -64,6 +64,7 @@ final class TextKeyWriter extends RefactorTool
             $position = substr($text->path, strlen($tree->root()) + 1).':'.$text->line;
             $type = $text->isMoved() ? 'key' : 'left';
             $words = str_replace(["\n", "\t"], ['\n', ' '], $text->text);
+
             fwrite(STDOUT, implode("\t", [$type, $text->key.$text->reason, $words, $position])."\n");
         }
     }
@@ -196,6 +197,7 @@ final class TextKeyWriter extends RefactorTool
                     'notes.texts.title',
                     'notes.texts.delete.confirm',
                 ], array_values(array_filter(array_column($texts, 'key'))));
+
                 $this->assertContains(':count', explode(' ', $texts[1]->text));
                 $this->assertCount(1, array_filter($texts, static fn (ProjectText $text): bool => ! $text->isMoved()));
             }

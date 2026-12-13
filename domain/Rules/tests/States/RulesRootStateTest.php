@@ -25,16 +25,21 @@ final class RulesRootStateTest extends EngineTestCase
         $user = $this->actor();
         $rules = $this->domain(RulesApi::class);
         $first = $rules->create(CreateRuleData::from(['text' => 'Run the judge before a commit.']));
+
         $rules->create(CreateRuleData::from(['text' => 'Never push on Fridays.']));
+
         $second = $rules->create(CreateRuleData::from(['text' => 'Name things plainly.']));
+
         $rules->update($first->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
         $rules->update($second->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
+
         $agent = $this->domain(ActorsApi::class)->create();
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact'], ToolType::Other, None::create());
 
         $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
 
         $expected = "Rule {$first->number}: Run the judge before a commit.\nRule {$second->number}: Name things plainly.";
+
         $this->assertSame($expected, $response->context);
     }
 }

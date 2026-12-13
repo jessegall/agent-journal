@@ -29,6 +29,7 @@ final class RemoveMessageReaderTest extends EngineTestCase
         );
 
         $inboxes->read($inbox->id);
+
         $this->recordEvents();
 
         $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id));

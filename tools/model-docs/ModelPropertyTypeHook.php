@@ -65,6 +65,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
         }
 
         $comment = $type->hasMethod('casts') ? $type->method('casts')->documentationComment()->getOrElse('') : '';
+
         preg_match_all(self::COLUMN_TAG, $comment, $tags, PREG_SET_ORDER);
 
         foreach ($tags as [, $column, $columnType]) {
@@ -83,6 +84,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
 
         foreach ($model->getConnection()->getSchemaBuilder()->getColumns($model->getTable()) as $column) {
             $isInteger = preg_match(self::INTEGER_COLUMN, (string) $column['type_name']) === 1;
+
             $types[$column['name']] = $isInteger ? 'int' : 'string';
         }
 
@@ -108,6 +110,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
 
         if (str_starts_with($cast, self::COLLECTION_PREFIX)) {
             $dataClass = substr($cast, strlen(self::COLLECTION_PREFIX));
+
             $command->setProperty($name, '\\'.DataCollection::class."<int, \\{$dataClass}>", true, true);
         }
     }

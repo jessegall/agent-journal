@@ -47,6 +47,7 @@ final readonly class Committer
 
             try {
                 $this->assertParses($file, $code, $step);
+
                 $file->commit($code);
             } catch (RefactorStepBroke $broken) {
                 if (! $skipsFailures) {
@@ -54,6 +55,7 @@ final readonly class Committer
                 }
 
                 fwrite(STDERR, $broken->getMessage()." The file keeps its code from before the step.\n");
+
                 $file->dropChange();
             }
         }
@@ -71,6 +73,7 @@ final readonly class Committer
 
         foreach ($tree->touchedFiles() as $file) {
             $this->isApplying ? self::write($file) : self::showDiff($file);
+
             $paths[] = $file->path;
         }
 
@@ -120,6 +123,7 @@ final readonly class Committer
             'fromFile' => $file->readPath,
             'toFile' => $file->path,
         ];
+
         $differ = new Differ(new StrictUnifiedDiffOutputBuilder($options));
 
         $code = $file->isDeleted() ? '' : $file->committedCode();

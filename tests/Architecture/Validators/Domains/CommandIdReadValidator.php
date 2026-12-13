@@ -172,10 +172,12 @@ final readonly class CommandIdReadValidator extends CodeValidator
 
         foreach ($handle->params as $parameter) {
             $name = self::nameOf($parameter);
+
             array_push($reads, ...self::readsOf($handle, $name, $name));
 
             foreach (self::handedTo($class, $handle, $name) as [$method, $position]) {
                 $inner = self::nameOf($method->params[$position]);
+
                 array_push($reads, ...self::readsOf($method, $inner, $name));
             }
         }
@@ -223,6 +225,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
     {
         $handed = [];
         $statements = $handle->stmts ?? [];
+
         $calls = [
             ...NodeIndex::findInstanceOf($statements, MethodCall::class),
             ...NodeIndex::findInstanceOf($statements, StaticCall::class),

@@ -26,13 +26,16 @@ final class FrontendTextReader
     public function textsOf(TreeFile $file, string $relativePath): array
     {
         $found = $this->betweenTags($file->code) + $this->inAttributes($file->code) + $this->inCode($file->code);
+
         ksort($found);
+
         $texts = [];
 
         foreach ($found as $offset => $words) {
             $line = substr_count(substr($file->code, 0, $offset), "\n") + 1;
             $text = ProjectText::moved($words, $file->path, $line, 'core');
             $key = TextKeyName::ofFrontendFile($relativePath, $text->slug(self::WORDS_IN_KEY));
+
             $texts[] = $text->withKey($key);
         }
 
@@ -53,6 +56,7 @@ final class FrontendTextReader
         }
 
         $template = substr($code, 0, (int) strrpos($code, '</template>'));
+
         preg_match_all('/(?<![=-])>([^<>]+)</', $template, $between, PREG_OFFSET_CAPTURE, $start);
 
         return $this->readable($between[1]);
@@ -82,8 +86,11 @@ final class FrontendTextReader
             static fn (array $comment): string => str_repeat(' ', strlen($comment[0])),
             $code,
         );
+
         preg_match_all('/["`\']((?:[A-Z]|\$\{[^}]+\} )[^"`\n<>=]*\s[^"`\n<>=]*)["`\']/', $withoutComments, $sentences, PREG_OFFSET_CAPTURE);
+
         $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
+
         preg_match_all('/\b(?:'.$keys.')\s*:\s*["`\']([^"`\'\n]+)["`\']/', $withoutComments, $labels, PREG_OFFSET_CAPTURE);
 
         return $this->readable($sentences[1]) + $this->readable($labels[1]);

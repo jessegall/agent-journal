@@ -50,6 +50,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
             foreach ($class->getMethods() as $method) {
                 if (self::isCopying($method)) {
                     $name = $class->namespacedName?->toString() ?? '';
+
                     $findings[] = "{$name}|{$path}:{$method->getStartLine()}";
                 }
             }
@@ -93,6 +94,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
 
         $isFrom = $built instanceof StaticCall && self::isSelf($built->class) && $built->name instanceof Identifier
             && $built->name->toString() === 'from' && ! $built->isFirstClassCallable();
+
         $array = $isFrom && count($built->getArgs()) === 1 ? $built->getArgs()[0]->value : null;
 
         if (! $array instanceof Array_) {

@@ -117,7 +117,9 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
 
             if (self::regexMatch(self::STAGE, $line, $stage) === 1) {
                 $current = $stage[2];
+
                 $parents[$current] = $stage[1];
+
                 $lines[$current] = [];
 
                 continue;

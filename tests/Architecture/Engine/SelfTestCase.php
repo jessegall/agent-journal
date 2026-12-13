@@ -78,10 +78,12 @@ abstract class SelfTestCase extends Assert
         foreach ($this->selfTests() as $method) {
             foreach ($this->dataSetsOf($method) as $set => $arguments) {
                 $this->expectedException = null;
+
                 $countBefore = self::getCount();
 
                 try {
                     $this->setUp();
+
                     $method->invokeArgs($this, $arguments);
 
                     if ($this->expectedException !== null) {

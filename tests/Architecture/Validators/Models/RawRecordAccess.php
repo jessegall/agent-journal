@@ -69,6 +69,7 @@ final readonly class RawRecordAccess extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $hasFacade = stripos($file->code, 'db') !== false;
+
         $hasTableCall = array_any(
             ['table', ...self::TABLE_NAMING_CALLS],
             fn (string $method) => stripos($file->code, $method) !== false,

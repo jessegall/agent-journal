@@ -36,12 +36,15 @@ final class RunAccountLoginTest extends EngineTestCase
         $root = $this->accountsRoot();
         $docker = $this->dockerPlaying('codex-login.txt');
         $login = $this->startedLogin(new CodexAccountProvider());
+
         mkdir("{$root}/logins/{$login->id}/config", 0777, true);
+
         file_put_contents("{$root}/logins/{$login->id}/config/auth.json", self::codexLoginFor('octo@example.test'));
 
         $this->runLogin($login);
 
         $login->refresh();
+
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
         $this->assertSame(['https://auth.openai.com/codex/device', 'FAKE-CODE1'], [$login->challenge_url->get(), $login->challenge_code->get()]);
         $this->assertEquals(new CodexAccountProvider(), Account::query()->findOrFail($login->id)->provider);
@@ -53,12 +56,15 @@ final class RunAccountLoginTest extends EngineTestCase
     public function test_a_claude_login_that_exits_without_a_login_fails_with_its_last_words(): void
     {
         $this->accountsRoot();
+
         $this->dockerPlaying('claude-login.txt');
+
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
         $this->runLogin($login);
 
         $login->refresh();
+
         $this->assertSame(AccountLoginStatus::Failed, $login->status);
         $this->assertStringStartsWith('https://claude.ai/oauth/authorize?', $login->challenge_url->get());
         $this->assertTrue($login->challenge_code->isEmpty());
@@ -82,7 +88,9 @@ final class RunAccountLoginTest extends EngineTestCase
     private function dockerPlaying(string $recording): SeenDocker
     {
         $docker = new SeenDocker();
+
         $docker->output = (string) file_get_contents(base_path("tests/Recordings/Accounts/{$recording}"));
+
         $this->app->instance(DockerService::class, $docker);
 
         return $docker;
@@ -94,9 +102,13 @@ final class RunAccountLoginTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
+
         $data = new StartAccountLoginData($provider);
+
         $this->actor();
+
         $started = $this->dispatch(new StartAccountLoginCommand($data));
+
         Queue::assertPushed(RunAccountLogin::class);
 
         return AccountLogin::query()->findOrFail($started->id);
@@ -109,7 +121,9 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         $queue = $this->app->make(Contracts\Queue\Queue::class);
         $launcher = $this->app->make(LoginLauncher::class);
+
         new RunAccountLogin($login->id)->handle($launcher, $queue);
+
         Queue::assertPushed(WatchAccountLogin::class, function (WatchAccountLogin $watch) use ($launcher, $queue): bool {
             $watch->handle($launcher, $this->app->make(CommandBus::class), $queue);
 
@@ -123,6 +137,7 @@ final class RunAccountLoginTest extends EngineTestCase
     private function accountsRoot(): string
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
+
         config(['journal.accounts.root' => $root]);
 
         return $root;

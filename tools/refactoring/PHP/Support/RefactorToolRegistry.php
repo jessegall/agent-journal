@@ -8,7 +8,6 @@ use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ArgumentHoister;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ArrayLineWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\AttributeOrderWriter;
-use Tools\Refactoring\PHP\Tools\CodeStyle\BlankLineAfterBlockWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\CallArgumentAdder;
 use Tools\Refactoring\PHP\Tools\CodeStyle\CallArgumentReorderer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ClassConstantTypeWriter;
@@ -24,7 +23,6 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongCallBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongConditionBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
-use Tools\Refactoring\PHP\Tools\CodeStyle\MultilineStatementSpacer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
@@ -39,7 +37,6 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TestedFallbackRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\UnusedParameterRemover;
-use Tools\Refactoring\PHP\Tools\CodeStyle\YieldBlankLineWriter;
 use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
@@ -54,7 +51,6 @@ use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
-use Tools\Refactoring\PHP\Tools\Domains\HandlerStepSpacer;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
@@ -117,9 +113,7 @@ final class RefactorToolRegistry
         'validation-attribute-lists' => ValidationAttributeListWriter::class,
         'attribute-order' => AttributeOrderWriter::class,
         'standalone-attributes' => StandaloneAttributeWriter::class,
-        'blank-line-after-block' => BlankLineAfterBlockWriter::class,
         'ternary-returns' => TernaryReturnWriter::class,
-        'multiline-spacing' => MultilineStatementSpacer::class,
         'array-lines' => ArrayLineWriter::class,
         'break-long-conditions' => LongConditionBreaker::class,
         'inline-if-conditions' => IfConditionInliner::class,
@@ -130,7 +124,6 @@ final class RefactorToolRegistry
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
         'statement-spacing' => StatementSpacer::class,
-        'yield-blank-lines' => YieldBlankLineWriter::class,
         'returned-calls' => ReturnedCallWriter::class,
         'section-dividers' => SectionDividerWriter::class,
         'remove-unused-parameters' => UnusedParameterRemover::class,
@@ -172,7 +165,6 @@ final class RefactorToolRegistry
         'hook-attributes' => HookAttributeWriter::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'command-id-reads' => CommandIdReadWriter::class,
-        'handler-steps' => HandlerStepSpacer::class,
         'tool-data' => ToolDataWriter::class,
         'tool-commands' => ToolCommandWriter::class,
         'state-sections' => StateSectionSorter::class,

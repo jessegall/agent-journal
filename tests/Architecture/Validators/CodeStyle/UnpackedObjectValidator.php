@@ -122,6 +122,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     private static function callsOf(ClassLike $class, string $name): array
     {
         $calls = [];
+
         $candidates = [
             ...NodeIndex::findInstanceOf($class->stmts, MethodCall::class),
             ...NodeIndex::findInstanceOf($class->stmts, StaticCall::class),
@@ -129,6 +130,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 
         foreach ($candidates as $call) {
             $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === $name;
+
             $isClassCall = $call instanceof MethodCall
                 ? $call->var instanceof Variable && $call->var->name === 'this'
                 : $call->class instanceof Name && in_array(strtolower($call->class->toString()), ['self', 'static'], true);
@@ -194,6 +196,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 
             foreach ($positions as $position) {
                 $argument = $call->getArgs()[$position] ?? null;
+
                 $roots[] = $argument === null ? null : self::rootOf($argument->value);
             }
 

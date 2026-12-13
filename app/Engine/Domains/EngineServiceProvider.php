@@ -102,6 +102,7 @@ final class EngineServiceProvider extends ServiceProvider
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
         $this->bootEngine($events);
+
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
@@ -122,9 +123,13 @@ final class EngineServiceProvider extends ServiceProvider
     private function bootEngine(Dispatcher $events): void
     {
         $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
+
         $this->loadMigrationsFrom($engineMigrations);
+
         $this->listenAll($events, self::ENGINE_LISTENERS);
+
         $this->app->make(StateEventListener::class)->registerOn($events);
+
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
     }
 
@@ -154,6 +159,7 @@ final class EngineServiceProvider extends ServiceProvider
         ];
 
         config(['inertia.pages.paths' => $pagePaths]);
+
         $this->listenAll($events, $domain->listeners());
     }
 
@@ -163,8 +169,10 @@ final class EngineServiceProvider extends ServiceProvider
     private function registerDomains(): void
     {
         $this->app->singleton(DomainRegistry::class);
+
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
+
         $this->app->bind(HookLog::class, DriverRunHookLog::class);
     }
 
@@ -184,10 +192,13 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
+
         $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);
+
         $this->app->scoped(DataValidator::class);
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
+
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
         $this->app->scoped(CommandBus::class);
         $this->app->alias(CommandBus::class, Bus\Contracts\CommandBus::class);

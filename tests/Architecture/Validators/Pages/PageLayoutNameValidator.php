@@ -89,8 +89,10 @@ final readonly class PageLayoutNameValidator extends CodeValidator
                     $this->misnamedFault(DemoBasePage::class),
                     $this->misplacedFault(MisplacedPageLayout::class),
                 ];
+
                 $findings = self::validatorFindings(PageLayoutNameValidator::class, ['tests/Fixtures/PageLayoutNames']);
                 $actual = $this->textsOf($findings);
+
                 $this->assertSame(
                     $expected,
                     $actual,
@@ -100,6 +102,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             public function test_every_abstract_page_object_is_a_named_and_placed_layout(): void
             {
                 $actual = CodeValidatorRegistry::findingsOf(PageLayoutNameValidator::class);
+
                 $this->assertSame(
                     [],
                     $actual,
@@ -116,6 +119,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             {
                 $faults = array_merge([], ...array_values($findings));
                 $texts = array_map(fn (string $fault) => explode("\t", $fault)[1], $faults);
+
                 sort($texts);
 
                 return $texts;

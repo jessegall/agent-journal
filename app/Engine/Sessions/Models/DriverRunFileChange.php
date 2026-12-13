@@ -62,6 +62,7 @@ final class DriverRunFileChange extends ChildModel
     public static function create(DriverRun $run, FileChangeData $change): self
     {
         $fileChange = new self();
+
         $fileChange->driver_run_id = $run->id;
         $fileChange->path = $change->path;
         $fileChange->moved_from = $change->movedFromPath();
@@ -69,6 +70,7 @@ final class DriverRunFileChange extends ChildModel
         $fileChange->added = $change->added;
         $fileChange->removed = $change->removed;
         $fileChange->entries = FileChangeEntryData::collect($change->entries, DataCollection::class);
+
         $fileChange->save();
 
         return $fileChange;

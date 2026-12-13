@@ -20,6 +20,7 @@ final readonly class SaveSetupNameController
     {
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session)->withName($request->firstName(), $request->lastName());
+
         $draft->keepIn($session);
 
         return $this->redirect->route('setup.email');

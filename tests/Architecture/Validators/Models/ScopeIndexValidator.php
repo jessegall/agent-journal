@@ -208,6 +208,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             foreach ($trait->getMethods() as $method) {
                 if (self::isScope($method) && $trait->namespacedName !== null) {
                     $name = $trait->namespacedName->toString();
+
                     $facts[] = ['trait', $name, $method->name->toString(), self::useOf($method)];
                 }
             }
@@ -235,6 +236,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             }
 
             $name = $class->namespacedName?->toString();
+
             $facts[] = ['model', $name, self::tableOf($class), self::traitsOf($class), $scopes];
         }
 
@@ -264,6 +266,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
                 }
 
                 $seen[spl_object_id($call)] = true;
+
                 $facts[] = ['query', $call->getStartLine(), $model, self::callsOf($call)];
             }
         }
@@ -287,6 +290,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
         foreach ($query[3] as [$name, $callUse]) {
             $names[] = $name;
+
             $scoped = isset($model['scopes'][$name]) ? self::scopeUse($model['scopes'], $table, $name, []) : null;
             $use = self::merged($use, $scoped ?? self::resolved($callUse, $table));
         }
@@ -338,6 +342,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
         }
 
         $seen[$scope] = true;
+
         $local = self::resolved($scopes[$scope], $table);
         $use = self::merged($use, $local);
 
@@ -443,7 +448,9 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
         while ($call instanceof MethodCall) {
             $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
             $calls[] = [$name, self::useOfNodes([$call])];
+
             $call = $call->var;
         }
 
@@ -510,6 +517,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             $use['equal'][] = 'id';
         } elseif (in_array($name, self::EQUALITY_CALLS, true) && $column !== null) {
             $key = self::comparesARange($call) ? 'ranged' : 'equal';
+
             $use[$key][] = $column;
         } elseif (in_array($name, self::RANGE_CALLS, true) && $column !== null) {
             $use['ranged'][] = $column;
@@ -534,6 +542,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
         $isQualified = $expression instanceof MethodCall
             && $expression->name instanceof Node\Identifier
             && $expression->name->toString() === 'qualifyColumn';
+
         $column = $isQualified ? ($expression->getArgs()[0]->value ?? null) : null;
 
         if ($column instanceof Node\Scalar\String_) {

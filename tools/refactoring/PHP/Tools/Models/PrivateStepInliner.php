@@ -63,6 +63,7 @@ final class PrivateStepInliner extends RefactorTool
                 foreach ($steps as ['method' => $step, 'call' => $call]) {
                     if (self::isInlined($class, $step, $call)) {
                         $class->stmts = array_values(array_filter($class->stmts, static fn (Stmt $member): bool => $member !== $step));
+
                         $file->markChanged();
                     }
                 }

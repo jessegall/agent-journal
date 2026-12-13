@@ -28,6 +28,7 @@ final class ProfileSchema
 
         foreach ($providers->all() as $provider) {
             $models[] = "{$provider->key()}: ".implode(', ', $provider->modelKeys());
+
             $efforts[] = "{$provider->key()}: ".implode(', ', $provider->effortKeys());
         }
 

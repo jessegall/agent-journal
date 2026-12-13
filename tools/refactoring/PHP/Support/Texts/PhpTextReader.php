@@ -213,7 +213,9 @@ final readonly class PhpTextReader
 
         while ($declaration instanceof Stmt\Class_ && $declaration->extends !== null) {
             $parent = CodebaseTree::resolvedNameOf($declaration->extends);
+
             $ancestors[] = $parent;
+
             $declaration = $this->tree->classDeclaration($parent);
         }
 

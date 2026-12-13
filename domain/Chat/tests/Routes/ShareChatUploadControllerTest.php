@@ -20,6 +20,7 @@ final class ShareChatUploadControllerTest extends EngineTestCase
     public function test_a_file_of_the_viewers_chat_moves_to_the_shared_folder(): void
     {
         Storage::fake('uploads');
+
         $viewer = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
         $file = UploadedFile::fake()->create('plan.pdf', 3);

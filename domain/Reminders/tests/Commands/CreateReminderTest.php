@@ -20,6 +20,7 @@ final class CreateReminderTest extends EngineTestCase
     public function test_a_reminder_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateReminderCommand(CreateReminderData::from([

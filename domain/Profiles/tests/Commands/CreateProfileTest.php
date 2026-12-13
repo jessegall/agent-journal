@@ -21,6 +21,7 @@ final class CreateProfileTest extends EngineTestCase
     public function test_a_profile_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateProfileCommand(CreateProfileData::from([
@@ -95,6 +96,7 @@ final class CreateProfileTest extends EngineTestCase
 
             try {
                 $this->dispatch(new CreateProfileCommand($data));
+
                 $this->fail($field);
             } catch (DomainRefusal $refusal) {
                 $this->assertSame($field, $refusal->field()->getOrElse(null));
@@ -152,6 +154,7 @@ final class CreateProfileTest extends EngineTestCase
         ]), ValidationException::class);
 
         $profile = $this->createWithRequirements([['name' => 'Words', 'command' => 'grep -c "a|b && c" notes.md']]);
+
         $this->assertSame('Words', $profile->requirements[0]->name);
     }
 

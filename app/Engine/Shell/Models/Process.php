@@ -84,11 +84,14 @@ final class Process extends RootModel
     public static function create(Actor $actor, string $runId, ShellCall $call): self
     {
         $process = new self();
+
         $process->actor_id = $actor->getKey();
         $process->run_id = $runId;
         $process->tool_call_id = $call->toolCallId;
         $process->command = $call->command;
+
         $process->save();
+
         $process->raise(new ProcessCreated($process->id, $process->actor_id));
 
         return $process;
@@ -100,12 +103,16 @@ final class Process extends RootModel
     public static function createInBackground(Actor $actor, string $runId, CreateBackgroundProcessData $data): self
     {
         $process = new self();
+
         $process->fillFromData($data);
+
         $process->id = $process->newUniqueId();
         $process->actor_id = $actor->getKey();
         $process->run_id = $runId;
         $process->tool_call_id = $process->id;
+
         $process->save();
+
         $process->raise(new ProcessCreated($process->id, $process->actor_id));
 
         return $process;
@@ -119,9 +126,13 @@ final class Process extends RootModel
     public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
+
         $this->fillFromData($data);
+
         $this->status = ProcessStatus::Finished;
+
         $this->save();
+
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
 
@@ -131,9 +142,12 @@ final class Process extends RootModel
     public function stop(string $output): void
     {
         $this->assertRunning();
+
         $this->output = new Some($output);
         $this->status = ProcessStatus::Stopped;
+
         $this->save();
+
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
 

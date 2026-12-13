@@ -208,6 +208,7 @@ final readonly class EagerPageValueScan extends CodeValidator
             {
                 $faults = $this->faultsIn([base_path('tests/Fixtures/LazyPageObjects')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

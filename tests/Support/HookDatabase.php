@@ -80,10 +80,12 @@ final class HookDatabase
             self::BASE_VALIDATION_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
+
         $exists = PostgresDatabase::existsOn(self::BASE_VALIDATION_CONNECTION, $selected);
 
         if (! $exists && self::isWorktreeBase($selected)) {
             $server->statement("CREATE DATABASE \"{$selected}\"");
+
             $exists = true;
         }
 
@@ -104,6 +106,7 @@ final class HookDatabase
     {
         $migrator = $app->make('migrator');
         $files = $migrator->getMigrationFiles([database_path('migrations'), ...$migrator->paths()]);
+
         ksort($files);
 
         return hash('sha256', implode("\n", array_map(
@@ -154,6 +157,7 @@ final class HookDatabase
         }
 
         $database = $app->make(DatabaseManager::class);
+
         $server = $database->connectUsing(
             self::BASE_VALIDATION_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
@@ -164,6 +168,7 @@ final class HookDatabase
         }
 
         $database->purge(self::BASE_VALIDATION_CONNECTION);
+
         self::$worktreeBasesSeen[] = $name;
     }
 

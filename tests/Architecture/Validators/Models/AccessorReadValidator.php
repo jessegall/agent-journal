@@ -94,6 +94,7 @@ final readonly class AccessorReadValidator extends CodeValidator
 
                 if ($fact[0] === 'read' && in_array($read, $accessors[$fact[2]] ?? [], true)) {
                     $snake = Str::snake($read);
+
                     $faults[] = "{$file}:{$fact[1]}\treads {$fact[2]}'s accessor as ->{$read}: read it as ->{$snake}";
                 }
             }
@@ -238,6 +239,7 @@ final readonly class AccessorReadValidator extends CodeValidator
                 preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['Package:20', 'PackageService:15'],
                     $actual,

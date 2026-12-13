@@ -22,6 +22,7 @@ final class UpdateProfileTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $profile = $this->profile();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['model' => 'opus'])));
@@ -33,6 +34,7 @@ final class UpdateProfileTest extends EngineTestCase
     public function test_a_model_no_longer_offered_stays_until_the_start_changes(): void
     {
         $profile = $this->profile();
+
         DB::table('profiles')->update(['model' => 'retired']);
 
         $renamed = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from([
@@ -44,6 +46,7 @@ final class UpdateProfileTest extends EngineTestCase
         $this->assertSame('retired', $renamed->model);
 
         $change = new UpdateProfileCommand($profile->id, UpdateProfileData::from(['effort' => Effort::High->value]));
+
         $this->assertThrows(fn () => $this->dispatch($change), DriverSettingRefused::class);
     }
 

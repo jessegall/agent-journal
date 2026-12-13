@@ -59,6 +59,7 @@ final class ArgumentReading
     {
         if ($this->isAtDoubleDash()) {
             $this->isAfterDoubleDash = true;
+
             $this->cursor->advance();
 
             return None::create();
@@ -86,8 +87,10 @@ final class ArgumentReading
         }
 
         array_push($this->seen, ...$options);
+
         $takesValue = end($options)->takesNextArgument($text);
         $count = $takesValue ? 2 : 1;
+
         $this->cursor->advance($count);
 
         return None::create();
@@ -121,6 +124,7 @@ final class ArgumentReading
         }
 
         $this->operandCount++;
+
         $this->cursor->advance();
 
         return None::create();

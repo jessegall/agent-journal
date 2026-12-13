@@ -36,6 +36,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             [$key, $value] = explode('=', $argument, 2) + [1 => ''];
+
             $options[$key] = $value;
         }
 
@@ -64,10 +65,12 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
                 }
             }
         }
+
         uasort($namesByWord, fn (array $first, array $second) => count($second) <=> count($first));
 
         foreach ($namesByWord as $word => $wordNames) {
             $examples = implode(', ', array_slice(array_keys($wordNames), 0, self::EXAMPLE_COUNT));
+
             fwrite(STDOUT, count($wordNames)."\t{$word}\t{$examples}\n");
         }
     }
@@ -97,6 +100,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
             '--',
             ...$paths,
         ]);
+
         $words = [];
 
         foreach (array_unique($identifiers) as $identifier) {

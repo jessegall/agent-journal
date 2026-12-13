@@ -43,6 +43,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
+
         $run->stop();
         $run->stop();
 
@@ -56,7 +57,9 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_a_stop_the_journal_refused_does_not_end_the_turn(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+
         $launcher->hookLog->refuseStop(1, 'Later.');
+
         $events = new EventRecorder();
 
         new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events)->send('Reply with exactly the word: apple');
@@ -69,6 +72,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
         $refusals = [];
+
         $events = new class($refusals) implements DriverListener
         {
             public RunningDriver|null $run = null;
@@ -99,7 +103,9 @@ final class TerminalDriverTest extends EngineTestCase
             #[Override]
             public function ended(DriverExit $exit): void {}
         };
+
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
+
         $events->run = $run;
 
         $run->send('Reply with exactly the word: apple');
@@ -162,6 +168,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $settings = File::json("{$home}/.claude.json");
         $trust = ['hasTrustDialogAccepted' => true, 'hasCompletedProjectOnboarding' => true];
+
         $this->assertSame(['/projects/a "quoted" folder' => $trust], $settings['projects']);
     }
 
@@ -188,6 +195,7 @@ final class TerminalDriverTest extends EngineTestCase
     private function emptyHome(): string
     {
         $home = sys_get_temp_dir().'/trust-'.Str::random(8);
+
         File::ensureDirectoryExists("{$home}/.claude");
 
         return $home;
@@ -199,6 +207,7 @@ final class TerminalDriverTest extends EngineTestCase
     private function trustFolder(string $home, string $folder): void
     {
         $script = base_path('app/Drivers/Claude/resources/trust-folder.sh');
+
         Process::env(['HOME' => $home])->run(['bash', $script, $folder])->throw();
     }
 

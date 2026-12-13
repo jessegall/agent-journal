@@ -18,6 +18,7 @@ final class AccountShowPageTest extends EngineTestCase
     public function test_an_account_shows_beside_the_list_with_its_agents_and_a_way_to_remove_it(): void
     {
         $this->actor();
+
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
 

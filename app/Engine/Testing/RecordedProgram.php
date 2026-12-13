@@ -93,6 +93,7 @@ final class RecordedProgram implements ProgramLauncher
     {
         $entries = $this->nextStartOf($start);
         $terminal = new RecordedTerminal($entries, $this->hookLog);
+
         $this->terminals[] = $terminal;
 
         return $terminal;
@@ -106,8 +107,10 @@ final class RecordedProgram implements ProgramLauncher
     private function nextStartOf(ProgramStartOptions $start): array
     {
         $this->starts[] = $start;
+
         $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');
         $message = 'The program was started with other arguments than recorded.';
+
         RecordedConnection::assertMatchesRecording($generation[0]['line'], $start->arguments, $message);
 
         return array_slice($generation, 1);

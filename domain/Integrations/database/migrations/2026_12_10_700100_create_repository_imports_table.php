@@ -22,9 +22,11 @@ return new class extends Migration
             $table->string('actor_id', 64)->index();
             $table->unsignedBigInteger('number')->unique();
             $table->foreignUlid('account_id')->constrained('integration_accounts')->cascadeOnDelete();
+
             $table->string('repository', 200);
             $table->string('folder', 400);
             $table->string('status', 16);
+
             $table->ulid('project_id')->nullable();
             $table->timestampsTz();
         });

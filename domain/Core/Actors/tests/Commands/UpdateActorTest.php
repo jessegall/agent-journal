@@ -18,6 +18,7 @@ final class UpdateActorTest extends EngineTestCase
     public function test_an_actor_takes_the_name_it_goes_by(): void
     {
         $this->recordEvents();
+
         $created = $this->dispatch(new CreateActorCommand());
 
         $this->dispatch(new UpdateActorCommand($created->id, UpdateActorData::from(['name' => '  Ada '])));

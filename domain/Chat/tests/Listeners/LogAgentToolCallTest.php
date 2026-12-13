@@ -32,6 +32,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     public function test_a_requested_tool_reaches_every_user_with_its_path_as_read_in_the_working_folder(): void
     {
         $runId = $this->startChatRun($this->actor(), self::CHAT);
+
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->requestTool($runId, 'Read', Agent::WORKING_FOLDER.'/src/A.php', None::create());
@@ -49,6 +50,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->requestTool($runId, 'mcp__journal__tasks_create', null, None::create());
 
         $shown = $this->recentOf($actor)[0];
+
         $this->assertSame('tasks_create', $shown->program);
         $this->assertTrue($shown->arguments->isEmpty());
     }
@@ -67,6 +69,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $actor = $this->actor();
         $runId = $this->startChatRun($actor, self::CHAT);
+
         $this->requestTool($runId, 'Read', 'src/A.php', None::create());
 
         $this->startChatRun($actor, self::CHAT, 'next');

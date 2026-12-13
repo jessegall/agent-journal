@@ -32,6 +32,7 @@ final class RecordShellSegmentsTest extends EngineTestCase
 
         $cache = $this->app->make(ShellSegmentCache::class);
         $kept = $cache->segmentsOf('toolu_1');
+
         $this->assertSame([self::FIRST_ID, self::SECOND_ID], array_map(fn ($segment) => $segment->id, $kept));
         $this->assertTrue($kept[0]->startedAt->isEmpty());
         $this->assertSame($actorId, $cache->actorOf(self::SECOND_ID)->get());

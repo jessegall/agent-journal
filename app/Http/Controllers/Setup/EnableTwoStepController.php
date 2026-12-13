@@ -24,6 +24,7 @@ final readonly class EnableTwoStepController
     public function __invoke(): RedirectResponse
     {
         $user = User::ofActor($this->current->actor());
+
         ($this->enable)($user);
 
         return $this->redirect->route('setup.scan');

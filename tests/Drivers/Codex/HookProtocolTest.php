@@ -25,6 +25,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_CLASSIFY_IT));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
+
         $this->assertSame(self::SAMPLE_CLASSIFY_IT, $output['additionalContext']);
     }
 

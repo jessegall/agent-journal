@@ -33,6 +33,7 @@ final class RefusalResponderTest extends EngineTestCase
     public function test_a_refusal_with_a_field_shows_under_it(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $this->from('/scripts')->post(ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT))
@@ -43,8 +44,11 @@ final class RefusalResponderTest extends EngineTestCase
     public function test_a_refusal_without_a_field_comes_back_for_the_whole_form(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
+
         $this->withExceptionHandling();
 
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Completed]);
@@ -58,9 +62,13 @@ final class RefusalResponderTest extends EngineTestCase
     public function test_a_program_reads_the_refusal_as_text(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
+
         $this->withExceptionHandling();
+
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Completed]);
         $refused = TaskRefused::ended($task->number, TaskStatus::Completed->value);
 
@@ -72,6 +80,7 @@ final class RefusalResponderTest extends EngineTestCase
     public function test_an_agent_reads_the_refusal_from_its_tool(): void
     {
         $this->actor();
+
         config(['app.debug' => false]);
 
         JournalServer::tool(CreateScriptTool::class, self::BROKEN_SCRIPT)

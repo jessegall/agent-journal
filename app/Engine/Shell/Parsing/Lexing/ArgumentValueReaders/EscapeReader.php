@@ -25,7 +25,9 @@ final readonly class EscapeReader implements ArgumentValueReader
     {
         $start = $cursor->position();
         $escaped = $cursor->peek(1);
+
         $cursor->advance(2);
+
         $text = $this->textOf($escaped);
 
         return ArgumentValue::from([

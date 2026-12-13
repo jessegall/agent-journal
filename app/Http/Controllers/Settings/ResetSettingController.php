@@ -32,6 +32,7 @@ final readonly class ResetSettingController
     public function __invoke(string $setting): RedirectResponse
     {
         $actorId = $this->current->actor()->getKey();
+
         $this->commands->dispatch(new ResetSettingCommand($setting));
 
         return $this->responder->backWithNotice(self::RESET);

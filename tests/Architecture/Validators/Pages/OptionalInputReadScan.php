@@ -212,6 +212,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
             {
                 $faults = $this->faultsIn([base_path('tests/Fixtures/OptionalInputReads')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

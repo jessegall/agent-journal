@@ -25,9 +25,12 @@ final class RecordCardReaderTest extends EngineTestCase
     public function test_the_cards_of_all_records_of_a_type_are_read_at_once(): void
     {
         $this->actor();
+
         $open = $this->reference('Which database?');
         $settled = $this->reference('Which cache?');
+
         $this->domain(QuestionsApi::class)->answer($settled->id, AnswerQuestionData::from(['answer' => 'Redis']));
+
         DB::enableQueryLog();
 
         $cards = $this->domain(RecordCardReader::class)->cardsOf([$open, $settled]);
@@ -41,8 +44,11 @@ final class RecordCardReaderTest extends EngineTestCase
     public function test_a_record_that_is_gone_and_one_of_a_type_without_a_card_have_none(): void
     {
         $this->actor();
+
         $gone = $this->reference('Which database?');
+
         $this->domain(QuestionsApi::class)->delete($gone->id);
+
         $unknown = new RecordReference('note', $gone->id);
 
         $this->assertSame([], $this->domain(RecordCardReader::class)->cardsOf([$gone, $unknown]));
@@ -51,6 +57,7 @@ final class RecordCardReaderTest extends EngineTestCase
     public function test_a_second_card_for_a_type_is_refused(): void
     {
         $registry = new RecordCardRegistry();
+
         $registry->add(QuestionCard::class);
 
         $this->assertThrows(fn () => $registry->add(QuestionCard::class), RecordCardRefused::class);

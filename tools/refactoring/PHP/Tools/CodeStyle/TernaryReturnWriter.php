@@ -47,6 +47,7 @@ final class TernaryReturnWriter extends RefactorTool
                 }
 
                 $file->markChanged();
+
                 $returns = self::ternaryReturnsOf($file->statements);
             }
         }
@@ -77,8 +78,11 @@ final class TernaryReturnWriter extends RefactorTool
         $container = $return->getAttribute('parent');
         $first = self::exitWith($ternary->if ?? $ternary->cond);
         $early = new Stmt\If_($ternary->cond, ['stmts' => [$first]]);
+
         $first->setAttribute('parent', $early);
+
         $otherwise = self::exitWith($ternary->else);
+
         $early->setAttribute('parent', $container);
         $otherwise->setAttribute('parent', $container);
         $otherwise->setAttribute('comments', []);
@@ -88,6 +92,7 @@ final class TernaryReturnWriter extends RefactorTool
 
             if ($position !== false) {
                 array_splice($container->$property, $position, 1, [$early, $otherwise]);
+
                 $early->setAttribute('comments', $return->getComments());
 
                 return true;
@@ -107,6 +112,7 @@ final class TernaryReturnWriter extends RefactorTool
         }
 
         $return = new Return_($branch);
+
         $branch->setAttribute('parent', $return);
 
         return $return;

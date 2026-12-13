@@ -71,6 +71,7 @@ final readonly class TakeoverTextWriter
     {
         $writerIds = $messages->pluck('actor_id')->unique()->values()->all();
         $names = $this->names->namesOf($writerIds);
+
         $lines = $messages->map(
             static fn (Message $message): string => "{$names[$message->actor_id]}: {$message->body}",
         );

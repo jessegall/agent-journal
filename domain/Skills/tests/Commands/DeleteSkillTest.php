@@ -18,6 +18,7 @@ final class DeleteSkillTest extends EngineTestCase
     public function test_the_skill_goes(): void
     {
         $skill = $this->skill();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteSkillCommand($skill->id));

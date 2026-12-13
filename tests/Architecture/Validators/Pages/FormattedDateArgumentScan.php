@@ -54,6 +54,7 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
                 foreach ($formatted as $call) {
                     $line = $call->getStartLine();
                     $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
+
                     $findings[] = "{$class}|{$path}:{$line}";
                 }
             }

@@ -26,6 +26,7 @@ final class RecordSetupProgressTest extends EngineTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->runner = $this->actor();
     }
 

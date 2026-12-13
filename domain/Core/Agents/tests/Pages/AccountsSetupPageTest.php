@@ -34,8 +34,10 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_the_step_offers_every_program_and_lists_the_connected_accounts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $data = new CreateAccountData(new ClaudeAccountProvider(), 'Work', 'a-setup-token');
+
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
@@ -53,10 +55,12 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_each_tab_follows_the_sign_in_its_address_names(): void
     {
         Queue::fake();
+
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $first = $this->startedBy($user);
         $second = $this->startedBy($user);
         $challenge = new LoginChallengeData(self::DEVICE_PAGE, new Some(self::DEVICE_CODE));
+
         $this->dispatch(new ShowAccountLoginChallengeCommand($first->id, $challenge));
 
         $this->actingAs($user)->get("/setup/accounts?login={$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -72,6 +76,7 @@ final class AccountsSetupPageTest extends EngineTestCase
     public function test_a_sign_in_of_somebody_else_is_not_followed(): void
     {
         Queue::fake();
+
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $login = $this->startedBy($this->newActor());
 

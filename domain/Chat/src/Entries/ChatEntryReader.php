@@ -97,6 +97,7 @@ final readonly class ChatEntryReader
             foreach ($mark->tool_call_id as $toolCallId) {
                 $times = $this->segments->segmentsOf($toolCallId);
                 $collected = ChatShellSegmentData::collect($times);
+
                 $segments[$toolCallId] = array_values($collected);
             }
         }

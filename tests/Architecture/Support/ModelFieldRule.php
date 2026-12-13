@@ -35,6 +35,7 @@ final class ModelFieldRule
         $bypasses = array_filter($findings, fn (string $finding) => self::bypassesResource($finding, $bases));
         $locations = array_map(self::locationOf(...), $bypasses);
         $locations = array_values(array_unique($locations));
+
         sort($locations);
 
         return $locations;

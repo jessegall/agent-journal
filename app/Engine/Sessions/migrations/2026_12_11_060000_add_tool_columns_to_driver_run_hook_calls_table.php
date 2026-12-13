@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::table('driver_run_hook_calls', function (Blueprint $table): void {
             $table->string('tool_name', 128)->nullable();
             $table->string('tool_type', 16)->default('other');
+
             $table->text('detail')->nullable();
         });
     }

@@ -143,6 +143,7 @@ final class IfQuestionName
         $argument = $call instanceof Expr\FuncCall ? ($call->args[0] ?? null) : null;
 
         $input = $condition->left->left;
+
         $matches = $input instanceof Expr\Variable && is_string($input->name)
             && $condition->left->right instanceof Expr\ConstFetch
             && $condition->left->right->name->toLowerString() === 'null'

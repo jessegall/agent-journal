@@ -21,6 +21,7 @@ final class CreateTaskLogTest extends EngineTestCase
         $task = $this->task();
         $different = $this->task();
         $actor = $this->actor();
+
         $this->recordEvents();
 
         $first = $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::from(['text' => 'Started.'])));

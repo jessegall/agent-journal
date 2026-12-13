@@ -60,6 +60,7 @@ final class ShellLineControllerTest extends EngineTestCase
     public function test_the_journal_shell_runs_the_line_the_journal_gives(): void
     {
         $folder = $this->scriptFolder('printf "echo rewritten"');
+
         File::put("{$folder}/origin", "http://journal.test\n");
 
         $run = $this->runShell($folder, ['-c', 'echo asked']);
@@ -71,6 +72,7 @@ final class ShellLineControllerTest extends EngineTestCase
     public function test_the_journal_shell_runs_the_command_itself_when_the_journal_is_unreachable(): void
     {
         $folder = $this->scriptFolder('exit 7');
+
         File::put("{$folder}/origin", "http://journal.test\n");
 
         $run = $this->runShell($folder, ['-c', 'echo asked; exit 4']);
@@ -95,8 +97,11 @@ final class ShellLineControllerTest extends EngineTestCase
     private function runWithRewrite(): void
     {
         $actorId = $this->actor()->getKey();
+
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
+
         $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci')];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::WRAPPED, $segments));
     }
 
@@ -106,9 +111,11 @@ final class ShellLineControllerTest extends EngineTestCase
     private function scriptFolder(string $curlEnd): string
     {
         $folder = sys_get_temp_dir().'/journal-shell-'.Str::random(8);
+
         File::ensureDirectoryExists("{$folder}/bin");
         File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n{$curlEnd}\n");
         File::chmod("{$folder}/bin/curl", 0755);
+
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($folder));
 
         return $folder;

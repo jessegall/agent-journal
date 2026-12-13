@@ -26,8 +26,11 @@ final readonly class DispatchParser implements StatementTypeParser
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $command = $this->name($cursor, self::TAKES_COMMAND);
+
         $cursor->expect('(', self::TAKES_COMMAND);
+
         $arguments = $this->arguments($cursor);
+
         $cursor->expect(')', self::TAKES_COMMAND);
         $cursor->expectLineEnd(self::TAKES_COMMAND);
 
@@ -42,10 +45,12 @@ final readonly class DispatchParser implements StatementTypeParser
     private function arguments(ParseCursor $cursor): array
     {
         $arguments = [];
+
         $cursor->skipLineBreaks();
 
         while (! $cursor->isAt(')')) {
             $arguments[] = $this->argument($cursor);
+
             $cursor->skipLineBreaks();
 
             if (! $cursor->accept(',')) {
@@ -65,6 +70,7 @@ final readonly class DispatchParser implements StatementTypeParser
     {
         $position = $cursor->here();
         $name = $this->name($cursor, self::TAKES_NAMED_VALUE);
+
         $cursor->expect(':', self::TAKES_NAMED_VALUE);
 
         return new ArgumentNode($name, $cursor->operand(), $position);

@@ -62,6 +62,7 @@ final readonly class HereDocumentBodyReader
             $lineStart = $cursor->position();
             $lineEnd = $cursor->lineEnd();
             $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
+
             $cursor->moveTo($lineEnd);
 
             if ($this->isDelimiterLine($line, $waiting)) {

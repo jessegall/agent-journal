@@ -22,6 +22,7 @@ final class SaveSetupNameControllerTest extends EngineTestCase
     public function test_a_missing_first_name_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $this->post('/setup/name', ['first_name' => ''])->assertSessionHasErrors('first_name');
     }
 }

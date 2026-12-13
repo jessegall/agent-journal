@@ -84,7 +84,9 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
 
             if ($class !== null) {
                 $file->import($class);
+
                 $location = "{$relative}:{$string->getStartLine()}";
+
                 $file->replace($string, $this->driverOf($class, $location));
             }
         }

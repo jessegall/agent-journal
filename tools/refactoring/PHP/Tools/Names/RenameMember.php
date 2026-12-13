@@ -42,6 +42,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
 
             if (str_starts_with($line, 'with=')) {
                 $named = explode(',', substr($line, 5));
+
                 $with = [
                     ...$with,
                     ...array_map(self::className(...), $named),

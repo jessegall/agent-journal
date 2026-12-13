@@ -117,6 +117,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private function convertTests(CodebaseTree $tree): void
     {
         $folder = $tree->root().'/'.$this->testsFolder;
+
         $this->withCases = [];
 
         foreach ($tree->files("namespace {$this->testsNamespace};") as $file) {
@@ -168,6 +169,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if (! $file->isDeleted()) {
             $old = CodebaseTree::resolvedNameOf(new Name($class->namespacedName->toString()));
+
             $this->machineryMoves[$old] = 'Tests\\Machinery\\Architecture\\'.$class->name->toString();
         }
     }
@@ -195,6 +197,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             if (is_string($reading)) {
                 $ruleCount = count($this->rulesNamedIn($tree, $this->bodiesOf($class, $method)));
+
                 self::refuse($tree, $file, $method, "{$reading} (names {$ruleCount} rules)");
 
                 continue;
@@ -219,6 +222,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         foreach ($readings as $name => $actions) {
             $method = $class->getMethod($name);
+
             $hasUnmatched = array_any(
                 self::actionsOfType($actions, 'proof'),
                 fn (array $proof) => ! $this->hasCase($tree, $cases, $proof),
@@ -376,6 +380,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         foreach ($actions as $action) {
             if ($action['type'] === 'case') {
                 $number++;
+
                 $action['name'] = self::caseName($method, $number, $count);
             }
 
@@ -565,6 +570,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if ($actual instanceof StaticCall && $this->isTesterCall($actual, 'findings')) {
             $seen = $this->observeFindings($actual, 'flat');
+
             $this->assertDefaultValidate($tree, $seen['validator']);
 
             return $seen;
@@ -583,6 +589,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private function observeValidate(MethodCall $call): array
     {
         $getter = self::argumentsOf($call)[0]->value ?? null;
+
         $isFound = $getter instanceof StaticCall
             && ($this->isTesterCall($getter, 'findingsByFile') || $this->isTesterCall($getter, 'findingsInFolders'));
 
@@ -632,6 +639,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if ($name === 'validatorFaults') {
             [$validator, $configuredValidator] = self::scanOf($arguments[0] ?? $call);
+
             $this->assertDefaultValidate($tree, $validator);
 
             return [
@@ -927,6 +935,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         $copy = clone $node;
+
         $copy->setAttributes(array_intersect_key($node->getAttributes(), array_flip(self::KEPT_ATTRIBUTES)));
 
         foreach ($node->getSubNodeNames() as $property) {
@@ -1085,6 +1094,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             if ($parameter->variadic) {
                 $rest = array_map(static fn (Expr $value) => new ArrayItem($value), array_slice($arguments, $index));
+
                 $local[$name] = new Array_($rest);
 
                 break;
@@ -1299,6 +1309,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             'returnType' => new Identifier('string'),
             'stmts' => [new Return_(new String_($text))],
         ]);
+
         $method->setDocComment(new Doc("/**\n * What a failure asks the reader to do.\n */"));
 
         $this->appendMember($tree, $validator, $method);
@@ -1321,10 +1332,12 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         $item = new ArrayItem($this->caseNode($file, $action));
         $list = self::returnedList($class->getMethod('fixtures'));
+
         $this->withCases[$validator] = $validator;
 
         if ($list !== null) {
             $list->items[] = $item;
+
             $file->markChanged();
 
             return;
@@ -1335,6 +1348,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             'returnType' => new Identifier('array'),
             'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
         ]);
+
         $method->setDocComment(new Doc("/**\n * @return list<FixtureCase>\n */"));
 
         $this->appendMember($tree, $validator, $method);
@@ -1350,6 +1364,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             array_map(static fn (string $path) => new ArrayItem(new String_($path)), $action['paths']),
             ['kind' => Array_::KIND_SHORT],
         );
+
         $arguments = [
             new Arg(new String_($action['name'])),
             new Arg($paths),
@@ -1358,6 +1373,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if ($action['configuredValidator'] instanceof New_) {
             $configuredValidator = $this->localized($file, $action['configuredValidator']);
+
             $arguments[] = new Arg($configuredValidator, false, false, [], new Identifier('configuredValidator'));
         }
 
@@ -1381,7 +1397,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if (! self::hasLeftAfterTool($case)) {
             $left = $this->localized($file, $action['expected']);
+
             $case->args[] = new Arg($left, false, false, [], new Identifier('leftAfterTool'));
+
             $file->markChanged();
         }
 
@@ -1391,11 +1409,13 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         $tool = $this->localized($file, $action['tool']);
         $returnType = new UnionType([$this->nameFor($file, RefactorTool::class), new Identifier('null')]);
+
         $method = new ClassMethod('fixingTool', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => $returnType,
             'stmts' => [new Return_($tool)],
         ]);
+
         $method->setDocComment(new Doc("/**\n * The tool that fixes what the rule finds.\n */"));
 
         $this->appendMember($tree, $validator, $method);
@@ -1427,7 +1447,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         $method->setAttribute('parent', $class);
+
         $class->stmts[] = $method;
+
         $file->markChanged();
     }
 
@@ -1451,6 +1473,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         $class->stmts = $kept;
+
         $file->markChanged();
 
         if (! array_any($class->getMethods(), self::isTest(...))) {
@@ -1568,7 +1591,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 null,
                 [],
             ];
+
             $found = $this->findingsNow($tree, $rule, $settings, $paths);
+
             $actions[] = [
                 'type' => 'case',
                 'validator' => $rule,
@@ -1601,6 +1626,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
                 if ($localFunction !== null && ! isset($bodies[$name])) {
                     $bodies[$name] = $localFunction;
+
                     $waiting[] = $localFunction;
                 }
             }
@@ -1675,6 +1701,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             $location = substr($string->value, $at);
             $colon = strpos($location, ':');
             $path = 'tests/'.rtrim($colon === false ? $location : substr($location, 0, $colon), '/');
+
             $paths[$path] = $path;
         }
 
@@ -1751,6 +1778,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             foreach ($value as $key => $item) {
                 $keyNode = $isList ? null : self::valueNode($key);
+
                 $items[] = new ArrayItem(self::valueNode($item), $keyNode);
             }
 
@@ -1804,7 +1832,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 }
 
                 $value = self::evaluated($argument->value, $locals, $root, $test);
+
                 $settings[] = $value;
+
                 $arguments[] = new Arg(self::settingNode($value, "{$root}/"), false, false, [], $argument->name);
             }
 
@@ -1896,6 +1926,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
         if ($segment instanceof FuncCall && $segment->name instanceof Name) {
             $function = $segment->name->toLowerString();
+
             $arguments = array_map(
                 static fn (Arg $argument) => self::evaluated($argument->value, $locals, $root, $test, $depth),
                 array_filter($segment->args, static fn ($argument) => $argument instanceof Arg),
@@ -1926,6 +1957,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
             foreach ($value as $key => $item) {
                 $keyNode = $isList ? null : self::valueNode($key);
+
                 $items[] = new ArrayItem(self::settingNode($item, $root), $keyNode);
             }
 

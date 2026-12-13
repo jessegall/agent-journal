@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The app listens on 127.0.0.1 only, so whatever forwards to it is the server's own HTTPS proxy.
         $middleware->trustProxies(at: '*');
+
         // Only a form's fields are trimmed: a program's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
 

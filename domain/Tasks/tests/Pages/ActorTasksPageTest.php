@@ -20,6 +20,7 @@ final class ActorTasksPageTest extends EngineTestCase
     {
         $owner = $this->actor();
         $assignedTask = $this->taskOf($owner);
+
         $this->taskOf($this->actor());
 
         $this->get("/tasks/actors/{$owner->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page

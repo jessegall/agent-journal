@@ -20,8 +20,10 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('actor_id', 64);
             $table->unsignedBigInteger('number')->unique();
+
             $table->string('name', 120);
             $table->string('folder', 400);
+
             $table->timestampsTz();
         });
 

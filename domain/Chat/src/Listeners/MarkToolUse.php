@@ -37,6 +37,7 @@ final readonly class MarkToolUse
     public function handle(HookCalled $call): void
     {
         $this->addResult($call);
+
         $chat = InboxSubject::inboxIdOf($call->subject)->filterNot(self::isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
@@ -103,6 +104,7 @@ final readonly class MarkToolUse
         foreach ($summary as $result) {
             foreach ($call->toolUseId->flatMap(self::markOfToolCall(...)) as $mark) {
                 $data = UpdateChatMarkData::from(['label' => self::RESULT_LABEL, 'value' => $result]);
+
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }
         }

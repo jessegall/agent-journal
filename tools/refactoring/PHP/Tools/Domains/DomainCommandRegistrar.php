@@ -64,7 +64,9 @@ final class DomainCommandRegistrar extends RefactorTool
         }
 
         $command = substr($handler, 0, -strlen('Handler')).'Command';
+
         $file->import($command);
+
         $fetch->class = new Name(ClassNameText::shortName($command));
     }
 

@@ -113,6 +113,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
 
             if ($previous !== null && $group->getStartLine() !== $previous->getEndLine() + 1) {
                 $runs[] = $run;
+
                 $run = [];
             }
 
@@ -136,11 +137,14 @@ final readonly class AttributeOrderValidator extends CodeValidator
 
         for ($position = 1; $position < count($run); $position++) {
             $from = $run[$position - 1]->getEndFilePos() + 1;
+
             $separators[] = substr($code, $from, $run[$position]->getStartFilePos() - $from);
         }
 
         $ordered = $texts;
+
         usort($ordered, static fn (string $first, string $second): int => self::lengthOf($first) <=> self::lengthOf($second));
+
         $text = '';
 
         foreach ($ordered as $position => $group) {

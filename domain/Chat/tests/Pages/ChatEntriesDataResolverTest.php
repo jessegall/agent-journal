@@ -33,6 +33,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
     {
         $chatId = $this->chatWith($this->actor());
+
         $this->writeMessages($chatId, self::MESSAGE_COUNT);
 
         $newest = $this->entriesOf($chatId);
@@ -53,7 +54,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     public function test_entries_of_one_time_keep_one_order_and_none_is_lost_between_pages(): void
     {
         $this->freezeTime();
+
         $chatId = $this->chatWith($this->actor());
+
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
         $this->markChat($chatId);
         $this->writeMessages($chatId, 5);
@@ -70,6 +73,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $writer = $this->newActor();
         $viewer = $this->actor();
         $chatId = $this->chatWith($viewer, $writer);
+
         $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
         $this->domain(InboxesApi::class)->read($chatId);
         $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
@@ -92,8 +96,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $actor = $this->actor();
         $first = $this->chatWith($actor);
         $second = $this->chatWith($actor);
+
         $this->writeMessages($first, 3, 'First');
         $this->writeMessages($second, 3, 'Second');
+
         $position = $this->entriesOf($second)['items'][2]['position'];
 
         $page = $this->entriesOf($first, ChatEntryCursor::olderThan($position));
@@ -112,7 +118,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $chatId = $this->chatWith($this->actor());
         $first = $this->writeMessages($chatId, 1);
+
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+
         $this->domain(InboxesApi::class)->createReply($chatId, $first->id, CreateMessageData::from(['body' => 'Answer']));
 
         $items = $this->entriesOf($chatId)['items'];
@@ -125,8 +133,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $actor = $this->actor();
         $short = $this->chatWith($actor);
         $long = $this->chatWith($actor);
+
         $this->writeMessages($short, 3);
         $this->writeMessages($long, self::MESSAGE_COUNT);
+
         $this->entriesOf($short);
 
         $this->assertSame($this->queryCountOf($short), $this->queryCountOf($long));
@@ -172,6 +182,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     private function markChat(string $chatId): void
     {
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working]);
+
         $this->dispatch(new CreateChatMarkCommand($chatId, $data, None::create()));
     }
 
@@ -193,8 +204,11 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     private function queryCountOf(string $chatId): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
+
         $this->entriesOf($chatId);
+
         DB::disableQueryLog();
 
         return count(DB::getQueryLog());

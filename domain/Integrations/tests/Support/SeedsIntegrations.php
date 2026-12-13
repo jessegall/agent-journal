@@ -36,6 +36,7 @@ trait SeedsIntegrations
     protected function fakeSecrets(): FakeSecretStorage
     {
         $secrets = new FakeSecretStorage();
+
         $this->app->instance(SecretStorage::class, $secrets);
 
         return $secrets;

@@ -52,6 +52,7 @@ final readonly class StackWriteScan extends CodeValidator
             $file->statements,
             fn (Node $node) => $node instanceof Node\Name && $node->toString() === self::RECORD,
         ) !== null;
+
         $results = [];
 
         foreach (NodeIndex::find($file->statements, fn (Node $node) => self::persists($node, $namesRecord)) as $node) {
@@ -187,6 +188,7 @@ final readonly class StackWriteScan extends CodeValidator
 
                     foreach ($writes as $write) {
                         [$line, $what] = explode(' ', $write, 2);
+
                         $found[] = "{$file}:{$line} {$what}";
                     }
                 }

@@ -85,6 +85,7 @@ final readonly class StaticFactoryScan extends CodeValidator
                         : '...',
                     $call->args,
                 );
+
                 $key = $printed.'('.implode(', ', $arguments).')';
 
                 if (isset($seen[$key])) {
@@ -127,6 +128,7 @@ final readonly class StaticFactoryScan extends CodeValidator
 
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
+
                 array_push($pending, ...(is_array($child) ? $child : [$child]));
             }
         }

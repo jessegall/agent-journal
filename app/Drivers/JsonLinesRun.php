@@ -40,6 +40,7 @@ abstract class JsonLinesRun implements RunningDriver
         }
 
         $this->connection->close();
+
         $this->end(DriverExitReason::Stopped);
     }
 
@@ -69,6 +70,7 @@ abstract class JsonLinesRun implements RunningDriver
     final protected function writeJson(array $value): void
     {
         $line = json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
         $this->connection->write($line);
     }
 
@@ -90,6 +92,7 @@ abstract class JsonLinesRun implements RunningDriver
         }
 
         $this->hasEnded = true;
+
         $this->events->ended(new DriverExit($reason));
     }
 }

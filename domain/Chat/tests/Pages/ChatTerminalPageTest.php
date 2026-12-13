@@ -29,6 +29,7 @@ final class ChatTerminalPageTest extends EngineTestCase
     public function test_the_terminal_lists_the_commands_and_the_files_read_newest_last_each_with_its_prompt(): void
     {
         [$chatId, $runId] = $this->chatWithRun();
+
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls '.Agent::WORKING_FOLDER.'/src');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
         $this->useTool($runId, 'ToolSearch', ToolType::Read, null);
@@ -50,8 +51,11 @@ final class ChatTerminalPageTest extends EngineTestCase
     public function test_a_command_shows_what_it_printed_and_why_the_journal_refused_it(): void
     {
         [$chatId, $runId] = $this->chatWithRun();
+
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
+
         $hookCallId = $this->useTool($runId, 'Bash', ToolType::Shell, 'rm -rf /');
+
         $this->dispatch(new RecordHookRefusalCommand($runId, $hookCallId, 'Not allowed.'));
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -64,10 +68,15 @@ final class ChatTerminalPageTest extends EngineTestCase
     {
         [$chatId, $runId] = $this->chatWithRun();
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
         $launcher->shouldReceive('canStartFor')->andReturnTrue();
+
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
+
         $process = $this->dispatch(new CreateBackgroundProcessCommand(new CreateBackgroundProcessData('server', 'npm start')));
+
         $this->dispatch(new FinishProcessCommand($process->id, new FinishProcessData('ready')));
+
         $this->useTool($runId, 'Bash', ToolType::Shell, 'pwd');
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page

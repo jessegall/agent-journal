@@ -36,6 +36,7 @@ final class ActAsDriverRunTest extends EngineTestCase
     public function test_each_address_of_a_program_takes_only_the_token_of_an_open_run(): void
     {
         $this->withExceptionHandling();
+
         $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $bodies = [

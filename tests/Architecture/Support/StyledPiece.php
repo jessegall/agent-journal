@@ -164,6 +164,7 @@ final readonly class StyledPiece
 
         while ($child < $end) {
             $children[] = $child;
+
             $child += $this->elements[$child]['size'];
         }
 

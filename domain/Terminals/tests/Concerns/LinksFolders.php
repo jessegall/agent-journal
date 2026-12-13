@@ -28,6 +28,7 @@ trait LinksFolders
         ])));
 
         $projects->createLink($created->id);
+
         $project = Project::query()->findOrFail($created->id);
         $code = $project->findLink()->get()->oneTimeCode()->get();
 

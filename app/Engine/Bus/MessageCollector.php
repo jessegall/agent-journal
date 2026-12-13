@@ -51,6 +51,7 @@ final class MessageCollector
     public function pullAll(): array
     {
         $messages = $this->messages;
+
         $this->clear();
 
         return $messages;

@@ -188,9 +188,11 @@ final class DataBaseSwitcher extends RefactorTool
         }
 
         $pieces[$folderAt] = self::FOLDERS[$needed];
+
         $last = array_key_last($pieces);
         $shorter = substr($pieces[$last], 0, -4);
         $dropsSuffix = $needed === 'Dto' && str_ends_with($pieces[$last], 'Data') && ! isset($takenNames[$shorter]);
+
         $pieces[$last] = $dropsSuffix ? $shorter : $pieces[$last];
 
         return implode('\\', $pieces);

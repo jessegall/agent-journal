@@ -106,6 +106,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 $argument = $attribute->args[0]->value ?? null;
+
                 $isHandles = $attribute->name->getLast() === 'Handles'
                     && $argument instanceof ClassConstFetch
                     && $argument->class instanceof Name;

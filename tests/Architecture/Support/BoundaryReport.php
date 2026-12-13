@@ -16,6 +16,7 @@ final class BoundaryReport
     public static function of(array $violations, string $projectRoot): string
     {
         $count = count($violations);
+
         $lines = implode("\n", array_map(
             fn (Violation $violation) => '  '.self::relative(
                 $violation->file,

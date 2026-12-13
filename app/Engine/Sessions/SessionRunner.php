@@ -105,6 +105,7 @@ final readonly class SessionRunner
 
         try {
             $sessionId = $this->runProgram($tokenedStart, $settings->driver, $driverRun->id, $prompt, $collector);
+
             $collector->refusedStopTexts = $this->textsOfRefusedStops($driverRun->id);
 
             return $sessionId;
@@ -148,6 +149,7 @@ final readonly class SessionRunner
         }
 
         $run->send($prompt);
+
         $run->stop();
 
         return new Some($run->sessionId());
@@ -160,6 +162,7 @@ final readonly class SessionRunner
     {
         $agentId = $agent->getKey();
         $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId);
+
         $this->commands->dispatch($command);
     }
 

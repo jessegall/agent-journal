@@ -27,7 +27,9 @@ final class FileEndReaderTest extends EngineTestCase
     private function read(string $text, int $bytesLimit): string
     {
         $path = storage_path('framework/testing/file-end-'.uniqid());
+
         File::put($path, $text);
+
         $this->beforeApplicationDestroyed(static fn () => File::delete($path));
 
         return $this->app->make(FileEndReader::class)->read($path, $bytesLimit);

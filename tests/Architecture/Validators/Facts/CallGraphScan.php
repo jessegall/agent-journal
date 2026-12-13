@@ -211,6 +211,7 @@ final readonly class CallGraphScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\MethodCall::class) as $call) {
             $isCallOnSelf = $call->var instanceof Expr\Variable && $call->var->name === 'this'
                 && $call->name instanceof Node\Identifier;
+
             $private = $isCallOnSelf ? $type->getMethod($call->name->toString()) : null;
 
             if ($private !== null && ! $private->isPublic()) {

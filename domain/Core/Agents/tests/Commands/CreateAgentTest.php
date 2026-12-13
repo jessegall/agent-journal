@@ -23,6 +23,7 @@ final class CreateAgentTest extends EngineTestCase
     public function test_an_actor_becomes_a_numbered_agent(): void
     {
         $this->recordEvents();
+
         $first = $this->participant();
         $second = $this->participant();
 
@@ -59,6 +60,7 @@ final class CreateAgentTest extends EngineTestCase
         ]), None::create()));
 
         $number = (string) $agent->number;
+
         $this->assertStringEndsWith($number, $agent->name);
         $this->assertStringStartsNotWith($number, $agent->name);
     }

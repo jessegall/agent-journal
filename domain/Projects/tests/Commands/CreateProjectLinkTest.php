@@ -22,6 +22,7 @@ final class CreateProjectLinkTest extends EngineTestCase
     {
         $actor = $this->actor();
         $project = $this->project($actor);
+
         $this->recordEvents();
 
         $this->dispatch(new CreateProjectLinkCommand($project->id));
@@ -34,8 +35,11 @@ final class CreateProjectLinkTest extends EngineTestCase
     {
         $actor = $this->actor();
         $project = $this->project($actor);
+
         $this->dispatch(new CreateProjectLinkCommand($project->id));
+
         $first = $this->codeOf($project)->get();
+
         $this->travel(2)->seconds();
 
         $this->dispatch(new CreateProjectLinkCommand($project->id));

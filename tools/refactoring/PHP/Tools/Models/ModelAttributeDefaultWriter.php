@@ -99,6 +99,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
         foreach ($defaults as [$statement]) {
             $lineStart = strrpos(substr($code, 0, $statement->getStartFilePos()), "\n") + 1;
+
             $edits[$lineStart] = [
                 $statement->getEndFilePos() + 2,
                 '',
@@ -107,6 +108,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
         $firstMethod = $class->getMethods()[0];
         $insertAt = $this->startOf($firstMethod, $code);
+
         $edits[$insertAt] = [
             $insertAt,
             $this->propertyText($defaults),
@@ -128,6 +130,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
         foreach ($statements as $statement) {
             $assign = $statement instanceof Expression ? $statement->expr : null;
+
             $isItemColumn = $assign instanceof Assign
                 && $assign->var instanceof PropertyFetch
                 && $assign->var->var instanceof Variable

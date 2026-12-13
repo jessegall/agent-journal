@@ -18,6 +18,7 @@ final class DeleteIntegrationAccountToolTest extends EngineTestCase
     public function test_the_account_goes(): void
     {
         $this->fakeSecrets();
+
         $account = $this->waitingAccount($this->actor());
 
         JournalServer::tool(DeleteIntegrationAccountTool::class, ['account' => $account->id])->assertHasNoErrors();

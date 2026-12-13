@@ -268,11 +268,13 @@ final readonly class CodeReadScan extends CodeValidator
                 $reads = $this->readsIn(base_path(self::FIXTURE));
 
                 $actual = $reads[base_path(self::FIXTURE.'/RawReadingTest.php')];
+
                 $this->assertSame([
                     ['line' => 17, 'read' => 'ParserFactory'],
                     ['line' => 20, 'read' => 'token_get_all'],
                     ['line' => 21, 'read' => 'ParsedFile'],
                 ], $actual);
+
                 $this->assertSame([], $reads[base_path(self::FIXTURE.'/CachedReadingTest.php')]);
             }
 

@@ -18,6 +18,7 @@ final class CommentsIndexPageTest extends EngineTestCase
     public function test_the_comments_show_newest_number_first(): void
     {
         $this->comment();
+
         $newest = $this->comment();
 
         $this->get('/comments')->assertInertia(fn (AssertableInertia $page) => $page

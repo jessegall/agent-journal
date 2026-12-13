@@ -149,6 +149,7 @@ final class StoreCallInliner extends RefactorTool
             }
 
             $needsBus = $needsBus || self::usesBus($inlined, $busProperty);
+
             $file->replace($call, $inlined);
         }
 
@@ -189,6 +190,7 @@ final class StoreCallInliner extends RefactorTool
     private static function rewritten(TreeFile $file, Node $body, array $arguments, string|null $storeBus, string $busProperty): Expr
     {
         $nameFor = static fn (string $class): Name => self::nameFor($file, $class);
+
         $visitor = new class($arguments, $storeBus, $busProperty, $nameFor) extends NodeVisitorAbstract
         {
             /**
@@ -205,6 +207,7 @@ final class StoreCallInliner extends RefactorTool
             public function enterNode(Node $node): Node|null
             {
                 $resolved = $node->getAttribute('resolvedName');
+
                 $node->setAttributes($resolved === null ? [] : ['resolvedName' => $resolved]);
 
                 return null;
@@ -309,11 +312,13 @@ final class StoreCallInliner extends RefactorTool
     {
         $bus = self::storeBusOf($store);
         $finder = new NodeFinder();
+
         $selfNames = $finder->find($body, static fn (Node $node): bool => $node instanceof Name && in_array(strtolower($node->toString()), [
             'self',
             'static',
             'parent',
         ], true));
+
         $currentUses = $finder->find($body, static fn (Node $node): bool => $node instanceof Variable && $node->name === 'this');
         $busUses = $finder->find($body, static fn (Node $node): bool => $node instanceof PropertyFetch && $node->var instanceof Variable && $node->var->name === 'this' && $node->name instanceof Identifier && $node->name->toString() === $bus);
 
@@ -434,6 +439,7 @@ final class StoreCallInliner extends RefactorTool
 
             if ($needsBus && ! $hasBus) {
                 self::turnIntoBus($file, $class, $name, $store, $busProperty);
+
                 $hasBus = true;
             } else {
                 self::removeMember($class, $name);
@@ -453,13 +459,16 @@ final class StoreCallInliner extends RefactorTool
     private static function turnIntoBus(TreeFile $file, Class_ $class, string $name, string $store, string $busProperty): void
     {
         $file->import(CommandBus::class);
+
         $busType = new Name('CommandBus');
 
         foreach ($class->getProperties() as $property) {
             foreach ($property->props as $item) {
                 if ($item->name->toString() === $name) {
                     $property->type = $busType;
+
                     $item->name = new Node\VarLikeIdentifier($busProperty);
+
                     self::pointContainerAt($property->attrGroups, $store);
                 }
             }
@@ -469,6 +478,7 @@ final class StoreCallInliner extends RefactorTool
             if ($parameter->var instanceof Variable && $parameter->var->name === $name) {
                 $parameter->type = $busType;
                 $parameter->var = new Variable($busProperty);
+
                 self::pointContainerAt($parameter->attrGroups, $store);
             }
         }
@@ -508,6 +518,7 @@ final class StoreCallInliner extends RefactorTool
     private static function removeMember(Class_ $class, string $name): void
     {
         $class->stmts = array_values(array_filter($class->stmts, static fn (Node $statement): bool => ! ($statement instanceof Property && $statement->props[0]->name->toString() === $name)));
+
         $constructor = $class->getMethod('__construct');
 
         if ($constructor === null) {
@@ -515,6 +526,7 @@ final class StoreCallInliner extends RefactorTool
         }
 
         $constructor->params = array_values(array_filter($constructor->params, static fn (Param $parameter): bool => ! ($parameter->var instanceof Variable && $parameter->var->name === $name)));
+
         $isEmpty = $constructor->params === [] && $constructor->stmts === [];
 
         if ($isEmpty) {
@@ -534,7 +546,9 @@ final class StoreCallInliner extends RefactorTool
         }
 
         $file->import(CommandBus::class);
+
         $constructor->params[] = new Param(new Variable($busProperty), null, new Name('CommandBus'), flags: Modifiers::PRIVATE);
+
         $file->markChanged();
     }
 

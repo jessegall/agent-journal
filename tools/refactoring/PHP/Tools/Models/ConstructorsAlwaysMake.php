@@ -58,6 +58,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     private function rewriteConstructors(CodebaseTree $tree): void
     {
         $this->constructors = $this->constructorsFound($tree);
+
         $words = [
             self::INSERTS_ABSENT_RECORDS,
             ...array_map(static fn (string $key) => substr($key, strpos($key, '::') + 2), array_keys($this->constructors)),
@@ -90,6 +91,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
             foreach ($scan->collect(ParsedFile::fromCode($file->path, $file->committedCode())) as $fault) {
                 $short = class_basename($fault['class']);
+
                 $found["{$fault['class']}::{$fault['method']}"] = "create{$short}";
             }
         }
@@ -164,6 +166,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
         }
 
         $method->returnType = new Name('self');
+
         $comment = $method->getDocComment();
 
         if ($comment === null) {
@@ -268,6 +271,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
             if ($traits === [self::INSERTS_ABSENT_RECORDS]) {
                 $class->stmts = array_values(array_filter($class->stmts, static fn (Stmt $each) => $each !== $use));
+
                 $file->markChanged();
 
                 return;
@@ -356,6 +360,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
         $value = $return->expr;
         $isNull = $value instanceof Expr\ConstFetch && $value->name->toLowerString() === 'null';
+
         $isNone = $value instanceof Expr\StaticCall && $value->class instanceof Name
             && CodebaseTree::resolvedNameOf($value->class) === None::class;
 

@@ -59,6 +59,7 @@ final readonly class SimpleCommandParser implements CommandTypeParser
          * @var ArgumentToken $token
          */
         $token = $cursor->next();
+
         $draft->addArgument($token->argument);
     }
 
@@ -69,8 +70,10 @@ final readonly class SimpleCommandParser implements CommandTypeParser
     {
         $cursor->expect(Operator::OpenParenthesis);
         $cursor->expect(Operator::CloseParenthesis);
+
         $cursor->skipLineBreaks();
         $cursor->command();
+
         $span = new SourceSpan($draft->start(), $cursor->lastEnd());
 
         return UnsupportedConstructNode::from(['type' => UnsupportedConstructType::Function, 'span' => $span]);

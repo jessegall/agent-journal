@@ -196,6 +196,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
                 preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['Receipt:22', 'ReceiptLinesCast:23'],
                     $actual,

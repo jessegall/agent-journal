@@ -140,7 +140,9 @@ final class LongCallBreaker extends RefactorTool
         foreach (array_keys($breaks) as $open) {
             $close = self::closingOf($tokens, $open);
             $indent = self::indentOf($tokens, $open);
+
             $closings[$close] = $indent;
+
             $indents[$open] = $indent;
 
             foreach (self::topLevelCommas($tokens, $open, $close) as $comma) {

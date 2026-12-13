@@ -71,9 +71,11 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
         }
 
         $value = $node->expr;
+
         $isIdProperty = $value instanceof PropertyFetch
             && $value->name instanceof Identifier
             && self::regexMatch(self::ID_NAME, $value->name->name) === 1;
+
         $isKeyCall = $value instanceof MethodCall
             && $value->name instanceof Identifier
             && $value->name->name === 'getKey';

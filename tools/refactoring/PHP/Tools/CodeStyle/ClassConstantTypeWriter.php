@@ -40,6 +40,7 @@ final class ClassConstantTypeWriter extends RefactorTool
         foreach ($tree->files() as $file) {
             foreach (self::untypedIn($file->statements) as [$constant, $type]) {
                 $constant->type = new Identifier($type);
+
                 $file->markChanged();
             }
         }

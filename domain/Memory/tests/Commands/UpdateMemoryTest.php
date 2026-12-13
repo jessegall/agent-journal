@@ -21,6 +21,7 @@ final class UpdateMemoryTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $memory = $this->memory();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateMemoryCommand($memory->id, UpdateMemoryData::from(['text' => self::SAMPLE_RUN_ONLY_THE])));

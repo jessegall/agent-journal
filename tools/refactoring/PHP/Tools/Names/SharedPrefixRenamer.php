@@ -89,6 +89,7 @@ final class SharedPrefixRenamer extends RefactorTool
 
         $oldName = ltrim($old, '$');
         $newName = ltrim($new, '$');
+
         $variables = TreeFile::findIn(
             [...$method->getParams(), ...(array) $method->getStmts()],
             static fn ($node) => $node instanceof Variable && $node->name === $oldName,
@@ -99,6 +100,7 @@ final class SharedPrefixRenamer extends RefactorTool
         }
 
         $this->renameInDocumentComment($method, $oldName, $newName);
+
         $file->markChanged();
     }
 

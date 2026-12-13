@@ -71,10 +71,13 @@ final class AgentSession extends RootModel
     public static function record(Actor $actor, string $driver, string $providerSessionId): self
     {
         $session = self::query()->ofActor($actor)->onDriver($driver)->firstOrNew();
+
         $session->actor_id = $actor->getKey();
         $session->driver = $driver;
         $session->provider_session_id = $providerSessionId;
+
         $session->setUpdatedAt($session->freshTimestamp());
+
         $session->save();
 
         return $session;

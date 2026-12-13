@@ -62,6 +62,7 @@ final readonly class CommentValidator extends CodeValidator
             ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt')),
             ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt')),
         );
+
         $faults = [];
 
         foreach (self::commentsOf($file, str_starts_with($path, 'config/')) as [$line, $prose]) {
@@ -98,12 +99,15 @@ final readonly class CommentValidator extends CodeValidator
 
             if ($run !== [] && ! ($isLineComment && $line === $lastLine + 1)) {
                 $comments[] = [$runStart, CommentProse::prose($run)];
+
                 $run = [];
             }
 
             if ($isLineComment) {
                 $runStart = $run === [] ? $line : $runStart;
+
                 $run[] = trim(substr($comment->getText(), 2));
+
                 $lastLine = $line;
             } elseif (! $isConfig) {
                 $comments[] = [$line, CommentProse::prose(CommentProse::blockLines($comment->getText()))];

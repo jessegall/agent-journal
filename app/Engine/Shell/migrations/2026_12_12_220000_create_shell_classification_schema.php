@@ -17,7 +17,9 @@ return new class extends Migration
     public function up(): void
     {
         $schema = app(ShapeClassificationSchemaBuilder::class);
+
         $schema->createDatabaseIfMissing();
+
         $schema->rebuild();
     }
 };

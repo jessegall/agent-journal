@@ -20,6 +20,7 @@ final class UpdateInboxTest extends EngineTestCase
     public function test_the_label_changes(): void
     {
         $inbox = $this->inboxWith();
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateInboxCommand($inbox->id, UpdateInboxData::from(['label' => 'Renamed'])));

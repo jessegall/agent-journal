@@ -35,6 +35,7 @@ final readonly class Scoped
         }
 
         $value = $this->value->of($request);
+
         $query->{$this->scope}($value);
     }
 }

@@ -18,10 +18,13 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
     public function test_a_domain_event_is_broadcast_to_every_user_by_its_group(): void
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = 'ada@example.com';
         $user->password = 'secret-words';
+
         $user->save();
+
         Event::fake([RecordsChanged::class]);
 
         event(new BoxStocked('shelf-1'));

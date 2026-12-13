@@ -18,6 +18,7 @@ return new class extends Migration
     {
         Schema::table('processes', function (Blueprint $table): void {
             $table->string('name', 120)->nullable();
+
             $table->integer('exit_code')->nullable();
         });
     }

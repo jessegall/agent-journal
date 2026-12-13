@@ -23,6 +23,7 @@ final class UpdateSkillTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $skill = $this->skill();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::REVISED_BODY)));

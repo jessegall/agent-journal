@@ -58,6 +58,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $line) {
             [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
             [$file, $number] = explode(':', $location) + [1 => '0'];
+
             $locations[$file][] = (int) $number;
 
             if ($name !== '') {
@@ -181,6 +182,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 
         if ($reason === 'no name given' && $node !== null) {
             $text = (string) preg_replace('/\s+/', ' ', MethodExtraction::textOf($file->code, $node));
+
             echo "{$location}\t".MethodExtraction::enclosingMethodOf($node)?->name->toString()."\t".substr($text, 0, 170)."\n";
         }
     }
@@ -292,6 +294,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         if ($missing !== [] || $untyped !== []) {
             $unknown = TreeTypeReader::unknownSegmentOf($site, (int) array_key_first($missing));
             $why = $untyped !== [] ? 'a parameter of the closure has no type' : "the type of {$unknown} cannot be told from the tree";
+
             fwrite(STDERR, "{$site['place']}\ttyped: {$why}\n");
 
             return;
@@ -304,7 +307,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($site['variables'] as $location => $variable) {
             [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($types[$location]);
+
             $file->importAll($classes);
+
             $parameters[] = new Param(new Expr\Variable($variable), null, new Identifier($native));
 
             if ($documented !== null) {
@@ -313,6 +318,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         }
 
         [$returnType, $returnDocumented, $returnClasses] = $this->returnOf($node, $returnDescription);
+
         $file->importAll($returnClasses);
 
         if ($returnDocumented === null && $returnType instanceof Identifier && $returnType->name === 'Builder') {
@@ -327,9 +333,13 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         $call = self::callOf($site);
 
         $file->replace($node, $call);
+
         $site['class']->stmts[] = $method;
+
         new NodeTraverser(new ParentConnectingVisitor())->traverse([$method]);
+
         $method->setAttribute('parent', $site['class']);
+
         $file->markChanged();
     }
 

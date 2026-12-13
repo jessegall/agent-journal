@@ -135,6 +135,7 @@ final class CommandIdReadWriter extends RefactorTool
 
             $inner->var = new Variable($property);
             $inner->type = new Identifier('string');
+
             self::passPropertyIn($handle, $method, $position, $parameter, $commandVariable, $property);
         }
     }
@@ -145,6 +146,7 @@ final class CommandIdReadWriter extends RefactorTool
     private static function passPropertyIn(ClassMethod $handle, ClassMethod $method, int $position, string $parameter, string $commandVariable, string $property): void
     {
         $finder = new NodeFinder();
+
         $calls = $finder->find($handle->stmts ?? [], static fn (Node $node): bool => ($node instanceof MethodCall || $node instanceof StaticCall)
             && $node->name instanceof Identifier && $node->name->toString() === $method->name->toString());
 
@@ -178,8 +180,10 @@ final class CommandIdReadWriter extends RefactorTool
     private static function isIdReadOf(Variable $variable): bool
     {
         $parent = $variable->getAttribute('parent');
+
         $isGetKey = $parent instanceof MethodCall && $parent->var === $variable && $parent->name instanceof Identifier
             && $parent->name->toString() === 'getKey';
+
         $isId = $parent instanceof PropertyFetch && $parent->var === $variable && $parent->name instanceof Identifier
             && $parent->name->toString() === 'id';
 

@@ -129,6 +129,7 @@ final readonly class MappedCollectionScan extends CodeValidator
         }
 
         $name = $value->name;
+
         $assignments = NodeIndex::find(
             $function->getStmts() ?? [],
             fn (Node $node) => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name,
@@ -167,6 +168,7 @@ final readonly class MappedCollectionScan extends CodeValidator
         while (true) {
             $isArrayValues = $value instanceof FuncCall && $value->name instanceof Name
                 && $value->name->toString() === 'array_values' && ! $value->isFirstClassCallable();
+
             $isUnwrapper = $value instanceof MethodCall && $value->name instanceof Identifier
                 && in_array($value->name->toString(), self::UNWRAPPERS, true);
 

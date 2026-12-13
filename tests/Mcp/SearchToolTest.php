@@ -17,6 +17,7 @@ final class SearchToolTest extends EngineTestCase
     public function test_the_hits_name_their_records(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])

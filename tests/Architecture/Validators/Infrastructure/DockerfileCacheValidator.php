@@ -182,6 +182,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
 
             if (! str_ends_with(rtrim($text), '\\')) {
                 $instructions[$start] = trim($current);
+
                 $current = '';
             }
         }

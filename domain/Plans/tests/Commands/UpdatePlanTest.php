@@ -29,6 +29,7 @@ final class UpdatePlanTest extends EngineTestCase
     {
         $plan = $this->plan();
         $actor = $this->actor()->getKey();
+
         $this->recordEvents();
 
         $done = $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::from(['status' => PlanStatus::Completed])));

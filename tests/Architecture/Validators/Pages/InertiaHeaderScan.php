@@ -38,6 +38,7 @@ final readonly class InertiaHeaderScan extends CodeValidator
     {
         $names = NodeIndex::find($file->statements, self::namesInertiaHeader(...));
         $lines = array_unique(array_map(fn (Node $name) => $name->getStartLine(), $names));
+
         sort($lines);
 
         return $lines;
@@ -76,6 +77,7 @@ final readonly class InertiaHeaderScan extends CodeValidator
                     ->in([base_path('tests'), ...DomainFileReader::domainFolders('tests')])
                     ->exclude(['Architecture', 'Fixtures'])
                     ->contains(self::NAMES_A_HEADER);
+
                 $paths = array_map(fn ($test) => $test->getPathname(), iterator_to_array($tests, false));
 
                 $this->assertNoResults(self::scan($paths));

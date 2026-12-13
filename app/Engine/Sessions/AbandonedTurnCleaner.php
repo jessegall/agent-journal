@@ -39,6 +39,7 @@ final readonly class AbandonedTurnCleaner
             }
 
             $this->launcher->stopAgentContainer($run->actor_id);
+
             $this->commands->dispatch(new EndDriverRunCommand($run->id));
         }
     }

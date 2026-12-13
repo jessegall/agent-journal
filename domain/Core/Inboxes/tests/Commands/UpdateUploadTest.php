@@ -23,28 +23,35 @@ final class UpdateUploadTest extends EngineTestCase
     public function test_a_member_moves_a_file_to_the_shared_folder(): void
     {
         Storage::fake('uploads');
+
         $member = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
         $chatPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
 
         $shared = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id);
+
         $this->assertTrue($shared->isShared());
         $this->assertStringEndsWith('/notes.txt', $shared->stored_path);
+
         Storage::disk('uploads')->assertExists($shared->stored_path);
         Storage::disk('uploads')->assertMissing($chatPath);
+
         $this->assertRaised(UploadUpdated::class);
     }
 
     public function test_a_shared_file_is_refused(): void
     {
         Storage::fake('uploads');
+
         $member = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$member]);
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+
         $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
 
         $this->expectExceptionObject(InboxRefused::uploadShared($upload->id));

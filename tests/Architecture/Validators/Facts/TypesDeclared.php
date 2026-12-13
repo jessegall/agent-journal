@@ -90,7 +90,9 @@ final readonly class TypesDeclared extends CodeValidator
             public function test_five_shared_fields_and_most_of_a_resource_are_found(): void
             {
                 $folder = 'tests/Fixtures/DataOverlap';
+
                 require_once base_path($folder.'/ExamplePayloads.php');
+
                 $pairs = array_map(fn (array $pair) => array_map(class_basename(...), $pair), $this->overlaps([base_path($folder)]));
 
                 $this->assertSame([['FirstPayload', 'SecondPayload'], ['EntryResource', 'EntryPreview']], $pairs);
@@ -107,6 +109,7 @@ final readonly class TypesDeclared extends CodeValidator
                     array_merge(...array_values(CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders))),
                     'name',
                 );
+
                 $fields = [];
                 $resources = [];
 

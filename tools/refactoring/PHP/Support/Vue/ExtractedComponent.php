@@ -150,6 +150,7 @@ final readonly class ExtractedComponent
     private function given(ComponentValue $value, VueAttribute $given, string $name): VueAttribute
     {
         $isBound = $given->isBound() || $given->isListener();
+
         $prefix = match (true) {
             $value->isEvent() => '@',
             $isBound => ':',
@@ -202,6 +203,7 @@ final readonly class ExtractedComponent
     private function edited(MarkupOccurrence $first): string
     {
         $edits = $this->draft->edits;
+
         usort($edits, static fn (SourceEdit $one, SourceEdit $other): int => [
             $other->start,
             $other->end,
@@ -251,6 +253,7 @@ final readonly class ExtractedComponent
             if ($import !== null) {
                 $target = $first->targetOf($import->specifier);
                 $specifier = $target === null ? $import->specifier : VueFile::specifierOf($target, $this->path);
+
                 $imports[] = $import->statementOf($tag, $specifier);
             }
         }
@@ -286,6 +289,7 @@ final readonly class ExtractedComponent
 
         foreach ($shown === [] ? $this->innerComponents() : [] as $component) {
             $drawn = strtolower(Str::headline($component));
+
             $shown[] = self::articleOf($drawn)." {$drawn}";
         }
 
@@ -368,6 +372,7 @@ final readonly class ExtractedComponent
 
         foreach ($draft->values as $value) {
             $isFree = static fn (string $name): bool => ! in_array($name, [...$chosen, ...self::RESERVED], true);
+
             $chosen[] = array_find($value->names, $isFree)
                 ?? throw MarkupLeft::because("two of its values would both be called {$value->names[0]}");
         }

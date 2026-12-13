@@ -192,6 +192,7 @@ final class ProfileRootState extends ActorState
     private function forgetChanges(): void
     {
         $this->requireAgain();
+
         $this->hasChanges = false;
     }
 
@@ -201,6 +202,7 @@ final class ProfileRootState extends ActorState
     private function keepPassed(ShellSegmentTime $segment): void
     {
         $this->passed[] = trim($segment->text);
+
         $due = $this->profile()->map($this->dueRequirements(...))->getOrElse([]);
 
         if ($due === []) {

@@ -86,6 +86,7 @@ final readonly class DataFeatureScan implements FileScan
         }
 
         $lines = array_values(array_unique($lines));
+
         sort($lines);
 
         return $lines;
@@ -410,6 +411,7 @@ final readonly class DataFeatureScan implements FileScan
         }
 
         $parameters = [];
+
         $declared = Reflector::of($class)->constructor()
             ->map(fn (ReflectedMethod $constructor) => $constructor->parameters())
             ->getOrElse([]);

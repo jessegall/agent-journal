@@ -48,6 +48,7 @@ final class LocalArgumentRenamer extends RefactorTool
                     foreach ($file->find(static fn (Node $node): bool => $node instanceof Variable && $node->name === $local) as $variable) {
                         if ($variable instanceof Variable && self::isInside($variable, $method)) {
                             $variable->name = $parameter;
+
                             $file->markChanged();
                         }
                     }

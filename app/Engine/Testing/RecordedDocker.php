@@ -67,9 +67,12 @@ final class RecordedDocker
         $this->state = $home.'/docker-state';
         $this->bin = $home.'/bin';
         $this->files = new Filesystem();
+
         mkdir($this->state.'/answers', 0777, true);
         mkdir($this->bin, 0777, true);
+
         $this->linkTools();
+
         file_put_contents($this->state.'/router.php', "<?php\nhttp_response_code(\$_SERVER['REQUEST_URI'] === '/up' ? 200 : 404);\n");
     }
 
@@ -92,6 +95,7 @@ final class RecordedDocker
     public static function fromFiles(array $paths): self
     {
         $docker = new self(self::makeHome());
+
         $docker->installDocker();
 
         foreach ($paths as $path) {
@@ -118,7 +122,9 @@ final class RecordedDocker
     public function run(string $script, array $environment = []): ShellRun
     {
         $process = new Process(['sh', $script], $this->home, $this->environmentWith($environment));
+
         $process->setTimeout(60);
+
         $process->run();
 
         return new ShellRun($process->getExitCode() ?? 1, $process->getOutput(), $process->getErrorOutput());
@@ -170,6 +176,7 @@ final class RecordedDocker
     private static function makeHome(): string
     {
         $home = sys_get_temp_dir().'/journal-recorded-docker-'.bin2hex(random_bytes(6));
+
         mkdir($home, 0777, true);
 
         return $home;
@@ -198,6 +205,7 @@ final class RecordedDocker
     private function installDocker(): void
     {
         copy(__DIR__.'/Docker/fake-docker.sh', $this->bin.'/docker');
+
         chmod($this->bin.'/docker', 0755);
     }
 
@@ -210,7 +218,9 @@ final class RecordedDocker
     {
         foreach ($recording as $call) {
             $folder = $this->state.'/answers/'.str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
+
             mkdir($folder);
+
             file_put_contents($folder.'/arguments', implode("\n", $call['arguments']));
             file_put_contents($folder.'/output', $call['output']);
             file_put_contents($folder.'/error', $call['error']);

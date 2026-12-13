@@ -117,6 +117,7 @@ final readonly class ModelWriteRule
         foreach (DomainFileReader::pathsMatching("{$this->projectRoot}/".self::FROZEN_LISTS.'/*.php') as $list) {
             /** @var array<string, int> $phases */
             $phases = require $list;
+
             $methods[basename($list, '.php')] = array_keys($phases);
         }
 
@@ -142,6 +143,7 @@ final readonly class ModelWriteRule
         foreach ($frozen as $area => $methods) {
             foreach (array_diff($methods, $found[$area] ?? []) as $gone) {
                 $list = self::FROZEN_LISTS."/{$area}.php";
+
                 $lines[] = "  gone: {$list} lists {$gone}, which writes only its own row now; remove its line";
             }
         }
@@ -159,7 +161,9 @@ final readonly class ModelWriteRule
 
         foreach ($methods as $area => $keys) {
             $keys = array_values(array_unique($keys));
+
             sort($keys);
+
             $sorted[$area] = $keys;
         }
 
@@ -213,6 +217,7 @@ final readonly class ModelWriteRule
                 $file = Reflector::exists($trait) && Reflector::of($trait)->isTrait()
                     ? Reflector::of($trait)->fileName()->getOrElse('')
                     : '';
+
                 $isProjectCode = preg_match('#/(app|domain|tests)/#', $file) === 1 && ! str_contains($file, '/vendor/');
 
                 if (! in_array($trait, $known, true) && $isProjectCode) {
@@ -271,6 +276,7 @@ final readonly class ModelWriteRule
                 [],
                 ...array_map(fn (string $trait) => $byType[$trait]['methods'] ?? [], $model['traits']),
             );
+
             $methods[$model['type']] = [...$model['methods'], ...$traitMethods];
         }
 
@@ -288,6 +294,7 @@ final readonly class ModelWriteRule
                     }
 
                     $writers[$class][] = $method['name'];
+
                     $grown = true;
                 }
             }

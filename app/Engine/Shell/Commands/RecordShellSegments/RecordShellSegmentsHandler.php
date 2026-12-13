@@ -19,6 +19,7 @@ final readonly class RecordShellSegmentsHandler extends CommandHandler
     public function handle(RecordShellSegmentsCommand $command): void
     {
         $this->segments->register($command->actorId, $command->toolCallId, $command->segments);
+
         $this->segments->rememberLine($command->actorId, $command->command, $command->line);
     }
 }

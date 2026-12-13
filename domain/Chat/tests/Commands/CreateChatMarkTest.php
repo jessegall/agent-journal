@@ -21,6 +21,7 @@ final class CreateChatMarkTest extends EngineTestCase
     public function test_a_mark_is_drawn_in_the_chat(): void
     {
         $chat = $this->chat();
+
         $this->recordEvents();
 
         $this->actor();

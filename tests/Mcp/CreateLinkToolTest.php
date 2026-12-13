@@ -33,6 +33,7 @@ final class CreateLinkToolTest extends EngineTestCase
             ->assertHasErrors();
 
         $link = $this->dispatch(new CreateLinkCommand('task:01JCCCCCCCCCCCCCCCCCCCCCCC', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
+
         JournalServer::tool(DeleteLinkTool::class, ['link' => $link->id])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('record_links', ['id' => $link->id]);

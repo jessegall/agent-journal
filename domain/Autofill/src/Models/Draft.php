@@ -99,12 +99,16 @@ final class Draft extends RootModel
     public static function create(Actor $actor, CreateDraftData $data, Option $chatId): self
     {
         $draft = new self();
+
         $draft->fillFromData($data);
+
         $draft->actor_id = $actor->getKey();
         $draft->inbox_id = $chatId;
         $draft->status = $chatId->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
         $draft->refusal = self::refusalWithout($chatId);
+
         $draft->save();
+
         $draft->raise(new DraftCreated($draft->id));
 
         return $draft;
@@ -119,9 +123,13 @@ final class Draft extends RootModel
     {
         $this->assertWaiting();
         $this->assertHasFields($data->names());
+
         $this->fillFromData($data);
+
         $this->status = DialogDraftStatus::Filled;
+
         $this->save();
+
         $this->raise(new DraftUpdated($this->id));
     }
 
@@ -136,7 +144,9 @@ final class Draft extends RootModel
 
         $this->status = DialogDraftStatus::Refused;
         $this->refusal = new Some(self::UNFILLED);
+
         $this->save();
+
         $this->raise(new DraftUpdated($this->id));
     }
 

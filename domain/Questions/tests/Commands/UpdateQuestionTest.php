@@ -21,6 +21,7 @@ final class UpdateQuestionTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $question = $this->question();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['context' => 'SQLite.'])));
@@ -33,7 +34,9 @@ final class UpdateQuestionTest extends EngineTestCase
     {
         $question = $this->question();
         $actor = $this->actor()->getKey();
+
         $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Revoked])));
+
         $moved = new UpdateQuestionCommand($question->id, UpdateQuestionData::from(['status' => QuestionStatus::Open]));
 
         $this->assertThrows(fn () => $this->dispatch($moved), QuestionRefused::class);

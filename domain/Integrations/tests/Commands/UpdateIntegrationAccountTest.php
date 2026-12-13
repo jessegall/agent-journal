@@ -22,9 +22,12 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
     public function test_the_token_is_sealed_and_the_account_connected(): void
     {
         $secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
+
         $this->recordEvents();
 
         $data = UpdateIntegrationAccountData::from([
@@ -45,7 +48,9 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
     public function test_a_wrong_code_seals_nothing(): void
     {
         $secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
 
@@ -63,6 +68,7 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
@@ -77,7 +83,9 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
     public function test_a_token_github_does_not_accept_is_refused_and_not_sealed(): void
     {
         $secrets = $this->fakeSecrets();
+
         Http::fake(['api.github.com/user' => Http::response(['message' => 'Bad credentials'], 401)]);
+
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
 
@@ -98,9 +106,11 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $waiting = $this->waitingAccount($actor);
         $code = $this->codeOf($waiting->id);
+
         $this->travel(11)->minutes();
 
         $command = new UpdateIntegrationAccountCommand($waiting->id, UpdateIntegrationAccountData::from([

@@ -66,6 +66,7 @@ final class ShellLexerTest extends EngineTestCase
             ],
             $this->classesOf($lexed),
         );
+
         $this->assertSame(Operator::Pipe, $lexed->tokens[2]->operator);
         $this->assertSame(Operator::AndIf, $lexed->tokens[5]->operator);
         $this->assertSame(RedirectType::Output, $lexed->tokens[8]->type);

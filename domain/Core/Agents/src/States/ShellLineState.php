@@ -241,6 +241,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
         }
 
         $this->unclassified[$shape] = $text;
+
         $this->unannounced[] = $text;
     }
 

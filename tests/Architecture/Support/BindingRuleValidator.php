@@ -151,6 +151,7 @@ final readonly class BindingRuleValidator
                 ),
             ),
         ];
+
         $class = $singleton->concrete ?? $singleton->abstract;
         $captured = $this->firstScopedDependency($class, $scoped, []);
 
@@ -302,6 +303,7 @@ final readonly class BindingRuleValidator
             $line = $call->getStartLine();
             $isScoped = in_array($method, self::SCOPED_METHODS, true);
             $isSingleton = in_array($method, self::SINGLETON_METHODS, true);
+
             $definitions[] = new BindingDefinition(
                 $file->path,
                 $line,

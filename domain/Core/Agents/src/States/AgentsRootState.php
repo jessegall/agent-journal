@@ -123,6 +123,7 @@ final class AgentsRootState extends ActorState
         }
 
         $waiting = new WaitingState();
+
         $waiting->segmentId = $event->segmentId;
         $waiting->command = $event->command;
         $waiting->title = $event->title;

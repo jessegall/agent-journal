@@ -104,7 +104,9 @@ final readonly class ContainerDescriptor
         array $mounts,
     ): self {
         $declaredLabels = array_filter($labels, self::isComparedLabel(...), ARRAY_FILTER_USE_KEY);
+
         ksort($declaredLabels);
+
         sort($mounts);
 
         return new self($image, $command, $workingFolder, $declaredLabels, $mounts);

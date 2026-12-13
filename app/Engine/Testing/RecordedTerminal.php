@@ -113,7 +113,9 @@ final class RecordedTerminal implements TerminalConnection
 
             if (self::isHookAfterScreens($entry, $screens)) {
                 $screen = array_pop($screens);
+
                 $screen['hooks'][] = $entry['line'];
+
                 $screens[] = $screen;
             }
         }

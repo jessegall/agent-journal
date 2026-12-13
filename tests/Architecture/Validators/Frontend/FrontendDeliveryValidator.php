@@ -265,6 +265,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function routerNames(string $clean): array
     {
         $pattern = '~import\s*(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*[\'"]@inertiajs/vue3[\'"]~';
+
         self::regexMatchAll($pattern, $clean, $imports);
 
         $names = [];
@@ -286,6 +287,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function axiosImports(string $clean): array
     {
         $pattern = '~(?<![\w$.])import\s*(?:[^\'";]*?\s*from\s*)?[\'"]axios[\'"]~';
+
         self::regexMatchAll($pattern, $clean, $found, PREG_OFFSET_CAPTURE);
 
         return array_column($found[0], 1);
@@ -355,6 +357,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         foreach ($literals[2] as $index => [$elements]) {
             $offset = $literals[0][$index][1];
+
             $isDeclaration = self::regexMatch(
                 '~\b(?:const|let|var)\s+$~',
                 substr($bare, max(0, $offset - 8), min(8, $offset)),
@@ -416,6 +419,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function offsetsOf(string $pattern, string $text): array
     {
         self::regexMatchAll($pattern, $text, $found, PREG_OFFSET_CAPTURE);
+
         $offsets = [];
 
         foreach ($found[0] ?? [] as $match) {
@@ -435,6 +439,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function sharedState(string $bare): array
     {
         $pattern = '~(?<![\w$.])(?:const|let|var)\s+([\w$]+)\s*(?::[^=;\n]+)?=(?![=>])\s*~';
+
         self::regexMatchAll($pattern, $bare, $declared, PREG_OFFSET_CAPTURE);
 
         $faults = [];
@@ -516,6 +521,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         }
 
         $windowed = '~(?<![\w$.])(?:window|globalThis)\.fetch\s*(?:<[^()]*?>)?\s*\(~';
+
         self::regexMatchAll($windowed, $bare, $direct, PREG_OFFSET_CAPTURE);
 
         foreach ($direct[0] as [, $offset]) {
@@ -533,18 +539,22 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     private static function fetchNameEvents(string $bare): array
     {
         $pattern = '~(?<![\w$.])(?:const|let|var)\s+([\w$]+)\s*(?::[^=;\n]+)?=(?![=>])~';
+
         self::regexMatchAll($pattern, $bare, $declared, PREG_OFFSET_CAPTURE);
 
         $events = [];
 
         foreach ($declared[0] as $index => [$text, $offset]) {
             $afterwards = substr($bare, $offset + strlen($text), 80);
+
             $holdsFetch = self::regexMatch(
                 '~^\s*((?:window|globalThis)\.fetch|[\w$]+)[ \t]*(?:[;,)]|\n|$)~',
                 $afterwards,
                 $initial,
             ) === 1;
+
             $holdsFetch = $holdsFetch && self::holdsFetch($events, $initial[1], $offset);
+
             $events[] = [$offset, $declared[1][$index][0], $holdsFetch];
         }
 
@@ -599,6 +609,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $header = '~(?:function\s*\*?\s*)?([\w$]*)\s*(?:<[^()]*>)?\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)'
             .'\s*(?::[^{;=]*?)?\s*(?:=>\s*)?\{~';
+
         self::regexMatchAll($header, $bare, $found, PREG_OFFSET_CAPTURE);
 
         $shadows = [];
@@ -609,6 +620,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             }
 
             self::regexMatchAll('~(?:^|,)\s*(?:\.\.\.)?([\w$]+)\s*(?=[:?=,]|$)~', $found[2][$index][0], $names);
+
             $open = $offset + strlen($text) - 1;
             $close = self::closing($bare, $open);
 
@@ -719,7 +731,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
             {
                 $folder = 'tests/Fixtures/NativeDelivery/Transport';
                 $facts = CodeValidatorRegistry::findingsByFile(FrontendDeliveryValidator::class, [base_path($folder)]);
+
                 ksort($facts);
+
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
 
                 $locations = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], explode("\n", $findings));

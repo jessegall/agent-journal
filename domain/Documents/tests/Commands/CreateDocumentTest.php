@@ -19,6 +19,7 @@ final class CreateDocumentTest extends EngineTestCase
     public function test_a_document_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::from([

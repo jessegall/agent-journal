@@ -167,11 +167,14 @@ final class NodeIndex
     private static function ofType(Node $node, string $type): array
     {
         self::$types ??= new WeakMap();
+
         $known = self::$types[$node] ?? [];
 
         if (! array_key_exists($type, $known)) {
             $subtree = self::subtreeOf($node);
+
             $known[$type] = array_values(array_filter($subtree, static fn (Node $found) => $found instanceof $type));
+
             self::$types[$node] = $known;
         }
 
@@ -221,8 +224,11 @@ final class NodeIndex
         /** @var WeakMap<Node, list<Node>> $layouts */
         $layouts = self::$layouts ?? new WeakMap();
         $layout = [];
+
         self::addToLayout($top, $top, $layout);
+
         $layouts[$top] = $layout;
+
         self::$layouts = $layouts;
     }
 
@@ -232,6 +238,7 @@ final class NodeIndex
     private static function addToLayout(Node $node, Node $top, array &$layout): void
     {
         $start = count($layout);
+
         $layout[] = $node;
 
         foreach ($node->getSubNodeNames() as $name) {

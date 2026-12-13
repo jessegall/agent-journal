@@ -36,6 +36,7 @@ final class StandaloneAttributeWriter extends RefactorTool
 
             $code = $file->code;
             $gaps = StandaloneAttributeValidator::sharedLinesIn($file->statements, $code);
+
             usort($gaps, static fn (array $first, array $second): int => $second['start'] <=> $first['start']);
 
             foreach ($gaps as $gap) {

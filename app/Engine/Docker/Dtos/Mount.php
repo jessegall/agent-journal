@@ -33,6 +33,7 @@ final class Mount extends JournalDto
         MountType|null $type = null,
     ) {
         $sourceType = str_starts_with($source, '/') ? MountType::Bind : MountType::Volume;
+
         $this->type = $type ?? $sourceType;
     }
 

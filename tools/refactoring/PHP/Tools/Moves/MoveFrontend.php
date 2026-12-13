@@ -50,6 +50,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $root = rtrim(substr($line, 7), '/');
             } elseif ($line !== '' && ! str_starts_with($line, '--')) {
                 [$old, $new] = explode(':', $line, 2);
+
                 $moves[$old] = $new;
             }
         }
@@ -78,6 +79,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
             if (isset($moves[$path])) {
                 $tree->textFile("{$this->root}/{$destination}")->rewriteText($rewritten);
+
                 $file->delete();
             } else {
                 $file->rewriteText($rewritten);
@@ -119,6 +121,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     private function aliasesOf(string $source): array
     {
         preg_match_all("/'(@[\\w\\/-]*)':\\s*'([^']+)'/", $source, $matches, PREG_SET_ORDER);
+
         $aliases = [];
 
         foreach ($matches as $match) {
@@ -285,6 +288,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             protected function setUp(): void
             {
                 $this->tree = sys_get_temp_dir().'/move-frontend-'.bin2hex(random_bytes(4));
+
                 $this->write('vite.domains.ts', "export const domainAliases = {\n    '@components': 'resources/js/components',\n};\n");
                 $this->write(self::OLD, "<script setup lang=\"ts\">\nimport Field from \"./Field.vue\";\n</script>\n");
                 $this->write('resources/js/components/form/Pair.test.ts', "import Pair from \"@components/form/Pair.vue\";\n");

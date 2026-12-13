@@ -24,6 +24,7 @@ abstract class TestCase extends Testing\TestCase
     public function createApplication(): Application
     {
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
@@ -41,6 +42,7 @@ abstract class TestCase extends Testing\TestCase
         // A cold cache parses the whole project once; no time limit may cut that one walk off halfway.
         if (! CodeValidatorRegistry::hasWalked()) {
             TestAlarm::disarm();
+
             CodeValidatorRegistry::walk();
         }
     }

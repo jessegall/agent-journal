@@ -104,6 +104,7 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         $lines = array_values(array_unique($lines));
+
         sort($lines);
 
         return $lines;
@@ -126,6 +127,7 @@ final readonly class ScreenTextValidator extends CodeValidator
 
                 if (! in_array($text, $reviewed, true) && ! isset($unreviewed[$text])) {
                     $line = explode("\t", $fact, 2)[0];
+
                     $unreviewed[$text] = "{$text} ({$path}:{$line})";
                 }
             }
@@ -152,6 +154,7 @@ final readonly class ScreenTextValidator extends CodeValidator
 
         [$markup, $offset] = $template[1];
         $texts = [];
+
         self::regexMatchAll('/>([^<>]+)</', $markup, $between, PREG_OFFSET_CAPTURE);
 
         foreach ($between[1] as [$text, $at]) {
@@ -159,12 +162,14 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         $attributePattern = '/\s:?(?:'.FrontendTextScan::LABEL_KEYS.')="(?:\'([^\'"]+)\'|([^"{}]+))"/';
+
         self::regexMatchAll($attributePattern, $markup, $attributes, PREG_OFFSET_CAPTURE);
 
         foreach ($attributes[0] as $index => [$whole, $at]) {
             $quoted = $attributes[1][$index][0];
             $value = $quoted !== '' ? $quoted : $attributes[2][$index][0];
             $isBound = str_starts_with(ltrim($whole), ':');
+
             $texts[] = $isBound && $quoted === '' ? null : self::textAt($value, $source, $offset + $at);
         }
 
@@ -181,7 +186,9 @@ final readonly class ScreenTextValidator extends CodeValidator
         $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
         [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
         $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
+
         self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
+
         $texts = [];
 
         foreach ($found[2] as [$text, $at]) {

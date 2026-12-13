@@ -100,11 +100,14 @@ final class RecordDataWriter extends RefactorTool
 
         $methods = [];
         $constants = [];
+
         self::collectMovedMembers($class, $builder, $methods, $constants);
+
         $moved = [
             $builder,
             ...array_values(array_filter(array_map($class->getMethod(...), $methods))),
         ];
+
         $variable = lcfirst($short);
 
         if (self::hasClosureOverObject($moved) || self::isLocalTaken($moved, self::RENAMED_LOCAL, $variable)) {
@@ -115,6 +118,7 @@ final class RecordDataWriter extends RefactorTool
         $base = CodebaseTree::resolvedNameOf(self::returnTypeNameOf($builder));
         $instanceMethods = self::instanceMethodsOf($class, $methods);
         $context = new RecordDataContext($model, $variable, $data, $base, $methods, $constants, $instanceMethods);
+
         $members = [
             ...self::movedConstantsOf($class, $constants),
             self::fromMethodOf($builder, $context),
@@ -122,13 +126,17 @@ final class RecordDataWriter extends RefactorTool
         ];
 
         $dataFile = $this->writeDataClass($tree, $folder, $context, $short.$suffix, $members);
+
         self::importDocumentTypes($tree, $file, $dataFile, $moved);
         self::publishMembersOnModel($class, $moved, $methods, $constants);
         self::removeMembers($class, $methods, $constants);
+
         $file->import($data);
+
         $builder->stmts = [
             new Return_(new StaticCall(new Name($short.$suffix), 'from', [new Arg(new Variable('this'))])),
         ];
+
         $file->markChanged();
     }
 
@@ -142,16 +150,19 @@ final class RecordDataWriter extends RefactorTool
     {
         do {
             $before = count($methods) + count($constants);
+
             $inside = [
                 $builder,
                 ...array_values(array_filter(array_map($class->getMethod(...), $methods))),
             ];
+
             $outside = array_values(array_filter($class->stmts, static fn (Stmt $member): bool => ! in_array($member, $inside, true)));
             [$usedMethods, $usedConstants] = self::membersUsedBy($inside);
             [$elsewhereMethods, $elsewhereConstants] = self::membersUsedBy($outside);
 
             foreach ($usedMethods as $name) {
                 $method = $class->getMethod($name);
+
                 $isMoved = $method !== null
                     && ! $method->isPublic()
                     && ! in_array($name, $elsewhereMethods, true)
@@ -224,9 +235,11 @@ final class RecordDataWriter extends RefactorTool
     private static function classMemberNameOf(Node $node): string|null
     {
         $isModelCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
+
         $isClassCall = ($node instanceof StaticCall || $node instanceof ClassConstFetch)
             && $node->class instanceof Name
             && in_array(strtolower($node->class->toString()), ['self', 'static'], true);
+
         $hasName = ($isModelCall || $isClassCall) && $node->name instanceof Identifier;
         $name = $hasName ? $node->name->toString() : null;
 
@@ -335,7 +348,9 @@ final class RecordDataWriter extends RefactorTool
             foreach ($statement->consts as $constant) {
                 if (in_array($constant->name->toString(), $names, true)) {
                     $copy = NodeCopier::copyOf($statement);
+
                     $copy->consts = [NodeCopier::copyOf($constant)];
+
                     $copies[] = $copy;
                 }
             }
@@ -350,8 +365,10 @@ final class RecordDataWriter extends RefactorTool
     private static function fromMethodOf(ClassMethod $builder, RecordDataContext $context): ClassMethod
     {
         $method = self::rewrittenCopyOf($builder, $context);
+
         $method->name = new Identifier('from'.ClassNameText::shortName($context->model));
         $method->flags = Modifiers::PUBLIC | Modifiers::STATIC;
+
         $method->params = [
             new Param(new Variable($context->variable), type: new FullyQualified($context->model)),
         ];
@@ -366,10 +383,12 @@ final class RecordDataWriter extends RefactorTool
     {
         $original = $class->getMethod($name);
         $method = self::rewrittenCopyOf($original ?? new ClassMethod($name), $context);
+
         $method->flags = Modifiers::PRIVATE | Modifiers::STATIC;
 
         if (isset($context->instanceMethods[$name])) {
             $model = new Param(new Variable($context->variable), type: new FullyQualified($context->model));
+
             $method->params = [
                 $model,
                 ...$method->params,
@@ -408,12 +427,15 @@ final class RecordDataWriter extends RefactorTool
         if ($existing instanceof Class_ && $file !== null) {
             $constants = array_values(array_filter($members, static fn (Stmt $member): bool => $member instanceof ClassConst));
             $methods = array_values(array_filter($members, static fn (Stmt $member): bool => ! $member instanceof ClassConst));
+
             $existing->stmts = [
                 ...$constants,
                 ...$existing->stmts,
                 ...$methods,
             ];
+
             self::shortenNames($file, $existing);
+
             $file->markChanged();
 
             return $file;
@@ -424,11 +446,14 @@ final class RecordDataWriter extends RefactorTool
             'extends' => new FullyQualified($context->base),
             'stmts' => $members,
         ]);
+
         $class->setDocComment(new Doc("/**\n * {$this->descriptionOf($context)}\n */"));
+
         $namespace = new Namespace_(new Name(ClassNameText::namespaceOf($context->data)), [$class]);
         $strict = new Declare_([new DeclareItem('strict_types', new Int_(1))]);
         $path = dirname($folder)."/Data/{$short}.php";
         $file = $tree->addFile($path, [$strict, $namespace]);
+
         self::shortenNames($file, $class);
 
         return $file;
@@ -471,6 +496,7 @@ final class RecordDataWriter extends RefactorTool
 
             foreach ($tags[1] as $tag) {
                 preg_match_all('/(?<![\\\\\\w$])([A-Z][A-Za-z0-9_]*)\\b/', $tag, $names);
+
                 array_push($words, ...$names[1]);
             }
         }
@@ -524,6 +550,7 @@ final class RecordDataWriter extends RefactorTool
                 return new Name($short);
             }
         });
+
         $traverser->traverse([$node]);
     }
 

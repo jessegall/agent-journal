@@ -22,6 +22,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $account = $this->connectedAccount($this->actor());
 
         JournalServer::tool(CreateRepositoryImportTool::class, [

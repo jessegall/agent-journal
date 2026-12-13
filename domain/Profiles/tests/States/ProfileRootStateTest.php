@@ -51,12 +51,14 @@ final class ProfileRootStateTest extends EngineTestCase
         parent::setUp();
 
         $this->actor();
+
         $this->agent = $this->agentActor();
     }
 
     public function test_an_agent_without_a_profile_or_without_limits_uses_everything(): void
     {
         $withoutProfile = $this->request('Edit', ToolType::Write, ['src/Task.php']);
+
         $this->limitTo([]);
 
         $withoutLimits = $this->request('Edit', ToolType::Write, ['src/Task.php']);
@@ -130,8 +132,11 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_an_agent_that_changed_nothing_or_has_no_requirements_stops_at_once(): void
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
+
         $withoutChanges = $this->stop();
+
         $this->putOnProfile([]);
+
         $this->changeFile();
 
         $withoutRequirements = $this->stop();
@@ -162,6 +167,7 @@ final class ProfileRootStateTest extends EngineTestCase
     {
         $this->putOnProfile(['requirements' => [self::TESTS, self::STYLE]]);
         $this->changeFile();
+
         $this->runCommand(self::TESTS['command'], 0);
         $this->runCommand(self::STYLE['command'], 0);
 
@@ -172,6 +178,7 @@ final class ProfileRootStateTest extends EngineTestCase
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
         $this->changeFile();
+
         $this->runCommand(self::TESTS['command'], 1);
         $this->runCommand(self::TESTS['command'], 0, $this->agentActor());
 
@@ -191,6 +198,7 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_after_three_refused_stops_the_agent_stops_and_the_owner_of_the_profile_is_notified(): void
     {
         $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
+
         $this->changeFile();
 
         $decisions = array_map(fn (): HookDecision => $this->stop()->decision, range(1, 5));
@@ -204,6 +212,7 @@ final class ProfileRootStateTest extends EngineTestCase
         ], $decisions);
 
         $text = DB::table('notifications')->where('recipient', $profile->actorId)->value('text');
+
         $this->assertStringContainsString($profile->name, $text);
         $this->assertStringContainsString(self::TESTS['name'], $text);
     }
@@ -228,6 +237,7 @@ final class ProfileRootStateTest extends EngineTestCase
     private function putOnProfile(array $values): ProfileResource
     {
         $profile = $this->profile($values);
+
         $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->getKey()));
 
         return $profile;
@@ -239,6 +249,7 @@ final class ProfileRootStateTest extends EngineTestCase
     private function changeFile(): void
     {
         $call = new HookCall('PostToolUse', 'Edit', None::create(), [], ToolType::Write, None::create(), ['src/Task.php']);
+
         $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
     }
 
@@ -248,6 +259,7 @@ final class ProfileRootStateTest extends EngineTestCase
     private function recordChange(): void
     {
         $event = new FileChangesRecorded('run', $this->agent->getKey(), 'inbox:chat');
+
         $this->dispatch(new ListenEventCommand($this->agent->getKey(), $event));
     }
 
@@ -258,7 +270,9 @@ final class ProfileRootStateTest extends EngineTestCase
     {
         $segment = WrappedSegmentData::from(['id' => (string) Str::ulid(), 'text' => $command]);
         $runner = $actor ?? $this->agent;
+
         $this->app->make(ShellSegmentCache::class)->register($runner->getKey(), (string) Str::ulid(), [$segment]);
+
         $this->dispatch(new ListenEventCommand($this->agent->getKey(), new ShellSegmentStopped($segment->id, $exitCode)));
     }
 

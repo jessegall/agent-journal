@@ -96,6 +96,7 @@ final readonly class ClosedHookPointScan extends CodeValidator
             {
                 $faults = $this->faultsIn([base_path('tests/Fixtures/ClosedHookPoints')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

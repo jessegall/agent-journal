@@ -96,6 +96,7 @@ final readonly class HttpContainerAccessScan extends CodeValidator
 
                 $expected = array_map(fn (int $line) => "{$fixture}/NotePage.php:{$line}", range(16, 19));
                 $actual = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], $findings);
+
                 $this->assertSame(
                     $expected,
                     $actual,

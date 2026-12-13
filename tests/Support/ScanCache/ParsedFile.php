@@ -95,6 +95,7 @@ final class ParsedFile
     public static function fromChangedCode(string $path, string $code): self
     {
         $file = new self($path, $code);
+
         $file->tree = ParsedTreeCache::scratch($path, $code);
 
         return $file;

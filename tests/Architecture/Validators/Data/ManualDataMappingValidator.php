@@ -68,6 +68,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $className = $class->name === null ? '' : $class->name->toString();
+
             array_push($faults, ...self::mappedCallbacksIn($class, $className), ...self::mappingLoopsIn($class, $className));
         }
 

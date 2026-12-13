@@ -19,6 +19,7 @@ final class CreateProjectTest extends EngineTestCase
     public function test_a_project_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([

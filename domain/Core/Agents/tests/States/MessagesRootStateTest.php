@@ -41,14 +41,18 @@ final class MessagesRootStateTest extends EngineTestCase
 
         $actors = $this->domain(ActorsApi::class);
         $user = $this->actor();
+
         $this->agent = $actors->findOrFail($actors->create()->id);
+
         $inbox = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [$user, $this->agent]);
+
         $this->inboxId = $inbox->id;
     }
 
     public function test_a_message_written_during_the_turn_reaches_the_agent_with_its_next_tool(): void
     {
         $this->startTurnIn($this->inboxId);
+
         $this->write($this->inboxId);
 
         $first = $this->listen(HookType::ToolFinished);
@@ -62,6 +66,7 @@ final class MessagesRootStateTest extends EngineTestCase
     public function test_a_message_that_came_after_the_last_tool_keeps_the_agent_working(): void
     {
         $this->startTurnIn($this->inboxId);
+
         $this->write($this->inboxId);
 
         $first = $this->listen(HookType::StopRequested);
@@ -80,6 +85,7 @@ final class MessagesRootStateTest extends EngineTestCase
         ]);
 
         $this->startTurnIn($this->inboxId);
+
         $this->write($second->id);
 
         $response = $this->listen(HookType::ToolFinished);

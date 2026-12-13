@@ -88,8 +88,10 @@ final readonly class NameGrammarValidator extends CodeValidator
         }
 
         array_push($names, ...DeclaredNameReader::withTraitOverrides($phpFacts));
+
         $vocabulary = NameVocabulary::of($names);
         $faults = NameGrammar::nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS));
+
         sort($faults);
 
         return $faults;

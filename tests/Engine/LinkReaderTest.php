@@ -22,6 +22,7 @@ final class LinkReaderTest extends EngineTestCase
     public function test_a_record_has_the_links_at_either_end_and_none_of_a_different_record_of_its_type(): void
     {
         $this->actor();
+
         $this->dispatch(new CreateLinkCommand('task:'.self::TASK_ID, self::PLAN));
         $this->dispatch(new CreateLinkCommand('document:01JDDDDDDDDDDDDDDDDDDDDDDD', 'task:'.self::TASK_ID));
 

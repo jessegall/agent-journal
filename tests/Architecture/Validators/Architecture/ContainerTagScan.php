@@ -124,6 +124,7 @@ final readonly class ContainerTagScan extends CodeValidator
                     [base_path('tests/Fixtures/ContainerTags/Core')],
                     [base_path('tests/Fixtures/ContainerTags/Domain')],
                 );
+
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
                 $this->assertSame([

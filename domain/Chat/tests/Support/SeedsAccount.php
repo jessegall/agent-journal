@@ -20,6 +20,7 @@ trait SeedsAccount
     private function codexAccount(): string
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts')]);
+
         $accountId = (string) Str::ulid();
 
         $data = CreateAccountData::from([

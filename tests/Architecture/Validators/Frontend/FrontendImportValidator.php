@@ -171,6 +171,7 @@ final readonly class FrontendImportValidator extends CodeValidator
             }
 
             $relative = str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+
             $imports[$relative] = $fileFacts[0]['imports'];
         }
 
@@ -273,6 +274,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     private static function rootOf(string $file, array $roots): string
     {
         $holding = array_filter($roots, fn (string $root) => str_starts_with($file, $root.'/'));
+
         usort($holding, fn (string $one, string $other) => strlen($other) <=> strlen($one));
 
         return $holding[0] ?? self::SHELL;
@@ -541,6 +543,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     private static function coreFindings(array $importers): array
     {
         ksort($importers);
+
         $findings = [];
 
         foreach ($importers as $target => $files) {
@@ -645,14 +648,17 @@ final readonly class FrontendImportValidator extends CodeValidator
             public function test_reaching_into_a_domain_and_reading_its_output_are_refused(): void
             {
                 $project = base_path('tests/Fixtures/FrontendBoundary');
+
                 $validator = new FrontendImportValidator($project, [
                     'importing-domain' => 'domain/ImportingDomain/resources/js',
                     'imported-domain' => 'domain/ImportedDomain/resources/js',
                 ]);
+
                 $found = FrontendImportValidator::ofType(
                     $validator->validate(CodeValidatorRegistry::findingsByFile($validator, [$project])),
                     FrontendImportValidator::BOUNDARY,
                 );
+
                 $imports = array_map(fn (array $fault) => array_slice(explode(': ', $fault['text']), 0, 2), $found);
 
                 $this->assertSame([

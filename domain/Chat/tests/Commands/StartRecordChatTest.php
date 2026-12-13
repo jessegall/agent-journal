@@ -27,15 +27,19 @@ final class StartRecordChatTest extends EngineTestCase
     public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject(): void
     {
         Queue::fake();
+
         $this->actor();
+
         $accountId = $this->codexAccount();
         $script = $this->script();
 
         $this->dispatch($this->commandFor($script->id, $accountId));
+
         $chat = $this->dispatch($this->commandFor($script->id, $accountId));
 
         $message = $this->domain(InboxesApi::class)->findOrFail($chat->id)->messages()->sole();
         $read = $this->app->make(MessageTextWriter::class)->textOf($message);
+
         $this->assertDatabaseCount('profiles', 1);
         $this->assertDatabaseCount('agent_profiles', 2);
         $this->assertStringContainsString($script->id, $read);

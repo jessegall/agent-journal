@@ -21,6 +21,7 @@ final readonly class CommandListParser
     public function parse(ParseCursor $cursor): CommandListNode
     {
         $cursor->skipLineBreaks();
+
         $items = $this->readItems($cursor);
 
         return CommandListNode::from(['items' => $items->withLastJoinFromOutside()]);
@@ -36,8 +37,11 @@ final readonly class CommandListParser
 
         while (! $cursor->isAtListEnd()) {
             $nodes[] = $cursor->andOr();
+
             $separator = $cursor->acceptJoin(Operator::Semicolon, Operator::Ampersand, Operator::Newline);
+
             $joins[] = $separator->getOrElse(Join::End);
+
             $cursor->skipLineBreaks();
 
             if ($separator->isEmpty()) {

@@ -64,7 +64,9 @@ final readonly class ProjectText
     public function slug(int $wordCount): string
     {
         $withoutArguments = (string) preg_replace('/:[a-z_]+/', ' ', strtolower($this->text));
+
         preg_match_all('/[a-z0-9]+/', str_replace("'", '', $withoutArguments), $words);
+
         $first = array_slice($words[0], 0, $wordCount);
 
         if ($first === []) {

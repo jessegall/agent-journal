@@ -86,10 +86,14 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     public static function create(Actor $actor, CreateReminderData $data): self
     {
         $reminder = new self();
+
         $reminder->fillFromData($data);
+
         $reminder->actor_id = $actor->getKey();
         $reminder->number = NumberAllocator::of(self::class)->next();
+
         $reminder->save();
+
         $reminder->raise(new ReminderCreated($reminder->id, $reminder->number));
 
         return $reminder;
@@ -111,6 +115,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new ReminderDeleted($this->id, $this->number));
 
         return $deleted;

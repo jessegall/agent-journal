@@ -278,6 +278,7 @@ PATTERN;
             foreach ($body as $line) {
                 if (preg_match('/^\s*local\s+(.*)$/', $line, $declared) === 1) {
                     preg_match_all('/(?:^|\s)('.self::NAME.')(?==|\s|$)/', $declared[1], $found);
+
                     $local = [
                         ...$local,
                         ...$found[1],
@@ -308,6 +309,7 @@ PATTERN;
         foreach ($this->lines as $line) {
             if (preg_match('/^('.self::NAME.')\(\)\s*\{/', $line, $opened) === 1) {
                 $current = $opened[1];
+
                 $functions[$current] = [];
 
                 continue;
@@ -341,8 +343,10 @@ PATTERN;
         // Quoted text is words, not code: a "for" in a message names no loop variable.
         $line = self::withoutQuotes($line);
         $names = [];
+
         preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|export\s+|readonly\s+)?('.self::NAME.')=/', $line, $assigned);
         preg_match_all('/\bfor\s+('.self::NAME.')\b/', $line, $looped);
+
         $names = [
             ...$assigned[1],
             ...$looped[1],

@@ -57,6 +57,7 @@ final class RuleMatch
         $rest = array_slice($this->arguments, $length->get());
         $reading = $rule->readingOf($rest);
         $refusal = $reading->refusal();
+
         $this->keep($rule, $reading, $refusal, $length->get());
 
         return $refusal->isEmpty();

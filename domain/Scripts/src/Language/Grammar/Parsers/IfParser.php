@@ -19,11 +19,14 @@ final readonly class IfParser implements StatementTypeParser
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
         $cursor->enter();
+
         $conditionText = $cursor->restOfLine();
         $condition = $cursor->condition();
         $then = $cursor->statements();
         $otherwise = $this->otherwise($cursor);
+
         $cursor->close('IF', $position);
+
         $cursor->leave();
 
         return new IfNode($condition, $conditionText, $then, $otherwise, $position);

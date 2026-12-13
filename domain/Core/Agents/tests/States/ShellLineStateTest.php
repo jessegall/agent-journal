@@ -89,11 +89,15 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_a_command_the_journal_cannot_classify_is_requested_once(): void
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
+
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
         $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out');
+
         $first = $this->shellFinishOf($actorId, 'toolu_4', 'zork --fast build/out');
+
         $this->shellRequestOf($actorId, 'toolu_5', 'zork --fast other/out');
+
         $again = $this->shellFinishOf($actorId, 'toolu_5', 'zork --fast other/out');
 
         $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context);
@@ -104,7 +108,9 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
+
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
         $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
         $replies = [];
@@ -121,7 +127,9 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_tools_pass_again_once_the_command_is_classified(): void
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
+
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
         $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
         foreach (range(1, $limit) as $use) {
@@ -144,6 +152,7 @@ final class ShellLineStateTest extends EngineTestCase
         $this->dispatch(new ListenHookCommand($actorId, $call));
 
         $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_6')[0];
+
         $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->text);
     }
 

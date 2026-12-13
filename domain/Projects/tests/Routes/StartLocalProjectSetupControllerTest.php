@@ -19,6 +19,7 @@ final class StartLocalProjectSetupControllerTest extends EngineTestCase
         $this->post('/setup/local')->assertRedirect('/setup/local');
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
+
         $this->assertTrue($project->linkCommandLine()->isDefined());
     }
 }

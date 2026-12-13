@@ -50,7 +50,9 @@ final class StoreInterfaceWriter extends RefactorTool
 
                 if ($isNamedSo && ! in_array($short, $implements, true)) {
                     $class->implements[] = new Name($short);
+
                     $file->import($interface);
+
                     $file->markChanged();
                 }
             }

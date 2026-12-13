@@ -44,6 +44,7 @@ final class HttpServiceProvider extends ServiceProvider
         RecordCardRegistry $cards,
     ): void {
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
+
         $this->registerChildPages($domains, $childPages);
         $this->registerCards($domains, $cards);
 

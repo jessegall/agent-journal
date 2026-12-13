@@ -115,13 +115,16 @@ final class DriverRun extends RootModel
         Option $workingFolder,
     ): self {
         $run = new self();
+
         $run->actor_id = $actor->getKey();
         $run->subject = $subject;
         $run->token_hash = $tokenHash;
         $run->driver = $driver;
         $run->type = $type;
         $run->working_folder = $workingFolder;
+
         $run->save();
+
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject));
 
         return $run;
@@ -177,7 +180,9 @@ final class DriverRun extends RootModel
     public function end(): void
     {
         $this->is_ended = true;
+
         $this->save();
+
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
     }
 
@@ -187,8 +192,11 @@ final class DriverRun extends RootModel
     public function requestStop(): void
     {
         $this->assertOpen();
+
         $this->is_stop_requested = true;
+
         $this->save();
+
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
     }
 

@@ -38,8 +38,10 @@ final class ProcessReaderTest extends TestDomainTestCase
     public function test_a_finished_process_cannot_finish_again(): void
     {
         $call = ShellCall::requested('call-2', 'true');
+
         $this->listen('PreToolUse', $call);
         $this->listen('PostToolUse', $call);
+
         $process = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-2')->get();
         $finish = new FinishProcessCommand($process->id, new FinishProcessData(''));
 

@@ -20,6 +20,7 @@ final class ScriptChatStartPageTest extends EngineTestCase
     public function test_the_box_that_starts_a_chat_needs_an_account(): void
     {
         $this->actor();
+
         $script = $this->script();
         $address = route('scripts.chat.start', $script->id);
 

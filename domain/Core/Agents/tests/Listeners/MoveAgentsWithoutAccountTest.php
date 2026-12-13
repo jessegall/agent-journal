@@ -23,10 +23,12 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
     public function test_the_agents_of_a_removed_account_go_on_with_another_one_and_keep_their_sessions(): void
     {
         $this->actor();
+
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
         $nextId = $this->codexAccount('Home');
         $logins = $this->app->make(LoginFileWriter::class);
+
         File::put($logins->sessionsPathOf($accountId).'/session.jsonl', self::SESSION);
 
         $this->dispatch(new DeleteAccountCommand($accountId));
@@ -39,8 +41,10 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
     public function test_agents_left_without_an_account_go_on_with_the_next_one_that_is_connected(): void
     {
         $this->actor();
+
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
+
         $this->dispatch(new DeleteAccountCommand($accountId));
 
         $nextId = $this->codexAccount('New login');

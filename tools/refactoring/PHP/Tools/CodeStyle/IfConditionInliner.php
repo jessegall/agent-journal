@@ -101,6 +101,7 @@ final class IfConditionInliner extends RefactorTool
             }
 
             $next->cond = $folded;
+
             $changed = true;
         }
 
@@ -109,6 +110,7 @@ final class IfConditionInliner extends RefactorTool
         }
 
         $holder->stmts = $kept;
+
         $file->markChanged();
     }
 

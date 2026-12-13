@@ -44,6 +44,7 @@ final class NodeCopier extends NodeVisitorAbstract
     public function enterNode(Node $node): Node
     {
         $parent = $node->getAttribute('parent');
+
         $isClassName = $node instanceof Name
             && ! $node->isSpecialClassName()
             && ! $parent instanceof FuncCall
@@ -55,6 +56,7 @@ final class NodeCopier extends NodeVisitorAbstract
 
         $comments = array_map(self::commentCopyOf(...), $node->getComments());
         $copy = clone $node;
+
         $copy->setAttributes($comments === [] ? [] : ['comments' => $comments]);
 
         return $copy;

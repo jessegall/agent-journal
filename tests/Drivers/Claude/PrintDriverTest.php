@@ -29,8 +29,10 @@ final class PrintDriverTest extends EngineTestCase
         $driver = new PrintDriver($launcher);
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
+
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
+
         $run->stop();
         $run->stop();
 

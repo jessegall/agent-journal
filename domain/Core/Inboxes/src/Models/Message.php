@@ -101,11 +101,14 @@ final class Message extends ChildModel
         $inbox->assertMember($actor);
 
         $message = new self();
+
         $message->fillFromData($data);
+
         $message->inbox_id = $inbox->id;
         $message->actor_id = $actor->getKey();
         $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesToMessageId;
+
         $message->save();
 
         foreach ($inbox->uploads()->findMany($uploadIds) as $upload) {
@@ -139,6 +142,7 @@ final class Message extends ChildModel
         $inboxId = $this->inbox_id;
         $messageId = $this->id;
         $deleted = (bool) parent::delete();
+
         $this->raise(new MessageDeleted($inboxId, $messageId));
 
         return $deleted;
@@ -154,6 +158,7 @@ final class Message extends ChildModel
         }
 
         $this->createReader($actor);
+
         $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
     }
 
@@ -167,6 +172,7 @@ final class Message extends ChildModel
         }
 
         $this->readingsBy($actor)->delete();
+
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
     }
 
@@ -194,6 +200,7 @@ final class Message extends ChildModel
         }
 
         $this->createReaction($actor, $reaction);
+
         $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $reaction));
     }
 

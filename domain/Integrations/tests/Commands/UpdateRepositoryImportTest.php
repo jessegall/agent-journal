@@ -49,7 +49,9 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     public function test_an_import_that_ended_cannot_move_again(): void
     {
         $import = $this->waitingImport();
+
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]), None::create()));
+
         $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
@@ -60,7 +62,9 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->owner = $this->actor();
+
         $account = $this->connectedAccount($this->owner);
 
         return $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));

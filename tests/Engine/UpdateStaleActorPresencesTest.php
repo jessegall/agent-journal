@@ -17,6 +17,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
     {
         $staleActorId = $this->newActor()->getKey();
         $recentActorId = $this->newActor()->getKey();
+
         $this->dispatch(new RecordActorPresenceCommand($staleActorId));
         $this->travel(10)->minutes();
         $this->dispatch(new RecordActorPresenceCommand($recentActorId));

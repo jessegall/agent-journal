@@ -120,7 +120,9 @@ final readonly class MarkupPiece
 
         while ($position < $this->size()) {
             $element = $this->elements[$position];
+
             $outline[] = $element;
+
             $position += self::isDrawn($element['tag']) ? 1 : $element['size'];
         }
 
@@ -170,7 +172,9 @@ final readonly class MarkupPiece
         while ($position < count($inside)) {
             $child = $inside[$position];
             $isDrawn = self::isDrawn($child['tag']);
+
             $shapes[] = $isDrawn ? $child['shape'] : $child['tag'];
+
             $frame = $isDrawn ? $child['frame'] : '*';
             $isSecondGap = $frame === '*' && $frames !== [] && end($frames) === '*';
             $position += $child['size'];
@@ -181,6 +185,7 @@ final readonly class MarkupPiece
         }
 
         $type = in_array($element->tag, self::BOXES, true) ? 'box' : $element->tag;
+
         $root = [
             'tag' => $element->tag,
             'classes' => StyleClassReader::classesOf($element),

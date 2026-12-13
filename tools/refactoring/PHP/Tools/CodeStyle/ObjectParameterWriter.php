@@ -84,6 +84,7 @@ final class ObjectParameterWriter extends RefactorTool
 
         foreach ($calls as $call) {
             $object = UnpackedObjectValidator::rootOf($call->getArgs()[$positions[0]]->value);
+
             self::replaceArguments($call, $positions, new Arg(new Variable((string) $object)));
         }
 
@@ -168,6 +169,7 @@ final class ObjectParameterWriter extends RefactorTool
             }
 
             $node->var = clone $node->var;
+
             $node = $node->var;
         }
 
@@ -254,6 +256,7 @@ final class ObjectParameterWriter extends RefactorTool
         }
 
         $call->args = $kept;
+
         $call->setAttribute('origNode', null);
     }
 

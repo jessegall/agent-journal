@@ -40,10 +40,13 @@ final class SessionRunnerTest extends EngineTestCase
     public function test_a_turn_whose_program_fails_to_start_ends_its_run(): void
     {
         $failure = new RuntimeException('The program did not start.');
+
         $this->app->instance(ProgramLauncher::class, $this->launcherFailingWith($failure));
+
         $settings = new SessionSettings(PrintDriver::class, $this->accountId(), Model::Haiku, Effort::Low, '/work', 'inbox:chat');
         $actor = $this->actor();
         $caught = null;
+
         $this->recordEvents();
 
         try {
@@ -71,6 +74,7 @@ final class SessionRunnerTest extends EngineTestCase
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
 
         $texts = explode("\n\n", $reply->get());
+
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
     }
 
@@ -78,7 +82,9 @@ final class SessionRunnerTest extends EngineTestCase
     {
         $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
         $stopRun = fn () => $this->dispatch(new StopDriverRunCommand(DriverRun::query()->sole()->id));
+
         $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, $stopRun));
+
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, Agent::WORKING_FOLDER, 'inbox:chat');
 
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
@@ -138,6 +144,7 @@ final class SessionRunnerTest extends EngineTestCase
         $call = new HookCall(HookType::StopRequested->value, '', None::create(), ['last_assistant_message' => $words], ToolType::Other, None::create());
 
         $recorded = $this->dispatch(new RecordHookCallCommand($runId, $call));
+
         $this->dispatch(new RecordHookRefusalCommand($runId, $recorded->id, 'Later.'));
     }
 

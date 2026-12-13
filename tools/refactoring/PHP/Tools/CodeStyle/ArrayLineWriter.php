@@ -36,6 +36,7 @@ final class ArrayLineWriter extends RefactorTool
 
             $code = $file->code;
             $edits = ArrayLayoutPlan::editsFor($code, $file->statements);
+
             usort($edits, static fn (array $first, array $second): int => $second['start'] <=> $first['start']);
 
             foreach ($edits as $edit) {

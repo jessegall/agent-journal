@@ -29,6 +29,7 @@ final readonly class AgentImageBuilder
         $contents = $this->contentsFor($provider);
         $key = $provider->key();
         $folder = storage_path("app/agent-images/{$key}/".self::digestOf($contents));
+
         $this->writeFolder($folder, $contents);
 
         return new DockerImage(self::IMAGE_PREFIX.$key, "{$folder}/Dockerfile");
@@ -105,6 +106,7 @@ final readonly class AgentImageBuilder
     private static function digestOf(array $contents): string
     {
         ksort($contents);
+
         $lines = array_map(static fn (string $name, string $text): string => $name.' '.hash('sha256', $text), array_keys($contents), $contents);
 
         return substr(hash('sha256', implode("\n", $lines)), 0, 16);

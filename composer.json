@@ -135,9 +135,7 @@
             "@php tools/refactor array-lines --in=app,domain,tools --apply",
             "@php tools/refactor returned-calls --in=app,domain,tests,tools --apply",
             "@php tools/refactor model-sections --in=app,domain --apply",
-            "@php tools/refactor multiline-spacing --in=app,domain --apply",
-            "@php tools/refactor handler-steps --in=app,domain --apply",
-            "@php tools/refactor blank-line-after-block --in=app,domain,tests --apply",
+            "@php tools/refactor statement-spacing --in=app,domain,tests,tools --apply",
             "pint --parallel",
             "@php tools/refactor guideline-code --apply"
         ],
@@ -151,9 +149,7 @@
             "@php tools/refactor array-lines --in=app,domain,tools --check",
             "@php tools/refactor returned-calls --in=app,domain,tests,tools --check",
             "@php tools/refactor model-sections --in=app,domain --check",
-            "@php tools/refactor multiline-spacing --in=app,domain --check",
-            "@php tools/refactor handler-steps --in=app,domain --check",
-            "@php tools/refactor blank-line-after-block --in=app,domain,tests --check",
+            "@php tools/refactor statement-spacing --in=app,domain,tests,tools --check",
             "@php tools/refactor guideline-code --check"
         ],
         "ci:check": [

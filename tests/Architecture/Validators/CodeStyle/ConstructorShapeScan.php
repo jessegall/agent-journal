@@ -92,6 +92,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
         $isNewOfClass = $node instanceof Expr\New_
             && $node->class instanceof Node\Name
             && in_array($node->class->toString(), ['self', 'static', $class], true);
+
         $isMakingRead = self::isStaticReadOfClass($node) && $node instanceof Expr\StaticCall && $node->name instanceof Node\Identifier
             && $node->name->toString() !== 'query';
 
@@ -212,6 +213,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
             public function test_each_constructor_that_does_not_always_make_its_record_is_found(): void
             {
                 $file = self::FIXTURES.'/Models/Booking.php';
+
                 $expected = [
                     "{$file}:26 Booking::reserve ".ConstructorShapeScan::GIVES_BACK_NOTHING,
                     "{$file}:31 Booking::reserve ".ConstructorShapeScan::INSERTS_IF_ABSENT,

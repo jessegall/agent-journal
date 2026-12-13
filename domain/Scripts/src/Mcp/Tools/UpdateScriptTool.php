@@ -40,6 +40,7 @@ final class UpdateScriptTool extends CommandTool
     protected function outputOf(mixed $result): mixed
     {
         assert($result instanceof ScriptResource);
+
         $script = Script::query()->findOrFail($result->id);
 
         return ScriptReadingData::from($script);

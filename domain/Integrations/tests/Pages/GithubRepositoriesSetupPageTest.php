@@ -28,6 +28,7 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
         ])]);
 
         $this->fakeGithub();
+
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])

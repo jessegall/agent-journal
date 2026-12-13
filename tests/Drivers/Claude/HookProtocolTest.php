@@ -42,6 +42,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE), '', None::create()));
 
         $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
+
         $this->assertSame(['stdout' => $stop, 'stderr' => '', 'exitCode' => 0], $reply);
     }
 
@@ -59,6 +60,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), self::SAMPLE_READ_THE_NOTE, Some::create(self::SAMPLE_WRAPPED_LS)));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
+
         $this->assertSame('allow', $output['permissionDecision']);
 
         $this->assertSame([
@@ -78,6 +80,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, HookResponse::neutral(self::SAMPLE_READ_THE_NOTE));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
+
         $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);
         $this->assertArrayNotHasKey('permissionDecision', $output);
     }

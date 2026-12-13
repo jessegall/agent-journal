@@ -11,6 +11,7 @@ $given = $options['files'] ?? null;
 
 if (! is_string($given) || $given === '') {
     fwrite(STDERR, "Name the phase test files with --files=<comma-separated paths>.\n");
+
     exit(1);
 }
 
@@ -20,6 +21,7 @@ $missing = RequirePhaseTest::missingTests($files);
 
 if ($missing !== []) {
     fwrite(STDERR, 'These phase test files are missing or hold no test: '.implode(', ', $missing)."\n");
+
     exit(1);
 }
 

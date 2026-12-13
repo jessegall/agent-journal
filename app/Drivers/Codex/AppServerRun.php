@@ -23,10 +23,13 @@ final class AppServerRun extends JsonLinesRun
     {
         $this->writeJson(AppServerRequest::initialize());
         $this->responseTo(AppServerRequest::INITIALIZE_ID);
+
         $this->writeJson(AppServerRequest::initialized());
 
         $this->writeJson($this->threadRequestOf($start));
+
         $threadId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
+
         $this->sessionId = Some::create($threadId);
     }
 
@@ -34,6 +37,7 @@ final class AppServerRun extends JsonLinesRun
     public function send(string $prompt): void
     {
         $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt));
+
         $this->readTurn();
     }
 
@@ -87,6 +91,7 @@ final class AppServerRun extends JsonLinesRun
 
             if ($message->isAgentMessage()) {
                 $lastText = $message->agentText();
+
                 $this->deliver(DriverOutputType::Text, $lastText);
             }
 

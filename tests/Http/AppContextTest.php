@@ -16,9 +16,11 @@ final class AppContextTest extends TestDomainTestCase
     public function test_a_signed_in_page_receives_the_whole_app_context(): void
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = 'ada@example.com';
         $user->password = 'secret-words';
+
         $user->save();
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page

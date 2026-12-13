@@ -52,6 +52,7 @@ final class ProgramRuleSetData extends JournalData
     private function longestFirst(): array
     {
         $rules = $this->rules;
+
         usort($rules, self::byLength(...));
 
         return $rules;

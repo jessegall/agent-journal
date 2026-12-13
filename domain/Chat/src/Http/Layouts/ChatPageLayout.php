@@ -219,6 +219,7 @@ abstract class ChatPageLayout extends PageObject
             $agent = self::agentOf($inbox, $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
+
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
         }
 

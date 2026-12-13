@@ -56,14 +56,17 @@ final class DeclaredNameReader
 
             // A class in an action folder acts only when it has a method to call; one with none is the value it carries.
             $hasPublicMethod = array_any($type->getMethods(), fn ($method) => $method->isPublic() && $method->name->toString() !== '__construct');
+
             $isActionClass = preg_match(NameGrammar::ACTION_FOLDERS, $path) === 1 && ! str_ends_with($typeName, 'Test')
                 && ! ($type instanceof Class_ && $type->isAbstract()) && $hasPublicMethod;
+
             $typeRole = match (true) {
                 $isActionClass => 'action',
                 $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'Event')) => 'event',
                 $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'AgentState')) => 'state',
                 default => 'thing',
             };
+
             $names[] = new DeclaredName(self::declarationTypeOf($type), $typeName, "{$path}:{$type->getStartLine()}", $typeRole, $owner);
 
             foreach ($type->stmts as $member) {
@@ -71,6 +74,7 @@ final class DeclaredNameReader
                     // A method PHP names itself, such as __debugInfo, is named by PHP as a vendor's method is by its vendor.
                     $isOverride = $declarationType === 'method'
                         && (self::overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
+
                     $names[] = new DeclaredName(
                         $declarationType,
                         "{$typeName}::{$name}",
@@ -144,11 +148,13 @@ final class DeclaredNameReader
         foreach ($finder->findInstanceOf($tree, Node\Param::class) as $parameter) {
             if ($parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
                 $parameters['$'.$parameter->var->name] ??= $parameter->getStartLine();
+
                 $roles['$'.$parameter->var->name] ??= self::roleOfType($parameter->type, returns: false);
             }
         }
 
         $variables = [];
+
         $ignored = [
             'this',
             'GLOBALS',

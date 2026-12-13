@@ -119,10 +119,12 @@ final class FallbackClassifierTest extends EngineTestCase
     public function test_the_shipped_shapes_load_once_and_classify_their_segments(): void
     {
         $loader = $this->app->make(ShapeClassificationLoader::class);
+
         $loader->load();
         $loader->load();
 
         $lines = gzdecode((string) file_get_contents(resource_path(ShapeClassificationSeeder::FILE)));
+
         $shipped = substr_count((string) $lines, '
 ');
 

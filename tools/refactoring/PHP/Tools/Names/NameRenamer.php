@@ -303,6 +303,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     private static function replacedPhrase(string $identifier, string $word, string $replacement, bool $isVerb): string
     {
         preg_match_all('/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+|[^A-Za-z0-9]+/', $identifier, $segments);
+
         $segments = $segments[0];
         $phrase = explode(' ', $word);
         $replacementWords = explode(' ', $replacement);
@@ -318,6 +319,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             }
 
             $replaced[] = self::spelledLike($segments, $run, $replacementWords);
+
             $at = end($run);
         }
 
@@ -364,6 +366,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             }
 
             $run[] = $at;
+
             $at++;
         }
 

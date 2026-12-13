@@ -23,6 +23,7 @@ final class UpdateRuleTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $rule = $this->rule();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(['text' => self::SAMPLE_WRITE_SHORT_SENTENCES])));
@@ -35,7 +36,9 @@ final class UpdateRuleTest extends EngineTestCase
     {
         $rule = $this->rule();
         $actor = $this->actor()->getKey();
+
         $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::from(['status' => RuleStatus::Refused])));
+
         $moved = new UpdateRuleCommand($rule->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
 
         $this->assertThrows(fn () => $this->dispatch($moved), RuleRefused::class);

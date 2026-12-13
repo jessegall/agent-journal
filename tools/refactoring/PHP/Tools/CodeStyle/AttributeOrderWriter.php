@@ -36,6 +36,7 @@ final class AttributeOrderWriter extends RefactorTool
 
             $code = $file->code;
             $runs = AttributeOrderValidator::unorderedRunsIn($file->statements, $code);
+
             usort($runs, static fn (array $first, array $second): int => $second['start'] <=> $first['start']);
 
             foreach ($runs as $run) {

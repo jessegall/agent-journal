@@ -124,7 +124,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         foreach ($container as $found) {
             $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);
+
             $this->docker->removeContainer($found->id);
+
             $this->events->dispatch(new AgentContainerStopped($actorId));
         }
     }
@@ -146,9 +148,12 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function startTerminalContainer(ProgramStartOptions $start): ContainerSocket
     {
         $image = $this->images->imageFor($this->providers->of($start->program));
+
         $this->docker->buildImage($image);
+
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
+
         $this->writeArgv($source, $start);
 
         $containerStart = ContainerStart::from([
@@ -178,6 +183,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function agentContainerFor(ProgramStartOptions $start): string
     {
         $image = $this->images->imageFor($this->providers->of($start->program));
+
         $this->docker->buildImage($image);
 
         $stdio = Mount::from([
@@ -187,7 +193,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         ]);
 
         $this->files->ensureDirectoryExists($stdio->source);
+
         $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
+
         $name = new AgentContainer($start->actorId)->name();
 
         $wanted = ContainerStart::from([
@@ -223,6 +231,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $turnId = strtolower((string) Str::ulid());
         $source = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot)."/{$turnId}";
         $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
+
         $this->writeArgv($source, $start);
 
         $command = [
@@ -233,6 +242,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);
         $execId = $this->docker->createExec($containerId, $exec);
+
         $this->docker->runDetachedExec($execId);
 
         return new UnixSocket("{$source}/stdio.sock");
@@ -244,6 +254,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function writeArgv(string $source, ProgramStartOptions $start): void
     {
         $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
         $this->files->ensureDirectoryExists($source);
         // The program runs as the agent image's own user, which must be able to make its socket in the folder.
         $this->files->chmod($source, self::SHARED_FOLDER_MODE);
@@ -266,7 +277,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $provider = $this->providers->of($start->program);
         $missing = AccountRefused::loginMissing($accountId, $start->program);
         $account = Account::findById($accountId)->getOrThrow($missing);
+
         $account->assertProvider($provider);
+
         $loginSource = $this->logins->loginPathOf($account->id, $provider);
         $sessionsSource = $this->logins->sessionsPathOf($account->id);
 

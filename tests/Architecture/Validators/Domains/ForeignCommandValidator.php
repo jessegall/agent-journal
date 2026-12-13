@@ -60,6 +60,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
             }
 
             $names = array_map(self::shortNameOf(...), $foreign);
+
             $faults[] = "{$label}\t".implode(', ', $names);
         }
 

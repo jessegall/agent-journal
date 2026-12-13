@@ -32,6 +32,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
         $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))
@@ -48,6 +49,7 @@ final class HookControllerTest extends EngineTestCase
             'codex' => AppServerDriver::class,
         ] as $provider => $driver) {
             $token = self::TOKEN.$provider;
+
             $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: $driver, workingFolder: None::create()));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
@@ -69,6 +71,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_refused_hook_call_keeps_why_it_was_refused(): void
     {
         $this->actor();
+
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
         $tasks = $this->domain(TasksApi::class);
@@ -79,6 +82,7 @@ final class HookControllerTest extends EngineTestCase
         ])));
 
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();
 

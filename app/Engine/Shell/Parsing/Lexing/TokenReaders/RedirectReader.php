@@ -30,9 +30,12 @@ final readonly class RedirectReader implements TokenReader
         $start = $cursor->position();
         $descriptor = $this->descriptorAt($cursor);
         $digits = strspn($cursor->rest(), '0123456789');
+
         $cursor->advance($digits);
+
         $type = $this->typeAt($cursor)->get();
         $length = strlen($type->value);
+
         $cursor->advance($length);
 
         return RedirectToken::from([

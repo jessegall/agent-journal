@@ -26,6 +26,7 @@ final class CreateDraftTest extends EngineTestCase
     public function test_a_draft_waits_for_its_agent(): void
     {
         $actor = $this->actor();
+
         $this->recordEvents();
 
         $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), new Some($this->chatId($actor)), None::create()));
@@ -40,6 +41,7 @@ final class CreateDraftTest extends EngineTestCase
         $this->recordEvents();
 
         $this->actor();
+
         $draft = $this->dispatch(new CreateDraftCommand(self::data(self::SENTENCE), None::create(), None::create()));
 
         $this->assertSame(DialogDraftStatus::Refused, $draft->status);

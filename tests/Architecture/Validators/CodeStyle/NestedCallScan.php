@@ -189,6 +189,7 @@ final readonly class NestedCallScan extends CodeValidator
                 preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+
                 $this->assertSame(
                     ['PackageService:16', 'PackageService:21', 'PackageService:26', 'PackageService:31'],
                     $actual,

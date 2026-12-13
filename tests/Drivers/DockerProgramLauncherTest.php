@@ -20,11 +20,13 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void
     {
         $docker = $this->dockerMock();
+
         $start = new ProgramStartOptions(self::ACTOR, 'claude', [
             '--print',
             '--model',
             'haiku',
         ], '/projects/scratch', None::create(), ['JOURNAL_TOKEN' => 't1']);
+
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $launcher->start($start);
@@ -33,19 +35,27 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());
         $this->assertStringContainsString('@anthropic-ai/claude-code', (string) file_get_contents($docker->builtImages[0]->dockerfile()));
         $this->assertCount(1, $docker->startedContainers);
+
         $container = $docker->startedContainers[0];
+
         $this->assertSame('journal-agent-01jactoraaaaaaaaaaaaaaaaaa', $container->name);
         $this->assertSame(['sleep', 'infinity'], $container->command);
         $this->assertSame('/projects/scratch', $container->workingFolder);
         $this->assertSame(Mount::DRIVER_STDIO_FOLDER, $container->mounts[0]->target);
         $this->assertCount(2, $docker->execs);
+
         $turn = $docker->execs[1]['start'];
+
         $this->assertSame(['JOURNAL_TOKEN' => 't1'], $turn->environment);
+
         $provider = $turn->command[array_key_last($turn->command)];
         $turnPath = substr($provider, strrpos($provider, ' ') + 1, -strlen(',setsid'));
+
         $this->assertMatchesRegularExpression('#^/run/journal-driver/[0-9a-z]{26}$#', $turnPath);
+
         $turnFolder = $container->mounts[0]->source.substr($turnPath, strlen(Mount::DRIVER_STDIO_FOLDER));
         $argv = json_decode((string) file_get_contents($turnFolder.'/argv.json'), true);
+
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
     }
 
@@ -78,6 +88,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
 
         $builtFrom = basename(dirname($docker->builtImages[0]->dockerfile()));
+
         $this->assertSame($builtFrom, $docker->startedContainers[0]->labels['journal.image']);
     }
 
@@ -85,6 +96,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     {
         $docker = $this->dockerMock();
         $launcher = $this->app->make(DockerProgramLauncher::class);
+
         $launcher->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
 
         $launcher->stopAgentContainer(self::ACTOR);
@@ -96,6 +108,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_a_separate_session(): void
     {
         $docker = $this->dockerMock();
+
         $start = new ProgramStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', 'claude', [
             '--model',
             'haiku',
@@ -105,6 +118,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->make(DockerProgramLauncher::class)->startTerminal($start);
 
         $command = $docker->startedContainers[0]->command;
+
         $this->assertSame('EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr', end($command));
     }
 
@@ -114,7 +128,9 @@ final class DockerProgramLauncherTest extends EngineTestCase
     private function dockerMock(): SeenDocker
     {
         $docker = new SeenDocker();
+
         $this->app->instance(DockerService::class, $docker);
+
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
 
         return $docker;

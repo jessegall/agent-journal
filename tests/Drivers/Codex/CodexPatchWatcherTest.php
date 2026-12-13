@@ -31,6 +31,7 @@ final class CodexPatchWatcherTest extends EngineTestCase
             '*** Delete File: gone.md',
             '*** End Patch',
         ]);
+
         $call = new HookCall('PostToolUse', 'apply_patch', None::create(), ['tool_input' => ['command' => $patch]], ToolType::Write, None::create());
 
         $changes = new CodexPatchWatcher()->changesOf($call);

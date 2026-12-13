@@ -19,6 +19,7 @@ final class CreateQuestionTest extends EngineTestCase
     public function test_a_question_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::from([

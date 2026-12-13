@@ -87,10 +87,14 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
     public static function create(Actor $actor, CreateRuleData $data): self
     {
         $rule = new self();
+
         $rule->fillFromData($data);
+
         $rule->actor_id = $actor->getKey();
         $rule->number = NumberAllocator::of(self::class)->next();
+
         $rule->save();
+
         $rule->raise(new RuleCreated($rule->id, $rule->number));
 
         return $rule;
@@ -112,6 +116,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new RuleDeleted($this->id, $this->number));
 
         return $deleted;

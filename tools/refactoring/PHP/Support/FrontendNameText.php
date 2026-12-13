@@ -95,6 +95,7 @@ final class FrontendNameText
     {
         $masked = self::codeOnly($text, str_ends_with($path, '.vue'));
         $pattern = '/(?<![A-Za-z0-9_$])'.preg_quote($old, '/').'(?![A-Za-z0-9_$])/';
+
         preg_match_all($pattern, $masked, $found, PREG_OFFSET_CAPTURE);
 
         foreach (array_reverse($found[0]) as [, $offset]) {
@@ -137,7 +138,9 @@ final class FrontendNameText
 
         foreach ($this->scriptTexts() as $path => $text) {
             preg_match_all(FrontendLayout::IMPORT, $text, $found);
+
             $targets = array_map(fn (string $specifier) => $this->resolved($path, $specifier), $found[2]);
+
             $this->imports[$path] = array_values(array_filter($targets));
         }
 
@@ -243,6 +246,7 @@ final class FrontendNameText
     private function unaliased(string $specifier): string|null
     {
         $aliases = array_keys($this->aliasFolders());
+
         usort($aliases, fn (string $one, string $other) => strlen($other) <=> strlen($one));
 
         foreach ($aliases as $alias) {
@@ -285,17 +289,23 @@ final class FrontendNameText
                 $at = self::maskedString($text, $masked, $at);
             } elseif ($quote === '' && $char === '`') {
                 $quote = '`';
+
                 self::blank($masked, $at, 1);
+
                 $at++;
             } elseif ($quote === '`' && $pair === '${') {
                 self::blank($masked, $at, 2);
+
                 $braces[] = 1;
+
                 $quote = '';
                 $at += 2;
             } elseif ($quote === '`') {
                 $step = $char === '\\' ? 2 : 1;
                 $quote = $char === '`' ? '' : '`';
+
                 self::blank($masked, $at, $step);
+
                 $at += $step;
             } else {
                 [$quote, $braces] = self::bracesAfter($char, $braces);
@@ -322,6 +332,7 @@ final class FrontendNameText
         }
 
         $last = array_key_last($braces);
+
         $braces[$last] += match ($char) {
             '{' => 1,
             '}' => -1,
@@ -375,6 +386,7 @@ final class FrontendNameText
 
         $close = strpos($text, '-->', $start);
         $stop = $close === false ? $end : $close + 3;
+
         self::blank($masked, $start, $stop - $start);
 
         return $stop;
@@ -384,6 +396,7 @@ final class FrontendNameText
     {
         $close = strpos($text, $end, $at);
         $stop = $close === false ? strlen($text) : $close + ($isIncluded ? strlen($end) : 0);
+
         self::blank($masked, $at, $stop - $at);
 
         return $stop;
@@ -403,6 +416,7 @@ final class FrontendNameText
         }
 
         $stop = min($end + 1, $length);
+
         self::blank($masked, $at, $stop - $at);
 
         return $stop;

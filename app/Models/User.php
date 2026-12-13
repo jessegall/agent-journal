@@ -73,12 +73,15 @@ final class User extends Auth\User implements Actor, EventRaiser
     public static function createFirst(string $firstName, string $lastName, string $email, string $password): self
     {
         $user = new self();
+
         $user->first_name = $firstName;
         $user->last_name = $lastName;
         $user->name = trim("{$firstName} {$lastName}");
         $user->email = $email;
         $user->password = $password;
+
         $user->save();
+
         $user->raise(new UserCreated($user->getKey()));
 
         return $user;
@@ -92,7 +95,9 @@ final class User extends Auth\User implements Actor, EventRaiser
     public function confirmTwoStep(): void
     {
         $this->two_factor_confirmed_at = Carbon::now()->toImmutable();
+
         $this->save();
+
         $this->raise(new UserUpdated($this->getKey()));
     }
 

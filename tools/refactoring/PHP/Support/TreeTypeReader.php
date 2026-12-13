@@ -45,13 +45,16 @@ final class TreeTypeReader
     {
         $finder = new NodeFinder();
         $statements = $method->stmts ?? [];
+
         $assigns = $finder->find($statements, static fn (Node $node): bool => $node instanceof Expr\Assign
             && self::isVariableNamed($node->var, $name));
+
         $bindings = $finder->find($statements, static fn (Node $node): bool => self::bindsVariable($node, $name));
         $types = [];
 
         foreach ($assigns as $assign) {
             $isBefore = $assign->getEndFilePos() < $at->getStartFilePos();
+
             $types[] = $isBefore ? self::valueTypeOf($assign->expr, $class) : null;
         }
 
@@ -174,6 +177,7 @@ final class TreeTypeReader
     public static function methodTypeOf(Expr\MethodCall|Expr\StaticCall $call, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         $receiver = $call instanceof Expr\MethodCall ? $call->var : $call->class;
+
         $isLocal = $receiver instanceof Expr\Variable ? $receiver->name === 'this' : $receiver instanceof Name && in_array($receiver->toLowerString(), [
             'self',
             'static',

@@ -90,6 +90,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
                 $fixture = base_path('tests/Fixtures/InboxOwnership/InboxName.php');
 
                 $actual = CodeValidatorRegistry::findingsByFile(InboxOwnershipScan::class, [$fixture]);
+
                 $this->assertSame(
                     [$fixture => [9, 11]],
                     $actual,

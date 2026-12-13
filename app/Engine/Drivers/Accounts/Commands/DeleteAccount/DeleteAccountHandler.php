@@ -20,6 +20,7 @@ final readonly class DeleteAccountHandler extends CommandHandler
     public function handle(DeleteAccountCommand $command, Account $account): void
     {
         $account->delete();
+
         $this->logins->erase($command->accountId, $account->provider);
     }
 }

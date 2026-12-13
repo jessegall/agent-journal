@@ -22,6 +22,7 @@ final readonly class SignOutController
     public function __invoke(Request $request): RedirectResponse
     {
         $this->guard->logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

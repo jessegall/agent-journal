@@ -50,10 +50,12 @@ final readonly class PageTabsValidator extends CodeValidator
         }
 
         self::regexMatchAll(self::PAGE_TABS, $file->code, $tabs, PREG_OFFSET_CAPTURE);
+
         $findings = [];
 
         foreach ($tabs[0] as [, $offset]) {
             $line = substr_count(substr($file->code, 0, $offset), "\n") + 1;
+
             $findings[] = substr($file->path, strlen(base_path()) + 1).":{$line}";
         }
 

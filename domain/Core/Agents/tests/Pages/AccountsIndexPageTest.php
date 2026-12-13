@@ -18,6 +18,7 @@ final class AccountsIndexPageTest extends EngineTestCase
     public function test_the_accounts_show_with_their_provider_and_the_add_account_action(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
         $actorId = $this->actor()->getKey();
 
         $data = CreateAccountData::from([

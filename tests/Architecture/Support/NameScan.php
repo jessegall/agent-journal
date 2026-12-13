@@ -44,6 +44,7 @@ final class NameScan
                 $line = $item->getStartLine();
                 $name = $item->name->toString();
                 $type = NameType::forImportType($import->type);
+
                 $uses[] = new NameUse(
                     $file->path,
                     $line,
@@ -71,6 +72,7 @@ final class NameScan
                 $line = $item->getStartLine();
                 $toString = $name->toString();
                 $forImportType = NameType::forImportType($type);
+
                 $uses[] = new NameUse(
                     $file->path,
                     $line,

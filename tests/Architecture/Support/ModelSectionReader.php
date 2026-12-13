@@ -234,6 +234,7 @@ final class ModelSectionReader
     private static function isModelAssertion(Node\Stmt $statement): bool
     {
         $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
+
         $isAssertCall = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable
             || $call instanceof StaticCall && $call->class instanceof Name && in_array($call->class->toLowerString(), [
                 'self',
@@ -264,6 +265,7 @@ final class ModelSectionReader
     {
         $assign = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
         $read = $assign instanceof Node\Expr\Assign ? $assign->expr : null;
+
         $isRecordRead = $read instanceof MethodCall && $read->name instanceof Identifier
             && in_array($read->name->toString(), ['first', 'find'], true);
 
@@ -283,8 +285,10 @@ final class ModelSectionReader
             self::assertedArgumentsOf($statement),
             fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\Variable && $argument->value->name === $variable,
         );
+
         $throws = $statement instanceof Node\Stmt\If_
             && array_any($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Expression && $node->expr instanceof Node\Expr\Throw_);
+
         $compared = $throws && new NodeFinder()->findFirst([$statement->cond], fn (Node $node) => $node instanceof Node\Expr\BinaryOp\Identical
             && ($node->left instanceof Node\Expr\Variable && $node->left->name === $variable || $node->right instanceof Node\Expr\Variable && $node->right->name === $variable)
             && ($node->left instanceof Node\Expr\ConstFetch || $node->right instanceof Node\Expr\ConstFetch)) !== null;
@@ -308,8 +312,10 @@ final class ModelSectionReader
 
             foreach (str_starts_with($name, 'assert') ? $method->params : [] as $parameter) {
                 $types = $parameter->type instanceof UnionType ? $parameter->type->types : [$parameter->type];
+
                 $isNullable = $parameter->type instanceof NullableType
                     || array_any($types, fn ($type) => $type instanceof Identifier && $type->toLowerString() === 'null');
+
                 $inner = $parameter->type instanceof NullableType ? [$parameter->type->type] : $types;
                 $takesModel = array_any($inner, fn ($type) => $type instanceof Name);
 
@@ -343,9 +349,11 @@ final class ModelSectionReader
 
                 $isBinding = $statement instanceof Node\Stmt\Expression && $statement->expr instanceof Node\Expr\Assign
                     && $statement->expr->var instanceof Node\Expr\Variable && $statement->expr->var->name !== 'this';
+
                 // A leave-early guard (if (...) { return ...; }) decides that nothing is to be done, which is no work.
                 $isGuard = $statement instanceof Node\Stmt\If_ && $statement->else === null && $statement->elseifs === []
                     && array_all($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Return_);
+
                 $hasWorked = $hasWorked || ! self::isModelAssertion($statement) && ! $isBinding && ! $isGuard || $validatesACall;
             }
         }
@@ -364,6 +372,7 @@ final class ModelSectionReader
 
         $isBatch = new NodeFinder()->findFirst($method->stmts ?? [], fn (Node $node) => $node instanceof StaticCall
             && $node->name instanceof Identifier && $node->name->toString() === 'insertRecords') !== null;
+
         $givesIds = $method->returnType instanceof Identifier && $method->returnType->toString() === 'array';
 
         if ($isBatch && ! $givesIds) {
@@ -575,6 +584,7 @@ final class ModelSectionReader
             }
 
             $body = substr($source, self::startOf($method), $method->getEndFilePos() + 1 - self::startOf($method));
+
             $sections[self::placedSection($marked, $method, $body)][] = self::textOf($source, $method);
         }
 

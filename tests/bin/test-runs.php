@@ -31,6 +31,7 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
 
     if (! is_resource($process)) {
         fwrite(STDERR, 'Could not start: '.implode(' ', $command)."\n");
+
         exit(2);
     }
 
@@ -57,6 +58,7 @@ function configurationFor(string $root, array $paths): string
                 ? "            <file>{$root}/{$path}</file>\n"
                 : "            <directory>{$root}/{$path}</directory>\n", $paths),
         );
+
         $configuration = (string) preg_replace(
             '#<testsuites>.*</testsuites>#s',
             <<<TEXT
@@ -67,6 +69,7 @@ function configurationFor(string $root, array $paths): string
             TEXT,
             $configuration,
         );
+
         // The paths are the whole run: the default suites phpunit.xml names would leave the Affected suite out.
         $configuration = (string) preg_replace('# defaultTestSuite="[^"]*"#', '', $configuration);
     }
@@ -90,8 +93,10 @@ function configurationFor(string $root, array $paths): string
         ],
         $configuration,
     );
+
     $configuration = str_replace('<directory>domain/', "<directory>{$root}/domain/", $configuration);
     $path = tempnam(sys_get_temp_dir(), 'affected-phpunit-').'.xml';
+
     file_put_contents($path, $configuration);
 
     return $path;
@@ -110,27 +115,34 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
     $database = str_starts_with($named, 'journal_hooks_test') ? $named : 'journal_hooks_test';
     $template = "{$database}_template";
     $server = holdRunDatabases($root, $database);
+
     dropDatabasesOfRemovedWorktrees($server, $root, $database);
+
     $digest = run(['php', 'tests/bin/migration-fingerprint.php'], $environment, $root, true);
+
     $stored = $server->prepare(
         "select shobj_description(oid, 'pg_database') from pg_database where datname = ?",
     );
+
     $stored->execute([$template]);
 
     if ($stored->fetchColumn() !== $digest) {
         $server->exec(sprintf('drop database if exists "%s" with (force)', $template));
         $server->exec(sprintf('create database "%s"', $template));
+
         run(
             ['php', 'artisan', 'migrate:fresh', '--force'],
             [...$environment, 'DB_DATABASE' => $template],
             $root,
             true,
         );
+
         $server->exec(sprintf('comment on database "%s" is %s', $template, $server->quote($digest)));
     }
 
     foreach (range(1, $processes) as $token) {
         $worker = "{$database}_test_{$token}";
+
         $server->exec(sprintf('drop database if exists "%s" with (force)', $worker));
         $server->exec(sprintf('create database "%s" template "%s"', $worker, $template));
         $server->exec(sprintf('comment on database "%s" is %s', $worker, $server->quote($digest)));
@@ -147,9 +159,11 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
 function holdRunDatabases(string $root, string $database): PDO
 {
     $server = testServer($root);
+
     $server->exec('set tcp_keepalives_idle = 10');
     $server->exec('set tcp_keepalives_interval = 5');
     $server->exec('set tcp_keepalives_count = 3');
+
     $server->prepare('select pg_advisory_lock(hashtext(?))')->execute([$database]);
 
     return $server;
@@ -163,15 +177,20 @@ function dropDatabasesOfRemovedWorktrees(PDO $server, string $root, string $runn
 {
     $marker = strpos($root, '/.journal/worktrees/');
     $project = $marker === false ? $root : substr($root, 0, $marker);
+
     $kept = array_map(
         fn (string $folder) => worktreeDatabaseOf(basename($folder)),
         glob("{$project}/.journal/worktrees/*/*", GLOB_ONLYDIR) ?: [],
     );
+
     $kept[] = worktreeDatabaseOf('main');
     $kept[] = $running;
+
     $pattern = '^journal_hooks_test_wt_[a-z0-9]+(_template|_test_[0-9]+)?$';
     $names = $server->prepare('select datname from pg_database where datname ~ ?');
+
     $names->execute([$pattern]);
+
     $removed = [];
 
     foreach ($names->fetchAll(PDO::FETCH_COLUMN) as $name) {
@@ -184,6 +203,7 @@ function dropDatabasesOfRemovedWorktrees(PDO $server, string $root, string $runn
 
     foreach ($removed as $base => $databases) {
         $held = $server->prepare('select pg_try_advisory_lock(hashtext(?))');
+
         $held->execute([$base]);
 
         if ($held->fetchColumn() !== true) {
@@ -259,6 +279,7 @@ function testCount(string $root, array $paths, string|null $filter = null): int
 
     foreach (testFilesOf($root, $paths) as $file) {
         preg_match_all('/function (test_\w+)\(/', (string) file_get_contents($file), $methods);
+
         $kept = array_filter($methods[1], fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1);
         $count += count($kept);
     }

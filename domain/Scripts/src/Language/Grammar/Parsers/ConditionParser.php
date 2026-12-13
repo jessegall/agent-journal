@@ -73,6 +73,7 @@ final readonly class ConditionParser
         }
 
         $condition = $this->alternatives($cursor);
+
         $cursor->expect(')', 'Expected ).');
 
         return $condition;

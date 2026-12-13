@@ -183,6 +183,7 @@ final readonly class ComparedValueScan extends CodeValidator
 
                 foreach (['Claude', 'Codex'] as $program) {
                     $folder = base_path("app/Drivers/{$program}");
+
                     $namespaces["App\\Drivers\\{$program}"] = $folder;
 
                     foreach (ParsedFile::filesMatching("{$folder}/*.php") as $file) {

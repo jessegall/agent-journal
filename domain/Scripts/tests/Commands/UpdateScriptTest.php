@@ -27,7 +27,9 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $script = $this->script();
+
         $this->recordEvents();
+
         $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
 
         $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
@@ -53,7 +55,9 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $typedData = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
+
         $this->dispatch(new UpdateScriptCommand($script->id, $typedData));
+
         $dataData = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
 
         $this->dispatch(new UpdateScriptCommand($script->id, $dataData));

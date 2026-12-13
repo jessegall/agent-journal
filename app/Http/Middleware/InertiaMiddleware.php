@@ -42,6 +42,7 @@ final class InertiaMiddleware extends Middleware
         }
 
         $this->inertia->share(AppContextData::from([]));
+
         $domainProps = $this->domainProps();
 
         return [

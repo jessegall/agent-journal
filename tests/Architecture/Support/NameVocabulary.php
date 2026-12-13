@@ -53,6 +53,7 @@ final readonly class NameVocabulary
         }
 
         $words = array_map(fn (array $set) => array_map('strval', array_keys($set)), get_object_vars($this));
+
         file_put_contents($path, json_encode($words, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n");
     }
 }

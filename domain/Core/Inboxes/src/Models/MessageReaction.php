@@ -53,9 +53,11 @@ final class MessageReaction extends ChildModel
     public static function create(Message $message, Actor $actor, Reaction $reaction): self
     {
         $given = new self();
+
         $given->message_id = $message->id;
         $given->actor_id = $actor->getKey();
         $given->reaction = $reaction;
+
         $given->save();
 
         return $given;

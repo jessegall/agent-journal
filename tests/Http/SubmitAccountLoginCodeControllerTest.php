@@ -21,11 +21,15 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
     public function test_the_pasted_code_reaches_the_waiting_login(): void
     {
         Queue::fake();
+
         $root = storage_path('framework/testing/accounts-'.uniqid());
+
         config(['journal.accounts.root' => $root]);
+
         $authenticatedActorId = $this->actor()->getKey();
         $login = $this->dispatch(new StartAccountLoginCommand(new StartAccountLoginData(new ClaudeAccountProvider())));
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
+
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $this->from('/agents')->post("/accounts/logins/{$login->id}/code", ['code' => 'fake-code'])->assertRedirect('/agents');

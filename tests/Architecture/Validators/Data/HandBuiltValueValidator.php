@@ -109,6 +109,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
         foreach ($facts as $fact) {
             if ($fact['type'] === 'class') {
                 $parents[$fact['name']] = $fact['parent'];
+
                 $buildable[$fact['name']] = $fact['isBuildable'];
             } else {
                 $news[] = $fact;
@@ -166,6 +167,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
 
             if ($isNamed && ! $spreads && ! $new->isFirstClassCallable()) {
                 $name = $new->class->getAttribute('resolvedName', $new->class)->toString();
+
                 $facts[] = ['type' => 'new', 'name' => $name, 'within' => self::classAround($new), 'location' => "{$path}:{$new->getStartLine()}"];
             }
         }

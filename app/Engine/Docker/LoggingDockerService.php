@@ -157,7 +157,9 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     {
         $log = $this->logs->channel('docker');
         $started = hrtime(true);
+
         $log->info("{$operation} started", ['subject' => $subject]);
+
         $returned = $call();
 
         $log->info("{$operation} done", [

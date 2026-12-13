@@ -99,6 +99,7 @@ final readonly class DataExitValidator extends CodeValidator
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);
+
                 $returns[$shape['type']] = $shape['returns'];
 
                 if ($shape['parent'] !== null) {
@@ -133,6 +134,7 @@ final readonly class DataExitValidator extends CodeValidator
                 ! isset($reached[$type]) => 'Dto',
                 default => 'Data',
             };
+
             $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
         }
 
@@ -155,6 +157,7 @@ final readonly class DataExitValidator extends CodeValidator
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
                 $holds[$type] = [...$fields, $parent];
+
                 $pending[] = $type;
             }
         }
@@ -200,6 +203,7 @@ final readonly class DataExitValidator extends CodeValidator
             }
 
             [$class, $method] = explode('::', substr($type, strlen(DataExitScan::CALL_MARK)));
+
             array_push($resolved, ...($returns[$class][$method] ?? []));
         }
 
@@ -226,6 +230,7 @@ final readonly class DataExitValidator extends CodeValidator
             }
 
             $reached[$type] = true;
+
             array_push($pending, ...($holds[$type] ?? []));
         }
 

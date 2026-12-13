@@ -50,7 +50,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     public function start(string $loginId, AccountProvider $provider): string
     {
         $image = $this->images->imageFor($provider);
+
         $this->docker->buildImage($image);
+
         $start = $this->containerStartOf($loginId, $provider, $image->name());
 
         return $this->docker->startContainer($start)->id;
@@ -88,6 +90,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         }
 
         $this->docker->removeContainer($containerId);
+
         $this->files->deleteDirectory($this->folderOf($loginId));
 
         return $login;
@@ -128,6 +131,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     private function makeSharedFolder(string $folder): string
     {
         $this->files->ensureDirectoryExists($folder);
+
         $this->files->chmod($folder, self::SHARED_FOLDER_MODE);
 
         return $folder;

@@ -16,9 +16,11 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->foreignUlid('document_id')->constrained('documents')->cascadeOnDelete();
             $table->unsignedInteger('number');
+
             $table->string('actor_id', 64);
             $table->string('title', 200);
             $table->string('abstract', 400);
+
             $table->text('body');
             $table->timestampTz('created_at');
             $table->unique(['document_id', 'number']);

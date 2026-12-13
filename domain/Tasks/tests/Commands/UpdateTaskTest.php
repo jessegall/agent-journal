@@ -23,6 +23,7 @@ final class UpdateTaskTest extends EngineTestCase
     public function test_the_segments_given_change_and_the_rest_stays(): void
     {
         $task = $this->task();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started])));

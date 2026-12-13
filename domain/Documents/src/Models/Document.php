@@ -100,9 +100,12 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public static function create(Actor $actor, CreateDocumentData $data): self
     {
         $document = new self();
+
         $document->fillFromData($data);
+
         $document->actor_id = $actor->getKey();
         $document->number = NumberAllocator::of(self::class)->next();
+
         $document->save();
         $document->createRevision($actor);
         $document->raise(new DocumentCreated($document->id, $document->number));
@@ -118,7 +121,9 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public function updateWith(Actor $actor, UpdateDocumentData $data): void
     {
         $this->fillFromData($data, $this->assertCanSet(...));
+
         $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
+
         $this->save();
 
         if ($isTextChanged) {
@@ -132,6 +137,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new DocumentDeleted($this->id, $this->number));
 
         return $deleted;

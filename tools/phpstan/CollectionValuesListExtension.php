@@ -53,6 +53,7 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
     public function getTypeFromMethodCall(MethodReflection $methodReflection, MethodCall $methodCall, Scope $scope): Type|null
     {
         $values = $methodCall->var;
+
         $isAfterValues = $values instanceof MethodCall
             && $values->name instanceof Identifier
             && $values->name->name === 'values';

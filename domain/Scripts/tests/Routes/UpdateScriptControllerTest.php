@@ -52,6 +52,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
     public function test_a_script_that_does_not_read_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $script = $this->script();
 
         $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['name' => 'Review', 'source' => 'ON'])

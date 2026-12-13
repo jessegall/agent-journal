@@ -35,7 +35,9 @@ final readonly class ShapeClassificationLoader
     public function load(): void
     {
         $this->schema->createDatabaseIfMissing();
+
         $lock = $this->cache->lock(self::class, self::LOAD_SECONDS_LIMIT);
+
         $lock->block(self::LOAD_SECONDS_LIMIT, $this->loadWhenChanged(...));
     }
 
@@ -53,8 +55,10 @@ final readonly class ShapeClassificationLoader
         }
 
         $this->schema->rebuild();
+
         $this->embeddings->run();
         $this->classifications->run();
+
         $this->schema->storeFingerprint($fingerprint);
     }
 

@@ -41,8 +41,10 @@ return new class extends Migration
 
         Schema::create('plan_phase_tasks', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->foreignUlid('plan_id')->constrained('plans')->cascadeOnDelete();
             $table->foreignUlid('phase_id')->constrained('plan_phases')->cascadeOnDelete();
+
             $table->string('task_id', 26);
             $table->unsignedInteger('position');
             $table->timestampsTz();

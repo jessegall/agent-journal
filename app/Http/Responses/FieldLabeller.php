@@ -35,6 +35,7 @@ final readonly class FieldLabeller
         }
 
         $names = self::labelsByPath($refused, $labels);
+
         $validator->addCustomAttributes($names)->passes();
 
         return new ValidationException($validator, $refused->response, $refused->errorBag);

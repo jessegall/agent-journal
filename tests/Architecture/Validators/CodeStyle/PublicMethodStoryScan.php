@@ -515,7 +515,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             public function test_a_nested_call_a_spread_call_a_ternary_between_calls_and_a_long_method_are_listed_and_a_story_and_private_steps_are_not(): void
             {
                 $faults = $this->faultsIn([base_path(self::FIXTURE)]);
+
                 preg_match_all('#PublicMethodStories/(\w+)\.php:(\d+)\t(\w+)#', implode("\n", $faults), $found, PREG_SET_ORDER);
+
                 $locations = array_map($this->locationOf(...), $found);
 
                 $this->assertSame([
@@ -542,6 +544,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             {
                 $long = array_diff($faults, array_filter($faults, self::isShortMethodFault(...)));
                 $methods = array_map(self::methodOf(...), $long);
+
                 sort($methods);
 
                 return array_count_values($methods);

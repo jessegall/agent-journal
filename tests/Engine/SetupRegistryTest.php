@@ -86,6 +86,7 @@ final class SetupRegistryTest extends EngineTestCase
     {
         $request = Request::create('/');
         $route = new Route('GET', '/', static fn (): null => null)->name($name);
+
         $request->setRouteResolver(static fn (): Route => $route);
 
         return $setups->positionOf($request);

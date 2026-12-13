@@ -170,6 +170,7 @@ final readonly class ComponentDrafter
 
             if ($isSame && ! $attribute->isDirective() && ! $attribute->isListener() && $attribute->name !== 'key') {
                 $kept[] = $attribute->written();
+
                 $moved[] = $attribute->name;
 
                 continue;
@@ -180,8 +181,11 @@ final readonly class ComponentDrafter
 
             if ($isProperty) {
                 $value = $this->propertyOf($attribute, $roots) ?? throw MarkupLeft::because("not every place gives {$attribute->name}");
+
                 $kept[] = ":{$attribute->plainName()}=\"{$draft->nextValueMark()}\"";
+
                 $draft = $draft->withValue($value, SourceEdit::inserting($first->start, ''));
+
                 $moved[] = $attribute->name;
             }
         }
@@ -236,6 +240,7 @@ final readonly class ComponentDrafter
     {
         $first = $elements[0];
         $tags = array_unique(array_map(static fn (VueElement $element): string => $element->tag, $elements));
+
         $isMovable = static fn (VueElement $element): bool => ! $element->isControlled()
             && ! in_array($element->tag, ['template', 'slot', 'component'], true);
 
@@ -279,6 +284,7 @@ final readonly class ComponentDrafter
         }
 
         $names = array_values(array_diff($names, ['class']));
+
         sort($names);
 
         return $names;
@@ -305,6 +311,7 @@ final readonly class ComponentDrafter
 
         foreach ($elements as $element) {
             $classes = array_diff(StyleClassReader::split($element->attribute('class')->value ?? ''), $shared);
+
             $given[] = $classes === [] ? null : new VueAttribute('class', implode(' ', $classes), 0, 0);
         }
 
@@ -342,6 +349,7 @@ final readonly class ComponentDrafter
         }
 
         $mark = $draft->nextValueMark();
+
         $value = $attribute->isListener()
             ? $this->eventOf($attribute, $elements)
             : $this->propertyOf($attribute, $elements);
@@ -379,6 +387,7 @@ final readonly class ComponentDrafter
 
         foreach ($elements as $element) {
             $listener = $element->attribute($attribute->name);
+
             $given[] = $listener === null ? null : new VueAttribute("@{$event}", $listener->value, 0, 0);
         }
 
@@ -419,6 +428,7 @@ final readonly class ComponentDrafter
         $property = self::camel((string) preg_replace('/^aria-/', '', $name));
         $word = self::wordOf($elements[0]);
         $isNamed = $property === 'name' && $elements[0]->isComponent();
+
         $names = $isNamed ? [
             $word,
             "{$word}Name",
@@ -495,8 +505,10 @@ final readonly class ComponentDrafter
     private function withUnequalContent(array $elements, array $contents, ComponentDraft $draft): ComponentDraft
     {
         $least = min(array_map(count(...), $contents));
+
         $hasTextBeside = static fn (array $content): bool => count($content) > 1
             && array_any($content, static fn (VueElement|VueText $node): bool => $node instanceof VueText);
+
         $start = 0;
 
         while ($start < $least && ! array_any($contents, $hasTextBeside)) {
@@ -514,6 +526,7 @@ final readonly class ComponentDrafter
 
         foreach ($contents as $position => $content) {
             $rest = array_slice($content, $start);
+
             $ranges[] = $rest === []
                 ? [
                     $elements[$position]->closeStart,
@@ -575,6 +588,7 @@ final readonly class ComponentDrafter
 
         foreach ($drafted->values as $position => $value) {
             $isText = $position >= $known && $value->names[0] === 'text' && $name !== null;
+
             $values[] = $isText ? new ComponentValue($value->role, [
                 $name,
                 ...$value->names,
@@ -643,6 +657,7 @@ final readonly class ComponentDrafter
 
         foreach ($given as $value) {
             $isPath = preg_match('/^[\w$?.]*?([A-Za-z]\w*)$/', $value->value ?? '', $match) === 1;
+
             $names[] = $isPath ? $match[1] : null;
         }
 
@@ -677,6 +692,7 @@ final readonly class ComponentDrafter
 
         foreach (array_merge(...$filled) as $node) {
             $isComponent = $node instanceof VueElement && $node->isComponent();
+
             $names[] = $isComponent ? strtolower((string) preg_replace('/^.*(?=[A-Z])/', '', $node->tag)) : null;
         }
 
@@ -724,6 +740,7 @@ final readonly class ComponentDrafter
             $before = $content[$index];
             $between = $this->occurrences[$position]->source($this->rangeOf($before, $before)[1], $this->rangeOf($node, $node)[0]);
             $isBesideText = $before instanceof VueText || $node instanceof VueText;
+
             $spaces[] = $between !== '' && ($isBesideText || ! str_contains($between, "\n"));
         }
 
@@ -742,10 +759,12 @@ final readonly class ComponentDrafter
 
         foreach ($elements as $position => $element) {
             $source = $this->occurrences[$position]->source($element->openEnd, $element->closeStart);
+
             $sources[] = trim((string) preg_replace('/\s+/', ' ', $source));
         }
 
         $attributes = array_merge([], ...array_map(static fn (VueElement $inner): array => $inner->attributes, array_slice($elements[0]->withDescendants(), 1)));
+
         $isPlain = static fn (VueAttribute $attribute): bool => self::isFixed($attribute) && ! $attribute->isListener()
             && ! in_array($attribute->name, ['id', 'ref'], true);
 
@@ -847,8 +866,10 @@ final readonly class ComponentDrafter
 
         $property = self::camel($name);
         $code = $this->codeOfComponent($element->tag);
+
         $isDeclared = preg_match('/defineProps<\{(.*?)\}>/s', $code, $properties) === 1
             && preg_match("/(?:^|[;{\\s]){$property}\\??:\\s*([^;]+?)\\s*(?:;|$)/", trim($properties[1]), $type) === 1;
+
         $isPlain = $isDeclared && preg_match('/^(?:string|number|boolean|undefined|"[^"]*"|\||\s)+$/', $type[1]) === 1;
 
         if ($isPlain) {

@@ -24,8 +24,10 @@ final class Book extends ChildModel
     public static function create(Box $box, string $title): self
     {
         $book = new self();
+
         $book->box_id = $box->id;
         $book->title = $title;
+
         $book->save();
 
         return $book;

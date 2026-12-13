@@ -28,6 +28,7 @@ final readonly class StandInServer
     {
         $port = self::freePort();
         $process = new Process(['php', '-S', "127.0.0.1:{$port}", $router], null, $environment);
+
         $process->start();
 
         for ($try = 0; $try < self::TRIES && ! self::isListening($port); $try++) {
@@ -65,6 +66,7 @@ final readonly class StandInServer
         }
 
         $name = (string) stream_socket_get_name($socket, false);
+
         fclose($socket);
 
         return (int) substr($name, strrpos($name, ':') + 1);

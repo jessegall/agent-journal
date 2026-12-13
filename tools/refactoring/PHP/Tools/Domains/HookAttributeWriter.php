@@ -46,6 +46,7 @@ final class HookAttributeWriter extends RefactorTool
             foreach ($unmarked as [$method, $case]) {
                 $type = new ClassConstFetch(new Name('HookType'), $case);
                 $attribute = new Attribute(new Name('Hook'), [new Arg($type)]);
+
                 $method->attrGroups[] = new AttributeGroup([$attribute]);
             }
 
@@ -61,6 +62,7 @@ final class HookAttributeWriter extends RefactorTool
 
             if ($unmarked !== []) {
                 $file->importAll([Hook::class, HookType::class]);
+
                 $file->markChanged();
             }
         }

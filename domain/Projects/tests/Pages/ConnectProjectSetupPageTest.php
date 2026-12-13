@@ -33,7 +33,9 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
     public function test_without_integrations_only_the_folder_is_offered(): void
     {
         $this->actor();
+
         $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class));
+
         $this->app->instance(DomainRegistry::class, $domains);
 
         $this->get('/setup/connect')->assertInertia(fn (AssertableInertia $page) => $page

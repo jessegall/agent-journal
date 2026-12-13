@@ -28,6 +28,7 @@ final readonly class FinishBackgroundProcess
         foreach ($running as $process) {
             $output = $this->launcher->outputOf($process->actor_id, $process->id);
             $data = FinishProcessData::from(['output' => $output, 'exitCode' => $stopped->exitCode]);
+
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
     }

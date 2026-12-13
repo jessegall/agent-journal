@@ -142,6 +142,7 @@ final readonly class IfQuestionScope
     {
         $condition = $guard->cond;
         $first = $guard->stmts[0] ?? null;
+
         $exits = $first instanceof Stmt\Return_
             || ($first instanceof Stmt\Expression && $first->expr instanceof Expr\Throw_);
 

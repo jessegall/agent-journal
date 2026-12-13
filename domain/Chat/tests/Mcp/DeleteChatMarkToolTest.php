@@ -22,7 +22,9 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
+
         $this->actor();
+
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Done]), None::create()));
 
         JournalServer::tool(DeleteChatMarkTool::class, ['mark' => $mark->id])->assertHasNoErrors();

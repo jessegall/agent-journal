@@ -19,6 +19,7 @@ final class CreateRuleTest extends EngineTestCase
     public function test_a_rule_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::from(['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])));
@@ -32,6 +33,7 @@ final class CreateRuleTest extends EngineTestCase
     public function test_a_blank_text_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateRuleCommand(CreateRuleData::from(['text' => '  ']));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);

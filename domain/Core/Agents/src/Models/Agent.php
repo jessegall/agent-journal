@@ -124,7 +124,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         self::assertActorFree($actor);
 
         $agent = new self();
+
         $agent->fillFromData($data);
+
         $agent->actor_id = $actor->getKey();
         $agent->account_id = $accountId;
         $agent->project_id = $projectId;
@@ -135,6 +137,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         }
 
         $agent->save();
+
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
         return $agent;
@@ -154,6 +157,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         }
 
         $this->save();
+
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 
@@ -167,7 +171,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         $this->driver = $account->provider->agentDriver();
         $this->model = $model;
         $this->effort = $effort;
+
         $this->save();
+
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 
@@ -177,7 +183,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     public function moveTo(Account $account): void
     {
         $this->account_id = $account->id;
+
         $this->save();
+
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 
@@ -188,6 +196,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number));
 
         return $deleted;

@@ -32,6 +32,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
             '/run/journal-driver/processes',
             self::COMMAND,
         ], $this->lastExec()->command);
+
         $this->assertSame([DriverStartOptions::TOKEN_VARIABLE => 'process-token'], $this->lastExec()->environment);
         $this->assertNull($this->lastExec()->workingFolder);
     }
@@ -60,9 +61,11 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
     public function test_the_output_is_what_the_process_printed_so_far(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
 
         $before = $this->launcher()->outputOf($process->actorId, $process->id);
+
         $this->writeOutput($process, self::PRINTED);
 
         $this->assertSame('', $before);

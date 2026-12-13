@@ -78,11 +78,14 @@ final class AuthenticatedActorMover extends RefactorTool
 
         if (! in_array('AuthenticatedCommand', $implemented, true)) {
             $class->implements[] = new Name('AuthenticatedCommand');
+
             $file->import(AuthenticatedCommand::class);
         }
 
         array_unshift($class->stmts, new TraitUse([new Name('HasAuthenticatedActor')]));
+
         $file->import(HasAuthenticatedActor::class);
+
         $file->markChanged();
     }
 

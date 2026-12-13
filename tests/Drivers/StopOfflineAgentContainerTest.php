@@ -27,6 +27,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     public function test_an_agent_that_goes_offline_has_its_container_stopped(): void
     {
         $docker = $this->seenDocker();
+
         $this->agentWithContainer();
 
         $this->travel(16)->minutes();
@@ -42,10 +43,13 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $segments = $this->startCommandOf($actorId);
 
         $this->travel(16)->minutes();
+
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+
         $removedWhileRunning = $docker->removedContainers;
 
         $segments->stop(self::SEGMENT, Carbon::now()->getTimestamp(), 0);
+
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
         $this->assertSame([], $removedWhileRunning);
@@ -56,6 +60,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     {
         $docker = $this->seenDocker();
         $actorId = $this->actor()->getKey();
+
         $this->startCommandOf($actorId);
         $this->travel(1)->minutes();
         $this->startContainerOf($actorId);
@@ -69,8 +74,10 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     private function seenDocker(): SeenDocker
     {
         $docker = new SeenDocker();
+
         $this->app->instance(DockerService::class, $docker);
         $this->app->instance(ProgramLauncher::class, $this->app->make(DockerProgramLauncher::class));
+
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
 
         return $docker;
@@ -79,6 +86,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     private function agentWithContainer(): string
     {
         $actorId = $this->actor()->getKey();
+
         $this->startContainerOf($actorId);
 
         return $actorId;
@@ -87,15 +95,20 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     private function startContainerOf(string $actorId): void
     {
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
+
         $this->app->make(ProgramLauncher::class)->start($start);
+
         $this->dispatch(new RecordActorPresenceCommand($actorId));
     }
 
     private function startCommandOf(string $actorId): ShellSegmentCache
     {
         $wrapped = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test'])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $wrapped));
+
         $segments = $this->app->make(ShellSegmentCache::class);
+
         $segments->start(self::SEGMENT, Carbon::now()->getTimestamp());
 
         return $segments;

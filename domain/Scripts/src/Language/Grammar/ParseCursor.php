@@ -49,10 +49,12 @@ final class ParseCursor extends TokenCursor
     public function statements(): array
     {
         $statements = [];
+
         $this->skipLineBreaks();
 
         while (! $this->isAtEnd() && ! $this->isAt('END', 'ELSE')) {
             $statements[] = $this->parser->statement($this);
+
             $this->skipLineBreaks();
         }
 

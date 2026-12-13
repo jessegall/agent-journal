@@ -72,12 +72,14 @@ final class SqlNameReader
             ...NodeIndex::findInstanceOf($statements, String_::class),
             ...NodeIndex::findInstanceOf($statements, InterpolatedStringPart::class),
         ];
+
         $rawStrings = self::rawSqlStringsIn($statements);
         $names = [];
 
         foreach ($strings as $string) {
             $location = "{$path}:{$string->getStartLine()}";
             $isRaw = in_array($string, $rawStrings, true);
+
             array_push($names, ...self::namesOfSql($string->value, $location, $isRaw));
         }
 
@@ -96,6 +98,7 @@ final class SqlNameReader
             ...NodeIndex::findInstanceOf($statements, MethodCall::class),
             ...NodeIndex::findInstanceOf($statements, StaticCall::class),
         ];
+
         $strings = [];
 
         foreach ($calls as $call) {
@@ -138,6 +141,7 @@ final class SqlNameReader
 
         foreach ($functions as [, $function, $parameters]) {
             $names[] = new DeclaredName('function', $function, $location, 'action');
+
             array_push($names, ...self::parametersOf($parameters, $location));
         }
 

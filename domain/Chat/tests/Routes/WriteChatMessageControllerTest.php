@@ -36,6 +36,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
     public function test_files_sent_with_a_message_show_on_it_and_download(): void
     {
         Storage::fake('uploads');
+
         $chat = $this->chat();
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
 
@@ -45,15 +46,20 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         ]);
 
         $page = $this->get("/chats/{$chat->id}");
+
         $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.items.0.attachments.0.name', 'notes.txt'));
+
         $href = $page->inertiaProps('entries.items.0.attachments.0.href');
+
         $this->get($href)->assertDownload('notes.txt');
     }
 
     public function test_a_reply_replies_the_message_it_names(): void
     {
         $chat = $this->chat();
+
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
+
         $firstId = (string) DB::table('messages')->where('body', 'First')->value('id');
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [

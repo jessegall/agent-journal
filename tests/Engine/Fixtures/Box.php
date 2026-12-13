@@ -24,8 +24,11 @@ final class Box extends RootModel
     public static function create(string $label): self
     {
         $box = new self();
+
         $box->label = $label;
+
         $box->save();
+
         $box->raise(new BoxStocked($box->id));
 
         return $box;

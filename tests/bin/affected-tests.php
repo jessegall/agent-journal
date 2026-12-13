@@ -35,6 +35,7 @@ $files = [];
 foreach ($arguments as $argument) {
     if ($argument === '--none') {
         fwrite(STDOUT, "No file changed, so no test is affected.\n");
+
         exit(0);
     }
 
@@ -49,6 +50,7 @@ foreach ($arguments as $argument) {
 
 if ($files === []) {
     $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
+
     $git = static function (string $command) use ($root, $gitCommand): array {
         exec($gitCommand.' -C '.escapeshellarg($root).' '.$command.' 2>/dev/null', $lines, $status);
 
@@ -60,6 +62,7 @@ if ($files === []) {
 
                 TEXT,
             );
+
             exit(2);
         }
 
@@ -69,6 +72,7 @@ if ($files === []) {
     // A worker's worktree judges everything it changed against its base branch, the branch the main checkout holds.
     $isWorktree = $git('rev-parse --git-dir') !== $git('rev-parse --git-common-dir');
     $base = $since ?? ($isWorktree ? ($git('merge-base HEAD '.escapeshellarg(baseBranchOf($git)))[0] ?? null) : null);
+
     $files = $base === null
         ? [...$git('diff --name-only HEAD'), ...$git('ls-files --others --exclude-standard')]
         : [...$git('diff --name-only '.escapeshellarg($base)), ...$git('ls-files --others --exclude-standard')];
@@ -78,6 +82,7 @@ $files = array_values(array_unique(array_filter($files)));
 
 if ($files === []) {
     fwrite(STDOUT, "Nothing changed, so no test runs.\n");
+
     exit(0);
 }
 
@@ -85,6 +90,7 @@ $selection = new AffectedTestPicker($root)->for($files);
 
 if ($selection->runFiles() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
+
     exit(0);
 }
 
@@ -127,6 +133,7 @@ exit($exitCode);
 function baseBranchOf(Closure $git): string
 {
     $common = $git('rev-parse --path-format=absolute --git-common-dir')[0] ?? '';
+
     exec('git -C '.escapeshellarg(dirname($common)).' rev-parse --abbrev-ref HEAD 2>/dev/null', $branch);
 
     return $branch[0] ?? 'HEAD';

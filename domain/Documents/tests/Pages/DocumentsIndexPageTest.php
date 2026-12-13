@@ -20,6 +20,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
     public function test_the_documents_show_newest_number_first(): void
     {
         $this->document();
+
         $newest = $this->document();
 
         $this->get('/documents')->assertInertia(fn (AssertableInertia $page) => $page

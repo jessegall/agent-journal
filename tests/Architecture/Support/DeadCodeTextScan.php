@@ -36,6 +36,7 @@ final readonly class DeadCodeTextScan implements FileScan
 
         if (str_ends_with($file->path, '/'.self::READING_GUIDE)) {
             preg_match_all('/`([A-Z][A-Za-z0-9]+)`/', $file->code, $quoted);
+
             $types = $quoted[1];
         }
 

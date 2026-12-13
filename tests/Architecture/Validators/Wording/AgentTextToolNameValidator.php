@@ -59,6 +59,7 @@ final readonly class AgentTextToolNameValidator extends CodeValidator
             ...NodeIndex::findInstanceOf($file->statements, String_::class),
             ...NodeIndex::findInstanceOf($file->statements, InterpolatedStringPart::class),
         ];
+
         $faults = [];
 
         foreach ($texts as $text) {

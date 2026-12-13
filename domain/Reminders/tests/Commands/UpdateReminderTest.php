@@ -24,6 +24,7 @@ final class UpdateReminderTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $reminder = $this->reminder();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['title' => self::SAMPLE_VALIDATE_THE_RELEASE])));
@@ -36,7 +37,9 @@ final class UpdateReminderTest extends EngineTestCase
     {
         $reminder = $this->reminder();
         $actor = $this->actor()->getKey();
+
         $this->dispatch(new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['status' => ReminderStatus::Done])));
+
         $moved = new UpdateReminderCommand($reminder->id, UpdateReminderData::from(['status' => ReminderStatus::Waiting]));
 
         $this->assertThrows(fn () => $this->dispatch($moved), ReminderRefused::class);

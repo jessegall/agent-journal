@@ -33,10 +33,13 @@ abstract class AgentContainerTestCase extends EngineTestCase
         parent::setUp();
 
         $root = storage_path('framework/testing/driver-stdio-'.uniqid());
+
         config(['journal.accounts.driver_stdio_root' => $root]);
+
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($root));
 
         $this->docker = new SeenDocker();
+
         $this->app->instance(DockerService::class, $this->docker);
     }
 
@@ -46,8 +49,11 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
+
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()));
+
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
+
         $this->app->make(ProgramLauncher::class)->start($start);
 
         return $actorId;
@@ -70,7 +76,9 @@ abstract class AgentContainerTestCase extends EngineTestCase
     {
         $root = config()->string('journal.accounts.driver_stdio_root');
         $folder = new AgentContainer($process->actorId)->sharedFolderIn($root).'/processes';
+
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/{$process->id}.log", $text);
     }
 

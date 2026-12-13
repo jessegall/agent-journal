@@ -35,6 +35,7 @@ final readonly class SymbolReader implements TokenReader
     {
         $start = $cursor->position();
         $symbol = $this->symbolAt($cursor)->getOrElse('');
+
         $cursor->advance(strlen($symbol));
 
         return $cursor->tokenFrom($start, ScriptTokenType::Symbol);

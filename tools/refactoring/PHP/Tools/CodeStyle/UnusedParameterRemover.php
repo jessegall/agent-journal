@@ -80,6 +80,7 @@ final class UnusedParameterRemover extends RefactorTool
                             ];
 
                             array_splice($method->params, $index, 1);
+
                             $file->markChanged();
                         }
                     }
@@ -131,6 +132,7 @@ final class UnusedParameterRemover extends RefactorTool
 
                 if ($isNamed || $isAtLocation) {
                     array_splice($call->args, $location, 1);
+
                     $dropped = true;
 
                     break;

@@ -60,6 +60,7 @@ final readonly class ToolDataValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach (self::handBuiltIn($class) as [$method, $build]) {
                 $built = $build->class instanceof Name ? $build->class->getLast() : '';
+
                 $faults[] = "{$file->path}:{$build->getStartLine()}\t{$method->name}() builds {$built}";
             }
         }
@@ -175,6 +176,7 @@ final readonly class ToolDataValidator extends CodeValidator
     {
         $isFrom = $build instanceof StaticCall && $build->name instanceof Identifier && $build->name->toString() === 'from'
             && ! $build->isFirstClassCallable();
+
         $given = $isFrom ? ($build->getArgs()[0]->value ?? null) : null;
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {

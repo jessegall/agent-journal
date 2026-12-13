@@ -54,6 +54,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
             }
 
             $parent = $class->extends->getLast();
+
             $facts = [
                 ...$facts,
                 ...self::factsOf($class->name->toString(), $parent, $constructor),
@@ -115,9 +116,11 @@ final readonly class CommandDataIdsValidator extends CodeValidator
 
         foreach ($constructor->params as $parameter) {
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
+
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name)
                 ? $parameter->var->name
                 : '';
+
             $isCommandData = str_ends_with($parent, 'Command') && str_ends_with($type, 'Data');
             $isDataId = $parent === 'Data' && self::regexMatch(self::ID_NAME, $name) === 1;
 

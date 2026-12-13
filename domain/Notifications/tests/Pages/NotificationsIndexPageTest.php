@@ -18,6 +18,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
     public function test_the_notifications_show_newest_number_first(): void
     {
         $this->notification();
+
         $newest = $this->notification();
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page

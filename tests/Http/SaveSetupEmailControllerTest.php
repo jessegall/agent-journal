@@ -22,6 +22,7 @@ final class SaveSetupEmailControllerTest extends EngineTestCase
     public function test_something_that_is_no_email_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $this->post('/setup/email', ['email' => 'ada'])->assertSessionHasErrors('email');
     }
 }

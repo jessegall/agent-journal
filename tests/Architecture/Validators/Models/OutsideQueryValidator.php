@@ -148,6 +148,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             }
 
             $name = $trait->namespacedName->toString();
+
             $facts[] = ['traitTraits', $name, self::traitsOf($trait)];
 
             foreach ($trait->getMethods() as $method) {
@@ -163,6 +164,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             }
 
             $model = $class->namespacedName->toString();
+
             $facts[] = ['modelTraits', $model, self::traitsOf($class)];
             $facts[] = ['parent', $model, $class->extends?->toString() ?? ''];
 
@@ -253,6 +255,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
         foreach ($modelTraits as $model => $traits) {
             $modelTraits[$model] = self::allTraits($traits, $traitTraits);
+
             $scopes[$model] ??= [];
 
             foreach ($modelTraits[$model] as $trait) {
@@ -298,11 +301,13 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
         while ($root instanceof MethodCall) {
             array_unshift($names, $root->name instanceof Node\Identifier ? $root->name->toString() : null);
+
             $root = $root->var;
         }
 
         $isQuery = $root instanceof StaticCall && $root->class instanceof Name && $root->name instanceof Node\Identifier
             && $root->name->toString() === 'query';
+
         $model = $isQuery ? ltrim($root->class->toString(), '\\') : null;
 
         return ['chain', $last->getStartLine(), self::enclosingClassName($last), $model, $names[0] ?? null, $names];
@@ -456,6 +461,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             }
 
             $all[] = $trait;
+
             array_push($traits, ...($traitTraits[$trait] ?? []));
         }
 

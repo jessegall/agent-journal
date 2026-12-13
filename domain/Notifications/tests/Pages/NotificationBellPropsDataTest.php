@@ -21,11 +21,15 @@ final class NotificationBellPropsDataTest extends EngineTestCase
     public function test_every_page_carries_the_bell_and_the_unread_count_of_the_signed_in_actor(): void
     {
         $actor = $this->actor();
+
         $this->notificationFor($actor, $actor->getKey());
         $this->notificationFor($actor, $actor->getKey());
+
         $read = $this->notificationFor($actor, $actor->getKey());
         $markRead = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
+
         $this->domain(NotificationsApi::class)->update($read->id, $markRead);
+
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page

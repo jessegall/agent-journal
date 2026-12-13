@@ -160,7 +160,9 @@ final class MethodExtraction
         // A subtracted type, such as mixed~false, is no type a doc comment can write: its base stands for it.
         $described = (string) preg_replace('/~(\([^()]*(?:\([^()]*\)[^()]*)*\)|[\w\\\\]+)/', '', $described);
         $natives = [];
+
         preg_match_all('/\\\\?[A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+/', $described, $named);
+
         $classes = array_map(fn (string $class) => ltrim($class, '\\'), $named[0]);
 
         foreach (self::unionPieces($described) as $piece) {
@@ -182,6 +184,7 @@ final class MethodExtraction
 
             if (str_contains($native, '\\') || ctype_upper($native[0])) {
                 $classes[] = $native;
+
                 $native = self::shortName($native);
             }
 
@@ -202,11 +205,13 @@ final class MethodExtraction
         }
 
         $nativeText = implode('|', $names);
+
         // A choice of literals, such as 'Edit'|'Write', says no more than its native type for a method's own result.
         $plainPieces = array_values(array_unique(array_map(
             fn (string $piece) => self::literalTypeOf($piece) ?? self::scalarTypeOf($piece) ?? self::documentOf($piece),
             self::unionPieces($described),
         )));
+
         $plainDescription = implode('|', $plainPieces);
         $documentation = $plainDescription === $nativeText || $nativeText === 'mixed' ? null : $plainDescription;
 
@@ -279,6 +284,7 @@ final class MethodExtraction
 
             if ($character === '|' && $depth === 0) {
                 $pieces[] = trim($current);
+
                 $current = '';
 
                 continue;

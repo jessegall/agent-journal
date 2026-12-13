@@ -44,6 +44,7 @@ final class DocblockScan extends NodeVisitorAbstract
         $config = new ParserConfig(['lines' => true]);
         $constantParser = new ConstExprParser($config);
         $resolver = new NameResolver(null, ['replaceNodes' => false]);
+
         $docblockScan = new self(
             $file,
             $resolver,
@@ -76,6 +77,7 @@ final class DocblockScan extends NodeVisitorAbstract
     private function typesIn(Doc $documentationComment): array
     {
         $docblock = $this->parser->parse(new TokenIterator($this->lexer->tokenize($documentationComment->getText())));
+
         $typeCollector = new DocblockTypeCollector(
             $this->file->path,
             $documentationComment->getStartLine(),

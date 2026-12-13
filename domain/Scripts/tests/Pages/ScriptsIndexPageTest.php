@@ -20,6 +20,7 @@ final class ScriptsIndexPageTest extends EngineTestCase
     public function test_the_scripts_show_newest_first(): void
     {
         $this->script();
+
         $newest = $this->script();
 
         $this->get('/scripts')->assertInertia(fn (AssertableInertia $page) => $page

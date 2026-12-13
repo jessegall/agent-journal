@@ -22,9 +22,11 @@ final class UpdateDocumentTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $document = $this->document();
+
         $this->recordEvents();
 
         $this->actor();
+
         $updated = $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::from(['body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED])));
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body);

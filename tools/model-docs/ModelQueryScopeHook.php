@@ -40,13 +40,16 @@ final class ModelQueryScopeHook implements ModelHookInterface
 
         foreach (self::QUERY_STARTS as $start) {
             $command->unsetMethod($start);
+
             $command->setMethod($start, $queryType);
         }
 
         foreach (Reflector::of($model)->methods() as $method) {
             if ($method->hasAttribute(Scope::class)) {
                 $arguments = self::argumentsOf($method);
+
                 $command->unsetMethod($method->name());
+
                 $command->setMethod($method->name(), $queryType, $arguments);
             }
         }

@@ -63,13 +63,18 @@ final class ScriptTestRun extends ChildModel
     public static function create(Script $script, Actor $actor, array $results): self
     {
         $run = new self();
+
         $run->script_id = $script->id;
         $run->actor_id = $actor->getKey();
+
         $newest = $script->firstNewestTestRun()->map(static fn (self $last): int => $last->number);
+
         $run->number = $newest->getOrElse(0) + 1;
         $run->source = $script->workingCopy();
         $run->results = ScriptTestResultData::collect($results, DataCollection::class);
+
         $run->save();
+
         $run->raise(new ScriptTestRunCreated($script->id, $run->id));
 
         return $run;

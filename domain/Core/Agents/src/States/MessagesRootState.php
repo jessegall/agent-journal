@@ -149,6 +149,7 @@ final class MessagesRootState extends ActorState
 
         foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
             $message = $this->inboxes->messageOf($inboxId, $messageId);
+
             $texts[] = $this->writer->textOf($message);
         }
 

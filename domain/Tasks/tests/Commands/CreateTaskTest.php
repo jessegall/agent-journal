@@ -20,6 +20,7 @@ final class CreateTaskTest extends EngineTestCase
     public function test_a_task_opens_with_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::from([
@@ -41,6 +42,7 @@ final class CreateTaskTest extends EngineTestCase
     public function test_a_blank_title_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateTaskCommand(CreateTaskData::from(['title' => '  ', 'brief' => 'No title']));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);

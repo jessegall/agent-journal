@@ -76,11 +76,14 @@ final class SettingValue extends RootModel
     public static function store(SettingDeclaration $declaration, string|int|bool $value): self
     {
         $typed = $declaration->type->valueFrom($value);
+
         self::assertTypeOf($declaration, $typed);
 
         $stored = self::query()->withKey($declaration->key)->firstOrNew();
+
         $stored->key = $declaration->key;
         $stored->value = $typed;
+
         $stored->save();
 
         return $stored;

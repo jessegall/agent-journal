@@ -65,10 +65,13 @@ final class ActorPresence extends RootModel
     public static function create(Actor $actor, Carbon $at): self
     {
         $presence = new self();
+
         $presence->actor_id = $actor->getKey();
         $presence->last_sign_at = $at->toImmutable();
         $presence->is_online = true;
+
         $presence->save();
+
         $presence->raise(new ActorPresenceUpdated($presence->actor_id, true));
 
         return $presence;
@@ -82,8 +85,10 @@ final class ActorPresence extends RootModel
     public function sign(Carbon $at): void
     {
         $wasOnline = $this->is_online;
+
         $this->last_sign_at = $at->toImmutable();
         $this->is_online = true;
+
         $this->save();
 
         if (! $wasOnline) {
@@ -97,7 +102,9 @@ final class ActorPresence extends RootModel
     public function markOffline(): void
     {
         $this->is_online = false;
+
         $this->save();
+
         $this->raise(new ActorPresenceUpdated($this->actor_id, false));
     }
 

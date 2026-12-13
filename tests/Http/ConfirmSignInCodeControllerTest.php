@@ -63,8 +63,10 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
     private function userWaitingForTheCode(): User
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', self::PASSWORD));
+
         $this->actingAs($user)->post('/setup/security');
         $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
+
         $this->post('/logout');
         $this->post('/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
 

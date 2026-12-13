@@ -18,8 +18,10 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('provider', 16);
             $table->string('label', 120);
+
             $table->timestampsTz();
         });
     }

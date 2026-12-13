@@ -62,8 +62,10 @@ final class InboxMember extends ChildModel
     public static function create(Inbox $inbox, Actor $actor): self
     {
         $member = new self();
+
         $member->inbox_id = $inbox->id;
         $member->actor_id = $actor->getKey();
+
         $member->save();
 
         return $member;

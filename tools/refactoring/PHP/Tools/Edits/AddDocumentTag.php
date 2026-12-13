@@ -94,6 +94,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
 
             if ($document === null) {
                 $start = $type->getStartFilePos();
+
                 $insertions[$start] = "/**\n * {$this->tag}\n */\n";
 
                 continue;
@@ -105,6 +106,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
 
             $closing = $document->getEndFilePos() - 1;
             $isOneLine = ! str_contains($document->getText(), "\n");
+
             $insertions[$closing] = $isOneLine ? "\n * {$this->tag}\n " : "*\n * {$this->tag}\n ";
         }
 

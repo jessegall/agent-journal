@@ -188,7 +188,9 @@ final readonly class DataExitScan extends CodeValidator
     private static function documentationTypesOf(Class_ $class): array
     {
         $comments = array_map(fn (Property $property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
+
         $comments[] = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
+
         $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
         $imports = self::importsAbove($class);
         $types = [];
@@ -220,6 +222,7 @@ final readonly class DataExitScan extends CodeValidator
 
         $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
         $imports = self::importsAbove($class);
+
         self::regexMatchAll('/[A-Z][A-Za-z0-9_]*/', $receipt[1], $found);
 
         return array_values(array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]));
@@ -385,6 +388,7 @@ final readonly class DataExitScan extends CodeValidator
                 if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
                     // A value that turns itself into output, such as $this->toJson() in a cursor, crosses the edge.
                     $receiver = self::isSelfValue($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
+
                     array_push($types, ...$receiver, ...self::typesOf($call->var, $known, $properties, $returns));
                 }
             }
@@ -415,6 +419,7 @@ final readonly class DataExitScan extends CodeValidator
 
         foreach ($class->getMethods() as $method) {
             $documented = self::documentedReturnsOf($method, $class);
+
             $returns[$method->name->toString()] = [...self::namesIn($method->returnType), ...$documented];
         }
 
@@ -438,6 +443,7 @@ final readonly class DataExitScan extends CodeValidator
         $className = (string) $class->namespacedName?->toString();
         $namespace = substr($className, 0, (int) strrpos($className, '\\'));
         $imports = self::importsAbove($class);
+
         self::regexMatchAll('/<([A-Z][A-Za-z0-9_]*)>/', $returnLine[1], $found);
 
         return array_values(array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[1]));
@@ -464,6 +470,7 @@ final readonly class DataExitScan extends CodeValidator
     private static function isPipelineRun(MethodCall $call): bool
     {
         $runner = $call->var;
+
         $isOnRunner = $runner instanceof Node\Expr\PropertyFetch && $runner->name instanceof Node\Identifier
             && $runner->name->toString() === 'pipelines';
 
@@ -586,6 +593,7 @@ final readonly class DataExitScan extends CodeValidator
             if ($assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
                 $made = self::madeClassOf($assign->expr);
                 $called = $assign->expr instanceof MethodCall ? self::typesOf($assign->expr, $types, $properties, $returns) : [];
+
                 $types[$assign->var->name] = $made === null ? ($called ?: ($types[$assign->var->name] ?? [])) : [$made];
             }
         }

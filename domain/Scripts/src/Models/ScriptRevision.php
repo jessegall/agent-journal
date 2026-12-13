@@ -45,10 +45,12 @@ final class ScriptRevision extends ChildModel
     public static function create(Script $script, Actor $actor): self
     {
         $revision = new self();
+
         $revision->script_id = $script->id;
         $revision->actor_id = $actor->getKey();
         $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
+
         $revision->save();
 
         return $revision;

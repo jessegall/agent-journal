@@ -17,11 +17,13 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
     public function test_the_chosen_folder_becomes_a_project_named_after_it(): void
     {
         $this->actor();
+
         $home = $this->shareHomeFolder();
 
         $this->post(route('setup.connect.folder.store'), ['folder' => $home.'/code/site'])->assertRedirect(route('setup.connected'));
 
         $project = Project::query()->firstOrFail();
+
         $this->assertSame('site', $project->name);
         $this->assertSame($home.'/code/site', $project->folder);
     }
@@ -45,6 +47,7 @@ final class ConnectFolderSetupControllerTest extends EngineTestCase
     private function shareHomeFolder(): string
     {
         $mount = storage_path('framework/testing/bridge-'.uniqid());
+
         mkdir($mount.'/code/site', 0777, true);
         mkdir($mount.'/.hidden');
 

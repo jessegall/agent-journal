@@ -106,6 +106,7 @@ final class DomainFileReader
         $patterns = str_contains($pattern, self::DOMAINS) ? [$pattern, str_replace(self::DOMAINS, self::CORE_DOMAINS, $pattern)] : [$pattern];
         $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
         $kept = array_values(array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)));
+
         sort($kept);
 
         return $kept;
@@ -119,6 +120,7 @@ final class DomainFileReader
     {
         $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
         $files = array_filter($files, self::isHandWrittenPhp(...));
+
         sort($files);
 
         return $files;
@@ -202,6 +204,7 @@ final class DomainFileReader
     public static function allIn(string $folder): array
     {
         $files = array_map(fn (SplFileInfo $file) => $file->getPathname(), self::filesUnder($folder));
+
         sort($files);
 
         return $files;
@@ -253,11 +256,13 @@ final class DomainFileReader
     private static function walked(string $root, string $folder): array
     {
         $subfolder = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
+
         $open = new RecursiveCallbackFilterIterator($subfolder, static function (SplFileInfo $entry) use ($root): bool {
             $relative = substr($entry->getPathname(), strlen($root) + 1);
 
             return ! $entry->isLink() && ! self::isClosed($relative);
         });
+
         $files = [];
 
         foreach (new RecursiveIteratorIterator($open) as $entry) {

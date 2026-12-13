@@ -25,6 +25,7 @@ final class ShellServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ClassificationRuleSetData::class, $this->programRules(...));
+
         $this->app->bind(Contracts\CommandClassifier::class, FallbackClassifier::class);
     }
 

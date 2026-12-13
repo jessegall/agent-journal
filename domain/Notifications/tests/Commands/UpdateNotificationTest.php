@@ -21,6 +21,7 @@ final class UpdateNotificationTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $notification = $this->notification();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateNotificationCommand($notification->id, UpdateNotificationData::from(['title' => self::SAMPLE_TASK_12_IS])));

@@ -51,6 +51,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
         $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Fix it']));
         $this->travel(1)->seconds();
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
@@ -74,9 +75,13 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
+
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
+
         $working = $this->get("/chats/{$chat->id}");
+
         $this->dispatch(new EndDriverRunCommand($runId));
+
         $stopUrl = ChatStopData::ofRun($runId, false)->url;
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
@@ -120,9 +125,11 @@ final class ChatShowPageTest extends EngineTestCase
         ]);
 
         $offline = $this->get("/chats/{$chat->id}");
+
         $this->dispatch(new RecordActorPresenceCommand($participant->getKey()));
 
         $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Offline'));
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Idle'));
     }
 
@@ -135,9 +142,11 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $different]);
         $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
         $unread = $this->get("/chats/{$chat->id}");
+
         $this->asActor($different, fn () => $inboxes->read($chat->id));
 
         $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', false));
+
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', true));
     }
 
@@ -224,7 +233,9 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $first = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'First']), [$actor]);
+
         $this->travel(1)->seconds();
+
         $second = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$actor]);
 
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -240,6 +251,7 @@ final class ChatShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $kept = $inboxes->create(CreateInboxData::from(['label' => 'Kept']), [$viewer]);
         $closed = $inboxes->create(CreateInboxData::from(['label' => 'Closed']), [$viewer]);
+
         $this->domain(InboxesApi::class)->updateMember($closed->id, UpdateInboxMemberData::from(['isHidden' => true]));
 
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -320,10 +332,14 @@ final class ChatShowPageTest extends EngineTestCase
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
+
         $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'One'])));
         $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Two'])));
+
         $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
+
         $this->travel(1)->seconds();
+
         $quiet = $inboxes->create(CreateInboxData::from(['label' => 'Quiet']), [$viewer]);
 
         $this->get("/chats/{$quiet->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -363,10 +379,13 @@ final class ChatShowPageTest extends EngineTestCase
         ])->group(fn () => Route::page(NotesPanelPage::ROUTE, NotesPanelPage::class)->name(NotesPanelPage::route()));
 
         Route::getRoutes()->refreshNameLookups();
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
+
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
+
         $notesHref = route(NotesPanelPage::route(), ['inbox' => $chat->id]);
 
         $this->get($notesHref)->assertInertia(fn (AssertableInertia $page) => $page

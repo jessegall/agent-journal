@@ -17,6 +17,7 @@ final class CreateScriptTest extends EngineTestCase
     public function test_a_script_that_reads_is_saved(): void
     {
         $this->recordEvents();
+
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
@@ -39,6 +40,7 @@ final class CreateScriptTest extends EngineTestCase
         ]);
 
         $this->actor();
+
         $command = new CreateScriptCommand($data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);

@@ -40,15 +40,20 @@ final class CurrentRunTest extends EngineTestCase
     public function test_a_job_the_request_queued_knows_the_run(): void
     {
         $actor = $this->actor();
+
         $this->workInRun($actor, self::SUBJECT);
+
         $context = $this->app->make(Repository::class);
         $queued = $context->dehydrate();
 
         $context->flush();
+
         $this->assertTrue($this->domain(CurrentRun::class)->subject()->isEmpty());
+
         $context->hydrate($queued);
 
         $subject = $this->asActor($actor, fn () => $this->domain(CurrentRun::class)->subject());
+
         $this->assertSame(self::SUBJECT, $subject->get());
     }
 }

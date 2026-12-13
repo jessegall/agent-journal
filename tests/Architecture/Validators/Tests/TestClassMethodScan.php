@@ -191,6 +191,7 @@ final readonly class TestClassMethodScan extends CodeValidator
 
                 while (isset($parents[$name]) && ! isset($seen[$name])) {
                     $seen[$name] = true;
+
                     $name = $parents[$name];
 
                     if (in_array($name, self::FRAMEWORK_TEST_CASES, true)) {

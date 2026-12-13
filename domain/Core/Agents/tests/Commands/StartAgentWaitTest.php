@@ -30,6 +30,7 @@ final class StartAgentWaitTest extends EngineTestCase
     public function test_an_agent_waits_for_a_running_command_it_started(): void
     {
         $actorId = $this->runningCommandOf();
+
         $this->recordEvents();
 
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
@@ -46,6 +47,7 @@ final class StartAgentWaitTest extends EngineTestCase
     public function test_a_command_named_without_its_redirections_is_found(): void
     {
         $actorId = $this->runningCommandOf('npm test > /tmp/test.log');
+
         $this->recordEvents();
 
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
@@ -76,6 +78,7 @@ final class StartAgentWaitTest extends EngineTestCase
     public function test_another_agents_command_is_refused(): void
     {
         $this->runningCommandOf();
+
         $secondActorId = $this->domain(ActorsApi::class)->create()->id;
 
         $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
@@ -93,6 +96,7 @@ final class StartAgentWaitTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $text])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', $text, $text, $segments));
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([

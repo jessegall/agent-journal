@@ -18,6 +18,7 @@ final class DeleteDocumentTest extends EngineTestCase
     public function test_the_document_goes(): void
     {
         $document = $this->document();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteDocumentCommand($document->id));

@@ -59,6 +59,7 @@ final readonly class MorphKeyScan extends CodeValidator
 
             if ($key !== null && ! in_array($key, $morphedBy, true)) {
                 $name = $class->namespacedName?->toString() ?? $file->path;
+
                 $results[] = "{$name}::".self::KEY_CONSTANT." names {$key}, which is no #[PropertyForMorph] property";
             }
         }

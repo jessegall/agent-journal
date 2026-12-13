@@ -92,6 +92,7 @@ final class DomainRegistry
     {
         $container = Container::getInstance();
         $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
+
         self::assertNoCircularRequirement($domains);
 
         do {

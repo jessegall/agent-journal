@@ -20,6 +20,7 @@ final class MemoryIndexPageTest extends EngineTestCase
     public function test_the_memories_show_newest_number_first(): void
     {
         $this->memory();
+
         $newest = $this->memory();
 
         $this->get('/memories')->assertInertia(fn (AssertableInertia $page) => $page

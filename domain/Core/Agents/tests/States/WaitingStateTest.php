@@ -51,7 +51,9 @@ final class WaitingStateTest extends EngineTestCase
     public function test_the_agent_is_woken_when_the_command_ends_after_its_turn(): void
     {
         Queue::fake();
+
         $actorId = $this->waitingActor();
+
         $this->hookOf($actorId, 'Stop');
 
         $this->stopCommand();
@@ -66,6 +68,7 @@ final class WaitingStateTest extends EngineTestCase
         $actorId = $this->waitingActor();
 
         $this->stopCommand();
+
         $reply = $this->hookOf($actorId, 'PostToolUse');
 
         $this->assertStringContainsString(self::NOTICE, $reply->context);
@@ -74,6 +77,7 @@ final class WaitingStateTest extends EngineTestCase
     public function test_an_agent_whose_command_ended_keeps_working_to_read_it(): void
     {
         $actorId = $this->waitingActor();
+
         $this->stopCommand();
 
         $reply = $this->hookOf($actorId, 'Stop');
@@ -85,6 +89,7 @@ final class WaitingStateTest extends EngineTestCase
     public function test_a_new_turn_ends_the_wait(): void
     {
         $actorId = $this->waitingActor();
+
         $this->recordEvents();
 
         $this->hookOf($actorId, 'SessionStart');
@@ -100,6 +105,7 @@ final class WaitingStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([

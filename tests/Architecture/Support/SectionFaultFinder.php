@@ -49,6 +49,7 @@ final class SectionFaultFinder
                 }
 
                 $seen[] = $name;
+
                 $section = $name;
             }
 

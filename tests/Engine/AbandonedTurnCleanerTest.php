@@ -21,6 +21,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     public function test_a_turn_whose_worker_is_gone_ends_with_the_agents_container(): void
     {
         $this->workingAgent();
+
         $runId = DriverRun::query()->firstOrFail()->id;
 
         $this->travel(1)->minutes();
@@ -33,12 +34,16 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     public function test_a_turn_a_worker_still_runs_goes_on(): void
     {
         config(['database.connections.worker' => config('database.connections.'.config('database.default'))]);
+
         $runId = $this->openRun(DriverRunType::Turn);
         $lock = new TurnLock(DB::connection('worker'));
+
         $lock->hasTaken(DriverRun::query()->findOrFail($runId)->actor_id);
 
         $this->travel(1)->minutes();
+
         $this->endAbandonedTurns();
+
         $lock->release(DriverRun::query()->findOrFail($runId)->actor_id);
 
         $this->assertFalse($this->isEnded($runId));
@@ -47,7 +52,9 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     public function test_a_turn_that_just_started_and_a_program_in_a_terminal_are_left_alone(): void
     {
         $terminalId = $this->openRun(DriverRunType::Terminal);
+
         $this->travel(1)->minutes();
+
         $turnId = $this->openRun(DriverRunType::Turn);
 
         $this->endAbandonedTurns();

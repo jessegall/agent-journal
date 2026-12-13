@@ -15,8 +15,10 @@ return new class extends Migration
     {
         Schema::create('agent_profiles', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->foreignUlid('profile_id')->constrained('profiles')->cascadeOnDelete();
             $table->foreignUlid('actor_id')->unique()->constrained('actors')->cascadeOnDelete();
+
             $table->timestampsTz();
         });
     }

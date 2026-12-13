@@ -102,7 +102,9 @@ final readonly class BindingRulesValidator extends CodeValidator
 
             foreach ($fact['definitions'] as $definition) {
                 array_push($violations, ...self::violationsOf($definition, $owner, $owners));
+
                 $definitions[] = $definition;
+
                 $ownerOfFile[$definition->file] = $owner;
             }
         }
@@ -199,10 +201,12 @@ final readonly class BindingRulesValidator extends CodeValidator
         array $owners,
     ): array {
         $scopedDefinitions = array_filter($definitions, fn (BindingDefinition $definition) => $definition->isScoped);
+
         $scoped = [
             ...self::PER_REQUEST_VALUES,
             ...array_map(fn (BindingDefinition $definition) => $definition->abstract, array_values($scopedDefinitions)),
         ];
+
         $class = $singleton->concrete ?? $singleton->abstract;
         $captured = self::firstScopedDependency($class, $scoped, []);
 
@@ -325,10 +329,12 @@ final readonly class BindingRulesValidator extends CodeValidator
                 $owners = [PublicOwner::core(), ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode())];
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];
                 $validator = new BindingRulesValidator();
+
                 $violations = BindingRulesValidator::faultsOf(
                     $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, $folders)),
                     $owners,
                 );
+
                 $found = array_map(self::lineOf(...), $violations);
 
                 $this->assertSame([], $found);
@@ -355,6 +361,7 @@ final readonly class BindingRulesValidator extends CodeValidator
             public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
             {
                 $fixtures = base_path('tests/Fixtures/Bindings');
+
                 $owners = [
                     PublicOwner::core(),
                     new PublicOwner('Plans', 'Tests\Fixtures\Bindings\Plans'),
@@ -362,6 +369,7 @@ final readonly class BindingRulesValidator extends CodeValidator
                 ];
 
                 $validator = new BindingRulesValidator();
+
                 $violations = BindingRulesValidator::faultsOf(
                     $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
                     $owners,
@@ -371,6 +379,7 @@ final readonly class BindingRulesValidator extends CodeValidator
                     fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
                     $violations,
                 );
+
                 $this->assertSame([
                     ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
                     ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],

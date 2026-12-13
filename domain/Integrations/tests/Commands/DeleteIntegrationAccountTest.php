@@ -18,9 +18,12 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
     public function test_the_account_goes_and_its_secret_is_erased(): void
     {
         $secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
+
         $this->assertSame(1, $secrets->count());
 
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
@@ -34,6 +37,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $secrets = $this->fakeSecrets();
         $actor = $this->actor();
         $account = $this->waitingAccount($actor);
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));

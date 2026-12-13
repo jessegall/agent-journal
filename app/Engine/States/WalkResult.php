@@ -84,6 +84,7 @@ final class WalkResult
     public function finishFrame(): bool
     {
         $this->reachedFrames++;
+
         $hasDecided = $this->frameDecision !== HookDecision::Neutral;
 
         if ($hasDecided) {

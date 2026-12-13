@@ -18,6 +18,7 @@ final class DeleteProjectTest extends EngineTestCase
     public function test_the_project_goes(): void
     {
         $project = $this->project();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteProjectCommand($project->id));

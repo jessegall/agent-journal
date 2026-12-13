@@ -63,6 +63,7 @@ final readonly class HookMethodNameScan extends CodeValidator
     private static function takenInputOf(ClassMethod $method): array
     {
         $parameter = $method->params[0] ?? null;
+
         $isHook = count($method->params) === 1 && $parameter !== null && $parameter->type instanceof Name
             && str_starts_with($parameter->type->toString(), self::INPUTS) && str_starts_with($method->name->toString(), 'on');
 

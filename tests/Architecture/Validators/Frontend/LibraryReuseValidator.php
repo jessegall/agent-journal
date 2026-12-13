@@ -176,6 +176,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
 
             foreach ($faults as $fault) {
                 [$line, $element] = explode("\t", $fault);
+
                 $found["{$path}:{$line}:{$element}"] = "{$path}:{$element}";
             }
         }
@@ -207,6 +208,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     private static function roleOffenders(string $template, int $firstLine): array
     {
         self::regexMatchAll(self::TAGS, $template, $tags, PREG_OFFSET_CAPTURE);
+
         $found = [];
 
         foreach ($tags[0] as [$tag, $tagOffset]) {
@@ -288,6 +290,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
                 $found = self::offendersIn($root, [$root.'/tests/Fixtures/LibraryReuse']);
 
                 $actual = array_values(array_unique($found));
+
                 $this->assertSame(
                     [
                         'tests/Fixtures/LibraryReuse/LocalMenu.vue:floating',
@@ -305,6 +308,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
 
                 foreach (CodeValidatorRegistry::findingsOf(LibraryReuseValidator::class) as $location) {
                     $element = substr($location, strrpos($location, ':') + 1);
+
                     $found[] = $location.' use '.LibraryReuseValidator::componentFor($element);
                 }
 
@@ -318,6 +322,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
                 $component = 'domain/Notes/resources/js/components/Progress.vue';
 
                 $actual = array_values($found);
+
                 $this->assertSame(
                     [
                         "{$component}:role=progressbar",

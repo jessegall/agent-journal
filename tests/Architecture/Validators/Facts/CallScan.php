@@ -65,6 +65,7 @@ final readonly class CallScan extends CodeValidator
                 && $call->class instanceof Node\Name
                 ? $call->class->toString()
                 : null;
+
             $calls[] = ['line' => $call->getStartLine(), 'method' => $call->name->toString(), 'class' => $class];
         }
 

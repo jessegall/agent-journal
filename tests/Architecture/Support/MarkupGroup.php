@@ -28,6 +28,7 @@ final readonly class MarkupGroup
             $other->path,
             $other->start(),
         ]);
+
         $this->pieces = $pieces;
     }
 
@@ -50,6 +51,7 @@ final readonly class MarkupGroup
             -count($one->pieces),
             $one->pieces[0]->location(),
         ];
+
         $second = [
             -$other->size(),
             $other->likeness->rank(),

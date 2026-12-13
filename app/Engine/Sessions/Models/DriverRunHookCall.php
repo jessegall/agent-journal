@@ -72,6 +72,7 @@ final class DriverRunHookCall extends ChildModel
     public static function create(DriverRun $run, int $number, HookCall $call): self
     {
         $hookCall = new self();
+
         $hookCall->driver_run_id = $run->id;
         $hookCall->number = $number;
         $hookCall->event = $call->event;
@@ -79,6 +80,7 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->tool_name = Option::fromValue($call->toolName, '');
         $hookCall->tool_type = $call->toolType;
         $hookCall->detail = $call->toolSummary;
+
         $hookCall->save();
 
         return $hookCall;
@@ -92,8 +94,11 @@ final class DriverRunHookCall extends ChildModel
     public function refuse(DriverRun $run, string $reason): void
     {
         $this->refusal = Option::fromValue($reason);
+
         $this->save();
+
         $toolUseId = $run->toolUseOf($this->payload)->toolUseId;
+
         $this->raise(new HookCallRefused($run->id, $run->actor_id, $run->subject, $toolUseId, $reason));
     }
 

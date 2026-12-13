@@ -63,6 +63,7 @@ final class LocalArgumentNamer
 
             if ($isClear) {
                 $renames[] = [$local, $name, $assignments[$local]];
+
                 $taken[$name] = true;
             }
         }
@@ -127,6 +128,7 @@ final class LocalArgumentNamer
 
             if ($name !== null) {
                 $counts[$name] = ($counts[$name] ?? 0) + 1;
+
                 $lines[$name] = $assign->getStartLine();
             }
         }

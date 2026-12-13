@@ -74,13 +74,17 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $account->assertConnected();
 
         $import = new self();
+
         $import->fillFromData($data);
+
         $import->actor_id = $actor->getKey();
         $import->number = NumberAllocator::of(self::class)->next();
         $import->account_id = $account->id;
         $import->folder = self::folderOf($data->repository);
         $import->status = RepositoryImportStatus::Waiting;
+
         $import->save();
+
         $import->raise(new RepositoryImportCreated($import->id, $import->number, $account->id));
 
         return $import;
@@ -104,6 +108,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         }
 
         $this->save();
+
         $this->raise($this->updatedEvent());
     }
 

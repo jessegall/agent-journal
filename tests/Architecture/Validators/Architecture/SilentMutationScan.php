@@ -177,10 +177,12 @@ final readonly class SilentMutationScan extends CodeValidator
             public function test_every_model_mutation_raises_its_event(): void
             {
                 $silentModels = $this->silentModels();
+
                 $silentMutations = array_filter(
                     $this->silentMutationsIn(ProjectModelList::files()),
                     fn (string $mutation) => ! in_array(strstr($mutation, '::', true), $silentModels, true),
                 );
+
                 $silent = array_values($silentMutations);
 
                 $this->assertNoResults($silent, self::HOW_TO_FIX.implode("\n", $silent));
@@ -192,6 +194,7 @@ final readonly class SilentMutationScan extends CodeValidator
                     fn (string $mutation) => strstr($mutation, '::', true),
                     $this->silentMutationsIn(ProjectModelList::files()),
                 );
+
                 $converted = array_values(array_diff($this->silentModels(), $stillSilent));
 
                 $this->assertNoResults($converted, self::LIST_TO_SHRINK.implode("\n", $converted));

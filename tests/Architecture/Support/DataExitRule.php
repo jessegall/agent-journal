@@ -78,6 +78,7 @@ final readonly class DataExitRule
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);
+
                 $returns[$shape['type']] = $shape['returns'];
 
                 if ($shape['parent'] !== null) {
@@ -113,6 +114,7 @@ final readonly class DataExitRule
                 ! isset($reached[$type]) => 'Dto',
                 default => 'Data',
             };
+
             $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
         }
 
@@ -135,6 +137,7 @@ final readonly class DataExitRule
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
                 $holds[$type] = [...$fields, $parent];
+
                 $pending[] = $type;
             }
         }
@@ -180,6 +183,7 @@ final readonly class DataExitRule
             }
 
             [$class, $method] = explode('::', substr($type, strlen(DataExitScan::CALL_MARK)));
+
             array_push($resolved, ...($returns[$class][$method] ?? []));
         }
 
@@ -206,6 +210,7 @@ final readonly class DataExitRule
             }
 
             $reached[$type] = true;
+
             array_push($pending, ...($holds[$type] ?? []));
         }
 

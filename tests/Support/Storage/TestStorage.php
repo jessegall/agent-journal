@@ -63,6 +63,7 @@ final class TestStorage
     public static function clearTestFiles(): void
     {
         $projectRoot = dirname(__DIR__, 3);
+
         self::remove("{$projectRoot}/".self::testFolder());
     }
 
@@ -80,7 +81,9 @@ final class TestStorage
         }
 
         @touch($marker);
+
         $oldest = time() - self::UNTOUCHED_DAYS * self::SECONDS_A_DAY;
+
         self::pruneScanCaches("{$root}/scan-cache", $oldest);
         self::pruneLeftovers($root, time() - self::LEFTOVER_SECONDS);
         self::pruneLeftovers("{$root}/".self::TEST_FILES, time() - self::LEFTOVER_SECONDS);

@@ -45,6 +45,7 @@ final class RecordedHookLog implements HookLog
             $call = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
             $id = "fake-{$call['number']}";
             $refusal = $this->refusalOf($call['event']);
+
             $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create(), $refusal);
         }
     }

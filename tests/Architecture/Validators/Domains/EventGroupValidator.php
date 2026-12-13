@@ -211,6 +211,7 @@ final readonly class EventGroupValidator extends CodeValidator
                 }
 
                 $declared = ParsedFile::reflectionOf($class)->method($method)->parameters()[0]->type();
+
                 $type = $declared->filter(fn (DeclaredType $one) => $one->isNamed())
                     ->map(fn (DeclaredType $one) => $one->name())
                     ->getOrElse('');
@@ -346,6 +347,7 @@ final readonly class EventGroupValidator extends CodeValidator
     private static function propertiesOf(string $type): array
     {
         $properties = ParsedFile::reflectionOf($type)->properties();
+
         $public = array_filter(
             $properties,
             fn (ReflectedProperty $property) => $property->isPublic() && ! $property->isStatic(),
@@ -415,12 +417,16 @@ final readonly class EventGroupValidator extends CodeValidator
 
                 $actual = self::named($groups->baseFaults($events), $events);
                 $expected = [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class];
+
                 sort($actual);
                 sort($expected);
+
                 $this->assertSame($expected, $actual);
                 $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults($events, $contracts), [LonelyGroup::class]));
                 $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults($events, $contracts)));
+
                 $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]);
+
                 $this->assertSame(
                     [ForeignRecordRecorded::class],
                     $named,

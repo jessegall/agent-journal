@@ -25,6 +25,7 @@ final class DeletePlanTest extends EngineTestCase
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
         $this->recordEvents();
 

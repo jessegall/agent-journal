@@ -45,6 +45,7 @@ final class CommentProse
 
         foreach (self::ruleLines($commentWords) as $line) {
             [$type, $words, $why] = explode("\t", $line);
+
             $rules[] = [
                 $type,
                 self::rulePattern($words),
@@ -157,6 +158,7 @@ final class CommentProse
 
                 if (str_contains($trimmed, '*/')) {
                     $comments[] = [$blockStart, self::prose(self::blockLines(implode("\n", $block)))];
+
                     $block = null;
                 }
 
@@ -166,6 +168,7 @@ final class CommentProse
             if ($hasBlocks && str_starts_with($trimmed, '/*')) {
                 if ($run !== []) {
                     $comments[] = [$runStart, self::prose($run)];
+
                     $run = [];
                 }
 
@@ -174,6 +177,7 @@ final class CommentProse
 
                 if (str_contains(substr($trimmed, 2), '*/')) {
                     $comments[] = [$blockStart, self::prose(self::blockLines($line))];
+
                     $block = null;
                 }
 
@@ -182,6 +186,7 @@ final class CommentProse
 
             if (str_starts_with($trimmed, $marker) && ! str_starts_with($trimmed, '#!')) {
                 $runStart = $run === [] ? $index + 1 : $runStart;
+
                 $run[] = trim(substr($trimmed, strlen($marker)));
 
                 continue;
@@ -189,6 +194,7 @@ final class CommentProse
 
             if ($run !== []) {
                 $comments[] = [$runStart, self::prose($run)];
+
                 $run = [];
             }
         }

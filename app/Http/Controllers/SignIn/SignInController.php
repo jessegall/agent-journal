@@ -38,6 +38,7 @@ final readonly class SignInController
         }
 
         $this->guard->login($user, $request->shouldRemember());
+
         $request->session()->regenerate();
 
         return $this->redirect->intended('/');

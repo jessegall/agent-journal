@@ -38,6 +38,7 @@ final class ChildPageRegistry
         }
 
         $parent = $reflector->parent()->getOrThrow(ChildPageRefused::withoutParent($page));
+
         $this->children[$parent->name()][] = $reflector->name();
     }
 
@@ -55,6 +56,7 @@ final class ChildPageRegistry
          * @var list<class-string<TParent&ChildPage>> $children
          */
         $children = Option::fromArraysValue($this->children, $parent)->getOrElse([]);
+
         usort($children, self::byPosition(...));
 
         return $children;

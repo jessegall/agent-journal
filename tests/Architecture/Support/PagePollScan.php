@@ -36,6 +36,7 @@ final readonly class PagePollScan
 
             foreach ($this->offsets($code, $script) as $offset) {
                 $line = substr_count(substr($code, 0, $offset), "\n") + 1;
+
                 $findings[] = "{$path}:{$line}";
             }
         }
@@ -75,6 +76,7 @@ final readonly class PagePollScan
         }
 
         preg_match_all('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
+
         $script = self::blank($source);
 
         foreach ($scripts[1] as [$text, $offset]) {
@@ -105,6 +107,7 @@ final readonly class PagePollScan
     {
         preg_match_all(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         preg_match_all(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
+
         $offsets = [...array_column($polls[0], 1), ...$this->listenerOffsets($code, $script)];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
@@ -112,6 +115,7 @@ final readonly class PagePollScan
 
             $repeats = $timers[1][$index][0] === 'setInterval'
                 || $this->reaches($callback, $code, [self::TIMER], []);
+
             $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
 
             if ($this->reaches($callback, $code, $reads, [])) {
@@ -130,6 +134,7 @@ final readonly class PagePollScan
     private function listenerOffsets(string $code, string $script): array
     {
         preg_match_all(self::LISTENER, $code, $listeners, PREG_OFFSET_CAPTURE);
+
         $offsets = [];
 
         foreach ($listeners[0] as [$listener, $offset]) {
@@ -185,6 +190,7 @@ final readonly class PagePollScan
         }
 
         preg_match_all('/\b([\w$]+)\s*(?=\()/', $body, $calls);
+
         $names = $calls[1];
 
         if (preg_match('/^\s*([\w$]+)\s*$/', $body, $callback) === 1) {

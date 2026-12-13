@@ -47,6 +47,7 @@ final class TestAlarm
     public static function armForTest(string $className, string $methodName): void
     {
         $seconds = self::secondsFor($className, $methodName);
+
         self::arm($seconds, fn () => throw TestTimedOut::after("{$className}::{$methodName}", $seconds));
     }
 
@@ -94,10 +95,13 @@ final class TestAlarm
     private static function arm(int $seconds, callable $whenRunOut): void
     {
         self::$rang = null;
+
         $processorStart = self::processorSeconds();
         $clockStart = hrtime(true);
         $clockLimit = $seconds * self::WALL_CLOCK_FACTOR;
+
         pcntl_async_signals(true);
+
         pcntl_signal(SIGALRM, function () use ($seconds, $whenRunOut, $processorStart, $clockStart, $clockLimit): void {
             $processorLeft = $seconds - (self::processorSeconds() - $processorStart);
             $clockLeft = $clockLimit - (hrtime(true) - $clockStart) / 1e9;
@@ -116,6 +120,7 @@ final class TestAlarm
                 throw $timeout;
             }
         });
+
         pcntl_alarm($seconds);
     }
 

@@ -48,6 +48,7 @@ final readonly class PageComponentFileScan extends CodeValidator
 
             $page = $constant->value->value;
             $component = PageComponentLoadScan::componentFileOf($file->path, "pages/{$page}");
+
             $results[] = ['page' => $page, 'component' => $component, 'line' => $constant->getStartLine()];
         }
 
@@ -55,6 +56,7 @@ final readonly class PageComponentFileScan extends CodeValidator
 
         foreach (array_filter($strings, PageComponentLoadScan::isComponentPath(...)) as $path) {
             $component = PageComponentLoadScan::componentFileOf($file->path, $path->value);
+
             $results[] = ['page' => '', 'component' => $component, 'line' => $path->getStartLine()];
         }
 
@@ -118,6 +120,7 @@ final readonly class PageComponentFileScan extends CodeValidator
                         }
 
                         $componentFile = str_replace($prefix, '', $component['component']);
+
                         $faults[] = "{$pageFile}:{$component['line']} names a missing Vue file at {$componentFile}";
                     }
                 }

@@ -215,6 +215,7 @@ final readonly class FilledOptionValidator extends CodeValidator
 
             if ($isNamed && ! in_array(strtolower($call->class->toString()), ['self', 'static', 'parent'], true)) {
                 $target = self::resolvedOf($call->class).'::'.strtolower($call->name->toString());
+
                 $facts[] = self::callFact($target, $call->getArgs());
             }
         }
@@ -280,6 +281,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     {
         $value = $argument->value;
         $isNewSome = $value instanceof New_ && $value->class instanceof Name && self::resolvedOf($value->class) === self::SOME;
+
         $isSomeCreate = $value instanceof StaticCall && $value->class instanceof Name
             && self::resolvedOf($value->class) === self::SOME && $value->name instanceof Node\Identifier
             && $value->name->toString() === 'create';

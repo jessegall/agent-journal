@@ -86,6 +86,7 @@ final readonly class PagePollValidator extends CodeValidator
         }
 
         self::regexMatchAll('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
+
         $code = self::blank($source);
 
         foreach ($scripts[1] as [$script, $offset]) {
@@ -121,6 +122,7 @@ final readonly class PagePollValidator extends CodeValidator
     {
         self::regexMatchAll(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         self::regexMatchAll(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
+
         $offsets = [...array_column($polls[0], 1), ...self::listenerOffsets($code, $script)];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
@@ -132,6 +134,7 @@ final readonly class PagePollValidator extends CodeValidator
 
             $repeats = $timers[1][$index][0] === 'setInterval'
                 || self::reaches($callback, $code, [self::TIMER], []);
+
             $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
 
             if (self::reaches($callback, $code, $reads, [])) {
@@ -163,6 +166,7 @@ final readonly class PagePollValidator extends CodeValidator
     private static function listenerOffsets(string $code, string $script): array
     {
         self::regexMatchAll(self::LISTENER, $code, $listeners, PREG_OFFSET_CAPTURE);
+
         $offsets = [];
 
         foreach ($listeners[0] as [$listener, $offset]) {
@@ -219,6 +223,7 @@ final readonly class PagePollValidator extends CodeValidator
         }
 
         self::regexMatchAll('/\b([\w$]+)\s*(?=\()/', $body, $calls);
+
         $names = $calls[1];
 
         if (self::regexMatch('/^\s*([\w$]+)\s*$/', $body, $callback) === 1) {

@@ -164,6 +164,7 @@ final class ParseCursor extends TokenCursor
 
         while ($this->isAt(...$operators)) {
             $joins[] = $this->readJoin(...$operators);
+
             $nodes[] = $readNode();
         }
 
@@ -397,6 +398,7 @@ final class ParseCursor extends TokenCursor
     public function enter(): void
     {
         $this->depth++;
+
         $this->assertWithinDepth($this->depth);
     }
 
@@ -433,6 +435,7 @@ final class ParseCursor extends TokenCursor
     private function substitution(ArgumentValue $substitution): CommandListNode
     {
         $depth = $this->depth + 1;
+
         $this->assertWithinDepth($depth);
 
         return new self($this->parser, $substitution->tokens, $substitution->span->end, $depth)->wholeCommandList();
@@ -444,6 +447,7 @@ final class ParseCursor extends TokenCursor
     private function readJoin(Operator ...$operators): Join
     {
         $join = $this->acceptJoin(...$operators)->get();
+
         $this->skipLineBreaks();
 
         return $join;

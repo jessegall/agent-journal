@@ -22,6 +22,7 @@ final class AnswerQuestionTest extends EngineTestCase
     public function test_the_answer_ends_the_question(): void
     {
         $question = $this->question();
+
         $this->recordEvents();
 
         $answered = $this->dispatch($this->answer($question, ' Postgres. '));
@@ -33,6 +34,7 @@ final class AnswerQuestionTest extends EngineTestCase
     public function test_a_question_that_ended_takes_no_second_answer(): void
     {
         $question = $this->question();
+
         $this->dispatch($this->answer($question, 'Postgres.'));
 
         $this->assertThrows(

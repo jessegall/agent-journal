@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
-* @see app/Http/Controllers/SignIn/SignInController.php:28
+* @see Http/Controllers/SignIn/SignInController.php:28
 * @route '/login'
 */
 const SignInController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SignInController.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
-* @see app/Http/Controllers/SignIn/SignInController.php:28
+* @see Http/Controllers/SignIn/SignInController.php:28
 * @route '/login'
 */
 SignInController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SignInController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
-* @see app/Http/Controllers/SignIn/SignInController.php:28
+* @see Http/Controllers/SignIn/SignInController.php:28
 * @route '/login'
 */
 SignInController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

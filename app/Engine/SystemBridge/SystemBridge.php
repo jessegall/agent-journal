@@ -76,6 +76,7 @@ final readonly class SystemBridge
     {
         $mounted = $this->mountedPathOf($path);
         $folders = array_filter($this->files->directories($mounted), self::isShown(...));
+
         sort($folders);
 
         return array_map($this->hostPathOf(...), $folders);
@@ -89,6 +90,7 @@ final readonly class SystemBridge
     public function search(string $words): array
     {
         $this->assertReachable();
+
         $found = array_slice($this->matchingFolders($words), 0, self::SEARCH_MATCH_LIMIT);
 
         return array_map($this->hostPathOf(...), $found);
@@ -111,6 +113,7 @@ final readonly class SystemBridge
             foreach ($level as $folder) {
                 foreach ($this->searchedFoldersIn($folder) as $child) {
                     $read++;
+
                     $next[] = $child;
 
                     if (self::nameHolds($child, $words)) {
@@ -131,6 +134,7 @@ final readonly class SystemBridge
     private function mountedPathOf(string $path): string
     {
         $this->assertReachable();
+
         $home = $this->homeFolder();
         $isShared = ($path === $home || str_starts_with($path, $home.'/')) && ! str_contains($path, '/../');
 

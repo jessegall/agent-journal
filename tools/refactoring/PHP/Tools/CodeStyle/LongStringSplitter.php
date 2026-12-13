@@ -61,6 +61,7 @@ final class LongStringSplitter extends RefactorTool
 
             if ($isLong && $token->id === T_CONSTANT_ENCAPSED_STRING && strlen($text) > 40) {
                 preg_match('/^\s*/', $line, $indent);
+
                 $text = self::splitLiteral($text, $column, $indent[0].'    ');
             }
 
@@ -78,6 +79,7 @@ final class LongStringSplitter extends RefactorTool
     private static function splitInterpolated(string $text, string $line, int $column): string
     {
         preg_match('/^\s*/', $line, $indent);
+
         $cut = strrpos(substr($text, 0, max(1, self::LIMIT - $column - 3)), ' ');
 
         if ($cut === false || $cut === 0 || str_ends_with(substr($text, 0, $cut + 1), '\\')) {
@@ -112,6 +114,7 @@ final class LongStringSplitter extends RefactorTool
             }
 
             $pieces[] = $quote.$piece.$quote;
+
             $body = substr($body, $cut + 1);
             $capacity = self::LIMIT - strlen($indent) - 5;
         }

@@ -48,6 +48,7 @@ final readonly class ArrayCastValidator extends CodeValidator
         }
 
         self::regexMatchAll(self::ARRAY_CASTS, $source, $casts, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
         $faults = [];
 
         foreach ($casts as [$line, $column]) {
@@ -58,6 +59,7 @@ final readonly class ArrayCastValidator extends CodeValidator
             }
 
             $number = substr_count(substr($source, 0, $line[1]), "\n") + 1;
+
             $faults[] = "{$number}\tcolumn {$column[0]} is cast to an array of {$documented}: cast it to a Data class or "
                 .'a collection of one';
         }

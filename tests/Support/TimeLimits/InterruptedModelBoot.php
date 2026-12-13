@@ -20,6 +20,7 @@ final class InterruptedModelBoot
         };
 
         Closure::bind($clear, null, Model::class)();
+
         Model::clearBootedModels();
     }
 }

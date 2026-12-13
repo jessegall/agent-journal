@@ -53,7 +53,9 @@ final class CloneRepositoryTest extends EngineTestCase
     public function test_the_clone_script_refuses_a_folder_that_is_not_empty(): void
     {
         $folder = $this->temporaryFolder();
+
         File::put("{$folder}/kept.txt", 'kept');
+
         $host = $this->repositoryHostWith('jessegall/journal');
 
         $result = $this->runCloneScript($host, 'jessegall/journal', $folder);
@@ -79,7 +81,9 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $this->assertCount(1, $this->started);
+
         $start = $this->started[0];
+
         $this->assertSame('fake-token-for-tests', $start->environment['GITHUB_TOKEN']);
         $this->assertSame(self::READABLE_REPOSITORY, $start->environment['REPOSITORY']);
         $this->assertSame($import->folder, $start->mounts[0]->source);
@@ -99,7 +103,9 @@ final class CloneRepositoryTest extends EngineTestCase
     public function test_an_import_that_is_no_longer_waiting_is_not_cloned_again(): void
     {
         $import = $this->waitingImport(exitCode: 0);
+
         $this->runJob($import);
+
         $this->started = [];
 
         $this->runJob($import);
@@ -110,6 +116,7 @@ final class CloneRepositoryTest extends EngineTestCase
     public function test_an_unreadable_secret_fails_the_import_without_starting_a_container(): void
     {
         $import = $this->waitingImport(exitCode: 0);
+
         $this->secrets->erase('k2-'.str_pad('1', 26, '0', STR_PAD_LEFT));
 
         $this->runJob($import);
@@ -129,13 +136,17 @@ final class CloneRepositoryTest extends EngineTestCase
     private function waitingImport(int $exitCode): RepositoryImportResource
     {
         $this->secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
         Queue::fake();
+
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
 
         return $import;
@@ -144,6 +155,7 @@ final class CloneRepositoryTest extends EngineTestCase
     private function dockerEndingWith(int $exitCode): DockerService
     {
         $docker = Mockery::mock(DockerService::class);
+
         $docker->shouldReceive('buildImage')->with(Mockery::type(DockerImage::class));
 
         $docker->shouldReceive('withTemporaryContainer')->andReturnUsing(function (ContainerStart $start, Closure $work) {
@@ -163,6 +175,7 @@ final class CloneRepositoryTest extends EngineTestCase
     private function temporaryFolder(): string
     {
         $folder = sys_get_temp_dir().'/clone-'.Str::random(8);
+
         File::ensureDirectoryExists($folder);
 
         return $folder;
@@ -175,7 +188,9 @@ final class CloneRepositoryTest extends EngineTestCase
     {
         $work = $this->temporaryFolder();
         $host = $this->temporaryFolder();
+
         File::put("{$work}/README.md", 'A repository to clone.');
+
         Process::path($work)->run(['git', 'init', '--quiet'])->throw();
         Process::path($work)->run(['git', 'add', 'README.md'])->throw();
 

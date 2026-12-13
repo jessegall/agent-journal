@@ -38,6 +38,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
 
         foreach ($arguments as $argument) {
             [$key, $value] = explode('=', $argument, 2) + [1 => ''];
+
             $options[$key] = $value;
         }
 
@@ -62,8 +63,10 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
         foreach ($tree->nodesOf(MethodCall::class, "{$this->method}(", $isCall) as [$file, $call]) {
             $arguments = $call->getArgs();
             $reordered = array_map(fn (int $position) => $arguments[$position], $this->order);
+
             $call->args = $reordered;
             $call->name = new Identifier($this->newName);
+
             $file->markChanged();
         }
     }

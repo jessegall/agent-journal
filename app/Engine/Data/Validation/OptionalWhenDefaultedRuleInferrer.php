@@ -27,6 +27,7 @@ final class OptionalWhenDefaultedRuleInferrer implements RuleInferrer
     {
         if ($this->isOptional($property)) {
             $rules->removeType(Required::class);
+
             $rules->prepend(new Sometimes());
         }
 

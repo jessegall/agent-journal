@@ -57,6 +57,7 @@ final class ToolTestSectionWriter extends TestSectionWriter
                     "use Tools\\Refactoring\\PHP\\Support\\RefactorTool;\nuse Tests\\Architecture\\Engine\\RefactorToolTestCase;\n",
                     $code,
                 );
+
                 $this->assertStringContainsString("{\n    // ----------[ Steps ]----------\n\n    protected function steps(): array", $code);
                 $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
                 $this->assertStringNotContainsString('[ Fixtures ]', $code);
@@ -87,12 +88,14 @@ final class ToolTestSectionWriter extends TestSectionWriter
             private function codesAfterRun(): array
             {
                 $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/ToolTestSections/project'));
+
                 $names = [
                     'SampleTool',
                     'UnlistedTool',
                     'BaseTool',
                     'PlainHelper',
                 ];
+
                 $paths = array_map(fn (string $name): string => (string) realpath("{$root}/".self::TOOLS."{$name}.php"), $names);
                 $tree = new CodebaseTree($paths, $root);
 

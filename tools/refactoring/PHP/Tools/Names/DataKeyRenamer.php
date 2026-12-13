@@ -76,11 +76,13 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     private function renameKeys(CodebaseTree $tree): void
     {
         $words = array_map(ClassNameText::shortName(...), array_keys($this->renames));
+
         $isFilling = static fn (StaticCall $call): bool => $call->name instanceof Identifier
             && in_array($call->name->toString(), self::FILLING_METHODS, true);
 
         foreach ($tree->nodesOf(StaticCall::class, $words, $isFilling) as [$file, $call]) {
             $class = self::calledClass($call);
+
             $isRenamed = $class !== null && isset($this->renames[$class]) && ! $call->isFirstClassCallable()
                 && ! str_contains($file->path, '/migrations/');
 
@@ -143,6 +145,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         foreach ($value->items as $item) {
             if ($item->key instanceof String_ && isset($renamed[$item->key->value])) {
                 $item->key = new String_($renamed[$item->key->value], ['kind' => $item->key->getAttribute('kind')]);
+
                 $isChanged = true;
             } elseif ($item->key === null && $item->value instanceof Array_) {
                 $isChanged = $this->renameIn($item->value, $renamed) || $isChanged;

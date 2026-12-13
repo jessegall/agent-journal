@@ -70,6 +70,7 @@ final class DataBuilderWriter extends CodeGenerator
                     ...$files,
                     ...$this->filesOf($file, $class, $constructor->params),
                 ];
+
                 self::useBuilderTrait($file, $class);
             }
         }
@@ -90,12 +91,14 @@ final class DataBuilderWriter extends CodeGenerator
         $namespace = ClassNameText::namespaceOf($full).'\\'.self::FOLDER;
         $folder = dirname($file->path).'/'.self::FOLDER;
         $documentTypes = self::documentTypesOf($class);
+
         $imports = [
             CodeGenerator::ATTRIBUTE,
             'App\Engine\Data\Exceptions\BuildIncomplete',
             self::BUILDING,
             $full,
         ];
+
         $setters = [];
         $required = [];
 
@@ -103,6 +106,7 @@ final class DataBuilderWriter extends CodeGenerator
             $name = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
             $type = self::typeCode($parameter->type, $imports);
             $documentType = self::isCollection($parameter) ? 'array<mixed>' : ($documentTypes[$name] ?? null);
+
             $setters[] = self::setterCode($name, $type, $documentType, $file, $imports);
 
             if ($parameter->default === null) {
@@ -140,7 +144,9 @@ final class DataBuilderWriter extends CodeGenerator
     private static function documentTypesOf(Class_ $class): array
     {
         $text = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
+
         preg_match_all('/@param\s+(\S+)\s+\$(\w+)/', $text, $matches, PREG_SET_ORDER);
+
         $types = [];
 
         foreach ($matches as [, $type, $name]) {
@@ -159,6 +165,7 @@ final class DataBuilderWriter extends CodeGenerator
     {
         if ($type instanceof Name) {
             $class = CodebaseTree::resolvedNameOf($type);
+
             $imports[] = $class;
 
             return ClassNameText::shortName($class);
@@ -200,6 +207,7 @@ final class DataBuilderWriter extends CodeGenerator
 
         if ($documentType !== null) {
             self::importDocumentWords($documentType, $file, $imports);
+
             $tag = "     *\n     * @param  {$documentType}  \${$name}\n     * @return self\n";
         }
 
@@ -216,6 +224,7 @@ final class DataBuilderWriter extends CodeGenerator
     private static function importDocumentWords(string $documentType, TreeFile $file, array &$imports): void
     {
         preg_match_all('/(?<![\\\\\w$])([A-Z][A-Za-z0-9_]*)\b/', $documentType, $words);
+
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
 
         foreach ($words[1] as $word) {
@@ -273,6 +282,7 @@ final class DataBuilderWriter extends CodeGenerator
     {
         $outside = array_filter($imports, static fn (string $class): bool => ClassNameText::namespaceOf($class) !== $namespace);
         $unique = array_values(array_unique($outside));
+
         sort($unique);
 
         return implode('', array_map(static fn (string $class): string => "use {$class};\n", $unique));
@@ -304,11 +314,14 @@ final class DataBuilderWriter extends CodeGenerator
         }
 
         $namespace = ClassNameText::namespaceOf($class->namespacedName?->toString() ?? '');
+
         $file->import("{$namespace}\\".self::FOLDER."\\{$short}");
+
         $class->stmts = [
             new TraitUse([new Name($short)]),
             ...$class->stmts,
         ];
+
         $file->markChanged();
     }
 

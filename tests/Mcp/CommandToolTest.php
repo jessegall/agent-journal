@@ -20,6 +20,7 @@ final class CommandToolTest extends EngineTestCase
     public function test_a_tool_fills_its_command_from_its_arguments(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
 
         JournalServer::tool(UpdateTaskTool::class, [
@@ -33,6 +34,7 @@ final class CommandToolTest extends EngineTestCase
     public function test_a_value_the_data_refuses_comes_back_with_its_name(): void
     {
         $this->actor();
+
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
         $title = str_repeat('a', 201);
 

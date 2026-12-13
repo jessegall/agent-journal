@@ -166,6 +166,7 @@ final readonly class PageSelectionValidator extends CodeValidator
         }
 
         $findings = array_values(array_unique($findings));
+
         sort($findings);
 
         return $findings;
@@ -498,6 +499,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     private static function wordsOf(string $code): array
     {
         self::regexMatchAll(self::WORD, $code, $matches);
+
         $words = [];
 
         foreach (array_unique($matches[0]) as $word) {
@@ -596,6 +598,7 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         while (isset($classes[$name]) && ! isset($chain[$name])) {
             $chain[$name] = $classes[$name];
+
             $name = $classes[$name]['parent'] ?? '';
         }
 

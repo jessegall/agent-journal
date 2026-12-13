@@ -24,11 +24,16 @@ final readonly class BacktickReader implements ArgumentValueReader
     public function read(LexingCursor $cursor): ArgumentValue
     {
         $start = $cursor->position();
+
         $cursor->advance();
+
         $insideStart = $cursor->position();
+
         $cursor->skipToClosing('`', true, $start, 'The backtick opened here is never closed.');
+
         $inside = $cursor->range($insideStart, $cursor->position());
         $tokens = $inside->readRange();
+
         $cursor->advance();
 
         return $cursor->valueFrom($start, ArgumentValueType::CommandSubstitution, [], $tokens);

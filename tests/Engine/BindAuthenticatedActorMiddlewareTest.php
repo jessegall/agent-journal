@@ -46,6 +46,7 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
     {
         $user = $this->newActor();
         $request = $this->requestContainer();
+
         $request->make(CurrentActor::class)->actAs($user);
 
         $signed = $request->make(CommandBus::class)->dispatch(new SignBoxCommand());
@@ -60,8 +61,10 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
     private function requestContainer(): Application
     {
         $container = clone $this->app;
+
         $container->instance('app', $container);
         $container->instance(Container::class, $container);
+
         $container->forgetScopedInstances();
 
         return $container;

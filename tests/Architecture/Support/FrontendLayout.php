@@ -63,6 +63,7 @@ final readonly class FrontendLayout
 
         foreach ($folders as $folder) {
             $name = basename(dirname($folder, 2));
+
             $owners[Str::kebab($name)] = substr($folder, strlen($project) + 1);
         }
 
@@ -123,6 +124,7 @@ final readonly class FrontendLayout
         foreach ($files as $file) {
             $isPageFile = str_ends_with($file, '.vue')
                 && preg_match('#^pages/[^/]+/[^/]+\.vue$#', $this->locationOf($file)) === 1;
+
             $codeImporters = array_filter(
                 $importers[$file] ?? [],
                 fn (string $importer) => ! str_ends_with($importer, '.test.ts'),
@@ -185,6 +187,7 @@ final readonly class FrontendLayout
     private function rootOf(string $file): string
     {
         $holding = array_filter($this->roots, fn (string $root) => str_starts_with($file, $root.'/'));
+
         usort($holding, fn (string $one, string $other) => strlen($other) <=> strlen($one));
 
         return $holding[0] ?? $this->shell;
@@ -270,8 +273,10 @@ final readonly class FrontendLayout
 
         foreach ($sources as $path) {
             $location = $this->locationOf($path);
+
             $page = str_starts_with($location, 'pages/') && str_ends_with($location, '.vue')
                 && ! str_contains($location, '/partials/');
+
             $entry = $page || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
 
             if (! $entry && ! isset($imports[$path]) && ! in_array($path, $registered, true)
@@ -338,6 +343,7 @@ final readonly class FrontendLayout
     private function unaliased(string $specifier): string|null
     {
         $aliases = array_keys($this->aliases);
+
         usort($aliases, fn (string $one, string $other) => strlen($other) <=> strlen($one));
 
         foreach ($aliases as $alias) {

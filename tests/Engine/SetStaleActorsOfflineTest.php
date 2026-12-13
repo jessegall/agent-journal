@@ -23,7 +23,9 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
         $actor = $this->onlineActor();
 
         $this->travel(14)->minutes();
+
         $this->runSchedule();
+
         $isOnlineBefore = $this->isOnline($actor);
 
         $this->travel(2)->minutes();
@@ -36,6 +38,7 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
     private function onlineActor(): Actor
     {
         $actor = $this->actor();
+
         $this->dispatch(new RecordActorPresenceCommand($actor->getKey()));
 
         return $actor;
@@ -52,6 +55,7 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
 
         foreach ($events as $event) {
             $this->assertSame(self::EVERY_MINUTE, $event->expression);
+
             $event->run($this->app);
         }
     }

@@ -90,10 +90,14 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     public static function create(Actor $actor, CreateNotificationData $data): self
     {
         $notification = new self();
+
         $notification->fillFromData($data);
+
         $notification->actor_id = $actor->getKey();
         $notification->number = NumberAllocator::of(self::class)->next();
+
         $notification->save();
+
         $notification->raise(new NotificationCreated($notification->id, $notification->number));
 
         return $notification;
@@ -115,6 +119,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new NotificationDeleted($this->id, $this->number));
 
         return $deleted;

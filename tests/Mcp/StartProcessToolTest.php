@@ -24,6 +24,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
     public function test_an_agent_starts_a_process_it_can_wait_for(): void
     {
         $actorId = $this->workingAgent();
+
         $this->recordEvents();
 
         JournalServer::tool(StartProcessTool::class, [
@@ -33,6 +34,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $process = Process::query()->runningInBackground()->ofActor($actorId)->firstOrFail();
         $segments = $this->app->make(ShellSegmentCache::class);
+
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertContains($process->id, $this->lastExec()->command);
         $this->assertSame($process->id, $segments->awaitableSegmentOf($actorId, self::COMMAND)->get()->id);
@@ -52,10 +54,12 @@ final class StartProcessToolTest extends AgentContainerTestCase
     public function test_an_agent_without_a_container_starts_no_process(): void
     {
         $actorId = $this->workingAgent();
+
         $this->docker->removeContainer('container-1');
 
         try {
             $this->startProcess();
+
             $this->fail();
         } catch (ProcessRefused $refused) {
             $this->assertSame(ProcessRefused::noContainer()->refusal, $refused->refusal);

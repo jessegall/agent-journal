@@ -16,6 +16,7 @@ final class RecordActorPresenceTest extends EngineTestCase
     public function test_an_actors_first_sign_brings_it_online(): void
     {
         $actorId = $this->actor()->getKey();
+
         $this->recordEvents();
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
@@ -27,6 +28,7 @@ final class RecordActorPresenceTest extends EngineTestCase
     public function test_a_later_sign_moves_the_time_on_without_raising_the_actor_online_again(): void
     {
         $actorId = $this->actor()->getKey();
+
         $this->dispatch(new RecordActorPresenceCommand($actorId));
         $this->travel(5)->minutes();
         $this->recordEvents();
@@ -34,6 +36,7 @@ final class RecordActorPresenceTest extends EngineTestCase
         $this->dispatch(new RecordActorPresenceCommand($actorId));
 
         $presence = ActorPresence::query()->ofActor($actorId)->firstOrFail();
+
         $this->assertSame(now()->getTimestamp(), $presence->last_sign_at->getTimestamp());
         $this->assertNotRaised(ActorPresenceUpdated::class);
     }

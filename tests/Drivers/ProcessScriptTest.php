@@ -28,6 +28,7 @@ final class ProcessScriptTest extends EngineTestCase
         $this->runCommand($folder, 'echo out; echo wrong >&2; exit 3');
 
         $calls = File::get("{$folder}/curl.log");
+
         $this->assertSame(self::PRINTED, File::get("{$folder}/processes/process-1.log"));
         $this->assertMatchesRegularExpression('/^\d+\n$/', File::get("{$folder}/processes/process-1.group"));
         $this->assertStringContainsString('/shell-segments/process-1', $calls);
@@ -38,6 +39,7 @@ final class ProcessScriptTest extends EngineTestCase
     {
         $folder = $this->scriptFolder();
         $script = base_path(self::SCRIPTS.'/journal-process.sh');
+
         $running = Process::env($this->environmentIn($folder))->start([
             'setsid',
             '--wait',
@@ -51,6 +53,7 @@ final class ProcessScriptTest extends EngineTestCase
         Process::run(['sh', base_path(self::SCRIPTS.'/journal-process-stop.sh'), 'process-1', "{$folder}/processes"]);
 
         $group = trim(File::get("{$folder}/processes/process-1.group"));
+
         $this->assertFalse($running->running());
         $this->assertTrue(Process::run(['sh', '-c', "kill -s 0 -- -{$group}"])->failed());
     }
@@ -58,9 +61,12 @@ final class ProcessScriptTest extends EngineTestCase
     public function test_a_stop_ends_the_program_of_a_turn(): void
     {
         $folder = $this->scriptFolder();
+
         File::ensureDirectoryExists("{$folder}/turn-1");
+
         File::put("{$folder}/turn-1/argv.json", '["sh", "-c", "sleep 60 & sleep 60"]');
         File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+
         File::chmod("{$folder}/bin/journal-trust-folder", 0755);
 
         $running = Process::env($this->environmentIn($folder))->start([
@@ -83,12 +89,17 @@ final class ProcessScriptTest extends EngineTestCase
     private function scriptFolder(): string
     {
         $folder = sys_get_temp_dir().'/process-script-'.Str::random(8);
+
         File::ensureDirectoryExists("{$folder}/bin");
+
         File::put("{$folder}/origin", "http://journal.test\n");
         File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+
         File::copy(base_path(self::SCRIPTS.'/journal-segment.sh'), "{$folder}/bin/journal-segment");
+
         File::chmod("{$folder}/bin/curl", 0755);
         File::chmod("{$folder}/bin/journal-segment", 0755);
+
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
 
         return $folder;

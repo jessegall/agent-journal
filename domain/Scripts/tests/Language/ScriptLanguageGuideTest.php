@@ -18,6 +18,7 @@ final class ScriptLanguageGuideTest extends EngineTestCase
         $matched = preg_match('/^ON .*?^END$/ms', ScriptLanguageGuide::text(), $example);
 
         $parsed = ScriptParser::parse($example[0]);
+
         ScriptValidator::validate($parsed);
 
         $this->assertSame(1, $matched);

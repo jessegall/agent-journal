@@ -74,6 +74,7 @@ final class StackWalkTest extends TestDomainTestCase
     public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
     {
         $this->pushCollectionValidate();
+
         $this->listen('UserPromptSubmit');
 
         $response = $this->listen('PreToolUse', 'Rm');
@@ -95,6 +96,7 @@ final class StackWalkTest extends TestDomainTestCase
     public function test_a_root_that_is_missing_goes_under_the_work_that_runs(): void
     {
         $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', []));
+
         ActorFrame::query()->ofTypes(['boxes.root'])->delete();
 
         $this->dispatch(new PushRootStatesCommand($this->someone->getKey()));
@@ -121,7 +123,9 @@ final class StackWalkTest extends TestDomainTestCase
     private function pushCollectionValidate(): void
     {
         $this->listen('SessionStart');
+
         $values = ['actorId' => $this->someone->getKey()];
+
         $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', $values));
     }
 

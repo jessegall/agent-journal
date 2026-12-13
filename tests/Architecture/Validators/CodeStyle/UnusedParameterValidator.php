@@ -52,6 +52,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
                 foreach ($method->params as $parameter) {
                     if (! self::isRead($method, $parameter)) {
                         $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+
                         $faults[] = "{$parameter->getStartLine()}\t{$class->name}::{$method->name} \${$name}";
                     }
                 }

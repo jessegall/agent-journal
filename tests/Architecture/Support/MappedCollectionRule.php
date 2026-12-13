@@ -31,6 +31,7 @@ final class MappedCollectionRule
         $findings = CodeValidatorRegistry::findings(MappedCollectionScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))));
         $locations = array_values(array_unique($locations));
+
         sort($locations);
 
         return $locations;
@@ -47,6 +48,7 @@ final class MappedCollectionRule
         $parameters = Reflector::of($class)->constructor()->map(
             fn (ReflectedMethod $method) => $method->parameters(),
         )->getOrElse([]);
+
         $parameter = self::parameterOf($parameters, $slot);
 
         return $parameter !== null && $parameter->hasAttribute(DataCollectionOf::class);

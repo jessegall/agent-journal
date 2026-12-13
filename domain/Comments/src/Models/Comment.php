@@ -86,11 +86,15 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public static function create(Actor $actor, CreateCommentData $data, Option $repliesToCommentId): self
     {
         $comment = new self();
+
         $comment->fillFromData($data);
+
         $comment->actor_id = $actor->getKey();
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->replies_to_comment_id = $repliesToCommentId;
+
         $comment->save();
+
         $comment->raise(new CommentCreated($comment->id, $comment->number));
 
         return $comment;
@@ -112,6 +116,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new CommentDeleted($this->id, $this->number));
 
         return $deleted;

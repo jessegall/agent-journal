@@ -115,6 +115,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         self::assertNoneFor($actor, $data->provider);
 
         $account = new self();
+
         $account->id = $account->newUniqueId();
         $account->actor_id = $actor->getKey();
         $account->number = NumberAllocator::of(self::class)->next();
@@ -122,7 +123,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->status = IntegrationAccountStatus::Waiting;
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $account->code_digest = new Some(self::digestOf($account->codeValue()));
+
         $account->save();
+
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
         return $account;
@@ -145,7 +148,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->remote_id = new Some($identity->remoteId);
         $this->secret_ref = new Some($secretReference);
         $this->code_digest = None::create();
+
         $this->save();
+
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
@@ -153,6 +158,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new IntegrationAccountDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;

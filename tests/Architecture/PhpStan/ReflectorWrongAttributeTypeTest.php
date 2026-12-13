@@ -24,6 +24,7 @@ final class ReflectorWrongAttributeTypeTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         $configuration = "{$root}/storage/framework/cache/reflector-wrong-attribute-type.neon";
+
         file_put_contents($configuration, <<<NEON
         parameters:
             level: 5
@@ -42,6 +43,7 @@ final class ReflectorWrongAttributeTypeTest extends TestCase
             '--no-progress',
             '--memory-limit=1G',
         ], $root, timeout: 110);
+
         $analysis->run();
 
         $this->assertStringContainsString(
@@ -53,6 +55,7 @@ final class ReflectorWrongAttributeTypeTest extends TestCase
             ),
             $analysis->getOutput(),
         );
+
         $this->assertStringContainsString('"line":24', $analysis->getOutput());
     }
 }

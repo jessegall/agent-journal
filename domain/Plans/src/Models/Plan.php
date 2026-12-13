@@ -101,10 +101,14 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     public static function create(Actor $actor, CreatePlanData $data): self
     {
         $plan = new self();
+
         $plan->fillFromData($data);
+
         $plan->actor_id = $actor->getKey();
         $plan->number = NumberAllocator::of(self::class)->next();
+
         $plan->save();
+
         $plan->raise(new PlanCreated($plan->id, $plan->number));
 
         return $plan;
@@ -129,6 +133,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new PlanDeleted($this->id, $this->number));
 
         return $deleted;

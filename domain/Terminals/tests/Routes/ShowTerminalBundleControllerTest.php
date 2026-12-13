@@ -31,10 +31,14 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
 
         $archive = $response->baseResponse->getFile()->getPathname();
+
         $this->assertSame($digest, hash_file('sha256', $archive));
+
         $files = new PharData($archive);
+
         $this->assertTrue(isset($files['launcher.sh'], $files['journal-hook.sh'], $files['lib/menu.sh']));
         $this->assertTrue(isset($files['codex-hooks.json'], $files['claude-context-usage.jq']));
+
         $programs = json_decode($files['drivers.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $index => $provider) {
@@ -51,6 +55,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
     public function test_an_old_digest_is_not_found(): void
     {
         $key = $this->linkedFolderKey($this->actor());
+
         $this->withExceptionHandling();
 
         $this->withToken($key)->get('/terminal/bundle/'.str_repeat('0', 64))->assertNotFound();
@@ -70,21 +75,28 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         ]);
 
         $server = "{$project}/.journal/stand-in";
+
         File::ensureDirectoryExists($server);
+
         File::put("{$server}/origin", $journal->address()."\n");
         File::put("{$server}/key", str_repeat('b', 64)."\n");
+
         File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
         File::put("{$home}/bin/claude", "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/claude-ran\"\n");
+
         chmod("{$home}/bin/claude", 0755);
 
         $path = "{$home}/bin:".getenv('PATH');
         $result = Process::path($project)->env(['HOME' => $home, 'PATH' => $path])->run(['sh', '.journal/journal']);
+
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFileExists("{$server}/bundles/{$digest}/launcher.sh");
+
         $report = File::json("{$home}/report.json");
+
         $this->assertSame(self::SAMPLE_BEARER.str_repeat('b', 64), $report['authorization']);
 
         $this->assertSame([
@@ -98,9 +110,12 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         ]);
 
         $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
+
         $this->assertContains('sonnet', $ran);
         $this->assertContains("config={$server}/01kterminalchat", $ran);
+
         $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
+
         $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
     }
 }

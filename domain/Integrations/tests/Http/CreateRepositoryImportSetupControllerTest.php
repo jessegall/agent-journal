@@ -22,6 +22,7 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
@@ -34,8 +35,10 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
     public function test_a_repository_the_account_cannot_read_goes_back_with_why(): void
     {
         $this->withExceptionHandling();
+
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])

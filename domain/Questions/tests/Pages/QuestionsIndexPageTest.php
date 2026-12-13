@@ -18,6 +18,7 @@ final class QuestionsIndexPageTest extends EngineTestCase
     public function test_the_questions_show_newest_number_first(): void
     {
         $this->question();
+
         $newest = $this->question();
 
         $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page

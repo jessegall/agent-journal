@@ -87,7 +87,9 @@ final readonly class CollectionArrayScan extends CodeValidator
 
             if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)) {
                 $resolved = self::isResolvedCollection($node->expr, $collections);
+
                 $arrays[$node->var->name] = self::isConverted($node->expr, $collections, $arrays);
+
                 $collections[$node->var->name] = $resolved;
             }
 
@@ -104,7 +106,9 @@ final readonly class CollectionArrayScan extends CodeValidator
             foreach ($node->getArgs() as $argument) {
                 if (self::isConverted($argument->value, $collections, $arrays)) {
                     $method = self::COLLECTION_METHODS[$function] ?? 'the equivalent Collection method';
+
                     $findings[] = ['line' => $node->getStartLine(), 'function' => $function, 'method' => $method];
+
                     break;
                 }
             }

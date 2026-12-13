@@ -34,7 +34,9 @@ final class WalkTimer
     public static function lines(int $limit): array
     {
         $seconds = self::$seconds;
+
         arsort($seconds);
+
         $lines = [];
 
         foreach (array_slice($seconds, 0, $limit, true) as $segment => $total) {

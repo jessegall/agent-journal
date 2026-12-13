@@ -75,6 +75,7 @@ final readonly class RecordTypeRegistry
         }
 
         $query = $class::query();
+
         $query->scopes([self::NUMBER_SCOPE => $number]);
 
         return $query->option()->getOrThrow(RecordNumberUnknown::for($type, $number));

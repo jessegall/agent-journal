@@ -29,6 +29,7 @@ final readonly class RecordWorkerHeartbeat
 
         foreach ($path as $file) {
             $this->files->ensureDirectoryExists(dirname($file));
+
             $this->files->put($file, '');
         }
     }

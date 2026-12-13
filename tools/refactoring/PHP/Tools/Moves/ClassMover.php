@@ -43,6 +43,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $argument) {
             $line = trim(explode('#', $argument, 2)[0]);
+
             array_push($words, ...array_values(array_filter(explode(' ', $line))));
         }
 
@@ -55,6 +56,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         foreach (array_chunk($words, 2) as [$old, $new]) {
             $old = ltrim($old, '\\');
             $new = ltrim($new, '\\');
+
             $moves[$old] = str_contains($new, '\\') ? $new : ClassNameText::namespaceOf($old).'\\'.$new;
         }
 

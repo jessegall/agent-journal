@@ -43,6 +43,7 @@ final class ProjectShowPageTest extends EngineTestCase
     public function test_a_project_waiting_for_its_folder_says_so(): void
     {
         $project = $this->project();
+
         $this->post("/projects/{$project->id}/link");
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page

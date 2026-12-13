@@ -55,7 +55,9 @@ final readonly class ActAsDriverRun
 
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);
+
             $this->current->actAs($this->actors->actorOf($found->actor_id));
+
             $this->currentRun->enter($found);
 
             return $next($request);

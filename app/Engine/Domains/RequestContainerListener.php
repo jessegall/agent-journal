@@ -36,6 +36,7 @@ final readonly class RequestContainerListener
     public function handle(object $event): void
     {
         $listener = Container::getInstance()->make($this->listener);
+
         $listener->handle($event);
     }
 }

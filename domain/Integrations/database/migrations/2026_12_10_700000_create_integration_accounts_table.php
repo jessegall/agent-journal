@@ -21,13 +21,17 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('actor_id', 64)->index();
             $table->unsignedBigInteger('number')->unique();
+
             $table->string('provider', 32);
             $table->string('status', 16);
             $table->string('code_digest', 64)->nullable()->unique();
+
             $table->timestampTz('code_expires_at');
+
             $table->string('login', 120)->nullable();
             $table->string('remote_id', 64)->nullable();
             $table->string('secret_ref', 120)->nullable();
+
             $table->timestampsTz();
 
             $table->unique(['actor_id', 'provider']);

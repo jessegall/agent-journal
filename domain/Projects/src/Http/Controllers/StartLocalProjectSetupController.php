@@ -33,6 +33,7 @@ final readonly class StartLocalProjectSetupController
         $data = CreateProjectData::from(['name' => self::NEW_PROJECT_NAME, 'folder' => '']);
         $project = $this->commands->dispatch(new CreateProjectCommand($data));
         $setupProject = SetupProjectData::from(['projectId' => $project->id]);
+
         $setupProject->keepIn($request->session());
 
         return $this->redirect->route('setup.connect.local');

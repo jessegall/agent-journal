@@ -27,9 +27,11 @@ final class ReadSkillTest extends EngineTestCase
         ]));
 
         $reader = $this->newActor();
+
         $this->recordEvents();
 
         $opened = $this->asActor($reader, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+
         $this->asActor($reader, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $this->assertSame(self::BODY, $opened->body);

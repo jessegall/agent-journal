@@ -43,6 +43,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
+
         $run->stop();
         $run->stop();
 
@@ -57,6 +58,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal.jsonl'));
         $refusals = [];
+
         $events = new class($refusals) implements DriverListener
         {
             public RunningDriver|null $run = null;
@@ -87,7 +89,9 @@ final class TerminalDriverTest extends EngineTestCase
             #[Override]
             public function ended(DriverExit $exit): void {}
         };
+
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
+
         $events->run = $run;
 
         $run->send('Reply with exactly the word: apple');
@@ -111,12 +115,14 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_its_image_trusts_the_folder_the_program_works_in(): void
     {
         $home = $this->emptyHome();
+
         File::put("{$home}/.codex/config.toml", "[features]\nhooks = true\n");
 
         $this->trustFolder($home, '/projects/a "quoted" folder');
         $this->trustFolder($home, '/projects/a "quoted" folder');
 
         $expected = "[features]\nhooks = true\n\n[projects.\"/projects/a \\\"quoted\\\" folder\"]\ntrust_level = \"trusted\"\n";
+
         $this->assertSame($expected, File::get("{$home}/.codex/config.toml"));
     }
 
@@ -143,6 +149,7 @@ final class TerminalDriverTest extends EngineTestCase
     private function emptyHome(): string
     {
         $home = sys_get_temp_dir().'/trust-'.Str::random(8);
+
         File::ensureDirectoryExists("{$home}/.codex");
 
         return $home;
@@ -154,6 +161,7 @@ final class TerminalDriverTest extends EngineTestCase
     private function trustFolder(string $home, string $folder): void
     {
         $script = base_path('app/Drivers/Codex/resources/trust-folder.sh');
+
         Process::env(['HOME' => $home])->run(['bash', $script, $folder])->throw();
     }
 

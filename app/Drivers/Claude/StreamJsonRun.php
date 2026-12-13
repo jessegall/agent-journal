@@ -21,7 +21,9 @@ final class StreamJsonRun extends JsonLinesRun
     public function initialize(string $sessionId): void
     {
         $this->sessionId = Some::create($sessionId);
+
         $this->writeJson(StreamJsonRequest::initialize());
+
         $this->readUntil(StreamJsonEventType::ControlResponse);
     }
 
@@ -29,6 +31,7 @@ final class StreamJsonRun extends JsonLinesRun
     public function send(string $prompt): void
     {
         $this->writeJson(StreamJsonRequest::prompt($prompt));
+
         $this->readUntil(StreamJsonEventType::Result);
     }
 

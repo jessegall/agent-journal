@@ -22,10 +22,15 @@ final class ScriptChatPageTest extends EngineTestCase
     public function test_the_conversation_shows_beside_the_editor(): void
     {
         Queue::fake();
+
         $actor = $this->actor();
+
         $this->codexAccount();
+
         $script = $this->script();
+
         $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
+
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $this->get(route('scripts.chat.show', [

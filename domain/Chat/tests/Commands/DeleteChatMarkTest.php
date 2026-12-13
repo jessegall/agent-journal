@@ -22,8 +22,11 @@ final class DeleteChatMarkTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
+
         $this->actor();
+
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteChatMarkCommand($mark->id));

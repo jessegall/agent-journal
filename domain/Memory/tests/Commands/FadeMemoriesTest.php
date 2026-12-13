@@ -22,6 +22,7 @@ final class FadeMemoriesTest extends EngineTestCase
         $actor = $this->actor();
         $heavy = $this->memory($actor, 7);
         $last = $this->memory($actor, 0);
+
         $this->recordEvents();
 
         $this->dispatch(new FadeMemoriesCommand($actor->getKey()));

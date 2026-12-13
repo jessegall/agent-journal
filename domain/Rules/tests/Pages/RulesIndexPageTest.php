@@ -20,6 +20,7 @@ final class RulesIndexPageTest extends EngineTestCase
     public function test_the_rules_show_newest_number_first(): void
     {
         $this->rule();
+
         $newest = $this->rule();
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page

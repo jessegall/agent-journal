@@ -305,6 +305,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
         $header = self::headerAfter($clean, $close, $matches);
         $before = substr($clean, max(0, $open - 160), min(160, $open));
         $isFunction = self::regexMatch(self::FUNCTION_HEADER, $before) === 1;
+
         $isParameterList = $isFunction
             || $header['kind'] === 'arrow'
             || ($header['kind'] === 'body' && self::isMethodHeader($before))
@@ -341,6 +342,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
             }
 
             $inner[] = [$at, 'parameter', (string) $arrow[1][0]];
+
             $after = self::skipSpace($clean, $arrow[0][1] + strlen($arrow[0][0]));
 
             if (($clean[$after] ?? '') === '{') {
@@ -623,6 +625,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
                 $angle--;
             } elseif ($c === ',' && $depth === 0 && $angle === 0) {
                 $pieces[] = [substr($text, $from, $i - $from), $base + $from];
+
                 $from = $i + 1;
             }
         }
@@ -700,6 +703,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
             }
 
             $found[] = [$start, $names];
+
             $i = self::declaratorEnd($clean, $matches, $i);
 
             if ($i < 0) {
@@ -849,6 +853,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
         for ($i = 0; $i < $length; $i++) {
             $c = $clean[$i];
+
             $depths[$i] = count($stack);
 
             if ($c === '(' || $c === '[' || $c === '{') {

@@ -60,7 +60,9 @@ final class OwnerModuleWriter extends ModuleWriter
 
         foreach ($transformed as $type) {
             $owner = self::ownerOf($type);
+
             $type->setLocation([$owner]);
+
             $owners[$owner] = $owner;
         }
 

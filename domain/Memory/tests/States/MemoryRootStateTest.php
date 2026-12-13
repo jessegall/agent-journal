@@ -34,11 +34,13 @@ final class MemoryRootStateTest extends EngineTestCase
         $light = $this->remember($agent, 'Light one.', 2);
         $heavy = $this->remember($agent, 'Heavy one.', 8);
         $tie = $this->remember($agent, 'Tie one.', 2);
+
         $this->remember($agent, 'Dropped.', 0);
 
         $lines = $this->hook($agent, 'SessionStart')->context;
 
         $expected = "Memory {$heavy->number} (weight 8): Heavy one.\nMemory {$light->number} (weight 2): Light one.\nMemory {$tie->number} (weight 2): Tie one.\nMemory ";
+
         $this->assertStringStartsWith($expected, $lines);
         $this->assertSame(4, substr_count($lines, 'Memory '));
     }
@@ -46,9 +48,11 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_the_injected_limit_caps_the_lines(): void
     {
         $agent = $this->agent();
+
         $this->remember($agent, 'First.', 5);
         $this->remember($agent, 'Second.', 4);
         $this->remember($agent, 'Third.', 3);
+
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 2));
 
         $lines = $this->hook($agent, 'SessionStart')->context;
@@ -59,6 +63,7 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_a_stop_after_enough_work_is_refused_once_and_the_next_passes(): void
     {
         $agent = $this->agent();
+
         $this->useTools($agent, 10);
 
         $first = $this->hook($agent, 'Stop');
@@ -72,6 +77,7 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_a_stop_before_enough_work_passes(): void
     {
         $agent = $this->agent();
+
         $this->useTools($agent, 9);
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
@@ -80,6 +86,7 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_making_a_memory_starts_the_count_again(): void
     {
         $agent = $this->agent();
+
         $this->useTools($agent, 10);
 
         $this->remember($agent, 'Keep the diff small.', 5);
@@ -91,6 +98,7 @@ final class MemoryRootStateTest extends EngineTestCase
     {
         $agent = $this->agent();
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
+
         $this->useTools($agent, 10);
 
         $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 6]]))));
@@ -101,6 +109,7 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_another_actor_s_memory_does_not_reset_the_count(): void
     {
         $agent = $this->agent();
+
         $this->useTools($agent, 10);
 
         $this->remember($this->agent(), 'Keep the diff small.', 5);
@@ -120,7 +129,9 @@ final class MemoryRootStateTest extends EngineTestCase
         $expected = "Memory {$kept->number} (weight 3): ".$text;
 
         $this->assertSame($expected, $lines);
+
         $store = $this->domain(MemoryApi::class);
+
         $this->assertSame(2, $store->findOrFail($kept->id)->weight);
         $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
     }
@@ -134,7 +145,9 @@ final class MemoryRootStateTest extends EngineTestCase
         $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
         $held = $this->hook($agent, 'Stop')->decision;
         $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
+
         $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]]))));
+
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
@@ -147,6 +160,7 @@ final class MemoryRootStateTest extends EngineTestCase
     private function agent(): Actor
     {
         $this->actor();
+
         $created = $this->domain(ActorsApi::class)->create();
 
         return $this->domain(ActorsApi::class)->findOrFail($created->id);

@@ -40,7 +40,9 @@ final readonly class LoginFileWriter
     public function sessionsPathOf(string $accountId): string
     {
         $path = "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
+
         $this->files->ensureDirectoryExists($path);
+
         $this->files->chmod($path, self::SHARED_FOLDER_MODE);
 
         return $path;
@@ -52,6 +54,7 @@ final readonly class LoginFileWriter
     public function write(string $accountId, AccountProvider $provider, string $login): void
     {
         $path = $this->loginPathOf($accountId, $provider);
+
         $this->files->ensureDirectoryExists(dirname($path));
         $this->files->put($path, $login);
         $this->files->chmod($path, self::LOGIN_FILE_MODE);

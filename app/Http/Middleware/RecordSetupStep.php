@@ -50,6 +50,7 @@ final readonly class RecordSetupStep
     private function recordStage(SetupPosition $position): void
     {
         $data = RecordSetupProgressData::from(['change' => SetupRunChange::Step, 'stage' => $position->stage]);
+
         $this->commands->dispatch(new RecordSetupProgressCommand($position->setup->key, $data));
     }
 }

@@ -32,6 +32,7 @@ final class FinishAccountLoginTest extends EngineTestCase
         $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.', None::create()));
 
         $login->refresh();
+
         $this->assertSame([AccountLoginStatus::Failed, 'Cancelled.'], [$login->status, $login->failure->get()]);
         $this->expectException(AccountRefused::class);
         $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Again.', None::create()));
@@ -40,6 +41,7 @@ final class FinishAccountLoginTest extends EngineTestCase
     public function test_an_account_the_provider_does_not_name_is_named_after_the_provider_with_a_number(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
         $provider = new ClaudeAccountProvider();
         $label = "{$provider->label()} account";
         $numberedLabel = "{$label} 2";
@@ -68,8 +70,11 @@ final class FinishAccountLoginTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
+
         $data = new StartAccountLoginData($provider);
+
         $this->actor();
+
         $started = $this->dispatch(new StartAccountLoginCommand($data));
 
         return AccountLogin::query()->findOrFail($started->id);

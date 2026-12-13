@@ -66,10 +66,13 @@ final class Account extends RootModel
         self::assertLoginHeld($id, $data, $isLoginHeld);
 
         $account = new self();
+
         $account->id = $id;
         $account->provider = $data->provider;
         $account->label = $data->label;
+
         $account->save();
+
         $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
@@ -81,11 +84,14 @@ final class Account extends RootModel
     public static function createLocal(string $id, Actor $actor, AccountProvider $provider): self
     {
         $account = new self();
+
         $account->id = $id;
         $account->provider = $provider;
         $account->actor_id = new Some($actor->getKey());
         $account->label = self::LOCAL_LABEL_PREFIX.$provider->label();
+
         $account->save();
+
         $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
@@ -105,10 +111,13 @@ final class Account extends RootModel
         }
 
         $account = new self();
+
         $account->id = $login->id;
         $account->provider = $login->provider;
         $account->label = $accountName->getOrCall(static fn (): string => self::nextDefaultLabel($login->provider));
+
         $account->save();
+
         $account->raise(new AccountCreated($account->id, $account->provider->key()));
 
         return $account;
@@ -123,6 +132,7 @@ final class Account extends RootModel
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new AccountDeleted($this->id, $this->provider->key()));
 
         return $deleted;

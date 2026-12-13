@@ -108,7 +108,9 @@ final class LongConditionBreaker extends RefactorTool
         }
 
         $outermost = min(array_column($candidates, 1));
+
         preg_match('/^\s*/', $line, $indent);
+
         $breaks = [];
 
         foreach ($candidates as [$index, $candidateDepth]) {

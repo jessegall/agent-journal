@@ -73,6 +73,7 @@ final class SectionDividerWriter extends RefactorTool
 
         foreach ($rewrites as $number => $divider) {
             $indent = (string) preg_replace('/\S.*$/', '', $lines[$number - 1]);
+
             $lines[$number - 1] = $indent.$divider;
         }
 

@@ -19,6 +19,7 @@ final class CreateMemoryTest extends EngineTestCase
     public function test_a_memory_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::from([
@@ -39,6 +40,7 @@ final class CreateMemoryTest extends EngineTestCase
     public function test_a_blank_text_is_refused(): void
     {
         $this->actor();
+
         $command = new CreateMemoryCommand(CreateMemoryData::from(['text' => '  ', 'weight' => 9]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);

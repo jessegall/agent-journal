@@ -27,9 +27,11 @@ final class DataValidatorTest extends TestDomainTestCase
 
         $validator->validate($data);
         $validator->validate($data);
+
         $this->assertSame(1, $validations);
 
         $validator->validate(clone $data);
+
         $this->assertSame(2, $validations);
     }
 

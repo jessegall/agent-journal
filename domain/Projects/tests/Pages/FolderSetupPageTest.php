@@ -17,6 +17,7 @@ final class FolderSetupPageTest extends EngineTestCase
     public function test_with_the_bridge_off_only_the_command_way_is_offered(): void
     {
         $this->actor();
+
         config(['journal.system_bridge.enabled' => false]);
 
         $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -31,6 +32,7 @@ final class FolderSetupPageTest extends EngineTestCase
     public function test_the_picker_reads_the_folders_of_a_folder_on_a_partial_reload(): void
     {
         $this->actor();
+
         $home = $this->shareHomeFolder();
 
         $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -46,6 +48,7 @@ final class FolderSetupPageTest extends EngineTestCase
     public function test_a_folder_outside_the_shared_folder_is_refused_with_its_reason(): void
     {
         $this->actor();
+
         $this->shareHomeFolder();
 
         $this->get(route('setup.connect.folder', ['path' => '/Volumes/Backup']))->assertInertia(fn (AssertableInertia $page) => $page
@@ -57,6 +60,7 @@ final class FolderSetupPageTest extends EngineTestCase
     public function test_the_picker_finds_folders_by_the_words_typed(): void
     {
         $this->actor();
+
         $home = $this->shareHomeFolder();
 
         $this->get(route('setup.connect.folder', ['words' => 'SIT']))->assertInertia(fn (AssertableInertia $page) => $page
@@ -71,6 +75,7 @@ final class FolderSetupPageTest extends EngineTestCase
     private function shareHomeFolder(): string
     {
         $mount = storage_path('framework/testing/bridge-'.uniqid());
+
         mkdir($mount.'/code/site', 0777, true);
         mkdir($mount.'/.hidden');
 

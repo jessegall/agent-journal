@@ -20,6 +20,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
     public function test_the_projects_show_newest_number_first(): void
     {
         $this->project();
+
         $newest = $this->project();
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page

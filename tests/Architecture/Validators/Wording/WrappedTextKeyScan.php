@@ -41,6 +41,7 @@ final readonly class WrappedTextKeyScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $isRender = $call->name instanceof Node\Identifier && $call->name->toString() === 'render'
                 && ! $call->isFirstClassCallable();
+
             $text = $isRender ? $call->getArgs()[0]->value ?? null : null;
 
             if ($text instanceof StaticCall && self::isBareKeyText($text)) {
@@ -93,6 +94,7 @@ final readonly class WrappedTextKeyScan extends CodeValidator
                     fn (string $fault) => explode("\t", $fault)[0],
                     $this->faultsIn([base_path('tests/Fixtures/WrappedTextKeys')]),
                 );
+
                 $this->assertSame(['tests/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], $actual);
             }
 

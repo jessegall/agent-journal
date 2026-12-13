@@ -40,6 +40,7 @@ final readonly class InboxTurnRunner
 
         foreach ($reply as $text) {
             $data = CreateMessageData::from(['body' => $text]);
+
             $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliedMessageId));
         }
     }

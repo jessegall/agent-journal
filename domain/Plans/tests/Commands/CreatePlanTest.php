@@ -17,6 +17,7 @@ final class CreatePlanTest extends EngineTestCase
     public function test_a_plan_starts_as_a_draft_with_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreatePlanCommand(CreatePlanData::from([

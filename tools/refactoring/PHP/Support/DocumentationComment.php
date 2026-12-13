@@ -64,7 +64,9 @@ final class DocumentationComment
         $traverser = new NodeTraverser([new CloningVisitor()]);
         /** @var PhpDocNode $changed */
         [$changed] = $traverser->traverse([$original]);
+
         $changed->children = array_values(array_filter($changed->children, self::isNoReturnTag(...)));
+
         $text = trim(implode('', array_map(strval(...), $changed->children)));
 
         if ($text === '') {
@@ -105,6 +107,7 @@ final class DocumentationComment
                 new IdentifierTypeNode('mixed'),
                 new IdentifierTypeNode($returned),
             ]);
+
             $changed->children[] = new PhpDocTagNode('@return', new ReturnTagValueNode($generator, ''));
         } else {
             self::addYielded($returns[0], $yieldedTypes);
@@ -126,6 +129,7 @@ final class DocumentationComment
 
         $current = $type->genericTypes[1];
         $members = $current instanceof UnionTypeNode ? array_values($current->types) : [$current];
+
         $type->genericTypes[1] = self::unionOf([...$members, ...$yieldedTypes]);
     }
 

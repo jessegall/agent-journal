@@ -20,7 +20,9 @@ final class ReadProcessToolTest extends AgentContainerTestCase
     public function test_a_running_process_is_read_by_its_last_lines(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
+
         $this->writeOutput($process, "first\nsecond\nthird\n");
 
         JournalServer::tool(ReadProcessTool::class, ['process' => $process->id, 'lines' => 2])
@@ -33,7 +35,9 @@ final class ReadProcessToolTest extends AgentContainerTestCase
     public function test_a_process_that_ended_gives_its_code_and_its_output(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
+
         $this->writeOutput($process, 'one-failed');
 
         $this->dispatch(new RecordShellSegmentSignalCommand($process->id, RecordShellSegmentSignalData::from([
@@ -43,6 +47,7 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         ])));
 
         $this->writeOutput($process, '');
+
         $this->assertSame(7, Process::query()->findOrFail($process->id)->exit_code->get());
 
         JournalServer::tool(ReadProcessTool::class, ['process' => $process->id])

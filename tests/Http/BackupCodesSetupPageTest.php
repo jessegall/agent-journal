@@ -16,6 +16,7 @@ final class BackupCodesSetupPageTest extends EngineTestCase
     public function test_the_step_shows_as_designed(): void
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
         $this->actingAs($user)->post('/setup/security');
 
         $this->actingAs($user)->get('/setup/codes')->assertInertia(fn (AssertableInertia $page) => $page

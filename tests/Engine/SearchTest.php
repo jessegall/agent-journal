@@ -20,6 +20,7 @@ final class SearchTest extends EngineTestCase
         $actor = $this->actor();
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
         $rule = $this->domain(RulesApi::class)->create(new CreateRuleData('Close every socket you open.'));
+
         $this->domain(TasksApi::class)->create(new CreateTaskData('Write the docs', ''));
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
@@ -32,8 +33,10 @@ final class SearchTest extends EngineTestCase
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
+
         $tasks->create(new CreateTaskData('Socket one', ''));
         $tasks->create(new CreateTaskData('Socket two', ''));
+
         $search = $this->app->make(Search::class);
 
         $this->assertSame([], $search->find('   '));

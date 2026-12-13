@@ -60,8 +60,11 @@ final class ReturnTagWriter extends RefactorTool
         $lines = explode("\n", $comment->getText());
         $position = $this->returnLinePosition($lines);
         $indent = $this->indentOf($lines[count($lines) - 1]);
+
         array_splice($lines, $position, 0, ["{$indent}* @return {$type}"]);
+
         $method->setDocComment(new Doc(implode("\n", $lines)));
+
         $file->markChanged();
     }
 

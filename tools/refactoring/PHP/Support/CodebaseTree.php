@@ -122,10 +122,12 @@ final class CodebaseTree
         $paths = array_map(static fn (string $path) => "{$root}/{$path}", $chosen);
         $folders = array_values(array_filter($paths, is_dir(...)));
         $namedFiles = array_values(array_filter($paths, is_file(...)));
+
         $files = [
             ...DomainFileReader::in($folders),
             ...$namedFiles,
         ];
+
         $current = array_filter($files, self::isCurrentCode(...));
         $namesFixtures = array_filter($chosen, static fn (string $path): bool => str_contains("/{$path}/", self::FIXTURES)) !== [];
         $kept = $namesFixtures ? $current : array_filter($current, self::isNoFixture(...));
@@ -168,6 +170,7 @@ final class CodebaseTree
             }
 
             $file = $known ?? self::fromOriginal($path, $code, $original);
+
             $file->whenTouched(fn () => $this->keepWhenTouched($file));
 
             // A step that stops early still keeps the file it changed last.
@@ -190,6 +193,7 @@ final class CodebaseTree
 
         foreach ($this->generatedPaths as $path) {
             $known = $this->touched[$path] ?? $this->lookedUp[$path] ?? null;
+
             $files[] = $known ?? ($this->lookedUp[$path] = self::read($path, ParsedFile::fromPath($path)->code));
         }
 
@@ -302,7 +306,9 @@ final class CodebaseTree
     public function addFile(string $path, array $statements): TreeFile
     {
         $file = new TreeFile($path, '', [], $statements);
+
         $file->markChanged();
+
         $this->touched[$path] = $file;
 
         return $file;
@@ -322,6 +328,7 @@ final class CodebaseTree
 
         $code = is_file($path) ? ParsedFile::fromPath($path)->code : '';
         $file = new TreeFile($path, $code, [], []);
+
         $this->lookedUp[$path] = $file;
 
         return $file;
@@ -334,6 +341,7 @@ final class CodebaseTree
     public function codeOf(string $path): string
     {
         $this->keepChangedResolvers();
+
         $file = $this->touched[$path] ?? null;
 
         if ($file === null) {
@@ -446,6 +454,7 @@ final class CodebaseTree
     {
         if ($file->isTouched()) {
             $this->touched[$file->readPath] = $file;
+
             unset($this->lookedUp[$file->readPath]);
         }
     }

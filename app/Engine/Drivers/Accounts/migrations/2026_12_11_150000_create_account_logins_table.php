@@ -15,10 +15,12 @@ return new class extends Migration
     {
         Schema::create('account_logins', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('provider', 16);
             $table->string('label', 120);
             $table->string('status', 16);
+
             $table->text('challenge_url')->nullable();
             $table->string('challenge_code', 32)->nullable();
             $table->text('failure')->nullable();

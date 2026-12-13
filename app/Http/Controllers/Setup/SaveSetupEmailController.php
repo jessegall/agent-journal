@@ -20,6 +20,7 @@ final readonly class SaveSetupEmailController
     {
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session)->withEmail($request->email());
+
         $draft->keepIn($session);
 
         return $this->redirect->route('setup.password');

@@ -18,6 +18,7 @@ final class DeleteMemoryTest extends EngineTestCase
     public function test_the_memory_goes(): void
     {
         $memory = $this->memory();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteMemoryCommand($memory->id));

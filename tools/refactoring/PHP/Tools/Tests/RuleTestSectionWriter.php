@@ -57,6 +57,7 @@ final class RuleTestSectionWriter extends TestSectionWriter
                     "use Tests\\Architecture\\Engine\\CodeValidator;\nuse Tests\\Architecture\\Engine\\CodeValidatorTestCase;\n",
                     $code,
                 );
+
                 $this->assertStringContainsString("{\n    // ----------[ Rule ]----------\n\n    public function key(): string", $code);
                 $this->assertStringEndsWith("    }\n\n".self::EMPTY_TESTS, $code);
                 $this->assertStringNotContainsString('[ Fixtures ]', $code);
@@ -87,12 +88,14 @@ final class RuleTestSectionWriter extends TestSectionWriter
             private function codesAfterRun(): array
             {
                 $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/RuleTestSections/project'));
+
                 $names = [
                     'SampleRule',
                     'UnlistedRule',
                     'BaseRule',
                     'PlainHelper',
                 ];
+
                 $paths = array_map(fn (string $name): string => (string) realpath("{$root}/".self::RULES."{$name}.php"), $names);
                 $tree = new CodebaseTree($paths, $root);
 

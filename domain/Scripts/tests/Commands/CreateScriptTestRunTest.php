@@ -22,11 +22,13 @@ final class CreateScriptTestRunTest extends EngineTestCase
     public function test_each_case_keeps_what_the_script_did_and_whether_that_was_expected(): void
     {
         $this->actor();
+
         $this->recordEvents();
 
         $run = $this->testRunOf($this->script(), [$this->greetingCase(), $this->failingCase()]);
 
         [$greeted, $held] = $run->results;
+
         $this->assertSame(1, $run->passed);
         $this->assertSame([self::GREETING], $greeted->outputs);
         $this->assertSame([2], $greeted->lines);
@@ -57,6 +59,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
     public function test_an_empty_expected_text_counts_as_left_out(): void
     {
         $this->actor();
+
         $script = $this->script();
         $left = $this->testRunOf($script, [$this->failingCase()]);
 
@@ -73,9 +76,11 @@ final class CreateScriptTestRunTest extends EngineTestCase
     public function test_the_working_copy_runs_and_each_run_gets_the_next_number(): void
     {
         $this->actor();
+
         $script = $this->script();
         $first = $this->testRunOf($script, [$this->greetingCase()]);
         $data = UpdateScriptData::from(['workingCopy' => "ON StopRequested\n  YIELD \"Bye.\"\nEND\n"]);
+
         $this->dispatch(new UpdateScriptCommand($script->id, $data));
 
         $second = $this->testRunOf($script, [$this->greetingCase()]);
@@ -88,7 +93,9 @@ final class CreateScriptTestRunTest extends EngineTestCase
     public function test_a_working_copy_that_does_not_compile_is_refused(): void
     {
         $this->actor();
+
         $script = $this->script();
+
         $this->dispatch(new UpdateScriptCommand($script->id, UpdateScriptData::from(['workingCopy' => "ON Nowhere\nEND\n"])));
 
         $this->assertThrows(fn () => $this->testRunOf($script, [$this->greetingCase()]), ScriptRefused::class);

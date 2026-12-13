@@ -28,6 +28,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
         $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $login->refresh();
+
         $this->assertSame(AccountLoginStatus::Waiting, $login->status);
         $this->assertSame('FAKE-CODE1', $login->challenge_code->get());
     }
@@ -38,8 +39,11 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
     private function startedLogin(AccountProvider $provider): AccountLogin
     {
         Queue::fake();
+
         $data = new StartAccountLoginData($provider);
+
         $this->actor();
+
         $started = $this->dispatch(new StartAccountLoginCommand($data));
 
         return AccountLogin::query()->findOrFail($started->id);

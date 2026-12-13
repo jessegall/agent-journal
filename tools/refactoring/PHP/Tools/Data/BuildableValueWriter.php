@@ -59,6 +59,7 @@ final class BuildableValueWriter extends RefactorTool
 
                 if ($class instanceof Class_ && $declaringFile !== null && self::isBuildableValue($tree, $class)) {
                     self::mark($declaringFile, $class);
+
                     $file->replace($call, self::builderChainOf($call));
                 }
             }
@@ -111,11 +112,14 @@ final class BuildableValueWriter extends RefactorTool
         }
 
         $file->import(BuildableValueValidator::ATTRIBUTE);
+
         $short = ClassNameText::shortName(BuildableValueValidator::ATTRIBUTE);
+
         $class->attrGroups = [
             ...$class->attrGroups,
             new AttributeGroup([new Attribute(new Name($short, ['resolvedName' => new FullyQualified(BuildableValueValidator::ATTRIBUTE)]))]),
         ];
+
         $file->markChanged();
     }
 

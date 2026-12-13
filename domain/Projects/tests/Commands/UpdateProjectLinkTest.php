@@ -23,6 +23,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
     {
         $actor = $this->actor();
         [$project, $code] = $this->waitingProject($actor);
+
         $this->recordEvents();
 
         $data = UpdateProjectLinkData::from([
@@ -34,11 +35,14 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
 
         $link = $this->linkOf($project);
+
         $this->assertSame('/Users/someone/journal', $link->folder->get());
         $this->assertSame('git@example.com:someone/journal.git', $link->remote->get());
         $this->assertTrue($link->key()->isDefined());
         $this->assertTrue($link->oneTimeCode()->isEmpty());
+
         $found = $this->domain(ProjectsApi::class)->findByLinkKey($link->key()->get());
+
         $this->assertSame($project->id, $found->get()->id);
         $this->assertRaised(ProjectLinkUpdated::class);
     }
@@ -51,6 +55,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->expectException(ProjectRefused::class);
 
         $data = UpdateProjectLinkData::from(['code' => str_repeat('0', 64), 'folder' => '/Users/someone/journal']);
+
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
@@ -58,11 +63,13 @@ final class UpdateProjectLinkTest extends EngineTestCase
     {
         $actor = $this->actor();
         [$project, $code] = $this->waitingProject($actor);
+
         $this->travel(11)->minutes();
 
         $this->expectException(ProjectRefused::class);
 
         $data = UpdateProjectLinkData::from(['code' => $code, 'folder' => '/Users/someone/journal']);
+
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
@@ -71,12 +78,16 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $actor = $this->actor();
         [$project, $code] = $this->waitingProject($actor);
         $folder = UpdateProjectLinkData::from(['code' => $code, 'folder' => '/Users/someone/journal']);
+
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $folder));
+
         $oldKey = $this->linkOf($project)->key()->get();
         $projects = $this->domain(ProjectsApi::class);
 
         $this->asActor($actor, fn () => $projects->createLink($project->id));
+
         $this->assertTrue($projects->findByLinkKey($oldKey)->isEmpty());
+
         $newCode = $this->linkOf($project)->oneTimeCode()->get();
 
         $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from([
@@ -85,6 +96,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         ])));
 
         $newKey = $this->linkOf($project)->key()->get();
+
         $this->assertNotSame($oldKey, $newKey);
         $this->assertTrue($projects->findByLinkKey($oldKey)->isEmpty());
         $this->assertSame($project->id, $projects->findByLinkKey($newKey)->get()->id);
@@ -105,6 +117,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         ])));
 
         $projects->createLink($created->id);
+
         $project = Project::query()->findOrFail($created->id);
 
         return [
@@ -123,6 +136,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         ])));
 
         $linked = Project::query()->findOrFail($project->id);
+
         $this->assertSame(['site', '/Users/someone/site'], [$linked->name, $linked->folder]);
     }
 

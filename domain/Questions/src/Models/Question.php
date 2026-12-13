@@ -90,10 +90,14 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     public static function create(Actor $actor, CreateQuestionData $data): self
     {
         $question = new self();
+
         $question->fillFromData($data);
+
         $question->actor_id = $actor->getKey();
         $question->number = NumberAllocator::of(self::class)->next();
+
         $question->save();
+
         $question->raise(new QuestionCreated($question->id, $question->number));
 
         return $question;
@@ -119,8 +123,11 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->assertOpen();
 
         $this->fillFromData($data);
+
         $this->status = QuestionStatus::Answered;
+
         $this->save();
+
         $this->raise(new QuestionAnswered($this->id, $this->number, $data->answer));
     }
 
@@ -128,6 +135,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new QuestionDeleted($this->id, $this->number));
 
         return $deleted;

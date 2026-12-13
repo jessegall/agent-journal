@@ -19,11 +19,13 @@ final readonly class CoreClassUsage
         $core = DomainFileReader::in([$this->root.'/app']);
         $roots = [$this->root.'/routes', $this->root.'/bootstrap', $this->root.'/config', $this->root.'/database'];
         $coreFiles = [...$core, ...DomainFileReader::in(array_values(array_filter($roots, is_dir(...))))];
+
         $domainFiles = DomainFileReader::in([
             ...DomainFileReader::foldersMatching($this->root.'/domain/*/src'),
             ...DomainFileReader::foldersMatching($this->root.'/domain/*/routes'),
             ...DomainFileReader::foldersMatching($this->root.'/domain/*/database'),
         ]);
+
         $byClass = [];
 
         foreach (CodeValidatorRegistry::findingsByFile(TypesDeclared::class, $core) as $path => $declarations) {
@@ -43,11 +45,13 @@ final readonly class CoreClassUsage
         foreach (NamesUsedAnywhere::usesIn($domainFiles, $this->namespaces) as $use) {
             if (isset($byClass[$use->name])) {
                 $relative = substr($use->file, strlen($this->root) + 1);
+
                 $owners[$use->name][DomainFileReader::domainFolderOf($relative)] = true;
             }
         }
 
         $single = array_filter($owners, fn (array $domains) => count($domains) === 1);
+
         ksort($single);
 
         return array_map(array_key_first(...), $single);

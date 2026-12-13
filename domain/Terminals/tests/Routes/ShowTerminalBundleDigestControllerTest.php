@@ -20,12 +20,14 @@ final class ShowTerminalBundleDigestControllerTest extends EngineTestCase
         $key = $this->linkedFolderKey($this->actor());
 
         $digest = $this->app->make(TerminalBundle::class)->digest();
+
         $this->withToken($key)->getJson('/terminal/bundle')->assertOk()->assertExactJson(['digest' => $digest]);
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void
     {
         $this->linkedFolderKey($this->actor());
+
         $this->withExceptionHandling();
 
         $this->withToken(str_repeat('0', 64))->getJson('/terminal/bundle')->assertUnauthorized();

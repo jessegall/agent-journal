@@ -34,10 +34,14 @@ final readonly class ConstructorParameterRemover
                 foreach ($constructor?->params ?? [] as $index => $parameter) {
                     if ($parameter->var instanceof Variable && $parameter->var->name === $name) {
                         $position = $index;
+
                         array_splice($constructor->params, $index, 1);
+
                         self::dropParameterTag($constructor, $name);
                         self::dropEmptyConstructor($class);
+
                         $file->markChanged();
+
                         $removed[] = [
                             $file,
                             $class,
@@ -118,6 +122,7 @@ final readonly class ConstructorParameterRemover
 
         $lines = array_filter(explode("\n", $document->getText()), static fn (string $line): bool => ! str_contains($line, "\${$property} ") && ! str_ends_with(rtrim($line), "\${$property}"));
         $isEmpty = array_filter($lines, static fn (string $line): bool => preg_match('/^\s*\/?\*+\/?\s*$/', $line) !== 1) === [];
+
         $constructor->setDocComment(new Doc($isEmpty ? '' : implode("\n", $lines)));
     }
 }

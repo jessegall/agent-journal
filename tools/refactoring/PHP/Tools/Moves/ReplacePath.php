@@ -80,6 +80,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         $spans = [];
 
         $finder = new NodeFinder();
+
         $strings = [
             ...$finder->findInstanceOf($statements, String_::class),
             ...$finder->findInstanceOf($statements, InterpolatedStringPart::class),

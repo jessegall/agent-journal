@@ -26,6 +26,7 @@ final class CopyingFactoryRule
     {
         $findings = CodeValidatorRegistry::findings(CopyingFactoryScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
+
         sort($locations);
 
         return $locations;

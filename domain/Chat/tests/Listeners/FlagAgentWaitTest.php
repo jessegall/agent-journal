@@ -34,6 +34,7 @@ final class FlagAgentWaitTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsApi::class)->create()->id;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
+
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
@@ -51,7 +52,9 @@ final class FlagAgentWaitTest extends EngineTestCase
         $this->assertSame(self::TITLE, $waits->waitOf($actorId)->get());
 
         $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
+
         $this->dispatch(new ListenHookCommand($actorId, $call));
+
         $this->assertTrue($waits->waitOf($actorId)->isEmpty());
     }
 }

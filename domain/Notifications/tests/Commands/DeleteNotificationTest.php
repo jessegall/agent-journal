@@ -18,6 +18,7 @@ final class DeleteNotificationTest extends EngineTestCase
     public function test_the_notification_goes(): void
     {
         $notification = $this->notification();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteNotificationCommand($notification->id));

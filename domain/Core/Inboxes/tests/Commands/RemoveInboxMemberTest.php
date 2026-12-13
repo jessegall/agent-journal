@@ -21,6 +21,7 @@ final class RemoveInboxMemberTest extends EngineTestCase
     {
         $member = $this->newActor();
         $inbox = $this->inboxWith($member);
+
         $this->recordEvents();
 
         $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $member->getKey()));

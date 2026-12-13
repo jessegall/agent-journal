@@ -19,6 +19,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $account = $this->connectedAccount($this->actor());
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page

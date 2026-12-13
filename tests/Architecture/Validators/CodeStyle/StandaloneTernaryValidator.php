@@ -46,6 +46,7 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $faults = [];
+
         $nodes = [
             ...NodeIndex::findInstanceOf($file->statements, Ternary::class),
             ...NodeIndex::findInstanceOf($file->statements, YieldFrom::class),

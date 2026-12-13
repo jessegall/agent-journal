@@ -18,6 +18,7 @@ final class DeleteScriptTest extends EngineTestCase
     public function test_the_script_goes(): void
     {
         $script = $this->script();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteScriptCommand($script->id));

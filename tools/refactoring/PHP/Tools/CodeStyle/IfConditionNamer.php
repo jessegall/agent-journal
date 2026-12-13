@@ -59,6 +59,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($arguments as $line) {
             $entry = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+
             $accepted[$entry['file']][$entry['start']] = $entry;
         }
 
@@ -167,10 +168,12 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         $parent = $condition->getAttribute('parent');
         $call = self::callOf($name, $scope);
+
         $parent->cond = $entry['negated'] ? new BooleanNot($call) : $call;
 
         if ($previous === null) {
             $names[$key] = $definition;
+
             $scope->class->stmts[] = self::methodOf($condition, $scope, $entry);
         }
 
@@ -249,8 +252,11 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         foreach ($scope->parameters as $variable => $type) {
             $native = self::nativeParameterType($type);
             $parameter = new Param(new Variable($variable), isset($defaults[$variable]) ? new ConstFetch(new Name('null')) : null);
+
             $parameter->type = new Identifier($native);
+
             $parameters[] = $parameter;
+
             $documented = IfQuestionAssertion::documentedType($type);
 
             if ($documented !== $native) {
@@ -407,7 +413,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
                 $tree = new CodebaseTree([$path]);
 
                 ob_start();
+
                 new IfConditionNamer()->run($tree, new Committer(false), new Container());
+
                 $printed = (string) ob_get_clean();
 
                 $lines = array_values(array_filter(explode("\n", $printed)));

@@ -19,11 +19,15 @@ return new class extends Migration
         Schema::create('project_links', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+
             $table->string('status', 16);
             $table->string('code_digest', 64)->nullable()->unique();
+
             $table->timestampTz('code_expires_at');
+
             $table->text('folder')->nullable();
             $table->text('remote')->nullable();
+
             $table->timestampsTz();
         });
     }

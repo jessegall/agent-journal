@@ -95,6 +95,7 @@ final readonly class VueTemplateReader
             self::addTextBefore($code, $open, $offset);
 
             $isEmpty = str_ends_with($token[3][0], '/') || in_array($token[2][0], self::VOID, true);
+
             $opened = [
                 'tag' => $token[2][0],
                 'attributes' => self::attributesOf($token[3][0], $token[3][1]),
@@ -113,6 +114,7 @@ final readonly class VueTemplateReader
 
             if ($open !== []) {
                 $last = array_key_last($open);
+
                 $open[$last]['children'][] = self::built($opened, $tokenEnd, $tokenEnd);
                 $open[$last]['read'] = $tokenEnd;
             }
@@ -145,6 +147,7 @@ final readonly class VueTemplateReader
             }
 
             $last = array_key_last($open);
+
             $open[$last]['children'][] = $built;
             $open[$last]['read'] = $built->end;
         } while (! $isWanted);
@@ -166,6 +169,7 @@ final readonly class VueTemplateReader
         }
 
         $start = $open[$last]['read'];
+
         $open[$last]['children'][] = new VueText(substr($code, $start, $offset - $start), $start, $offset);
         $open[$last]['read'] = $offset;
     }
@@ -200,6 +204,7 @@ final readonly class VueTemplateReader
         foreach ($matches as $match) {
             $value = $match[2][0] ?? $match[3][0] ?? null;
             $start = $offset + $match[0][1];
+
             $attributes[] = new VueAttribute($match[1][0], $value, $start, $start + strlen($match[0][0]));
         }
 

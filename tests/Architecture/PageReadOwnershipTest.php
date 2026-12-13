@@ -21,10 +21,12 @@ final class PageReadOwnershipTest extends TestCase
     public function test_every_native_page_read_reaches_a_declared_shared_route(): void
     {
         $domains = DomainFileReader::domainFolders('resources/js');
+
         $scripts = Finder::create()->files()->in([resource_path('js'), ...$domains])
             ->name(['*.ts', '*.vue'])
             ->notName(['*.test.ts', '*.spec.ts', '*.d.ts'])
             ->exclude(['generated', 'routes', 'actions', 'wayfinder', 'testing']);
+
         $paths = array_map(fn ($script) => $script->getPathname(), iterator_to_array($scripts, false));
 
         $this->assertNoResults(self::scan($paths));

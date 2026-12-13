@@ -20,6 +20,7 @@ final class CreateCommentTest extends EngineTestCase
     public function test_a_comment_gets_the_next_number(): void
     {
         $this->recordEvents();
+
         $authenticatedActorId = $this->actor()->getKey();
 
         $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([

@@ -74,7 +74,9 @@ final class LocalInliner extends RefactorTool
         }
 
         $file->replace($use, $value);
+
         array_splice($function->stmts, $position, 1);
+
         $file->markChanged();
     }
 

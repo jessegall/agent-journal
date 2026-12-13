@@ -187,7 +187,9 @@ final class ArrayLayoutPlan
         }
 
         $inner = self::outermost($inside, $actions);
+
         usort($inner, static fn (Array_ $first, Array_ $second): int => $first->getStartFilePos() <=> $second->getStartFilePos());
+
         $cursor = $node->getStartFilePos();
         $text = '';
 

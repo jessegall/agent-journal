@@ -39,6 +39,7 @@ final class ShapeEmbeddingSeeder extends Seeder
 
         foreach (array_chunk($lines, self::RECORDS_PER_INSERT) as $chunk) {
             $records = array_map($this->recordOf(...), $chunk);
+
             $table->insert($records);
         }
     }

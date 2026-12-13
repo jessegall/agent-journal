@@ -19,6 +19,7 @@ final class RemindersIndexPageTest extends EngineTestCase
     public function test_the_reminders_show_newest_number_first(): void
     {
         $this->reminder();
+
         $newest = $this->reminder();
 
         $this->get('/reminders')->assertInertia(fn (AssertableInertia $page) => $page

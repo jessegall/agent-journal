@@ -223,6 +223,7 @@ final readonly class RefactorToolValidator extends CodeValidator
                 $findings = CodeValidatorRegistry::findingsByFile($validator, $this->fixtureFiles());
                 $faults = array_merge([], ...array_values($findings));
                 $locations = array_map(static fn (string $fault) => explode(' ', $fault, 2)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

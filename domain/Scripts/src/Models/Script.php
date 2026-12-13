@@ -86,8 +86,11 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public static function create(Actor $actor, CreateScriptData $data): self
     {
         $script = new self();
+
         $script->fillFromData($data);
+
         $script->actor_id = $actor->getKey();
+
         $script->save();
         $script->createRevision($actor);
         $script->raise(new ScriptCreated($script->id));
@@ -103,7 +106,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function updateWith(Actor $actor, UpdateScriptData $data): void
     {
         $this->fillFromData($data, $this->keepInWorkingCopy(...));
+
         $isSourceChanged = $this->isDirty('source');
+
         $this->save();
 
         if ($isSourceChanged) {
@@ -117,6 +122,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new ScriptDeleted($this->id));
 
         return $deleted;
@@ -227,6 +233,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     {
         try {
             $parsed = ScriptParser::parse($this->workingCopy());
+
             ScriptValidator::validate($parsed);
         } catch (ScriptSyntaxError $error) {
             throw ScriptRefused::syntax($error);

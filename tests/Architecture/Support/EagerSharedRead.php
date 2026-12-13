@@ -66,6 +66,7 @@ final readonly class EagerSharedRead
         }
 
         $lines = array_values(array_unique($lines));
+
         sort($lines);
 
         return $lines;

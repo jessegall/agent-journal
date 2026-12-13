@@ -20,6 +20,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     public function test_a_listed_root_is_named_by_its_word(): void
     {
         $this->actor();
+
         $resource = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix it', ''));
         $task = $this->domain(TasksApi::class)->findOrFail($resource->id);
         $types = $this->app->make(RecordTypeRegistry::class);

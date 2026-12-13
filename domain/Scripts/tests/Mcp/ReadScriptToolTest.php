@@ -22,6 +22,7 @@ final class ReadScriptToolTest extends EngineTestCase
     public function test_a_script_is_read_with_its_source_and_the_language(): void
     {
         $this->actor();
+
         $script = $this->script();
 
         JournalServer::tool(ReadScriptTool::class, ['script' => $script->id])
@@ -32,7 +33,9 @@ final class ReadScriptToolTest extends EngineTestCase
     public function test_the_problem_in_the_working_copy_is_named_with_its_line(): void
     {
         $this->actor();
+
         $script = $this->script();
+
         $this->dispatch(new UpdateScriptCommand($script->id, UpdateScriptData::from(['workingCopy' => self::BROKEN])));
 
         JournalServer::tool(ReadScriptTool::class, ['script' => $script->id])->assertSee('"line":2');

@@ -17,6 +17,7 @@ final class MoveAgentsToAccountTest extends EngineTestCase
     public function test_an_agent_whose_account_still_stands_stays_on_it(): void
     {
         $this->actor();
+
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
         $nextId = $this->codexAccount('Home');

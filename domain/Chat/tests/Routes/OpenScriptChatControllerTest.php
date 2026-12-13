@@ -21,6 +21,7 @@ final class OpenScriptChatControllerTest extends EngineTestCase
     public function test_a_script_without_a_chat_opens_the_box_that_starts_one(): void
     {
         $this->actor();
+
         $script = $this->script();
 
         $this->get(route('scripts.chat', $script->id))->assertRedirect(route('scripts.chat.start', $script->id));
@@ -29,16 +30,22 @@ final class OpenScriptChatControllerTest extends EngineTestCase
     public function test_the_newest_chat_of_the_script_opens_for_its_member_alone(): void
     {
         Queue::fake();
+
         $actor = $this->actor();
+
         $this->codexAccount();
+
         $script = $this->script();
+
         $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
+
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $this->get(route('scripts.chat', $script->id))
             ->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
 
         $this->actor();
+
         $this->get(route('scripts.chat', $script->id))->assertRedirect(route('scripts.chat.start', $script->id));
     }
 }

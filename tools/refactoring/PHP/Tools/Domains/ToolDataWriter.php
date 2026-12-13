@@ -107,7 +107,9 @@ final class ToolDataWriter extends RefactorTool
 
         $call->name = new Identifier('from');
         $call->args = [new Arg(new Variable('request'))];
+
         self::dropUnusedLocals($method, $locals);
+
         $file->markChanged();
     }
 
@@ -249,8 +251,11 @@ final class ToolDataWriter extends RefactorTool
                 ]);
 
                 $method->setDocComment(new Doc("/**\n     * The value class built from the tool's arguments, read its own way and checked by its rules.\n     */"));
+
                 $class->stmts[] = $method;
+
                 $file->import('Laravel\\Mcp\\Request');
+
                 $file->markChanged();
 
                 return true;
@@ -274,6 +279,7 @@ final class ToolDataWriter extends RefactorTool
             public function enterNode(Node $node): Node
             {
                 $copy = clone $node;
+
                 $copy->setAttributes([]);
 
                 return $copy;

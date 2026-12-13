@@ -66,6 +66,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
                 if ($need !== '') {
                     $name = ($type->name?->toString() ?? 'class@anonymous').'::'.$method->name->toString();
+
                     $facts[] = ['fact' => 'undescribed', 'path' => $relative, 'line' => $method->getStartLine(), 'method' => "{$name}\t{$need}"];
                 }
             }

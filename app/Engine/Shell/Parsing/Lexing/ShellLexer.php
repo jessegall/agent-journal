@@ -45,6 +45,7 @@ final readonly class ShellLexer
 
         $cursor = new LexingCursor($this, $source, $dialect);
         $tokens = $cursor->readRange();
+
         $cursor->assertNoBodyWaits();
 
         return LexedSource::from(['source' => $source, 'dialect' => $dialect, 'tokens' => $tokens]);

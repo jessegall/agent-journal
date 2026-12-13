@@ -96,10 +96,14 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     public static function create(Actor $actor, CreateMemoryData $data): self
     {
         $memory = new self();
+
         $memory->fillFromData($data);
+
         $memory->actor_id = $actor->getKey();
         $memory->number = NumberAllocator::of(self::class)->next();
+
         $memory->save();
+
         $memory->raise(new MemoryCreated($memory->id, $memory->number, $memory->actor_id, $memory->text));
 
         return $memory;
@@ -133,6 +137,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         }
 
         $actorId = $actor->getKey();
+
         new self()->raise(new MemoriesWeighed($actorId, $memoryIds));
     }
 
@@ -159,6 +164,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new MemoryDeleted($this->id, $this->number));
 
         return $deleted;
@@ -246,6 +252,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     private function weighWith(Actor $actor, WeighMemoriesData $data): bool
     {
         $this->assertOwnedBy($actor);
+
         $weight = $data->weightOf($this->number);
 
         if ($weight === null) {
@@ -253,6 +260,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         }
 
         $this->weight = $weight;
+
         $this->save();
 
         return true;

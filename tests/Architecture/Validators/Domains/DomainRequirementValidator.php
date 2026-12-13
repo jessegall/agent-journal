@@ -95,6 +95,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
         }
 
         $unique = array_values(array_unique($faults));
+
         sort($unique);
 
         return $unique;
@@ -123,6 +124,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
             if (! in_array($next, $reached, true)) {
                 $reached[] = $next;
+
                 array_push($waiting, ...($requires[$next] ?? []));
             }
         }

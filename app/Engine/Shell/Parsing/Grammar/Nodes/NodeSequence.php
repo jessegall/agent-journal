@@ -34,6 +34,7 @@ final class NodeSequence extends JournalDto
 
         foreach ($this->nodes as $index => $node) {
             $join = $this->joinAfter($index, $after);
+
             array_push($segments, ...$node->segments($join));
         }
 

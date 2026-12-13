@@ -37,6 +37,7 @@ final class LearnShellClassificationTest extends EngineTestCase
 
         $line = $this->app->make(ShellLineReader::class)->read('zork --fast src/main.zk', ShellDialect::Bash);
         $classification = $this->app->make(CommandClassifier::class)->classify($line);
+
         $this->assertTrue($classification->isKnown());
         $this->assertSame([Action::Read, Action::Build], $classification->actions());
         $this->assertRaised(ShellClassificationCreated::class);
@@ -68,7 +69,9 @@ final class LearnShellClassificationTest extends EngineTestCase
     private function classify(string $segment, array $actions): void
     {
         $data = new LearnShellClassificationData($segment, $actions);
+
         $this->actor();
+
         $this->dispatch(new LearnShellClassificationCommand($data));
     }
 }

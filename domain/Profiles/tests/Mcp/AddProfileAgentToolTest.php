@@ -18,6 +18,7 @@ final class AddProfileAgentToolTest extends EngineTestCase
     public function test_the_agent_works_by_the_profile(): void
     {
         $this->actor();
+
         $profile = $this->profile();
         $agent = $this->agentActor();
 

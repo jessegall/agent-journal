@@ -24,6 +24,7 @@ final class ReadMessageTest extends EngineTestCase
         $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
         $message = $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
         $this->recordEvents();
 
         $this->asActor($reader, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));

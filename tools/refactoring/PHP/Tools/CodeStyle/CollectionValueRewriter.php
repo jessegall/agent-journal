@@ -44,6 +44,7 @@ final class CollectionValueRewriter extends RefactorTool
 
                 if ($all instanceof MethodCall) {
                     $values = new MethodCall($all->var, 'values');
+
                     $file->replace($call, new MethodCall($values, 'all'));
                 }
             }

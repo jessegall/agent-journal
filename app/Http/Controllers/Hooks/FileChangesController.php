@@ -25,6 +25,7 @@ final readonly class FileChangesController
     {
         $run = ActAsDriverRun::runOf($request);
         $data = RecordFileChangesData::from($request->json()->all());
+
         $this->commands->dispatch(new RecordFileChangesCommand($run->id, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);

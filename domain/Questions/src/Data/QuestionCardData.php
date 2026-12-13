@@ -43,6 +43,7 @@ final class QuestionCardData extends RecordCardData
         public readonly string $answerUrl,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
+
         parent::__construct($label, $title, Icon::Question, $badge, $status, $href, $body);
     }
 

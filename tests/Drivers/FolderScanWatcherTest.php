@@ -26,9 +26,12 @@ final class FolderScanWatcherTest extends EngineTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->root = sys_get_temp_dir().'/folder-scan-'.Str::random(8);
+
         File::ensureDirectoryExists("{$this->root}/work/src");
         File::ensureDirectoryExists("{$this->root}/home");
+
         File::put("{$this->root}/origin", "http://127.0.0.1:9\n");
     }
 
@@ -36,6 +39,7 @@ final class FolderScanWatcherTest extends EngineTestCase
     protected function tearDown(): void
     {
         File::deleteDirectory($this->root);
+
         parent::tearDown();
     }
 
@@ -49,13 +53,17 @@ final class FolderScanWatcherTest extends EngineTestCase
     public function test_the_scan_reports_a_change_a_shell_command_made_with_its_items(): void
     {
         File::put("{$this->root}/work/src/notes.md", "one\ntwo\nthree\n");
+
         $this->scan(time() + 60);
+
         Process::run(['sed', '-i', 's/two/TWO/', "{$this->root}/work/src/notes.md"])->throw();
+
         File::put("{$this->root}/work/fresh.txt", "hello\n");
 
         $report = $this->scan(0);
 
         $changes = collect($report['changes'])->keyBy('path');
+
         $this->assertSame(['type' => 'update', 'added' => 1, 'removed' => 1], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
         $this->assertContains(['type' => 'del', 'text' => 'two'], $changes['src/notes.md']['entries']);
         $this->assertSame('create', $changes['fresh.txt']['type']);
@@ -78,9 +86,12 @@ final class FolderScanWatcherTest extends EngineTestCase
     private function scan(int $cutoff): array
     {
         $environment = ['HOME' => "{$this->root}/home", 'JOURNAL_ORIGIN_FILE' => "{$this->root}/origin", 'JOURNAL_TOKEN' => 'token'];
+
         Process::env($environment)->run(['sh', base_path(self::SCRIPT), "{$this->root}/work", (string) $cutoff])->throw();
+
         $reports = File::glob("{$this->root}/home/.journal-scan/*/report.json");
         $report = $reports === [] ? '{}' : File::get($reports[0]);
+
         array_map(File::delete(...), $reports);
 
         return json_decode($report, true, flags: JSON_THROW_ON_ERROR);

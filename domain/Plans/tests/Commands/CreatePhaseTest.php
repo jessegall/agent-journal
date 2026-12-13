@@ -24,6 +24,7 @@ final class CreatePhaseTest extends EngineTestCase
     {
         $plan = $this->plan();
         $actor = $this->actor()->getKey();
+
         $this->recordEvents();
 
         $first = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::from([

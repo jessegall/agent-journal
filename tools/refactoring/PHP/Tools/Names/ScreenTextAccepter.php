@@ -70,7 +70,9 @@ final class ScreenTextAccepter extends RefactorTool
             protected function setUp(): void
             {
                 $this->folder = sys_get_temp_dir().'/screen-texts-'.bin2hex(random_bytes(4));
+
                 mkdir($this->folder);
+
                 file_put_contents($this->folder.'/AccountItem.vue', <<<'VUE'
                     <script setup lang="ts">
                     const action = { label: 'Sign in again' };
@@ -87,6 +89,7 @@ final class ScreenTextAccepter extends RefactorTool
             protected function tearDown(): void
             {
                 array_map('unlink', glob($this->folder.'/*') ?: []);
+
                 rmdir($this->folder);
             }
 

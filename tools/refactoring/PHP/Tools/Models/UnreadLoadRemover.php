@@ -54,6 +54,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
     {
         $usage = $this->usageIn($tree);
         $unread = array_keys(array_filter($usage, static fn (bool $isRead): bool => ! $isRead));
+
         sort($unread);
 
         foreach ($unread as $load) {
@@ -83,6 +84,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
             foreach (self::linesOf($file) as $line) {
                 [$handler, $parameter, $relationship, $read] = explode("\t", $line);
                 $load = "{$handler} \${$parameter} {$relationship}";
+
                 $usage[$load] = ($usage[$load] ?? false) || $read === 'read';
             }
         }
@@ -114,13 +116,16 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
                 $tree = new CodebaseTree([]);
 
                 ob_start();
+
                 $this->toolOn(false)->run($tree, new Committer(false), new Container());
+
                 $printed = (string) ob_get_clean();
 
                 $this->assertSame(
                     "App\\ListHandler \$inbox members\nApp\\ShowHandler \$session turns\n",
                     $printed,
                 );
+
                 $this->assertSame([], $tree->touchedFiles());
             }
 
@@ -143,6 +148,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
             {
                 $tool = new ReflectionClass(UnreadLoadRemover::class)->newInstanceWithoutConstructor();
                 $folder = base_path('tests/Fixtures/RefactorTools/UnreadLoads/usage');
+
                 $set = function (string $folder, bool $isClearing): void {
                     $this->folder = $folder;
                     $this->isClearing = $isClearing;

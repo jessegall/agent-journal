@@ -94,6 +94,7 @@ final readonly class PageTextValidator extends CodeValidator
 
         [$markup, $offset] = $template[1];
         $texts = [];
+
         self::regexMatchAll('/>([^<>]+)</', $markup, $between, PREG_OFFSET_CAPTURE);
 
         foreach ($between[1] as [$text, $at]) {
@@ -101,12 +102,14 @@ final readonly class PageTextValidator extends CodeValidator
         }
 
         $attributePattern = '/\s:?(?:'.self::LABEL_KEYS.')="(?:\'([^\'"]+)\'|([^"{}]+))"/';
+
         self::regexMatchAll($attributePattern, $markup, $attributes, PREG_OFFSET_CAPTURE);
 
         foreach ($attributes[0] as $index => [, $at]) {
             $quoted = $attributes[1][$index][0];
             $value = $quoted !== '' ? $quoted : $attributes[2][$index][0];
             $isBound = str_starts_with(ltrim($attributes[0][$index][0]), ':');
+
             $texts[] = $isBound && $quoted === '' ? null : self::textAt($value, $source, $offset + $at);
         }
 
@@ -123,7 +126,9 @@ final readonly class PageTextValidator extends CodeValidator
         $hasScriptTag = self::regexMatch('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
         [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
         $keys = str_replace('-', '', self::LABEL_KEYS);
+
         self::regexMatchAll('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
+
         $texts = [];
 
         foreach ($found[2] as [$text, $at]) {
@@ -184,6 +189,7 @@ final readonly class PageTextValidator extends CodeValidator
                 $faults = $this->faultsIn($root, [$root]);
 
                 $actual = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
+
                 $this->assertSame(
                     [
                         'domain/Notes/resources/js/pages/notes/Index.vue:7',
@@ -214,6 +220,7 @@ final readonly class PageTextValidator extends CodeValidator
                 foreach (CodeValidatorRegistry::findingsByFile(PageTextValidator::class, $folders) as $path => $found) {
                     foreach ($found as $fault) {
                         [$line, $text] = explode("\t", $fault, 2);
+
                         $faults[] = substr($path, strlen($root) + 1).":{$line} {$text}";
                     }
                 }

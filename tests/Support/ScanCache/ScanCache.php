@@ -181,6 +181,7 @@ final class ScanCache
 
         foreach ($waiting as $batch) {
             self::walkBatch($byScan, $scans, $identities, $batch, true);
+
             $walked += count($batch);
 
             if ($onBatch !== null) {
@@ -234,10 +235,12 @@ final class ScanCache
     {
         $segments = array_map(self::identityOf(...), $scans);
         $files = array_unique(array_merge(...$filesByScan));
+
         sort($files);
 
         foreach ($files as $file) {
             $stat = @stat($file);
+
             $segments[] = $stat === false ? $file : "{$file}:{$stat['size']}:{$stat['mtime']}";
         }
 
@@ -263,6 +266,7 @@ final class ScanCache
         while (($index = self::nextBatch($taken)) < count($batches)) {
             $taken++;
             $discarded = [];
+
             self::walkBatch($discarded, $scans, $identities, $batches[$index], true);
 
             if ($onBatch !== null) {
@@ -321,19 +325,25 @@ final class ScanCache
         foreach ($batch as $path => $indexes) {
             $read = microtime(true);
             $code = self::contentsOf($path);
+
             WalkTimer::add('file reads', $read);
+
             $codes[$path] = $code;
+
             $checkoutPaths[$path] = FactCache::checkoutPathOf($path);
 
             foreach ($indexes as $index) {
                 $fingerprint = self::fingerprintOf($scans[$index], $path, $code);
+
                 $fingerprints[$identities[$index]][$checkoutPaths[$path]] = $fingerprint;
             }
         }
 
         $factRead = microtime(true);
         $cached = FactCache::many($fingerprints);
+
         WalkTimer::add('fact cache reads', $factRead);
+
         $missing = self::missingOf($cached);
 
         if ($missing === []) {
@@ -377,6 +387,7 @@ final class ScanCache
                 self::makeFile($byScan, $scans, $identities, $indexes, $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $cached);
             } finally {
                 unset(self::$heldFiles[$fileFingerprint]);
+
                 $lock->release();
             }
         }
@@ -387,8 +398,11 @@ final class ScanCache
 
         foreach ($waiting as $path => $lock) {
             $lock->block(self::BATCH_LOCK_SECONDS);
+
             $stored = FactCache::many($fingerprints);
+
             self::makeFile($byScan, $scans, $identities, $batch[$path], $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $stored);
+
             $lock->release();
         }
 
@@ -435,6 +449,7 @@ final class ScanCache
         foreach ($indexes as $index) {
             /** @var list<mixed> $facts */
             $facts = $cached[$identities[$index]][$checkoutPath];
+
             $byScan[$index][$path] = $facts;
         }
     }
@@ -474,7 +489,9 @@ final class ScanCache
                 $file ??= self::parsedFile($path, $code);
                 $collected = microtime(true);
                 $facts = $scans[$index]->collect($file);
+
                 WalkTimer::add('collect '.$scans[$index]::class, $collected);
+
                 $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
             }
 
@@ -483,7 +500,9 @@ final class ScanCache
 
         if ($made !== []) {
             $factWrite = microtime(true);
+
             FactCache::putMany($made);
+
             WalkTimer::add('fact cache writes', $factWrite);
         }
     }
@@ -531,6 +550,7 @@ final class ScanCache
             foreach ($indexes as $index) {
                 /** @var list<mixed> $facts */
                 $facts = $cached[$identities[$index]][$checkoutPaths[$path]];
+
                 $byScan[$index][$path] = $facts;
             }
         }
@@ -616,6 +636,7 @@ final class ScanCache
         }
 
         sort($paths);
+
         $digests = array_map(fn (string $path) => $path.':'.FileFingerprint::ofFile($path), $paths);
 
         return $digests === [] ? '' : FileFingerprint::combined($digests);

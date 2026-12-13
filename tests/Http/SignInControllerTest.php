@@ -31,6 +31,7 @@ final class SignInControllerTest extends EngineTestCase
 
         $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/');
         $this->post('/logout');
+
         $this->actingAs($user)->get('/inboxes');
 
         $this->assertSame($user->getKey(), $this->app->make(CurrentActor::class)->actor()->getKey());
@@ -39,8 +40,10 @@ final class SignInControllerTest extends EngineTestCase
     public function test_a_user_with_two_step_on_gives_the_code_before_signing_in(): void
     {
         $user = $this->user();
+
         $this->actingAs($user)->post('/setup/security');
         $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
+
         $this->post('/logout');
 
         $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/login/code');
@@ -56,6 +59,7 @@ final class SignInControllerTest extends EngineTestCase
             fn () => $this->post('/login', ['email' => 'ada@example.com', 'password' => 'wrong']),
             ValidationException::class,
         );
+
         $this->assertGuest();
     }
 
@@ -71,9 +75,11 @@ final class SignInControllerTest extends EngineTestCase
     private function user(): User
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = 'ada@example.com';
         $user->password = 'secret-words';
+
         $user->save();
 
         return $user;

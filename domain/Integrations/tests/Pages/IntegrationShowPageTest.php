@@ -39,9 +39,11 @@ final class IntegrationShowPageTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
+
         $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page

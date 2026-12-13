@@ -137,6 +137,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
     private function constantOf(ClassConstFetch $fetch): ClassConstFetch|null
     {
         $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
+
         $isModelCall = $fetch->class instanceof Name && in_array(strtolower($fetch->class->toString()), [
             'self',
             'static',
@@ -157,6 +158,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
     private function modelVariable(): Variable
     {
         $variable = new Variable($this->context->variable);
+
         $variable->setAttribute(self::WRITTEN, true);
 
         return $variable;

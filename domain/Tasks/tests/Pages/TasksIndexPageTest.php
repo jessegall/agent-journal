@@ -22,6 +22,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_the_tasks_show_newest_number_first(): void
     {
         $this->task();
+
         $newest = $this->task();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
@@ -83,6 +84,7 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
+
         $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'The socket drops.']));
 
         $written = $tasks->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => 'Explain the setup.']));

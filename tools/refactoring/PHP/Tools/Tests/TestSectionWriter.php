@@ -100,10 +100,12 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $folder = $tree->root().'/'.$this->home()->testsFolder;
         $tester = $tree->codeOf($tree->root().'/'.$this->home()->registry);
+
         $this->registered = implode('', array_map(
             static fn (string $list): string => self::listOf($tester, $list),
             $this->home()->registryLists,
         ));
+
         $tests = array_filter(
             iterator_to_array($tree->files('namespace '.$this->home()->testsNamespace.';'), false),
             static fn (TreeFile $file): bool => dirname($file->path) === $folder,
@@ -138,6 +140,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         }
 
         $this->assertMovable($class);
+
         $target = $tree->declaringFileOf($validator);
 
         // An import the validator holds under the same name refuses the move here, so the validator is still laid out.
@@ -202,9 +205,11 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             static fn (string $validator): string => 'class '.ClassNameText::shortName($validator).' ',
             array_keys($this->testsByValidator),
         );
+
         $validators = $this->ruleFiles($tree, ['class ', ...$targets]);
 
         $this->eachFile($validators, fn (TreeFile $file) => $this->layOut($tree, $file));
+
         $this->promote($tree);
     }
 
@@ -262,11 +267,13 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         }
 
         $imports = $test === null ? [] : $this->importsFor($file, $test, ClassNameText::shortName($validator));
+
         $testsText = match (true) {
             $test !== null => $this->testsMethodOf($tree, $test, $file->path),
             $needsTests => $this->emptyTestsMethod(),
             default => self::textOf($code, $tests),
         };
+
         $imports = $needsTests ? ['use '.$this->home()->testCase.';'] : $imports;
         $kept = self::withoutMembers($code, array_values(array_filter([$fixtures, $tests])), $class, $this->dividers());
         $first = array_values(array_filter($class->getMethods(), self::isDeclaredMember(...)))[0] ?? null;
@@ -284,6 +291,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         if ($test !== null) {
             $testClass = self::classIn($test)->namespacedName?->toString() ?? '';
+
             $tree->declaringFileOf($testClass)?->delete();
         }
     }
@@ -306,6 +314,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             "{$owner}::",
             "{$owner}::",
         ];
+
         $moved = str_replace([
             'public static function fixtures(',
             '$this',
@@ -314,6 +323,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             'self::',
             'static::',
         ], $owned, $fixturesText);
+
         $members = self::indented(rtrim($moved, "\n"), 8)."\n";
         $testCase = ClassNameText::shortName($this->home()->testCase);
         $empty = "extends {$testCase} {};";
@@ -533,8 +543,10 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     {
         $isOnItself = ($node instanceof MethodCall || $node instanceof PropertyFetch)
             && $node->var instanceof Variable && $node->var->name === 'this';
+
         $isOnClass = $node instanceof StaticCall && $node->class instanceof Name
             && in_array($node->class->toLowerString(), ['self', 'static', 'parent'], true);
+
         $member = ($node instanceof MethodCall || $node instanceof PropertyFetch || $node instanceof StaticCall)
             && $node->name instanceof Identifier ? $node->name->toString() : null;
 
@@ -688,10 +700,12 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     private static function section(string $divider, string $text): string
     {
         $lines = explode("\n", $text);
+
         $kept = array_filter($lines, static fn (string $line): bool => ! in_array($line, [
             self::FIXTURES_DIVIDER,
             self::TESTS_DIVIDER,
         ], true));
+
         $method = ltrim(implode("\n", $kept), "\n");
 
         if ($method === '') {

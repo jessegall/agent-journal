@@ -109,6 +109,7 @@ final readonly class ClassTermValidator extends CodeValidator
             $types = array_keys(array_filter(self::TYPES, static fn (string $base) => Reflector::matchesType($class, $base)));
 
             array_push($types, ...self::shapesOf($reflector, $class));
+
             $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $types];
         }
 

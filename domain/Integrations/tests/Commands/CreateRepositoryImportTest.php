@@ -27,8 +27,11 @@ final class CreateRepositoryImportTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->recordEvents();
+
         config(['journal.integrations.projects_root' => '/srv/test/projects']);
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
@@ -45,6 +48,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => 'someone/private']));
@@ -59,6 +63,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => '../..']));
@@ -70,6 +75,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
     {
         Bus::fake();
         $this->fakeSecrets();
+
         $actor = $this->actor();
         $account = $this->waitingAccount($actor);
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]));

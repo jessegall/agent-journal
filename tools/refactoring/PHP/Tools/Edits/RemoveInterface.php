@@ -75,6 +75,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     private static function cutsOf(array $statements, string $code, string $interface): array
     {
         $cuts = [];
+
         $declarations = new NodeFinder()->find(
             $statements,
             static fn (Node $node) => $node instanceof Class_ || $node instanceof Enum_ || $node instanceof Interface_,
@@ -106,7 +107,9 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     private static function clauseOf(string $code, int $start, int $end): array
     {
         $head = substr($code, 0, $start);
+
         preg_match('/\s+(?:implements|extends)\s+$/', $head, $clause);
+
         $length = strlen($clause[0] ?? '');
 
         return [

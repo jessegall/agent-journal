@@ -86,7 +86,9 @@ final class LexingCursor extends SourceCursor
     public function readSubstitution(ArgumentValueType $type): ArgumentValue
     {
         $start = $this->position();
+
         $this->advance(2);
+
         $tokens = $this->readUntilClosingParenthesis($start);
 
         return $this->valueFrom($start, $type, [], $tokens);
@@ -147,6 +149,7 @@ final class LexingCursor extends SourceCursor
         while ($this->peek() !== $closing) {
             $isEscape = $hasEscapes && $this->peek() === '\\';
             $count = $isEscape ? 2 : 1;
+
             $this->advanceOrRefuse($count, $start, $reason);
         }
     }
@@ -158,6 +161,7 @@ final class LexingCursor extends SourceCursor
     {
         while ($this->isAtBlank() || $this->startsWith("\\\n")) {
             $count = $this->isAtBlank() ? 1 : 2;
+
             $this->advance($count);
         }
     }
@@ -196,6 +200,7 @@ final class LexingCursor extends SourceCursor
     public function takeWaitingBodies(): array
     {
         $waiting = $this->waitingBodies;
+
         $this->waitingBodies = [];
 
         return $waiting;
@@ -275,6 +280,7 @@ final class LexingCursor extends SourceCursor
     private function readTokensAt(array $previous): array
     {
         $token = $this->lexer->readToken($this);
+
         $this->noteHereDocumentDelimiter($previous, $token);
 
         if ($this->startsWaitingBodies($token)) {
@@ -326,6 +332,7 @@ final class LexingCursor extends SourceCursor
         ]);
 
         $redirectSpan = $redirect->span();
+
         $this->awaitBody($hereDocument, $redirectSpan->start);
     }
 
@@ -342,6 +349,7 @@ final class LexingCursor extends SourceCursor
 
         foreach ($bodies as $order => $body) {
             $index = $redirectIndexes[$order];
+
             $tokens[$index] = $this->withBody($tokens[$index], $body);
         }
 

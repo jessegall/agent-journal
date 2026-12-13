@@ -39,6 +39,7 @@ final readonly class CreateAccountController
          * @var AccountResource $account
          */
         $account = $this->commands->dispatch(new CreateAccountCommand($request->newAccountId(), $data));
+
         $this->inertia->flash(self::NOTICE, $account->connectedNotice());
 
         return $this->redirect->back();

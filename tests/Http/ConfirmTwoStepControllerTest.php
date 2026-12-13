@@ -29,6 +29,7 @@ final class ConfirmTwoStepControllerTest extends EngineTestCase
     public function test_a_code_that_does_not_match_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $user = $this->userWithSecret();
 
         $this->actingAs($user)->post('/setup/scan', ['code' => '000000'])->assertSessionHasErrors('code');
@@ -42,6 +43,7 @@ final class ConfirmTwoStepControllerTest extends EngineTestCase
     private function userWithSecret(): User
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
         $this->actingAs($user)->post('/setup/security');
 
         return $user->refresh();

@@ -116,6 +116,7 @@ final readonly class ModelClauseValidator extends CodeValidator
         }
 
         $name = $node->name->toString();
+
         $isClause = self::regexMatch(self::CLAUSE, $name) === 1
             && (! $node instanceof StaticCall || self::regexMatch('/^(where|orderBy)/', $name) === 1);
 

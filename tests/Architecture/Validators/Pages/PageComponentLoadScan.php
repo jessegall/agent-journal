@@ -52,6 +52,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
 
             if (self::readsThroughALoader($component)) {
                 $fault = "{$path->value} reads its data through a loader: send it from the page's own resolver";
+
                 $results[] = ['line' => $path->getStartLine(), 'fault' => $fault];
             }
         }

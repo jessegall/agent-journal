@@ -26,6 +26,7 @@ final class RenamingToArrayRule
     {
         $findings = CodeValidatorRegistry::findings(RenamingToArrayScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
+
         sort($locations);
 
         return $locations;

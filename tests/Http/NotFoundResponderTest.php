@@ -29,6 +29,7 @@ final class NotFoundResponderTest extends TestDomainTestCase
     public function test_a_record_that_does_not_exist_shows_the_not_found_page_naming_the_record(): void
     {
         Route::middleware(['web', 'auth'])->get('/boxes/{id}', $this->showCollection(...));
+
         $expected = 'This box does not exist, or it was deleted.';
 
         $this->withExceptionHandling()
@@ -59,9 +60,11 @@ final class NotFoundResponderTest extends TestDomainTestCase
     private function signedInUser(): User
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = 'ada@example.com';
         $user->password = 'secret-words';
+
         $user->save();
 
         return $user;

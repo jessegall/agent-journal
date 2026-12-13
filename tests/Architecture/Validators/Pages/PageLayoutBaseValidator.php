@@ -95,6 +95,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         }
 
         $faults = array_values(array_filter($faults));
+
         sort($faults);
 
         return $faults;
@@ -222,6 +223,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     private static function faultOf(array $page, string $base, array $objects): string|null
     {
         [$path, $component] = explode("\t", $page['name']);
+
         $matches = array_filter(
             $objects,
             fn (array $object) => $object['scope'] === $page['scope'] && $object['items'] === [$component],
@@ -255,7 +257,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
                     $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, ListPageLayout::class),
                     $this->unrenderedFault('resources/js/pages/demo/Unknown.vue', 'demo/Unknown'),
                 ];
+
                 $actual = $this->fixtureFaults($root, [$root.'/Pages'], [$root.'/resources', $root.'/Pages']);
+
                 $this->assertSame(
                     $expected,
                     $actual,

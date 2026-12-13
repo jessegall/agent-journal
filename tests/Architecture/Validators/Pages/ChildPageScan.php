@@ -224,6 +224,7 @@ final readonly class ChildPageScan extends CodeValidator
             {
                 $faults = $this->faultsIn([base_path('tests/Fixtures/ChildPages')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

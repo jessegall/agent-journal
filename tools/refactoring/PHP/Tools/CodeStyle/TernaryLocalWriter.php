@@ -96,6 +96,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
             }
 
             self::writeLocal($statement, $expression, $name);
+
             $file->markChanged();
         }
     }
@@ -126,6 +127,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         $assigned = new Stmt\Expression($assignment);
         $container = $statement->getAttribute('parent');
         $local = new Expr\Variable($name);
+
         $local->setAttribute('parent', $holder);
 
         foreach ($holder->getSubNodeNames() as $property) {

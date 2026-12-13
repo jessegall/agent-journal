@@ -62,6 +62,7 @@ final readonly class FluentChainValidator extends CodeValidator
 
             foreach ($type->declaredPublicInstanceMethods() as $method) {
                 $returnsItself = $returnsItself || self::returnsItself($method, $type->name());
+
                 $methods[] = [
                     'name' => $method->name(),
                     'returned' => self::returnedClass($method),

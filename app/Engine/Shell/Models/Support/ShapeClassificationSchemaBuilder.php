@@ -72,6 +72,7 @@ final readonly class ShapeClassificationSchemaBuilder
     public function rebuild(): void
     {
         $connection = $this->connections->connection();
+
         $connection->statement('drop function if exists shell_nearest_shape(text)');
         $connection->statement('drop table if exists shell_dynamic_shape_embeddings, shell_dynamic_shape_classifications, shell_dynamic_loads');
         $connection->statement('create table shell_dynamic_loads (fingerprint text not null)');
@@ -97,7 +98,9 @@ final readonly class ShapeClassificationSchemaBuilder
     public function storeFingerprint(string $fingerprint): void
     {
         $connection = $this->connections->connection();
+
         $connection->statement('delete from shell_dynamic_loads');
+
         $connection->insert('insert into shell_dynamic_loads (fingerprint) values (?)', [$fingerprint]);
     }
 

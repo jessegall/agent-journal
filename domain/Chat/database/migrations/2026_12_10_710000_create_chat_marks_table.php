@@ -15,10 +15,12 @@ return new class extends Migration
     {
         Schema::create('chat_marks', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('inbox_id', 26);
             $table->string('actor_id', 64);
             $table->string('type', 16);
             $table->string('subject', 200);
+
             $table->timestampsTz();
             $table->index(['inbox_id', 'created_at']);
         });

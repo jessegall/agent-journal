@@ -48,7 +48,9 @@ final class Actor extends RootModel implements Contracts\Actor
     public static function create(): self
     {
         $actor = new self();
+
         $actor->save();
+
         $actor->raise(new ActorCreated($actor->getKey()));
 
         return $actor;

@@ -25,9 +25,13 @@ final readonly class SubshellParser implements CommandTypeParser
     public function parse(ParseCursor $cursor): Node
     {
         $cursor->enter();
+
         $cursor->expect(Operator::OpenParenthesis);
+
         $body = $cursor->nonEmptyCommandList();
+
         $cursor->expect(Operator::CloseParenthesis);
+
         $cursor->leave();
 
         return CompoundNode::from(['body' => $body, 'isSubshell' => true, 'redirects' => $cursor->redirects()]);

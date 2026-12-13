@@ -65,6 +65,7 @@ final class ShellLineReaderTest extends EngineTestCase
         }
 
         $segments = array_map($this->spanPair(...), $expected['segments']);
+
         sort($segments);
 
         return ['outcome' => $expected['outcome'], 'segments' => $segments];
@@ -82,6 +83,7 @@ final class ShellLineReaderTest extends EngineTestCase
         }
 
         $segments = array_map($this->segmentPair(...), $line->segments);
+
         sort($segments);
 
         return ['outcome' => $line->outcome->value, 'segments' => $segments];

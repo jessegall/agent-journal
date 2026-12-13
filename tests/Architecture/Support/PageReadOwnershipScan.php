@@ -48,7 +48,9 @@ final class PageReadOwnershipScan implements DependentFileScan
     private function scan(): array
     {
         $process = new Process(['node', '--experimental-strip-types', self::SCANNER], base_path());
+
         $process->setInput(json_encode($this->files, JSON_THROW_ON_ERROR));
+
         $process->mustRun();
 
         return json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);

@@ -39,7 +39,9 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
     {
         $start = $cursor->position();
         $opening = $cursor->peek() === '$' ? 2 : 1;
+
         $cursor->advance($opening);
+
         $values = $this->readInside($cursor, '"');
 
         if ($cursor->isAtEnd()) {

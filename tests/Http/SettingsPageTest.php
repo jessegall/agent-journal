@@ -25,9 +25,11 @@ final class SettingsPageTest extends TestDomainTestCase
     private function user(): User
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = 'ada@example.com';
         $user->password = 'secret-words';
+
         $user->save();
 
         return $user;

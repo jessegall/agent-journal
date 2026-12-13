@@ -89,6 +89,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
         }
 
         self::regexMatchAll(self::TAG, $file->code, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
         $open = [];
         $findings = [];
 
@@ -105,6 +106,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
 
             if ($padding !== '') {
                 $line = substr_count(substr($file->code, 0, $tag[0][1]), "\n") + 1;
+
                 $findings[] = substr($file->path, strlen(base_path()) + 1).":{$line}: {$padding}";
             }
 

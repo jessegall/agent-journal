@@ -41,6 +41,7 @@ final class ToolFixtureRecorder extends RefactorTool
     {
         $paths = array_map(static fn (string $path): string => $tree->root().'/'.$path, $case->paths);
         $fixtureTree = new CodebaseTree($paths);
+
         $case->tool->run($fixtureTree, new Committer(false), new Container());
 
         foreach ($paths as $path) {

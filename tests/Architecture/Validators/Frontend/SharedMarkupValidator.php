@@ -145,6 +145,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
             foreach ($file['elements'] as $element) {
                 if ($element['size'] === 1 && count($element['fixed']) >= self::LOOK_CLASS_MINIMUM) {
                     $classes = implode('.', [$element['tag'], ...$element['fixed']]);
+
                     $locationsByClasses[$classes][$file['path']] ??= "{$file['path']}:{$element['line']}";
                 }
             }
@@ -155,6 +156,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
         foreach ($locationsByClasses as $classes => $locations) {
             if (count($locations) >= self::LOOK_FILE_MINIMUM) {
                 sort($locations);
+
                 $findings[] = self::LOOK.': '.implode(' + ', $locations).": {$classes}";
             }
         }

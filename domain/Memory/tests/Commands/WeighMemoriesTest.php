@@ -24,6 +24,7 @@ final class WeighMemoriesTest extends EngineTestCase
         $actor = $this->actor();
         $first = $this->memory($actor, 5);
         $second = $this->memory($actor, 5);
+
         $this->recordEvents();
 
         $this->dispatch(new WeighMemoriesCommand([
@@ -55,6 +56,7 @@ final class WeighMemoriesTest extends EngineTestCase
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
         $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 1]]));
+
         $this->actor();
 
         $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);

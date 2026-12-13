@@ -38,6 +38,7 @@ final readonly class StatementSpacing
         }
 
         $distinct = array_values(array_unique($lines));
+
         sort($distinct);
 
         return $distinct;

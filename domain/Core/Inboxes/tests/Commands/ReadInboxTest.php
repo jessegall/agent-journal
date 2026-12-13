@@ -24,9 +24,12 @@ final class ReadInboxTest extends EngineTestCase
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
+
         $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'First'])));
         $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second'])));
+
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Mine']));
+
         $this->recordEvents();
 
         $this->dispatch(new ReadInboxCommand($inbox->id));
@@ -42,7 +45,9 @@ final class ReadInboxTest extends EngineTestCase
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$reader]);
+
         $inboxes->updateMember($inbox->id, UpdateInboxMemberData::from(['isHidden' => true]));
+
         $this->recordEvents();
 
         $this->dispatch(new ReadInboxCommand($inbox->id));
@@ -54,6 +59,7 @@ final class ReadInboxTest extends EngineTestCase
     public function test_an_inbox_the_actor_is_no_member_of_is_refused(): void
     {
         $this->actor();
+
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), []);
         $stranger = $this->newActor();
 

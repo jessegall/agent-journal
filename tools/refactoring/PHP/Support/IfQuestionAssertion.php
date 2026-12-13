@@ -35,9 +35,11 @@ final class IfQuestionAssertion
                 }
 
                 $oneWay = $other === null ? '=' : '';
+
                 $type = str_starts_with($type, '!')
                     ? '!'.$oneWay.self::documentedType(substr($type, 1))
                     : $oneWay.self::documentedType($type);
+
                 $tags[] = "@phpstan-assert-if-{$answer} {$type} {$subject}";
             }
         }

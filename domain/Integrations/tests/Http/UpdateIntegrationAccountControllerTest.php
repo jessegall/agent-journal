@@ -17,9 +17,12 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
     public function test_the_script_connects_the_account_with_no_session(): void
     {
         $secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $account = $this->waitingAccount($this->actor());
         $code = $this->codeOf($account->id);
+
         $this->app['auth']->forgetGuards();
 
         $this->withHeader('Authorization', "Bearer {$code}")
@@ -38,8 +41,11 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
     public function test_a_wrong_code_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $secrets = $this->fakeSecrets();
+
         $this->fakeGithub();
+
         $this->waitingAccount($this->actor());
 
         $this->withHeader('Authorization', 'Bearer '.str_repeat('a', 64))

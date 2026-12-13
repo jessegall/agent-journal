@@ -135,6 +135,7 @@ final class ScriptParserTest extends EngineTestCase
     private function conditionOf(string $text): ConditionNode
     {
         $statement = ScriptParser::parse("ON STOP\n  IF {$text}\n  END\nEND")->handlers[0]->statements[0];
+
         $this->assertInstanceOf(IfNode::class, $statement);
 
         return $statement->condition;

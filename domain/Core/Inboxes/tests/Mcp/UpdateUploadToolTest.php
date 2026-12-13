@@ -21,6 +21,7 @@ final class UpdateUploadToolTest extends EngineTestCase
     public function test_a_member_shares_a_file_of_the_inbox(): void
     {
         Storage::fake('uploads');
+
         $member = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$member]);

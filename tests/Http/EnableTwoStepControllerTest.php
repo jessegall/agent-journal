@@ -19,6 +19,7 @@ final class EnableTwoStepControllerTest extends EngineTestCase
         $this->actingAs($user)->post('/setup/security')->assertRedirect('/setup/scan');
 
         $user->refresh();
+
         $this->assertNotNull($user->two_factor_secret);
         $this->assertCount(8, $user->recoveryCodes());
         $this->assertNull($user->two_factor_confirmed_at);

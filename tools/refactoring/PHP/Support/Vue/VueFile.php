@@ -141,6 +141,7 @@ final class VueFile
             $names = $statement[2][0];
             $hasDefault = preg_match('/^(\w+)/', $names, $default) === 1;
             $hasNamed = preg_match('/\{(.*)\}/s', $names, $named) === 1;
+
             $imports[] = new VueImport(
                 $hasDefault ? $default[1] : null,
                 $hasNamed ? (preg_split('/\s*,\s*/', trim($named[1]), -1, PREG_SPLIT_NO_EMPTY) ?: []) : [],

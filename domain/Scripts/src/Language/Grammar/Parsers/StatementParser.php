@@ -35,6 +35,7 @@ final readonly class StatementParser
     {
         $position = $cursor->here();
         $type = $this->types[$cursor->text()] ?? $cursor->refuse('Expected a statement.');
+
         $cursor->next();
 
         return $type->parse($cursor, $position);

@@ -52,12 +52,15 @@ final class Link extends RootModel
         self::assertNotLinked($source, $target);
 
         $link = new self();
+
         $link->actor_id = $actor->getKey();
         $link->source_type = $source->type;
         $link->source_id = $source->id;
         $link->target_type = $target->type;
         $link->target_id = $target->id;
+
         $link->save();
+
         $link->raise(new LinkCreated($link->id, $source->toText(), $target->toText()));
 
         return $link;
@@ -69,6 +72,7 @@ final class Link extends RootModel
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
+
         $this->raise(new LinkDeleted($this->id, $this->source()->toText(), $this->target()->toText()));
 
         return $deleted;

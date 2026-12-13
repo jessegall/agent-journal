@@ -80,6 +80,7 @@ final readonly class AgentActivityFeed
     {
         $recent = array_slice([...$this->recentOf($activity->actorId), $activity], -self::RECENT_LIMIT);
         $stored = array_map(self::arrayOf(...), $recent);
+
         $this->cache->put(self::keyOf($activity->actorId), $stored, self::KEPT_SECONDS_LIMIT);
 
         return $recent;

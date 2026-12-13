@@ -90,6 +90,7 @@ final readonly class NullableOptionScan extends CodeValidator
     private static function isSome(Expr|null $expression = null): bool
     {
         $isFactory = $expression instanceof StaticCall && self::callsFactory($expression, Some::class);
+
         $isConstructor = $expression instanceof New_
             && $expression->class instanceof Name
             && $expression->class->toString() === Some::class;

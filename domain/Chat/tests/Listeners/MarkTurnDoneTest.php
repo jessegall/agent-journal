@@ -39,9 +39,11 @@ final class MarkTurnDoneTest extends EngineTestCase
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
 
         $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+
         $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
 
         $inboxes->addMember($chat->id, $agent);
+
         $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hi'])));
 
         $this->assertDatabaseHas('chat_marks', [
@@ -66,6 +68,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
+
         $this->asActor($agent, fn () => $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create())));
 
         $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Partly done'])));

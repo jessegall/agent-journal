@@ -285,6 +285,7 @@ final class RelationReadMover extends RefactorTool
         }
 
         unset($used['this']);
+
         $parameters = [];
 
         foreach ($method->getParams() as $parameter) {
@@ -292,6 +293,7 @@ final class RelationReadMover extends RefactorTool
 
             if (isset($used[$name])) {
                 $parameters[] = $parameter;
+
                 unset($used[$name]);
             }
         }
@@ -331,6 +333,7 @@ final class RelationReadMover extends RefactorTool
         ]);
 
         $added->setDocComment(new Doc($this->commentOf($method, $base, $relation, $read, $parameters)));
+
         array_splice($class->stmts, $position + 1, 0, [$added]);
     }
 

@@ -51,6 +51,7 @@ final readonly class PagerMetadataScan implements FileScan
 
         $lines = array_map(fn ($node) => $node->getStartLine(), [...$arithmetic, ...$urls, ...$items]);
         $lines = array_values(array_unique($lines));
+
         sort($lines);
 
         return $lines;

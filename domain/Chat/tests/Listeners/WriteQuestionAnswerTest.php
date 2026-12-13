@@ -26,6 +26,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
 
         $body = WriteQuestionAnswer::messageOf(new QuestionAnswered($question->id, $question->number, 'Postgres'));
+
         $this->assertDatabaseCount('messages', 1);
 
         $this->assertDatabaseHas('messages', [
@@ -38,6 +39,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_of_an_actor_outside_the_chat_is_kept_on_the_question_alone(): void
     {
         $this->chatOf($this->actor());
+
         $question = $this->question();
         $outsider = $this->newActor();
 
@@ -50,6 +52,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
         $this->actor();
+
         $question = $this->question();
 
         $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));

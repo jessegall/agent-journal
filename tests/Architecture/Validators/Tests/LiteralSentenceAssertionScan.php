@@ -47,6 +47,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         ];
 
         usort($calls, fn (Node $first, Node $second) => $first->getStartFilePos() <=> $second->getStartFilePos());
+
         $results = [];
 
         foreach (array_filter($calls, self::isAssertion(...)) as $call) {

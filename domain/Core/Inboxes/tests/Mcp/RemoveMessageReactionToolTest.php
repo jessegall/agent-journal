@@ -22,6 +22,7 @@ final class RemoveMessageReactionToolTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
         $inboxes->addReaction($inbox->id, $message->id, Reaction::ThumbsUp);
 
         $arguments = [

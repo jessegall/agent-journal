@@ -43,6 +43,7 @@ final readonly class DataValidator
         }
 
         $data::validate($this->valuesOf($data));
+
         $this->passed->offsetSet($data, true);
     }
 

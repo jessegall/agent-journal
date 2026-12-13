@@ -28,7 +28,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
     public function test_an_agent_in_the_inbox_replies_a_message(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
+
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
@@ -63,12 +65,16 @@ final class ReplyToNewMessageTest extends EngineTestCase
     public function test_a_message_the_agent_read_already_starts_no_turn(): void
     {
         Queue::fake();
+
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
         $this->app->instance(ProgramLauncher::class, $launcher);
+
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
         $this->asActor($agent, fn () => $inboxes->read($inbox->id));
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
@@ -79,8 +85,11 @@ final class ReplyToNewMessageTest extends EngineTestCase
     public function test_one_turn_replies_to_every_message_that_waits(): void
     {
         Queue::fake();
+
         $launcher = $this->programForTwoMessages();
+
         $this->app->instance(ProgramLauncher::class, $launcher);
+
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
@@ -93,6 +102,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
         ]);
 
         $this->domain(AgentsApi::class)->create($agent, $this->accountId(), $data);
+
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
         $first = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
@@ -112,7 +122,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
     public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-reply.jsonl');
+
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
@@ -127,9 +139,11 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
         $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
+
         $inboxes->addMember($inbox->id, $agentActor);
 
         $reply = CreateMessageData::from(['body' => self::QUESTION]);
+
         $inboxes->createReply($inbox->id, $replied->id, $reply);
 
         $this->assertDatabaseHas('messages', [
@@ -147,7 +161,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $recording = File::get(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
         $recorded = str_replace(self::QUESTION, 'Hello\\\\n\\\\n'.self::QUESTION, $recording);
         $path = storage_path('framework/testing/recording-'.uniqid());
+
         File::put($path, $recorded);
+
         $this->beforeApplicationDestroyed(static fn () => File::delete($path));
 
         return RecordedProgram::fromFile($path);

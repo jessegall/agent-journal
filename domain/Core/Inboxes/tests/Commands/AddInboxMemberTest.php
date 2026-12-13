@@ -21,6 +21,7 @@ final class AddInboxMemberTest extends EngineTestCase
     {
         $inbox = $this->inboxWith();
         $member = $this->newActor();
+
         $this->recordEvents();
 
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey()));

@@ -20,6 +20,7 @@ final class SkillsIndexPageTest extends EngineTestCase
     public function test_the_skills_show_newest_number_first(): void
     {
         $this->skill();
+
         $newest = $this->skill();
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page

@@ -27,7 +27,9 @@ final readonly class HandlerParser
     public function parse(ParseCursor $cursor): HandlerNode
     {
         $position = $cursor->here();
+
         $cursor->expect('ON', self::BEGINS_WITH_ON);
+
         $isEvent = $cursor->accept('EVENT');
         $trigger = $this->trigger($cursor, $isEvent);
         $statements = $cursor->statements();

@@ -71,6 +71,7 @@ final readonly class RawNavigationScan extends CodeValidator
         $scripts = $this->linesInMatches(self::SCRIPTS, $file->code);
         $directives = $this->linesInMatches(self::DIRECTIVES, $file->code);
         $lines = array_merge($scripts, $directives);
+
         sort($lines);
 
         return $lines;
@@ -82,10 +83,12 @@ final readonly class RawNavigationScan extends CodeValidator
     private function linesInMatches(string $pattern, string $source): array
     {
         self::regexMatchAll($pattern, $source, $matches, PREG_OFFSET_CAPTURE);
+
         $lines = [];
 
         foreach ($matches[1] as [$code, $offset]) {
             $firstLine = 1 + substr_count($source, "\n", 0, $offset);
+
             array_push($lines, ...$this->linesIn($code, $firstLine));
         }
 
@@ -98,6 +101,7 @@ final readonly class RawNavigationScan extends CodeValidator
     private function linesIn(string $code, int $firstLine): array
     {
         self::regexMatchAll(self::NAVIGATION, $code, $matches, PREG_OFFSET_CAPTURE);
+
         $lines = [];
 
         foreach ($matches[0] as [, $offset]) {

@@ -106,6 +106,7 @@ final class FactCache
         foreach ($entries as $identity => $entriesOfFiles) {
             foreach ($entriesOfFiles as $path => [$fingerprint, $facts]) {
                 $stored = self::storedFormOf($facts);
+
                 $values[self::HASH_PREFIX.$identity][$path] = $fingerprint.self::FINGERPRINT_END.$stored;
             }
         }
@@ -121,6 +122,7 @@ final class FactCache
         self::redis()->pipeline(static function ($pipe) use ($values): void {
             foreach ($values as $hash => $fields) {
                 $pipe->hMSet($hash, $fields);
+
                 $pipe->expire($hash, self::KEEP_SECONDS);
             }
         });
@@ -276,17 +278,22 @@ final class FactCache
 
         try {
             $connection = config('database.redis.cache');
+
             $connections = [
                 self::CONNECTION => [...$connection, 'database' => self::DATABASE],
                 'options' => config('database.redis.options', []),
             ];
+
             // A manager of its own: one the app resolved before this would never learn a connection added to config.
             $redis = new RedisManager(app(), config('database.redis.client', 'phpredis'), $connections);
             // A fixed prefix, as parallel testing gives each worker a cache prefix of its own, which would keep the
             // workers from sharing any fact; and every class may come back, as a scan's facts hold its value objects.
             $store = new RedisStore($redis, self::PREFIX, self::CONNECTION, true);
+
             $store->setLockConnection(self::CONNECTION);
+
             $repository = Cache::repository($store);
+
             $repository->get('reachable');
 
             return $repository;

@@ -18,6 +18,7 @@ final class DriverRegistryTest extends EngineTestCase
     public function test_a_listed_key_gives_its_driver(): void
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
+
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
 
         $this->assertInstanceOf(StreamJsonDriver::class, $this->app->make(DriverRegistry::class)->driverFor(StreamJsonDriver::class));

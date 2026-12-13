@@ -109,17 +109,21 @@ final class DeleteActionWriter extends RefactorTool
         $path = dirname($file->path, 2)."/Data/{$short}ActionsData.php";
 
         $tree->textFile($path)->rewriteText(self::dataCode($domain, $short, $name, $command));
+
         $file->import(self::CONTRACT);
         $file->import(self::ACTIONS);
         $file->import($data);
+
         $model->implements = [
             new Name(ClassNameText::shortName(self::CONTRACT)),
             ...$model->implements,
         ];
+
         $model->stmts = [
             ...$model->stmts,
             self::recordActionsMethod($short),
         ];
+
         $file->markChanged();
     }
 
@@ -129,12 +133,15 @@ final class DeleteActionWriter extends RefactorTool
     private static function recordActionsMethod(string $short): ClassMethod
     {
         $call = new StaticCall(new Name("{$short}ActionsData"), 'from', [new Arg(new Variable('this'))]);
+
         $method = new ClassMethod(new Identifier('recordActions'), [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Name(ClassNameText::shortName(self::ACTIONS)),
             'stmts' => [new Return_($call)],
         ]);
+
         $words = Str::lower(Str::headline($short));
+
         $method->setDocComment(new Doc("/**\n     * The {$words}'s actions: deleting it.\n     */"));
 
         return $method;

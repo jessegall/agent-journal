@@ -23,13 +23,17 @@ final class StartScriptChatControllerTest extends EngineTestCase
     public function test_the_first_message_starts_the_chat_of_the_script_and_opens_it(): void
     {
         Queue::fake();
+
         $actor = $this->actor();
+
         $this->codexAccount();
+
         $script = $this->script();
 
         $response = $this->post(route('scripts.chat.store', $script->id), ['body' => self::MESSAGE]);
 
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
+
         $response->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
         $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => self::MESSAGE]);
 

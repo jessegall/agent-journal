@@ -19,11 +19,14 @@ return new class extends Migration
         Schema::create('driver_run_file_changes', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('driver_run_id')->constrained('driver_runs')->cascadeOnDelete();
+
             $table->string('path', 1024);
             $table->string('moved_from', 1024)->nullable();
             $table->string('type', 16);
+
             $table->unsignedInteger('added');
             $table->unsignedInteger('removed');
+
             $table->json('rows');
             $table->timestampsTz();
 

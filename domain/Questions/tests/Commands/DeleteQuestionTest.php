@@ -18,6 +18,7 @@ final class DeleteQuestionTest extends EngineTestCase
     public function test_the_question_goes(): void
     {
         $question = $this->question();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteQuestionCommand($question->id));

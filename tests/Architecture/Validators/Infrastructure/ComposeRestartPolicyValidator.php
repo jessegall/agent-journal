@@ -61,6 +61,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
 
         foreach ($compose['services'] as $name => $service) {
             $hasPolicy = ($service['restart'] ?? null) === self::RESTART_POLICY ? '1' : '0';
+
             $services[] = "{$fileName}\t{$name}\t{$hasPolicy}";
         }
 

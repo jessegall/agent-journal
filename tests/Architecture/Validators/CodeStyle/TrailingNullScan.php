@@ -66,6 +66,7 @@ final readonly class TrailingNullScan extends CodeValidator
 
                 if ($parameter->default === null) {
                     $position = $parameter->getEndFilePos() + 1;
+
                     $findings[] = [
                         'line' => $parameter->getStartLine(),
                         'start' => $position,
@@ -266,6 +267,7 @@ final readonly class TrailingNullScan extends CodeValidator
         }
 
         $assignments = NodeIndex::findInstanceOf($function->getStmts() ?? [], Expr\Assign::class);
+
         $assigned = array_values(array_filter($assignments, static fn (Expr\Assign $assignment) => $assignment->var
             instanceof Expr\Variable && $assignment->var->name === $receiver->name));
 

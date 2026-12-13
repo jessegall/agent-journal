@@ -66,6 +66,7 @@ final class ModelRelationReader
         $statements = $method->stmts ?? [];
         $only = count($statements) === 1 ? $statements[0] : null;
         $returned = $only instanceof Return_ ? $only->expr : null;
+
         $isSelfCall = $returned instanceof MethodCall && $returned->var instanceof Variable
             && $returned->var->name === 'this' && $returned->name instanceof Identifier;
 

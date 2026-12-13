@@ -70,6 +70,7 @@ final readonly class FindAttributeValidator extends CodeValidator
             && $node->name instanceof Identifier
             && $node->name->name === 'first'
             && $node->getRawArgs() === [];
+
         $inner = $isFirst ? $node->var : null;
 
         $isSelfRead = $inner instanceof MethodCall && $inner->var instanceof Variable && $inner->var->name === 'this';

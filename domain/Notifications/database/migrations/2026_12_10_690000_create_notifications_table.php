@@ -22,8 +22,10 @@ return new class extends Migration
             $table->unsignedBigInteger('number')->unique();
             $table->string('title', 200);
             $table->text('text');
+
             $table->string('recipient', 64);
             $table->string('status', 16);
+
             $table->timestampsTz();
         });
 

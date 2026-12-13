@@ -23,7 +23,9 @@ final class RemoveMessageReactionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
         $inboxes->addReaction($inbox->id, $message->id, Reaction::Heart);
+
         $this->recordEvents();
 
         $this->dispatch(new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(['reaction' => Reaction::Heart])));

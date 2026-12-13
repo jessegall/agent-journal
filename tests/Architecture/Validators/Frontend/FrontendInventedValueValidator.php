@@ -198,6 +198,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     {
         $clean = self::regexReplaceCallback(self::MASKED, self::commentBlank(...), $script);
         $pattern = '~import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*[\'"]([^\'"]+)[\'"]~';
+
         self::regexMatchAll($pattern, $clean, $imports, PREG_SET_ORDER);
 
         $names = [];
@@ -237,6 +238,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             '~function\s*\*?\s*[\w$]*\s*<([^()]*?)>\s*\(~',
             '~=\s*(?:async\s*)?<([^()=]*?)>\s*\(~',
         ];
+
         $names = [];
 
         foreach ($headers as $header) {
@@ -262,12 +264,14 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     private static function serverNames(string $bare): array
     {
         $pattern = '~(?<![\w$.])(?:const|let|var)\s+(\{[^;]*?\}|\[[^;]*?\]|[\w$]+)\s*(?::\s*[^=;]+?)?=(?![=>])\s*~';
+
         self::regexMatchAll($pattern, $bare, $found, PREG_OFFSET_CAPTURE);
 
         $known = [];
 
         foreach ($found[0] as $index => [$text, $offset]) {
             $initial = substr($bare, $offset + strlen($text), 300);
+
             $isServer = self::regexMatch(self::initialPattern(), $initial, $segments) === 1
                 && self::isFromServer($segments[1], $known, $offset);
 
@@ -297,6 +301,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     private static function isFromServer(string $chain, array $known, int $at): bool
     {
         $plain = self::regexReplace('~\[[^\[\]]*\]~', '', $chain);
+
         self::regexMatch('~^[\w$]+~', $plain, $root);
         self::regexMatchAll('~\??\.([\w$]+)~', $plain, $properties);
 
@@ -347,6 +352,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
             if ($text[$location] === ',' && $depth === 0) {
                 $segments[] = substr($text, $start, $location - $start);
+
                 $start = $location + 1;
             }
         }
@@ -365,6 +371,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         $right = '(\'\'|""|``|0(?![\w.])|\{\s*\}|\[\s*\])';
         $after = '(?=[ \t]*(?:[;,)\]}:?]|as\b|satisfies\b|&&|\|\||\?\?|\r?\n|$))';
         $left = '(?<![\w$.])(?:\(\s*)?('.self::CHAIN.')'.self::TYPE_LIST.'\s*\)?';
+
         self::regexMatchAll('~'.$left.'\s*\?\?(?!=)\s*'.$right.$after.'~', $bare, $found, PREG_OFFSET_CAPTURE);
 
         $faults = [];
@@ -398,12 +405,15 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     private static function generatedLiterals(string $bare, array $generated): array
     {
         $faults = [];
+
         $declaration = '~(?<![\w$.])(?:const|let|var)\s+([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)(?:<[^<>]*>)?((?:\[\])*)'
             .'\s*=(?![=>])\s*~';
+
         self::regexMatchAll($declaration, $bare, $declared, PREG_OFFSET_CAPTURE);
 
         foreach ($declared[0] as $index => [$text, $offset]) {
             $literal = self::literalAt($bare, $offset + strlen($text));
+
             $isGenerated = in_array($declared[2][$index][0], $generated, true)
                 && $literal !== null
                 && self::buildsGenerated($literal, intdiv(strlen($declared[3][$index][0]), 2));
@@ -414,10 +424,12 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         }
 
         $cast = '~(?<![\w$.])(?:as|satisfies)\s+([A-Za-z_$][\w$]*)(?:<[^<>]*>)?((?:\[\])*)~';
+
         self::regexMatchAll($cast, $bare, $casts, PREG_OFFSET_CAPTURE);
 
         foreach ($casts[0] as $index => [, $offset]) {
             $start = self::literalStartBefore($bare, $offset);
+
             $isGenerated = in_array($casts[1][$index][0], $generated, true)
                 && $start !== null
                 && self::buildsGenerated(
@@ -455,6 +467,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
             $location = $from + $expression[1][1];
             $isUnknown = self::regexMatch('~\sas\s+unknown(?:\[\])*$~', $expression[2][0]) === 1;
+
             $isCast = ! self::continuesLeft($bare, $location)
                 && self::isFromServer($expression[1][0], $known, $location)
                 && (in_array($casts[1][$index][0], $parameters, true) || $isUnknown);
@@ -566,6 +579,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
                 $expected = array_map(fn (int $line) => "{$fixture}:{$line}", range(4, 10));
                 $actual = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], explode("\n", $findings));
+
                 $this->assertSame(
                     $expected,
                     $actual,

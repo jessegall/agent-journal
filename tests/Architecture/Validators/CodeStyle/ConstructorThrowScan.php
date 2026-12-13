@@ -46,6 +46,7 @@ final readonly class ConstructorThrowScan extends CodeValidator
 
             if ($constructor !== null && self::throwsIn($declared, $constructor)) {
                 $class = $declared->namespacedName?->toString() ?? '';
+
                 $findings[] = "{$class}|{$path}:{$constructor->getStartLine()}";
             }
         }
@@ -83,6 +84,7 @@ final readonly class ConstructorThrowScan extends CodeValidator
     private static function isSelfCall(Node $node): bool
     {
         $isInstanceCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
+
         $isStaticCall = $node instanceof StaticCall && $node->class instanceof Name
             && in_array($node->class->toLowerString(), ['self', 'static'], true);
 

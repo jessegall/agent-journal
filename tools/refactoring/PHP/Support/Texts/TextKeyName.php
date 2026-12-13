@@ -124,10 +124,14 @@ final class TextKeyName
         $class = (string) array_pop($segments);
         $key = [self::snake($owner)];
         $folders = array_filter(array_map(self::snake(...), $segments), self::saysSomething(...));
+
         array_push($key, ...$folders);
+
         $key[] = self::classSegment($class, $key);
+
         $names = array_map(self::snake(...), $members);
         $saying = array_diff($names, self::SILENT_MEMBERS);
+
         array_push($key, ...$saying);
 
         return implode('.', self::withoutRepeats(array_filter($key)));

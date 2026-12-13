@@ -54,6 +54,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
             $fields = array_map(trim(...), explode('|', $line));
             $template = $fields[2] ?? '';
             $replacement = $fields[1] ?? throw new InvalidArgumentException("Line has no replacement: {$line}");
+
             $merges[ltrim($fields[0], '\\')] = [
                 'replacement' => ltrim($replacement, '\\'),
                 'template' => $template === '' ? [] : array_map(trim(...), explode(',', $template)),
@@ -110,6 +111,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
             }
 
             $moved[] = $use;
+
             $usedMerges[$retired] = $merge;
         }
 
@@ -126,6 +128,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     private function finishMerge(TreeFile $file, string $retired, array $merge): void
     {
         $file->markChanged();
+
         $file->import($merge['replacement']);
 
         foreach ($merge['imports'] as $import) {
@@ -166,6 +169,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     private static function useOf(Name $name): Node
     {
         $parent = $name->getAttribute('parent');
+
         $isType = $parent instanceof ClassMethod
             || $parent instanceof Param
             || $parent instanceof Property
@@ -233,10 +237,13 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
 
         foreach ($union->types as $type) {
             $retired = $type instanceof Name ? CodebaseTree::resolvedNameOf($type) : '';
+
             $short = isset($this->merges[$retired])
                 ? ClassNameText::shortName($this->merges[$retired]['replacement'])
                 : null;
+
             $key = $short ?? 'node'.spl_object_id($type);
+
             $types[$key] ??= $short === null ? $type : new Name($short);
         }
 
@@ -266,6 +273,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
                 $parent->{$property} = $new;
             } elseif ($index !== false) {
                 $value[$index] = $new;
+
                 $parent->{$property} = $value;
             } else {
                 continue;
@@ -380,6 +388,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
 
         foreach ($call->getArgs() as $index => $argument) {
             $name = $argument->name?->toString() ?? ($parameters[$index] ?? null)?->getName() ?? (string) $index;
+
             $values[(string) $index] = $argument->value;
             $values[$name] = $argument->value;
         }

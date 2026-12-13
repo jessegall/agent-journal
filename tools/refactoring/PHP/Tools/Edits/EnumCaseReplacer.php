@@ -58,6 +58,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
     private function replaceCases(CodebaseTree $tree): void
     {
         $short = ClassNameText::shortName($this->enum);
+
         $isCase = fn (ClassConstFetch $fetch): bool => $fetch->name instanceof Identifier
             && isset($this->cases[$fetch->name->toString()]);
 
@@ -66,6 +67,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
 
             if ($isEnum && $fetch->name instanceof Identifier) {
                 $fetch->name = new Identifier($this->cases[$fetch->name->toString()]);
+
                 $file->markChanged();
             }
         }

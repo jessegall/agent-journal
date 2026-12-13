@@ -54,6 +54,7 @@ final class ModelResourceRule
     {
         $resources = array_filter(array_column(self::modelsIn($folders), 'resource'));
         $builds = CodeValidatorRegistry::findings(ResourceBuildScan::class, DomainFileReader::in($folders));
+
         $outside = array_filter(
             $builds,
             fn (array $build) => ! $build['inAsResource'] && in_array($build['class'], $resources, true),
@@ -84,6 +85,7 @@ final class ModelResourceRule
     private static function locationsOf(array $models): array
     {
         $locations = array_column($models, 'place');
+
         sort($locations);
 
         return $locations;

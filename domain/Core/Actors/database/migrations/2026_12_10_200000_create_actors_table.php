@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('actors', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->timestampsTz();
         });
     }

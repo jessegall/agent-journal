@@ -28,6 +28,7 @@ final class AddPhaseTaskTest extends EngineTestCase
         $ship = $this->phaseOf($plan);
         $first = $this->task();
         $actor = $this->actor()->getKey();
+
         $this->recordEvents();
 
         $one = $this->dispatch(new AddPhaseTaskCommand($plan->id, $build->id, $first->id));

@@ -43,8 +43,10 @@ final class AgentProfile extends ChildModel
     public static function create(Profile $profile, Actor $actor): self
     {
         $agentProfile = new self();
+
         $agentProfile->profile_id = $profile->id;
         $agentProfile->actor_id = $actor->getKey();
+
         $agentProfile->save();
 
         return $agentProfile;

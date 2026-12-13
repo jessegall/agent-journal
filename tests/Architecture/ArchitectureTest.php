@@ -47,6 +47,7 @@ final class ArchitectureTest extends TestCase
     {
         $seconds = number_format(microtime(true) - $this->startedAt, 2);
         $result = $this->status()->isSuccess() ? 'passed' : 'failed';
+
         CodeValidatorRegistry::notify("Architecture test: {$this->dataName()} {$this->name()} {$seconds}s {$result}");
 
         parent::tearDown();
@@ -140,6 +141,7 @@ final class ArchitectureTest extends TestCase
     {
         $paths = array_map(base_path(...), $case->paths);
         $tree = new CodebaseTree($paths);
+
         $case->tool->run($tree, new Committer(false), app());
 
         foreach ($paths as $path) {

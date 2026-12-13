@@ -89,6 +89,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
                 $children = is_array($child) ? $child : [$child];
+
                 $pending = [
                     ...$pending,
                     ...array_filter($children, fn (mixed $one) => $one instanceof Node),
@@ -293,6 +294,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
         foreach ($factsByFile as $file => $facts) {
             foreach ($facts as [$name, $classFacts]) {
                 $classes[$name] = $classFacts;
+
                 $files[$name] = $file;
             }
         }

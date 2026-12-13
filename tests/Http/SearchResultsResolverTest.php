@@ -20,6 +20,7 @@ final class SearchResultsResolverTest extends EngineTestCase
     {
         $actor = $this->actor();
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+
         $this->domain(RulesApi::class)->create(new CreateRuleData('Close every socket you open.'));
         $this->domain(TasksApi::class)->create(new CreateTaskData('Write the docs', ''));
 

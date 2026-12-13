@@ -173,6 +173,7 @@ final readonly class TableModelValidator extends CodeValidator
                 $columns = array_values(array_diff(Schema::getColumnListing($table), self::PIVOT_BOOKKEEPING_COLUMNS));
                 $references = array_filter($columns, fn (string $column) => str_ends_with($column, '_id'));
                 $types = array_filter($columns, fn (string $column) => str_ends_with($column, '_type'));
+
                 $matchedTypes = array_filter(
                     $types,
                     fn (string $type) => in_array(substr($type, 0, -5).'_id', $references, true),
@@ -210,7 +211,9 @@ final readonly class TableModelValidator extends CodeValidator
 
                 foreach ($this->valuesOf('model') as $class) {
                     $isModel = Reflector::isStrictSubtype($class, Model::class);
+
                     $this->assertTrue($isModel, "{$class} is no model");
+
                     $models[new $class()->getTable()] = $class;
                 }
 

@@ -77,7 +77,9 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
             foreach ($property->findAttribute(Target::class) as $target) {
                 $resolved = $target->targetIn($command, $this->actors);
+
                 $values[$target->parameterName()] = $resolved;
+
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 

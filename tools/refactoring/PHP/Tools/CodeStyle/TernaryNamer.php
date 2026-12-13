@@ -57,6 +57,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         foreach ($arguments as $line) {
             [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
             [$file, $number] = explode(':', $location) + [1 => '0'];
+
             $locations[$file][] = (int) $number;
 
             if ($name !== '') {
@@ -210,6 +211,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
 
             if ($missing !== []) {
                 $unknown = TreeTypeReader::unknownSegmentOf($site, array_key_first($missing));
+
                 fwrite(STDERR, "{$site['place']}\ttyped: the type of {$unknown} cannot be told from the tree\n");
 
                 continue;
@@ -258,7 +260,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
 
         foreach ($site['variables'] as $location => $variable) {
             [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($siteTypes[$location]);
+
             $file->importAll($classes);
+
             $parameters[] = new Param(new Expr\Variable($variable), null, new Identifier($native));
 
             if ($documented !== null) {
@@ -267,6 +271,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         }
 
         [$returnNative, $returnDocumented, $returnClasses] = MethodExtraction::nativeTypeOf($siteTypes[count($site['variables'])]);
+
         $file->importAll($returnClasses);
 
         if ($returnDocumented !== null) {
@@ -282,9 +287,13 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         $method = self::methodOf($site, $ternary, $parameters, $returnNative, $tags);
 
         $file->replace($ternary, $call);
+
         $site['class']->stmts[] = $method;
+
         new NodeTraverser(new ParentConnectingVisitor())->traverse([$method]);
+
         $method->setAttribute('parent', $site['class']);
+
         $file->markChanged();
     }
 

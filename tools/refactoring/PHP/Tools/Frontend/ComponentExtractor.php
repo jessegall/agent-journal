@@ -112,11 +112,13 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         $project = VueFile::located(array_first($files)->path)[0];
         $taken = array_map(static fn (TreeFile $file): string => basename($file->path, '.vue'), array_values($files));
         $limited = array_filter($files, $this->isWanted(...), ARRAY_FILTER_USE_KEY);
+
         $markup = array_map(
             static fn (string $path, TreeFile $file): array => AlikeMarkupFinder::markupOf($path, $file->committedCode()),
             array_keys($limited),
             array_values($limited),
         );
+
         $components = [];
 
         foreach (AlikeMarkupFinder::groupsOf($markup) as $group) {
@@ -124,7 +126,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
             try {
                 $component = $this->componentOf($group, $files, $tree, $project, $taken, $components);
+
                 $components[] = $component;
+
                 $taken[] = $component->name;
 
                 echo "{$component->path} ({$component->summary()}): {$locations}\n";
@@ -205,6 +209,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         foreach ($group->pieces as $piece) {
             $file = new VueFile($piece->path, $files[$piece->path]->committedCode());
             $element = $file->elementAt($piece->start()) ?? throw MarkupLeft::because("{$piece->location()} cannot be read");
+
             $occurrences[] = new MarkupOccurrence($file, $element);
         }
 
@@ -217,10 +222,12 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         self::assertWorthwhile($draft);
 
         $namer = new ComponentNamer($occurrences, $draft);
+
         $given = array_find_key($this->names, static fn (string $name, string $location): bool => array_any(
             $occurrences,
             static fn (MarkupOccurrence $occurrence): bool => $occurrence->location() === $location,
         ));
+
         $name = $given === null ? $namer->name($taken) : $this->names[$given];
         $path = self::folderFor($occurrences, $namer->folder())."/{$name}.vue";
 
@@ -241,10 +248,13 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     private static function assertNoComponentYet(array $occurrences): void
     {
         $owners = array_unique(array_map(static fn (MarkupOccurrence $occurrence): string => $occurrence->file->owner(), $occurrences));
+
         $isShared = static fn (VueFile $file): bool => str_contains($file->path, '/components/')
             && (count($owners) === 1 || $file->owner() === 'resources/js');
+
         $isWhole = static fn (MarkupOccurrence $occurrence): bool => $isShared($occurrence->file)
             && $occurrence->file->isDrawnBy($occurrence->element);
+
         $paths = array_values(array_map(
             static fn (MarkupOccurrence $occurrence): string => $occurrence->file->path,
             array_filter($occurrences, $isWhole),
@@ -295,10 +305,12 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
         throw_if($values > self::VALUE_LIMIT, MarkupLeft::because("the component would be given {$values} values"));
         throw_if(count($draft->slots) > self::SLOT_LIMIT, MarkupLeft::because('the component would be mostly slots'));
+
         throw_if(
             $classes > self::CLASSES_LIMIT,
             MarkupLeft::because("{$classes} of its inner elements look different, so choose one look first"),
         );
+
         throw_if(
             $isOneElement && $draft->classCount < self::SINGLE_CLASS_MINIMUM,
             MarkupLeft::because("only one element with {$draft->classCount} classes is shared, around other content"),
@@ -344,8 +356,11 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
             foreach ($component->occurrences as $position => $occurrence) {
                 $path = $occurrence->file->path;
                 $element = $occurrence->element;
+
                 $edits[$path][] = SourceEdit::between($element->start, $element->end, $component->usageAt($position));
+
                 $uses[$path][$component->path] = $component->path;
+
                 $candidates[$path] = [
                     ...$candidates[$path] ?? [],
                     ...$component->innerComponents(),
@@ -356,6 +371,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         foreach ($edits as $path => $changes) {
             $file = new VueFile($path, $files[$path]->committedCode());
             $names = array_values(array_unique($candidates[$path]));
+
             $files[$path]->rewriteText(VueFileRewriter::rewritten($file, $changes, array_values($uses[$path]), $names));
         }
     }

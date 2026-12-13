@@ -106,6 +106,7 @@ final class RelationApi extends CodeGenerator
 
         if (! $hasApi && $isUsed) {
             $model->stmts = $kept;
+
             $file->markChanged();
         }
     }
@@ -163,6 +164,7 @@ final class RelationApi extends CodeGenerator
 
         $rest = array_slice($arguments, 1);
         $parent = $arguments[0]->value;
+
         $file->replace($call, new MethodCall($parent, $creates[$class][1], $rest));
     }
 
@@ -270,6 +272,7 @@ final class RelationApi extends CodeGenerator
                 $leftBehind = $this->path('Concerns/Api/ShelfMagazinesApi.php');
                 $byHand = $this->path('Concerns/Api/CountsBooks.php');
                 $tree = new CodebaseTree($paths, generatedPaths: [$leftBehind, $byHand]);
+
                 new RelationApi()->run($tree, new Committer(false), new Container());
 
                 return $tree;

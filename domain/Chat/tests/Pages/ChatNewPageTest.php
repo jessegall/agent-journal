@@ -18,6 +18,7 @@ final class ChatNewPageTest extends EngineTestCase
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
         $actorId = $this->actor()->getKey();
 
         $data = CreateAccountData::from([

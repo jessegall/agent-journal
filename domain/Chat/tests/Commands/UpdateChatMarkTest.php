@@ -32,6 +32,7 @@ final class UpdateChatMarkTest extends EngineTestCase
         ]);
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
+
         $this->recordEvents();
 
         $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::from([
@@ -45,6 +46,7 @@ final class UpdateChatMarkTest extends EngineTestCase
         ])));
 
         $details = ChatMark::query()->findOrFail($mark->id)->details->toArray();
+
         $this->assertSame([['label' => 'About', 'value' => 'setup'], ['label' => 'Results', 'value' => '4']], $details);
         $this->assertRaised(ChatMarkUpdated::class);
     }

@@ -93,7 +93,9 @@ final class FilledOptionWriter extends RefactorTool
         }
 
         $parameter->type = $plainType['node'];
+
         self::retypeParameterLine($method, $name, $plainType['text']);
+
         $file->markChanged();
 
         foreach ($tree->files() as $each) {
@@ -184,6 +186,7 @@ final class FilledOptionWriter extends RefactorTool
 
         $pattern = '/(@param\s+)Option<'.preg_quote($text, '/').'>(\s+\$'.preg_quote($name, '/').'\b)/';
         $retyped = (string) preg_replace($pattern, '${1}'.$text.'${2}', $comment->getText());
+
         $method->setDocComment(new Doc($retyped));
     }
 
@@ -212,6 +215,7 @@ final class FilledOptionWriter extends RefactorTool
 
             if ($argument !== null && self::someValueOf($argument->value) !== null) {
                 $argument->value = self::someValueOf($argument->value);
+
                 $isChanged = true;
             }
         }
@@ -280,6 +284,7 @@ final class FilledOptionWriter extends RefactorTool
             }
 
             self::rewriteRead($file, $read);
+
             $isChanged = true;
         }
 
@@ -303,7 +308,9 @@ final class FilledOptionWriter extends RefactorTool
         }
 
         $file->import('PhpOption\\Some');
+
         $wrapped = new New_(new Name('Some'), [new Arg($read)]);
+
         self::replaceIn($holder, $read, $wrapped);
     }
 

@@ -60,10 +60,12 @@ final readonly class HttpRequestScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $clientProperties = self::clientProperties($class);
             $clientMethods = self::clientMethods($class);
+
             $calls = [
                 ...NodeIndex::findInstanceOf($class->stmts, Expr\MethodCall::class),
                 ...NodeIndex::findInstanceOf($class->stmts, Expr\StaticCall::class),
             ];
+
             usort($calls, fn (Node $one, Node $other) => $one->getStartFilePos() <=> $other->getStartFilePos());
 
             foreach ($calls as $call) {
@@ -78,6 +80,7 @@ final readonly class HttpRequestScan extends CodeValidator
         foreach ($requests as [, $call]) {
             $method = DeclaredTypeReader::enclosing($call, Stmt\ClassMethod::class);
             $key = $method === null ? 0 : spl_object_id($method);
+
             $counts[$key] = ($counts[$key] ?? 0) + 1;
         }
 

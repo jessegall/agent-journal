@@ -31,6 +31,7 @@ final class FrontendTextScan
 
         [$markup, $offset] = $template[1];
         $texts = [];
+
         preg_match_all('/>([^<>]+)</', $markup, $between, PREG_OFFSET_CAPTURE);
 
         foreach ($between[1] as [$text, $at]) {
@@ -38,12 +39,14 @@ final class FrontendTextScan
         }
 
         $attributePattern = '/\s:?(?:'.self::LABEL_KEYS.')="(?:\'([^\'"]+)\'|([^"{}]+))"/';
+
         preg_match_all($attributePattern, $markup, $attributes, PREG_OFFSET_CAPTURE);
 
         foreach ($attributes[0] as $index => [, $at]) {
             $quoted = $attributes[1][$index][0];
             $value = $quoted !== '' ? $quoted : $attributes[2][$index][0];
             $isBound = str_starts_with(ltrim($attributes[0][$index][0]), ':');
+
             $texts[] = $isBound && $quoted === '' ? null : self::textAt($value, $path, $source, $offset + $at);
         }
 
@@ -61,7 +64,9 @@ final class FrontendTextScan
         $hasScriptTag = preg_match('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
         [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
         $keys = str_replace('-', '', self::LABEL_KEYS);
+
         preg_match_all('/\b(?:'.$keys.')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $found, PREG_OFFSET_CAPTURE);
+
         $texts = [];
 
         foreach ($found[2] as [$text, $at]) {

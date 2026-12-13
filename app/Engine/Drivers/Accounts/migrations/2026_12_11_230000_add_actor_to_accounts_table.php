@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('accounts', function (Blueprint $table) {
             $table->string('actor_id', 26)->nullable()->after('provider');
+
             $table->index(['actor_id', 'provider']);
         });
     }

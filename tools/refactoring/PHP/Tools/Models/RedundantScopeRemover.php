@@ -117,12 +117,14 @@ final class RedundantScopeRemover extends RefactorTool
 
         if ($isFoldedRead) {
             $find = new MethodCall($call->var, self::FIND_READS[$readName], $call->args);
+
             $file->replace($read, $find);
 
             return;
         }
 
         $arguments = $builderMethod === 'whereKey' ? $call->args : [];
+
         $file->replace($call, new MethodCall($call->var, $builderMethod, $arguments));
     }
 
@@ -137,6 +139,7 @@ final class RedundantScopeRemover extends RefactorTool
 
         if (isset($scopes[$name])) {
             $call->name = new Identifier($scopes[$name]);
+
             $file->markChanged();
         }
     }
@@ -155,6 +158,7 @@ final class RedundantScopeRemover extends RefactorTool
                 $isRedundant = $statement instanceof ClassMethod
                     && isset($scopes[$statement->name->toString()])
                     && RedundantScopeValidator::builderMethodRepeatedBy($statement) !== null;
+
                 $kept = $isRedundant ? $kept : [
                     ...$kept,
                     $statement,
@@ -163,6 +167,7 @@ final class RedundantScopeRemover extends RefactorTool
 
             if (count($kept) !== count($type->stmts)) {
                 $type->stmts = $kept;
+
                 $file->markChanged();
             }
         }

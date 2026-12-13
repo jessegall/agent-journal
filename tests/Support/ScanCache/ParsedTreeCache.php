@@ -101,6 +101,7 @@ final class ParsedTreeCache
         $key = self::KEY_PREFIX.$checkoutPath;
         $treeRead = microtime(true);
         $cached = FactCache::repository()->get($key);
+
         WalkTimer::add('cached tree reads', $treeRead);
 
         if (is_array($cached) && ($cached['fingerprint'] ?? null) === $digest) {
@@ -118,13 +119,20 @@ final class ParsedTreeCache
         }
 
         self::$parsed[$digest] = true;
+
         FactCache::repository()->put($parsedMark, $digest, self::TREE_SECONDS);
+
         self::$parseCount++;
+
         $parsed = microtime(true);
         $statements = self::parse($path, $code);
+
         WalkTimer::add('tree parses', $parsed);
+
         $treeWrite = microtime(true);
+
         FactCache::repository()->put($key, ['fingerprint' => $digest, 'tree' => $statements], self::TREE_SECONDS);
+
         WalkTimer::add('cached tree writes', $treeWrite);
 
         return $statements;

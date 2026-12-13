@@ -37,7 +37,9 @@ final readonly class ClassRenamer
 
         foreach ($renames as $old => $new) {
             $names[$old] = $new;
+
             $escapedOld = str_replace('\\', '\\\\', $old);
+
             $names[$escapedOld] = str_replace('\\', '\\\\', $new);
         }
 
@@ -103,6 +105,7 @@ final readonly class ClassRenamer
 
         while ($slash !== false) {
             $starts[] = $slash + 1;
+
             $slash = strpos($run, '/', $slash + 1);
         }
 

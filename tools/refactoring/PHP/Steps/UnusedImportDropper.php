@@ -48,6 +48,7 @@ final readonly class UnusedImportDropper implements RefactorStep
             }
 
             $import->uses = $kept;
+
             $file->markChanged();
 
             if ($kept === []) {

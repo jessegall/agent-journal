@@ -18,6 +18,7 @@ final class DeleteCommentTest extends EngineTestCase
     public function test_the_comment_goes(): void
     {
         $comment = $this->comment();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteCommentCommand($comment->id));

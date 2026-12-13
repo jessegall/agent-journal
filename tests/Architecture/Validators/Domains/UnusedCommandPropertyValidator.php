@@ -176,6 +176,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
     private static function isUsed(array $used, array $item): bool
     {
         [, $command, $name, $role, $type] = $item;
+
         $bound = match ($role) {
             'actor' => 'name:actor',
             'target', 'child' => 'name:'.self::parameterNameOf($name),
@@ -218,6 +219,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
         if (self::usesActorTrait($class)) {
             $property = self::ACTOR_PROPERTY;
+
             $facts[] = "property\t{$class->name}\t{$property}\tactor\t\t{$flag}";
         }
 
@@ -225,6 +227,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
             $role = self::typeOf($parameter);
+
             $facts[] = "property\t{$class->name}\t{$name}\t{$role}\t{$type}\t{$flag}";
         }
 
@@ -274,6 +277,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         foreach ($handle->params as $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
+
             $facts[] = "uses\t{$command}\tname:{$name}";
             $facts[] = "uses\t{$command}\ttype:{$type}";
         }
@@ -289,6 +293,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
                 foreach ($reads as $read) {
                     $property = $read instanceof PropertyFetch && $read->name instanceof Identifier ? $read->name->name : '';
+
                     $facts[] = "uses\t{$command}\tread:{$property}";
                 }
             }
@@ -310,6 +315,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 $argument = $attribute->args[0]->value ?? null;
+
                 $isHandles = $attribute->name->getLast() === 'Handles'
                     && $argument instanceof ClassConstFetch
                     && $argument->class instanceof Name;

@@ -31,6 +31,7 @@ final class SetupsIndexPageTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $data = new RecordSetupProgressData(SetupRunChange::Skip, 1);
+
         $this->dispatch(new RecordSetupProgressCommand('welcome', $data));
 
         $this->get(route('settings.setups'))->assertInertia(fn (AssertableInertia $page) => $page

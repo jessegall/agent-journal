@@ -18,9 +18,11 @@ return new class extends Migration
     {
         Schema::create('agent_sessions', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('driver', 64);
             $table->string('provider_session_id', 128);
+
             $table->timestampsTz();
             $table->unique(['actor_id', 'driver']);
         });

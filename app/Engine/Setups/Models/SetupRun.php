@@ -71,11 +71,13 @@ final class SetupRun extends RootModel
     public static function create(Actor $actor, string $setup, RecordSetupProgressData $data): self
     {
         $run = new self();
+
         $run->actor_id = $actor->getKey();
         $run->setup = $setup;
         $run->status = SetupRunStatus::InProgress;
         $run->stage = 1;
         $run->completed_at = None::create();
+
         $run->updateWith($data);
 
         return $run;
@@ -127,6 +129,7 @@ final class SetupRun extends RootModel
         }
 
         $status = $this->status === SetupRunStatus::Skipped ? SetupRunStatus::InProgress : $this->status;
+
         $this->moveTo($status, $stage);
     }
 
@@ -136,6 +139,7 @@ final class SetupRun extends RootModel
     private function complete(): void
     {
         $this->completed_at = new Some(Carbon::now()->toIso8601String());
+
         $this->moveTo(SetupRunStatus::Completed, $this->stage);
     }
 
@@ -152,7 +156,9 @@ final class SetupRun extends RootModel
 
         $this->status = $status;
         $this->stage = $stage;
+
         $this->save();
+
         $this->raise(new SetupRunUpdated($this->id, $status));
     }
 
@@ -164,6 +170,7 @@ final class SetupRun extends RootModel
     public static function notStarted(string $actorId, string $setup): self
     {
         $run = new self();
+
         $run->actor_id = $actorId;
         $run->setup = $setup;
         $run->status = SetupRunStatus::NotStarted;

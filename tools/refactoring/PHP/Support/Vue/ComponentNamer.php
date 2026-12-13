@@ -183,6 +183,7 @@ final readonly class ComponentNamer
 
             foreach ($occurrence->element->attributes as $attribute) {
                 $isMark = str_starts_with($attribute->plainName(), 'data-');
+
                 $words = [
                     ...$words,
                     ...($isMark ? explode('-', substr($attribute->plainName(), 5)) : []),
@@ -190,6 +191,7 @@ final readonly class ComponentNamer
             }
 
             $marks[] = array_map(ucfirst(...), $words);
+
             $files[] = array_diff(Str::ucsplit($occurrence->file->name()), self::GENERAL_WORDS);
         }
 

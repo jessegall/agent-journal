@@ -79,6 +79,7 @@ final class ProjectLink extends ChildModel
     public static function create(Project $project): self
     {
         $link = new self();
+
         $link->project_id = $project->id;
         $link->status = ProjectLinkStatus::Waiting;
         $link->code_expires_at = now();
@@ -86,7 +87,9 @@ final class ProjectLink extends ChildModel
         $link->folder = None::create();
         $link->remote = None::create();
         $link->key_digest = None::create();
+
         $link->save();
+
         $link->waitOnNewCode($project);
 
         return $link;
@@ -104,7 +107,9 @@ final class ProjectLink extends ChildModel
         $this->code_expires_at = $this->newExpiry();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
         $this->key_digest = None::create();
+
         $this->save();
+
         $this->raise(new ProjectLinkCreated($project->id, $project->number));
     }
 
@@ -121,7 +126,9 @@ final class ProjectLink extends ChildModel
         $this->remote = $data->remote;
         $this->code_digest = None::create();
         $this->key_digest = $this->key()->map(self::digestOf(...));
+
         $this->save();
+
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
     }
 

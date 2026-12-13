@@ -37,6 +37,7 @@ final class ReadableScript extends CustomValidationAttribute implements Validati
     {
         try {
             $parsed = ScriptParser::parse((string) $value);
+
             ScriptValidator::validate($parsed);
         } catch (ScriptSyntaxError $error) {
             $fail($error->getMessage());

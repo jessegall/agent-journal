@@ -54,6 +54,7 @@ final readonly class AlikeMarkupFinder
     {
         $content = VueTemplateReader::contentOf($code);
         $root = $content[0] ?? null;
+
         $isFramed = count($content) === 1 && $root instanceof VueElement && $root->isPlain()
             && array_map(static fn (VueElement $child): string => $child->tag, $root->elements()) === ['slot'];
 
@@ -275,9 +276,11 @@ final readonly class AlikeMarkupFinder
                 $taken[$piece->path] ?? [],
                 static fn (MarkupPiece $larger): bool => $larger->holds($piece),
             );
+
             $outside = array_values(array_filter($group->pieces, static fn (MarkupPiece $piece): bool => ! $isInside($piece)));
             $inside = array_values(array_filter($group->pieces, $isInside));
             $keepsOne = $outside !== [] && $group->likeness !== MarkupLikeness::Framed;
+
             $pieces = [
                 ...$outside,
                 ...array_slice($inside, 0, $keepsOne ? 1 : 0),

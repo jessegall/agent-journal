@@ -59,21 +59,26 @@ final readonly class AffectedTestPicker
         $results = $this->resultsByFile();
         $index = $this->indexOf($results);
         $architecture = $this->architectureTestsOf($index['tests']);
+
         $index['tests'] = array_diff_key($index['tests'], $architecture);
+
         $reached = array_values(array_filter(
             array_map(fn (string $file) => "{$this->root}/{$file}", $changedFiles),
             fn (string $path) => isset($results[$path]),
         ));
+
         $ranked = $this->rankedAmong($reached, 0, [], $index['tests']);
         $classes = $this->classesOf($changedFiles, $reached, $results, $index);
         $step = 0;
 
         while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < self::MOST_TEST_METHODS) {
             $step++;
+
             $users = array_values(array_diff(array_unique(array_merge([], ...array_map(
                 fn (string $class) => $index['users'][$class] ?? [],
                 $classes,
             ))), $reached));
+
             $reached = [...$reached, ...$users];
             $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $index['tests'])];
             $classes = $this->classesDeclaredIn($users, $results, $index['links']);
@@ -188,6 +193,7 @@ final readonly class AffectedTestPicker
                 fn (string $file) => str_ends_with($file, '.php') && ! is_file("{$this->root}/{$file}"),
             ),
         );
+
         $removed = array_filter(
             array_keys($index['users']),
             fn (string $class) => array_any($removedNames, fn (string $name) => str_ends_with('\\'.$class, $name)),
@@ -216,6 +222,7 @@ final readonly class AffectedTestPicker
             foreach ($results[$path] ?? [] as $result) {
                 if (str_starts_with($result, CodeReferenceScan::DECLARES)) {
                     $declared = substr($result, strlen(CodeReferenceScan::DECLARES));
+
                     array_push($classes, $declared, ...($links[$declared] ?? []));
                 }
 

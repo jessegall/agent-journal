@@ -18,9 +18,11 @@ return new class extends Migration
     {
         Schema::create('processes', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('run_id', 26);
             $table->string('tool_call_id', 120);
+
             $table->text('command');
             $table->longText('output')->nullable();
             $table->string('state', 20);

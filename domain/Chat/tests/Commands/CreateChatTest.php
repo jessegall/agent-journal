@@ -35,13 +35,16 @@ final class CreateChatTest extends EngineTestCase
     public function test_a_chat_is_an_agent_on_the_chosen_account_and_an_inbox_between_the_actor_and_it(): void
     {
         $viewer = $this->actor();
+
         $this->account();
+
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create()));
 
         $chat = $this->domain(InboxesApi::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
+
         $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
 
@@ -61,6 +64,7 @@ final class CreateChatTest extends EngineTestCase
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $this->actor();
+
         $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create())), ModelNotFoundException::class);
 
         $this->assertDatabaseCount('agents', 0);
@@ -70,7 +74,9 @@ final class CreateChatTest extends EngineTestCase
     public function test_the_agent_works_by_the_chosen_profile(): void
     {
         $this->actor();
+
         $this->account();
+
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $profileData = CreateProfileData::from([
@@ -85,13 +91,16 @@ final class CreateChatTest extends EngineTestCase
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id), None::create()));
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
+
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
     {
         $this->actor();
+
         $this->account();
+
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([

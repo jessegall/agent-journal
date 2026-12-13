@@ -410,6 +410,7 @@ abstract class ListPageLayout extends PageObject
 
         while ($page->isDefined()) {
             array_push($scopes, ...$page->get()->attributes(Scoped::class));
+
             $page = $page->get()->parent();
         }
 

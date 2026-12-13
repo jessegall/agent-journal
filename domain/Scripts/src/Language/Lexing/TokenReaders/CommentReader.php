@@ -24,6 +24,7 @@ final readonly class CommentReader implements TokenReader
     public function read(ScriptCursor $cursor): ScriptToken
     {
         $start = $cursor->position();
+
         $cursor->moveTo($cursor->lineEnd());
 
         return $cursor->tokenFrom($start, ScriptTokenType::Comment);

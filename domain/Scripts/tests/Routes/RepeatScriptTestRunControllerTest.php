@@ -18,8 +18,10 @@ final class RepeatScriptTestRunControllerTest extends EngineTestCase
     public function test_the_cases_of_the_chosen_run_go_through_again(): void
     {
         $this->actor();
+
         $script = $this->script();
         $first = $this->testRunOf($script, [$this->greetingCase(), $this->failingCase()]);
+
         $this->testRunOf($script, [$this->greetingCase()]);
 
         $this->post(route('scripts.test-runs.store', [
@@ -28,6 +30,7 @@ final class RepeatScriptTestRunControllerTest extends EngineTestCase
         ]))->assertRedirect(route('scripts.test', $script->id));
 
         $latest = Script::query()->findOrFail($script->id)->testRuns()->newestFirst()->firstOrFail();
+
         $this->assertSame(3, $latest->number);
         $this->assertCount(2, $latest->results);
     }

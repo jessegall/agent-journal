@@ -318,10 +318,15 @@ final readonly class DockerClient
     private function contextOf(string $folder): string
     {
         $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
+
         $this->files->ensureDirectoryExists($scratch);
+
         $archive = "{$scratch}/context.tar";
+
         new PharData($archive)->buildFromDirectory($folder);
+
         $context = $this->files->get($archive);
+
         $this->files->deleteDirectory($scratch);
 
         return $context;

@@ -16,6 +16,7 @@ final class CreateLinkTest extends EngineTestCase
     public function test_two_records_are_linked_once_either_way(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
+
         $this->recordEvents();
 
         $link = $this->dispatch(new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
@@ -29,6 +30,7 @@ final class CreateLinkTest extends EngineTestCase
     public function test_a_record_is_not_linked_to_itself(): void
     {
         $this->actor();
+
         $command = new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->assertThrows(fn () => $this->dispatch($command), LinkRefused::class);

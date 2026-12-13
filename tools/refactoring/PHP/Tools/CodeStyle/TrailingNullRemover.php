@@ -50,6 +50,7 @@ final class TrailingNullRemover extends RefactorTool
         foreach ($tree->nodesOf(FunctionLike::class, null, self::hasTrailingNullableWithoutDefault(...)) as [$file, $function]) {
             foreach (self::trailingNullablesWithoutDefault($function) as $parameter) {
                 $parameter->default = self::null();
+
                 $file->markChanged();
             }
         }

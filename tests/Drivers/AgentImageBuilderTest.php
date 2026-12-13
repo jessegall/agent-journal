@@ -26,6 +26,7 @@ final class AgentImageBuilderTest extends EngineTestCase
             $this->assertFileEquals("{$provider->resourceFolder()}/context-usage.jq", "{$folder}/context-usage.jq");
 
             $steps = trim(File::get("{$provider->resourceFolder()}/Dockerfile"));
+
             $this->assertStringContainsString($steps, File::get($image->dockerfile()));
         }
     }

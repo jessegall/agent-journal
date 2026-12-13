@@ -41,6 +41,7 @@ final readonly class StatusNamedStateScan extends CodeValidator
         $properties = NodeIndex::find($file->statements, fn (Node $node) => $node instanceof Node\Stmt\Property
             && self::isStatus($node->type)
             && array_any($node->props, fn (Node\PropertyItem $item) => $item->name->toString() === 'state'));
+
         $parameters = NodeIndex::find($file->statements, fn (Node $node) => $node instanceof Node\Param
             && $node->var instanceof Node\Expr\Variable
             && $node->var->name === 'state'

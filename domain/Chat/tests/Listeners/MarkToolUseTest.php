@@ -58,6 +58,7 @@ final class MarkToolUseTest extends EngineTestCase
         $events->dispatch($finished);
 
         $details = ChatMark::query()->ofToolCall('toolu_9')->firstOrFail()->details->toArray();
+
         $this->assertStringStartsWith('2', $details[0]['value']);
     }
 }

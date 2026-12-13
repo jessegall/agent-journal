@@ -35,6 +35,7 @@ final readonly class ConnectFolderSetupController
         $this->assertShown($folder);
 
         $data = CreateProjectData::from(['name' => basename($folder), 'folder' => $folder]);
+
         $this->commands->dispatch(new CreateProjectCommand($data));
 
         return $this->redirect->route('setup.connected');

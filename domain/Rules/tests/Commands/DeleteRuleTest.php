@@ -18,6 +18,7 @@ final class DeleteRuleTest extends EngineTestCase
     public function test_the_rule_goes(): void
     {
         $rule = $this->rule();
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteRuleCommand($rule->id));

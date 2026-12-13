@@ -47,6 +47,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
 
         foreach (self::regroupingsIn($file->statements) as $regrouping) {
             $line = $regrouping['holder']->getStartLine();
+
             $faults[] = "{$line}\t".self::FAULT;
         }
 
@@ -163,6 +164,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
 
             if ($isFirstWithValidation) {
                 $groups[] = $validationGroup;
+
                 $isValidationGroupAdded = true;
             }
         }
@@ -195,6 +197,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
         }
 
         $validationGroup = new AttributeGroup($validations);
+
         $validationGroup->setAttribute('comments', $comments);
 
         return $validationGroup;

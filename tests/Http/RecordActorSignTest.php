@@ -34,20 +34,26 @@ final class RecordActorSignTest extends EngineTestCase
         $user = $this->actor();
         $response = $this->get(route('agents.index'));
         $firstSign = ActorPresence::query()->ofActor($user->getKey())->firstOrFail()->last_sign_at;
+
         $this->travel(2)->minutes();
+
         Cache::flush();
 
         $response->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly('results', fn (AssertableInertia $reload) => $reload->has('results')));
 
         $lastSign = ActorPresence::query()->ofActor($user->getKey())->firstOrFail()->last_sign_at;
+
         $this->assertSame($firstSign->getTimestamp(), $lastSign->getTimestamp());
     }
 
     public function test_an_agents_hook_call_brings_its_actor_online(): void
     {
         $this->actor();
+
         $actorId = $this->newActor()->getKey();
+
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
         $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $recording['payloads']['shell command'])->assertOk();

@@ -22,6 +22,7 @@ final class CreateChatMessageTest extends EngineTestCase
     public function test_a_message_is_written_with_the_files_sent_with_it(): void
     {
         Storage::fake('uploads');
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');

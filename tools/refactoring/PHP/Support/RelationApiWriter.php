@@ -108,7 +108,9 @@ final class RelationApiWriter
             if ($trait !== null) {
                 $name = $modelName.Str::studly($method->name->toString()).'Api';
                 $source = "{$modelName}::{$method->name->toString()}()";
+
                 $files["{$folder}/{$name}.php"] = $this->traitCode($namespace, $name, $source, $trait);
+
                 $traits[] = $name;
             }
         }
@@ -118,6 +120,7 @@ final class RelationApiWriter
         }
 
         $apiName = $modelName.'RelationApi';
+
         $files["{$folder}/{$apiName}.php"] = $this->apiCode($namespace, $apiName, $modelName, $traits);
 
         return $files;
@@ -146,6 +149,7 @@ final class RelationApiWriter
             }
 
             $taken = $this->declaredMethodNames($model);
+
             $this->readMethodsOf($model, $taken);
 
             foreach ($model->getMethods() as $method) {
@@ -237,6 +241,7 @@ final class RelationApiWriter
         $imports[] = 'PhpOption\Option';
 
         $imports = array_values(array_unique([...$imports, CodeGenerator::ATTRIBUTE]));
+
         sort($imports);
 
         return [
@@ -275,6 +280,7 @@ final class RelationApiWriter
 
         foreach ($method->getParams() as $parameter) {
             $signature[] = $this->parameterCode($parameter, $owner, $imports);
+
             $arguments[] = '$'.self::parameterName($parameter);
         }
 
@@ -434,6 +440,7 @@ final class RelationApiWriter
 
             if (! isset($taken[$key])) {
                 $taken[$key] = true;
+
                 $free[] = $code;
             }
         }
@@ -469,6 +476,7 @@ final class RelationApiWriter
         }
 
         $taken[$key] = true;
+
         $rest = array_values(array_slice($constructor->getParams(), 1));
         $relatedName = Str::afterLast($related, '\\');
         $imports = [];
@@ -477,6 +485,7 @@ final class RelationApiWriter
 
         foreach ($rest as $parameter) {
             $signature[] = $this->parameterCode($parameter, $related, $imports);
+
             $arguments[] = ($parameter->variadic ? '...' : '').'$'.self::parameterName($parameter);
         }
 
@@ -621,6 +630,7 @@ final class RelationApiWriter
 
         if ($type instanceof Name) {
             $resolved = CodebaseTree::resolvedNameOf($type);
+
             $imports[] = $resolved;
 
             return Str::afterLast($resolved, '\\');

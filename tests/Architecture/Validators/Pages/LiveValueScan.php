@@ -99,12 +99,14 @@ final readonly class LiveValueScan extends CodeValidator
 
         foreach ($siblings as $call) {
             $fault = 'invokes a resolver of a sibling prop: declare it';
+
             $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
         }
 
         foreach ([...self::promotedParameters($class), ...$class->getProperties()] as $property) {
             if (self::isLiveTyped($property) && ! self::namesLiveEvents($property)) {
                 $fault = 'typed LiveProp, but its #[DataResolver] names no live events';
+
                 $results[] = ['line' => $property->getStartLine(), 'fault' => $fault];
             }
         }
@@ -269,6 +271,7 @@ final readonly class LiveValueScan extends CodeValidator
             {
                 $faults = $this->faultsIn([base_path('tests/Fixtures/LivePageProps')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
                 sort($locations);
 
                 $this->assertSame([

@@ -48,7 +48,9 @@ abstract class RefactorTool
             }
 
             $committer->commit($tree, $name, $this instanceof FailureSkipper);
+
             $seconds = round(microtime(true) - $started, 1);
+
             fwrite(STDERR, static::class." {$name}: {$seconds} s\n");
         }
     }

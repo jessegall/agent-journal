@@ -88,6 +88,7 @@ final readonly class DomainApiValidator extends CodeValidator
 
             if ($names !== [$wanted]) {
                 $found = $names === [] ? 'none' : implode(', ', $names);
+
                 $faults[] = "{$domain['name']} must have {$wanted} as its one API, and has {$found}";
             }
         }

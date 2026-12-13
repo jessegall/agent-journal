@@ -138,6 +138,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
 
         foreach ($segment->assignments as $assignment) {
             $variable = strstr($assignment->literal()->getOrElse(''), '=', true);
+
             array_push($unresolved, ...$this->assignments->unresolvedOf((string) $variable));
         }
 

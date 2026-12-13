@@ -21,6 +21,7 @@ final class UpdateProjectTest extends EngineTestCase
     public function test_the_segments_given_change(): void
     {
         $project = $this->project();
+
         $this->recordEvents();
 
         $updated = $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])));

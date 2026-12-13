@@ -48,6 +48,7 @@ final class OverrideAttributeWriter extends RefactorTool
 
             foreach ($unmarked as $method) {
                 $attribute = new AttributeGroup([new Attribute(new Name('Override'))]);
+
                 $method->attrGroups = [
                     $attribute,
                     ...$method->attrGroups,
@@ -56,6 +57,7 @@ final class OverrideAttributeWriter extends RefactorTool
 
             if ($unmarked !== []) {
                 $file->import(Override::class);
+
                 $file->markChanged();
             }
         }

@@ -211,6 +211,7 @@ final readonly class InboxesApi implements DomainApi
     public function uploadOf(Actor $viewer, string $inboxId, string $uploadId): Upload
     {
         $inbox = $this->findOrFail($inboxId);
+
         $inbox->assertMember($viewer);
 
         return $inbox->getUpload($uploadId);

@@ -23,6 +23,7 @@ final class MarkJournalActionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
         $this->workInRun($actor, InboxSubject::of($chat->id));
 
         $this->app->make(Dispatcher::class)->dispatch($this->activityOf($actor->getKey()));
@@ -40,6 +41,7 @@ final class MarkJournalActionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $first = $inboxes->create(CreateInboxData::from(['label' => 'First']), [$actor]);
         $second = $inboxes->create(CreateInboxData::from(['label' => 'Second']), [$actor]);
+
         $this->workInRun($actor, InboxSubject::of($second->id));
         $this->workInRun($actor, InboxSubject::of($first->id));
 

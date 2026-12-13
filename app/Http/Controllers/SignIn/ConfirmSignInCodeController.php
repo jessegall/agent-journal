@@ -47,9 +47,13 @@ final readonly class ConfirmSignInCodeController
     {
         $session = $request->session();
         $user = User::query()->findOrFail($pending->userId);
+
         $this->assertCodeMatches($user, $request);
+
         $this->guard->login($user, $pending->shouldRemember);
+
         PendingSignInData::forgetIn($session);
+
         $session->regenerate();
 
         return $this->redirect->intended('/');

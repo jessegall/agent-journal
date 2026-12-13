@@ -45,6 +45,7 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     public function actingAs(string $actorId, Closure $work): mixed
     {
         $actingId = $this->context->getHidden(self::ACTOR_ID);
+
         $this->context->addHidden(self::ACTOR_ID, $actorId);
 
         try {

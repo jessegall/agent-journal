@@ -39,9 +39,13 @@ abstract class OneShotRun implements RunningDriver
         $program = $this->start->programStart($this->program(), $this->argumentsFor());
 
         $connection = $this->launcher->start($program);
+
         $connection->write($prompt);
+
         $connection->endInput();
+
         $this->readTurn($connection);
+
         $connection->close();
     }
 
@@ -53,6 +57,7 @@ abstract class OneShotRun implements RunningDriver
         }
 
         $this->hasEnded = true;
+
         $this->events->ended(new DriverExit(DriverExitReason::Stopped));
     }
 

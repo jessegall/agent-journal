@@ -114,6 +114,7 @@ final class TreeFile
         }
 
         $import = new Use_([new UseItem(new Name($class))]);
+
         array_splice($statements, $position, 0, [$import]);
 
         if ($namespace === null) {
@@ -143,7 +144,9 @@ final class TreeFile
     public function replace(Node $old, Node $new): void
     {
         $parent = $old->getAttribute('parent');
+
         $new->setAttribute('parent', $parent);
+
         $this->markChanged();
 
         foreach ($parent->getSubNodeNames() as $property) {
@@ -194,6 +197,7 @@ final class TreeFile
     {
         $this->isDeleted = true;
         $this->isChanged = false;
+
         $this->announceTouched();
     }
 
@@ -215,6 +219,7 @@ final class TreeFile
         $this->committedCode = $code;
         $this->isTextRewritten = true;
         $this->isChanged = true;
+
         $this->announceTouched();
     }
 
@@ -228,6 +233,7 @@ final class TreeFile
         }
 
         $this->isChanged = true;
+
         $this->announceTouched();
     }
 
@@ -271,6 +277,7 @@ final class TreeFile
     public function moveTo(string $path): void
     {
         $this->path = $path;
+
         $this->markChanged();
     }
 

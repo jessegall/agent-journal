@@ -41,6 +41,7 @@ final readonly class RawRequestBodyScan extends CodeValidator
 
             foreach (HttpRequestCallScan::in($class) as $request) {
                 $body = HttpRequestCallScan::bodyOf($request);
+
                 $isRaw = $body instanceof Array_
                     || ($body instanceof Variable && in_array($body->name, $arrayVariables, true));
 

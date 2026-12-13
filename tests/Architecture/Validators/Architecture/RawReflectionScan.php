@@ -279,6 +279,7 @@ final readonly class RawReflectionScan extends CodeValidator
                 }
 
                 $types = [$method->returnType, ...array_map(fn (Param $parameter) => $parameter->type, $method->params)];
+
                 array_push($found, ...self::signatureFindings($method, $types));
             }
 

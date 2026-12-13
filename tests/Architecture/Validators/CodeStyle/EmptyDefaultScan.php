@@ -116,10 +116,12 @@ final readonly class EmptyDefaultScan extends CodeValidator
         }
 
         $assignments = NodeIndex::findInstanceOf($scope->getStmts() ?? [], Expr\Assign::class);
+
         $matches = array_filter(
             $assignments,
             fn (Expr\Assign $assignment) => self::assignsBefore($assignment, $variable, $scope),
         );
+
         $matches = array_values($matches);
 
         return count($matches) === 1 && self::readsExternalInput($matches[0]->expr, $depth + 1);

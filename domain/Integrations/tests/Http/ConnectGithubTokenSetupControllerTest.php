@@ -22,6 +22,7 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->actor();
 
         $this->post(route('setup.connect.github.account.store'), ['token' => self::PASTED_TOKEN])->assertRedirect(route('setup.connect.github.repositories'));
@@ -41,8 +42,10 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     public function test_a_token_github_refuses_goes_back_with_why(): void
     {
         $this->withExceptionHandling();
+
         $this->fakeSecrets();
         Http::fake(['api.github.com/*' => Http::response(['message' => 'Bad credentials'], 401)]);
+
         $this->actor();
 
         $this->from(route('setup.connect.github.token'))->post(route('setup.connect.github.account.store'), ['token' => self::PASTED_TOKEN])
