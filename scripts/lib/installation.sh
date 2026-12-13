@@ -74,7 +74,7 @@ wait_for_up() {
 # Prints the top-level names of an installation that belong to its owner and its data, never to a release: an update
 # leaves them as they are.
 kept_entries() {
-    printf '%s\n' .env .credentials.env .installed-commit .update backups storage project-exports project-checkouts
+    printf '%s\n' .env .credentials.env .installed-commit .update backups storage projects project-exports project-checkouts
 }
 
 # Prints the commit the installation is at, which is written once it answers; fails when the file is missing.

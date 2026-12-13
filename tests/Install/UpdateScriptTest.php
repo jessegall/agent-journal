@@ -131,6 +131,39 @@ final class UpdateScriptTest extends TestCase
         $this->assertStringContainsString(self::SAMPLE_POSTGRESQL_DATABASE_DUMP, (string) file_get_contents($backups[0]));
     }
 
+    public function test_the_projects_folder_and_the_backups_stay_through_an_update(): void
+    {
+        $this->installation();
+
+        mkdir($this->folder().'/projects/atlas', 0777, true);
+        file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame("kept\n", file_get_contents($this->folder().'/projects/atlas/notes.txt'));
+    }
+
+    public function test_the_projects_folder_and_the_backups_stay_when_a_failed_update_restores_the_old_release(): void
+    {
+        $this->installation('build-failed');
+
+        mkdir($this->folder().'/projects/atlas', 0777, true);
+        mkdir($this->folder().'/backups/projects', 0777, true);
+        file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
+        file_put_contents($this->folder().'/backups/projects/b1.tar.age', "kept\n");
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame("kept\n", file_get_contents($this->folder().'/projects/atlas/notes.txt'));
+        $this->assertSame("kept\n", file_get_contents($this->folder().'/backups/projects/b1.tar.age'));
+    }
+
     public function test_a_failed_build_keeps_the_old_release_and_names_the_service(): void
     {
         $this->installation('build-failed');
