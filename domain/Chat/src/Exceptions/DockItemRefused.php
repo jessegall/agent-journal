@@ -42,4 +42,20 @@ final class DockItemRefused extends DomainRefusal
     {
         return new self('dock_item.waiting', __('chat.dock_item_refused.waiting'));
     }
+
+    /**
+     * The refusal for an agent that works in no chat.
+     */
+    public static function noChat(): self
+    {
+        return new self('dock_item.no_chat', __('chat.dock_item_refused.no_chat'));
+    }
+
+    /**
+     * The refusal for closing a record that is not docked in the chat.
+     */
+    public static function notDocked(): self
+    {
+        return new self('dock_item.not_docked', __('chat.dock_item_refused.not_docked'));
+    }
 }

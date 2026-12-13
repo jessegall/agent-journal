@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Chat\Models\DockItem;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
@@ -16,4 +17,12 @@ final class DockItemVersionData extends JournalData
         #[Min(1)]
         public readonly int $version,
     ) {}
+
+    /**
+     * The version the docked item has now.
+     */
+    public static function fromDockItem(DockItem $item): self
+    {
+        return new self($item->version);
+    }
 }

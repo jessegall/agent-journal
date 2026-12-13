@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Mcp;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Mcp\Tools\CloseDockItemTool;
+use Domain\Chat\Mcp\Tools\CreateDockItemTool;
+use Domain\Chat\Models\DockItem;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+
+#[Tests(CloseDockItemTool::class)]
+final class CloseDockItemToolTest extends EngineTestCase
+{
+    use SeedsDockItems;
+
+    public function test_an_agent_closes_a_card_it_docked(): void
+    {
+        $chatId = $this->workingChat();
+        $record = $this->memoryRecord();
+
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $record]);
+        JournalServer::tool(CloseDockItemTool::class, ['record' => $record])->assertHasNoErrors();
+
+        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_pinned_card_stays_and_the_tool_says_why(): void
+    {
+        $chatId = $this->workingChat();
+        $record = $this->memoryRecord();
+
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $record]);
+
+        $item = DockItem::query()->openIn($chatId)->option()->get();
+
+        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+
+        JournalServer::tool(CloseDockItemTool::class, ['record' => $record])->assertHasErrors([__('chat.dock_item_refused.pinned')]);
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+    }
+}

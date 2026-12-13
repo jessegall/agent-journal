@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -40,6 +41,7 @@ use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\ScriptChatPage;
+use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -51,7 +53,9 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\WriteQuestionAnswer;
+use Domain\Chat\Mcp\Tools\CloseDockItemTool;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
+use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -69,7 +73,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, MenuAdditionProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -116,6 +120,8 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, MenuAddi
     public function mcpTools(): array
     {
         return [
+            CreateDockItemTool::class,
+            CloseDockItemTool::class,
             CreateChatMarkTool::class,
             DeleteChatMarkTool::class,
         ];
@@ -223,6 +229,14 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, MenuAddi
             FileMenu::class,
             ChangedFileMenu::class,
             TerminalCommandMenu::class,
+        ];
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            ChatInstructionSource::class,
         ];
     }
 

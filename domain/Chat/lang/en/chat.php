@@ -3,6 +3,28 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Dock Item Refused ]----------
+
+    'dock_item_refused.no_chat' => 'You are not working in a chat, so there is nowhere to dock this.',
+    'dock_item_refused.not_docked' => 'This is not docked in your chat.',
+    'dock_item_refused.gone' => 'This cannot be shown in this chat.',
+    'dock_item_refused.no_room' => 'This chat has no room for another card. Close or unpin one.',
+    'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
+    'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.close_dock_item.description' => 'Take a card out of the dock of the chat you work in. A card the user pinned or that waits for them stays.',
+    'mcp.tools.close_dock_item.record.description' => 'The record, such as memory:5.',
+    'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
+    'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
+    'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
+    'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',
+    'mcp.tools.create_mark.subject.description' => 'What it is about, such as a tool or a file.',
+    'mcp.tools.create_mark.type.description' => 'What you are doing.',
+    'mcp.tools.delete_mark.description' => 'Takes a mark away from its chat.',
+    'mcp.tools.delete_mark.mark.description' => 'The id of the mark.',
+
     // ----------[ Dock Form ]----------
 
     'dock_form.chat_label' => 'Chat',
@@ -22,13 +44,6 @@ return [
     'dock.pin_label' => 'Pin',
     'dock.unfold_label' => 'Unfold the dock',
     'dock.unpin_label' => 'Unpin',
-
-    // ----------[ Dock Item Refused ]----------
-
-    'dock_item_refused.gone' => 'This cannot be shown in this chat.',
-    'dock_item_refused.no_room' => 'This chat has no room for another card. Close or unpin one.',
-    'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
-    'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
 
     // ----------[ Actions ]----------
 
@@ -113,15 +128,6 @@ return [
 
     'mark.refusal_label' => 'Refused',
     'mark.text' => 'This :type was deleted.',
-
-    // ----------[ Mcp ]----------
-
-    'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
-    'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',
-    'mcp.tools.create_mark.subject.description' => 'What it is about, such as a tool or a file.',
-    'mcp.tools.create_mark.type.description' => 'What you are doing.',
-    'mcp.tools.delete_mark.description' => 'Takes a mark away from its chat.',
-    'mcp.tools.delete_mark.mark.description' => 'The id of the mark.',
 
     // ----------[ Navigation ]----------
 
