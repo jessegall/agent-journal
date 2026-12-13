@@ -47,8 +47,12 @@ use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\ScriptChatPage;
 use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
+use Domain\Chat\Listeners\CloseAnsweredQuestion;
+use Domain\Chat\Listeners\CloseCancelledQuestion;
 use Domain\Chat\Listeners\CloseDeletedDocument;
+use Domain\Chat\Listeners\CloseDeletedQuestion;
 use Domain\Chat\Listeners\DockCreatedDocument;
+use Domain\Chat\Listeners\DockCreatedQuestion;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -75,6 +79,8 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
+use Domain\Questions\Events\QuestionDeleted;
+use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\QuestionsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Override;
@@ -172,9 +178,17 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             QuestionCreated::class => [
                 MarkCreatedQuestion::class,
+                DockCreatedQuestion::class,
+            ],
+            QuestionUpdated::class => [
+                CloseCancelledQuestion::class,
+            ],
+            QuestionDeleted::class => [
+                CloseDeletedQuestion::class,
             ],
             QuestionAnswered::class => [
                 WriteQuestionAnswer::class,
+                CloseAnsweredQuestion::class,
             ],
             DocumentCreated::class => [
                 DockCreatedDocument::class,

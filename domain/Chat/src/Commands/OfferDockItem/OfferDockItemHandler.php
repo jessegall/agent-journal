@@ -35,7 +35,12 @@ final readonly class OfferDockItemHandler extends CommandHandler
             return None::create();
         }
 
-        $created = DockItem::create($inbox, CreateDockItemData::from(['record' => $data->record]), $openItems, $markInboxIds);
+        $createDockItemData = CreateDockItemData::from([
+            'record' => $data->record,
+            'isWaiting' => $data->isWaiting,
+        ]);
+
+        $created = DockItem::create($inbox, $createDockItemData, $openItems, $markInboxIds);
 
         return new Some($created);
     }

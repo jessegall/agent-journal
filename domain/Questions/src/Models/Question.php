@@ -116,7 +116,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
-        $this->raise(new QuestionUpdated($this->id, $this->number));
+        $this->raise(new QuestionUpdated($this->id, $this->number, $this->status));
     }
 
     /**
