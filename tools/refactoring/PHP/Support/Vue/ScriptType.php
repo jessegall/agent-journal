@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support\Vue;
+
+/**
+ * A TypeScript type as it is written in one file, whose imports and declarations give its names.
+ */
+final readonly class ScriptType
+{
+    /**
+     * @param  string  $written  the type, such as `AgentData | null`
+     * @param  string  $path  the file it is written in, from the project's folder
+     */
+    public function __construct(
+        public string $written,
+        public string $path,
+    ) {}
+
+    /**
+     * The type without null and undefined.
+     */
+    public function present(): self
+    {
+        $members = array_diff(ScriptText::split($this->written, '|'), ['null', 'undefined', '']);
+
+        return new self(implode(' | ', $members), $this->path);
+    }
+
+    /**
+     * The types this one names, without those of the language.
+     *
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        $withoutTexts = (string) preg_replace('/"[^"]*"|\'[^\']*\'|[\w$]+\??(?=\s*:)/', '', $this->written);
+
+        preg_match_all('/(?<![\w.$])[A-Z]\w*/', $withoutTexts, $names);
+
+        return array_values(array_unique(array_diff($names[0], [
+            'Array',
+            'Record',
+            'Partial',
+            'Pick',
+            'Omit',
+            'Exclude',
+            'NonNullable',
+        ])));
+    }
+}

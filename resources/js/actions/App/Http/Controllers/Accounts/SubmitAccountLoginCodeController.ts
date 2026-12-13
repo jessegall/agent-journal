@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 const SubmitAccountLoginCodeController = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SubmitAccountLoginCodeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 SubmitAccountLoginCodeController.url = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SubmitAccountLoginCodeController.url = (args: { login: string | number } | [logi
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 SubmitAccountLoginCodeController.post = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

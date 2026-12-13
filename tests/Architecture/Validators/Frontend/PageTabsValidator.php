@@ -20,14 +20,20 @@ final readonly class PageTabsValidator extends CodeValidator
 {
     private const string PAGE_TABS = '/<Tabs\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*:has-panels="false"/s';
 
-    private const string LAYOUT_FOLDER = '/resources/js/layouts/';
+    /**
+     * Where the layouts and their parts stand.
+     */
+    private const array LAYOUT_FOLDERS = [
+        '/resources/js/layouts/',
+        '/resources/js/components/layout/',
+    ];
 
     // ----------[ Rule ]----------
 
     #[Override]
     public function key(): string
     {
-        return 'page-tabs:1';
+        return 'page-tabs:2';
     }
 
     #[Override]
@@ -45,7 +51,7 @@ final readonly class PageTabsValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        if (str_contains($file->path, self::LAYOUT_FOLDER)) {
+        if (array_any(self::LAYOUT_FOLDERS, static fn (string $folder): bool => str_contains($file->path, $folder))) {
             return [];
         }
 

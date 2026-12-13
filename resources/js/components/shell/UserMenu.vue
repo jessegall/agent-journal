@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import NameBlock from "@components/Text/NameBlock.vue";
-import { Form } from "@inertiajs/vue3";
 import KeyboardKey from "@components/Text/KeyboardKey.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import MenuFooter from "@components/menu/MenuFooter.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import { useAppearance, type Appearance } from "@/composables/useAppearance";
@@ -13,6 +11,7 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
 import ViewerAvatar from "./ViewerAvatar.vue";
+import UserMenuFooter from "@components/shell/UserMenuFooter.vue";
 
 /**
  * The menu of the signed-in user, opening above its button: who they are and the version at its top, the colour
@@ -101,14 +100,7 @@ function shortcuts(): void {
             <template #trailing><KeyboardKey variant="bare" decorative>?</KeyboardKey></template>
         </MenuItem>
         <template v-if="shell.signOut.href" #footer>
-            <MenuFooter>
-                <Form :action="shell.signOut.href" method="post">
-                    <MenuItem type="submit">
-                        <template #leading><Icon name="sign-out" :size="14" /></template>
-                        {{ shell.signOut.label }}
-                    </MenuItem>
-                </Form>
-            </MenuFooter>
+            <UserMenuFooter :href="shell.signOut.href" :label="shell.signOut.label" />
         </template>
     </Menu>
 </template>

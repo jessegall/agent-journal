@@ -13,7 +13,9 @@ const props = defineProps<Required<AccountsSetupPage>>();
 
 const isFollowing = props.accountLogins.some(({ status }) => status === "starting" || status === "waiting");
 const isSigningIn = ref(props.accounts.length === 0 || isFollowing);
-const accountNames = computed(() => props.accounts.map((account) => account.name));
+const connected = computed(() =>
+    props.accounts.map((account) => ({ name: account.name, line: `${account.program} · ${props.connectedState}` })),
+);
 </script>
 
 <template>
@@ -32,9 +34,7 @@ const accountNames = computed(() => props.accounts.map((account) => account.name
     </template>
     <template v-else>
         <SetupStepPageLayout :header="header" :layout="connectedLayout">
-            <TickedList :names="accountNames" data-connected-accounts>
-                <template #detail="{ index }">{{ accounts[index]?.program }} · {{ connectedState }}</template>
-            </TickedList>
+            <TickedList :items="connected" data-connected-accounts />
             <template #actions>
                 <Button variant="ghost" data-another-account @click="isSigningIn = true">{{ anotherLabel }}</Button>
                 <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>

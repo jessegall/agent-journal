@@ -8,10 +8,11 @@ use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\VueElement;
+use Tests\Architecture\Support\TemplateDepth;
 use Tests\Architecture\Support\VueTemplateReader;
-use Tests\Architecture\Support\VueText;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 
 /**
  * A Vue template with elements more than six levels deep. Every tag in the file's own template counts, an inner <template>
@@ -21,20 +22,19 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TemplateDepthValidator extends CodeValidator
 {
-    private const int LEVEL_LIMIT = 6;
-
     // ----------[ Rule ]----------
 
     #[Override]
     public function key(): string
     {
-        return 'template-depth:1';
+        return 'template-depth:2';
     }
 
     #[Override]
     public function codeFiles(): array
     {
         return [
+            base_path('tests/Architecture/Support/TemplateDepth.php'),
             base_path('tests/Architecture/Support/VueElement.php'),
             base_path('tests/Architecture/Support/VueTemplateReader.php'),
             base_path('tests/Architecture/Support/VueText.php'),
@@ -64,8 +64,8 @@ final readonly class TemplateDepthValidator extends CodeValidator
         $path = substr($file->path, strlen(base_path()) + 1);
         $findings = [];
 
-        foreach (self::tooDeepIn(VueTemplateReader::contentOf($file->code), 1) as $line => $depth) {
-            $findings[] = "{$path}:{$line}: {$depth} levels deep";
+        foreach (TemplateDepth::deepMarkupIn(VueTemplateReader::contentOf($file->code)) as $markup) {
+            $findings[] = "{$path}:{$markup->element->line}: {$markup->depth} levels deep";
         }
 
         return $findings;
@@ -74,50 +74,14 @@ final readonly class TemplateDepthValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A template nests at most '.self::LEVEL_LIMIT.' levels. Move a piece that is one thing on the screen into a component of '
-            .'its own; markup that stands elsewhere too moves with php tools/refactor extract-components --apply';
+        return 'A template nests at most '.TemplateDepth::LIMIT.' levels. See which pieces php tools/refactor flat-templates moves to a '
+            .'component of their own, give them good names with --list=<file>, then run it with --apply';
     }
 
-    /**
-     * The line of the first element past the limit in each element at the limit, with the deepest level there.
-     *
-     * @param  list<VueElement|VueText>  $content
-     * @param  int  $level  the level the content stands at
-     * @return array<int, int>
-     */
-    private static function tooDeepIn(array $content, int $level): array
+    #[Override]
+    public function fixingTool(): RefactorTool
     {
-        $elements = array_values(array_filter($content, static fn (VueElement|VueText $node): bool => $node instanceof VueElement));
-
-        if ($elements === []) {
-            return [];
-        }
-
-        if ($level > self::LEVEL_LIMIT) {
-            $depths = array_map(static fn (VueElement $element): int => self::levelsOf($element), $elements);
-
-            return [
-                $elements[0]->line => $level - 1 + max($depths),
-            ];
-        }
-
-        $found = [];
-
-        foreach ($elements as $element) {
-            $found += self::tooDeepIn($element->children, $level + 1);
-        }
-
-        return $found;
-    }
-
-    /**
-     * How many levels the element has, itself the first.
-     */
-    private static function levelsOf(VueElement $element): int
-    {
-        $depths = array_map(self::levelsOf(...), $element->elements());
-
-        return 1 + max([0, ...$depths]);
+        return new TemplateFlattener();
     }
 
     // ----------[ Tests ]----------

@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { router, useProp } from "@inertiajs/vue3";
 import { computed, ref, shallowRef, watch, type Component } from "vue";
-import Button from "@components/button/Button.vue";
-import ContextMenu from "@components/menu/ContextMenu.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
-import HeaderActions from "@components/reader/HeaderActions.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
-import ListPager from "@components/list/ListPager.vue";
-import ListPageItem from "@components/list/ListPageItem.vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
 import PageFilters from "@components/list/PageFilters.vue";
-import SearchField from "@components/form/SearchField.vue";
-import PageHeader from "@components/reader/PageHeader.vue";
-import PageViews from "@components/list/PageViews.vue";
+import ListPageEmpty from "@components/list/ListPageEmpty.vue";
 import ReaderStart from "@components/reader/ReaderStart.vue";
+import ListPageHeader from "@components/layout/ListPageHeader.vue";
+import ListPageNoMatch from "@components/layout/ListPageNoMatch.vue";
+import ListPageItems from "@components/layout/ListPageItems.vue";
 import type {
     CreationFormData,
     ListFiltersData,
@@ -93,18 +88,9 @@ watch(
     (words) => (searchWords.value = words ?? ""),
 );
 const isSearched = computed(() => listSearch.value !== null && listSearch.value.words !== "");
-const pager = computed(() => props.results.pager);
 const start = computed(() => props.frame.start);
 const primary = computed(() => props.frame.actions.primary);
-// Paging and filtering read only what they change; the frame and the selected row stay as they are.
-const PAGING_ONLY = ["results"];
 const FILTERING_ONLY = ["results", "filters"];
-
-const itemComponent = computed(() => {
-    const named = props.frame.itemComponent;
-
-    return named === undefined ? ListPageItem : pageComponent(named);
-});
 // The child page's component the backend names for the reader slot, drawn with the page's own props.
 const slotComponent = computed(() => {
     const named = props.frame.slotComponent;
@@ -118,12 +104,6 @@ const isReaderShown = computed(() => slotComponent.value !== null);
 // A page whose record needs the width, such as an editor, hides the list while a record is open.
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
 const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
-/**
- * The empty state's one call to action: the primary action alone, as a single button without its options, led by a
- * plus when the action brings no icon of its own.
- */
-const primaryOnly = computed(() => ({ primary: callToAction(primary.value), secondary: [] }));
-
 /** Reads the list again with the words searched for, from its first page. */
 function search(words: string): void {
     const query = listSearch.value;
@@ -139,21 +119,13 @@ function search(words: string): void {
         replace: true,
     });
 }
-
-function callToAction(action: PageActionData | null | undefined): PageActionData | undefined {
-    return action ? { ...action, icon: action.icon ?? "plus", options: [], optionsLabel: null } : undefined;
-}
 </script>
 
 <template>
     <PageActionHost @dialog="openDialog">
         <template v-if="results.isBlank && !isReaderShown">
             <div class="h-full" v-bind="$attrs" data-list-page data-list-page-blank>
-                <EmptyState class="h-full" v-bind="frame.empty" data-list-page-empty>
-                    <template v-if="primary">
-                        <HeaderActions :actions="primaryOnly" is-call-to-action />
-                    </template>
-                </EmptyState>
+                <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" />
             </div>
         </template>
         <template v-else>
@@ -166,23 +138,13 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                 data-list-page
             >
                 <template v-if="!isListHidden" #top>
-                    <PageHeader :title="frame.title" :count="results.total">
-                        <template #actions>
-                            <template v-if="listSearch">
-                                <SearchField
-                                    v-model="searchWords"
-                                    inset
-                                    :label="listSearch.label"
-                                    :search-delay="300"
-                                    class="w-50"
-                                    data-list-search
-                                    @search="search"
-                                />
-                            </template>
-                            <HeaderActions :actions="frame.actions" />
-                        </template>
-                    </PageHeader>
-                    <template v-if="frame.views.length > 0"><PageViews :views="frame.views" /></template>
+                    <ListPageHeader
+                        v-model:search-words="searchWords"
+                        :frame="frame"
+                        :results="results"
+                        :list-search="listSearch"
+                        @search="search"
+                    />
                 </template>
                 <template #list>
                     <template v-if="filters.choices.length > 0">
@@ -193,38 +155,13 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                         />
                     </template>
                     <template v-if="results.items.length === 0 && isSearched && listSearch">
-                        <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
-                            <Button size="small" @click="search('')">{{ listSearch.clearLabel }}</Button>
-                        </EmptyState>
+                        <ListPageNoMatch :list-search="listSearch" @search="search" />
                     </template>
                     <template v-else-if="results.items.length === 0">
-                        <EmptyState v-bind="frame.empty" data-list-page-empty>
-                            <template v-if="primary">
-                                <HeaderActions :actions="primaryOnly" is-call-to-action />
-                            </template>
-                        </EmptyState>
+                        <ListPageEmpty :notice="frame.empty" :action="primary" />
                     </template>
                     <template v-else>
-                        <template v-if="frame.note">
-                            <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ frame.note }}</p>
-                        </template>
-                        <ul role="list" data-list-page-items>
-                            <template v-for="row in results.items" :key="row.key">
-                                <li>
-                                    <slot name="row" :item="row" :selected="row.key === selectedKey">
-                                        <component
-                                            :is="itemComponent"
-                                            :item="row"
-                                            :selected="row.key === selectedKey"
-                                        />
-                                    </slot>
-                                </li>
-                            </template>
-                        </ul>
-                        <template v-if="pager.lastPage > 1">
-                            <ListPager v-bind="pager" :only="PAGING_ONLY" />
-                        </template>
-                        <ContextMenu />
+                        <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
                     </template>
                 </template>
                 <template v-if="hasReader" #reader>
@@ -232,11 +169,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                         <component :is="slotComponent" v-bind="pageProps" :back="isListHidden ? back : undefined" />
                     </template>
                     <template v-else-if="start">
-                        <ReaderStart v-bind="start">
-                            <template v-if="primary">
-                                <HeaderActions :actions="primaryOnly" is-call-to-action />
-                            </template>
-                        </ReaderStart>
+                        <ReaderStart v-bind="start" :action="primary" />
                     </template>
                 </template>
             </ListReaderLayout>

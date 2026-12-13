@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import Chip from "@components/display/Chip.vue";
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
-import Icon from "@components/icon/Icon.vue";
+import ComposerFiles from "./ComposerFiles.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 
 /**
@@ -32,7 +31,6 @@ const emit = defineEmits<{ send: []; cancelReply: []; stop: [] }>();
 const REPLYING_TO_LABEL = "Replying to";
 const CANCEL_REPLY_LABEL = "Cancel the reply";
 const ATTACH_LABEL = "Attach files";
-const REMOVE_FILE_LABEL = "Remove the file";
 const FILES_NEED_TEXT = "Add a message to send your files";
 const STOP_HINT = "Press Escape again to stop";
 
@@ -163,22 +161,7 @@ watch(
             </div>
         </template>
         <template v-if="files.length > 0">
-            <ul class="mb-2 flex flex-wrap gap-1.5" data-chat-files>
-                <template v-for="(file, index) in files" :key="`${file.name}-${index}`">
-                    <li>
-                        <Chip class="flex items-center gap-1">
-                            <Icon name="attach" :size="12" />
-                            <span class="max-w-[24ch] truncate">{{ file.name }}</span>
-                            <IconButton
-                                icon="close"
-                                size="xs"
-                                :label="REMOVE_FILE_LABEL"
-                                @click.stop="removeFile(index)"
-                            />
-                        </Chip>
-                    </li>
-                </template>
-            </ul>
+            <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>
         <Textarea
             ref="field"

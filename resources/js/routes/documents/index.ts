@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 export const show = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +87,7 @@ show.url = (args: { document: string | number } | [document: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.get = (args: { document: string | number } | [document: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

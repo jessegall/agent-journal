@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import DisclosureItem from "@components/list/DisclosureItem.vue";
+import Icon from "@components/icon/Icon.vue";
+import JsonTree from "@components/display/JsonTree.vue";
+import type { ChatActivityData } from "@generated/types/chat";
+
+/**
+ * One use of a tool, opening to its whole input and output.
+ */
+defineProps<{
+    isOpenByDefault?: boolean;
+    line: ChatActivityData;
+    inputLabel: string;
+    outputLabel: string;
+    noOutputText: string;
+}>();
+</script>
+
+<template>
+    <DisclosureItem variant="single" :is-open-by-default="isOpenByDefault">
+        <template #lead><Icon :name="line.icon" :size="14" /></template>
+        <template #title>
+            <span class="flex min-w-0 items-baseline gap-2">
+                <span class="shrink-0">{{ line.label }}</span>
+                <template v-if="line.line !== null">
+                    <span class="min-w-0 truncate font-mono text-[11px] text-text-3" data-chat-activity-detail>{{
+                        line.line
+                    }}</span>
+                </template>
+            </span>
+        </template>
+        <template #detail>
+            <div class="flex flex-col gap-2.5 px-3 pt-2 pb-3">
+                <JsonTree :heading="inputLabel" :text="line.input" />
+                <template v-if="line.output !== null">
+                    <JsonTree :heading="outputLabel" :text="line.output" />
+                </template>
+                <template v-else>
+                    <p class="text-small text-text-3" data-chat-activity-no-output>{{ noOutputText }}</p>
+                </template>
+            </div>
+        </template>
+    </DisclosureItem>
+</template>

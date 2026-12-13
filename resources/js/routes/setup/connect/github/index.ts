@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 export const command = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ command.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 command.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ command.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 command.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ command.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 command.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ command.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 export const token = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ token.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 token.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ token.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 token.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ token.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 token.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ token.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 export const repositories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -104,7 +104,7 @@ repositories.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 repositories.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ repositories.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 repositories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -123,7 +123,7 @@ repositories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 repositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -133,7 +133,7 @@ repositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 export const connecting = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -148,7 +148,7 @@ connecting.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 connecting.url = (options?: RouteQueryOptions) => {
@@ -157,7 +157,7 @@ connecting.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 connecting.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -167,7 +167,7 @@ connecting.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 connecting.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

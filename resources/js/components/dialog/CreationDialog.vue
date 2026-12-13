@@ -1,13 +1,11 @@
 <script setup lang="ts">
+import type { CreationValue } from "@components/dialog/creationValues";
+import CreationField from "@components/dialog/CreationField.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import ChoiceField from "@components/form/ChoiceField.vue";
-import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
-import Select from "@components/form/Select.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 
 /**
@@ -26,9 +24,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
 
-type FieldValue = string | string[] | Record<string, string>[];
-
-function startValueOf(field: CreationFieldData): FieldValue {
+function startValueOf(field: CreationFieldData): CreationValue {
     if (field.type === "choices") return [...field.chosen];
 
     return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : field.value;
@@ -145,61 +141,13 @@ watch(
                 </template>
                 <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
                     <template v-for="field in form.fields" :key="field.name">
-                        <SwitchCase :value="field.type">
-                            <template #choice>
-                                <Field
-                                    v-slot="{ id, describedBy }"
-                                    :label="field.label"
-                                    :hint="field.hint"
-                                    :error="errorOf(field.name)"
-                                    :data-creation-field="field.name"
-                                >
-                                    <Select
-                                        :id="id"
-                                        v-model="values[field.name] as string"
-                                        :options="optionsOf(field)"
-                                        :invalid="errorOf(field.name) !== undefined"
-                                        :aria-label="field.label"
-                                        :aria-describedby="describedBy"
-                                    />
-                                </Field>
-                            </template>
-                            <template #choices>
-                                <ChoiceField
-                                    v-model="values[field.name] as string[]"
-                                    :label="field.label"
-                                    :options="field.options"
-                                    :placeholder="field.placeholder ?? undefined"
-                                    :hint="field.hint"
-                                    :error="errorOf(field.name)"
-                                    :data-creation-field="field.name"
-                                />
-                            </template>
-                            <template #entries>
-                                <EntryField
-                                    v-model="values[field.name] as Record<string, string>[]"
-                                    :label="field.label"
-                                    :columns="field.columns"
-                                    :add-label="field.addLabel"
-                                    :placeholder="field.placeholder ?? undefined"
-                                    :hint="field.hint"
-                                    :error="errorOf(field.name)"
-                                    :data-creation-field="field.name"
-                                />
-                            </template>
-                            <template #default>
-                                <Field
-                                    v-model="values[field.name] as string"
-                                    :label="field.label"
-                                    :multiline="field.type === 'multiline'"
-                                    :hint="field.hint"
-                                    :error="errorOf(field.name)"
-                                    :placeholder="field.placeholder ?? undefined"
-                                    :data-creation-field="field.name"
-                                    @submit="send"
-                                />
-                            </template>
-                        </SwitchCase>
+                        <CreationField
+                            v-model="values[field.name]!"
+                            :field="field"
+                            :options="optionsOf(field)"
+                            :error="errorOf(field.name)"
+                            @submit="send"
+                        />
                     </template>
                 </form>
             </div>

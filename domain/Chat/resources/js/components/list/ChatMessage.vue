@@ -8,6 +8,7 @@ import RichText from "@components/Text/RichText.vue";
 import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
+import MessageFiles from "./MessageFiles.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**
@@ -112,22 +113,7 @@ const look = computed(() => {
             </a>
         </template>
         <template v-if="message.attachments.length > 0">
-            <ul class="mb-1 flex flex-wrap gap-1.5" data-chat-attachments>
-                <template v-for="attachment in message.attachments" :key="attachment.id">
-                    <li>
-                        <a
-                            :href="attachment.href"
-                            download
-                            class="inline-flex items-center gap-1.5 rounded-field border border-line px-2 py-1 text-small text-text-2 hover:bg-hover"
-                            data-chat-attachment
-                        >
-                            <Icon name="attach" :size="12" />
-                            <span class="max-w-[28ch] truncate">{{ attachment.name }}</span>
-                            <span class="text-text-3">{{ attachment.size }}</span>
-                        </a>
-                    </li>
-                </template>
-            </ul>
+            <MessageFiles :message="message" />
         </template>
         <template v-if="message.isByViewer">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>

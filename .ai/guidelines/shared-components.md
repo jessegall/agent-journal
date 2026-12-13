@@ -13,7 +13,8 @@ Shared Vue components live in `resources/js/components/<type>` and are imported 
   colours or sizes counts too (`SharedMarkupValidator`). `php tools/refactor extract-components` shows the component it
   would write for each group and why it leaves the others; with `--apply` it writes them.
 - A template nests at most six levels below the file's own `<template>`; every tag counts, an inner `<template>` too
-  (`TemplateDepthValidator`). Move a piece that is one thing on the screen into a component, not a slice of the nesting.
+  (`TemplateDepthValidator`). `php tools/refactor flat-templates` moves a piece that is one thing on the screen to a
+  component of its own. First see whether an element around the piece is needed at all, or whether a shared part draws it.
 - An action shown as an icon alone is the library's `IconButton`: only the icon, without a border, with a background on
   hover. A button that changes its action, such as from send to stop, stays in the same place with the same size.
 - A domain shows another domain's UI only through that domain's `exports` folder, never by importing its pages or generated types.

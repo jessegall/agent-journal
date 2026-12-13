@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import ListItem from "@components/list/ListItem.vue";
+import ScriptProblems from "./ScriptProblems.vue";
 import type { ScriptCompilationData } from "@generated/types/scripts";
 
 /**
@@ -37,21 +37,7 @@ const title = computed(() => {
                 </div>
             </div>
             <template v-if="problemCount > 0">
-                <ul
-                    class="mt-2.5 flex flex-col overflow-hidden rounded-field border border-border-2 bg-bg"
-                    data-script-problems
-                >
-                    <template v-for="problem in compilation.problems" :key="`${problem.line}-${problem.message}`">
-                        <li>
-                            <ListItem variant="two" @click="emit('line', problem.line)">
-                                <template #title
-                                    ><span class="whitespace-normal">{{ problem.message }}</span></template
-                                >
-                                <template v-if="problem.line > 0" #subline>Line {{ problem.line }}</template>
-                            </ListItem>
-                        </li>
-                    </template>
-                </ul>
+                <ScriptProblems :compilation="compilation" @line="emit('line', $event)" />
             </template>
         </section>
     </div>

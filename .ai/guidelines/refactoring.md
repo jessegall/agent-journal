@@ -68,6 +68,10 @@ and nothing else.
   `--apply` first: it prints each component with its name and what it is given, and each group it leaves with the reason.
   Better names come from `--list=<file>`, with `<file>:<line> <Name>` on each line. Write the test of each new component,
   and run the type check: a value that may be missing needs an optional prop.
+- **Templates that nest too deep**: `flat-templates`. What a piece reads becomes props, what it calls becomes events, what
+  it changes becomes a model, and a constant or function only it uses goes along. Run it without `--apply` first. A
+  `--list=<file>` gives each piece its name and the sentence of its doc comment (`<file>:<line> <Name> <sentence>`) and a
+  type the code does not write (`<file> <name>: <type>`). What it leaves, such as a value of a form, is moved by hand.
 - **Guideline code blocks**: `guideline-code`, which `composer lint` runs. **Screen texts**: `accept-screen-texts`.
 
 Each tool's first doc comment says what it does and which arguments it takes: read it before you run the tool.

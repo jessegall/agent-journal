@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
-import Icon from "@components/icon/Icon.vue";
+import BackToList from "@components/layout/BackToList.vue";
 
 /**
  * The frame of the domain pages: a top slot, then a list beside a reader that scrolls alone. In a small container they
@@ -51,12 +50,7 @@ withDefaults(
                     :class="{ '@max-2xl:hidden': narrowShows === 'list' }"
                 >
                     <template v-if="back && narrowShows === 'reader' && !listHidden">
-                        <div class="flex-none px-3 pt-3 @2xl:hidden">
-                            <Button :href="back.href" size="small" preserve-scroll>
-                                <Icon name="arrow" :size="12" class="rotate-180" />
-                                <span>{{ back.label }}</span>
-                            </Button>
-                        </div>
+                        <BackToList :back="back" />
                     </template>
                     <div
                         class="mx-auto min-h-0 w-full flex-1"

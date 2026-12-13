@@ -145,24 +145,29 @@ function passOrOpen(event: KeyboardEvent): void {
                         @run="list?.chooseActive()"
                     />
                 </template>
-                <div class="min-h-0 flex-1 overflow-y-auto" data-select-options>
-                    <ListBox :id="listId" ref="list" v-model:active-id="activeId" label="Choices">
-                        <template v-for="option in shown" :key="option.value">
-                            <MenuItem
-                                option
-                                :id="optionId(option)"
-                                :checked="option.value === value"
-                                :disabled="option.disabled"
-                                @click="choose(option.value)"
-                            >
-                                {{ option.label }}
-                            </MenuItem>
-                        </template>
-                    </ListBox>
-                    <template v-if="shown.length === 0">
-                        <p class="px-3 py-2 text-small text-text-3" data-select-no-match>Nothing matches</p>
+                <ListBox
+                    :id="listId"
+                    ref="list"
+                    v-model:active-id="activeId"
+                    label="Choices"
+                    class="min-h-0 flex-1"
+                    data-select-options
+                >
+                    <template v-for="option in shown" :key="option.value">
+                        <MenuItem
+                            option
+                            :id="optionId(option)"
+                            :checked="option.value === value"
+                            :disabled="option.disabled"
+                            @click="choose(option.value)"
+                        >
+                            {{ option.label }}
+                        </MenuItem>
                     </template>
-                </div>
+                </ListBox>
+                <template v-if="shown.length === 0">
+                    <p class="px-3 py-2 text-small text-text-3" data-select-no-match>Nothing matches</p>
+                </template>
             </div>
         </Popover>
     </div>

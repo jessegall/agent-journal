@@ -3,11 +3,10 @@ import NameBlock from "@components/Text/NameBlock.vue";
 import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Icon from "@components/icon/Icon.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import ChatChoiceSelect from "../form/ChatChoiceSelect.vue";
+import AgentPanelItems from "./AgentPanelItems.vue";
 import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@generated/types/chat";
 
 /**
@@ -63,16 +62,7 @@ function showPanel(key: string): void {
                 </div>
             </template>
             <template v-if="panels.length > 0">
-                <div class="flex flex-col p-1" data-agent-panels>
-                    <template v-for="panel in panels" :key="panel.key">
-                        <MenuItem :data-agent-panel="panel.key" @click="showPanel(panel.key)">
-                            <span class="flex items-center gap-2">
-                                <Icon :name="panel.icon" size="sm" />
-                                <span>{{ panel.label }}</span>
-                            </span>
-                        </MenuItem>
-                    </template>
-                </div>
+                <AgentPanelItems :panels="panels" @show-panel="showPanel" />
             </template>
         </div>
     </Popover>

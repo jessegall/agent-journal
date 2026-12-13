@@ -1,0 +1,74 @@
+<script setup lang="ts">
+import ChoiceField from "@components/form/ChoiceField.vue";
+import EntryField from "@components/form/EntryField.vue";
+import Field from "@components/form/Field.vue";
+import Select from "@components/form/Select.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { CreationValue } from "@components/dialog/creationValues";
+import type { CreationFieldData } from "@/generated/types/core";
+
+/**
+ * One field of a creation form, drawn by its type.
+ */
+defineProps<{ field: CreationFieldData; options: CreationFieldData["options"]; error: string | undefined }>();
+const value = defineModel<CreationValue>({ required: true });
+const emit = defineEmits<{ submit: [] }>();
+</script>
+
+<template>
+    <SwitchCase :value="field.type">
+        <template #choice>
+            <Field
+                v-slot="{ id, describedBy }"
+                :label="field.label"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
+            >
+                <Select
+                    :id="id"
+                    v-model="value as string"
+                    :options="options"
+                    :invalid="error !== undefined"
+                    :aria-label="field.label"
+                    :aria-describedby="describedBy"
+                />
+            </Field>
+        </template>
+        <template #choices>
+            <ChoiceField
+                v-model="value as string[]"
+                :label="field.label"
+                :options="field.options"
+                :placeholder="field.placeholder ?? undefined"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
+            />
+        </template>
+        <template #entries>
+            <EntryField
+                v-model="value as Record<string, string>[]"
+                :label="field.label"
+                :columns="field.columns"
+                :add-label="field.addLabel"
+                :placeholder="field.placeholder ?? undefined"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
+            />
+        </template>
+        <template #default>
+            <Field
+                v-model="value as string"
+                :label="field.label"
+                :multiline="field.type === 'multiline'"
+                :hint="field.hint"
+                :error="error"
+                :placeholder="field.placeholder ?? undefined"
+                :data-creation-field="field.name"
+                @submit="emit('submit')"
+            />
+        </template>
+    </SwitchCase>
+</template>

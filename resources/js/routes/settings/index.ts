@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ setups.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 setups.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ setups.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:33
+* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 export const update = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:33
+* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 update.url = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +87,7 @@ update.url = (args: { setting: string | number } | [setting: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:33
+* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 update.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ update.post = (args: { setting: string | number } | [setting: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
+* @see app/Http/Controllers/Settings/ResetSettingController.php:32
 * @route '/settings/{setting}/reset'
 */
 export const reset = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -112,7 +112,7 @@ reset.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
+* @see app/Http/Controllers/Settings/ResetSettingController.php:32
 * @route '/settings/{setting}/reset'
 */
 reset.url = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -139,7 +139,7 @@ reset.url = (args: { setting: string | number } | [setting: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
+* @see app/Http/Controllers/Settings/ResetSettingController.php:32
 * @route '/settings/{setting}/reset'
 */
 reset.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

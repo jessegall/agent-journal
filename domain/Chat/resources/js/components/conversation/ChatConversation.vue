@@ -6,12 +6,9 @@ import { useChatEntries } from "../../composables/useChatEntries";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatComposer from "../form/ChatComposer.vue";
 import ChatMarkDialog from "../dialog/ChatMarkDialog.vue";
-import ChatMarkGroup from "../list/ChatMarkGroup.vue";
-import ChatMarkLine from "../list/ChatMarkLine.vue";
-import ChatMessage from "../list/ChatMessage.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
-import RecordCard from "@components/display/RecordCard.vue";
 import FieldNote from "@components/form/FieldNote.vue";
+import ChatTurn from "./ChatTurn.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
@@ -238,39 +235,15 @@ watch(newestMessageId, (id) => {
                 </template>
                 <template v-for="(turn, index) in turns" :key="turn.entry.id">
                     <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
-                        <template v-if="turn.entry.card !== null">
-                            <RecordCard :card="turn.entry.card" @changed="readAgain(turn.entry)" />
-                        </template>
-                        <template v-else-if="turn.entry.type === 'mark' && turn.marks.length > 1">
-                            <ChatMarkGroup :marks="turn.marks" @open="openMark = $event" />
-                        </template>
-                        <template v-else-if="turn.entry.type === 'mark'">
-                            <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />
-                        </template>
-                        <template v-else-if="turn.entry.isByViewer">
-                            <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
-                                <ChatMessage
-                                    :message="turn.entry"
-                                    :continues-run="false"
-                                    :shows-reply-to="turn.showsReplyTo"
-                                    @reply="replyTo(turn.entry)"
-                                    @quote="quote(turn.entry)"
-                                    :reaction-choices="conversation.reactions"
-                                    @react="react(turn.entry, $event)"
-                                />
-                            </div>
-                        </template>
-                        <template v-else>
-                            <ChatMessage
-                                :message="turn.entry"
-                                :continues-run="turn.continuesRun"
-                                :shows-reply-to="turn.showsReplyTo"
-                                @reply="replyTo(turn.entry)"
-                                :reaction-choices="conversation.reactions"
-                                @quote="quote(turn.entry)"
-                                @react="react(turn.entry, $event)"
-                            />
-                        </template>
+                        <ChatTurn
+                            v-model:open-mark="openMark"
+                            :turn="turn"
+                            :conversation="conversation"
+                            @read-again="readAgain"
+                            @reply-to="replyTo"
+                            @quote="quote"
+                            @react="react"
+                        />
                     </div>
                 </template>
                 <template v-if="pendingText !== null">

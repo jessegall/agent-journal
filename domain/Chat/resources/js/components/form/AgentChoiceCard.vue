@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
-import Icon from "@components/icon/Icon.vue";
-import DriverMark from "@components/icon/DriverMark.vue";
-import MarkFrame from "@components/icon/MarkFrame.vue";
 import SelectSetting from "@components/form/SelectSetting.vue";
-import ListBox from "@components/list/ListBox.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
+import AgentChoiceSummary from "./AgentChoiceSummary.vue";
+import AgentAccountList from "./AgentAccountList.vue";
 import type { NewChatAccountData, NewChatFormData } from "@generated/types/chat";
 
 /**
@@ -43,39 +40,10 @@ function chooseAccount(choice: NewChatAccountData): void {
                     data-agent-card
                     @click="toggle"
                 >
-                    <template v-if="account !== undefined">
-                        <MarkFrame>
-                            <DriverMark :mark="account.mark" :size="11" />
-                        </MarkFrame>
-                        <span class="min-w-0 flex-1 truncate">
-                            <span class="text-small text-text" data-agent-runs-as>{{ account.label }}</span>
-                            <span class="ml-1.5 text-meta text-text-3" data-agent-settings
-                                >{{ model }} · {{ effort }}</span
-                            >
-                        </span>
-                    </template>
-                    <Icon name="caret" :size="13" class="flex-none text-text-3" />
+                    <AgentChoiceSummary :account="account" :model="model" :effort="effort" />
                 </Button>
             </template>
-            <ListBox size="bare" :label="form.agentLabel" class="py-1">
-                <template v-for="choice in form.accounts" :key="choice.id">
-                    <MenuItem
-                        option
-                        :checked="choice.id === accountId"
-                        :data-agent-account="choice.id"
-                        @click="chooseAccount(choice)"
-                    >
-                        <template #leading>
-                            <MarkFrame>
-                                <DriverMark :mark="choice.mark" :size="11" />
-                            </MarkFrame>
-                        </template>
-                        <span class="text-text">{{ choice.label }}</span>
-                        <span class="text-meta text-text-3">{{ choice.mark.label }}</span>
-                    </MenuItem>
-                </template>
-                <MenuItem :href="form.addAccountHref" option data-add-account>{{ form.addAccountLabel }}</MenuItem>
-            </ListBox>
+            <AgentAccountList :form="form" :account-id="accountId" @choose-account="chooseAccount" />
             <template v-if="account !== undefined">
                 <div class="space-y-2 border-t border-line px-3 py-2.5">
                     <SelectSetting v-model="model" :title="form.modelLabel" :options="models" data-agent-model />

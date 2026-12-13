@@ -13,7 +13,7 @@ const props = defineProps<Required<ProjectsConnectedSetupPage>>();
 
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" @primary="router.visit(props.nextHref)">
-        <TickedList :names="projectNames" />
+        <TickedList :items="projectNames.map((name) => ({ name }))" />
         <template #actions>
             <Button variant="ghost" data-setup-another @click="router.visit(props.anotherHref)">{{
                 anotherLabel

@@ -16,6 +16,7 @@ import RecordReader from "@components/reader/RecordReader.vue";
 import { update } from "@generated/routes/scripts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
+import EmptyScript from "./EmptyScript.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
@@ -292,24 +293,7 @@ onBeforeUnmount(() => {
                 >
                     <div ref="host" class="script-source min-h-0 flex-1 overflow-hidden font-mono text-small" />
                     <template v-if="isEmpty">
-                        <div
-                            class="pointer-events-none absolute inset-x-0 top-10 bottom-7 flex flex-col items-center justify-center p-6 text-center"
-                            data-script-empty
-                        >
-                            <p class="text-empty font-medium text-text-2">No script yet</p>
-                            <p class="mt-1 mb-3.5 max-w-105 text-field text-text-3">
-                                A script reacts to what an agent does. It starts with ON and the moment, such as ON
-                                StopRequested, and ends with END.
-                            </p>
-                            <Button
-                                variant="bordered"
-                                class="pointer-events-auto"
-                                data-script-example
-                                @click="writeExample"
-                            >
-                                Start from an example
-                            </Button>
-                        </div>
+                        <EmptyScript @write-example="writeExample" />
                     </template>
                     <footer
                         class="flex h-7 flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-4 text-badge whitespace-nowrap text-text-3"

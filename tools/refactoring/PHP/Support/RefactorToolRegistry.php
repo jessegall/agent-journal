@@ -67,6 +67,7 @@ use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
+use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
@@ -154,6 +155,7 @@ final class RefactorToolRegistry
         'replace-path' => ReplacePath::class,
         'move-frontend' => MoveFrontend::class,
         'extract-components' => ComponentExtractor::class,
+        'flat-templates' => TemplateFlattener::class,
 
         'unused-command-properties' => UnusedCommandPropertyRemover::class,
         'authenticated-actors' => AuthenticatedActorMover::class,

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
-* @see Http/Controllers/Setup/SaveSetupNameController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupNameController.php:19
 * @route '/setup/name'
 */
 const SaveSetupNameController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveSetupNameController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
-* @see Http/Controllers/Setup/SaveSetupNameController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupNameController.php:19
 * @route '/setup/name'
 */
 SaveSetupNameController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveSetupNameController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupNameController::__invoke
-* @see Http/Controllers/Setup/SaveSetupNameController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupNameController.php:19
 * @route '/setup/name'
 */
 SaveSetupNameController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

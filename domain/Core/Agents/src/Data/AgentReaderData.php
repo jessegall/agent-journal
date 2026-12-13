@@ -12,20 +12,17 @@ use Domain\Core\Agents\Models\Agent;
  */
 final class AgentReaderData extends RecordReaderData
 {
-    private const string READER_DRIVER = 'Driver';
-
     private const string READER_MODEL = 'Model';
 
     private const string READER_EFFORT = 'Effort';
 
     /**
-     * The agent with its driver, its model and the actor it is the profile of.
+     * The agent with the model and the effort it runs on.
      */
     public static function fromAgent(Agent $agent): RecordReaderData
     {
         return self::titled($agent->name)
             ->withMeta("Agent {$agent->number}")
-            ->withField(self::READER_DRIVER, $agent->driver::key())
             ->withField(self::READER_MODEL, $agent->model->key())
             ->withField(self::READER_EFFORT, $agent->effort->key());
     }

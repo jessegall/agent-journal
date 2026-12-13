@@ -45,7 +45,7 @@ function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntry
     return { ...base, ...given } as ChatEntryData;
 }
 
-const global = { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } };
+const global = { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false, ChatTurn: false } };
 
 it("empties the composer as the message leaves", async () => {
     const page = shallowMount(ChatConversation, {

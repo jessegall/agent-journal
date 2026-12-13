@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import ChatTerminalLine from "./ChatTerminalLine.vue";
 import { reactive, useTemplateRef, watch } from "vue";
-import Button from "@components/button/Button.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useViewOption } from "@shared/useViewOption";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
@@ -43,32 +43,7 @@ watch(detail, () => turnedKeys.clear());
     >
         <ol>
             <template v-for="line in items" :key="line.key">
-                <li :class="line.refusal === null ? '' : 'text-term-error'" :data-chat-terminal-line="line.prompt">
-                    <Button
-                        variant="bare"
-                        class="flex w-full min-w-0 items-baseline gap-2 px-3 text-left font-[inherit] hover:bg-white/5"
-                        :aria-expanded="isOpen(line)"
-                        @click="turn(line)"
-                    >
-                        <span class="shrink-0 text-term-dim select-none">{{ line.prompt }}</span>
-                        <span
-                            class="min-w-0 flex-1"
-                            :class="isOpen(line) ? 'break-words whitespace-pre-wrap' : 'truncate'"
-                            data-chat-terminal-text
-                            >{{ line.text }}</span
-                        >
-                        <template v-if="line.refusal !== null">
-                            <span class="shrink-0" data-chat-terminal-refused>refused</span>
-                        </template>
-                    </Button>
-                    <template v-if="isOpen(line) && (line.refusal ?? line.output) !== null">
-                        <pre
-                            class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out"
-                            data-chat-terminal-output
-                            >{{ line.refusal ?? line.output }}</pre
-                        >
-                    </template>
-                </li>
+                <ChatTerminalLine :line="line" :is-open="isOpen(line)" @turn="turn(line)" />
             </template>
         </ol>
         <p class="flex items-center gap-2 px-3" data-chat-terminal-prompt>
