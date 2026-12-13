@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Card ]----------
+
+    'card.from_task.label' => 'Task :number',
+
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this task?',

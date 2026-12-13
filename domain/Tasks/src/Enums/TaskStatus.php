@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -57,6 +58,18 @@ enum TaskStatus: string
             self::Blocked => StateTone::Warn,
             self::Testing => StateTone::Waiting,
             self::Completed => StateTone::Good,
+        };
+    }
+
+    /**
+     * Whether a task of this status is open, waits on something or has ended, as its card shows it.
+     */
+    public function cardStatus(): RecordCardStatus
+    {
+        return match (true) {
+            $this->isEnded() => RecordCardStatus::Ended,
+            $this === self::Blocked => RecordCardStatus::Waiting,
+            default => RecordCardStatus::Open,
         };
     }
 

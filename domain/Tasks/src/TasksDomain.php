@@ -10,11 +10,13 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -26,7 +28,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain
+final readonly class TasksDomain implements Domain, RecordCardProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -124,5 +126,13 @@ final readonly class TasksDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function recordCards(): array
+    {
+        return [
+            TaskCard::class,
+        ];
     }
 }
