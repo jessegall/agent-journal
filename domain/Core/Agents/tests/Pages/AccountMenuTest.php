@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Pages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\MenuRequest;
+use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use PhpOption\Option;
+
+#[Tests(AccountMenu::class)]
+final class AccountMenuTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    public function test_an_account_offers_remove_last_and_asking_first(): void
+    {
+        $actor = $this->actor();
+        $accountId = $this->codexAccount('Work');
+
+        $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
+        $removal = end($groups)['items'][0]['action']['page'];
+
+        $this->assertSame('post', $removal['method']);
+        $this->assertNotNull($removal['confirm']);
+    }
+
+    public function test_an_unknown_account_is_unavailable(): void
+    {
+        $this->assertTrue($this->open('01JZZZZZZZZZZZZZZZZZZZZZZZ', $this->actor())->isEmpty());
+    }
+
+    private function open(string $accountId, Actor $actor): Option
+    {
+        $request = MenuRequest::from(['key' => AccountMenu::KEY, 'subject' => $accountId, 'actor' => $actor]);
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request);
+    }
+}

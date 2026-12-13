@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
@@ -25,6 +26,7 @@ final class AccountShowPageTest extends EngineTestCase
         $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('selectedKey', $accountId)
             ->where('reader.title', 'Work')
+            ->where('reader.contextMenu', AccountMenu::markOf($accountId))
             ->where('reader.menu.groups.0.items.0.action.page.method', 'post')
             ->whereNot('reader.menu.groups.0.items.0.action.page.confirm', null)
             ->where('reader.sections.0.lines.0.text', $agent->name));

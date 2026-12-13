@@ -14,6 +14,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\ContextMenuProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -21,6 +22,7 @@ use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
@@ -40,7 +42,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements Domain, InstructionPlaceholderProvider
+final readonly class AgentsDomain implements ContextMenuProvider, Domain, InstructionPlaceholderProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -163,6 +165,14 @@ final readonly class AgentsDomain implements Domain, InstructionPlaceholderProvi
                 Icon::Accounts,
             ),
         );
+    }
+
+    #[Override]
+    public function contextMenus(): array
+    {
+        return [
+            AccountMenu::class,
+        ];
     }
 
     #[Override]

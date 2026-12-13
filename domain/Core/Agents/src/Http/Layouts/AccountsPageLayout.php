@@ -15,6 +15,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Illuminate\Database\Eloquent\Model;
@@ -75,13 +76,15 @@ abstract class AccountsPageLayout extends ListPageLayout
         $href = route('accounts.show', $record->id);
         $line = $record->provider->label();
 
-        return ListPageItemData::from([
+        $item = ListPageItemData::from([
             'key' => $record->id,
             'label' => $record->label,
             'line' => $line,
             'href' => $href,
             'icon' => Icon::Accounts,
         ]);
+
+        return $item->withContextMenu(AccountMenu::markOf($record->id));
     }
 
     /**
