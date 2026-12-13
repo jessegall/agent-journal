@@ -27,13 +27,25 @@ final class WorkingFolder extends JournalDto
      */
     public function readOnlyMountsAt(string $target): array
     {
+        $mounts = $this->mountsAt($target);
+
+        return array_map(static fn (Mount $mount): Mount => Mount::readOnly($mount->source, $target), $mounts);
+    }
+
+    /**
+     * The folder's own mounts, writable as they are, seen at another path.
+     *
+     * @return list<Mount>
+     */
+    public function mountsAt(string $target): array
+    {
         $mounts = [];
 
         foreach ($this->mounts as $mount) {
             $isFolderMount = $mount->target === $this->path;
 
             if ($isFolderMount) {
-                $mounts[] = Mount::readOnly($mount->source, $target);
+                $mounts[] = Mount::writable($mount->source, $target);
             }
         }
 

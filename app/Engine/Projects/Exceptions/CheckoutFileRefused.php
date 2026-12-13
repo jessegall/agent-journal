@@ -34,6 +34,22 @@ final class CheckoutFileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to overwrite a file that changed since the caller read it.
+     */
+    public static function changed(string $path): self
+    {
+        return new self('checkout_file.changed', __('core.engine.projects.checkout_file_refused.changed', ['path' => $path]));
+    }
+
+    /**
+     * Refuses to write in an actor that has no folder on the server.
+     */
+    public static function noFolder(): self
+    {
+        return new self('checkout_file.no_folder', __('core.engine.projects.checkout_file_refused.no_folder'));
+    }
+
+    /**
      * Refuses a list of more files than a caller may read.
      */
     public static function tooMany(string $fileName, int $filesLimit): self

@@ -131,7 +131,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
      */
     private function readerPrints(string $folder, array $values): string
     {
-        $script = base_path('app/Drivers/resources/checkout-files/read-files.sh');
+        $script = base_path('app/Drivers/resources/checkout-files/checkout-files.sh');
         $environment = [
             'CHECKOUT' => $folder,
             'BYTES_LIMIT' => '1000',

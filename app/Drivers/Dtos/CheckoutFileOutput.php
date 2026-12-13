@@ -44,7 +44,19 @@ final class CheckoutFileOutput extends JournalDto
             CheckoutFileStatus::File => new Some($this->body),
             CheckoutFileStatus::TooLarge => throw CheckoutFileRefused::tooLarge($path, $bytesLimit),
             CheckoutFileStatus::Outside => throw CheckoutFileRefused::outside($path),
-            CheckoutFileStatus::Missing, CheckoutFileStatus::TooMany => None::create(),
+            CheckoutFileStatus::Missing, CheckoutFileStatus::TooMany, CheckoutFileStatus::Written, CheckoutFileStatus::Changed => None::create(),
+        };
+    }
+
+    /**
+     * Refuses a replace that wrote nothing: the file changed since it was read, or it lies outside the folder.
+     */
+    public function assertWritten(string $path): void
+    {
+        match ($this->status) {
+            CheckoutFileStatus::Changed => throw CheckoutFileRefused::changed($path),
+            CheckoutFileStatus::Outside => throw CheckoutFileRefused::outside($path),
+            default => null,
         };
     }
 

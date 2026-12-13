@@ -29,6 +29,8 @@ return [
     'engine.drivers.tool_type.label.the_shell' => 'the shell',
     'engine.parsing.token_cursor.next.refuse' => 'The line ends where more is needed.',
     'engine.drivers.program_start_refused.commands_running' => 'This agent works in a new container from now on, but :commands still runs in the old one. The turn starts as soon as that ends; stop it to start now.',
+    'engine.projects.checkout_file_refused.changed' => ':path changed since you opened it, so nothing was written. Open it again to see how it reads now.',
+    'engine.projects.checkout_file_refused.no_folder' => 'This agent has no folder on the server, so nothing was written.',
     'engine.projects.checkout_file_refused.outside' => ':path leads out of the agent\'s folder, so it is not read.',
     'engine.projects.checkout_file_refused.too_large' => ':path is larger than :limit, so it is not read.',
     'engine.projects.checkout_file_refused.too_many' => 'The agent\'s folder holds more than :limit files named :name, so none is read.',

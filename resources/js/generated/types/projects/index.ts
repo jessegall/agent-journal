@@ -290,3 +290,8 @@ readonly outcome: string,
 readonly volume: VolumeInspectionData | null,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels';
+export type WriteProjectInstructionsData = {
+readonly path: string,
+readonly seenHash: string,
+readonly text: string,
+};

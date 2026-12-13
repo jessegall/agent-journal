@@ -6,9 +6,8 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\ShortLivedContainerRunner;
 use Domain\Projects\Dtos\FolderInspection;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Http\Client\RequestException;
@@ -28,6 +27,7 @@ final readonly class FolderInspector
 
     public function __construct(
         private DockerService $docker,
+        private ShortLivedContainerRunner $containers,
         private FolderSourceResolver $folderSources,
     ) {}
 
@@ -38,8 +38,6 @@ final readonly class FolderInspector
     {
         $source = $this->folderSources->sourceOf($storage);
 
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
-
         $environment = [
             'FOLDER' => self::MOUNTED_FOLDER,
             'SHOWN_FOLDER' => $storage->location,
@@ -49,10 +47,8 @@ final readonly class FolderInspector
             Mount::readOnly($source, self::MOUNTED_FOLDER),
         ];
 
-        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts);
-
         try {
-            return $this->docker->withTemporaryContainer($start, $this->reportOf(...));
+            return $this->containers->run(self::IMAGE, self::DOCKERFILE, $environment, $mounts, $this->reportOf(...));
         } catch (RequestException $refusal) {
             return FolderInspection::refusedByDocker($source);
         }

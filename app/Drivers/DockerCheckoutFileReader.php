@@ -6,10 +6,6 @@ namespace App\Drivers;
 
 use App\Drivers\Dtos\CheckoutFileOutput;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Dtos\WorkingFolder;
 use App\Engine\Projects\WorkingFolderReader;
@@ -22,19 +18,11 @@ use PhpOption\Option;
  */
 final readonly class DockerCheckoutFileReader implements CheckoutFileReader
 {
-    private const string IMAGE = 'journal-checkout-files';
-
-    private const string DOCKERFILE = 'app/Drivers/resources/checkout-files/Dockerfile';
-
-    private const string CHECKOUT_FOLDER = '/checkout';
-
     public const int BYTES_LIMIT = 262144;
 
     public const int FILES_LIMIT = 200;
 
-    private const int SECONDS_LIMIT = 60;
-
-    public function __construct(private DockerService $docker, private WorkingFolderReader $folders) {}
+    public function __construct(private CheckoutFileRunner $runner, private WorkingFolderReader $folders) {}
 
     /**
      * {@inheritDoc}
@@ -66,35 +54,19 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     }
 
     /**
-     * What the reader printed in a container that sees the folder read only.
+     * What the script printed seeing the folder read only.
      *
      * @param  array<string, string>  $environment
      * @return CheckoutFileOutput
      */
     private function run(WorkingFolder $folder, array $environment): CheckoutFileOutput
     {
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
+        $mounts = $folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER);
 
-        $values = [
-            'CHECKOUT' => self::CHECKOUT_FOLDER,
+        return $this->runner->run($mounts, [
             'BYTES_LIMIT' => (string) self::BYTES_LIMIT,
             'FILES_LIMIT' => (string) self::FILES_LIMIT,
             ...$environment,
-        ];
-
-        $mounts = $folder->readOnlyMountsAt(self::CHECKOUT_FOLDER);
-        $start = ContainerStart::shortLived(self::IMAGE, $values, $mounts);
-
-        return $this->docker->withTemporaryContainer($start, $this->outputOf(...));
-    }
-
-    /**
-     * What the container printed once it ended.
-     */
-    private function outputOf(Container $container): CheckoutFileOutput
-    {
-        $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        return CheckoutFileOutput::fromPrinted($this->docker->outputOf($container->id));
+        ]);
     }
 }

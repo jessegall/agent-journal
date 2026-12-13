@@ -27,6 +27,7 @@ final class InstructionPreviewData extends JournalData
      * @param  Option<string>  $agentId  the agent shown; none when there is no agent
      * @param  list<InstructionPreviewPieceData>  $pieces
      * @param  Option<string>  $tooLongNote
+     * @param  list<CreationFormData>  $forms  the forms the pieces' actions open
      */
     public function __construct(
         #[DataCollectionOf(CreationOptionData::class)]
@@ -39,7 +40,31 @@ final class InstructionPreviewData extends JournalData
         public readonly string $size,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $tooLongNote,
+        #[DataCollectionOf(CreationFormData::class)]
+        public readonly array $forms = [],
     ) {}
+
+    /**
+     * The same preview with an action on the piece of the key and the form it opens.
+     */
+    public function withPieceForm(string $key, PageActionData $action, CreationFormData $form): self
+    {
+        $pieces = [];
+
+        foreach ($this->pieces as $piece) {
+            $isEdited = $piece->key === $key;
+
+            if ($isEdited) {
+                $pieces[] = $piece->withAction($action);
+
+                continue;
+            }
+
+            $pieces[] = $piece;
+        }
+
+        return clone ($this, ['pieces' => $pieces, 'forms' => [...$this->forms, $form]]);
+    }
 
     /**
      * The dialog that shows the preview with a choice of the agent, under the name a page's action opens it by.

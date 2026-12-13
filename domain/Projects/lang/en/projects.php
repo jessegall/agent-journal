@@ -22,6 +22,13 @@ return [
 
     'checkout_changes_dialog.review' => 'Review',
 
+    // ----------[ Instructions Preview ]----------
+
+    'instructions_preview.edit' => 'Edit',
+    'instructions_preview.save' => 'Save',
+    'instructions_preview.saved' => 'Saved in the agent\'s folder.',
+    'instructions_preview.title' => 'Edit :path',
+
     // ----------[ Instructions ]----------
 
     'instructions.project_folder' => 'The folder the agent finds its project in',
@@ -59,6 +66,7 @@ return [
     'refused.no_volume' => 'This project has no volume to fill yet.',
     'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
     'refused.changes_unread' => 'The changed files of this folder could not be read. Try again.',
+    'refused.no_checkout' => 'This agent does not work in this project.',
     'refused.folder_changed' => 'This agent\'s folder went missing or changed, so it does not start. Reconnect or restore the folder on the project\'s page.',
     'refused.folder_locked_by' => ':name writes in this folder now. Ask for a separate copy, or wait until it is done.',
     'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',

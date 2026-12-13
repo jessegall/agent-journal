@@ -111,7 +111,7 @@ export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
 };
-export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside';
+export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,
@@ -467,12 +467,15 @@ readonly access: string,
 readonly pieces: InstructionPreviewPieceData[],
 readonly size: string,
 readonly tooLongNote: string | null,
+readonly forms: CreationFormData[],
 };
 export type InstructionPreviewPieceData = {
 readonly key: string,
 readonly source: string,
 readonly size: string,
 readonly text: string,
+readonly isProjectFile: boolean,
+readonly action?: PageActionData,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';

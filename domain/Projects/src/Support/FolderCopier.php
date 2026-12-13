@@ -6,10 +6,8 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
-use Illuminate\Support\Str;
+use App\Engine\Docker\ShortLivedContainerRunner;
 
 /**
  * Copies a folder of the agents' Docker into a volume whole, and compares the two by their files, in short-lived
@@ -27,7 +25,7 @@ final readonly class FolderCopier
 
     private const int SECONDS_LIMIT = 3600;
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(private DockerService $docker, private ShortLivedContainerRunner $containers) {}
 
     /**
      * Copies every file, link and mode of the folder into the volume, and says whether the copy ended well.
@@ -50,23 +48,10 @@ final readonly class FolderCopier
      */
     private function run(string $mode, string $source, string $volume, bool $isVolumeReadOnly): int
     {
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
-
-        $start = ContainerStart::from([
-            'image' => self::IMAGE,
-            'name' => self::IMAGE.'-'.Str::lower((string) Str::ulid()),
-            'command' => [],
-            'environment' => [
-                'MODE' => $mode,
-            ],
-            'mounts' => [
-                Mount::from(['source' => $source, 'target' => self::SOURCE_FOLDER, 'isReadOnly' => true]),
-                Mount::from(['source' => $volume, 'target' => self::TARGET_FOLDER, 'isReadOnly' => $isVolumeReadOnly]),
-            ],
-            'workingFolder' => '/',
-        ]);
-
-        return $this->docker->withTemporaryContainer($start, $this->exitCodeOf(...));
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, ['MODE' => $mode], [
+            Mount::readOnly($source, self::SOURCE_FOLDER),
+            Mount::from(['source' => $volume, 'target' => self::TARGET_FOLDER, 'isReadOnly' => $isVolumeReadOnly]),
+        ], $this->exitCodeOf(...));
     }
 
     /**

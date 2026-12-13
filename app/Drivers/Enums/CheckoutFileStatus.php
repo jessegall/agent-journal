@@ -14,4 +14,6 @@ enum CheckoutFileStatus: string
     case TooLarge = 'too_large';
     case TooMany = 'too_many';
     case Outside = 'outside';
+    case Written = 'written';
+    case Changed = 'changed';
 }

@@ -8,11 +8,12 @@ const preview = {
     agentId: "01JA",
     access: "Shown with the access of Ada.",
     pieces: [
-        { key: "access", source: "The journal", size: "1 KB", text: "Ask first." },
-        { key: "CLAUDE.md", source: "The project", size: "2 KB", text: "# Rules" },
+        { key: "access", source: "The journal", size: "1 KB", text: "Ask first.", isProjectFile: false },
+        { key: "CLAUDE.md", source: "The project", size: "2 KB", text: "# Rules", isProjectFile: true },
     ],
     size: "3 KB",
     tooLongNote: "Shorten one of these: CLAUDE.md.",
+    forms: [],
 };
 
 describe("InstructionPreview", () => {

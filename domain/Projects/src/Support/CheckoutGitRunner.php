@@ -6,9 +6,8 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\ShortLivedContainerRunner;
 use Closure;
 use Domain\Projects\Dtos\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -34,14 +33,14 @@ final readonly class CheckoutGitRunner
 
     private const string CHANGED = 'changed ';
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(private DockerService $docker, private ShortLivedContainerRunner $containers) {}
 
     /**
      * The commit and branch the folder or volume holds now.
      */
     public function read(string $source): CheckoutStart
     {
-        return $this->runOn($source, 'read', $this->reportOf(...));
+        return $this->run('read', $source, [], [], $this->reportOf(...));
     }
 
     /**
@@ -53,10 +52,9 @@ final readonly class CheckoutGitRunner
      */
     public function copy(string $source, string $volume, string $branch): CheckoutStart
     {
-        $mounts = [Mount::from(['source' => $volume, 'target' => self::COPY_FOLDER, 'isReadOnly' => false])];
-        $start = $this->startOf('copy', $source, $mounts, ['BRANCH' => $branch]);
-
-        return $this->docker->withTemporaryContainer($start, $this->reportOf(...));
+        return $this->run('copy', $source, [
+            Mount::writable($volume, self::COPY_FOLDER),
+        ], ['BRANCH' => $branch], $this->reportOf(...));
     }
 
     /**
@@ -66,42 +64,28 @@ final readonly class CheckoutGitRunner
      */
     public function changedFiles(string $source): array
     {
-        return $this->runOn($source, 'status', $this->changesOf(...));
+        return $this->run('status', $source, [], [], $this->changesOf(...));
     }
 
     /**
-     * What the report gives of the script run in the mode on the source alone.
+     * What the report reads of the script run in the mode, with the source mounted read only beside the other mounts.
      *
      * @template TReport
      *
+     * @param  list<Mount>  $mounts
+     * @param  array<string, string>  $environment
      * @param  Closure(Container): TReport  $report
      * @return TReport
      */
-    private function runOn(string $source, string $mode, Closure $report): mixed
+    private function run(string $mode, string $source, array $mounts, array $environment, Closure $report): mixed
     {
-        $start = $this->startOf($mode, $source, [], []);
-
-        return $this->docker->withTemporaryContainer($start, $report);
-    }
-
-    /**
-     * The container that runs the script in the mode, with the source mounted read only beside the other mounts.
-     *
-     * @param  list<Mount>  $mounts
-     * @param  array<string, string>  $environment
-     * @return ContainerStart
-     */
-    private function startOf(string $mode, string $source, array $mounts, array $environment): ContainerStart
-    {
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
-
-        return ContainerStart::shortLived(self::IMAGE, [
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
             'MODE' => $mode,
             ...$environment,
         ], [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             ...$mounts,
-        ]);
+        ], $report);
     }
 
     /**

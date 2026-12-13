@@ -16,6 +16,7 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
+use App\Engine\Projects\Contracts\CheckoutFileWriter;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -47,9 +48,18 @@ final class DriverServiceProvider extends ServiceProvider
             static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS),
         );
 
+        $this->bindDockerImplementations();
+    }
+
+    /**
+     * Binds every contract the drivers fill through Docker to its Docker class.
+     */
+    private function bindDockerImplementations(): void
+    {
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
         $this->app->bind(CheckoutFileReader::class, DockerCheckoutFileReader::class);
+        $this->app->bind(CheckoutFileWriter::class, DockerCheckoutFileWriter::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
     }

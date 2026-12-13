@@ -70,7 +70,7 @@ final class InstructionComposerTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
 
-        $docker->output = "file\n".self::PROJECT_TEXT."\n";
+        $docker->output = "file\n".self::PROJECT_TEXT;
 
         $text = $this->app->make(InstructionComposer::class)->textFor($agent);
 

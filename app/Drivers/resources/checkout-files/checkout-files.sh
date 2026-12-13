@@ -1,6 +1,6 @@
 #!/bin/sh
-# Reads FILE of the folder at CHECKOUT (MODE read), or lists the files named NAME in its FOLDERS (MODE list), never
-# leaving it. Prints file, missing, too_large, too_many or outside first; the file or the paths follow that line.
+# Reads FILE of the folder at CHECKOUT (MODE read), lists the files named NAME in its FOLDERS (MODE list), or replaces
+# FILE with INCOMING while it still hashes to SEEN_HASH (MODE replace), never leaving the folder. Prints the outcome first.
 set -eu
 
 main() {
@@ -9,7 +9,26 @@ main() {
     case "$MODE" in
         read) read_file "$root" "$FILE" ;;
         list) list_files "$root" ;;
+        replace) replace_file "$root" "$FILE" ;;
     esac
+}
+
+# The file replaced by the incoming text in one step, when it still holds the text the caller saw.
+replace_file() {
+    local path
+    case "$2" in *..*) echo outside; return 0 ;; esac
+    path=$(readlink -f "$1/$2") || path="$1/$2"
+    is_inside "$1" "$path" || { echo outside; return 0; }
+    [ "$(hash_of "$path")" = "$SEEN_HASH" ] || { echo changed; return 0; }
+    mkdir -p "$(dirname "$path")"
+    cat "$INCOMING" > "$path.journal-new"
+    mv "$path.journal-new" "$path"
+    echo written
+}
+
+# The sha256 of the file's text; that of an empty text for a file that does not exist.
+hash_of() {
+    if [ -f "$1" ]; then sha256sum "$1"; else printf '' | sha256sum; fi | cut -d ' ' -f 1
 }
 
 # The file as it is, when it lies inside the folder and is not too large.

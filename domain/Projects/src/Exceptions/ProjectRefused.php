@@ -128,6 +128,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a change to an agent's folder in a project it does not work in.
+     */
+    public static function noCheckout(): self
+    {
+        return new self('project.no_checkout', __('projects.refused.no_checkout'));
+    }
+
+    /**
      * The refusal of an agent's start while its folder went missing or changed, so it never works in an empty folder.
      */
     public static function folderChanged(): self

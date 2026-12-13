@@ -6,12 +6,16 @@ namespace App\Http\Instructions;
 
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\InstructionPreviewPieceData;
+use App\Http\Pages\Contracts\InstructionPreviewAddition;
+use App\Http\Pages\Contracts\InstructionPreviewAdditionProvider;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -23,7 +27,12 @@ final readonly class InstructionPreviewReader
 {
     private const int SHORTEN_COUNT = 3;
 
-    public function __construct(private InstructionComposer $composer, private ActorProgramReader $programs) {}
+    public function __construct(
+        private InstructionComposer $composer,
+        private ActorProgramReader $programs,
+        private DomainRegistry $domains,
+        private Container $container,
+    ) {}
 
     /**
      * What the agent reads, shown with its access, among the agents to choose from.
@@ -37,7 +46,7 @@ final readonly class InstructionPreviewReader
         $sizes = array_map(static fn (Instruction $piece): int => strlen($piece->text), $pieces);
         $bytes = array_sum($sizes);
 
-        return InstructionPreviewData::from([
+        $preview = InstructionPreviewData::from([
             'agents' => $agents,
             'agentId' => new Some($agent->getKey()),
             'access' => __('core.instructions.preview.access', ['name' => $agentName]),
@@ -45,6 +54,31 @@ final readonly class InstructionPreviewReader
             'size' => Number::fileSize($bytes),
             'tooLongNote' => $this->tooLongNoteOf($agent, $pieces, $bytes),
         ]);
+
+        return $this->withAdditionsTo($preview, $agent);
+    }
+
+    /**
+     * The preview with what every enabled domain adds to it.
+     */
+    private function withAdditionsTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
+    {
+        $classes = $this->domains->classesOf(
+            InstructionPreviewAdditionProvider::class,
+            static fn (InstructionPreviewAdditionProvider $domain): array => $domain->instructionPreviewAdditions(),
+        );
+
+        $added = $preview;
+
+        foreach ($classes as $class) {
+            /**
+             * @var InstructionPreviewAddition $addition
+             */
+            $addition = $this->container->make($class);
+            $added = $addition->addTo($added, $agent);
+        }
+
+        return $added;
     }
 
     /**

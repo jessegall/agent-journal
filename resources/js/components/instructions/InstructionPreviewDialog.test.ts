@@ -17,9 +17,10 @@ const preview = {
     ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",
-    pieces: [{ key: "access", source: "The journal", size: "1 KB", text: "Ask first." }],
+    pieces: [{ key: "access", source: "The journal", size: "1 KB", text: "Ask first.", isProjectFile: false }],
     size: "1 KB",
     tooLongNote: null,
+    forms: [],
 };
 
 describe("InstructionPreviewDialog", () => {

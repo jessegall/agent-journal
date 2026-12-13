@@ -48,7 +48,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
                 $pieces[] = Instruction::from([
                     'key' => $path,
                     'section' => InstructionSection::Project,
-                    'text' => trim($text),
+                    'text' => $text,
                 ]);
             }
 
