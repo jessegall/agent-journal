@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { shownToast } from "./toasts";
 import {
+    coreExecutors,
     DuplicateMenuExecutor,
     MenuBinding,
     MenuCapabilityMissing,
@@ -49,5 +52,27 @@ describe("a menu binding", () => {
         expect(() => new MenuBinding({ key: "notes.entry", subject: "m1" }).requireSubject("m2")).toThrow(
             MenuSubjectChanged,
         );
+    });
+});
+
+describe("copying from a menu", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("writes the exact text, its indentation and lines kept", async () => {
+        const writeText = vi.fn(() => Promise.resolve());
+        vi.stubGlobal("navigator", { clipboard: { writeText } });
+
+        await coreExecutors["copy-text"].execute({ type: "copy-text", text: "  first\n\tsecond\n" });
+
+        expect(writeText).toHaveBeenCalledWith("  first\n\tsecond\n");
+    });
+
+    it("says so when the browser refuses", async () => {
+        vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+        shownToast.value = null;
+
+        await coreExecutors["copy-text"].execute({ type: "copy-text", text: "first" });
+
+        expect(shownToast.value).not.toBeNull();
     });
 });

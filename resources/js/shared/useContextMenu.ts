@@ -217,13 +217,12 @@ export function createMenuHost() {
         close();
         void Promise.resolve()
             .then(() => executors.value.execute(action, context))
-            .catch(() => showActionError(action.type));
+            .catch(showActionError);
     }
 
-    /** Shows that a chosen action could not run: a copy that failed says to copy by hand. */
-    function showActionError(type: string): void {
-        const texts = page.props.shell?.menu;
-        const text = type === "copy-text" ? texts?.copyFailed : texts?.failed;
+    /** Shows that a chosen action could not run. */
+    function showActionError(): void {
+        const text = page.props.shell?.menu.failed;
 
         if (text !== undefined) showToast(text);
     }

@@ -6,6 +6,7 @@ import type {
     PageActionData,
     PageMenuActionData,
 } from "@/generated/types/core";
+import { useCopy } from "@shared/useCopy";
 
 /** A capability a mounted component lends to its menu, such as a text field; T is what it lends. */
 export type MenuCapability<T> = { readonly name: string; readonly lent?: T };
@@ -139,7 +140,7 @@ export const coreExecutors = {
             context.pageActions.choose(action.page, context.forms),
     },
     "copy-text": {
-        execute: (action: CopyTextMenuActionData) => navigator.clipboard.writeText(action.text),
+        execute: (action: CopyTextMenuActionData) => useCopy().copy(action.text),
     },
 } satisfies { page: Executor<PageMenuActionData>; "copy-text": Executor<CopyTextMenuActionData> };
 

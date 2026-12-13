@@ -21,7 +21,6 @@ final class ShellMenuData extends JournalData
         public readonly string $empty,
         public readonly string $unavailable,
         public readonly string $failed,
-        public readonly string $copyFailed,
     ) {}
 
     /**
@@ -36,7 +35,6 @@ final class ShellMenuData extends JournalData
             empty: __('core.app_context.shell_menu.empty'),
             unavailable: __('core.app_context.shell_menu.unavailable'),
             failed: __('core.app_context.shell_menu.failed'),
-            copyFailed: __('core.app_context.shell_menu.copy_failed'),
         );
     }
 }
