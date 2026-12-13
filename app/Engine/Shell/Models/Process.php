@@ -46,6 +46,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> toolCallIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
@@ -154,6 +155,26 @@ final class Process extends RootModel
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the process still runs or ran at least the given seconds.
+     */
+    public function hasRunFor(int $seconds): bool
+    {
+        $endedAt = $this->status === ProcessStatus::Running ? now() : $this->updated_at;
+
+        return $this->created_at !== null && $this->created_at->diffInSeconds($endedAt) >= $seconds;
+    }
+
+    /**
+     * Whether the process ended and ended well, with code 0.
+     */
+    public function endedWell(): bool
+    {
+        return $this->status === ProcessStatus::Finished && $this->exit_code->getOrElse(1) === 0;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -178,6 +199,17 @@ final class Process extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The id of the run the process ran in.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function runIdOf(Builder $query, string $processId): void
+    {
+        $query->whereKey($processId)->select('run_id');
+    }
 
     /**
      * The id of the tool call that ran the process.

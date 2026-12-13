@@ -10,6 +10,7 @@ use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -77,6 +78,19 @@ final readonly class DriverRunStore implements ResourceStore
         $change = $runs->flatMap->getNewestFileChanges(self::READ_LIMIT)->firstWhere('id', $changeId);
 
         return Option::fromValue($change)->map(static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource());
+    }
+
+    /**
+     * The subject of the run the process ran in; none for a process that is gone.
+     *
+     * @return Option<string>
+     */
+    public function subjectOfProcess(string $processId): Option
+    {
+        $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
+        $run = DriverRun::query()->whereKey($runId)->option();
+
+        return $run->map(static fn (DriverRun $found): string => $found->subject);
     }
 
     /**

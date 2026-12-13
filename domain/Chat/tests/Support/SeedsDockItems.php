@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Agents\InboxSubject;
@@ -17,6 +22,7 @@ use Domain\Memory\MemoryApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
+use PhpOption\Some;
 
 trait SeedsDockItems
 {
@@ -80,5 +86,21 @@ trait SeedsDockItems
     private function storedDockItem(string $dockItemId): DockItem
     {
         return DockItem::query()->findOrFail($dockItemId);
+    }
+
+    /**
+     * A command an agent runs in the chat, with the mark of its tool call there, by its id.
+     */
+    private function commandIn(string $chatId, string $toolCallId): string
+    {
+        $actor = $this->current()->actor();
+        $run = $this->workInRun($actor, InboxSubject::of($chatId));
+        $call = ShellCall::requested($toolCallId, 'make');
+        $process = $this->dispatch(new CreateProcessCommand($actor->getKey(), $run->id, $call));
+        $markData = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $this->dispatch(new CreateChatMarkCommand($chatId, $markData, new Some($toolCallId)));
+
+        return $process->id;
     }
 }

@@ -16,6 +16,8 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
+use App\Engine\Shell\Events\ProcessCreated;
+use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
@@ -24,12 +26,15 @@ use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\DockProcess\DockProcessCommand;
+use Domain\Chat\Commands\ExpireProcessDock\ExpireProcessDockCommand;
 use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Commands\RecordChatMarkReply\RecordChatMarkReplyCommand;
@@ -59,7 +64,9 @@ use Domain\Chat\Listeners\CloseProjectDock;
 use Domain\Chat\Listeners\DockCreatedDocument;
 use Domain\Chat\Listeners\DockCreatedQuestion;
 use Domain\Chat\Listeners\DockPlan;
+use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\DockProject;
+use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -144,6 +151,9 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             OfferDockItemCommand::class,
             CloseDockItemsCommand::class,
             CreateQuestionAnswerMessageCommand::class,
+            DockProcessCommand::class,
+            ExpireProcessDockCommand::class,
+            CloseUnpinnedDockItemsCommand::class,
             RecordChatMarkReplyCommand::class,
         ];
     }
@@ -207,6 +217,12 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             DocumentDeleted::class => [
                 CloseDeletedDocument::class,
+            ],
+            ProcessCreated::class => [
+                DockProcessOfChat::class,
+            ],
+            ProcessFinished::class => [
+                ExpireEndedProcessDock::class,
             ],
             PlanUpdated::class => [
                 DockPlan::class,
