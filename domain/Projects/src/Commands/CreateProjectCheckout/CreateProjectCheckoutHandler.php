@@ -12,6 +12,7 @@ use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -30,9 +31,17 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
      */
     public function handle(CreateProjectCheckoutCommand $command, Actor $actor, Project $project, CreateProjectCheckoutData $data): Generator
     {
-        $checkout = $project->createCheckoutFor($actor->getKey(), $data->mode, $this->installation->value(), $this->disk->space(), $this->neededBytes);
+        $actorId = $actor->getKey();
 
-        yield new PrepareProjectCheckout($command->projectId, $checkout->operation_id);
+        foreach ($project->getActiveCheckoutsOf($actorId) as $ended) {
+            $ended->end($project);
+        }
+
+        $source = $project->assertCheckoutSource();
+        $operation = $project->prepareCheckoutFor($actorId, $data->mode, $source, $this->installation->value(), $this->disk->space(), $this->neededBytes);
+        $checkout = ProjectCheckout::create($project, $actorId, $data->mode, $source, $operation);
+
+        yield new PrepareProjectCheckout($command->projectId, $operation->id);
 
         return $checkout;
     }

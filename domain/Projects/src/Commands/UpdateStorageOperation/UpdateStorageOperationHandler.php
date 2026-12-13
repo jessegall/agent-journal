@@ -7,6 +7,7 @@ namespace Domain\Projects\Commands\UpdateStorageOperation;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Models\Project;
 
 #[Handles(UpdateStorageOperationCommand::class)]
@@ -18,6 +19,12 @@ final readonly class UpdateStorageOperationHandler extends CommandHandler
     public function handle(UpdateStorageOperationCommand $command, Project $project, UpdateStorageOperationData $data): Project
     {
         $project->updateOperation($command->operationId, $data);
+
+        if ($data->status === StorageOperationStatus::Failed) {
+            foreach ($project->getCheckoutsOfOperation($command->operationId) as $checkout) {
+                $checkout->fail($project);
+            }
+        }
 
         return $project;
     }

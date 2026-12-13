@@ -79,6 +79,16 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type ProjectCheckoutCardData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: string | null,
+};
 export type ProjectCheckoutResource = {
 readonly id: string,
 readonly projectId: string,

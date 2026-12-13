@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -66,20 +63,5 @@ trait ProjectCheckoutsOfOperationApi
     public function countCheckoutsOfOperation(string $operationId): int
     {
         return $this->checkoutsOfOperation($operationId)->count();
-    }
-
-    /**
-     * Creates a checkouts of operation of the record, with the record as its parent.
-     *
-     * @return ProjectCheckout
-     */
-    public function createCheckoutsOfOperation(
-        string $actorId,
-        ProjectStorage $storage,
-        ProjectStorage $source,
-        FolderMode $mode,
-        StorageOperation $operation,
-    ): ProjectCheckout {
-        return ProjectCheckout::create($this, $actorId, $storage, $source, $mode, $operation);
     }
 }

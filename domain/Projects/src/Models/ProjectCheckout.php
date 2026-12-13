@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
-use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
+use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -35,7 +36,7 @@ use Override;
  * @property string $branch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $root
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -44,7 +45,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('project_checkouts')]
-final class ProjectCheckout extends ChildModel
+final class ProjectCheckout extends RootModel
 {
     /**
      * @return array<string, mixed>
@@ -61,10 +62,12 @@ final class ProjectCheckout extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its project, being prepared by the operation, in the storage made from the source.
+     * The actor's checkout of the project, in the storage its preparing operation works on, made from the source.
      */
-    public static function create(Project $project, string $actorId, ProjectStorage $storage, ProjectStorage $source, FolderMode $mode, StorageOperation $operation): self
+    public static function create(Project $project, string $actorId, FolderMode $mode, ProjectStorage $source, StorageOperation $operation): self
     {
+        $storage = $project->getStorage($operation->storage_id);
+
         $checkout = new self();
 
         $checkout->project_id = $project->id;
@@ -79,6 +82,8 @@ final class ProjectCheckout extends ChildModel
         $checkout->branch = '';
 
         $checkout->save();
+
+        $checkout->raise(new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $actorId));
 
         return $checkout;
     }
@@ -154,10 +159,11 @@ final class ProjectCheckout extends ChildModel
     // ----------[ Relations ]----------
 
     /**
+     * The project the checkout is a folder of.
+     *
      * @return BelongsTo<Project, $this>
      */
-    #[Override]
-    public function root(): BelongsTo
+    public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
     }

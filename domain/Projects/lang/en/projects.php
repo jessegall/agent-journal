@@ -3,6 +3,16 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Checkout Card ]----------
+
+    'checkout_card.label' => 'Folder in :name',
+    'checkout_card.mode.project_folder' => 'Project folder',
+    'checkout_card.mode.separate_copy' => 'Separate copy',
+    'checkout_card.status.ended' => 'Ended',
+    'checkout_card.status.failed' => 'Could not be prepared',
+    'checkout_card.status.preparing' => 'Preparing',
+    'checkout_card.status.ready' => 'Ready',
+
     // ----------[ Card ]----------
 
     'card.from_project.badge' => 'Project',

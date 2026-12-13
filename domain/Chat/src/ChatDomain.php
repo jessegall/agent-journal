@@ -70,6 +70,7 @@ use Domain\Chat\Listeners\DockCreatedQuestion;
 use Domain\Chat\Listeners\DockPlan;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\DockProject;
+use Domain\Chat\Listeners\DockProjectCheckout;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -96,6 +97,7 @@ use Domain\Documents\Events\DocumentDeleted;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\ProjectsDomain;
@@ -234,6 +236,9 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             ProjectCreated::class => [
                 DockProject::class,
+            ],
+            ProjectCheckoutCreated::class => [
+                DockProjectCheckout::class,
             ],
             ProjectDeleted::class => [
                 CloseProjectDock::class,

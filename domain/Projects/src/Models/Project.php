@@ -34,7 +34,6 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
-use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectStorageUpdated;
@@ -316,25 +315,15 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Gives the actor the project's own folder or a separate copy in a volume of its own, written down with the work that
-     * prepares it, and ends the checkout the actor had; a separate copy keeps the room it needs on a disk with that space.
+     * The work that prepares the actor's checkout: on the project's own folder, refused while another actor writes in it,
+     * or on a separate copy in a new volume that keeps the room it needs on a disk with that space.
      */
-    public function createCheckoutFor(string $actorId, FolderMode $mode, string $installationId, DiskSpace $space, int $neededBytes): ProjectCheckout
+    public function prepareCheckoutFor(string $actorId, FolderMode $mode, ProjectStorage $source, string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
     {
-        $source = $this->firstReadySource()->getOrThrow(ProjectRefused::sourceUnreachable());
-
-        foreach ($this->getActiveCheckoutsOf($actorId) as $checkout) {
-            $checkout->end($this);
-        }
-
-        $checkout = match ($mode) {
+        return match ($mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actorId, $source),
-            FolderMode::SeparateCopy => $this->copyCheckoutFor($actorId, $source, $installationId, $space, $neededBytes),
+            FolderMode::SeparateCopy => $this->copyCheckoutFor($installationId, $space, $neededBytes),
         };
-
-        $this->raise(new ProjectCheckoutCreated($this->id, $this->number, $checkout->id));
-
-        return $checkout;
     }
 
     /**
@@ -422,12 +411,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         if ($isMoved) {
             $this->getStorage($operation->storage_id)->becomeVolume($this);
-        }
-
-        if ($data->status === StorageOperationStatus::Failed) {
-            foreach ($this->getCheckoutsOfOperation($operationId) as $checkout) {
-                $checkout->fail($this);
-            }
         }
 
         $isRemoval = $data->status === StorageOperationStatus::Done && $operation->type->removesStorage();
@@ -563,6 +546,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The folder a checkout is made from, refused when the agents reach none.
+     */
+    public function assertCheckoutSource(): ProjectStorage
+    {
+        return $this->firstReadySource()->getOrThrow(ProjectRefused::sourceUnreachable());
+    }
+
+    /**
      * Refuses the source itself while another actor writes in it.
      */
     private function assertNoConcurrentWriterIn(ProjectStorage $source, string $actorId): void
@@ -628,19 +619,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkout of the source itself, refused while another actor writes in it.
      */
-    private function folderCheckoutFor(string $actorId, ProjectStorage $source): ProjectCheckout
+    private function folderCheckoutFor(string $actorId, ProjectStorage $source): StorageOperation
     {
         $this->assertNoConcurrentWriterIn($source, $actorId);
 
-        $operation = $this->createOperation($source, StorageOperationType::PrepareCheckout, 0);
-
-        return $this->createCheckout($actorId, $source, $source, FolderMode::ProjectFolder, $operation);
+        return $this->createOperation($source, StorageOperationType::PrepareCheckout, 0);
     }
 
     /**
      * The checkout of a separate copy of the source, in a new volume.
      */
-    private function copyCheckoutFor(string $actorId, ProjectStorage $source, string $installationId, DiskSpace $space, int $neededBytes): ProjectCheckout
+    private function copyCheckoutFor(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
     {
         self::assertCapacityFor($space, $neededBytes);
 
@@ -648,9 +637,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $copy->nameVolume($this, $installationId, VolumePurpose::SeparateCopy);
 
-        $operation = $this->createOperation($copy, StorageOperationType::PrepareCheckout, $neededBytes);
-
-        return $this->createCheckout($actorId, $copy, $source, FolderMode::SeparateCopy, $operation);
+        return $this->createOperation($copy, StorageOperationType::PrepareCheckout, $neededBytes);
     }
 
     /**

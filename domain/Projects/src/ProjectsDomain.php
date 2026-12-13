@@ -40,6 +40,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\ProjectCard;
+use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -50,6 +51,7 @@ use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Override;
 
 /**
@@ -142,6 +144,7 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
     {
         return [
             'project' => Project::class,
+            'checkout' => ProjectCheckout::class,
         ];
     }
 
@@ -203,6 +206,7 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
     {
         return [
             ProjectCard::class,
+            ProjectCheckoutCard::class,
         ];
     }
 }
