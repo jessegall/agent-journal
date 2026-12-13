@@ -42,6 +42,15 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->assertNotContains('RUN', $keywords);
     }
 
+    public function test_a_script_without_a_scope_says_it_runs_for_nobody(): void
+    {
+        $script = $this->script();
+
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('compilation.scopeNotice', __('scripts.data.script_compilation.scope_notice'))
+            ->etc());
+    }
+
     public function test_the_page_sends_the_flow_of_the_compiled_script(): void
     {
         $script = $this->script();

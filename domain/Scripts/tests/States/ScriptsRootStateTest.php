@@ -11,6 +11,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -22,6 +24,8 @@ use PhpOption\None;
 #[Tests(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
     private const string SAMPLE_TASK = 'Answer it';
@@ -29,14 +33,14 @@ final class ScriptsRootStateTest extends EngineTestCase
     public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
         $user = $this->actor();
-        $agent = $this->domain(ActorsApi::class)->create();
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $agent = $this->agentActor();
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
 
-        $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
@@ -45,10 +49,10 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $agent = $this->domain(ActorsApi::class)->create();
+        $agent = $this->agentActor();
 
         foreach (HookType::cases() as $hookType) {
-            $source = "USE Journal.Agents.Hooks\nON {$hookType->name}\n  YIELD \"{$hookType->name}\"\nEND\n";
+            $source = "USE Journal.Agents.Hooks\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nON {$hookType->name}\n  YIELD \"{$hookType->name}\"\nEND\n";
             $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
 
             $this->domain(ScriptsApi::class)->create($data);
@@ -56,17 +60,16 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         foreach (HookType::cases() as $hookType) {
             $call = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
-            $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
+            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
             $this->assertSame($hookType->name, $response->context, $hookType->name);
         }
     }
 
-    public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent(): void
+    public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent_whoever_wrote_it(): void
     {
         $user = $this->actor();
-        $agentId = $this->domain(ActorsApi::class)->create()->id;
-        $agent = $this->domain(ActorsApi::class)->findOrFail($agentId);
+        $agent = $this->agentActor();
 
         $this->createTaskScript();
 
@@ -75,9 +78,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             $agent,
         ]);
 
-        $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
+        $data = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
-        $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_TASK, 'actor_id' => $agent->id]);
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
+
+        $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_TASK, 'actor_id' => $agent->getKey()]);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void
@@ -95,12 +100,67 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertDatabaseMissing('tasks', ['title' => self::SAMPLE_TASK]);
     }
 
+    public function test_a_script_without_a_scope_runs_for_nobody(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Nobody', 'source' => $source]));
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+    }
+
+    public function test_a_local_scope_lets_one_handler_run_where_the_script_names_none(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\nON PromptSubmitted\n  LOCAL SCOPE Agent\n  YIELD \"Read the diff.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Local', 'source' => $source]));
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+    }
+
+    public function test_a_handler_reads_the_actor_it_runs_for(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type == \"Journal.Actors.Scope.Agent\" AND actor.id == \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Actor', 'source' => $source]));
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+    }
+
+    /**
+     * The actor of a new agent, which scripts in the agent scope run for.
+     */
+    private function agentActor(): Actor
+    {
+        $agent = $this->agentOn($this->codexAccount('Scripts'));
+
+        return $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+    }
+
     /**
      * Saves a script that creates a task named after every message written in a chat of its agent.
      */
     private function createTaskScript(): void
     {
-        $source = "USE Journal.Inboxes.Events\n\nON MessageCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: event.body, brief: \"From a script.\")\nEND\n";
+        $source = "USE Journal.Inboxes.Events\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: event.body, brief: \"From a script.\")\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Note each message',

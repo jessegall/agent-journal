@@ -26,7 +26,7 @@ interface ScriptTrigger
     public function source(): string|HookType;
 
     /**
-     * The types of actor it happens for, by their keys, such as agent.
+     * The types of actor it happens for, by the keys of their recipients, such as Agent.
      *
      * @return list<string>
      */

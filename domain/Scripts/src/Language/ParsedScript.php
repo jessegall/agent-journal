@@ -4,20 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
+use Domain\Scripts\Nodes\GlobalScopeNode;
+use Domain\Scripts\Nodes\LocalScopeNode;
 use PhpOption\Option;
 
 /**
- * A script read into its handlers, with the resolver of the names it writes.
+ * A script read into its handlers and the lines at its top, with the resolver of the names it writes.
  */
 final readonly class ParsedScript
 {
     /**
      * @param  list<HandlerNode>  $handlers
+     * @param  list<ScriptNode>  $lines
      */
-    public function __construct(public array $handlers, public ScriptNameResolver $names) {}
+    public function __construct(public array $handlers, public ScriptNameResolver $names, public array $lines) {}
 
     /**
      * The handlers that wait for the source, in the order they were written.
@@ -41,5 +46,49 @@ final readonly class ParsedScript
         $handler = Option::fromValue($this->handlersOf($source)[0] ?? null);
 
         return $handler->flatMap(static fn (HandlerNode $found): Option => $found->trigger);
+    }
+
+    /**
+     * Every GLOBAL SCOPE of the script, in their order.
+     *
+     * @return list<GlobalScopeNode>
+     */
+    public function globalScopes(): array
+    {
+        $scopes = array_filter($this->lines, static fn (ScriptNode $line): bool => $line instanceof GlobalScopeNode);
+
+        return array_values($scopes);
+    }
+
+    /**
+     * The scope the handler names with LOCAL SCOPE, else the one of the script; none when neither names one.
+     *
+     * @return Option<string>
+     */
+    public function scopeNameOf(HandlerNode $handler): Option
+    {
+        $local = array_find($handler->statements, static fn (ScriptNode $statement): bool => $statement instanceof LocalScopeNode);
+        $global = $this->globalScopes()[0] ?? null;
+        $chosen = $local ?? $global;
+
+        return Option::fromValue($chosen)->map(static fn (LocalScopeNode|GlobalScopeNode $scope): string => $scope->scope);
+    }
+
+    /**
+     * The scope the handler runs in; none when it names none or one the journal does not have.
+     *
+     * @return Option<RegisteredScope>
+     */
+    public function scopeOf(HandlerNode $handler): Option
+    {
+        return $this->scopeNameOf($handler)->flatMap($this->names->scopeOf(...));
+    }
+
+    /**
+     * Whether a handler runs for nobody, as neither it nor the script names a scope.
+     */
+    public function hasHandlerWithoutScope(): bool
+    {
+        return array_any($this->handlers, fn (HandlerNode $handler): bool => $this->scopeNameOf($handler)->isEmpty());
     }
 }

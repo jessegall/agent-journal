@@ -5,19 +5,33 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
+use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use PhpOption\Option;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an agent, but nothing it gives is carried out.
  */
 final readonly class ScriptTester
 {
-    public function __construct(private ScriptRunner $runner) {}
+    /**
+     * The key of the scope a test runs a script in.
+     */
+    private const string AGENT_SCOPE = 'Agent';
+
+    /**
+     * The id of the agent a test runs a script as, which no actor has.
+     */
+    private const string TEST_AGENT_ID = 'test';
+
+    public function __construct(private ScriptRunner $runner, private ScriptRegistry $registry) {}
 
     /**
      * What the script did in each case, in their order.
@@ -90,9 +104,16 @@ final readonly class ScriptTester
     private function givenFor(ParsedScript $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array
     {
         $values = $trigger->trigger->values()::from($case->hookCall());
+        $handlers = $script->handlersOf($trigger->trigger->source());
+
+        $objects = [
+            'hook' => $values,
+            'actor' => $this->testAgent(),
+        ];
+
         $given = [];
 
-        foreach ($this->runner->run($script, $trigger->trigger->source(), ['hook' => $values]) as $line => $value) {
+        foreach ($this->runner->run($handlers, $objects) as $line => $value) {
             $given[] = [
                 'line' => $line,
                 'value' => $value,
@@ -100,6 +121,21 @@ final readonly class ScriptTester
         }
 
         return $given;
+    }
+
+    /**
+     * The agent a test runs a script as, of the scope that names agents.
+     */
+    private function testAgent(): ActorPayload
+    {
+        $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === self::AGENT_SCOPE);
+        $type = Option::fromValue($scope)->map(static fn (RegisteredScope $found): string => $found->name())->getOrElse(self::AGENT_SCOPE);
+
+        return ActorPayload::from([
+            'id' => self::TEST_AGENT_ID,
+            'name' => __('scripts.language.script_tester.test_agent'),
+            'type' => $type,
+        ]);
     }
 
     /**

@@ -116,6 +116,7 @@ final class ScriptParserTest extends EngineTestCase
     public function test_a_short_name_without_its_use_says_which_use_to_add(): void
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON MessageCreated\nEND"));
+
         $expected = __('scripts.language.script_name_resolver.problem_with.add_use', [
             'name' => 'MessageCreated',
             'group' => 'Journal.Inboxes.Events',
@@ -129,6 +130,23 @@ final class ScriptParserTest extends EngineTestCase
         $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\nON MessageCreated\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $expected = __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => 'MessageCreated']);
+
+        $this->assertSame([$expected], array_column($problems, 'reason'));
+    }
+
+    public function test_a_script_has_one_global_scope(): void
+    {
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+        $this->assertSame([2], array_column($problems, 'scriptLine'));
+    }
+
+    public function test_an_unknown_scope_is_refused_on_the_line_of_its_handler(): void
+    {
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+        $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', ['name' => 'Journal.Actors.Scope.Nobody']);
 
         $this->assertSame([$expected], array_column($problems, 'reason'));
     }

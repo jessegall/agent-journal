@@ -5,20 +5,26 @@ declare(strict_types=1);
 namespace Domain\Scripts\States;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\Contracts\ScriptRecipient;
+use App\Engine\Scripting\RegisteredScope;
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Scripts\Dtos\ActorPayload;
+use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 use Override;
+use PhpOption\Option;
 
 /**
  * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
@@ -27,7 +33,11 @@ use Override;
 #[State(Actor::class, 'scripts.root', isRoot: true)]
 final class ScriptsRootState extends ActorState implements AnyEventReceiver
 {
-    public function __construct(private readonly ScriptRunner $runner, private readonly ActorResolver $actors) {}
+    public function __construct(
+        private readonly ScriptRunner $runner,
+        private readonly ActorResolver $actors,
+        private readonly ScriptRegistry $registry,
+    ) {}
 
     // ----------[ Hooks ]----------
 
@@ -123,7 +133,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     /**
-     * Runs every saved script that waits for the source, with the values its trigger gives this actor; a script that
+     * Runs every saved script that waits for the source, for this actor when it is in the handler's scope; a script that
      * does not wait for it reads nothing.
      *
      * @return iterable<mixed>
@@ -132,24 +142,81 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     {
         foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
             $parsed = ScriptParser::parse($script->source);
+            $handlers = $parsed->handlersOf($source);
 
-            foreach ($parsed->triggerOf($source) as $trigger) {
-                yield from $this->runWithValues($parsed, $trigger, $occurrence);
+            if ($handlers !== []) {
+                yield from $this->runForActor($script, $parsed, $handlers, $occurrence);
             }
         }
     }
 
     /**
-     * Runs the script's handlers of the trigger when it gives this actor values.
+     * Runs the handlers whose scope holds this actor, with the values their trigger gives it.
      *
+     * @param  list<HandlerNode>  $handlers
      * @return iterable<mixed>
      */
-    private function runWithValues(ParsedScript $parsed, RegisteredTrigger $trigger, object $occurrence): iterable
+    private function runForActor(Script $script, ParsedScript $parsed, array $handlers, object $occurrence): iterable
     {
         $actor = $this->actors->actorOf($this->actorId);
+        $type = $this->typeOf($actor);
+        $chosen = array_values(array_filter($handlers, fn (HandlerNode $handler): bool => $this->runsFor($parsed, $handler, $actor, $script, $type)));
 
-        foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
-            yield from $this->runner->run($parsed, $trigger->trigger->source(), [$trigger->valuesName() => $values]);
+        foreach ($type as $scope) {
+            foreach (array_slice($chosen, 0, 1) as $first) {
+                $trigger = $first->trigger->get();
+
+                $payload = ActorPayload::from([
+                    'id' => $actor->getKey(),
+                    'name' => $actor->name(),
+                    'type' => $scope->name(),
+                ]);
+
+                foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
+                    yield from $this->runner->run($chosen, [$trigger->valuesName() => $values, 'actor' => $payload]);
+                }
+            }
         }
+    }
+
+    /**
+     * Whether the handler runs for the actor: its scope holds the actor, and its trigger happens for the actor's type.
+     *
+     * @param  Option<RegisteredScope>  $type
+     * @return bool
+     */
+    private function runsFor(ParsedScript $parsed, HandlerNode $handler, Contracts\Actor $actor, Script $script, Option $type): bool
+    {
+        $isInScope = $parsed->scopeOf($handler)->filter(static fn (RegisteredScope $scope): bool => $scope->scope->includes($actor, $script->actor_id))->isDefined();
+        $typeKey = $type->map(static fn (RegisteredScope $scope): string => $scope->key())->getOrElse('');
+        $recipients = $handler->trigger->get()->trigger->recipients();
+
+        return $isInScope && in_array($typeKey, $recipients, true);
+    }
+
+    /**
+     * The scope that names the actor's type, such as Journal.Actors.Scope.Agent; none for an actor of no type a script
+     * runs for.
+     *
+     * @return Option<RegisteredScope>
+     */
+    private function typeOf(Contracts\Actor $actor): Option
+    {
+        $recipient = array_find($this->registry->recipients(), static fn (ScriptRecipient $found): bool => $found->includes($actor));
+        $key = Option::fromValue($recipient)->map(static fn (ScriptRecipient $found): string => $found::key());
+
+        return $key->flatMap($this->scopeOfKey(...));
+    }
+
+    /**
+     * The scope of the key; none when no domain adds it.
+     *
+     * @return Option<RegisteredScope>
+     */
+    private function scopeOfKey(string $key): Option
+    {
+        $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === $key);
+
+        return Option::fromValue($scope);
     }
 }

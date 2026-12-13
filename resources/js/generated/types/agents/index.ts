@@ -171,13 +171,30 @@ readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };
+export type PromptPayload = {
+readonly event: string,
+readonly prompt: string,
+};
+export type SessionPayload = {
+readonly event: string,
+};
 export type StartAgentWaitData = {
 readonly command: string,
 readonly title: string,
 };
+export type StopPayload = {
+readonly event: string,
+readonly closingWords: string,
+readonly isAfterRefusedStop: boolean,
+};
 export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,
+};
+export type ToolPayload = {
+readonly event: string,
+readonly tool: string,
+readonly command: string,
 };
 export type UpdateAgentData = {
 readonly name?: string,

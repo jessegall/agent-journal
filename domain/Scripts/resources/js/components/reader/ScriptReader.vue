@@ -302,6 +302,9 @@ function writeExample(): void {
                         </SecondaryButton>
                     </ScriptNotice>
                 </template>
+                <template v-if="compilation.scopeNotice">
+                    <ScriptNotice :text="compilation.scopeNotice" data-script-scope-notice />
+                </template>
                 <template v-if="taken">
                     <ScriptNotice :text="takenLines" data-script-taken>
                         <SecondaryButton size="small" data-script-undo @click="undoTaken">

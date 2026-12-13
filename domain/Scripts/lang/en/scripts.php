@@ -3,8 +3,20 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Data ]----------
+
+    'data.script_compilation.scope_notice' => 'No actors chosen yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run this script for every agent.',
+
+    // ----------[ Dtos ]----------
+
+    'dtos.actor_payload.id' => 'The id of the actor the handler runs for.',
+    'dtos.actor_payload.name' => 'The name it goes by.',
+    'dtos.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
+
     // ----------[ Keywords ]----------
 
+    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
+    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, first in a handler, says whom that handler runs for instead.',
     'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
     'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
     'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
@@ -14,8 +26,12 @@ return [
 
     // ----------[ Language ]----------
 
+    'language.grammar.parse_cursor.expect_words.reason' => 'Expected :words.',
+    'language.script_name_resolver.problem_with.unknown_scope' => 'No scope is named :name.',
+    'language.script_tester.test_agent' => 'Test agent',
+    'language.validator.second_global_scope' => 'A script has one GLOBAL SCOPE. Use LOCAL SCOPE in a handler for another one.',
+    'language.validator.trigger_outside_scope' => ':trigger never happens for the actors of :scope.',
     'language.grammar.parsers.statement.top_level' => ':words stands only at the top of a script, outside every handler.',
-    'language.grammar.parsers.use_parser.takes_group' => 'USE takes the name of a group, such as Journal.Agents.Hooks.',
     'language.guide.trigger_line' => '- :name: :values',
     'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
     'language.script_name_resolver.problem_with.two_groups' => ':name stands in two groups you use. Write it out in full.',
@@ -41,7 +57,7 @@ return [
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nON PromptSubmitted\n  IF hook.prompt == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a value. There is no operator for a part of a text.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
+    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a value. There is no operator for a part of a text.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.command.refuse' => 'No command :class exists.',
 

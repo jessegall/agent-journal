@@ -66,7 +66,7 @@ final class ScriptRunnerTest extends EngineTestCase
     private function runScript(HookType $hookType, array $hook): array
     {
         $script = ScriptParser::parse(self::SOURCE);
-        $yields = new ScriptRunner()->run($script, $hookType, ['hook' => $hook]);
+        $yields = new ScriptRunner()->run($script->handlersOf($hookType), ['hook' => $hook]);
 
         return [
             ...$yields,

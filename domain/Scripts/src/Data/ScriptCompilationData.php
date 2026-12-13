@@ -9,6 +9,7 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,12 +22,14 @@ final class ScriptCompilationData extends JournalData
     /**
      * @param  list<ScriptProblemData>  $problems
      * @param  list<ScriptFlowData>  $flows
+     * @param  string|Optional  $scopeNotice  what the page says when a handler runs for nobody
      */
     public function __construct(
         #[DataCollectionOf(ScriptProblemData::class)]
         public readonly array $problems,
         #[DataCollectionOf(ScriptFlowData::class)]
         public readonly array $flows,
+        public readonly string|Optional $scopeNotice = new Optional(),
     ) {}
 
     /**
@@ -42,7 +45,15 @@ final class ScriptCompilationData extends JournalData
 
         $problems = array_map(self::problemOf(...), ScriptValidator::problemsOf($parsed));
 
-        return self::from(['problems' => $problems, 'flows' => $parsed->handlers]);
+        if (! $parsed->hasHandlerWithoutScope()) {
+            return self::from(['problems' => $problems, 'flows' => $parsed->handlers]);
+        }
+
+        return self::from([
+            'problems' => $problems,
+            'flows' => $parsed->handlers,
+            'scopeNotice' => __('scripts.data.script_compilation.scope_notice'),
+        ]);
     }
 
     /**

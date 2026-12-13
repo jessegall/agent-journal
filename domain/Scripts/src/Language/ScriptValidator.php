@@ -19,6 +19,20 @@ use Override;
 final class ScriptValidator implements ScriptValidation
 {
     /**
+     * The name a script reads the actor of a handler by.
+     */
+    private const string ACTOR = 'actor';
+
+    /**
+     * The values of the actor a handler runs for.
+     */
+    private const array ACTOR_VALUES = [
+        'id',
+        'name',
+        'type',
+    ];
+
+    /**
      * @var list<ScriptSyntaxError>
      */
     private array $problems = [];
@@ -50,8 +64,12 @@ final class ScriptValidator implements ScriptValidation
             $validator->refuse($use->line, __('scripts.language.validator.unknown_use', ['group' => $use->group]));
         }
 
+        foreach (array_slice($script->globalScopes(), 1) as $scope) {
+            $validator->refuse($scope->line, __('scripts.language.validator.second_global_scope'));
+        }
+
         foreach ($script->handlers as $handler) {
-            $validator->validateHandler($handler, $script->names);
+            $validator->validateHandler($handler, $script);
         }
 
         return $validator->problems;
@@ -73,24 +91,48 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function field(array $path, int $line): void
     {
-        $isForeignValues = $path[0] !== $this->valuesName;
+        $known = [
+            $this->valuesName => $this->valueNames,
+            self::ACTOR => self::ACTOR_VALUES,
+        ];
 
-        if ($isForeignValues) {
-            $this->refuse($line, __('scripts.language.validator.field.refuse', [
-                'path' => $path[0],
-                'values' => $this->valuesName,
-            ]));
+        $valueNames = $known[$path[0]] ?? null;
+
+        if ($valueNames === null) {
+            $this->refuseForeignValues($path[0], $line);
 
             return;
         }
 
+        $this->validateValueName($path, $valueNames, $line);
+    }
+
+    /**
+     * Adds a problem for values the handler does not read, such as event in a hook handler.
+     */
+    private function refuseForeignValues(string $valuesName, int $line): void
+    {
+        $this->refuse($line, __('scripts.language.validator.field.refuse', [
+            'path' => $valuesName,
+            'values' => $this->valuesName,
+        ]));
+    }
+
+    /**
+     * Adds a problem unless the path names one of the values.
+     *
+     * @param  non-empty-list<string>  $path
+     * @param  list<string>  $valueNames
+     */
+    private function validateValueName(array $path, array $valueNames, int $line): void
+    {
         $names = array_slice($path, 1, 1);
-        $isKnownValue = array_intersect($names, $this->valueNames) !== [];
+        $isKnownValue = array_intersect($names, $valueNames) !== [];
 
         if (! $isKnownValue) {
             $this->refuse($line, __('scripts.language.validator.field.unknown_value', [
-                'values' => $this->valuesName,
-                'name' => implode('', $names),
+                'values' => $path[0],
+                'name' => $path[1] ?? $path[0],
             ]));
         }
     }
@@ -116,13 +158,17 @@ final class ScriptValidator implements ScriptValidation
     }
 
     /**
-     * Adds a problem when the script does not know the handler's trigger, and validates its statements against the
-     * values of that trigger.
+     * Adds a problem for a trigger or scope the script does not have, or a trigger that never happens in the scope, and
+     * validates the statements against the values of the trigger.
      */
-    private function validateHandler(HandlerNode $handler, ScriptNameResolver $names): void
+    private function validateHandler(HandlerNode $handler, ParsedScript $script): void
     {
+        foreach ($script->scopeNameOf($handler) as $scopeName) {
+            $this->validateScope($handler, $script, $scopeName);
+        }
+
         if ($handler->trigger->isEmpty()) {
-            $this->refuse($handler->line, $names->problemWith($handler->triggerName));
+            $this->refuse($handler->line, $script->names->triggerProblemWith($handler->triggerName));
 
             return;
         }
@@ -133,6 +179,31 @@ final class ScriptValidator implements ScriptValidation
         $this->valueNames = self::valueNamesOf($trigger);
 
         $handler->validate($this);
+    }
+
+    /**
+     * Adds a problem for a scope the journal does not have, or one the handler's trigger never happens in.
+     */
+    private function validateScope(HandlerNode $handler, ParsedScript $script, string $scopeName): void
+    {
+        $scope = $script->names->scopeOf($scopeName);
+
+        if ($scope->isEmpty()) {
+            $this->refuse($handler->line, $script->names->scopeProblemWith($scopeName));
+
+            return;
+        }
+
+        foreach ($handler->trigger as $trigger) {
+            $sharedTypes = array_intersect($scope->get()->scope->recipients(), $trigger->trigger->recipients());
+
+            if ($sharedTypes === []) {
+                $this->refuse($handler->line, __('scripts.language.validator.trigger_outside_scope', [
+                    'trigger' => $handler->triggerName,
+                    'scope' => $scopeName,
+                ]));
+            }
+        }
     }
 
     /**

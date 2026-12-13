@@ -42,8 +42,8 @@ final readonly class MessageReadTrigger implements ScriptTrigger
     public function recipients(): array
     {
         return [
-            'agent',
-            'user',
+            'Agent',
+            'User',
         ];
     }
 

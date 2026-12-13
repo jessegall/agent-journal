@@ -6,7 +6,7 @@ namespace Domain\Scripts\Language\Grammar;
 
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\ScriptRegistry;
-use Domain\Scripts\Keywords\UseKeyword;
+use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
@@ -14,7 +14,6 @@ use Domain\Scripts\Language\Grammar\Parsers\ConditionParser;
 use Domain\Scripts\Language\Grammar\Parsers\HandlerParser;
 use Domain\Scripts\Language\Grammar\Parsers\OperandParser;
 use Domain\Scripts\Language\Grammar\Parsers\StatementParser;
-use Domain\Scripts\Language\Grammar\Parsers\UseParser;
 use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\ParsedScript;
@@ -29,8 +28,6 @@ final readonly class ScriptParser
 {
     private HandlerParser $handlers;
 
-    private UseParser $uses;
-
     private StatementParser $statements;
 
     private ConditionParser $conditions;
@@ -40,7 +37,6 @@ final readonly class ScriptParser
     private function __construct(private ScriptRegistry $registry)
     {
         $this->handlers = new HandlerParser();
-        $this->uses = new UseParser();
         $this->statements = new StatementParser($registry);
         $this->conditions = new ConditionParser();
         $this->operands = new OperandParser();
@@ -89,30 +85,30 @@ final readonly class ScriptParser
     }
 
     /**
-     * Parses every USE and handler of the script, then finds the trigger each handler names.
+     * Parses every line at the top of the script and every handler, then finds the trigger each handler names.
      */
     private function script(ScriptSource $source): ParsedScript
     {
         $tokens = new ScriptLexer()->lex($source);
         $cursor = new ParseCursor($this, $source, $tokens);
-        $uses = [];
+        $lines = [];
         $handlers = [];
 
         $cursor->skipLineBreaks();
 
         while (! $cursor->isAtEnd()) {
-            if ($cursor->isAt(UseKeyword::words())) {
-                $uses[] = $this->uses->parse($cursor);
-            } else {
+            if ($cursor->isAt(OnKeyword::words())) {
                 $handlers[] = $this->handlers->parse($cursor);
+            } else {
+                $lines[] = $this->statements->parseTopLevel($cursor);
             }
 
             $cursor->skipLineBreaks();
         }
 
-        $names = new ScriptNameResolver($uses, $this->registry->triggers());
+        $names = new ScriptNameResolver($lines, $this->registry->triggers(), $this->registry->scopes());
         $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);
 
-        return new ParsedScript($resolved, $names);
+        return new ParsedScript($resolved, $names, $lines);
     }
 }

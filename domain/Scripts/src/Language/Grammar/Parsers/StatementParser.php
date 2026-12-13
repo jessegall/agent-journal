@@ -23,35 +23,58 @@ final readonly class StatementParser
     }
 
     /**
-     * Parses the statement at the cursor.
+     * Parses the statement at the cursor, refusing a word that stands only at the top of a script.
      */
     public function parse(ParseCursor $cursor): ScriptNode
     {
-        $position = $cursor->here();
         $keyword = $this->keywordAt($cursor);
 
-        $cursor->next();
+        if ($keyword->syntax()->isTopLevel) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', ['words' => $keyword::words()]));
+        }
+
+        return $this->nodeOf($keyword, $cursor);
+    }
+
+    /**
+     * Parses the line at the top of a script, such as USE, refusing a word that stands inside a handler.
+     */
+    public function parseTopLevel(ParseCursor $cursor): ScriptNode
+    {
+        $keyword = $this->keywordAt($cursor);
+
+        if (! $keyword->syntax()->isTopLevel) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.handler.begins_with_on'));
+        }
+
+        return $this->nodeOf($keyword, $cursor);
+    }
+
+    /**
+     * The node of the keyword at the cursor, with the values its syntax reads.
+     */
+    private function nodeOf(ScriptKeyword $keyword, ParseCursor $cursor): ScriptNode
+    {
+        $position = $cursor->here();
+
+        $cursor->expectWords($keyword::words());
 
         $values = $this->valuesOf($keyword, $cursor, $position);
-
         $node = $keyword->node();
 
         return new $node(...$values, line: $position->line);
     }
 
     /**
-     * The keyword of the word at the cursor, refusing a word no domain adds and one that stands only at the top of a script.
+     * The keyword whose words stand at the cursor, the one of most words when several do; refused when none does.
      */
     private function keywordAt(ParseCursor $cursor): ScriptKeyword
     {
-        $refusal = __('scripts.language.grammar.parsers.statement.parse.refuse');
-        $keyword = $this->keywords->keywordOf($cursor->text())->getOrCall(static fn (): never => $cursor->refuse($refusal));
+        $matching = array_filter($this->keywords->keywords(), static fn (ScriptKeyword $keyword): bool => $cursor->isAtWords($keyword::words()));
 
-        if ($keyword->syntax()->isTopLevel) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', ['words' => $keyword::words()]));
-        }
+        usort($matching, static fn (ScriptKeyword $first, ScriptKeyword $second): int => strlen($second::words()) <=> strlen($first::words()));
 
-        return $keyword;
+        return $matching[0] ?? $cursor->refuse(__('scripts.language.grammar.parsers.statement.parse.refuse'));
     }
 
     /**

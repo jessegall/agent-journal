@@ -77,6 +77,13 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type MessageCreatedPayload = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly number: number,
+readonly authorId: string,
+readonly body: string,
+};
 export type MessageReactionData = {
 readonly reaction: Reaction,
 };
@@ -85,6 +92,12 @@ readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
 readonly reaction: Reaction,
+};
+export type MessageReadPayload = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly number: number,
+readonly readerId: string,
 };
 export type MessageReaderResource = {
 readonly id: string,

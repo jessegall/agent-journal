@@ -22,7 +22,7 @@ abstract readonly class HookTrigger implements ScriptTrigger
     public function recipients(): array
     {
         return [
-            'agent',
+            'Agent',
         ];
     }
 

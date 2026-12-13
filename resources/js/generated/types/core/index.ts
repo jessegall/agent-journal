@@ -1052,6 +1052,7 @@ readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
+export type SyntaxPieceType = 'text' | 'condition' | 'name' | 'arguments' | 'else';
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,

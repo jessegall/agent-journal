@@ -20,7 +20,9 @@ use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Keywords\DispatchKeyword;
+use Domain\Scripts\Keywords\GlobalScopeKeyword;
 use Domain\Scripts\Keywords\IfKeyword;
+use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Keywords\RequireKeyword;
 use Domain\Scripts\Keywords\UseKeyword;
@@ -147,6 +149,8 @@ final readonly class ScriptsDomain implements Domain, ScriptKeywordProvider
     {
         return [
             UseKeyword::class,
+            GlobalScopeKeyword::class,
+            LocalScopeKeyword::class,
             OnKeyword::class,
             IfKeyword::class,
             YieldKeyword::class,

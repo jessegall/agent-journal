@@ -227,6 +227,27 @@ final class ParseCursor extends TokenCursor
     }
 
     /**
+     * Whether the next tokens are the words, such as GLOBAL SCOPE.
+     */
+    public function isAtWords(string $words): bool
+    {
+        $expected = explode(' ', $words);
+        $texts = array_map(static fn (ScriptToken $token): string => $token->text, $this->upcoming(count($expected)));
+
+        return $texts === $expected;
+    }
+
+    /**
+     * Reads the words, one token each.
+     */
+    public function expectWords(string $words): void
+    {
+        foreach (explode(' ', $words) as $word) {
+            $this->expect($word, __('scripts.language.grammar.parse_cursor.expect_words.reason', ['words' => $words]));
+        }
+    }
+
+    /**
      * The text of the next token; empty at the end.
      */
     public function text(): string

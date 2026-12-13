@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
+use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
@@ -32,6 +33,7 @@ use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Agents\Scripting\PromptSubmittedTrigger;
 use Domain\Core\Agents\Scripting\SessionEndedTrigger;
 use Domain\Core\Agents\Scripting\SessionStartedTrigger;
@@ -49,7 +51,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -206,6 +208,14 @@ final readonly class AgentsDomain implements ContextMenuProvider, Domain, Instru
             ToolFinishedTrigger::class,
             StopRequestedTrigger::class,
             SessionEndedTrigger::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptRecipients(): array
+    {
+        return [
+            AgentRecipient::class,
         ];
     }
 }

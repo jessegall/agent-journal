@@ -1,4 +1,9 @@
 import { PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
+export type ActorPayload = {
+readonly id: string,
+readonly name: string,
+readonly type: string,
+};
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -15,6 +20,7 @@ readonly delete: PageActionData | null,
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],
 readonly flows: ScriptFlowData[],
+readonly scopeNotice?: string,
 };
 export type ScriptCompilationPage = {
 reader?: RecordReaderData,

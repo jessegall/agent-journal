@@ -8,17 +8,19 @@ use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Scripting\Contracts\ScriptScopeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Actors\Scripting\AgentScope;
 use Override;
 
 /**
  * The Actors domain: who acts.
  */
-final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
+final readonly class ActorsDomain implements ActorNameSourceProvider, Domain, ScriptScopeProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -109,5 +111,13 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function scriptScopes(): array
+    {
+        return [
+            AgentScope::class,
+        ];
     }
 }

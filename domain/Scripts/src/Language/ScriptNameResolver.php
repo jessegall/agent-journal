@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Scripting\Contracts\RegisteredName;
+use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Nodes\UseNode;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * Finds the trigger a written name stands for: by its full name, or by its last part when a USE names its group.
+ * Finds the trigger or scope a written name stands for: by its full name, or by its last part when a USE names its
+ * group.
  */
 final readonly class ScriptNameResolver
 {
@@ -20,57 +24,71 @@ final readonly class ScriptNameResolver
     private const string FULL_NAME_START = 'Journal.';
 
     /**
-     * @param  list<UseNode>  $uses
-     * @param  list<RegisteredTrigger>  $triggers
+     * @var list<UseNode>
      */
-    public function __construct(public array $uses, private array $triggers) {}
+    public array $uses;
 
     /**
-     * The trigger the written name stands for; none when the script does not know it.
+     * @param  list<ScriptNode>  $lines
+     * @param  list<RegisteredTrigger>  $triggers
+     * @param  list<RegisteredScope>  $scopes
+     */
+    public function __construct(array $lines, private array $triggers, private array $scopes)
+    {
+        $uses = array_filter($lines, static fn (ScriptNode $line): bool => $line instanceof UseNode);
+
+        $this->uses = array_values($uses);
+    }
+
+    /**
+     * The trigger the written name stands for; none when the script does not name one.
      *
      * @return Option<RegisteredTrigger>
      */
     public function triggerOf(string $name): Option
     {
-        $matches = $this->matchesOf($name);
-        $match = count($matches) === 1 ? $matches[0] : null;
-
-        return Option::fromValue($match);
+        return $this->onlyMatchOf($name, $this->triggers);
     }
 
     /**
-     * Why the script does not know the written name, and what to write instead.
+     * The scope the written name stands for; none when the script does not name one.
+     *
+     * @return Option<RegisteredScope>
      */
-    public function problemWith(string $name): string
+    public function scopeOf(string $name): Option
     {
-        $matches = $this->matchesOf($name);
-
-        $isInTwoGroups = count($matches) > 1;
-
-        if ($isInTwoGroups) {
-            return __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => $name]);
-        }
-
-        $elsewhere = array_find($this->triggers, static fn (RegisteredTrigger $registered): bool => $registered->trigger::key() === $name);
-
-        if ($elsewhere === null) {
-            return __('scripts.language.script_name_resolver.problem_with.unknown', ['name' => $name]);
-        }
-
-        return __('scripts.language.script_name_resolver.problem_with.add_use', [
-            'name' => $name,
-            'group' => $elsewhere->group,
-        ]);
+        return $this->onlyMatchOf($name, $this->scopes);
     }
 
     /**
-     * The USE lines that name a group no trigger stands in.
+     * Why no trigger stands for the written name, and what to write instead.
+     */
+    public function triggerProblemWith(string $name): string
+    {
+        return $this->problemWith($name, $this->triggers, 'scripts.language.script_name_resolver.problem_with.unknown');
+    }
+
+    /**
+     * Why no scope stands for the written name, and what to write instead.
+     */
+    public function scopeProblemWith(string $name): string
+    {
+        return $this->problemWith($name, $this->scopes, 'scripts.language.script_name_resolver.problem_with.unknown_scope');
+    }
+
+    /**
+     * The USE lines that name a group nothing stands in.
      *
      * @return list<UseNode>
      */
     public function unknownUses(): array
     {
-        $groups = array_map(static fn (RegisteredTrigger $registered): string => $registered->group, $this->triggers);
+        $registered = [
+            ...$this->triggers,
+            ...$this->scopes,
+        ];
+
+        $groups = array_map(static fn (RegisteredName $found): string => $found->group(), $registered);
 
         return new Collection($this->uses)
             ->reject(static fn (UseNode $use): bool => in_array($use->group, $groups, true))
@@ -79,30 +97,75 @@ final readonly class ScriptNameResolver
     }
 
     /**
-     * The triggers the written name may stand for: the one of that full name, or those of that last part whose group a
-     * USE names.
+     * The one name of the list the written name stands for; none for no match or two.
      *
-     * @return list<RegisteredTrigger>
+     * @template T of RegisteredName
+     *
+     * @param  list<T>  $registered
+     * @return Option<T>
      */
-    private function matchesOf(string $name): array
+    private function onlyMatchOf(string $name, array $registered): Option
+    {
+        $matches = $this->matchesOf($name, $registered);
+        $match = count($matches) === 1 ? $matches[0] : null;
+
+        return Option::fromValue($match);
+    }
+
+    /**
+     * Why none of the list stands for the written name: two groups share it, a USE is missing, or nothing has it.
+     *
+     * @param  list<RegisteredName>  $registered
+     * @return string
+     */
+    private function problemWith(string $name, array $registered, string $unknownKey): string
+    {
+        $isInTwoGroups = count($this->matchesOf($name, $registered)) > 1;
+
+        if ($isInTwoGroups) {
+            return __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => $name]);
+        }
+
+        $elsewhere = array_find($registered, static fn (RegisteredName $found): bool => $found->key() === $name);
+
+        if ($elsewhere === null) {
+            return __($unknownKey, ['name' => $name]);
+        }
+
+        return __('scripts.language.script_name_resolver.problem_with.add_use', [
+            'name' => $name,
+            'group' => $elsewhere->group(),
+        ]);
+    }
+
+    /**
+     * The names of the list the written name may stand for: the one of that full name, or those of that last part whose
+     * group a USE names.
+     *
+     * @template T of RegisteredName
+     *
+     * @param  list<T>  $registered
+     * @return list<T>
+     */
+    private function matchesOf(string $name, array $registered): array
     {
         $isFullName = str_starts_with($name, self::FULL_NAME_START);
-        $matches = array_filter($this->triggers, fn (RegisteredTrigger $registered): bool => $this->isMatch($registered, $name, $isFullName));
+        $matches = array_filter($registered, fn (RegisteredName $found): bool => $this->isMatch($found, $name, $isFullName));
 
         return array_values($matches);
     }
 
     /**
-     * Whether the trigger is the one of the full name, or one of the short name whose group a USE names.
+     * Whether the registered name is the one of the full name, or one of the last part whose group a USE names.
      */
-    private function isMatch(RegisteredTrigger $registered, string $name, bool $isFullName): bool
+    private function isMatch(RegisteredName $found, string $name, bool $isFullName): bool
     {
         if ($isFullName) {
-            return $registered->name() === $name;
+            return $found->name() === $name;
         }
 
         $groups = array_map(static fn (UseNode $use): string => $use->group, $this->uses);
 
-        return $registered->trigger::key() === $name && in_array($registered->group, $groups, true);
+        return $found->key() === $name && in_array($found->group(), $groups, true);
     }
 }

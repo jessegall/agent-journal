@@ -7,6 +7,9 @@ namespace App\Engine\Scripting;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
+use App\Engine\Scripting\Contracts\ScriptRecipient;
+use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
+use App\Engine\Scripting\Contracts\ScriptScopeProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Scripting\Exceptions\ScriptKeywordRefused;
 use Illuminate\Contracts\Container\Container;
@@ -14,7 +17,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
- * Every word of the script language and every trigger the enabled domains add.
+ * Every word, trigger, scope and type of actor of the script language the enabled domains add.
  */
 final readonly class ScriptRegistry
 {
@@ -67,21 +70,90 @@ final readonly class ScriptRegistry
     }
 
     /**
+     * Every scope with the group of its domain, such as Journal.Actors.Scope.
+     *
+     * @return list<RegisteredScope>
+     */
+    public function scopes(): array
+    {
+        $scopes = [];
+
+        foreach ($this->domains->providing(ScriptScopeProvider::class) as $domain) {
+            $group = 'Journal.'.self::nameOf($domain).'.Scope';
+
+            foreach ($this->loadedOf($domain->scriptScopes()) as $scope) {
+                $scopes[] = new RegisteredScope($group, $scope);
+            }
+        }
+
+        return $scopes;
+    }
+
+    /**
+     * Every type of actor a script can run for.
+     *
+     * @return list<ScriptRecipient>
+     */
+    public function recipients(): array
+    {
+        $classes = $this->domains->classesOf(ScriptRecipientProvider::class, static fn (ScriptRecipientProvider $domain): array => $domain->scriptRecipients());
+
+        return array_map(fn (string $class): ScriptRecipient => $this->container->make($class), $classes);
+    }
+
+    /**
+     * The type of actor of the key; none when no domain adds it.
+     *
+     * @return Option<ScriptRecipient>
+     */
+    public function recipientOf(string $key): Option
+    {
+        $recipient = array_find($this->recipients(), static fn (ScriptRecipient $found): bool => $found::key() === $key);
+
+        return Option::fromValue($recipient);
+    }
+
+    /**
+     * The objects of the classes that load, made by the container.
+     *
+     * @template T of object
+     *
+     * @param  list<class-string<T>>  $classes
+     * @return list<T>
+     */
+    private function loadedOf(array $classes): array
+    {
+        $loaded = array_filter($classes, $this->domains->loads(...));
+
+        $made = array_map(fn (string $class): object => $this->container->make($class), $loaded);
+
+        /**
+         * @var list<T> $objects
+         */
+        $objects = array_values($made);
+
+        return $objects;
+    }
+
+    /**
+     * The name a domain gives the groups of its names: its class without Domain, such as Inboxes.
+     */
+    private static function nameOf(object $domain): string
+    {
+        return Str::beforeLast(class_basename($domain), 'Domain');
+    }
+
+    /**
      * The triggers one domain adds, those of a class that does not load left out.
      *
      * @return list<RegisteredTrigger>
      */
     private function triggersOf(ScriptTriggerProvider $domain): array
     {
-        $domainName = Str::beforeLast(class_basename($domain), 'Domain');
+        $domainName = self::nameOf($domain);
         $triggers = [];
 
-        foreach ($domain->scriptTriggers() as $class) {
-            if (! $this->domains->loads($class)) {
-                continue;
-            }
-
-            $trigger = $this->container->make($class);
+        foreach ($this->loadedOf($domain->scriptTriggers()) as $trigger) {
             $sort = RegisteredTrigger::isHookSource($trigger->source()) ? 'Hooks' : 'Events';
 
             $triggers[] = new RegisteredTrigger("Journal.{$domainName}.{$sort}", $trigger);

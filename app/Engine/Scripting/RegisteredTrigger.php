@@ -6,22 +6,43 @@ namespace App\Engine\Scripting;
 
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use App\Engine\States\Enums\HookType;
+use Override;
 
 /**
  * A trigger with the group its domain gives it, such as Journal.Inboxes.Events.
  */
-final readonly class RegisteredTrigger
+final readonly class RegisteredTrigger implements RegisteredName
 {
-    public function __construct(public string $group, public ScriptTrigger $trigger) {}
+    public function __construct(private string $group, public ScriptTrigger $trigger) {}
 
     /**
-     * Its full name, such as Journal.Inboxes.Events.MessageCreated.
+     * {@inheritDoc}
      */
+    #[Override]
+    public function group(): string
+    {
+        return $this->group;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return $this->trigger::key();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function name(): string
     {
-        return "{$this->group}.{$this->trigger::key()}";
+        return "{$this->group}.{$this->key()}";
     }
 
     /**

@@ -55,6 +55,16 @@ abstract class TokenCursor
     }
 
     /**
+     * The next tokens, at most the count of them, without reading them.
+     *
+     * @return list<T>
+     */
+    final public function upcoming(int $count): array
+    {
+        return array_slice($this->tokens, $this->index, $count);
+    }
+
+    /**
      * Whether there is a next token for which the question holds.
      *
      * @param  callable(T): bool  $holds

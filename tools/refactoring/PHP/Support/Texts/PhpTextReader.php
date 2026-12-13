@@ -219,6 +219,7 @@ final readonly class PhpTextReader
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => 'a query',
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => 'a pattern',
             $this->memberAround($holder) === 'rules' => 'a rule for a form',
+            $this->memberAround($holder) === 'words' => 'a word of the script language',
             in_array($callName, self::CODE_CALLS, true) => 'a value the code compares or looks up',
             preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => 'a command of the shell',
             preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => 'a name the code reads',
