@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\SwitchProjectStorage;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Models\Project;
+
+/**
+ * Makes a moved or restored volume the project's current files; the place it used before stays until it is deleted.
+ */
+final readonly class SwitchProjectStorageCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        public string $storageId,
+    ) {}
+}

@@ -132,6 +132,18 @@ final class StorageLock extends RootModel
         }
     }
 
+    /**
+     * Refuses while any agent writes in the folder, naming the first that does.
+     *
+     * @param  array<int, self>  $heldLocks
+     */
+    public static function assertNoneHeld(array $heldLocks): void
+    {
+        foreach ($heldLocks as $lock) {
+            throw ProjectRefused::folderLockedBy($lock->holder_name);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**

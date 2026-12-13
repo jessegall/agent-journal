@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 use Domain\Projects\Jobs\BackUpProjectStorage;
+use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Jobs\DeleteProjectVolume;
-use Domain\Projects\Jobs\MoveFolderIntoVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -29,6 +29,7 @@ enum StorageOperationType: string
     case Backup = 'backup';
     case Restore = 'restore';
     case Delete = 'delete';
+    case Copy = 'copy';
 
     /**
      * The job that does the work of the operation; none for one another domain does, such as filling a volume.
@@ -42,10 +43,11 @@ enum StorageOperationType: string
             self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
             self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
             self::Fill => None::create(),
-            self::MoveIntoVolume => new Some(new MoveFolderIntoVolume($projectId, $operationId)),
+            self::MoveIntoVolume => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
             self::Backup => new Some(new BackUpProjectStorage($projectId, $operationId)),
             self::Restore => new Some(new RestoreBackupIntoVolume($projectId, $operationId)),
             self::Delete => new Some(new DeleteProjectVolume($projectId, $operationId)),
+            self::Copy => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
         };
     }
 

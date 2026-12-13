@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\CopyProjectStorage;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Models\Project;
+
+/**
+ * Copies the project's current files into a new volume and compares both; the project switches to it only when asked.
+ */
+final readonly class CopyProjectStorageCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+    ) {}
+}

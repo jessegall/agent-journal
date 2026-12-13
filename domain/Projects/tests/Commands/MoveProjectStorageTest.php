@@ -12,7 +12,7 @@ use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Jobs\MoveFolderIntoVolume;
+use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
@@ -27,14 +27,14 @@ final class MoveProjectStorageTest extends EngineTestCase
 
         $project = $this->readyProject();
 
-        Bus::fake([MoveFolderIntoVolume::class]);
+        Bus::fake([CopyFilesIntoVolume::class]);
 
         $this->dispatch(new MoveProjectStorageCommand($project->id, $project->getFolderStorage()->id));
 
         $operation = $project->allOperations()->firstWhere('type', StorageOperationType::MoveIntoVolume);
 
         $this->assertGreaterThan(0, $operation->reserved_bytes);
-        Bus::assertDispatched(MoveFolderIntoVolume::class);
+        Bus::assertDispatched(CopyFilesIntoVolume::class);
     }
 
     public function test_a_folder_an_agent_writes_in_is_moved_later(): void

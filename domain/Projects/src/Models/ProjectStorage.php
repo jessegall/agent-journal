@@ -175,7 +175,9 @@ final class ProjectStorage extends ChildModel
      */
     public function startDeletion(Project $project): void
     {
-        $this->changeStatus($project, ProjectStorageStatus::Deleting);
+        $this->status = ProjectStorageStatus::Deleting;
+
+        $this->saveChange($project);
     }
 
     /**
@@ -183,15 +185,58 @@ final class ProjectStorage extends ChildModel
      */
     public function cancelDeletion(Project $project): void
     {
-        $this->changeStatus($project, ProjectStorageStatus::Ready);
+        $this->status = ProjectStorageStatus::Ready;
+
+        $this->saveChange($project);
     }
 
     /**
-     * Whether the copy or volume can be deleted: a volume in use as it is, never a connected folder.
+     * Whether the copy or volume can be deleted: a ready volume that is not the project's current files, never a connected
+     * folder.
      */
     public function isDeletable(): bool
     {
-        return $this->type === StorageType::Volume && $this->status === ProjectStorageStatus::Ready;
+        $isVolume = $this->type === StorageType::Volume && $this->status === ProjectStorageStatus::Ready;
+
+        return $isVolume && $this->purpose !== VolumePurpose::Repository;
+    }
+
+    /**
+     * The name of the storage's volume in the agents' Docker.
+     */
+    public function volumeName(string $installationId): string
+    {
+        return $this->reservation($installationId)->name();
+    }
+
+    /**
+     * Whether the project can switch to this storage: a ready volume its files were moved or restored into.
+     */
+    public function isSwitchable(): bool
+    {
+        $isMovedOrRestored = in_array($this->purpose, [VolumePurpose::Move, VolumePurpose::Restore], true);
+
+        return $isMovedOrRestored && $this->status === ProjectStorageStatus::Ready;
+    }
+
+    /**
+     * Makes the storage the project's current files.
+     */
+    public function makeCurrent(Project $project): void
+    {
+        $this->purpose = VolumePurpose::Repository;
+
+        $this->saveChange($project);
+    }
+
+    /**
+     * Keeps the storage the project used before a switch, until it is deleted or unlinked.
+     */
+    public function makePrevious(Project $project): void
+    {
+        $this->purpose = VolumePurpose::Previous;
+
+        $this->saveChange($project);
     }
 
     /**
@@ -211,7 +256,9 @@ final class ProjectStorage extends ChildModel
      */
     public function awaitAccess(Project $project): void
     {
-        $this->changeStatus($project, ProjectStorageStatus::WaitingForAccess);
+        $this->status = ProjectStorageStatus::WaitingForAccess;
+
+        $this->saveChange($project);
     }
 
     /**
@@ -244,7 +291,9 @@ final class ProjectStorage extends ChildModel
     {
         $this->volume = new Some($volume);
 
-        $this->changeStatus($project, ProjectStorageStatus::Ready);
+        $this->status = ProjectStorageStatus::Ready;
+
+        $this->saveChange($project);
     }
 
     /**
@@ -279,7 +328,9 @@ final class ProjectStorage extends ChildModel
      */
     public function markFilled(Project $project): void
     {
-        $this->changeStatus($project, ProjectStorageStatus::Ready);
+        $this->status = ProjectStorageStatus::Ready;
+
+        $this->saveChange($project);
     }
 
     // ----------[ Predicates ]----------
@@ -336,6 +387,16 @@ final class ProjectStorage extends ChildModel
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to switch the project to a storage that is not a ready moved or restored volume.
+     */
+    public function assertSwitchable(): void
+    {
+        if (! $this->isSwitchable()) {
+            throw ProjectRefused::storageNotSwitchable();
+        }
+    }
+
+    /**
      * Refuses to delete a connected folder, or a volume whose files are not ready.
      */
     public function assertDeletable(): void
@@ -368,12 +429,10 @@ final class ProjectStorage extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Sets the storage's status and raises the event for it.
+     * Saves the change of the storage and raises the event for it.
      */
-    private function changeStatus(Project $project, ProjectStorageStatus $status): void
+    private function saveChange(Project $project): void
     {
-        $this->status = $status;
-
         $this->save();
 
         $this->raise(new ProjectStorageUpdated($project->id, $project->number));

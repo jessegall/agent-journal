@@ -30,6 +30,7 @@ use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -49,6 +50,7 @@ use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
@@ -135,6 +137,8 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             UpdateProjectBackupCommand::class,
             RestoreProjectBackupCommand::class,
             DeleteProjectStorageCommand::class,
+            CopyProjectStorageCommand::class,
+            SwitchProjectStorageCommand::class,
         ];
     }
 

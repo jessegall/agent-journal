@@ -184,6 +184,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to switch a project to storage that is not a ready moved or restored volume.
+     */
+    public static function storageNotSwitchable(): self
+    {
+        return new self('project.storage_not_switchable', __('projects.refused.storage_not_switchable'));
+    }
+
+    /**
      * The refusal of a restore of a backup that cannot be opened whole.
      */
     public static function backupDamaged(): self

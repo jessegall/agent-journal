@@ -40,6 +40,7 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectStorageDeleted;
+use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageOperationCreated;
@@ -70,6 +71,8 @@ use PhpOption\Option;
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
  * @property-read ProjectStorage|null $folderStorage
+ * @property-read Collection<int, ProjectStorage> $folderStorages
+ * @property-read int|null $folder_storages_count
  * @property-read ProjectBackup|null $lastBackup
  * @property-read ProjectLink|null $link
  * @property-read Collection<int, StorageOperation> $operations
@@ -411,6 +414,66 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
+    }
+
+    /**
+     * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
+     * space; refused while an agent writes in them.
+     *
+     * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
+     * @return StorageOperation
+     */
+    public function startCopyOfSource(
+        array $heldLocks,
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+    ): StorageOperation {
+        StorageLock::assertNoneHeld($heldLocks);
+
+        $source = $this->assertCheckoutSource();
+
+        $operation = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::Copy,
+            VolumePurpose::Move,
+        );
+
+        $operation->copyFrom($this, $source);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
+     * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
+     * worked in them start in the new ones next time. Refused while an agent writes in the current files.
+     *
+     * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
+     * @return ProjectStorage
+     */
+    public function switchStorage(string $storageId, array $heldLocks): ProjectStorage
+    {
+        StorageLock::assertNoneHeld($heldLocks);
+
+        $this->getStorage($storageId)->assertSwitchable();
+
+        $current = $this->assertCheckoutSource();
+        $target = $this->getStorage($storageId);
+
+        foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
+            $checkout->end($this);
+        }
+
+        $current->makePrevious($this);
+        $target->makeCurrent($this);
+
+        $this->raise(new ProjectStorageSwitched($this->id, $this->number));
+
+        return $target;
     }
 
     /**
@@ -1102,6 +1165,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function folderStorages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+    }
+
+    /**
+     * The checkouts that still work in the storage.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeCheckoutsOn(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('status', '!=', ProjectCheckoutStatus::Ended);
     }
 
     /**

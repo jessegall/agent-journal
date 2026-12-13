@@ -36,6 +36,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<StorageContentsData> $agreed_files
+ * @property Option<string> $source_id
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -59,6 +60,7 @@ final class StorageOperation extends ChildModel
             'type' => StorageOperationType::class,
             'status' => StorageOperationStatus::class,
             'agreed_files' => OptionCast::class.':'.StorageContentsData::class,
+            'source_id' => OptionCast::class,
         ];
     }
 
@@ -86,6 +88,18 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the storage this work copies the project's files from.
+     */
+    public function copyFrom(Project $project, ProjectStorage $source): void
+    {
+        $this->source_id = new Some($source->id);
+
+        $this->save();
+
+        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+    }
 
     /**
      * Keeps exactly what the owner agreed to lose with the storage this work deletes.

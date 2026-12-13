@@ -20,10 +20,11 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Moves a project's folder into a volume of its own: makes the volume, copies every file into it and compares both, so the
- * storage points at the volume only once they are equal. The folder itself is never changed or deleted.
+ * Copies a project's files into a volume: makes the volume, copies every file of the source into it and compares both, so
+ * the volume is used only once they are equal. The source is the operation's own folder when it is moved into a volume of
+ * its own, or the storage the operation copies from; it is never changed or deleted.
  */
-final class MoveFolderIntoVolume extends StorageJob
+final class CopyFilesIntoVolume extends StorageJob
 {
     /**
      * {@inheritDoc}
@@ -59,10 +60,9 @@ final class MoveFolderIntoVolume extends StorageJob
      */
     private function copyFiles(Project $project, StorageOperation $operation): Option
     {
-        $storage = $project->getStorage($operation->storage_id);
-        $volume = $storage->reservation(self::installationId())->name();
+        $volume = self::volumeOf($project, $operation);
 
-        if (! self::copier()->copy(self::folderSources()->sourceOf($storage), $volume)) {
+        if (! self::copier()->copy(self::sourceOf($project, $operation), $volume)) {
             throw ProjectRefused::copyFailed();
         }
 
@@ -76,16 +76,33 @@ final class MoveFolderIntoVolume extends StorageJob
      */
     private function compareFiles(Project $project, StorageOperation $operation): Option
     {
-        $storage = $project->getStorage($operation->storage_id);
-        $volume = $storage->reservation(self::installationId())->name();
+        $volume = self::volumeOf($project, $operation);
 
-        if (! self::copier()->isEqual(self::folderSources()->sourceOf($storage), $volume)) {
+        if (! self::copier()->isEqual(self::sourceOf($project, $operation), $volume)) {
             throw ProjectRefused::copyDiffers();
         }
 
         $inspection = self::docker()->inspectVolume($volume)->getOrThrow(VolumeRefused::gone($volume));
 
         return new Some(VolumeInspectionData::from($inspection));
+    }
+
+    /**
+     * The name of the volume the operation copies the files into.
+     */
+    private static function volumeOf(Project $project, StorageOperation $operation): string
+    {
+        return $project->getStorage($operation->storage_id)->volumeName(self::installationId());
+    }
+
+    /**
+     * Where the agents' Docker finds the files the operation copies: the storage it copies from, else its own folder.
+     */
+    private static function sourceOf(Project $project, StorageOperation $operation): string
+    {
+        $sourceId = $operation->source_id->getOrElse($operation->storage_id);
+
+        return self::folderSources()->sourceOf($project->getStorage($sourceId));
     }
 
     /**

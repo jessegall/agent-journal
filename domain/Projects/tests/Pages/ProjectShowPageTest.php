@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -15,6 +16,7 @@ use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
@@ -25,6 +27,8 @@ use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Jobs\RestoreBackupIntoVolume;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
@@ -141,6 +145,29 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
                 ->where('deletions.deletions.1.recordId', $project->id)
                 ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
+    }
+
+    public function test_the_project_offers_move_and_using_restored_files(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $backup = $this->writtenBackup($project, $this->fakeSecrets());
+        $docker = $this->agentsDocker();
+        $operation = $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
+        $job = new RestoreBackupIntoVolume($project->id, $operation->id);
+
+        $docker->output = 'restore unpacked';
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        $stored = Project::query()->findOrFail($project->id);
+        $restored = $stored->getStorage($stored->getOperation($operation->id)->storage_id);
+        $useLabel = __('projects.actions.use_files', ['location' => $restored->location]);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.move'))
+                && $groups->flatten()->contains($useLabel)));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void

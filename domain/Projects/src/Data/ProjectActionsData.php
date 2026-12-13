@@ -12,6 +12,7 @@ use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
@@ -19,6 +20,7 @@ use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageComm
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\ProjectDeleteDialog;
@@ -54,11 +56,7 @@ final class ProjectActionsData extends RecordActionsData
             ->withForm(__('projects.actions.connect'), self::connectFormOf($project))
             ->withForm(__('projects.actions.link'), $link);
 
-        $actions = self::withStorageActionsOf($project, $actions);
-
-        if ($project->folderLocation()->isDefined()) {
-            $actions = $actions->withAction(self::backUpActionOf($project));
-        }
+        $actions = self::withFilesWorkOf($project, self::withStorageActionsOf($project, $actions));
 
         return $actions->withDeleteAction(ProjectDeleteDialog::openActionOf($project->id));
     }
@@ -69,21 +67,28 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function withStorageActionsOf(Project $project, self $actions): self
     {
+        $withStorageActions = $actions;
+
         foreach ($project->allStorages() as $storage) {
             if ($storage->awaitsAccess()) {
-                $actions = $actions->withAction(self::cancelActionOf($project, $storage));
+                $withStorageActions = $withStorageActions->withAction(self::cancelActionOf($project, $storage));
             }
 
             if ($storage->status->isReconnectable()) {
-                $actions = $actions->withForm(__('projects.actions.reconnect'), self::reconnectFormOf($project, $storage));
+                $reconnectForm = self::reconnectFormOf($project, $storage);
+                $withStorageActions = $withStorageActions->withForm(__('projects.actions.reconnect'), $reconnectForm);
             }
 
             if ($storage->isUnlinkable()) {
-                $actions = $actions->withAction(self::unlinkActionOf($project, $storage));
+                $withStorageActions = $withStorageActions->withAction(self::unlinkActionOf($project, $storage));
+            }
+
+            if ($storage->isSwitchable()) {
+                $withStorageActions = $withStorageActions->withAction(self::switchActionOf($project, $storage));
             }
         }
 
-        return $actions;
+        return $withStorageActions;
     }
 
     /**
@@ -124,6 +129,51 @@ final class ProjectActionsData extends RecordActionsData
         ];
 
         return PageActionData::ofCommand($label, UnlinkProjectStorageCommand::class, $project->id, $values)->withConfirm(__('projects.actions.unlink_question'));
+    }
+
+    /**
+     * The actions with Back up for a project with a folder, and Move for one whose files are ready.
+     */
+    private static function withFilesWorkOf(Project $project, self $actions): self
+    {
+        $withFilesWork = $actions;
+
+        if ($project->folderLocation()->isDefined()) {
+            $withFilesWork = $withFilesWork->withAction(self::backUpActionOf($project));
+        }
+
+        if ($project->hasReadySources()) {
+            $withFilesWork = $withFilesWork->withAction(self::moveActionOf($project));
+        }
+
+        return $withFilesWork;
+    }
+
+    /**
+     * Moving the project's current files into a new volume, which it uses once you choose them.
+     */
+    private static function moveActionOf(Project $project): PageActionData
+    {
+        return PageActionData::ofCommand(__('projects.actions.move'), CopyProjectStorageCommand::class, $project->id, [
+            'notice' => __('projects.actions.moving'),
+        ]);
+    }
+
+    /**
+     * Using the files of a moved or restored volume as the project's current ones, once its question is confirmed.
+     */
+    private static function switchActionOf(Project $project, ProjectStorage $storage): PageActionData
+    {
+        $label = __('projects.actions.use_files', ['location' => $storage->location]);
+
+        $values = [
+            'storage' => $storage->id,
+            'notice' => __('projects.actions.files_used'),
+        ];
+
+        $switch = PageActionData::ofCommand($label, SwitchProjectStorageCommand::class, $project->id, $values);
+
+        return $switch->withConfirm(__('projects.actions.use_files_question'));
     }
 
     /**

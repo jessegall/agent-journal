@@ -16,4 +16,6 @@ enum VolumePurpose: string
     case DiskProbe = 'disk-probe';
     case RestoreTest = 'restore-test';
     case Restore = 'restore';
+    case Move = 'move';
+    case Previous = 'previous';
 }
