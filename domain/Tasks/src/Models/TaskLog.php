@@ -61,11 +61,10 @@ final class TaskLog extends ChildModel
         $number = (int) $task->logs()->max('number') + 1;
 
         $log = new self();
+        $log->fillFromData($data);
         $log->task_id = $task->id;
         $log->actor_id = $actor->getKey();
         $log->number = $number;
-        $log->text = $data->text;
-        $log->is_important = $data->isImportant;
         $log->save();
         $log->raise(new TaskLogCreated($task->id, $log->id));
 

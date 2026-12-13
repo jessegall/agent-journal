@@ -55,15 +55,12 @@ final class Phase extends ChildModel
      */
     public static function create(Plan $plan, CreatePhaseData $data): self
     {
-        $title = trim($data->title);
-        Plan::assertValidTitle($title);
         $position = (int) $plan->phases()->max('position') + 1;
 
         $phase = new self();
+        $phase->fillFromData($data);
         $phase->plan_id = $plan->id;
         $phase->position = $position;
-        $phase->title = $title;
-        $phase->goal = $data->goal;
         $phase->save();
         $phase->raise(new PhaseCreated($plan->id, $phase->id));
 

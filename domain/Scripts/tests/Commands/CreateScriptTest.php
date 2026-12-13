@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
-use Domain\Scripts\Exceptions\ScriptRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
@@ -41,7 +41,7 @@ final class CreateScriptTest extends EngineTestCase
         $this->actor();
         $command = new CreateScriptCommand($data);
 
-        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('scripts', 0);
     }
 
@@ -56,8 +56,8 @@ final class CreateScriptTest extends EngineTestCase
 
         $runData = CreateScriptData::from(['name' => 'Run', 'source' => "ON STOP\n  RUN tests\nEND\n"]);
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($unknownData)), ScriptRefused::class);
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($runData)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($unknownData)), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($runData)), ValidationException::class);
     }
 
     public function test_a_blank_name_is_refused(): void
@@ -66,6 +66,6 @@ final class CreateScriptTest extends EngineTestCase
 
         $command = new CreateScriptCommand(CreateScriptData::from(['name' => '  ', 'source' => "ON STOP\nEND\n"]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }
 }

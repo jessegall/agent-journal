@@ -25,7 +25,10 @@ final class RefusalResponderTest extends EngineTestCase
     /**
      * A script that does not read: a trigger without its name.
      */
-    private const array BROKEN_SCRIPT = ['name' => 'Review', 'source' => 'ON'];
+    private const array BROKEN_SCRIPT = [
+        'name' => 'Review',
+        'source' => 'ON',
+    ];
 
     public function test_a_refusal_with_a_field_shows_under_it(): void
     {
@@ -55,12 +58,15 @@ final class RefusalResponderTest extends EngineTestCase
     public function test_a_program_reads_the_refusal_as_text(): void
     {
         $this->actor();
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+        $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
         $this->withExceptionHandling();
-        $address = ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT);
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Completed]);
+        $refused = TaskRefused::ended($task->number, TaskStatus::Completed->value);
 
         $this->withToken('a-token')->post($address)
             ->assertForbidden()
-            ->assertContent($this->syntaxError());
+            ->assertContent($refused->getMessage());
     }
 
     public function test_an_agent_reads_the_refusal_from_its_tool(): void

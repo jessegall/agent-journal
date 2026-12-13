@@ -28,7 +28,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
-use Spatie\LaravelData\Optional;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.
@@ -86,13 +85,10 @@ final class ChatMark extends RootModel
     public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data, Option $toolCallId): self
     {
         $mark = new self();
+        $mark->fillFromData($data, self::columnValueOf(...));
         $mark->inbox_id = $inboxId;
         $mark->actor_id = $actor->getKey();
-        $mark->type = $data->type;
-        $mark->subject = trim($data->subject);
-        $mark->icon = self::iconValueOf($data);
         $mark->tool_call_id = $toolCallId;
-        $mark->details = ChatMarkDetailData::collect(self::detailsOf($data), DataCollection::class);
         $mark->save();
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
 
@@ -209,31 +205,15 @@ final class ChatMark extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * The value of the icon the data gives the mark; none when it gives none.
-     *
-     * @return Option<string>
+     * The value its column holds for a given one: an icon by its name, and the details as a list.
      */
-    private static function iconValueOf(CreateChatMarkData $data): Option
+    private static function columnValueOf(mixed $value): mixed
     {
-        if ($data->icon instanceof Optional) {
-            return None::create();
-        }
-
-        return new Some($data->icon->value);
-    }
-
-    /**
-     * The details the data gives the mark; none when it gives none.
-     *
-     * @return list<ChatMarkDetailData>
-     */
-    private static function detailsOf(CreateChatMarkData $data): array
-    {
-        if ($data->details instanceof Optional) {
-            return [];
-        }
-
-        return ChatMarkDetailData::listOf($data->details);
+        return match (true) {
+            $value instanceof Icon => $value->value,
+            is_array($value) => ChatMarkDetailData::listOf($value),
+            default => $value,
+        };
     }
 
     // ----------[ Scopes ]----------

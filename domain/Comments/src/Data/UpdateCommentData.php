@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Records\Attributes\RecordReferenceText;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -14,9 +17,10 @@ use Spatie\LaravelData\Optional;
 final class UpdateCommentData extends JournalData
 {
     public function __construct(
-        #[Max(4000)]
+        #[Trimmed]
+        #[Filled, Max(4000)]
         public readonly string|Optional $text = new Optional(),
-        #[Max(64)]
+        #[Max(64), RecordReferenceText]
         public readonly string|Optional $record = new Optional(),
     ) {}
 }

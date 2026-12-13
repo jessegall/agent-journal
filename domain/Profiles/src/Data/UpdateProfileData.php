@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use Domain\Profiles\Attributes\DistinctNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -18,7 +21,8 @@ final class UpdateProfileData extends JournalData
      * @param  list<ProfileRequirementData>|Optional  $requirements
      */
     public function __construct(
-        #[Max(120)]
+        #[Trimmed]
+        #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
         #[Max(32)]
         public readonly string|Optional $program = new Optional(),
@@ -28,6 +32,7 @@ final class UpdateProfileData extends JournalData
         public readonly string|Optional $effort = new Optional(),
         public readonly string|Optional $brief = new Optional(),
         public readonly ProfileAccessData|Optional $access = new Optional(),
+        #[DistinctNames]
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array|Optional $requirements = new Optional(),
     ) {}

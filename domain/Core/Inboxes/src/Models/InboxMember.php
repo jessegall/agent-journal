@@ -76,7 +76,7 @@ final class InboxMember extends ChildModel
      */
     public function updateWith(UpdateInboxMemberData $data): void
     {
-        $this->is_hidden = $data->isHidden;
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
     }

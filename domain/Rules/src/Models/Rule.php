@@ -7,7 +7,6 @@ namespace Domain\Rules\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
@@ -32,7 +31,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * A standing instruction for the whole project. The root of the Rules domain.
@@ -61,8 +59,6 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
 
     protected const string WORDS_COLUMN = 'text';
 
-    private const int TEXT_MAX_LENGTH = 2000;
-
     /**
      * The values a new row starts with.
      *
@@ -87,13 +83,10 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public static function create(Actor $actor, CreateRuleData $data): self
     {
-        $label = trim($data->text);
-        self::assertValidText($label);
-
         $rule = new self();
+        $rule->fillFromData($data);
         $rule->actor_id = $actor->getKey();
         $rule->number = NumberAllocator::of(self::class)->next();
-        $rule->text = $label;
         $rule->save();
         $rule->raise(new RuleCreated($rule->id, $rule->number));
 
@@ -107,16 +100,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public function updateWith(UpdateRuleData $data): void
     {
-        if (! $data->text instanceof Optional) {
-            $this->text = trim($data->text);
-            self::assertValidText($this->text);
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new RuleUpdated($this->id, $this->number));
     }
@@ -167,19 +151,21 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Re
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the rule cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof RuleStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the rule has ended.
      */
     private function assertCanChangeTo(RuleStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => RuleRefused::ended($this->number, $status->value));
-    }
-
-    /**
-     * Refuses a text that is empty or too long.
-     */
-    private static function assertValidText(string $value): void
-    {
-        RequiredText::assertFits($value, self::TEXT_MAX_LENGTH, RuleRefused::invalidText(...));
     }
 
     // ----------[ Internals ]----------

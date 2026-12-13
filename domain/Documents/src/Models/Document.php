@@ -7,7 +7,6 @@ namespace Domain\Documents\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -34,7 +33,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * Lasting knowledge about the project, revised and referred to later. The root of the Documents domain.
@@ -76,8 +74,6 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         'body',
     ];
 
-    private const int TITLE_MAX_LENGTH = 200;
-
     /**
      * The values a new row starts with.
      *
@@ -102,15 +98,10 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
      */
     public static function create(Actor $actor, CreateDocumentData $data): self
     {
-        $label = trim($data->title);
-        self::assertValidTitle($label);
-
         $document = new self();
+        $document->fillFromData($data);
         $document->actor_id = $actor->getKey();
         $document->number = NumberAllocator::of(self::class)->next();
-        $document->title = $label;
-        $document->abstract = $data->abstract;
-        $document->body = $data->body;
         $document->save();
         $document->createRevision($actor);
         $document->raise(new DocumentCreated($document->id, $document->number));
@@ -125,24 +116,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
      */
     public function updateWith(Actor $actor, UpdateDocumentData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->abstract instanceof Optional) {
-            $this->abstract = $data->abstract;
-        }
-
-        if (! $data->body instanceof Optional) {
-            $this->body = $data->body;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
         $this->save();
 
@@ -191,19 +165,21 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the document cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof DocumentStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the document has ended.
      */
     private function assertCanChangeTo(DocumentStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
-    }
-
-    /**
-     * Refuses a title that is empty or too long.
-     */
-    private static function assertValidTitle(string $value): void
-    {
-        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, DocumentRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use Domain\Profiles\Attributes\DistinctNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -18,17 +21,20 @@ final class CreateProfileData extends JournalData
      * @param  list<ProfileRequirementData>|Optional  $requirements
      */
     public function __construct(
+        #[Trimmed]
         #[Max(120)]
         public readonly string $name,
         #[Max(32)]
         public readonly string $program,
         #[Max(64)]
         public readonly string $model,
+        #[Present]
         public readonly string $brief,
         #[Max(32)]
         public readonly string|Optional $effort = new Optional(),
         public readonly bool $isMainAgent = false,
         public readonly ProfileAccessData|Optional $access = new Optional(),
+        #[DistinctNames]
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array|Optional $requirements = new Optional(),
     ) {}

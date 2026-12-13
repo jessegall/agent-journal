@@ -1,14 +1,15 @@
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { ConnectionStatus } from "laravel-echo";
-import { journalEcho } from "@/echo";
+import { channelsWaiting, journalEcho } from "@/echo";
 
 /**
  * Whether the tab's live connection, the one Inertia's live props listen through, is lost, and a way to ask it to
- * connect again. A connection counts as lost when it failed, or when it is not connected after it had been; the first
- * connecting is not a loss.
+ * connect again. A connection counts as lost when it failed, when it is not connected after it had been, or while a
+ * channel waits for its sign-in; the first connecting is not a loss.
  */
 export function useLiveConnection() {
-    const isLost = ref(false);
+    const socketLost = ref(false);
+    const isLost = computed(() => socketLost.value || channelsWaiting.value > 0);
     let hasConnected = false;
     let stopFollowing: (() => void) | null = null;
 
@@ -17,7 +18,7 @@ export function useLiveConnection() {
             hasConnected = true;
         }
 
-        isLost.value = status === "failed" || (status !== "connected" && hasConnected);
+        socketLost.value = status === "failed" || (status !== "connected" && hasConnected);
     }
 
     function retry(): void {

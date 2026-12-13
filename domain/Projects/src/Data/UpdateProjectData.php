@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -14,7 +16,8 @@ use Spatie\LaravelData\Optional;
 final class UpdateProjectData extends JournalData
 {
     public function __construct(
-        #[Max(120)]
+        #[Trimmed]
+        #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
         #[Max(400)]
         public readonly string|Optional $folder = new Optional(),

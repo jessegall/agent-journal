@@ -7,7 +7,6 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -35,7 +34,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use Spatie\LaravelData\Optional;
 
 /**
  * A codebase the journal works in: its name and the folder it lives in on the host. The root of the Projects domain.
@@ -68,8 +66,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
     protected const string WORDS_COLUMN = 'name';
 
-    private const int NAME_MAX_LENGTH = 120;
-
     // ----------[ Constructors ]----------
 
     /**
@@ -77,18 +73,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public static function create(Actor $actor, CreateProjectData $data): self
     {
-        $label = trim($data->name);
-        self::assertValidName($label);
-
         $project = new self();
+        $project->fillFromData($data);
         $project->actor_id = $actor->getKey();
         $project->number = NumberAllocator::of(self::class)->next();
-        $project->name = $label;
-        $project->folder = $data->folder;
         $project->save();
         $project->raise(new ProjectCreated($project->id, $project->number));
 
-        $project->awaitFirstLink();
+        if ($project->folder === '') {
+            $project->issueLinkCode();
+        }
 
         return $project;
     }
@@ -100,15 +94,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateWith(UpdateProjectData $data): void
     {
-        if (! $data->name instanceof Optional) {
-            $this->name = trim($data->name);
-            self::assertValidName($this->name);
-        }
-
-        if (! $data->folder instanceof Optional) {
-            $this->folder = $data->folder;
-        }
-
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new ProjectUpdated($this->id, $this->number));
     }
@@ -137,20 +123,11 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $link->updateWith($this, $data);
 
         if ($this->folder === '') {
-            $this->adoptFolder($data->folder);
+            $this->folder = $data->folder;
+            $this->name = basename($this->folder);
+            $this->save();
+            $this->raise(new ProjectUpdated($this->id, $this->number));
         }
-    }
-
-    /**
-     * Takes the folder of the project's first link and its name from the folder's own, for a project made without a
-     * folder, such as by the setup.
-     */
-    private function adoptFolder(string $folder): void
-    {
-        $this->folder = $folder;
-        $this->name = basename($folder);
-        $this->save();
-        $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
     #[Override]
@@ -240,14 +217,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         }
     }
 
-    /**
-     * Refuses a name that is empty or too long.
-     */
-    private static function assertValidName(string $value): void
-    {
-        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, ProjectRefused::invalidName(...));
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -286,16 +255,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function linkedFolder(): Option
     {
         return $this->findLink()->flatMap(self::folderOf(...));
-    }
-
-    /**
-     * Gives a project made without a folder a link code, so its folder can be linked at once.
-     */
-    private function awaitFirstLink(): void
-    {
-        if ($this->folder === '') {
-            $this->issueLinkCode();
-        }
     }
 
     /**

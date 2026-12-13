@@ -18,7 +18,8 @@ final class CreateScriptTestRunData extends JournalData
      * @param  list<ScriptTestCaseData>  $cases
      */
     public function __construct(
-        #[DataCollectionOf(ScriptTestCaseData::class), Min(1), Max(50)]
+        #[Min(1), Max(50)]
+        #[DataCollectionOf(ScriptTestCaseData::class)]
         public readonly array $cases,
     ) {}
 }

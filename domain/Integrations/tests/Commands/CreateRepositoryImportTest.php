@@ -15,6 +15,7 @@ use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateRepositoryImportCommand::class)]
 final class CreateRepositoryImportTest extends EngineTestCase
@@ -62,7 +63,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => '../..']));
 
-        $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }
 
     public function test_an_account_still_waiting_for_its_token_is_refused(): void

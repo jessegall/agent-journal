@@ -12,8 +12,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Resources\ProfileResource;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase
@@ -53,7 +53,7 @@ final class CreateProfileTest extends EngineTestCase
             'brief' => 'Write the code the task asks for.',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('profiles', 0);
     }
 
@@ -120,7 +120,7 @@ final class CreateProfileTest extends EngineTestCase
                 'access' => ['folders' => [$folder]],
             ]);
 
-            $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ProfileRefused::class);
+            $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ValidationException::class);
         }
     }
 
@@ -138,7 +138,7 @@ final class CreateProfileTest extends EngineTestCase
             $this->assertThrows(fn () => $this->createWithRequirements([[
                 'name' => 'Tests',
                 'command' => $command,
-            ]]), ProfileRefused::class);
+            ]]), ValidationException::class);
         }
 
         $requirement = [
@@ -149,7 +149,7 @@ final class CreateProfileTest extends EngineTestCase
         $this->assertThrows(fn () => $this->createWithRequirements([
             $requirement,
             $requirement,
-        ]), ProfileRefused::class);
+        ]), ValidationException::class);
 
         $profile = $this->createWithRequirements([['name' => 'Words', 'command' => 'grep -c "a|b && c" notes.md']]);
         $this->assertSame('Words', $profile->requirements[0]->name);

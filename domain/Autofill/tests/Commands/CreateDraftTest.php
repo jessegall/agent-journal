@@ -11,10 +11,10 @@ use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Events\DraftCreated;
-use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Draft;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -51,7 +51,7 @@ final class CreateDraftTest extends EngineTestCase
         $actor = $this->actor();
         $command = new CreateDraftCommand(self::data('  '), new Some($this->chatId($actor)), None::create());
 
-        $this->assertThrows(fn () => $this->dispatch($command), DraftRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('drafts', 0);
     }
 

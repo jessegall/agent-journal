@@ -116,4 +116,19 @@ final class PropsReader
 
         return $record;
     }
+
+    public function take(object $record, object $data): object
+    {
+        $record->first = 1;
+        $record->fillFromData($data);
+        $record->second = 2;
+        $record->check();
+        $record->save();
+        $record->reload();
+        $record->raise();
+        $record->close();
+        $record->send();
+
+        return $record;
+    }
 }

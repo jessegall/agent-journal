@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
-use Domain\Comments\Exceptions\CommentRefused;
+use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 
 #[Tests(CreateCommentCommand::class)]
@@ -46,7 +46,7 @@ final class CreateCommentTest extends EngineTestCase
             'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]), None::create());
 
-        $this->assertThrows(fn () => $this->dispatch($command), CommentRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('comments', 0);
     }
 }

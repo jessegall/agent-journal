@@ -12,27 +12,11 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class QuestionRefused extends DomainRefusal
 {
     /**
-     * The refusal for a question's title that is empty or too long.
-     */
-    public static function invalidTitle(string $value): self
-    {
-        return new self('question.invalid_title', "A question's title holds 1 to 60 characters, not \"{$value}\".", 'title');
-    }
-
-    /**
      * The refusal for moving a question that has ended.
      */
     public static function ended(int $number, string $status): self
     {
         return new self('question.ended', "Question {$number} has ended; it cannot move to {$status}.");
-    }
-
-    /**
-     * The refusal for an answer that says nothing.
-     */
-    public static function emptyAnswer(int $number): self
-    {
-        return new self('question.empty_answer', "The answer to question {$number} is empty.", 'answer');
     }
 
     /**

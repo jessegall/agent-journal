@@ -29,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -100,10 +99,10 @@ final class Message extends ChildModel
         $inbox->assertMember($actor);
 
         $message = new self();
+        $message->fillFromData($data);
         $message->inbox_id = $inbox->id;
         $message->actor_id = $actor->getKey();
         $message->number = $inbox->nextMessageNumber();
-        $message->body = $data->body;
         $message->replies_to_message_id = $repliesToMessageId;
         $message->save();
 
@@ -124,7 +123,7 @@ final class Message extends ChildModel
     public function updateWith(Actor $actor, UpdateMessageData $data): void
     {
         $this->assertWriter($actor);
-        $this->body = $data->body;
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new MessageUpdated($this->inbox_id, $this->id));
     }

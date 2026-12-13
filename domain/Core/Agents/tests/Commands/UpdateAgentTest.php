@@ -16,8 +16,8 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentUpdated;
-use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(UpdateAgentCommand::class)]
 final class UpdateAgentTest extends EngineTestCase
@@ -77,7 +77,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $command = new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => '']));
 
-        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseHas('agents', ['id' => $agent->id, 'name' => 'Ada']);
     }
 

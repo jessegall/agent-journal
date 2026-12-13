@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Domain\Questions\Enums\QuestionStatus;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -15,7 +17,8 @@ use Spatie\LaravelData\Optional;
 final class UpdateQuestionData extends JournalData
 {
     public function __construct(
-        #[Max(60)]
+        #[Trimmed]
+        #[Filled, Max(60)]
         public readonly string|Optional $title = new Optional(),
         public readonly string|Optional $context = new Optional(),
         public readonly QuestionStatus|Optional $status = new Optional(),

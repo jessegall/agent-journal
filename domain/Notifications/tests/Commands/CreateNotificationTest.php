@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Events\NotificationCreated;
-use Domain\Notifications\Exceptions\NotificationRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase
@@ -48,7 +48,7 @@ final class CreateNotificationTest extends EngineTestCase
             'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), NotificationRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('notifications', 0);
     }
 }

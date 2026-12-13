@@ -7,7 +7,6 @@ namespace Domain\Plans\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -35,7 +34,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * A goal with phases in order, each holding tasks in order: the root of the Plans domain.
@@ -73,8 +71,6 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
 
     protected const string WORDS_COLUMN = 'title';
 
-    private const int TITLE_MAX_LENGTH = 200;
-
     /**
      * The values a new row starts with.
      *
@@ -101,14 +97,10 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public static function create(Actor $actor, CreatePlanData $data): self
     {
-        $title = trim($data->title);
-        self::assertValidTitle($title);
-
         $plan = new self();
+        $plan->fillFromData($data);
         $plan->actor_id = $actor->getKey();
         $plan->number = NumberAllocator::of(self::class)->next();
-        $plan->title = $title;
-        $plan->brief = $data->brief;
         $plan->save();
         $plan->raise(new PlanCreated($plan->id, $plan->number));
 
@@ -122,20 +114,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public function updateWith(UpdatePlanData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->brief instanceof Optional) {
-            $this->brief = $data->brief;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new PlanUpdated($this->id, $this->status->value));
     }
@@ -241,6 +220,16 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the plan cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof PlanStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Fails when the plan has ended and the status differs.
      */
     private function assertCanChangeTo(PlanStatus $status): void
@@ -256,14 +245,6 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Re
         if (! $this->holds($taskId)) {
             throw PlanRefused::taskNotPlanned($this->number, $taskId);
         }
-    }
-
-    /**
-     * A plan's or a phase's title holds 1 to 200 characters.
-     */
-    public static function assertValidTitle(string $title): void
-    {
-        RequiredText::assertFits($title, self::TITLE_MAX_LENGTH, PlanRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------

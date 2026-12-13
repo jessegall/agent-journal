@@ -7,7 +7,6 @@ namespace Domain\Reminders\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -32,7 +31,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * Something to do at a time: a title and when it is due. The root of the Reminders domain.
@@ -61,8 +59,6 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
 
     protected const string WORDS_COLUMN = 'title';
 
-    private const int TITLE_MAX_LENGTH = 400;
-
     /**
      * The values a new row starts with.
      *
@@ -88,14 +84,10 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      */
     public static function create(Actor $actor, CreateReminderData $data): self
     {
-        $label = trim($data->title);
-        self::assertValidTitle($label);
-
         $reminder = new self();
+        $reminder->fillFromData($data);
         $reminder->actor_id = $actor->getKey();
         $reminder->number = NumberAllocator::of(self::class)->next();
-        $reminder->title = $label;
-        $reminder->due_at = $data->dueAt;
         $reminder->save();
         $reminder->raise(new ReminderCreated($reminder->id, $reminder->number));
 
@@ -109,20 +101,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      */
     public function updateWith(UpdateReminderData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->dueAt instanceof Optional) {
-            $this->due_at = $data->dueAt;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new ReminderUpdated($this->id, $this->number));
     }
@@ -165,19 +144,21 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the reminder cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof ReminderStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the reminder has ended.
      */
     private function assertCanChangeTo(ReminderStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => ReminderRefused::ended($this->number, $status->value));
-    }
-
-    /**
-     * Refuses a title that is empty or too long.
-     */
-    private static function assertValidTitle(string $value): void
-    {
-        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, ReminderRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------

@@ -14,6 +14,7 @@ use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(WeighMemoriesCommand::class)]
 final class WeighMemoriesTest extends EngineTestCase
@@ -45,7 +46,7 @@ final class WeighMemoriesTest extends EngineTestCase
         $memory = $this->memory($actor, 5);
         $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 10]]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
     }
 

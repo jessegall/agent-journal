@@ -43,6 +43,7 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
 use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
@@ -69,10 +70,12 @@ use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
+use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
+use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\RedundantScopeRemover;
@@ -109,6 +112,7 @@ final class RefactorToolRegistry
         'break-long-calls' => LongCallBreaker::class,
         'typed-constants' => ClassConstantTypeWriter::class,
         'override-attributes' => OverrideAttributeWriter::class,
+        'validation-attribute-lists' => ValidationAttributeListWriter::class,
         'attribute-order' => AttributeOrderWriter::class,
         'standalone-attributes' => StandaloneAttributeWriter::class,
         'blank-line-after-block' => BlankLineAfterBlockWriter::class,
@@ -177,6 +181,8 @@ final class RefactorToolRegistry
 
         'query-option-calls' => QueryOptionCallWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
+        'given-data' => GivenDataWriter::class,
+        'private-steps' => PrivateStepInliner::class,
         'model-reads' => RelationReadMover::class,
         'relation-api' => RelationApi::class,
         'model-sections' => ModelSectionSorter::class,

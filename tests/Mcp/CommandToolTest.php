@@ -30,6 +30,20 @@ final class CommandToolTest extends EngineTestCase
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'status' => TaskStatus::Started]);
     }
 
+    public function test_a_value_the_data_refuses_comes_back_with_its_name(): void
+    {
+        $this->actor();
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $title = str_repeat('a', 201);
+
+        JournalServer::tool(UpdateTaskTool::class, [
+            'task' => $task->id,
+            'title' => $title,
+        ])->assertHasErrors(['title']);
+
+        JournalServer::tool(UpdateTaskTool::class, ['task' => $task->id, 'title' => ' '])->assertHasErrors(['title']);
+    }
+
     public function test_a_call_without_an_argument_the_command_needs_is_refused(): void
     {
         $this->actor();

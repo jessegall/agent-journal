@@ -6,6 +6,7 @@ import type { CreationFormData } from "@/generated/types/core";
 const posts: { url: string; sent: Record<string, string> }[] = [];
 const draftPosts: { url: string; data: Record<string, unknown> }[] = [];
 let refusal: Record<string, string> = {};
+let sentLabels: Record<string, string> = {};
 
 vi.mock("@inertiajs/vue3", async () => {
     const { reactive } = await import("vue");
@@ -17,6 +18,9 @@ vi.mock("@inertiajs/vue3", async () => {
                 ...data,
                 processing: false,
                 errors: refusal,
+                transform: (change: (sent: object) => { labels: Record<string, string> }) => {
+                    sentLabels = change({}).labels;
+                },
                 post: (url: string, options: { onSuccess?: () => void }) => {
                     posts.push({ url, sent: { title: form.title as string, brief: form.brief as string } });
                     if (Object.keys(refusal).length === 0) options.onSuccess?.();
@@ -106,6 +110,7 @@ describe("CreationDialog", () => {
         await flushPromises();
 
         expect(posts).toEqual([{ url: "/notes", sent: { title: "Fix the socket", brief: "" } }]);
+        expect(sentLabels).toEqual({ title: "Title", brief: "Brief" });
         expect(view.emitted("close")).toHaveLength(1);
     });
 
@@ -118,6 +123,15 @@ describe("CreationDialog", () => {
 
         expect(view.emitted("close")).toBeUndefined();
         expect(document.body.querySelector('[data-creation-field="title"]')?.textContent).toContain("required");
+    });
+
+    it("shows a refusal inside a value under the field its path names first", async () => {
+        refusal = { "note.brief": "Too long.", "title.0.brief": "Taken." };
+        mount(CreationDialog, { attachTo: document.body, props: { form } });
+        await flushPromises();
+
+        expect(document.body.querySelector('[data-creation-field="brief"]')?.textContent).toContain("Too long.");
+        expect(document.body.querySelector('[data-creation-field="title"]')?.textContent).toContain("Taken.");
     });
 
     it("sends a sentence for an agent to draft and fills the fields from its answer", async () => {

@@ -23,7 +23,6 @@ use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
@@ -101,12 +100,11 @@ final class Process extends RootModel
     public static function createInBackground(Actor $actor, string $runId, CreateBackgroundProcessData $data): self
     {
         $process = new self();
+        $process->fillFromData($data);
         $process->id = $process->newUniqueId();
         $process->actor_id = $actor->getKey();
         $process->run_id = $runId;
         $process->tool_call_id = $process->id;
-        $process->name = new Some($data->name);
-        $process->command = $data->command;
         $process->save();
         $process->raise(new ProcessCreated($process->id, $process->actor_id));
 
@@ -121,13 +119,8 @@ final class Process extends RootModel
     public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
-        $this->output = new Some($data->output);
+        $this->fillFromData($data);
         $this->status = ProcessStatus::Finished;
-
-        if (! $data->exitCode instanceof Optional) {
-            $this->exit_code = new Some($data->exitCode);
-        }
-
         $this->save();
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }

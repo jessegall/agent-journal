@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Events\ReminderCreated;
-use Domain\Reminders\Exceptions\ReminderRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateReminderCommand::class)]
 final class CreateReminderTest extends EngineTestCase
@@ -46,7 +46,7 @@ final class CreateReminderTest extends EngineTestCase
             'dueAt' => CarbonImmutable::parse('2026-12-11T09:00:00+00:00'),
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), ReminderRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('reminders', 0);
     }
 }

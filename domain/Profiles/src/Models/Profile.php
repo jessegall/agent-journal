@@ -8,10 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -43,7 +41,6 @@ use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
-use Spatie\LaravelData\Optional;
 
 /**
  * The settings an agent starts with: which program, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
@@ -91,8 +88,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
     protected const string WORDS_COLUMN = 'name';
 
-    private const int NAME_MAX_LENGTH = 120;
-
     /**
      * The values a new row starts with.
      *
@@ -128,14 +123,11 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public static function create(Actor $actor, CreateProfileData $data): self
     {
         $profile = new self();
+        $profile->fillFromData($data);
         $profile->actor_id = $actor->getKey();
         $profile->number = NumberAllocator::of(self::class)->next();
-        $profile->name = self::validNameOf($data->name);
-        $profile->fillStart($data);
-        $profile->brief = $data->brief;
-        $profile->is_main_agent = $data->isMainAgent;
-        $profile->fillAccess($data->access);
-        $profile->fillRequirements($data->requirements);
+        $profile->setMissingEffort();
+        $profile->validateChangedStart();
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -162,7 +154,11 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function updateWith(UpdateProfileData $data): void
     {
         $this->assertOffered();
-        $this->fillWith($data);
+        $this->fillFromData($data);
+        $this->setMissingEffort();
+        $this->validateChangedStart();
+        $this->save();
+        $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 
     /**
@@ -170,7 +166,11 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateHidden(CreateProfileData $data): void
     {
-        $this->fillWith(UpdateProfileData::from($data));
+        $this->fillFromData(UpdateProfileData::from($data));
+        $this->setMissingEffort();
+        $this->validateChangedStart();
+        $this->save();
+        $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 
     #[Override]
@@ -267,59 +267,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $provider->effortOf($this->effort);
     }
 
-    /**
-     * Refuses a name that is empty or too long.
-     */
-    private static function assertValidName(string $value): void
-    {
-        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, ProfileRefused::invalidName(...));
-    }
-
-    /**
-     * Refuses a folder that starts at the root of the machine or steps out of the project.
-     */
-    private static function assertFoldersInProject(ProfileAccessData $access): void
-    {
-        foreach ($access->folders as $folder) {
-            $isOutside = str_starts_with($folder, '/') || in_array('..', explode('/', $folder), true);
-
-            if ($isOutside) {
-                throw ProfileRefused::folderOutsideProject($folder);
-            }
-        }
-    }
-
-    /**
-     * Refuses two requirements of one name.
-     *
-     * @param  list<ProfileRequirementData>  $requirements
-     */
-    private static function assertNamedApart(array $requirements): void
-    {
-        $names = array_column($requirements, 'name');
-        $repeated = array_diff_assoc($names, array_unique($names));
-
-        foreach ($repeated as $name) {
-            throw ProfileRefused::requirementNameTaken($name);
-        }
-    }
-
-    /**
-     * Refuses a requirement whose line holds more or less than one command, as the journal follows each command by itself.
-     *
-     * @param  list<ProfileRequirementData>  $requirements
-     */
-    private static function assertSingleCommands(array $requirements): void
-    {
-        $reader = Container::getInstance()->make(ShellLineReader::class);
-
-        foreach ($requirements as $requirement) {
-            if (! $reader->isSingleCommand($requirement->command)) {
-                throw ProfileRefused::requirementNotOneCommand($requirement->command);
-            }
-        }
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -331,27 +278,23 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Takes what an agent starts with; what is left out stays, and a new profile without an effort takes the first of its
-     * program. A choice the program offered before stays valid until it changes.
+     * Refuses a changed program, model or effort the program does not have; one it offered before stays valid until it
+     * changes.
      */
-    private function fillStart(CreateProfileData|UpdateProfileData $data): void
+    private function validateChangedStart(): void
     {
-        $chosen = [
-            'program' => $data->program,
-            'model' => $data->model,
-            'effort' => $data->effort,
-        ];
-
-        $given = array_filter($chosen, static fn (string|Optional $value): bool => is_string($value));
-        $this->forceFill($given);
-        $isEffortMissing = $data->effort instanceof Optional && ! $this->exists;
-
-        if ($isEffortMissing) {
-            $this->effort = $this->firstEffort();
-        }
-
         if ($this->isDirty(['program', 'model', 'effort'])) {
             $this->assertStarts();
+        }
+    }
+
+    /**
+     * Gives a new profile without an effort the first of its program.
+     */
+    private function setMissingEffort(): void
+    {
+        if (! $this->hasAttribute('effort')) {
+            $this->effort = $this->firstEffort();
         }
     }
 
@@ -367,67 +310,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         }
 
         return $providers->of($this->program)->effortKeys()[0];
-    }
-
-    /**
-     * Takes the requirements; those left out stay as they are.
-     *
-     * @param  list<ProfileRequirementData>|Optional  $requirements
-     */
-    private function fillRequirements(array|Optional $requirements): void
-    {
-        if ($requirements instanceof Optional) {
-            return;
-        }
-
-        self::assertNamedApart($requirements);
-        self::assertSingleCommands($requirements);
-        $this->requirements = ProfileRequirementData::collect($requirements, DataCollection::class);
-    }
-
-    /**
-     * Changes the profile by the given values and raises its update event.
-     */
-    private function fillWith(UpdateProfileData $data): void
-    {
-        if (! $data->name instanceof Optional) {
-            $this->name = self::validNameOf($data->name);
-        }
-
-        $this->fillStart($data);
-
-        if (! $data->brief instanceof Optional) {
-            $this->brief = $data->brief;
-        }
-
-        $this->fillAccess($data->access);
-        $this->fillRequirements($data->requirements);
-        $this->save();
-        $this->raise(new ProfileUpdated($this->id, $this->number));
-    }
-
-    /**
-     * The name without the blanks around it, refused when it is empty or too long.
-     */
-    private static function validNameOf(string $name): string
-    {
-        $label = trim($name);
-        self::assertValidName($label);
-
-        return $label;
-    }
-
-    /**
-     * Takes the access, its folders written one way; one left out stays as it is.
-     */
-    private function fillAccess(ProfileAccessData|Optional $access): void
-    {
-        if ($access instanceof Optional) {
-            return;
-        }
-
-        self::assertFoldersInProject($access);
-        $this->access = $access->withPlainFolders();
     }
 
     /**

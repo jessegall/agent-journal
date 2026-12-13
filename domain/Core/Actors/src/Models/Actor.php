@@ -61,7 +61,7 @@ final class Actor extends RootModel implements Contracts\Actor
      */
     public function updateWith(UpdateActorData $data): void
     {
-        $this->name = trim($data->name);
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new ActorUpdated($this->getKey()));
     }

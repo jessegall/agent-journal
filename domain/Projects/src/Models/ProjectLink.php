@@ -20,7 +20,6 @@ use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * A project's link to a folder on the user's machine. It waits on a one-time code, made from its id and its time with
@@ -116,11 +115,10 @@ final class ProjectLink extends ChildModel
     public function updateWith(Project $project, UpdateProjectLinkData $data): void
     {
         $this->assertAcceptsCode($data->code);
-        $remote = self::remoteOf($data->remote);
 
         $this->status = ProjectLinkStatus::Linked;
         $this->folder = Some::create($data->folder);
-        $this->remote = $remote;
+        $this->remote = $data->remote;
         $this->code_digest = None::create();
         $this->key_digest = $this->key()->map(self::digestOf(...));
         $this->save();
@@ -177,20 +175,6 @@ final class ProjectLink extends ChildModel
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The remote the script reported, or none when the folder has none.
-     *
-     * @return Option<string>
-     */
-    private static function remoteOf(string|Optional $remote): Option
-    {
-        if ($remote instanceof Optional) {
-            return None::create();
-        }
-
-        return Some::create($remote);
-    }
 
     /**
      * Whether the link still waits for its script and its code has not run out.

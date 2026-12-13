@@ -18,16 +18,28 @@ use App\Engine\Testing\EngineTestCase;
 #[EngineTest(RecordShellSegmentSignalCommand::class)]
 final class RecordShellSegmentSignalTest extends EngineTestCase
 {
+    private const string FIRST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
+
     public function test_a_segment_records_its_start_then_its_stop_and_exit_code(): void
     {
-        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData('seg_a', 'make')]));
+        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData(self::FIRST_ID, 'make')]));
         $this->recordEvents();
 
-        $this->dispatch(new RecordShellSegmentSignalCommand('seg_a', new RecordShellSegmentSignalData(ShellSegmentSignal::Started, 100.25)));
-        $this->dispatch(new RecordShellSegmentSignalCommand('seg_a', new RecordShellSegmentSignalData(ShellSegmentSignal::Stopped, 102.5, 1)));
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, new RecordShellSegmentSignalData(ShellSegmentSignal::Started, 100.25)));
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, new RecordShellSegmentSignalData(ShellSegmentSignal::Stopped, 102.5, 1)));
 
         $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0];
-        $this->assertSame([100.25, 102.5, 1], [$segment->startedAt->get(), $segment->stoppedAt->get(), $segment->exitCode->get()]);
+
+        $this->assertSame([
+            100.25,
+            102.5,
+            1,
+        ], [
+            $segment->startedAt->get(),
+            $segment->stoppedAt->get(),
+            $segment->exitCode->get(),
+        ]);
+
         $this->assertSame('make', $segment->text);
         $this->assertRaised(ShellSegmentStarted::class);
         $this->assertRaised(ShellSegmentStopped::class);

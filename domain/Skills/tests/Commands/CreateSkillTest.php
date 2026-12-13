@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillCreated;
-use Domain\Skills\Exceptions\SkillRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateSkillCommand::class)]
 final class CreateSkillTest extends EngineTestCase
@@ -46,7 +46,7 @@ final class CreateSkillTest extends EngineTestCase
             'body' => '# Messages',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), SkillRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('skills', 0);
     }
 }

@@ -10,7 +10,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
-use Domain\Tasks\Exceptions\TaskRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateTaskCommand::class)]
 final class CreateTaskTest extends EngineTestCase
@@ -43,7 +43,7 @@ final class CreateTaskTest extends EngineTestCase
         $this->actor();
         $command = new CreateTaskCommand(CreateTaskData::from(['title' => '  ', 'brief' => 'No title']));
 
-        $this->assertThrows(fn () => $this->dispatch($command), TaskRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('tasks', 0);
     }
 }

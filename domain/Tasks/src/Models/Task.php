@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -37,8 +36,6 @@ use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * One unit of work: the root of the Tasks domain.
@@ -75,8 +72,6 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
 
     protected const string WORDS_COLUMN = 'title';
 
-    private const int TITLE_MAX_LENGTH = 200;
-
     /**
      * The values a new row starts with.
      *
@@ -102,14 +97,10 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public static function create(Actor $actor, CreateTaskData $data): self
     {
-        $title = trim($data->title);
-        self::assertValidTitle($title);
-
         $task = new self();
+        $task->fillFromData($data);
         $task->actor_id = $actor->getKey();
         $task->number = NumberAllocator::of(self::class)->next();
-        $task->title = $title;
-        $task->brief = $data->brief;
         $task->save();
         $task->raise(new TaskCreated($task->id, $task->number));
 
@@ -123,23 +114,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
      */
     public function updateWith(UpdateTaskData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->brief instanceof Optional) {
-            $this->brief = $data->brief;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->moveTo($data->status);
-        }
-
-        if ($this->isOutcomeGivenAfterEnd($data)) {
-            $this->outcome = new Some($data->outcome);
-        }
-
+        $this->fillFromData($data, $this->changedValueOf(...));
         $this->save();
         $this->raise(new TaskUpdated($this->id, $this->status->value));
     }
@@ -206,27 +181,30 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
         }
     }
 
-    /**
-     * Refuses a title that is empty or too long.
-     */
-    private static function assertValidTitle(string $title): void
-    {
-        RequiredText::assertFits($title, self::TITLE_MAX_LENGTH, TaskRefused::invalidTitle(...));
-    }
-
     // ----------[ Internals ]----------
 
     /**
-     * Moves the task to a status; an ended task only reopens, and a task that does not end carries no outcome.
+     * The value the task takes for a given one: a new status when the task can change to it, and an outcome only once the
+     * task has ended.
      */
-    private function moveTo(TaskStatus $status): void
+    private function changedValueOf(mixed $value, string $property): mixed
     {
-        $this->assertCanChangeTo($status);
-        $this->status = $status;
+        if ($value instanceof TaskStatus) {
+            $this->assertCanChangeTo($value);
+            $this->status = $value;
 
-        if (! $status->isEnded()) {
-            $this->outcome = None::create();
+            if (! $value->isEnded()) {
+                $this->outcome = None::create();
+            }
         }
+
+        $isOutcomeTooEarly = $property === 'outcome' && ! $this->status->isEnded();
+
+        if ($isOutcomeTooEarly) {
+            return $this->outcome;
+        }
+
+        return $value;
     }
 
     // ----------[ Scopes ]----------
@@ -284,18 +262,6 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     protected function startedLowestNumberFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Started)->orderBy('number');
-    }
-
-    /**
-     * Whether an outcome is given for a task that has ended.
-     *
-     * @phpstan-assert-if-true string $data->outcome
-     *
-     * @return bool
-     */
-    private function isOutcomeGivenAfterEnd(UpdateTaskData $data): bool
-    {
-        return ! $data->outcome instanceof Optional && $this->status->isEnded();
     }
 
     /**

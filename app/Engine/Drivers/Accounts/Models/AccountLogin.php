@@ -71,8 +71,8 @@ final class AccountLogin extends RootModel
     public static function create(Actor $actor, StartAccountLoginData $data): self
     {
         $login = new self();
+        $login->fillFromData($data);
         $login->actor_id = $actor->getKey();
-        $login->provider = $data->provider;
         $login->challenge_url = None::create();
         $login->challenge_code = None::create();
         $login->failure = None::create();

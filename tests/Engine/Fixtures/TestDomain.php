@@ -37,6 +37,7 @@ final readonly class TestDomain implements Domain
         return [
             SignBoxCommand::class,
             StockBoxCommand::class,
+            LabelBoxCommand::class,
             ShelveBookCommand::class,
             FindBookCommand::class,
             NameReadersCommand::class,

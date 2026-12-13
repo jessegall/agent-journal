@@ -6,9 +6,14 @@ namespace App\Engine\Domains;
 
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
+use Closure;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Override;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -25,6 +30,31 @@ abstract class DomainModel extends Model implements EventRaiser
      * @var list<string>
      */
     protected $guarded = ['*'];
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Sets each value the Data was given on the column of its name. The closure gets every given value with the name of its
+     * property; what it returns is set in the value's place, and nothing returned keeps the value.
+     *
+     * @param  Closure(mixed, string): mixed  $change
+     */
+    protected function fillFromData(Data|Dto $data, Closure $change = self::asGiven(...)): void
+    {
+        $given = Container::getInstance()->make(GivenValueReader::class)->valuesOf($data);
+
+        foreach ($given as $property => $value) {
+            $this->setAttribute(Str::snake($property), $change($value, $property) ?? $value);
+        }
+    }
+
+    /**
+     * The value itself, for a model that takes every value as it was given.
+     */
+    protected static function asGiven(mixed $value): mixed
+    {
+        return $value;
+    }
 
     // ----------[ Getters ]----------
 

@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryCreated;
-use Domain\Memory\Exceptions\MemoryRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateMemoryCommand::class)]
 final class CreateMemoryTest extends EngineTestCase
@@ -41,7 +41,7 @@ final class CreateMemoryTest extends EngineTestCase
         $this->actor();
         $command = new CreateMemoryCommand(CreateMemoryData::from(['text' => '  ', 'weight' => 9]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('memories', 0);
     }
 }

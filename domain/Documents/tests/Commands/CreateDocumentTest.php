@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentCreated;
-use Domain\Documents\Exceptions\DocumentRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends EngineTestCase
@@ -48,7 +48,7 @@ final class CreateDocumentTest extends EngineTestCase
             'body' => '# Domain blueprint',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), DocumentRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('documents', 0);
     }
 }

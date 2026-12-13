@@ -51,11 +51,6 @@ use PhpOption\Option;
 final class RepositoryImport extends RootModel
 {
     /**
-     * owner/name, where neither part is a folder step such as . or ..
-     */
-    private const string REPOSITORY_PATTERN = '/^(?!\.{1,2}\/)(?!.*\/\.{1,2}$)[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/';
-
-    /**
      * @return array<string, mixed>
      */
     #[Override]
@@ -75,13 +70,12 @@ final class RepositoryImport extends RootModel
     public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): self
     {
         $account->assertConnected();
-        self::assertValidRepository($data->repository);
 
         $import = new self();
+        $import->fillFromData($data);
         $import->actor_id = $actor->getKey();
         $import->number = NumberAllocator::of(self::class)->next();
         $import->account_id = $account->id;
-        $import->repository = $data->repository;
         $import->folder = self::folderOf($data->repository);
         $import->status = RepositoryImportStatus::Waiting;
         $import->save();
@@ -101,7 +95,7 @@ final class RepositoryImport extends RootModel
     {
         $this->assertCanChangeTo($data, $projectId);
 
-        $this->status = $data->status;
+        $this->fillFromData($data);
 
         if ($projectId->isDefined()) {
             $this->project_id = $projectId;
@@ -162,16 +156,6 @@ final class RepositoryImport extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a repository that is not written owner/name.
-     */
-    private static function assertValidRepository(string $repository): void
-    {
-        if (self::isNotARepository($repository)) {
-            throw RepositoryImportRefused::invalidRepository($repository);
-        }
-    }
-
-    /**
      * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
      *
      * @param  Option<string>  $projectId
@@ -230,14 +214,6 @@ final class RepositoryImport extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Whether the text is no repository address.
-     */
-    private static function isNotARepository(string $repository): bool
-    {
-        return preg_match(self::REPOSITORY_PATTERN, $repository) !== 1;
     }
 
     /**

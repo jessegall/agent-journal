@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionCreated;
-use Domain\Questions\Exceptions\QuestionRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateQuestionCommand::class)]
 final class CreateQuestionTest extends EngineTestCase
@@ -45,7 +45,7 @@ final class CreateQuestionTest extends EngineTestCase
             'context' => 'Postgres or SQLite.',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), QuestionRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('questions', 0);
     }
 }

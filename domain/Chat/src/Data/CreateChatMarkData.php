@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
@@ -20,6 +21,7 @@ final class CreateChatMarkData extends JournalData
      */
     public function __construct(
         public readonly ChatMarkType $type,
+        #[Trimmed]
         #[Max(200)]
         public readonly string $subject = '',
         public readonly Icon|Optional $icon = new Optional(),

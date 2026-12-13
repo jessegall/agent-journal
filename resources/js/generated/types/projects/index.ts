@@ -148,5 +148,5 @@ readonly folder?: string,
 export type UpdateProjectLinkData = {
 readonly code: string,
 readonly folder: string,
-readonly remote?: string,
+readonly remote: string | null,
 };

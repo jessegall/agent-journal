@@ -45,12 +45,16 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             ...NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class),
             ...NodeIndex::findInstanceOf($file->statements, Expr\StaticCall::class),
         ];
+
         usort($calls, fn (Node $first, Node $second) => $first->getStartFilePos() <=> $second->getStartFilePos());
         $results = [];
 
         foreach (array_filter($calls, self::isAssertion(...)) as $call) {
             foreach (self::sentencesOf($call) as $sentence) {
-                $results[] = ['line' => $call->getStartLine(), 'sentence' => $sentence];
+                $results[] = [
+                    'line' => $call->getStartLine(),
+                    'sentence' => $sentence,
+                ];
             }
         }
 
@@ -81,11 +85,16 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             ...(ParsedFile::filesMatching(base_path('tests/Support/Seeding/*.php'))),
             ...(ParsedFile::filesMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
         ];
+
         $declared = [];
 
         foreach ($files as $file) {
             self::regexMatchAll('/public function (assert\w+)\(/', ParsedFile::textOf($file), $found);
-            $declared = [...$declared, ...$found[1]];
+
+            $declared = [
+                ...$declared,
+                ...$found[1],
+            ];
         }
 
         $phpunit = ParsedFile::reflectionOf(Assert::class);
@@ -102,6 +111,10 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      */
     private static function sentencesOf(Expr\MethodCall|Expr\StaticCall $call): array
     {
+        if ($call->isFirstClassCallable()) {
+            return [];
+        }
+
         $sentences = [];
         $messageAt = self::messagePositionOf($call);
 
@@ -131,7 +144,13 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         if (! $value instanceof Expr\Array_) {
             $text = self::literalTextOf($value);
 
-            return $text === null ? [] : [$text];
+            if ($text === null) {
+                return [];
+            }
+
+            return [
+                $text,
+            ];
         }
 
         $items = array_filter($value->items, fn (Node\ArrayItem|null $item = null) => $item !== null);
@@ -180,7 +199,11 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             $left = self::literalTextOf($value->left);
             $right = self::literalTextOf($value->right);
 
-            return $left === null && $right === null ? null : ($left ?? 'value').($right ?? 'value');
+            if ($left === null && $right === null) {
+                return null;
+            }
+
+            return ($left ?? 'value').($right ?? 'value');
         }
 
         if (! $value instanceof InterpolatedString) {
@@ -210,7 +233,18 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
+                return [
+                    new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [
+                        ['line' => 17, 'sentence' => 'The task was closed.'],
+                        ['line' => 25, 'sentence' => 'The task was closed.'],
+                        ['line' => 25, 'sentence' => 'The plan was started.'],
+                    ]),
+                    new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [
+                        ['line' => 17, 'sentence' => 'The task was closed.'],
+                        ['line' => 25, 'sentence' => 'The task was closed.'],
+                        ['line' => 25, 'sentence' => 'The plan was started.'],
+                    ]),
+                ];
             }
 
             private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';

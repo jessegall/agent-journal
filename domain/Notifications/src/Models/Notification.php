@@ -7,7 +7,6 @@ namespace Domain\Notifications\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -31,7 +30,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * A notice for one actor: what happened, in a title and a line, until they have read it. The root of the Notifications domain.
@@ -64,8 +62,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
 
     protected const string WORDS_COLUMN = 'title';
 
-    private const int TITLE_MAX_LENGTH = 200;
-
     /**
      * The values a new row starts with.
      *
@@ -90,15 +86,10 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      */
     public static function create(Actor $actor, CreateNotificationData $data): self
     {
-        $label = trim($data->title);
-        self::assertValidTitle($label);
-
         $notification = new self();
+        $notification->fillFromData($data);
         $notification->actor_id = $actor->getKey();
         $notification->number = NumberAllocator::of(self::class)->next();
-        $notification->title = $label;
-        $notification->text = $data->text;
-        $notification->recipient = $data->recipient;
         $notification->save();
         $notification->raise(new NotificationCreated($notification->id, $notification->number));
 
@@ -112,24 +103,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      */
     public function updateWith(UpdateNotificationData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->text instanceof Optional) {
-            $this->text = $data->text;
-        }
-
-        if (! $data->recipient instanceof Optional) {
-            $this->recipient = $data->recipient;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new NotificationUpdated($this->id, $this->number));
     }
@@ -172,19 +146,21 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the notification cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof NotificationStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the notification has ended.
      */
     private function assertCanChangeTo(NotificationStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => NotificationRefused::ended($this->number, $status->value));
-    }
-
-    /**
-     * Refuses a title that is empty or too long.
-     */
-    private static function assertValidTitle(string $value): void
-    {
-        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, NotificationRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------

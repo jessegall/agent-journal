@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import type { ConnectionStatus } from "laravel-echo";
 
 let status: ConnectionStatus = "connecting";
@@ -9,7 +9,10 @@ let listener: (status: ConnectionStatus) => void = () => undefined;
 const stop = vi.fn();
 const connect = vi.fn();
 
+const channelsWaiting = ref(0);
+
 vi.mock("@/echo", () => ({
+    channelsWaiting,
     journalEcho: () => ({
         connect,
         connector: {
@@ -64,5 +67,16 @@ describe("the live connection", () => {
         expect(connection.isLost.value).toBe(true);
         expect(connect).toHaveBeenCalledOnce();
         expect(stop).toHaveBeenCalledOnce();
+    });
+
+    it("is lost while a channel waits for its sign-in", () => {
+        const { connection } = mountConnection();
+        expect(connection.isLost.value).toBe(false);
+
+        channelsWaiting.value = 1;
+        expect(connection.isLost.value).toBe(true);
+
+        channelsWaiting.value = 0;
+        expect(connection.isLost.value).toBe(false);
     });
 });

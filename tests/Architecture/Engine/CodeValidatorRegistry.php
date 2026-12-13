@@ -97,6 +97,7 @@ use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
+use Tests\Architecture\Validators\Data\ValidationAttributeListValidator;
 use Tests\Architecture\Validators\Data\ValueConstructorScan;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
@@ -161,6 +162,7 @@ use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
+use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -176,6 +178,7 @@ use Tests\Architecture\Validators\Models\ModelTimestampCastValidator;
 use Tests\Architecture\Validators\Models\ModelWriteScan;
 use Tests\Architecture\Validators\Models\MorphKeyScan;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
+use Tests\Architecture\Validators\Models\PrivateStepValidator;
 use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
 use Tests\Architecture\Validators\Models\RecordDataValidator;
@@ -437,6 +440,7 @@ final class CodeValidatorRegistry
         MultilineStatementSpacingValidator::class,
         ArrayLineValidator::class,
         JournalBaseValidator::class,
+        ValidationAttributeListValidator::class,
         HandBuiltValueValidator::class,
         StateSectionValidator::class,
         RecordDataValidator::class,
@@ -452,6 +456,8 @@ final class CodeValidatorRegistry
         RedundantScopeValidator::class,
         ChildCreationValidator::class,
         ModelReadValidator::class,
+        PrivateStepValidator::class,
+        GivenDataValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,

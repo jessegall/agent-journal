@@ -57,6 +57,26 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->from("/tasks/{$task->id}")->post($address)->assertSessionHasErrors('status');
     }
 
+    public function test_a_refused_field_is_named_by_the_label_the_form_showed(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $form = [
+            'title' => '',
+            'brief' => '',
+            'labels' => [
+                'title' => 'Headline',
+                'brief' => 'Story',
+            ],
+        ];
+
+        $response = $this->from('/tasks')->post(ReaderActionAddress::withoutRecord(CreateTaskCommand::class), $form);
+
+        $response->assertSessionHasErrors('title')->assertSessionDoesntHaveErrors('brief');
+        $this->assertStringContainsString('Headline', $response->getSession()->get('errors')->first('title'));
+    }
+
     public function test_a_delete_from_the_record_s_page_goes_to_its_list(): void
     {
         $this->actor();
@@ -139,13 +159,62 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $script = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND";
 
         return [
-            'rule' => [CreateRuleCommand::class, Rule::class, ['text' => 'Write plain English.']],
-            'task' => [CreateTaskCommand::class, Task::class, ['title' => 'Fix the socket', 'brief' => 'It drops.']],
-            'memory' => [CreateMemoryCommand::class, Memory::class, ['text' => 'Small steps.']],
-            'skill' => [CreateSkillCommand::class, Skill::class, ['name' => 'Rules', 'description' => 'Before a rule.', 'body' => 'Write plainly.']],
-            'document' => [CreateDocumentCommand::class, Document::class, ['title' => 'Notes', 'abstract' => 'The setup.', 'body' => 'It connects.']],
-            'script' => [CreateScriptCommand::class, Script::class, ['name' => 'Review', 'source' => $script]],
-            'project' => [CreateProjectCommand::class, Project::class, ['name' => 'Atlas', 'folder' => '/work/atlas']],
+            'rule' => [
+                CreateRuleCommand::class,
+                Rule::class,
+                [
+                    'text' => 'Write plain English.',
+                ],
+            ],
+            'task' => [
+                CreateTaskCommand::class,
+                Task::class,
+                [
+                    'title' => 'Fix the socket',
+                    'brief' => 'It drops.',
+                ],
+            ],
+            'memory' => [
+                CreateMemoryCommand::class,
+                Memory::class,
+                [
+                    'text' => 'Small steps.',
+                ],
+            ],
+            'skill' => [
+                CreateSkillCommand::class,
+                Skill::class,
+                [
+                    'name' => 'Rules',
+                    'description' => 'Before a rule.',
+                    'body' => 'Write plainly.',
+                ],
+            ],
+            'document' => [
+                CreateDocumentCommand::class,
+                Document::class,
+                [
+                    'title' => 'Notes',
+                    'abstract' => 'The setup.',
+                    'body' => 'It connects.',
+                ],
+            ],
+            'script' => [
+                CreateScriptCommand::class,
+                Script::class,
+                [
+                    'name' => 'Review',
+                    'source' => $script,
+                ],
+            ],
+            'project' => [
+                CreateProjectCommand::class,
+                Project::class,
+                [
+                    'name' => 'Atlas',
+                    'folder' => '/work/atlas',
+                ],
+            ],
         ];
     }
 

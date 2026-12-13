@@ -12,14 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class PlanRefused extends DomainRefusal
 {
     /**
-     * The refusal for a title that is empty or too long.
-     */
-    public static function invalidTitle(string $title): self
-    {
-        return new self('plan.invalid_title', "A title holds 1 to 200 characters, not \"{$title}\".", 'title');
-    }
-
-    /**
      * The refusal for moving a plan that has ended to another status.
      */
     public static function ended(int $number, string $status): self

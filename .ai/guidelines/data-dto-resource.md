@@ -23,6 +23,16 @@ keeps `new`. An MCP tool builds its Data with `XData::from($request)`: `JournalD
 arguments through `fromTool()`, which a Data overrides when it reads them its own way, such as a list that becomes a map. No tool builds one any other
 way, not in a method of its own either (`ToolDataValidator`, `php tools/refactor tool-data --apply`).
 
+The validation attributes of a property stand together in one list, and an attribute that is no check, such as a cast,
+stands outside it (`ValidationAttributeListValidator`, `php tools/refactor validation-attribute-lists --apply`). A text
+that may be empty says so with `#[Present]`. A check of our own is one attribute class that is its own rule.
+
+```php
+#[Trimmed]
+#[Filled, Max(120)]
+public readonly string|Optional $name,
+```
+
 `tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactor data-bases` shows the diff of the same faults, and `--apply` switches the bases and moves the classes with every reference.
 
 

@@ -40,6 +40,23 @@ code. Read it before writing or changing a domain.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
+- The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
+  (`#[Trimmed]`) and checked by validation attributes on it (`#[Max(120)]`). The command bus checks the Data of every
+  command before its handler runs, wherever that Data was made, and checks one object once.
+- `create` and every change take the values with `$this->fillFromData($data)`: it goes over the properties the Data class
+  declares itself, skips what was left out and sets the rest, and the cast of the column makes the enum. Where a value
+  depends on the record, the model gives a closure, which gets each given value and the name of its property, and may return
+  another value. The call comes before every column the method sets itself, so nothing it set is written over; a default
+  comes after it, only when the value was not given.
+- A method of a model that takes a Data never changes a value of it by hand (`trim($data->name)`), never asserts one by
+  itself (blank, too long) and never asks whether one is `Optional`. The `casts()` of a model for its columns stay: they
+  turn the value that is set into the enum or the `Option`. An `assert...` method is only for what depends on the record or
+  on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and
+  `php tools/refactor given-data --apply` makes one `fillFromData` of plain sets.
+- Every method that creates or changes a model (`create`, `updateWith`, `delete`, a verb of its own) sets its columns
+  itself, however long it gets. A private method may set columns only when two such methods share it, and never calls
+  `fillFromData` (`PrivateStepValidator`, `php tools/refactor private-steps --apply`). A private method that only calls
+  others, works out a value or asserts is fine.
 - A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the
@@ -56,9 +73,8 @@ code. Read it before writing or changing a domain.
   (`RedundantScopeValidator`, `php tools/refactor redundant-scopes --apply`).
 - A numbered model takes its number in `create` from the engine's `NumberAllocator::of(self::class)->next()`, which
   reads the model's own sequence (`<table>_number_seq`); no numbering trait.
-- What every model shares comes from the engine, so a model declares only what differs: `RequiredText::assertFits()`
-  refuses an empty or too long text with the model's own refusal, the `MatchesWords` scope finds rows by the column its
-  `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
+- What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
+  rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone.
 - A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
   the model's Resource keeps the same `Option` property through the same cast.

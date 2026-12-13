@@ -7,7 +7,6 @@ namespace Domain\Scripts\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -39,7 +38,6 @@ use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * A saved script: its name and its source, which reads as the script language. The root of the Scripts domain.
@@ -72,8 +70,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
     protected const string WORDS_COLUMN = 'name';
 
-    private const int NAME_MAX_LENGTH = 120;
-
     #[Override]
     protected function casts(): array
     {
@@ -89,13 +85,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public static function create(Actor $actor, CreateScriptData $data): self
     {
-        $name = trim($data->name);
-        self::assertNameAndSource($name, $data->source);
-
         $script = new self();
+        $script->fillFromData($data);
         $script->actor_id = $actor->getKey();
-        $script->name = $name;
-        $script->source = $data->source;
         $script->save();
         $script->createRevision($actor);
         $script->raise(new ScriptCreated($script->id));
@@ -110,21 +102,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function updateWith(Actor $actor, UpdateScriptData $data): void
     {
-        if (! $data->name instanceof Optional) {
-            $this->name = trim($data->name);
-            self::assertValidName($this->name);
-        }
-
-        if (! $data->workingCopy instanceof Optional) {
-            $this->working_copy = new Some($data->workingCopy);
-        }
-
-        if (! $data->source instanceof Optional) {
-            self::assertReadable($data->source);
-            $this->source = $data->source;
-            $this->working_copy = new Some($data->source);
-        }
-
+        $this->fillFromData($data, $this->keepInWorkingCopy(...));
         $isSourceChanged = $this->isDirty('source');
         $this->save();
 
@@ -144,6 +122,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $deleted;
     }
 
+    /**
+     * Takes a newly saved source as the working copy too.
+     */
+    private function keepInWorkingCopy(mixed $value, string $property): void
+    {
+        if ($property === 'source') {
+            $this->working_copy = new Some($value);
+        }
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -159,7 +147,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function parsedWorkingCopy(): ParsedScript
     {
-        self::assertReadable($this->workingCopy());
+        $this->assertWorkingCopyReadable();
 
         return ScriptParser::parse($this->workingCopy());
     }
@@ -233,29 +221,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Asserts ]----------
 
     /**
-     * The name and the source are both fit for a script.
+     * Refuses a working copy that does not compile.
      */
-    private static function assertNameAndSource(string $name, string $source): void
-    {
-        self::assertValidName($name);
-        self::assertReadable($source);
-    }
-
-    /**
-     * Fails when the name is empty or too long.
-     */
-    private static function assertValidName(string $name): void
-    {
-        RequiredText::assertFits($name, self::NAME_MAX_LENGTH, ScriptRefused::invalidName(...));
-    }
-
-    /**
-     * The source reads as the script language and names only what the journal has.
-     */
-    private static function assertReadable(string $source): void
+    private function assertWorkingCopyReadable(): void
     {
         try {
-            $parsed = ScriptParser::parse($source);
+            $parsed = ScriptParser::parse($this->workingCopy());
             ScriptValidator::validate($parsed);
         } catch (ScriptSyntaxError $error) {
             throw ScriptRefused::syntax($error);

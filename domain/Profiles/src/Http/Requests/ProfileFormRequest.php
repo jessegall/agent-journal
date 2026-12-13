@@ -123,7 +123,7 @@ final class ProfileFormRequest extends FormRequest
         return ProfileAccessData::from([
             'tools' => $this->array('tools'),
             'journalTools' => $this->array('journalTools'),
-            'folders' => $lines->map(static fn (string $line): string => trim($line))->filter()->values()->all(),
+            'folders' => $lines->all(),
         ]);
     }
 }

@@ -2,6 +2,8 @@ import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
 import type { ConnectionStatus } from "laravel-echo";
+import { router, usePage } from "@inertiajs/vue3";
+import { ref } from "vue";
 
 /**
  * The tab's one Echo connection to Reverb, made when it is first asked for: Inertia's live props listen through it.
@@ -38,7 +40,7 @@ function newEcho(): Echo<"reverb"> {
         enabledTransports: ["ws", "wss"],
         authorizer: (channel: { name: string }) => ({
             authorize: (socketId: string, callback: AuthorizerCallback) => {
-                void signInToChannel(channel.name, socketId).then(
+                void signInToChannelWithRetries(channel.name, socketId).then(
                     (data) => callback(null, data),
                     (error: Error) => callback(error, null),
                 );
@@ -81,8 +83,87 @@ export function reconnectEverySecond(echo: ReconnectingConnection): void {
  * The journal refused to sign the browser in to a private channel.
  */
 class ChannelSignInRefused extends Error {
+    private constructor(
+        message: string,
+        readonly status: number,
+    ) {
+        super(message);
+    }
+
     static for(status: number): ChannelSignInRefused {
-        return new ChannelSignInRefused(`The channel sign-in was refused with ${status}.`);
+        return new ChannelSignInRefused(`The channel sign-in was refused with ${status}.`, status);
+    }
+
+    /**
+     * Whether the refusal is a passing fault of the server, such as a restart, and not an answer that stays.
+     */
+    isPassing(): boolean {
+        return this.status >= 500;
+    }
+}
+
+/**
+ * How many private channels wait for a sign-in that failed for a passing reason: the top bar says the connection is
+ * lost while there are any.
+ */
+export const channelsWaiting = ref(0);
+
+const FIRST_PAUSE_MS = 1000;
+const LONGEST_PAUSE_MS = 5000;
+const latestSignIn = new Map<string, number>();
+
+/**
+ * Signs in to a channel, and after a passing failure (no answer, a 5xx) tries again with growing pauses. A newer
+ * sign-in for the same channel, such as after a reconnect, replaces this one. When a sign-in works after failures, the
+ * live props of the page are reloaded once, so what was missed shows.
+ */
+export async function signInToChannelWithRetries(channelName: string, socketId: string): Promise<{ auth: string }> {
+    const turn = (latestSignIn.get(channelName) ?? 0) + 1;
+    latestSignIn.set(channelName, turn);
+    let pause = FIRST_PAUSE_MS;
+    let isWaiting = false;
+
+    try {
+        for (;;) {
+            try {
+                const data = await signInToChannel(channelName, socketId);
+
+                if (isWaiting) {
+                    queueMicrotask(reloadLiveProps);
+                }
+
+                return data;
+            } catch (error) {
+                const isPassing = !(error instanceof ChannelSignInRefused) || error.isPassing();
+
+                if (!isPassing || latestSignIn.get(channelName) !== turn) {
+                    throw error;
+                }
+
+                if (!isWaiting) {
+                    isWaiting = true;
+                    channelsWaiting.value++;
+                }
+
+                await new Promise((resolve) => setTimeout(resolve, pause));
+                pause = Math.min(pause * 2, LONGEST_PAUSE_MS);
+            }
+        }
+    } finally {
+        if (isWaiting) {
+            channelsWaiting.value--;
+        }
+    }
+}
+
+/**
+ * Reloads the props of the open page that are live, once.
+ */
+function reloadLiveProps(): void {
+    const names = Object.keys(usePage().liveProps ?? {});
+
+    if (names.length > 0) {
+        router.reload({ only: names });
     }
 }
 

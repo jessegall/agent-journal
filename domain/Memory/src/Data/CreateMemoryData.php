@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Laravel\Mcp\Request;
 use Override;
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateMemoryData extends JournalData
 {
     public function __construct(
+        #[Trimmed]
         #[Max(400)]
         public readonly string $text,
         #[Between(0, 9)]

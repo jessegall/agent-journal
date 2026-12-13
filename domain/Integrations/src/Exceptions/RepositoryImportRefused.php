@@ -12,14 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class RepositoryImportRefused extends DomainRefusal
 {
     /**
-     * The refusal for a repository name that is not owner/name.
-     */
-    public static function invalidRepository(string $value): self
-    {
-        return new self('import.invalid_repository', "A repository is written as owner/name, not \"{$value}\".", 'repository');
-    }
-
-    /**
      * The refusal for a repository the account cannot read.
      */
     public static function unreadable(string $repository): self

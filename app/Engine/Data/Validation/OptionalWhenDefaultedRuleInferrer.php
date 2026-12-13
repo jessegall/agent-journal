@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Data\Validation;
 
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\RuleInferrers\RuleInferrer;
@@ -13,17 +14,18 @@ use Spatie\LaravelData\Support\Validation\PropertyRules;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
 /**
- * A field with a default value may be left out, and its default is taken: it is checked only when it is sent.
+ * A field with a default value can be left out, and its default is taken; an Option can be left out too, as none. Both are
+ * checked only when they are sent.
  */
 final class OptionalWhenDefaultedRuleInferrer implements RuleInferrer
 {
     /**
-     * Makes a field with a default value optional: no longer required, checked only when it is sent.
+     * Makes such a field optional: no longer required, checked only when it is sent.
      */
     #[Override]
     public function handle(DataProperty $property, PropertyRules $rules, ValidationContext $context): PropertyRules
     {
-        if ($this->hasDefaultValue($property)) {
+        if ($this->isOptional($property)) {
             $rules->removeType(Required::class);
             $rules->prepend(new Sometimes());
         }
@@ -32,10 +34,10 @@ final class OptionalWhenDefaultedRuleInferrer implements RuleInferrer
     }
 
     /**
-     * Whether the field declares a default value.
+     * Whether the field declares a default value or holds an Option.
      */
-    private function hasDefaultValue(DataProperty $property): bool
+    private function isOptional(DataProperty $property): bool
     {
-        return (bool) ($property->hasDefaultValue);
+        return $property->hasDefaultValue || $property->type->type->acceptsType(Option::class);
     }
 }

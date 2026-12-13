@@ -7,7 +7,6 @@ namespace Domain\Skills\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -24,7 +23,6 @@ use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
-use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -34,7 +32,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * Instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The root of the
@@ -70,8 +67,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
 
     protected const string WORDS_COLUMN = 'name';
 
-    private const int NAME_MAX_LENGTH = 120;
-
     /**
      * The values a new row starts with.
      *
@@ -96,16 +91,10 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public static function create(Actor $actor, CreateSkillData $data): self
     {
-        $label = trim($data->name);
-        self::assertValidName($label);
-
         $skill = new self();
+        $skill->fillFromData($data);
         $skill->actor_id = $actor->getKey();
         $skill->number = NumberAllocator::of(self::class)->next();
-        $skill->name = $label;
-        $skill->description = $data->description;
-        $skill->body = $data->body;
-        $skill->is_required = $data->isRequired;
         $skill->save();
         $skill->raise(new SkillCreated($skill->id, $skill->number));
 
@@ -119,23 +108,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function updateWith(UpdateSkillData $data): void
     {
-        if (! $data->name instanceof Optional) {
-            $this->name = trim($data->name);
-            self::assertValidName($this->name);
-        }
-
-        if (! $data->description instanceof Optional) {
-            $this->description = $data->description;
-        }
-
-        if (! $data->body instanceof Optional) {
-            $this->body = $data->body;
-        }
-
-        if (! $data->isRequired instanceof Optional) {
-            $this->is_required = $data->isRequired;
-        }
-
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new SkillUpdated($this->id, $this->number));
     }
@@ -198,17 +171,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return SkillListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a name that is empty or too long.
-     */
-    private static function assertValidName(string $value): void
-    {
-        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, SkillRefused::invalidName(...));
-    }
-
-    // ----------[ Internals ]----------
+    // ----------[ Relations ]----------
 
     /**
      * The actors who read the skill.
@@ -219,6 +182,8 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     {
         return $this->hasMany(SkillReader::class);
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * The readings of the skill by the actor; nothing for an actor who has not read it.

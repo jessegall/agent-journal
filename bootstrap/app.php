@@ -6,6 +6,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\RecordActorSign;
+use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
@@ -34,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         // Only a form's fields are trimmed: a program's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
+
         $middleware->web(
             append: [ActAsSignedInUser::class, InertiaMiddleware::class, RecordActorSign::class],
             prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
@@ -43,6 +46,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // A refusal is an answer to whoever asked, not a failure of the journal.
         $exceptions->dontReport(DomainRefusal::class);
         $exceptions->render(static fn (DomainRefusal $refusal, Request $request) => app(RefusalResponder::class)->responseTo($refusal, $request));
+
+        // A form is told what is wrong with a field by the label the field has there.
+        $exceptions->map(ValidationException::class, static fn (ValidationException $refused) => app(FieldLabeller::class)->labelled($refused));
 
         // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.
         $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {

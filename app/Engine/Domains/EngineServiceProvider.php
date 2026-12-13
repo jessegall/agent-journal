@@ -12,6 +12,8 @@ use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
+use App\Engine\Bus\Middleware\ValidateDataMiddleware;
+use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
@@ -54,6 +56,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array MIDDLEWARE = [
         BindAuthenticatedActorMiddleware::class,
+        ValidateDataMiddleware::class,
         ResolveBindingsMiddleware::class,
     ];
 
@@ -182,6 +185,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
         $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);
+        $this->app->scoped(DataValidator::class);
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);

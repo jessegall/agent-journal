@@ -13,7 +13,7 @@ use Override;
 /**
  * Turns a stored model name into the model of the provider the row's driver runs, and back, for a model column.
  *
- * @implements CastsAttributes<DriverModel, DriverModel>
+ * @implements CastsAttributes<DriverModel, DriverModel|string>
  */
 final readonly class DriverModelCast implements CastsAttributes
 {
@@ -35,13 +35,19 @@ final readonly class DriverModelCast implements CastsAttributes
     }
 
     /**
-     * @param  DriverModel  $value
+     * The name of the model; one given by its name is refused when the provider does not offer it.
+     *
+     * @param  DriverModel|string  $value
      * @param  array<string, mixed>  $attributes
      * @return string
      */
     #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
+        if (is_string($value)) {
+            return (string) $this->get($model, $key, $value, $attributes)->value;
+        }
+
         return (string) $value->value;
     }
 }

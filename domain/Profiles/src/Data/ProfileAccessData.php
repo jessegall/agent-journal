@@ -8,8 +8,9 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
+use Domain\Profiles\Attributes\PlainFolders;
+use Domain\Profiles\Attributes\ProjectFolders;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -42,6 +43,8 @@ final class ProfileAccessData extends JournalData
     public function __construct(
         public readonly array $tools = [],
         public readonly array $journalTools = [],
+        #[PlainFolders]
+        #[ProjectFolders]
         public readonly array $folders = [],
     ) {}
 
@@ -57,26 +60,6 @@ final class ProfileAccessData extends JournalData
         }
 
         return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
-    }
-
-    /**
-     * The access with each folder written one way: without a slash or a dot around it.
-     */
-    public function withPlainFolders(): self
-    {
-        $folders = new Collection($this->folders)->map(self::plainFolder(...))->filter()->values()->all();
-
-        return new self($this->tools, $this->journalTools, $folders);
-    }
-
-    /**
-     * The folder without empty parts and dots on their own; empty for the project itself.
-     */
-    private static function plainFolder(string $folder): string
-    {
-        $segments = explode('/', trim($folder));
-
-        return implode('/', array_diff($segments, ['', '.']));
     }
 
     /**

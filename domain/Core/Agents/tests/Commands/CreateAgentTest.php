@@ -13,6 +13,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use Spatie\LaravelData\Optional;
 
@@ -90,7 +91,7 @@ final class CreateAgentTest extends EngineTestCase
             'effort' => 'low',
         ]), None::create());
 
-        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('agents', 0);
         $this->assertNotRaised(AgentCreated::class);
     }

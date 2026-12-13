@@ -7,7 +7,6 @@ namespace Domain\Memory\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -34,7 +33,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * Text an agent needs after its context is compacted, kept while its weight lasts. The root of the Memory domain.
@@ -68,11 +66,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
 
     protected const string WORDS_COLUMN = 'text';
 
-    private const int TEXT_MAX_LENGTH = 400;
-
     private const int WEIGHT_LOWEST = 0;
-
-    private const int WEIGHT_HIGHEST = 9;
 
     /**
      * The values a new row starts with.
@@ -98,15 +92,10 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public static function create(Actor $actor, CreateMemoryData $data): self
     {
-        $label = trim($data->text);
-        self::assertValidText($label);
-        self::assertValidWeight($data->weight);
-
         $memory = new self();
+        $memory->fillFromData($data);
         $memory->actor_id = $actor->getKey();
         $memory->number = NumberAllocator::of(self::class)->next();
-        $memory->text = $label;
-        $memory->weight = $data->weight;
         $memory->save();
         $memory->raise(new MemoryCreated($memory->id, $memory->number, $memory->actor_id, $memory->text));
 
@@ -120,21 +109,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function updateWith(UpdateMemoryData $data): void
     {
-        if (! $data->text instanceof Optional) {
-            $this->text = trim($data->text);
-            self::assertValidText($this->text);
-        }
-
-        if (! $data->weight instanceof Optional) {
-            self::assertValidWeight($data->weight);
-            $this->weight = $data->weight;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
     }
@@ -215,21 +190,21 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the memory cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof MemoryStatus) {
+            $this->assertCanChangeTo($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the memory has ended.
      */
     private function assertCanChangeTo(MemoryStatus $status): void
     {
         $this->status->assertCanChangeTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
-    }
-
-    /**
-     * Refuses a weight outside 0 to 9.
-     */
-    private static function assertValidWeight(int $weight): void
-    {
-        if (self::isOutOfRange($weight)) {
-            throw MemoryRefused::invalidWeight($weight);
-        }
     }
 
     /**
@@ -240,14 +215,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         if ($this->isDifferentActor($actor)) {
             throw MemoryRefused::notOwned($this->number);
         }
-    }
-
-    /**
-     * Refuses a text that is empty or too long.
-     */
-    private static function assertValidText(string $value): void
-    {
-        RequiredText::assertFits($value, self::TEXT_MAX_LENGTH, MemoryRefused::invalidText(...));
     }
 
     // ----------[ Internals ]----------
@@ -282,7 +249,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
             return false;
         }
 
-        self::assertValidWeight($weight);
         $this->weight = $weight;
         $this->save();
 
@@ -367,14 +333,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function withNumbers(Builder $query, array $numbers): void
     {
         $query->whereIn('number', $numbers);
-    }
-
-    /**
-     * Whether the weight lies outside the allowed range.
-     */
-    private static function isOutOfRange(int $weight): bool
-    {
-        return $weight < self::WEIGHT_LOWEST || $weight > self::WEIGHT_HIGHEST;
     }
 
     /**

@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -45,7 +44,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use Spatie\LaravelData\Optional;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -81,8 +79,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
-
-    private const int NAME_MAX_LENGTH = 120;
 
     /**
      * The start of the name an agent gets when none is given, before its number.
@@ -125,8 +121,16 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
         self::assertActorFree($actor);
 
         $agent = new self();
-        $agent->setCreateData($actor, $data);
-        $agent->setCreateIds($accountId, $projectId);
+        $agent->fillFromData($data);
+        $agent->actor_id = $actor->getKey();
+        $agent->account_id = $accountId;
+        $agent->project_id = $projectId;
+        $agent->number = NumberAllocator::of(self::class)->next();
+
+        if (! $agent->hasAttribute('name')) {
+            $agent->name = self::DEFAULT_NAME_PREFIX.$agent->number;
+        }
+
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -140,18 +144,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function updateWith(UpdateAgentData $data): void
     {
-        if (! $data->name instanceof Optional) {
-            $this->name = trim($data->name);
-            self::assertValidName($this->name);
-        }
-
-        if (! $data->model instanceof Optional) {
-            $this->model = $this->provider()->modelOf($data->model);
-        }
-
-        if (! $data->effort instanceof Optional) {
-            $this->effort = $this->provider()->effortOf($data->effort);
-        }
+        $this->fillFromData($data);
 
         if (! $this->isDirty()) {
             return;
@@ -252,14 +245,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a name that is empty or too long.
-     */
-    private static function assertValidName(string $name): void
-    {
-        RequiredText::assertFits($name, self::NAME_MAX_LENGTH, AgentRefused::invalidName(...));
-    }
-
-    /**
      * Refuses an actor that is an agent already.
      */
     private static function assertActorFree(Actor $actor): void
@@ -270,46 +255,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Fills the new agent of the actor with the next number, its name and what the data says it runs on.
-     */
-    private function setCreateData(Actor $actor, CreateAgentData $data): void
-    {
-        $this->actor_id = $actor->getKey();
-        $this->number = NumberAllocator::of(self::class)->next();
-        $this->name = self::nameOf($data, $this->number);
-        $this->driver = $data->driver;
-        $this->model = $this->provider()->modelOf($data->model);
-        $this->effort = $this->provider()->effortOf($data->effort);
-    }
-
-    /**
-     * Fills the new agent with the account it runs on and the project it works in.
-     *
-     * @param  Option<string>  $projectId
-     * @return void
-     */
-    private function setCreateIds(string $accountId, Option $projectId): void
-    {
-        $this->account_id = $accountId;
-        $this->project_id = $projectId;
-    }
-
-    /**
-     * The name the data gives a new agent, or Agent and its number when it gives none.
-     */
-    private static function nameOf(CreateAgentData $data, int $number): string
-    {
-        if ($data->name instanceof Optional) {
-            return self::DEFAULT_NAME_PREFIX.$number;
-        }
-
-        $name = trim($data->name);
-        self::assertValidName($name);
-
-        return $name;
-    }
 
     /**
      * The provider whose program the agent's driver runs.

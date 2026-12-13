@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Domain\Notifications\Enums\NotificationStatus;
+use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -15,7 +17,8 @@ use Spatie\LaravelData\Optional;
 final class UpdateNotificationData extends JournalData
 {
     public function __construct(
-        #[Max(200)]
+        #[Trimmed]
+        #[Filled, Max(200)]
         public readonly string|Optional $title = new Optional(),
         public readonly string|Optional $text = new Optional(),
         #[Max(64)]

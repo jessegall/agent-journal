@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import { Link } from "@inertiajs/vue3";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -143,5 +143,30 @@ describe("Tabs", () => {
 
         expect(counted.text()).toContain("3");
         expect(plain.text()).toBe("Two");
+    });
+
+    it("scrolls the band to the chosen tab when it opens, when another is chosen and when the tabs change", async () => {
+        const right: Record<string, number> = { Logs: 150, Proofs: 260 };
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+            const name = Object.keys(right).find((label) => this.textContent?.trim().startsWith(label));
+            const isBand = this.getAttribute("role") === "tablist";
+
+            return { left: 0, right: isBand ? 100 : right[name ?? ""] } as DOMRect;
+        });
+        const view = mountTabs({ modelValue: "logs" });
+        const band = view.find('[role="tablist"]').element;
+        await settle();
+        expect(band.scrollLeft).toBe(50);
+
+        band.scrollLeft = 0;
+        await view.setProps({ modelValue: "proofs" });
+        await settle();
+        expect(band.scrollLeft).toBe(160);
+
+        band.scrollLeft = 0;
+        await view.setProps({ tabs: [...tabs, { key: "more", label: "More" }] });
+        await settle();
+        expect(band.scrollLeft).toBe(160);
+        vi.restoreAllMocks();
     });
 });

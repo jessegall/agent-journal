@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Events\RuleCreated;
-use Domain\Rules\Exceptions\RuleRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateRuleCommand::class)]
 final class CreateRuleTest extends EngineTestCase
@@ -34,7 +34,7 @@ final class CreateRuleTest extends EngineTestCase
         $this->actor();
         $command = new CreateRuleCommand(CreateRuleData::from(['text' => '  ']));
 
-        $this->assertThrows(fn () => $this->dispatch($command), RuleRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('rules', 0);
     }
 }

@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Events\ProjectCreated;
-use Domain\Projects\Exceptions\ProjectRefused;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateProjectCommand::class)]
 final class CreateProjectTest extends EngineTestCase
@@ -45,7 +45,7 @@ final class CreateProjectTest extends EngineTestCase
             'folder' => '/Users/someone/projects/agent-journal',
         ]));
 
-        $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('projects', 0);
     }
 }

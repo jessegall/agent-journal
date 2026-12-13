@@ -10,10 +10,10 @@ use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptUpdated;
-use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
@@ -83,7 +83,7 @@ final class UpdateScriptTest extends EngineTestCase
         $data = UpdateScriptData::from(['source' => "ON Nowhere\nEND\n"]);
         $command = new UpdateScriptCommand($script->id, $data);
 
-        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('script_revisions', 1);
     }
 

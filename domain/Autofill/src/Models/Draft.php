@@ -15,7 +15,6 @@ use Domain\Autofill\Data\DraftValueData;
 use Domain\Autofill\Data\SettleDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
-use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Resources\DraftResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,7 +25,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
-use Spatie\LaravelData\Optional;
 
 /**
  * An agent's draft of a creation dialog for an actor: the sentence, the dialog's fields, the chat its drafter answers in
@@ -93,14 +91,9 @@ final class Draft extends RootModel
      */
     public static function create(Actor $actor, CreateDraftData $data, Option $chatId): self
     {
-        $sentence = trim($data->sentence);
-        self::assertSentence($sentence);
-
         $draft = new self();
+        $draft->fillFromData($data);
         $draft->actor_id = $actor->getKey();
-        $draft->dialog = $data->dialog;
-        $draft->fields = DraftFieldData::collect($data->fields, DataCollection::class);
-        $draft->sentence = $sentence;
         $draft->inbox_id = $chatId;
         $draft->status = $chatId->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
         $draft->refusal = self::refusalWithout($chatId);
@@ -117,13 +110,7 @@ final class Draft extends RootModel
      */
     public function updateWith(SettleDraftData $data): void
     {
-        $this->status = $data->status;
-        $this->values = DraftValueData::collect($data->values, DataCollection::class);
-
-        if (! $data->refusal instanceof Optional) {
-            $this->refusal = new Some($data->refusal);
-        }
-
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new DraftUpdated($this->id));
     }
@@ -181,18 +168,6 @@ final class Draft extends RootModel
 
             Answer with one JSON object and nothing else: {"values": {"<field name>": "<its text>"}}. Leave out a field the sentence says nothing about.
             TEXT;
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a sentence with nothing in it.
-     */
-    private static function assertSentence(string $sentence): void
-    {
-        if ($sentence === '') {
-            throw DraftRefused::emptySentence();
-        }
     }
 
     // ----------[ Internals ]----------

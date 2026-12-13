@@ -14,6 +14,7 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
+use Illuminate\Validation\ValidationException;
 
 #[Tests(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends EngineTestCase
@@ -44,10 +45,7 @@ final class AnswerQuestionTest extends EngineTestCase
     {
         $question = $this->question();
 
-        $this->assertThrows(
-            fn () => $this->dispatch($this->answer($question, '  ')),
-            fn (QuestionRefused $refused) => $refused->refusal === 'question.empty_answer',
-        );
+        $this->assertThrows(fn () => $this->dispatch($this->answer($question, '  ')), ValidationException::class);
     }
 
     private function answer(QuestionResource $question, string $text): AnswerQuestionCommand

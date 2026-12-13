@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUpdated, useTemplateRef } from "vue";
+import { computed, inject, nextTick, onMounted, onUpdated, useTemplateRef, watch } from "vue";
+import { tabsKey } from "@components/display/tabs";
 const props = defineProps<{ label?: string; variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare" }>();
 const list = useTemplateRef<HTMLElement>("list");
 function setEntryTarget(): void {
@@ -7,8 +8,40 @@ function setEntryTarget(): void {
     const entry = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? tabs[0];
     for (const tab of tabs) tab.tabIndex = tab === entry ? 0 : -1;
 }
-onMounted(setEntryTarget);
-onUpdated(setEntryTarget);
+const group = inject(tabsKey, null);
+
+/**
+ * Scrolls the band sideways until the chosen tab shows whole. Only the band moves, never the page around it.
+ */
+function showChosenTab(): void {
+    const band = list.value;
+    const tab = band?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!band || !tab) return;
+
+    const bandBox = band.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    if (tabBox.left < bandBox.left) band.scrollLeft += tabBox.left - bandBox.left;
+    else if (tabBox.right > bandBox.right) band.scrollLeft += tabBox.right - bandBox.right;
+}
+
+let tabCount = 0;
+
+// Another draw of the same tabs leaves the band where the reader scrolled it.
+function showChosenTabWhenTabsChange(): void {
+    const count = list.value?.querySelectorAll('[role="tab"]').length ?? 0;
+    if (count !== tabCount) showChosenTab();
+    tabCount = count;
+}
+
+onMounted(() => {
+    setEntryTarget();
+    showChosenTabWhenTabsChange();
+});
+onUpdated(() => {
+    setEntryTarget();
+    showChosenTabWhenTabsChange();
+});
+watch(() => group?.active.value, showChosenTab, { flush: "post" });
 
 async function move(event: KeyboardEvent): Promise<void> {
     const tabs = [...(list.value?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
@@ -40,9 +73,9 @@ const tabGap = computed(() => (props.variant === "toolbar" ? "gap-1" : "gap-4"))
         ref="list"
         role="tablist"
         :aria-label="label"
-        class="flex shrink-0"
+        class="flex"
         :class="[
-            variant === 'bare' ? '' : tabGap,
+            variant === 'bare' ? '' : `shrink-0 ${tabGap}`,
             {
                 inline: 'mt-2.5 mb-1.5 border-b border-line',
                 pagehead: 'h-13 items-center',

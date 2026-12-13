@@ -54,14 +54,23 @@ for (const field of props.form.fields.filter((candidate) => candidate.parentName
     );
 }
 
-// A refusal inside a list, such as of its second entry, shows under the field that holds the list.
+const fieldNames = props.form.fields.map((field) => field.name);
+
+// A refusal names its value by a path, such as requirements.0.command or access.folders. It shows under the first field
+// the path names.
 function errorOf(name: string): string | undefined {
-    const key = Object.keys(values.errors).find((candidate) => candidate === name || candidate.startsWith(`${name}.`));
+    const key = Object.keys(values.errors).find(
+        (path) => path.split(".").find((segment) => fieldNames.includes(segment)) === name,
+    );
 
     return key === undefined ? undefined : values.errors[key];
 }
 
+// Each field's label goes along, so a refusal names the field as the dialog does.
+const labels = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
+
 function send(): void {
+    values.transform((sent) => ({ ...sent, labels }));
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
 }
 

@@ -57,7 +57,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'journalTools' => ['nothing_here'],
         ])->assertSessionHasErrors('journalTools.0');
 
-        $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('folders');
+        $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('access.folders');
         $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'name' => 'Worker']);
     }
 
@@ -78,7 +78,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->post($address, [
             ...$this->form(),
             'requirements' => [['name' => 'Both', 'command' => 'a && b']],
-        ])->assertSessionHasErrors('requirements');
+        ])->assertSessionHasErrors('requirements.0.command');
 
         $this->assertSame([$tests], $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements->toArray());
     }

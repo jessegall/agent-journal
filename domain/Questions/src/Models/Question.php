@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
-use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -35,8 +34,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * A choice only the user can make, asked with its context and answered once. The root of the Questions domain.
@@ -66,8 +63,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
     protected const string WORDS_COLUMN = 'title';
 
-    private const int TITLE_MAX_LENGTH = 60;
-
     /**
      * The values a new row starts with.
      *
@@ -93,14 +88,10 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      */
     public static function create(Actor $actor, CreateQuestionData $data): self
     {
-        $label = trim($data->title);
-        self::assertValidTitle($label);
-
         $question = new self();
+        $question->fillFromData($data);
         $question->actor_id = $actor->getKey();
         $question->number = NumberAllocator::of(self::class)->next();
-        $question->title = $label;
-        $question->context = $data->context;
         $question->save();
         $question->raise(new QuestionCreated($question->id, $question->number));
 
@@ -114,21 +105,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      */
     public function updateWith(UpdateQuestionData $data): void
     {
-        if (! $data->title instanceof Optional) {
-            $this->title = trim($data->title);
-            self::assertValidTitle($this->title);
-        }
-
-        if (! $data->context instanceof Optional) {
-            $this->context = $data->context;
-        }
-
-        if (! $data->status instanceof Optional) {
-            $this->assertCanChangeTo($data->status);
-            $this->assertAnsweredFor($data->status);
-            $this->status = $data->status;
-        }
-
+        $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new QuestionUpdated($this->id, $this->number));
     }
@@ -138,14 +115,12 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      */
     public function answer(AnswerQuestionData $data): void
     {
-        $answer = trim($data->answer);
         $this->assertOpen();
-        $this->assertSaysSomething($answer);
 
-        $this->answer = new Some($answer);
+        $this->fillFromData($data);
         $this->status = QuestionStatus::Answered;
         $this->save();
-        $this->raise(new QuestionAnswered($this->id, $this->number, $answer));
+        $this->raise(new QuestionAnswered($this->id, $this->number, $data->answer));
     }
 
     #[Override]
@@ -186,6 +161,17 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a given status the question cannot change to; any other value is free.
+     */
+    private function assertCanSet(mixed $value): void
+    {
+        if ($value instanceof QuestionStatus) {
+            $this->assertCanChangeTo($value);
+            $this->assertAnsweredFor($value);
+        }
+    }
+
+    /**
      * Refuses a change of status when the question has ended.
      */
     private function assertCanChangeTo(QuestionStatus $status): void
@@ -204,16 +190,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * Refuses an answer without a word in it.
-     */
-    private function assertSaysSomething(string $answer): void
-    {
-        if ($answer === '') {
-            throw QuestionRefused::emptyAnswer($this->number);
-        }
-    }
-
-    /**
      * Refuses the answered status for a question that has no answer.
      */
     private function assertAnsweredFor(QuestionStatus $status): void
@@ -223,14 +199,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         if ($lacksAnswer) {
             throw QuestionRefused::withoutAnswer($this->number);
         }
-    }
-
-    /**
-     * Refuses a title that is empty or too long.
-     */
-    private static function assertValidTitle(string $value): void
-    {
-        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, QuestionRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------

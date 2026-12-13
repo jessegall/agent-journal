@@ -22,6 +22,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Catch_;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\ElseIf_;
@@ -33,6 +34,8 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\GivenDataReader;
+use Tests\Architecture\Support\ModelSectionReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -57,19 +60,47 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The InteractsWithBus methods that run a child command.
      */
-    private const array CHILD_RUNNERS = ['child', 'childResult'];
+    private const array CHILD_RUNNERS = [
+        'child',
+        'childResult',
+    ];
 
     public const string LONG_METHOD = 'more statements than a story holds: name the steps as private methods';
 
     /**
+     * The method of a model that sets the values of a Data.
+     */
+    private const string TAKE_DATA = 'fillFromData';
+
+    /**
+     * The sections of a model whose methods create or change it.
+     */
+    private const array CHANGE_SECTIONS = [
+        'Constructors',
+        'Mutations',
+    ];
+
+    /**
      * The nodes that count as no statement: a clause of another statement, or an empty one.
      */
-    private const array UNCOUNTED_STATEMENTS = [Nop::class, Catch_::class, Else_::class, ElseIf_::class, Finally_::class];
+    private const array UNCOUNTED_STATEMENTS = [
+        Nop::class,
+        Catch_::class,
+        Else_::class,
+        ElseIf_::class,
+        Finally_::class,
+    ];
 
     /**
      * The starts of the names of PHP's array and string functions.
      */
-    private const array LIST_AND_TEXT_FUNCTION_STARTS = ['array_', 'str', 'substr', 'mb_', 'preg_'];
+    private const array LIST_AND_TEXT_FUNCTION_STARTS = [
+        'array_',
+        'str',
+        'substr',
+        'mb_',
+        'preg_',
+    ];
 
     /**
      * PHP's array and string functions whose names have no shared start.
@@ -100,7 +131,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'public-method-stories-7';
+        return 'public-method-stories-9';
     }
 
     #[Override]
@@ -113,9 +144,55 @@ final readonly class PublicMethodStoryScan extends CodeValidator
 
         $methods = NodeIndex::findInstanceOf($file->statements, ClassMethod::class);
         $stories = array_filter($methods, self::isPublicStory(...));
-        $faults = array_map(self::faultsOf(...), $stories);
+        $changes = self::modelChangesIn($file);
+        $faults = [];
 
-        return array_merge(...array_values($faults));
+        foreach ($stories as $story) {
+            $found = self::faultsOf($story);
+            $isModelChange = in_array($story, $changes, true);
+
+            $faults = [
+                ...$faults,
+                ...$isModelChange ? self::withoutLength($found) : $found,
+            ];
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The methods of the file's models that create or change the model. Each does its whole job itself, however long.
+     *
+     * @return list<ClassMethod>
+     */
+    private static function modelChangesIn(ParsedFile $file): array
+    {
+        $models = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), GivenDataReader::isModel(...));
+        $sections = $models === [] ? [] : ModelSectionReader::markedSections($file->code);
+        $changes = [];
+
+        foreach ($models as $model) {
+            foreach ($model->getMethods() as $method) {
+                $above = array_filter($sections, static fn (int $start): bool => $start < $method->getStartFilePos(), ARRAY_FILTER_USE_KEY);
+
+                if (in_array(end($above), self::CHANGE_SECTIONS, true)) {
+                    $changes[] = $method;
+                }
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * The faults without the one on the length of the method.
+     *
+     * @param  list<array{line: int, method: string, fault: string}>  $faults
+     * @return list<array{line: int, method: string, fault: string}>
+     */
+    private static function withoutLength(array $faults): array
+    {
+        return array_values(array_filter($faults, static fn (array $fault): bool => $fault['fault'] !== self::LONG_METHOD));
     }
 
     private static function isPublicStory(ClassMethod $method): bool
@@ -161,18 +238,29 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
-     * Whether the statement fills a record: it sets a property, or it is an if with no else that only sets properties
-     * and asserts.
+     * Whether the statement fills a record: it sets a property, takes the values of a Data, or is an if with no else that
+     * only sets properties and asserts.
      */
     private static function fills(Stmt $statement): bool
     {
-        if (self::setsProperty($statement)) {
+        if (self::setsProperty($statement) || self::takesData($statement)) {
             return true;
         }
 
         $isPlainIf = $statement instanceof If_ && $statement->else === null && $statement->elseifs === [];
 
         return $isPlainIf && array_all($statement->stmts, self::setsOrAsserts(...));
+    }
+
+    /**
+     * Whether the statement sets the values of a Data on a model in one call.
+     */
+    private static function takesData(Stmt $statement): bool
+    {
+        return $statement instanceof Expression
+            && $statement->expr instanceof MethodCall
+            && $statement->expr->name instanceof Identifier
+            && $statement->expr->name->toString() === self::TAKE_DATA;
     }
 
     /**
@@ -253,6 +341,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     private static function handsOnToMethod(YieldFrom $yielded): bool
     {
         $call = $yielded->expr;
+
         $runsChild = $call instanceof MethodCall
             && $call->name instanceof Identifier
             && in_array($call->name->toString(), self::CHILD_RUNNERS, true);
@@ -269,7 +358,11 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         $faults = [];
 
         foreach ($faultyNodes as $faultyNode) {
-            $faults[] = ['line' => $faultyNode->getStartLine(), 'method' => $method->name->toString(), 'fault' => $fault];
+            $faults[] = [
+                'line' => $faultyNode->getStartLine(),
+                'method' => $method->name->toString(),
+                'fault' => $fault,
+            ];
         }
 
         return $faults;
@@ -345,7 +438,62 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']]), new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']])];
+                return [
+                    new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [
+                        [
+                            'line' => 18,
+                            'method' => 'nested',
+                            'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method',
+                        ],
+                        [
+                            'line' => 18,
+                            'method' => 'nested',
+                            'fault' => 'a value built from a spread of two calls: name the combined value as a private method',
+                        ],
+                        [
+                            'line' => 23,
+                            'method' => 'selected',
+                            'fault' => 'a ternary choosing between calls: name the choice as a private method',
+                        ],
+                        [
+                            'line' => 26,
+                            'method' => 'long',
+                            'fault' => 'more statements than a story holds: name the steps as private methods',
+                        ],
+                        [
+                            'line' => 40,
+                            'method' => 'nestedLong',
+                            'fault' => 'more statements than a story holds: name the steps as private methods',
+                        ],
+                    ]),
+                    new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [
+                        [
+                            'line' => 18,
+                            'method' => 'nested',
+                            'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method',
+                        ],
+                        [
+                            'line' => 18,
+                            'method' => 'nested',
+                            'fault' => 'a value built from a spread of two calls: name the combined value as a private method',
+                        ],
+                        [
+                            'line' => 23,
+                            'method' => 'selected',
+                            'fault' => 'a ternary choosing between calls: name the choice as a private method',
+                        ],
+                        [
+                            'line' => 26,
+                            'method' => 'long',
+                            'fault' => 'more statements than a story holds: name the steps as private methods',
+                        ],
+                        [
+                            'line' => 40,
+                            'method' => 'nestedLong',
+                            'fault' => 'more statements than a story holds: name the steps as private methods',
+                        ],
+                    ]),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/PublicMethodStories';
@@ -353,7 +501,10 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_public_method_reads_as_a_short_story_of_named_steps(): void
             {
-                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $folders = [
+                    base_path('app'),
+                    ...DomainFileReader::domainCode(),
+                ];
 
                 $faults = $this->faultsIn($folders);
 
@@ -429,7 +580,11 @@ final readonly class PublicMethodStoryScan extends CodeValidator
              */
             private function locationOf(array $match): array
             {
-                return [$match[1], (int) $match[2], $match[3]];
+                return [
+                    $match[1],
+                    (int) $match[2],
+                    $match[3],
+                ];
             }
         };
     }

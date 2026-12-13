@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
 use Laravel\Mcp\Request;
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateReminderData extends JournalData
 {
     public function __construct(
+        #[Trimmed]
         #[Max(400)]
         public readonly string $title,
         public readonly CarbonImmutable $dueAt,

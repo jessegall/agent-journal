@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Fixtures;
 
 use App\Engine\Domains\RootModel;
+use Closure;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
@@ -28,6 +29,23 @@ final class Box extends RootModel
         $box->raise(new BoxStocked($box->id));
 
         return $box;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function updateWith(LabelBoxData $data): void
+    {
+        $this->setFrom($data);
+        $this->save();
+        $this->raise(new BoxStocked($this->id));
+    }
+
+    /**
+     * Sets the values of the Data without saving them.
+     */
+    public function setFrom(LabelBoxData $data, Closure ...$change): void
+    {
+        $this->fillFromData($data, ...$change);
     }
 
     // ----------[ Getters ]----------

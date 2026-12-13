@@ -12,14 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AgentRefused extends DomainRefusal
 {
     /**
-     * Refuses a name that is empty or too long.
-     */
-    public static function invalidName(string $name): self
-    {
-        return new self('agent.invalid_name', "An agent's name holds 1 to 120 characters, not \"{$name}\".", 'name');
-    }
-
-    /**
      * Refuses an actor that is an agent already.
      */
     public static function actorAlreadyUsed(string $actorId): self
