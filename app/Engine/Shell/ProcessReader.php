@@ -65,6 +65,17 @@ final readonly class ProcessReader
     }
 
     /**
+     * Whether a process still runs in one of the folders.
+     *
+     * @param  list<string>  $folders
+     * @return bool
+     */
+    public function hasRunningIn(array $folders): bool
+    {
+        return Process::query()->runningInFolders($folders)->exists();
+    }
+
+    /**
      * The processes the actor started in the background that still run.
      *
      * @return list<ProcessResource>

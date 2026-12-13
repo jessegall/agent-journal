@@ -14,7 +14,6 @@ use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -22,6 +21,7 @@ use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Http\ProjectDeleteDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -60,7 +60,7 @@ final class ProjectActionsData extends RecordActionsData
             $actions = $actions->withAction(self::backUpActionOf($project));
         }
 
-        return $actions->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
+        return $actions->withDeleteAction(ProjectDeleteDialog::openActionOf($project->id));
     }
 
     /**

@@ -38,14 +38,11 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal to delete a project whose volumes would be left without an owner.
-     *
-     * @param  list<string>  $volumes
-     * @return self
+     * The refusal to delete a project whose volumes hold work that is nowhere else, when no user agreed to lose it.
      */
-    public static function holdsVolumes(array $volumes): self
+    public static function lossNeedsUser(): self
     {
-        return new self('project.holds_volumes', __('projects.refused.holds_volumes', ['volumes' => implode(', ', $volumes)]));
+        return new self('project.loss_needs_user', __('projects.refused.loss_needs_user'));
     }
 
     /**

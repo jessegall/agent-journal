@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderSectionData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What would be lost with a project or one of its copies, in sections under the dialog's title and line, and the Delete
+ * that agrees to lose exactly that.
+ */
+#[TypeScript]
+final class DeletionData extends JournalData
+{
+    /**
+     * @param  list<ReaderSectionData>  $sections
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $recordId,
+        public readonly string $title,
+        public readonly string $line,
+        #[DataCollectionOf(ReaderSectionData::class)]
+        public readonly array $sections,
+        public readonly PageActionData $deleteAction,
+    ) {}
+
+    /**
+     * The deletion of the record with the dialog's title, line and sections, and its Delete, which cannot be undone.
+     *
+     * @param  list<ReaderSectionData>  $sections
+     * @return self
+     */
+    public static function of(
+        string $recordId,
+        string $title,
+        string $line,
+        array $sections,
+        PageActionData $delete,
+    ): self {
+        return new self($recordId, $title, $line, $sections, $delete->asDangerous());
+    }
+}

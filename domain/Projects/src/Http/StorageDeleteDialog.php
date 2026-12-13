@@ -13,9 +13,9 @@ final readonly class StorageDeleteDialog extends ProjectPageDialog
 {
     protected const string NAME = 'projects.delete.';
 
-    protected const string COMPONENT = 'components/storage/StorageDeleteDialog';
+    protected const string COMPONENT = 'components/deletion/DeleteDialog';
 
-    protected const string VALUE = 'storageId';
+    protected const string VALUE = 'recordId';
 
     /**
      * {@inheritDoc}

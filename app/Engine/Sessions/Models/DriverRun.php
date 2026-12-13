@@ -64,6 +64,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -484,6 +485,18 @@ final class DriverRun extends RootModel
     protected function openOfActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId)->where('is_ended', false);
+    }
+
+    /**
+     * Limits the runs to those that have not ended and work in one of the folders.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $folders
+     */
+    #[Scope]
+    protected function openInFolders(Builder $query, array $folders): void
+    {
+        $query->whereIn('working_folder', $folders)->where('is_ended', false);
     }
 
     /**

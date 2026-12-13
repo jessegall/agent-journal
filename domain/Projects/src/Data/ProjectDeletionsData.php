@@ -9,16 +9,16 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What would be lost with each copy or volume of a project that can be deleted.
+ * What would be lost with a project and with each of its copies that can be deleted.
  */
 #[TypeScript]
-final class ProjectStorageContentsData extends JournalData
+final class ProjectDeletionsData extends JournalData
 {
     /**
-     * @param  list<StorageDeletionData>  $storages
+     * @param  list<DeletionData>  $deletions
      */
     public function __construct(
-        #[DataCollectionOf(StorageDeletionData::class)]
-        public readonly array $storages,
+        #[DataCollectionOf(DeletionData::class)]
+        public readonly array $deletions,
     ) {}
 }

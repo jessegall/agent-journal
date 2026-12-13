@@ -6,15 +6,17 @@ namespace Domain\Projects\Commands\DeleteProject;
 
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Models\Project;
 
 /**
- * Deletes a project.
+ * Deletes a project, keeping its backups and writing down what is left of it to clean up.
  */
 final readonly class DeleteProjectCommand extends ProjectCommand
 {
     public function __construct(
         #[Target(Project::class)]
         public string $projectId,
+        public DeleteProjectData $data,
     ) {}
 }

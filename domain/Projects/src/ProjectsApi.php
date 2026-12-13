@@ -12,6 +12,7 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
@@ -116,10 +117,10 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Deletes the project.
+     * Deletes the project when no work would be lost that a user must agree to lose.
      */
     public function delete(string $projectId): void
     {
-        $this->commands->dispatch(new DeleteProjectCommand($projectId));
+        $this->commands->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::from([])));
     }
 }

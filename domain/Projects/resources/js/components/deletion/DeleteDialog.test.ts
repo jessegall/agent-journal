@@ -10,9 +10,9 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     router: { reload: (...options: unknown[]) => reload(...options), on: () => () => undefined },
 }));
 
-const { default: StorageDeleteDialog } = await import("./StorageDeleteDialog.vue");
+const { default: DeleteDialog } = await import("./DeleteDialog.vue");
 
-const storageId = "01JAAAAAAAAAAAAAAAAAAAAAAA";
+const recordId = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 
 const deleteAction = {
     label: "Delete",
@@ -37,24 +37,28 @@ function buttonLabels(): string[] {
     return buttons.map((button) => button.textContent?.trim() ?? "").filter((label) => label !== "");
 }
 
-describe("StorageDeleteDialog", () => {
-    it("reads the contents when it opens, lists its own copy's sections and offers Delete only then", async () => {
-        const view = mount(hosted(StorageDeleteDialog), { attachTo: document.body, props: { storageId } });
+describe("DeleteDialog", () => {
+    it("reads what would be lost when it opens, lists its own record's sections and offers Delete only then", async () => {
+        const view = mount(hosted(DeleteDialog), { attachTo: document.body, props: { recordId } });
 
-        expect(reload).toHaveBeenCalledWith({ only: ["storageContents"], preserveErrors: true });
+        expect(reload).toHaveBeenCalledWith({ only: ["deletions"], preserveErrors: true });
         expect(buttonLabels()).toEqual(["Cancel"]);
 
         await view.setProps({
-            storageId,
-            storageContents: {
-                storages: [
+            recordId,
+            deletions: {
+                deletions: [
                     {
-                        storageId,
+                        recordId,
+                        title: "Delete this copy?",
+                        line: "Everything below is lost with it.",
                         sections: [{ title: "New files", lines: [{ text: "notes.txt", note: "12 B" }] }],
                         deleteAction,
                     },
                     {
-                        storageId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
+                        recordId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
+                        title: "Delete this project?",
+                        line: "The project and its records go.",
                         sections: [{ title: "Stash", lines: [{ text: "stash@{0}", note: "" }] }],
                         deleteAction,
                     },
@@ -62,7 +66,7 @@ describe("StorageDeleteDialog", () => {
             },
         });
 
-        const contents = document.body.querySelector("[data-storage-contents]")?.textContent ?? "";
+        const contents = document.body.querySelector("[data-deletion]")?.textContent ?? "";
 
         expect(contents).toContain("notes.txt");
         expect(contents).not.toContain("stash@{0}");

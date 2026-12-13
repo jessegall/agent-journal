@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Data\VolumeInspectionData;
-use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -45,7 +44,7 @@ final class UnlinkProjectFolder extends StorageJob
 
         $gateway->cancel($grantId);
 
-        if (self::isGiven($gateway, $grantId)) {
+        if ($gateway->isGiven($grantId)) {
             $gateway->remove($grantId);
         }
 
@@ -61,21 +60,11 @@ final class UnlinkProjectFolder extends StorageJob
     {
         $grantId = $project->getStorage($operation->storage_id)->id;
 
-        if (self::isGiven(self::gateway(), $grantId)) {
+        if (self::gateway()->isGiven($grantId)) {
             throw StorageWorkWaiting::forServer();
         }
 
         return None::create();
-    }
-
-    /**
-     * Whether the server still gives the agents' Docker the folder.
-     */
-    private static function isGiven(FolderAccessGateway $gateway, string $grantId): bool
-    {
-        $outcome = $gateway->outcomeOf($grantId);
-
-        return $outcome !== null && $outcome[0] === ProjectStorageStatus::Ready;
     }
 
     /**

@@ -13,6 +13,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
+use App\Engine\Projects\Data\CreateProjectLeftoverData;
+use App\Engine\Projects\Data\LeftoverBackupData;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -229,7 +231,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     #[Override]
     public function delete(): bool
     {
-        $this->assertHoldsNoVolume();
+        $this->assertNoRunningWork();
 
         $deleted = (bool) parent::delete();
 
@@ -520,6 +522,25 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         }
     }
 
+    /**
+     * What is left of the project once it is deleted: its name and number, its backups, its volumes and the folders the
+     * server gives the agents' Docker.
+     */
+    public function leftovers(): CreateProjectLeftoverData
+    {
+        $backups = $this->allBackups()->filter(self::isWritten(...))->map(self::deletedBackupOf(...))->values()->all();
+        $volumes = $this->allVolumeStorages()->flatMap(self::volumeOf(...))->values()->all();
+        $folderGrants = $this->folderStorageIds();
+
+        return CreateProjectLeftoverData::from([
+            'projectName' => $this->name,
+            'projectNumber' => $this->number,
+            'backups' => $backups,
+            'volumes' => $volumes,
+            'folderGrants' => $folderGrants,
+        ]);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -686,13 +707,32 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Refuses to delete a project whose volumes would be left without an owner; deleting them comes later.
      */
-    private function assertHoldsNoVolume(): void
+    private function assertNoRunningWork(): void
     {
-        $volumes = $this->allVolumeStorages()->map(static fn (ProjectStorage $storage): string => $storage->location)->values()->all();
-
-        if ($volumes !== []) {
-            throw ProjectRefused::holdsVolumes($volumes);
+        if ($this->hasRunningOperations()) {
+            throw ProjectRefused::folderBusy();
         }
+    }
+
+    /**
+     * Refuses to delete the project when its volumes hold work that is nowhere else and its owner did not agree to lose
+     * exactly that; an agent never agrees, so only a user can delete such a project.
+     *
+     * @param  list<StorageContentsData>  $contents
+     */
+    public function assertLossAgreed(array $contents, string $agreedDigest): void
+    {
+        $losesWork = array_any($contents, static fn (StorageContentsData $volume): bool => $volume->entries !== []);
+
+        if (! $losesWork) {
+            return;
+        }
+
+        if ($agreedDigest === '') {
+            throw ProjectRefused::lossNeedsUser();
+        }
+
+        StorageContentsData::combined($contents)->assertAgreed($agreedDigest);
     }
 
     /**
@@ -1055,6 +1095,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Every folder that holds files of the project, never a volume.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function folderStorages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+    }
+
+    /**
      * The backups the operation restores.
      *
      * @return HasMany<ProjectBackup, $this>
@@ -1191,5 +1241,38 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     protected function listable(Builder $query): void
     {
         $query->with(['link', 'folderStorage']);
+    }
+
+    /**
+     * The volume the storage holds its files in, as the journal saw it when it made it; none before it is made.
+     *
+     * @return list<VolumeInspectionData>
+     */
+    private static function volumeOf(ProjectStorage $storage): array
+    {
+        return iterator_to_array($storage->volume, false);
+    }
+
+    /**
+     * Whether the backup was written.
+     */
+    private static function isWritten(ProjectBackup $backup): bool
+    {
+        return $backup->location->isDefined();
+    }
+
+    /**
+     * The facts of the backup kept once the project is deleted.
+     */
+    private static function deletedBackupOf(ProjectBackup $backup): LeftoverBackupData
+    {
+        return LeftoverBackupData::from([
+            'location' => $backup->location->get(),
+            'digest' => $backup->digest->get(),
+            'keyReference' => $backup->key_reference->get(),
+            'disk' => $backup->disk->value,
+            'isRestoreTested' => $backup->is_restore_tested,
+            'madeAt' => $backup->created_at?->toImmutable(),
+        ]);
     }
 }

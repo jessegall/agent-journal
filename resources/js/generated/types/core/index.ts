@@ -229,6 +229,13 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
+export type CreateDeletedProjectStorageData = {
+readonly projectName: string,
+readonly projectNumber: number,
+readonly backups: DeletedBackupData[],
+readonly volumes: VolumeInspectionData[],
+readonly folderGrants: string[],
+};
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
@@ -279,6 +286,21 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type DeletedBackupData = {
+readonly location: string,
+readonly digest: string,
+readonly keyReference: string,
+readonly disk: string,
+readonly isRestoreTested: boolean,
+readonly madeAt: string,
+};
+export type DeletedProjectStorageResource = {
+readonly id: string,
+readonly projectId: string,
+readonly projectName: string,
+readonly projectNumber: number,
+readonly isCleaned: boolean,
+};
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,

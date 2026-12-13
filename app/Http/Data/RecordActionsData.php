@@ -80,6 +80,14 @@ class RecordActionsData extends JournalData
     }
 
     /**
+     * The actions with the record's delete as the action given, such as one that opens a dialog; it is drawn last.
+     */
+    public function withDeleteAction(PageActionData $delete): static
+    {
+        return clone ($this, ['delete' => $delete->asDangerous()]);
+    }
+
+    /**
      * The actions with one more leading action.
      */
     public function withPrimaryAction(PageActionData $action): static

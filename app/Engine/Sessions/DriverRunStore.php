@@ -142,6 +142,17 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * Whether a run that has not ended works in one of the folders.
+     *
+     * @param  list<string>  $folders
+     * @return bool
+     */
+    public function hasOpenRunIn(array $folders): bool
+    {
+        return DriverRun::query()->openInFolders($folders)->exists();
+    }
+
+    /**
      * The subjects among these that a turn works for now.
      *
      * @param  list<string>  $subjects

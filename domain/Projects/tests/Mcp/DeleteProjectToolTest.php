@@ -8,13 +8,17 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\SeedsStorage;
 
 #[Tests(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase
 {
+    use SeedsStorage;
+
     public function test_the_project_goes(): void
     {
         $project = $this->project();
@@ -22,6 +26,21 @@ final class DeleteProjectToolTest extends EngineTestCase
         JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+    }
+
+    public function test_an_agent_cannot_agree_to_lose_work_and_gets_the_sentence_that_a_user_must_confirm(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+
+        $this->readyCopy($project, $docker);
+
+        $docker->output = 'new 12 notes.txt';
+
+        JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])
+            ->assertHasErrors([ProjectRefused::lossNeedsUser()->getMessage()]);
     }
 
     private function project(): ProjectResource

@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Projects\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Domains\RootModel;
+use App\Engine\Projects\Data\CreateProjectLeftoverData;
+use App\Engine\Projects\Data\LeftoverBackupData;
+use App\Engine\Projects\Events\ProjectLeftoverCleaned;
+use App\Engine\Projects\Events\ProjectLeftoverCreated;
+use App\Engine\Projects\Resources\ProjectLeftoverResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+use Spatie\LaravelData\DataCollection;
+
+/**
+ * What is left of a deleted project: the name and id it had, who deleted it, the facts of its backups, and the volumes and
+ * folder access still to clean up. It outlives the project and its records.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property string $project_name
+ * @property int $project_number
+ * @property string $actor_id
+ * @property DataCollection<int, LeftoverBackupData> $backups
+ * @property DataCollection<int, VolumeInspectionData> $volumes
+ * @property list<string> $folder_grants
+ * @property bool $is_cleaned
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> uncleaned()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('project_leftovers')]
+final class ProjectLeftover extends RootModel
+{
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_cleaned' => false,
+    ];
+
+    /**
+     * @column folder_grants list<string>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'backups' => DataCollection::class.':'.LeftoverBackupData::class,
+            'volumes' => DataCollection::class.':'.VolumeInspectionData::class,
+            'folder_grants' => 'array',
+            'is_cleaned' => 'boolean',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * What is left of the project the actor deleted.
+     */
+    public static function create(Actor $actor, string $projectId, CreateProjectLeftoverData $data): self
+    {
+        $deleted = new self();
+
+        $deleted->fillFromData($data);
+
+        $deleted->project_id = $projectId;
+        $deleted->actor_id = $actor->getKey();
+
+        $deleted->save();
+
+        $deleted->raise(new ProjectLeftoverCreated($deleted->id, $projectId));
+
+        return $deleted;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Writes down that every volume and folder access of the deleted project is cleaned up.
+     */
+    public function markCleaned(): void
+    {
+        $this->is_cleaned = true;
+
+        $this->save();
+
+        $this->raise(new ProjectLeftoverCleaned($this->id, $this->project_id));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProjectLeftoverResource
+    {
+        return ProjectLeftoverResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the rows to deleted projects whose leftovers are not cleaned up yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function uncleaned(Builder $query): void
+    {
+        $query->where('is_cleaned', false);
+    }
+}

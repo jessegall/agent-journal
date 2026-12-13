@@ -7,44 +7,43 @@ import Dialog from "@components/dialog/Dialog.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { ProjectStorageContentsData } from "@generated/types/projects";
+import type { ProjectDeletionsData } from "@generated/types/projects";
 import { translate } from "@shared/translate";
 
 /**
- * What would be lost with one copy or volume, read with Git when the dialog opens, and the Delete that agrees to lose
+ * What would be lost with a project or one of its copies, read when the dialog opens, and the Delete that agrees to lose
  * exactly that.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    storageId: string;
-    storageContents?: ProjectStorageContentsData;
+    recordId: string;
+    deletions?: ProjectDeletionsData;
 }>();
 
 const emit = defineEmits<{
     close: [];
 }>();
 
-const TITLE = translate("projects.frontend.storage.storage_delete_dialog.title");
-const LINE = translate("projects.frontend.storage.storage_delete_dialog.line");
-const READING = translate("projects.frontend.storage.storage_delete_dialog.reading");
-const CANCEL = translate("projects.frontend.storage.storage_delete_dialog.cancel");
+const READING = translate("projects.frontend.deletion.delete_dialog.reading");
+const CANCEL = translate("projects.frontend.deletion.delete_dialog.cancel");
 
 // ----------[ Computed ]----------
 
-const deletion = computed(() => props.storageContents?.storages.find((storage) => storage.storageId === props.storageId));
+const deletion = computed(() => props.deletions?.deletions.find((candidate) => candidate.recordId === props.recordId));
+const title = computed(() => deletion.value?.title ?? READING);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(() => router.reload({ only: ["storageContents"], preserveErrors: true }));
+onMounted(() => router.reload({ only: ["deletions"], preserveErrors: true }));
 </script>
 
 <template>
-    <Dialog open :title="TITLE" @close="emit('close')">
-        <div class="space-y-4 px-5 py-4" data-storage-contents>
-            <p class="text-body text-text-3" v-text="LINE" />
+    <Dialog open :title="title" @close="emit('close')">
+        <div class="space-y-4 px-5 py-4" data-deletion>
             <template v-if="deletion">
+                <p class="text-body text-text-3" v-text="deletion.line" />
                 <template v-for="section in deletion.sections" :key="section.title">
                     <TitledSection :title="section.title" :level="3" compact>
                         <ReaderLines :lines="section.lines" />

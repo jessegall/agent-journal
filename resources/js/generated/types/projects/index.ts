@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderMode, ReaderSectionData, PageActionData, FolderListingData, FolderMatchesData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
 export type BackupDisk = 'other' | 'same' | 'unknown';
 export type CheckoutChangesData = {
 readonly checkoutId: string,
@@ -35,8 +35,18 @@ readonly holderName: string,
 export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
 };
+export type DeleteProjectData = {
+readonly agreedDigest: string,
+};
 export type DeleteProjectStorageData = {
 readonly agreedDigest: string,
+};
+export type DeletionData = {
+readonly recordId: string,
+readonly title: string,
+readonly line: string,
+readonly sections: ReaderSectionData[],
+readonly deleteAction: PageActionData,
 };
 export type FolderInspection = {
 readonly identity: string,
@@ -133,6 +143,9 @@ readonly startCommit: string,
 readonly branch: string,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
+export type ProjectDeletionsData = {
+readonly deletions: DeletionData[],
+};
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -174,7 +187,7 @@ readonly name: string,
 export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: ProjectChangesData,
-storageContents?: ProjectStorageContentsData,
+deletions?: ProjectDeletionsData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -182,9 +195,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
-};
-export type ProjectStorageContentsData = {
-readonly storages: StorageDeletionData[],
 };
 export type ProjectStorageResource = {
 readonly id: string,
@@ -243,11 +253,6 @@ readonly projectId: string,
 };
 export type StorageContentsData = {
 readonly entries: StorageEntryData[],
-};
-export type StorageDeletionData = {
-readonly storageId: string,
-readonly sections: ReaderSectionData[],
-readonly deleteAction: PageActionData,
 };
 export type StorageEntryData = {
 readonly type: StorageEntryType,

@@ -9,12 +9,13 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Projects\Data\ProjectChangesData;
-use Domain\Projects\Data\ProjectStorageContentsData;
+use Domain\Projects\Data\ProjectDeletionsData;
 use Domain\Projects\Http\CheckoutChangesDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
+use Domain\Projects\Http\ProjectDeleteDialog;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
-use Domain\Projects\Http\Resolvers\ProjectStorageContentsResolver;
+use Domain\Projects\Http\Resolvers\ProjectDeletionsResolver;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Inertia\OptionalProp;
 use Override;
@@ -44,10 +45,10 @@ final class ProjectShowPage extends ProjectsPageLayout
     public OptionalProp|ProjectChangesData $changes;
 
     /**
-     * What would be lost with each copy or volume that can be deleted, read only when its Delete opens.
+     * What would be lost with the project and with each of its copies, read only when a Delete opens.
      */
-    #[DataResolver(ProjectStorageContentsResolver::class)]
-    public OptionalProp|ProjectStorageContentsData $storageContents;
+    #[DataResolver(ProjectDeletionsResolver::class)]
+    public OptionalProp|ProjectDeletionsData $deletions;
 
     /**
      * {@inheritDoc}
@@ -65,6 +66,8 @@ final class ProjectShowPage extends ProjectsPageLayout
         foreach ($project->allStorages()->filter->isDeletable() as $storage) {
             $dialogs[] = StorageDeleteDialog::of($storage->id);
         }
+
+        $dialogs[] = ProjectDeleteDialog::of($project->id);
 
         return $dialogs;
     }

@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Projects\Models\ProjectLeftover;
 use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
@@ -37,6 +38,10 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
             foreach ($project->allStorages()->filter(static fn (ProjectStorage $storage): bool => self::isLeftInSharedFolder($storage, $sharedFolder)) as $storage) {
                 self::moveWhenIdle($project, $storage, $commands);
             }
+        }
+
+        foreach (ProjectLeftover::query()->uncleaned()->get() as $leftover) {
+            $jobs->dispatch(new RemoveProjectLeftover($leftover->id));
         }
     }
 

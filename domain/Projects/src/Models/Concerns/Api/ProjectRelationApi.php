@@ -27,6 +27,7 @@ trait ProjectRelationApi
     use ProjectLastBackupApi;
     use ProjectRunningBackupApi;
     use ProjectTestedBackupsOfApi;
+    use ProjectFolderStoragesApi;
     use ProjectBackupsRestoredByApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;

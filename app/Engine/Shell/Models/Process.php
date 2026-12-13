@@ -50,6 +50,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> toolCallIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
@@ -260,6 +261,18 @@ final class Process extends RootModel
     protected function runningInBackground(Builder $query): void
     {
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+    }
+
+    /**
+     * Limits the processes to those that still run in one of the folders.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $folders
+     */
+    #[Scope]
+    protected function runningInFolders(Builder $query, array $folders): void
+    {
+        $query->whereIn('working_folder', $folders)->where('status', ProcessStatus::Running);
     }
 
     /**

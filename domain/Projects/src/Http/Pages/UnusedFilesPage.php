@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Projects\Models\ProjectLeftover;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
@@ -14,6 +15,9 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Models\UnknownVolume;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -40,6 +44,32 @@ final class UnusedFilesPage extends ListPageLayout
     protected function query(): ListQuery
     {
         return new ListQuery(UnknownVolume::query()->byName());
+    }
+
+    /**
+     * The deleted projects whose volumes and folder access are still being cleaned up, each by the name and number it had.
+     */
+    #[Override]
+    protected function note(): Option
+    {
+        $leftovers = ProjectLeftover::query()->uncleaned()->get()->map(self::nameOf(...))->all();
+
+        if ($leftovers === []) {
+            return None::create();
+        }
+
+        return new Some(__('projects.pages.unused_files.leftovers', ['projects' => implode(', ', $leftovers)]));
+    }
+
+    /**
+     * The name and number the deleted project had.
+     */
+    private static function nameOf(ProjectLeftover $leftover): string
+    {
+        return __('projects.pages.unused_files.leftover', [
+            'name' => $leftover->project_name,
+            'number' => $leftover->project_number,
+        ]);
     }
 
     /**

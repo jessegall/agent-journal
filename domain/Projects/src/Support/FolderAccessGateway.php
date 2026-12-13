@@ -88,6 +88,16 @@ final readonly class FolderAccessGateway
     }
 
     /**
+     * Whether the server gives the agents' Docker the folder of the grant now.
+     */
+    public function isGiven(string $grantId): bool
+    {
+        $outcome = $this->outcomeOf($grantId);
+
+        return $outcome !== null && $outcome[0] === ProjectStorageStatus::Ready;
+    }
+
+    /**
      * Whether the script waits until the running agents are done.
      */
     public function isWaitingForAgents(): bool

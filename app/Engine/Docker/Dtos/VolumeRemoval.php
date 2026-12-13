@@ -20,10 +20,16 @@ final class VolumeRemoval extends JournalDto
      */
     public function assertSame(VolumeInspection $found): void
     {
-        $isSame = $found->createdAt === $this->volume->createdAt && $found->hasLabels($this->volume->labels);
-
-        if (! $isSame) {
+        if (! $this->isSame($found)) {
             throw VolumeRefused::notMadeBy($found->name);
         }
+    }
+
+    /**
+     * Whether the volume found under the name is the one the facts describe.
+     */
+    public function isSame(VolumeInspection $found): bool
+    {
+        return $found->createdAt === $this->volume->createdAt && $found->hasLabels($this->volume->labels);
     }
 }

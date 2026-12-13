@@ -134,11 +134,13 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->location
                 && $line['action']['dialog'] === "projects.delete.{$copy->id}"))
             ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.delete.{$copy->id}"))
-            ->missing('storageContents')
-            ->reloadOnly('storageContents', fn (AssertableInertia $reload) => $reload
-                ->where('storageContents.storages.0.storageId', $copy->id)
-                ->where('storageContents.storages.0.sections.0.lines.0.text', 'notes.txt')
-                ->where('storageContents.storages.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
+            ->missing('deletions')
+            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
+                ->where('deletions.deletions.0.recordId', $copy->id)
+                ->where('deletions.deletions.0.sections.0.lines.0.text', 'notes.txt')
+                ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
+                ->where('deletions.deletions.1.recordId', $project->id)
+                ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void
