@@ -160,6 +160,10 @@ return [
 
     'title' => 'Chats',
 
+    // ----------[ Mark Menu ]----------
+
+    'mark_menu.copy' => 'Copy mark text',
+
     // ----------[ Message Menu ]----------
 
     'message_menu.copy' => 'Copy',

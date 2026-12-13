@@ -12,6 +12,7 @@ use App\Enums\Icon;
 use App\Http\Data\RecordCardData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Models\Message;
 use PhpOption\None;
@@ -30,8 +31,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatEntryData extends JournalData implements Contextual
 {
-    private const string MARK_MENU = 'chat.mark';
-
     /**
      * The mark of the entry's menu: its message or its mark; none for a card.
      */
@@ -39,7 +38,7 @@ final class ChatEntryData extends JournalData implements Contextual
     public string|null $contextMenu {
         get => match ($this->type) {
             ChatEntryType::Message => MessageMenu::KEY.'/'.$this->id,
-            ChatEntryType::Mark => self::MARK_MENU.'/'.$this->id,
+            ChatEntryType::Mark => MarkMenu::KEY.'/'.$this->id,
             ChatEntryType::Card => null,
         };
     }

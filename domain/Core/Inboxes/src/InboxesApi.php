@@ -206,6 +206,16 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The inbox when the viewer is shown it; none for one the viewer is not in, has hidden, or that is gone.
+     *
+     * @return Option<Inbox>
+     */
+    public function shownInboxOf(Actor $viewer, string $inboxId): Option
+    {
+        return Inbox::query()->shownTo($viewer)->whereKey($inboxId)->option();
+    }
+
+    /**
      * One message by its id, read through an inbox the viewer is shown; none for a message elsewhere or gone.
      *
      * @return Option<Message>
