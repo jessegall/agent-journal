@@ -7,10 +7,9 @@ namespace Domain\Chat\Commands\DockProcess;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\DockLongProcess;
 use Generator;
 
@@ -30,9 +29,7 @@ final readonly class DockProcessHandler extends CommandHandler
             return $process;
         }
 
-        $record = RecordReference::to(Process::class, $command->processId)->toText();
-
-        yield new OfferDockItemCommand($command->inboxId, OfferDockItemData::from(['record' => $record]));
+        yield new DockRecordCommand($command->inboxId, new DockableProcess($command->processId));
 
         return $process;
     }

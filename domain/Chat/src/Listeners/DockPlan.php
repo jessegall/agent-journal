@@ -6,9 +6,8 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Records\RecordReference;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockablePlan;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanUpdated;
@@ -34,11 +33,10 @@ final readonly class DockPlan
             return;
         }
 
-        $record = RecordReference::to(Plan::class, $updated->planId)->toText();
-        $data = OfferDockItemData::from(['record' => $record]);
+        $dockable = new DockablePlan($updated->planId);
 
         foreach ($this->currentInbox->id() as $inboxId) {
-            $this->commands->dispatch(new OfferDockItemCommand($inboxId, $data));
+            $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
         }
     }
 }

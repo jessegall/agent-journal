@@ -18,7 +18,7 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
  * Refuses the text of a record that is gone or has no card to show.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
-final class DockableRecord extends CustomValidationAttribute implements ValidationRule
+final class RecordWithCard extends CustomValidationAttribute implements ValidationRule
 {
     /**
      * The attribute itself, which is the rule.

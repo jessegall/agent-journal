@@ -6,12 +6,10 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Records\RecordReference;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockableProject;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Projects\Events\ProjectCreated;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsDomain;
 
 /**
@@ -27,11 +25,10 @@ final readonly class DockProject
      */
     public function handle(ProjectCreated $created): void
     {
-        $record = RecordReference::to(Project::class, $created->projectId)->toText();
-        $data = OfferDockItemData::from(['record' => $record]);
+        $dockable = new DockableProject($created->projectId);
 
         foreach ($this->currentInbox->id() as $inboxId) {
-            $this->commands->dispatch(new OfferDockItemCommand($inboxId, $data));
+            $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
         }
     }
 }

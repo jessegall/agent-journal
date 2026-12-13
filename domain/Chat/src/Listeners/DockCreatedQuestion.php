@@ -6,12 +6,10 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Records\RecordReference;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockableQuestion;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Questions\Events\QuestionCreated;
-use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
 
 /**
@@ -27,11 +25,10 @@ final readonly class DockCreatedQuestion
      */
     public function handle(QuestionCreated $created): void
     {
-        $record = RecordReference::to(Question::class, $created->questionId)->toText();
-        $data = OfferDockItemData::from(['record' => $record, 'isWaiting' => true]);
+        $dockable = new DockableQuestion($created->questionId);
 
         foreach ($this->currentInbox->id() as $inboxId) {
-            $this->commands->dispatch(new OfferDockItemCommand($inboxId, $data));
+            $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
         }
     }
 }

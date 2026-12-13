@@ -6,10 +6,9 @@ namespace Domain\Chat\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockableProcess;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -36,8 +35,6 @@ final readonly class DockLongProcess implements BusMessage, ShouldQueue
             return;
         }
 
-        $record = RecordReference::to(Process::class, $this->processId)->toText();
-
-        $commands->dispatch(new OfferDockItemCommand($this->inboxId, OfferDockItemData::from(['record' => $record])));
+        $commands->dispatch(new DockRecordCommand($this->inboxId, new DockableProcess($this->processId)));
     }
 }

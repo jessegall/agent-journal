@@ -127,6 +127,14 @@ code. Read it before writing or changing a domain.
   whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
   private generator method that yields the commands; each runs at once in the same transaction and its answer is sent
   back to the steps, and the handler gets the last command's answer.
+- In every domain, when several kinds of record go through the same job (docking a card in a chat is one example), there is one command for that
+  job, and it takes an interface that every kind implements: `DockRecordCommand` takes a `Dockable`. Never a command,
+  handler, listener or Data per kind of record. The domain that owns the job owns the interface and ships the
+  implementations for the records it knows itself (`DockableDocument`, `DockablePlan`, `DockableProcess`). Another domain
+  implements the interface with its own class and hands it to the owning domain's API
+  (`ChatApi::dock($inboxId, new BookmarkDockable($bookmarkId))`); it needs no command, listener or provider of its own.
+  Before you write a second command, listener or class that does the same job for another kind of record, change the
+  first one to take the interface instead.
 - Two writes (a dispatched command or an API's write) are never called from one method outside a command handler:
   an API, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
 - No permissions: every signed-in actor may run every command.

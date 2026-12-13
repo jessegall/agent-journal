@@ -7,7 +7,8 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use App\Engine\Records\RecordTypeRegistry;
-use Domain\Chat\Attributes\DockableRecord;
+use Domain\Chat\Attributes\RecordWithCard;
+use Domain\Chat\Docking\Contracts\Dockable;
 use Illuminate\Container\Container;
 use Laravel\Mcp\Request;
 use Override;
@@ -18,10 +19,18 @@ use Override;
 final class CreateDockItemData extends JournalData
 {
     public function __construct(
-        #[RecordReferenceText, DockableRecord]
+        #[RecordReferenceText, RecordWithCard]
         public readonly string $record,
         public readonly bool $isWaiting = false,
     ) {}
+
+    /**
+     * The card of a dockable: its record, and whether it waits for you.
+     */
+    public static function fromDockable(Dockable $dockable): self
+    {
+        return self::from(['record' => $dockable->record()->toText(), 'isWaiting' => $dockable->isWaiting()]);
+    }
 
     /**
      * The record the tool names by its type and number or id, as its reference.

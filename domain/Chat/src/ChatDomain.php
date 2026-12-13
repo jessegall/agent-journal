@@ -35,8 +35,8 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockProcess\DockProcessCommand;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ExpireProcessDock\ExpireProcessDockCommand;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Commands\RecordChatMarkReply\RecordChatMarkReplyCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
@@ -154,7 +154,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             PinDockItemCommand::class,
             UnpinDockItemCommand::class,
             CloseDockItemCommand::class,
-            OfferDockItemCommand::class,
+            DockRecordCommand::class,
             CloseDockItemsCommand::class,
             CreateQuestionAnswerMessageCommand::class,
             DockProcessCommand::class,

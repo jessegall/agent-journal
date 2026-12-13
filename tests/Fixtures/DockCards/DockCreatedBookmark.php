@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DockCards;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
-use Domain\Chat\Data\OfferDockItemData;
 use Domain\Core\Agents\CurrentInbox;
 
 /**
@@ -18,18 +15,17 @@ use Domain\Core\Agents\CurrentInbox;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockCreatedBookmark
 {
-    public function __construct(private CommandBus $commands, private CurrentInbox $currentInbox) {}
+    public function __construct(private ChatApi $chat, private CurrentInbox $currentInbox) {}
 
     /**
      * Offers the bookmark; nothing when its writer works in no chat.
      */
     public function handle(BookmarkCreated $created): void
     {
-        $record = RecordReference::to(Bookmark::class, $created->bookmarkId)->toText();
-        $data = OfferDockItemData::from(['record' => $record]);
+        $dockable = new BookmarkDockable($created->bookmarkId);
 
         foreach ($this->currentInbox->id() as $inboxId) {
-            $this->commands->dispatch(new OfferDockItemCommand($inboxId, $data));
+            $this->chat->dock($inboxId, $dockable);
         }
     }
 }

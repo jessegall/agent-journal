@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
-use Domain\Chat\Commands\OfferDockItem\OfferDockItemCommand;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
-use Domain\Chat\Data\OfferDockItemData;
+use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 
-#[Tests(OfferDockItemCommand::class)]
-final class OfferDockItemTest extends EngineTestCase
+#[Tests(DockRecordCommand::class)]
+final class DockRecordTest extends EngineTestCase
 {
     use SeedsDockItems;
 
@@ -57,10 +58,25 @@ final class OfferDockItemTest extends EngineTestCase
     }
 
     /**
-     * Offers the record to the chat's dock.
+     * Docks the record in the chat.
      */
     private function offer(string $chatId, string $record): void
     {
-        $this->dispatch(new OfferDockItemCommand($chatId, OfferDockItemData::from(['record' => $record])));
+        $dockable = new readonly class(RecordReference::fromText($record)) implements Dockable
+        {
+            public function __construct(private RecordReference $record) {}
+
+            public function record(): RecordReference
+            {
+                return $this->record;
+            }
+
+            public function isWaiting(): bool
+            {
+                return false;
+            }
+        };
+
+        $this->dispatch(new DockRecordCommand($chatId, $dockable));
     }
 }

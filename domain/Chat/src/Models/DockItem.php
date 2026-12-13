@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\OfferDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
@@ -335,10 +334,13 @@ final class DockItem extends RootModel
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
      * @return bool
      */
-    public static function isOfferedIn(string $inboxId, OfferDockItemData $data, Option $existing, array $openItems, array $markInboxIds): bool
-    {
-        $record = RecordReference::fromText($data->record);
-
+    public static function isOfferedIn(
+        string $inboxId,
+        RecordReference $record,
+        Option $existing,
+        array $openItems,
+        array $markInboxIds,
+    ): bool {
         return $existing->isEmpty() && self::isDockableIn($record, $inboxId, $markInboxIds) && self::hasSpaceAmong($openItems);
     }
 
