@@ -176,4 +176,17 @@ return [
     // ----------[ Access ]----------
 
     'access.waiting_for_agents' => 'Waiting until the running agents are done',
+    'access.checking' => 'The server gave the folder; it is being checked',
+
+    // ----------[ Folder Check ]----------
+
+    'folder_check.link' => 'The folder is reached through a link that leads to :target. Connect that folder itself.',
+    'folder_check.mount' => 'Another disk is mounted inside the folder at :folder. Connect a folder without one.',
+    'folder_check.outside_git' => 'Its Git folder lies elsewhere, at :folder. The agent can work in a separate copy instead.',
+    'folder_check.name_clash' => ':first and :second differ only in capitals, and this disk may keep them as one file.',
+    'folder_check.not_writable' => 'The agents’ user :user may not write in :folder. Let it write there; the journal never changes who owns your files.',
+    'folder_check.refused_by_docker' => 'Docker would not share :folder. On a Mac, allow it in Docker Desktop under Settings, Resources, File sharing.',
+    'folder_check.missing' => 'The folder is not there.',
+    'folder_check.slow' => 'The disk is slow, and the folder is still being checked. Try again.',
+    'folder_check.replaced' => 'Another folder stands where this one was. Confirm it before agents use it.',
 ];

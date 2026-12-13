@@ -33,6 +33,8 @@ final class StorageInspectionData extends JournalData
         public readonly Option $totalBytes,
         #[Present]
         public readonly string $note = '',
+        #[Present]
+        public readonly string $identity = '',
     ) {}
 
     /**
@@ -47,5 +49,13 @@ final class StorageInspectionData extends JournalData
         $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
 
         return new self($storage->id, $status, $freeBytes, $totalBytes, $note);
+    }
+
+    /**
+     * The same inspection, with the device and inode the folder had.
+     */
+    public function withIdentity(string $identity): self
+    {
+        return clone ($this, ['identity' => $identity]);
     }
 }

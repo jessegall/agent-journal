@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderAccessGateway;
@@ -70,6 +71,14 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     private static function inspectionOf(ProjectStorage $storage, FolderAccessGateway $requests): StorageInspectionData|null
     {
         $outcome = $requests->outcomeOf($storage->id);
+
+        $isGiven = $outcome !== null && $outcome[0] === ProjectStorageStatus::Ready;
+
+        if ($isGiven) {
+            dispatch(new InspectFolder($storage->project_id, $storage->id));
+
+            return StorageInspectionData::of($storage, ProjectStorageStatus::NotChecked, None::create(), __('projects.access.checking'));
+        }
 
         if ($outcome !== null) {
             return StorageInspectionData::of($storage, $outcome[0], None::create(), $outcome[1]);

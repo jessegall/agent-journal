@@ -43,6 +43,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<VolumeInspectionData> $volume
  * @property string $note
+ * @property Option<string> $identity
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -68,6 +69,7 @@ final class ProjectStorage extends ChildModel
             'free_bytes' => OptionCast::class,
             'total_bytes' => OptionCast::class,
             'checked_at' => OptionCast::class,
+            'identity' => OptionCast::class,
             'volume' => OptionCast::class.':'.VolumeInspectionData::class,
         ];
     }
@@ -90,6 +92,7 @@ final class ProjectStorage extends ChildModel
         $storage->total_bytes = None::create();
         $storage->checked_at = None::create();
         $storage->volume = None::create();
+        $storage->identity = None::create();
 
         $storage->save();
 
@@ -144,10 +147,13 @@ final class ProjectStorage extends ChildModel
      */
     public function recordInspection(Project $project, StorageInspectionData $data): void
     {
-        $this->status = $data->status;
+        $isReplaced = $data->identity !== '' && $this->identity->filter(static fn (string $known): bool => $known !== $data->identity)->isDefined();
+
+        $this->status = $isReplaced ? ProjectStorageStatus::Changed : $data->status;
         $this->free_bytes = $data->freeBytes;
         $this->total_bytes = $data->totalBytes;
-        $this->note = $data->note;
+        $this->note = $isReplaced ? __('projects.folder_check.replaced') : $data->note;
+        $this->identity = $this->identity->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
         $this->checked_at = new Some(now()->toIso8601String());
 
         $this->save();

@@ -9,11 +9,13 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
 
 #[Tests(ReadFolderAccess::class)]
 final class ReadFolderAccessTest extends EngineTestCase
@@ -33,9 +35,12 @@ final class ReadFolderAccessTest extends EngineTestCase
         file_put_contents("{$exports}/bound.list", "{$given->id} 16777220:1234 /srv/work/atlas\n");
         file_put_contents("{$exports}/refusal.txt", "{$refused->id} ".self::REFUSAL."\n");
 
+        Bus::fake([InspectFolder::class]);
+
         $this->read();
 
-        $this->assertSame(ProjectStorageStatus::Ready, $given->fresh()->status);
+        $this->assertSame(ProjectStorageStatus::NotChecked, $given->fresh()->status);
+        Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $given->id);
         $this->assertSame(ProjectStorageStatus::Refused, $refused->fresh()->status);
         $this->assertSame(self::REFUSAL, $refused->fresh()->note);
     }

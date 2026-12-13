@@ -10,9 +10,11 @@ use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
 
 #[Tests(CancelFolderAccessCommand::class)]
 final class CancelFolderAccessTest extends EngineTestCase
@@ -45,6 +47,8 @@ final class CancelFolderAccessTest extends EngineTestCase
         $storage = $project->allStorages()->sole();
 
         file_put_contents("{$exports}/bound.list", "{$storage->id} 16777220:1234 /srv/work/atlas\n");
+
+        Bus::fake([InspectFolder::class]);
 
         $this->app->make(Dispatcher::class)->dispatchSync(new ReadFolderAccess());
 
