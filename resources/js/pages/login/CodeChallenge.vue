@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import Field from "@components/form/Field.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import type { AppCodeChallengePage, BackupCodeChallengePage } from "@generated/types/core";
 
 /**
@@ -34,9 +34,9 @@ function confirm(): void {
             autofocus
         />
         <template #leading>
-            <Button variant="ghost" :disabled="form.processing" data-code-switch @click="router.visit(props.switchHref)">
+            <GhostButton :disabled="form.processing" data-code-switch @click="router.visit(props.switchHref)">
                 {{ switchLabel }}
-            </Button>
+            </GhostButton>
         </template>
     </SetupStepPageLayout>
 </template>

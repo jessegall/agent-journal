@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 
@@ -18,15 +19,16 @@ defineProps<{
 
 const emit = defineEmits<{ create: [] }>();
 
-const SHARED_TRIGGER = "h-6 rounded-l-none rounded-r-button border border-l-0 px-1.5 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const SHARED_TRIGGER =
+    "h-6 rounded-l-none rounded-r-button border border-l-0 px-1.5 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const BORDERED_TRIGGER = `${SHARED_TRIGGER} border-border-2 bg-background text-text hover:bg-hover`;
 const CALL_TO_ACTION_TRIGGER = `${SHARED_TRIGGER} border-brand border-l-[color-mix(in_srgb,var(--on-brand)_20%,var(--brand))] bg-brand text-on-brand hover:brightness-112`;
 </script>
 
 <template>
     <div class="inline-flex">
-        <Button
-            :variant="isCallToAction ? 'primary' : 'bordered'"
+        <component
+            :is="isCallToAction ? PrimaryButton : SecondaryButton"
             size="small"
             :disabled="disabled"
             class="rounded-r-none focus-visible:z-10"
@@ -37,7 +39,7 @@ const CALL_TO_ACTION_TRIGGER = `${SHARED_TRIGGER} border-brand border-l-[color-m
                 <Icon :name="icon" :size="14" />
             </template>
             {{ label }}
-        </Button>
+        </component>
         <Menu
             :label="menuLabel"
             :disabled="disabled"

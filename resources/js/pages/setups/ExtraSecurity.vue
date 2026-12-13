@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import type { ExtraSecuritySetupPage } from "@generated/types/core";
 
 /**
@@ -18,9 +18,9 @@ function turnOn(): void {
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" :is-pending="form.processing" @primary="turnOn">
         <template #actions>
-            <Button variant="ghost" :disabled="form.processing" data-setup-not-now @click="router.visit(props.notNowHref)">
+            <GhostButton :disabled="form.processing" data-setup-not-now @click="router.visit(props.notNowHref)">
                 {{ notNowLabel }}
-            </Button>
+            </GhostButton>
         </template>
     </SetupStepPageLayout>
 </template>

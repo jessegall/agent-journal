@@ -13,7 +13,8 @@ defineProps<{ item: ReminderListItemData }>();
 <template>
     <ListPageItem :item="item">
         <template #subline>
-            <time :datetime="item.dueAt">{{ dateTime(item.dueAt) }}</time> ·
+            <time :datetime="item.dueAt">{{ dateTime(item.dueAt) }}</time>
+            ·
             <span data-reminder-state>{{ item.state }}</span>
         </template>
     </ListPageItem>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, useSlots } from "vue";
-import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { setupSlide } from "@/layouts/setupSlide";
 import type { SetupStepLayoutData } from "@generated/types/core";
 
@@ -39,15 +40,10 @@ function pressPrimary(): void {
     <template v-if="hasActions || back !== undefined">
         <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
             <template v-if="back !== undefined">
-                <Button
-                    variant="ghost"
-                    :disabled="isPending"
-                    data-setup-back
-                    @click="setupSlide.goBack(back.href ?? '')"
-                >
-                    <template #icon><Icon name="chevron-back" :size="14" /></template>
+                <GhostButton :disabled="isPending" data-setup-back @click="setupSlide.goBack(back.href ?? '')">
+                    <Icon name="chevron-back" :size="14" />
                     {{ back.label }}
-                </Button>
+                </GhostButton>
             </template>
             <slot name="leading" />
             <template v-if="hasActions && !layout.isCentred">
@@ -55,8 +51,7 @@ function pressPrimary(): void {
             </template>
             <slot name="actions" />
             <template v-if="primary !== undefined">
-                <Button
-                    variant="primary"
+                <PrimaryButton
                     :type="isForm ? 'submit' : 'button'"
                     :pending="isPending"
                     :disabled="isDisabled"
@@ -65,7 +60,7 @@ function pressPrimary(): void {
                     @click="pressPrimary"
                 >
                     {{ primary.label }}
-                </Button>
+                </PrimaryButton>
             </template>
         </div>
     </template>

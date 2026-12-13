@@ -23,9 +23,9 @@ defineProps<{
             <span class="flex min-w-0 items-baseline gap-2">
                 <span class="shrink-0">{{ line.label }}</span>
                 <template v-if="line.line !== null">
-                    <span class="min-w-0 truncate font-mono text-[11px] text-text-3" data-chat-activity-detail>{{
-                        line.line
-                    }}</span>
+                    <span class="min-w-0 truncate font-mono text-[11px] text-text-3" data-chat-activity-detail>
+                        {{ line.line }}
+                    </span>
                 </template>
             </span>
         </template>

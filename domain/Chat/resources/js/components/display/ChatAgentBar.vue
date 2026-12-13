@@ -80,16 +80,17 @@ watch(
                     data-chat-activity-line
                 >
                     <span data-chat-activity-program>{{ command.program }}</span>
-                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-arguments>{{
-                        command.arguments
-                    }}</span>
+                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-arguments>
+                        {{ command.arguments }}
+                    </span>
                 </span>
                 <span
                     v-else-if="waitingFor !== null"
                     class="min-w-0 truncate text-small text-text-4"
                     data-chat-waiting-for
-                    >{{ waitingFor }}</span
                 >
+                    {{ waitingFor }}
+                </span>
             </Transition>
         </div>
         <template v-if="bar.agent">

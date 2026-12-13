@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { onUnmounted } from "vue";
-import Button from "@components/button/Button.vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import Icon from "@components/icon/Icon.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import DangerButton from "@components/button/DangerButton.vue";
 import { providePageActions } from "@/composables/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
@@ -31,8 +32,8 @@ onUnmounted(router.on("navigate", cancel));
         >
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
-                <Button variant="ghost" data-action-cancel @click="cancel">Cancel</Button>
-                <Button variant="danger-solid" data-action-confirm @click="confirm">{{ pendingAction.label }}</Button>
+                <GhostButton data-action-cancel @click="cancel">Cancel</GhostButton>
+                <DangerButton data-action-confirm @click="confirm">{{ pendingAction.label }}</DangerButton>
             </template>
         </AlertDialog>
     </template>

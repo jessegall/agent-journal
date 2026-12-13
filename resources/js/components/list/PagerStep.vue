@@ -18,7 +18,9 @@ function visitOptions(_href: string, options: VisitOptions): VisitOptions {
             :visit-options="visitOptions"
             preserve-scroll
             class="text-text-2 hover:underline"
-        ><slot /></Link>
+        >
+            <slot />
+        </Link>
     </template>
     <template v-else>
         <span aria-disabled="true" class="text-text-3"><slot /></span>

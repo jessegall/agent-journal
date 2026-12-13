@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, ref, useId, watch } from "vue";
-import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Field from "@components/form/Field.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import AccountChoice from "./AccountChoice.vue";
 import AccountLogin from "./AccountLogin.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
 
 /**
@@ -93,7 +93,8 @@ watch(isConnected, (connected) => {
         <div class="flex min-h-[420px] flex-1 flex-col gap-4 px-4 py-3.5">
             <template v-if="isConnected">
                 <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
-                    <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b> ·
+                    <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b>
+                    ·
                     {{ chosen?.mark.label }}
                 </OutcomeNotice>
             </template>
@@ -142,29 +143,29 @@ watch(isConnected, (connected) => {
         <div class="flex items-center gap-2 border-t border-line px-4 py-3" data-account-buttons>
             <template v-if="isConnected">
                 <span class="flex-1" />
-                <Button variant="primary" @click="emit('done')">{{ dialog.doneLabel }}</Button>
+                <PrimaryButton @click="emit('done')">{{ dialog.doneLabel }}</PrimaryButton>
             </template>
             <template v-else-if="step === 'choose'">
                 <span class="flex-1" />
-                <Button :disabled="method === null" variant="primary" @click="continueWithChoice">{{
-                    dialog.continueLabel
-                }}</Button>
+                <PrimaryButton :disabled="method === null" @click="continueWithChoice">
+                    {{ dialog.continueLabel }}
+                </PrimaryButton>
             </template>
             <template v-else>
                 <IconButton icon="back" :label="dialog.backLabel" @click="chooseAgain" />
                 <span class="flex-1" />
                 <template v-if="signIn?.isLogin !== true">
-                    <Button type="submit" :form="formId" variant="primary" :pending="secretForm.processing">{{
-                        dialog.connectLabel
-                    }}</Button>
+                    <PrimaryButton type="submit" :form="formId" :pending="secretForm.processing">
+                        {{ dialog.connectLabel }}
+                    </PrimaryButton>
                 </template>
                 <template v-else-if="login?.status === 'failed'">
-                    <Button variant="primary" data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</Button>
+                    <PrimaryButton data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
                 </template>
                 <template v-else-if="login?.status === 'waiting' && login.challengeCode === null">
-                    <Button type="submit" :form="formId" variant="primary" :pending="isSendingCode">{{
-                        dialog.sendCodeLabel
-                    }}</Button>
+                    <PrimaryButton type="submit" :form="formId" :pending="isSendingCode">
+                        {{ dialog.sendCodeLabel }}
+                    </PrimaryButton>
                 </template>
             </template>
         </div>

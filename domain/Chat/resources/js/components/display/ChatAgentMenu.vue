@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import NameBlock from "@components/Text/NameBlock.vue";
 import { ref } from "vue";
-import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Popover from "@components/menu/Popover.vue";
 import ChatChoiceSelect from "../form/ChatChoiceSelect.vue";
 import AgentPanelItems from "./AgentPanelItems.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@generated/types/chat";
 
 /**
@@ -31,8 +31,7 @@ function showPanel(key: string): void {
 <template>
     <Popover v-model:open="isOpen" :label="bar.menuLabel" side="above" align="right" :width="300">
         <template #trigger="{ open, toggle }">
-            <Button
-                variant="ghost"
+            <GhostButton
                 size="small"
                 aria-haspopup="dialog"
                 :aria-expanded="open"
@@ -41,15 +40,15 @@ function showPanel(key: string): void {
             >
                 <DriverMark :mark="agent.mark" :size="12" />
                 <span class="truncate">{{ agent.name }}</span>
-            </Button>
+            </GhostButton>
         </template>
         <div class="flex flex-col" data-agent-menu>
             <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
                 <DriverMark :mark="agent.mark" :size="16" />
                 <NameBlock>
-                    <template #title
-                        ><b class="text-body font-medium">{{ agent.name }}</b></template
-                    >
+                    <template #title>
+                        <b class="text-body font-medium">{{ agent.name }}</b>
+                    </template>
                     <template #subline>{{ agent.line }}</template>
                 </NameBlock>
                 <IconButton icon="arrow" :label="bar.openAgentLabel" size="sm" :href="agent.href" data-agent-open />

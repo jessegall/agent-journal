@@ -3,9 +3,10 @@ import LoadingText from "@components/feedback/LoadingText.vue";
 import type { FolderTreeEntry } from "@components/dialog/folderTree";
 import FolderTreeItem from "@components/dialog/FolderTreeItem.vue";
 import { computed, ref } from "vue";
-import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import SearchField from "@components/form/SearchField.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 
 /**
  * A dialog that picks one folder from a tree the page loads lazily: opening a folder asks the page for the folders in
@@ -109,17 +110,17 @@ function search(words: string): void {
             </div>
         </div>
         <template #footer>
-            <span class="min-w-0 flex-1 truncate font-mono text-small text-text-2" data-path-picker-chosen>{{
-                picked ?? noChosenText
-            }}</span>
-            <Button variant="ghost" @click="emit('close')">{{ cancelLabel }}</Button>
-            <Button
-                variant="primary"
+            <span class="min-w-0 flex-1 truncate font-mono text-small text-text-2" data-path-picker-chosen>
+                {{ picked ?? noChosenText }}
+            </span>
+            <GhostButton @click="emit('close')">{{ cancelLabel }}</GhostButton>
+            <PrimaryButton
                 :disabled="picked === null"
                 data-path-picker-select
                 @click="picked !== null && emit('select', picked)"
-                >{{ selectLabel }}</Button
             >
+                {{ selectLabel }}
+            </PrimaryButton>
         </template>
     </Dialog>
 </template>

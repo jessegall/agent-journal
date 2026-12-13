@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import TickedList from "@components/list/TickedList.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import type { ProjectsConnectedSetupPage } from "@generated/types/projects";
 
 /**
@@ -15,9 +15,7 @@ const props = defineProps<Required<ProjectsConnectedSetupPage>>();
     <SetupStepPageLayout :header="header" :layout="layout" @primary="router.visit(props.nextHref)">
         <TickedList :items="projectNames.map((name) => ({ name }))" />
         <template #actions>
-            <Button variant="ghost" data-setup-another @click="router.visit(props.anotherHref)">{{
-                anotherLabel
-            }}</Button>
+            <GhostButton data-setup-another @click="router.visit(props.anotherHref)">{{ anotherLabel }}</GhostButton>
         </template>
     </SetupStepPageLayout>
 </template>

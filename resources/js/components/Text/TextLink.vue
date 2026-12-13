@@ -33,6 +33,7 @@ const tag = computed(() => {
         :type="href ? undefined : 'button'"
         class="inline cursor-pointer underline decoration-border-3 underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         :class="variant === 'quiet' ? 'text-badge text-text-3 hover:text-text-2' : 'text-text'"
-        ><slot
-    /></component>
+    >
+        <slot />
+    </component>
 </template>

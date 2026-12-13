@@ -15,7 +15,8 @@ withDefaults(defineProps<{ count: number; hideZero?: boolean; alert?: boolean }>
                     : 'min-h-4 min-w-4 bg-hover px-1 text-badge'
             "
             :data-tab-count="alert ? 'alert' : 'quiet'"
-            >{{ count }}</span
         >
+            {{ count }}
+        </span>
     </template>
 </template>

@@ -15,6 +15,13 @@ Shared Vue components live in `resources/js/components/<type>` and are imported 
 - A template nests at most six levels below the file's own `<template>`; every tag counts, an inner `<template>` too
   (`TemplateDepthValidator`). `php tools/refactor flat-templates` moves a piece that is one thing on the screen to a
   component of its own. First see whether an element around the piece is needed at all, or whether a shared part draws it.
+- A button is the component of its look, never a look chosen by a prop: `PrimaryButton` for what the page or dialog is
+  about, `SecondaryButton` beside it, `GhostButton` for a quiet one such as Cancel, `DangerButton` for what cannot be
+  undone, `CardButton` for a choice drawn as a card, `IconButton` for an icon alone. All stand on `BaseButton`, which is a
+  link when it has an address and shows the spinner while pending; a button with a look of its own stands on it too. A
+  `<button>` element is written nowhere else (`ButtonElementValidator`).
+- A value between two tags stands on a line of its own when the line is too long, never with its braces broken over the tag
+  (`npm run format`). An element that keeps line breaks gets its text with `v-text` (`PreservedTextValidator`).
 - An action shown as an icon alone is the library's `IconButton`: only the icon, without a border, with a background on
   hover. A button that changes its action, such as from send to stop, stays in the same place with the same size.
 - A domain shows another domain's UI only through that domain's `exports` folder, never by importing its pages or generated types.

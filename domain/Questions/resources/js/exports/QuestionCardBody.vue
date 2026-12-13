@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Textarea from "@components/form/Textarea.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { QuestionCardData } from "@generated/types/questions";
 
 /**
@@ -31,7 +31,7 @@ function answer(): void {
 </script>
 
 <template>
-    <p class="text-body whitespace-pre-wrap text-text-2">{{ card.context }}</p>
+    <p class="text-body whitespace-pre-wrap text-text-2" v-text="card.context" />
     <template v-if="card.status === 'waiting'">
         <form class="flex flex-col gap-2" data-question-answer-form @submit.prevent="answer">
             <Textarea
@@ -43,14 +43,16 @@ function answer(): void {
             <template v-if="form.errors.answer">
                 <FieldNote tone="error">{{ form.errors.answer }}</FieldNote>
             </template>
-            <Button type="submit" size="small" variant="primary" class="self-end" :pending="form.processing">
+            <PrimaryButton type="submit" size="small" class="self-end" :pending="form.processing">
                 {{ ANSWER_LABEL }}
-            </Button>
+            </PrimaryButton>
         </form>
     </template>
     <template v-else-if="card.answer !== null">
-        <p class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text" data-question-answer>
-            {{ card.answer }}
-        </p>
+        <p
+            class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text"
+            data-question-answer
+            v-text="card.answer"
+        />
     </template>
 </template>

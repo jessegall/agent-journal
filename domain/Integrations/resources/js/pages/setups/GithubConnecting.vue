@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { visitWhen } from "@shared/visitWhen";
 import type { GithubConnectingSetupPage } from "@generated/types/integrations";
 
@@ -24,11 +25,11 @@ visitWhen(
         <template v-if="importStatus === 'failed'">
             <div class="flex flex-col items-center gap-3" data-github-failed>
                 <NoteBox tone="danger" role="alert">{{ failedText }}</NoteBox>
-                <Button variant="bordered" @click="router.visit(props.retryHref)">{{ tryAgainLabel }}</Button>
+                <SecondaryButton @click="router.visit(props.retryHref)">{{ tryAgainLabel }}</SecondaryButton>
             </div>
         </template>
         <template v-if="importStatus === 'cloned'" #actions>
-            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+            <PrimaryButton :href="nextHref" data-setup-continue>{{ continueLabel }}</PrimaryButton>
         </template>
     </SetupStepPageLayout>
 </template>

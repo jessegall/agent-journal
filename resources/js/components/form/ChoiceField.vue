@@ -46,8 +46,9 @@ function toggle(value: string): void {
                         :pressed="chosen.includes(option.value)"
                         :data-choice="option.value"
                         @click="toggle(option.value)"
-                        >{{ option.label }}</ChipButton
                     >
+                        {{ option.label }}
+                    </ChipButton>
                 </template>
             </div>
             <template v-if="chosen.length === 0 && placeholder">

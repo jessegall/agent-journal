@@ -35,11 +35,7 @@ const { choose } = useHostedActions();
         </SplitButton>
     </template>
     <template v-else-if="actions.primary">
-        <PageActionButton
-            :action="actions.primary"
-            :variant="isCallToAction ? 'primary' : 'bordered'"
-            data-page-primary
-        />
+        <PageActionButton :action="actions.primary" :is-primary="isCallToAction" data-page-primary />
     </template>
     <template v-if="actions.menu !== undefined">
         <Menu :label="actions.menu.label" data-page-menu>

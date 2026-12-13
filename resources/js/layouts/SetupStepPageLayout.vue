@@ -3,9 +3,9 @@ import SetupColumn from "@components/layout/SetupColumn.vue";
 import SetupActions from "@components/layout/SetupActions.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
 import { computed } from "vue";
-import Button from "@components/button/Button.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import SetupOptions from "@components/layout/SetupOptions.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import { router } from "@inertiajs/vue3";
 import { useAppearance } from "@/composables/useAppearance";
 import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
@@ -56,9 +56,9 @@ function choose(option: SetupOptionData): void {
             <span class="flex-1" />
             <slot name="header" />
             <template v-if="skip !== undefined && skip.href !== null">
-                <Button variant="ghost" size="sm" :href="{ url: skip.href, method: 'post' }" data-setup-skip>{{
-                    skip.label
-                }}</Button>
+                <GhostButton size="small" :href="{ url: skip.href, method: 'post' }" data-setup-skip>
+                    {{ skip.label }}
+                </GhostButton>
             </template>
         </header>
         <CenteredState element="main">

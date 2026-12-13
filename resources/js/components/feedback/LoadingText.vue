@@ -8,5 +8,8 @@ defineProps<{ text: string }>();
 </script>
 
 <template>
-    <p class="flex items-center gap-2 text-small text-text-3"><Spinner />{{ text }}</p>
+    <p class="flex items-center gap-2 text-small text-text-3">
+        <Spinner />
+        {{ text }}
+    </p>
 </template>

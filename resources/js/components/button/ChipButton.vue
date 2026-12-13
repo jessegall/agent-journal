@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 /**
  * A chip that acts or toggles, such as a reaction, a sequence run, a window chip or a suggested answer, in four sizes,
  * square or pill, with a leading icon, dot or spinner and a trailing count. A toggle is pressed; `own` marks the
@@ -37,8 +38,7 @@ const corners = computed(() => {
 </script>
 
 <template>
-    <button
-        type="button"
+    <BaseButton
         :aria-pressed="pressed"
         class="inline-flex shrink-0 items-center gap-1 border text-badge whitespace-nowrap transition-colors duration-(--duration-hover) hover:border-border-3 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
         :class="[
@@ -56,5 +56,5 @@ const corners = computed(() => {
         <template v-if="count !== undefined">
             <span class="tabular-nums">{{ count }}</span>
         </template>
-    </button>
+    </BaseButton>
 </template>

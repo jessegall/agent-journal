@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 import { onUpdated, ref, useTemplateRef, watch } from "vue";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
@@ -155,8 +156,7 @@ defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton })
             @closed="emit('closed')"
         >
             <template v-if="!external" #trigger="{ open, panelId }">
-                <button
-                    type="button"
+                <BaseButton
                     aria-haspopup="menu"
                     :aria-expanded="open"
                     :aria-controls="panelId"
@@ -173,7 +173,7 @@ defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton })
                     <slot name="trigger">
                         <Icon name="dots-vertical" />
                     </slot>
-                </button>
+                </BaseButton>
             </template>
             <slot name="header" />
             <div

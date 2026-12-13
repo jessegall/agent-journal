@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Field from "@components/form/Field.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { code as loginCodeRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
 
@@ -46,9 +46,9 @@ function sendCode(loginId: string): void {
     <template v-else>
         <div class="flex flex-1 flex-col gap-3" data-account-login>
             <template v-if="login.challengeUrl !== null">
-                <Button variant="bordered" :href="login.challengeUrl" class="self-start" data-open-sign-in>{{
-                    dialog.openLinkLabel
-                }}</Button>
+                <SecondaryButton :href="login.challengeUrl" class="self-start" data-open-sign-in>
+                    {{ dialog.openLinkLabel }}
+                </SecondaryButton>
             </template>
             <template v-if="login.challengeCode !== null">
                 <p class="text-field text-text-2">{{ dialog.deviceCodeText }}</p>

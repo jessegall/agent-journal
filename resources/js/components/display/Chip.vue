@@ -16,6 +16,7 @@ withDefaults(defineProps<{ variant?: "default" | "faint" | "danger" | "filled" }
                 danger: 'border-danger/40 bg-danger/8 text-danger',
             }[variant]
         "
-        ><slot
-    /></span>
+    >
+        <slot />
+    </span>
 </template>

@@ -15,7 +15,8 @@ const text = computed(() => (props.count > props.max ? `${props.max}+` : String(
         <span
             class="pointer-events-none absolute -top-1 -right-1 min-w-4 rounded-badge border border-border-3 bg-bg px-1 text-center text-meta leading-4 font-semibold text-text"
             aria-hidden="true"
-            >{{ text }}</span
         >
+            {{ text }}
+        </span>
     </template>
 </template>

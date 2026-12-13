@@ -106,9 +106,9 @@ function submitFromKeys(event: KeyboardEvent): void {
         :class="inline ? 'flex items-center gap-3' : 'flex flex-col'"
         :style="width ? { width: `${width}px` } : undefined"
     >
-        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>{{
-            label
-        }}</FieldLabel>
+        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>
+            {{ label }}
+        </FieldLabel>
         <slot :id="inputId" :described-by="describedBy" :invalid="invalid">
             <div class="relative flex">
                 <template v-if="multiline">

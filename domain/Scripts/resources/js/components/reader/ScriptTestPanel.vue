@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
-import Button from "@components/button/Button.vue";
 import Select from "@components/form/Select.vue";
 import ScriptTestCases from "./ScriptTestCases.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 /**
@@ -44,11 +44,9 @@ function repeat(): void {
                 <div class="flex items-center gap-2">
                     <h3 class="min-w-0 flex-1 truncate text-body font-semibold">{{ test.title }}</h3>
                     <span class="text-small text-tone-good" data-script-test-passed>{{ test.passedLabel }}</span>
-                    <template v-if="test.failedLabel !== ''"
-                        ><span class="text-small text-danger" data-script-test-failed>{{
-                            test.failedLabel
-                        }}</span></template
-                    >
+                    <template v-if="test.failedLabel !== ''">
+                        <span class="text-small text-danger" data-script-test-failed>{{ test.failedLabel }}</span>
+                    </template>
                     <Select
                         :model-value="test.runId"
                         :options="test.runs"
@@ -61,9 +59,9 @@ function repeat(): void {
             <ScriptTestCases :test="test" @line="emit('line', $event)" />
             <footer class="flex items-center gap-2 border-t border-line px-4 py-2.5 text-badge text-text-3">
                 <span class="flex-1">{{ test.note }}</span>
-                <Button variant="bordered" size="small" :pending="isRunning" data-script-test-repeat @click="repeat">{{
-                    test.repeatLabel
-                }}</Button>
+                <SecondaryButton size="small" :pending="isRunning" data-script-test-repeat @click="repeat">
+                    {{ test.repeatLabel }}
+                </SecondaryButton>
             </footer>
         </section>
     </template>

@@ -29,7 +29,7 @@ defineProps<{ hasFacts: boolean; reader: RecordReaderData }>();
             <RichText class="text-body" :html="reader.bodyHtml" data-reader-body />
         </template>
         <template v-else-if="reader.body">
-            <p class="whitespace-pre-wrap text-body text-text">{{ reader.body }}</p>
+            <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
         </template>
         <template v-for="section in reader.sections" :key="section.title">
             <TitledSection :title="section.title" :level="3" compact>

@@ -30,7 +30,7 @@ const parsed = computed((): ParsedText => {
                 <JsonNode :value="parsed.value" :depth="0" />
             </template>
             <template v-else>
-                <div class="-ml-3.5 wrap-anywhere whitespace-pre-wrap">{{ text }}</div>
+                <div class="-ml-3.5 wrap-anywhere whitespace-pre-wrap" v-text="text" />
             </template>
         </div>
     </section>

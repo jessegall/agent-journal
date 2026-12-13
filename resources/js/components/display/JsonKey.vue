@@ -7,6 +7,7 @@ defineProps<{ name?: string }>();
 
 <template>
     <template v-if="name !== undefined">
-        <span class="text-sx-key">"{{ name }}"</span><span class="text-sx-punct">: </span>
+        <span class="text-sx-key">"{{ name }}"</span>
+        <span class="text-sx-punct">{{ ": " }}</span>
     </template>
 </template>

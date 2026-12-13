@@ -37,12 +37,12 @@ const offersActions = computed(() => props.item.hasActions || props.item.actions
                     />
                 </slot>
             </template>
-            <template #title
-                ><slot name="title">{{ item.label }}</slot></template
-            >
-            <template #subline
-                ><slot name="subline">{{ item.line }}</slot></template
-            >
+            <template #title>
+                <slot name="title">{{ item.label }}</slot>
+            </template>
+            <template #subline>
+                <slot name="subline">{{ item.line }}</slot>
+            </template>
             <template v-if="$slots.trail || offersActions" #trail>
                 <slot name="trail">
                     <template v-for="action in item.actions" :key="action.label">

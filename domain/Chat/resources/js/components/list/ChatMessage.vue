@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "@components/button/Button.vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -9,6 +8,7 @@ import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import MessageFiles from "./MessageFiles.vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**
@@ -85,14 +85,9 @@ const look = computed(() => {
         >
             <template v-if="isPicking">
                 <template v-for="choice in reactionChoices" :key="choice">
-                    <Button
-                        variant="bare"
-                        size="small"
-                        class="px-1.5"
-                        :data-chat-reaction-choice="choice"
-                        @click="react(choice)"
-                        >{{ choice }}</Button
-                    >
+                    <BaseButton size="small" class="px-1.5" :data-chat-reaction-choice="choice" @click="react(choice)">
+                        {{ choice }}
+                    </BaseButton>
                 </template>
             </template>
             <template v-else>
@@ -116,7 +111,7 @@ const look = computed(() => {
             <MessageFiles :message="message" />
         </template>
         <template v-if="message.isByViewer">
-            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>
+            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
             <span
                 class="flex items-center gap-0.5 self-end text-badge text-text-3"
                 :title="message.isRead ? READ_LABEL : DELIVERED_LABEL"
@@ -143,8 +138,9 @@ const look = computed(() => {
                         :pressed="given.isViewers"
                         :data-chat-reaction="given.reaction"
                         @click="react(given.reaction)"
-                        >{{ given.reaction }}</ChipButton
                     >
+                        {{ given.reaction }}
+                    </ChipButton>
                 </template>
             </span>
         </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Field from "@components/form/Field.vue";
 import Input from "@components/form/Input.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 
 /**
  * A field that holds any number of entries, each with the same few inputs: one button adds an entry and one beside each
@@ -53,7 +53,7 @@ function write(position: number, name: string, value: string): void {
                 </div>
             </template>
             <div>
-                <Button variant="bordered" size="small" data-entry-add @click="add">{{ addLabel }}</Button>
+                <SecondaryButton size="small" data-entry-add @click="add">{{ addLabel }}</SecondaryButton>
             </div>
         </div>
     </Field>

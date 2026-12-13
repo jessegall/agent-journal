@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { visitWhen } from "@shared/visitWhen";
 import type { GithubCommandSetupPage } from "@generated/types/integrations";
 
@@ -29,7 +29,7 @@ visitWhen(
             :expires-at="expiresAt"
         />
         <template v-if="isConnected" #actions>
-            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+            <PrimaryButton :href="nextHref" data-setup-continue>{{ continueLabel }}</PrimaryButton>
         </template>
     </SetupStepPageLayout>
 </template>

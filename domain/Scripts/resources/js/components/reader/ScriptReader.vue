@@ -10,13 +10,14 @@ import { EditorView } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import Button from "@components/button/Button.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { update } from "@generated/routes/scripts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
@@ -262,28 +263,27 @@ onBeforeUnmount(() => {
                 <span class="size-1.75 rounded-full bg-current" aria-hidden="true" />
                 {{ status.text }}
             </span>
-            <Button
-                variant="primary"
+            <PrimaryButton
                 :pending="isSaving"
                 :disabled="problemCount > 0 || !isChanged || isEmpty"
                 data-script-save
                 @click="save"
             >
                 Save
-            </Button>
+            </PrimaryButton>
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
                 <template v-if="offeredText !== null">
                     <ScriptNotice text="This script was changed while you were typing." data-script-offered>
-                        <Button variant="bordered" size="small" data-script-take-over @click="takeOver(offeredText)">
+                        <SecondaryButton size="small" data-script-take-over @click="takeOver(offeredText)">
                             Take that version
-                        </Button>
+                        </SecondaryButton>
                     </ScriptNotice>
                 </template>
                 <template v-if="taken">
                     <ScriptNotice :text="takenLines" data-script-taken>
-                        <Button variant="bordered" size="small" data-script-undo @click="undoTaken">Undo</Button>
+                        <SecondaryButton size="small" data-script-undo @click="undoTaken">Undo</SecondaryButton>
                     </ScriptNotice>
                 </template>
                 <div
@@ -298,9 +298,9 @@ onBeforeUnmount(() => {
                     <footer
                         class="flex h-7 flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-4 text-badge whitespace-nowrap text-text-3"
                     >
-                        <span class="flex-1 tabular-nums" data-script-cursor
-                            >Ln {{ cursor.line }}, Col {{ cursor.column }}</span
-                        >
+                        <span class="flex-1 tabular-nums" data-script-cursor>
+                            Ln {{ cursor.line }}, Col {{ cursor.column }}
+                        </span>
                         <span>Ctrl Space completes</span>
                         <span>Checks as you type</span>
                     </footer>

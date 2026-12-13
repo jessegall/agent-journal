@@ -16,7 +16,7 @@ defineProps<{ title: string; shell: ShellData }>();
 const { installation } = useAppContext();
 const appName = computed(() => installation.value.name);
 const { selected, projects } = useProject();
-const projectName = computed(() => selected.value === null ? null : projectLabel(selected.value, projects.value));
+const projectName = computed(() => (selected.value === null ? null : projectLabel(selected.value, projects.value)));
 const { toggle: toggleSidebar } = useSidebar();
 const { isSearchOpen } = useShellOverlays();
 const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocusMode();

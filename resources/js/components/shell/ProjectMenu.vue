@@ -34,9 +34,9 @@ const buttonLabel = computed(() =>
             </MenuGroup>
             <MenuSeparator />
             <template v-for="project in projects" :key="project.id">
-                <MenuItem radio :checked="selected?.id === project.id" @click="choose(project.id)">{{
-                    projectLabel(project, projects)
-                }}</MenuItem>
+                <MenuItem radio :checked="selected?.id === project.id" @click="choose(project.id)">
+                    {{ projectLabel(project, projects) }}
+                </MenuItem>
             </template>
         </MenuTrigger>
     </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import CodeGrid from "@components/display/CodeGrid.vue";
 import { useCopy } from "@shared/useCopy";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { BackupCodesSetupPage } from "@generated/types/core";
 
 /**
@@ -30,10 +30,10 @@ function download(): void {
     <SetupStepPageLayout :header="header" :layout="layout" @primary="router.visit(props.nextHref)">
         <CodeGrid :codes="codes" />
         <div class="flex gap-2" data-setup-code-actions>
-            <Button variant="bordered" size="sm" data-setup-copy @click="copy(codesText())">{{
-                outcome === "copied" ? copiedLabel : copyLabel
-            }}</Button>
-            <Button variant="bordered" size="sm" data-setup-download @click="download">{{ downloadLabel }}</Button>
+            <SecondaryButton size="small" data-setup-copy @click="copy(codesText())">
+                {{ outcome === "copied" ? copiedLabel : copyLabel }}
+            </SecondaryButton>
+            <SecondaryButton size="small" data-setup-download @click="download">{{ downloadLabel }}</SecondaryButton>
         </div>
     </SetupStepPageLayout>
 </template>

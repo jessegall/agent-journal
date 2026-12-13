@@ -3,9 +3,11 @@ import type { CreationValue } from "@components/dialog/creationValues";
 import CreationField from "@components/dialog/CreationField.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
-import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Field from "@components/form/Field.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 
 /**
@@ -124,14 +126,14 @@ watch(
                             data-creation-sentence
                             @submit="requestDraft"
                         />
-                        <Button
-                            variant="bordered"
+                        <SecondaryButton
                             :pending="isDrafting"
                             :disabled="sentence.trim() === ''"
                             data-creation-draft-send
                             @click="requestDraft"
-                            >{{ isDrafting ? "Drafting…" : "Draft" }}</Button
                         >
+                            {{ isDrafting ? "Drafting…" : "Draft" }}
+                        </SecondaryButton>
                     </form>
                     <template v-if="refusal">
                         <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>
@@ -153,10 +155,10 @@ watch(
             </div>
         </template>
         <template #footer>
-            <Button variant="ghost" @click="emit('close')">{{ form.cancel }}</Button>
-            <Button variant="primary" :pending="values.processing" data-creation-send @click="send">{{
-                form.submit
-            }}</Button>
+            <GhostButton @click="emit('close')">{{ form.cancel }}</GhostButton>
+            <PrimaryButton :pending="values.processing" data-creation-send @click="send">
+                {{ form.submit }}
+            </PrimaryButton>
         </template>
     </Dialog>
 </template>

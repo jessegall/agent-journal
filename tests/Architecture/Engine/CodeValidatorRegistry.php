@@ -131,6 +131,7 @@ use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Architecture\Validators\Facts\TraitsUsed;
 use Tests\Architecture\Validators\Facts\TypesDeclared;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
+use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
 use Tests\Architecture\Validators\Frontend\FrontendGlobScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportScan;
@@ -141,6 +142,7 @@ use Tests\Architecture\Validators\Frontend\PaddedSlotValidator;
 use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
+use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
@@ -377,6 +379,8 @@ final class CodeValidatorRegistry
         CollectionArrayScan::class,
         ServiceNamesValidator::class,
         SharedMarkupValidator::class,
+        PreservedTextValidator::class,
+        ButtonElementValidator::class,
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useCopy } from "@shared/useCopy";
-import Button from "@components/button/Button.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 
 /**
  * A command that holds a one-time code, hidden until Show, with Copy beside it, as a terminal line to paste into a
@@ -18,10 +19,10 @@ const { outcome, copy } = useCopy();
             {{ isShown ? command : "•".repeat(Math.min(command.length, 48)) }}
         </code>
         <template v-if="!isShown">
-            <Button variant="ghost" size="sm" data-command-show @click="isShown = true">{{ showLabel }}</Button>
+            <GhostButton size="small" data-command-show @click="isShown = true">{{ showLabel }}</GhostButton>
         </template>
-        <Button variant="bordered" size="sm" data-command-copy @click="copy(command)">{{
-            outcome === "copied" ? copiedLabel : copyLabel
-        }}</Button>
+        <SecondaryButton size="small" data-command-copy @click="copy(command)">
+            {{ outcome === "copied" ? copiedLabel : copyLabel }}
+        </SecondaryButton>
     </div>
 </template>

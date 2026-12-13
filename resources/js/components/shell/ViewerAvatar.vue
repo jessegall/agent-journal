@@ -7,5 +7,7 @@ defineProps<{ initials: string; large?: boolean }>();
         aria-hidden="true"
         class="grid shrink-0 place-items-center rounded-full bg-chip text-meta font-medium text-text"
         :class="large ? 'size-8' : 'size-7'"
-    >{{ initials }}</span>
+    >
+        {{ initials }}
+    </span>
 </template>

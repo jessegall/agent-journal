@@ -182,9 +182,9 @@ watch(
             <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
             <span class="flex-1"></span>
             <template v-if="isHintShown">
-                <span class="mr-1.5 text-small whitespace-nowrap text-text-3" role="status" data-chat-stop-hint>{{
-                    STOP_HINT
-                }}</span>
+                <span class="mr-1.5 text-small whitespace-nowrap text-text-3" role="status" data-chat-stop-hint>
+                    {{ STOP_HINT }}
+                </span>
             </template>
             <IconButton
                 :icon="isStop ? 'stop-filled' : 'enter'"

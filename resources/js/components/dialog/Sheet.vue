@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import DialogBody from "@components/dialog/DialogBody.vue";
-import Button from "@components/button/Button.vue";
+import IconButton from "@components/button/IconButton.vue";
 import DialogRoot from "@components/dialog/DialogRoot.vue";
-import Icon from "@components/icon/Icon.vue";
 import Scrim from "@components/dialog/Scrim.vue";
 import { useId } from "vue";
 
@@ -47,9 +46,7 @@ const titleId = useId();
                     >
                         {{ title }}
                     </h2>
-                    <Button variant="icon" aria-label="Close" @click="emit('close')">
-                        <Icon name="close" />
-                    </Button>
+                    <IconButton icon="close" label="Close" @click="emit('close')" />
                 </header>
                 <DialogBody><slot /></DialogBody>
             </div>

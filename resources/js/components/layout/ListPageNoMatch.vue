@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import EmptyState from "@components/feedback/EmptyState.vue";
-import Button from "@components/button/Button.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import type { ListSearchData } from "@/generated/types/core";
 
 /**
@@ -12,6 +12,6 @@ const emit = defineEmits<{ search: [words: string] }>();
 
 <template>
     <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
-        <Button size="small" @click="emit('search', '')">{{ listSearch.clearLabel }}</Button>
+        <GhostButton size="small" @click="emit('search', '')">{{ listSearch.clearLabel }}</GhostButton>
     </EmptyState>
 </template>

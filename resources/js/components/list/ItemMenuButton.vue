@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
-import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
 
 /**
  * The visible way into an item's context menu: a vertical ellipsis that opens, below itself, the menu a right click on
@@ -21,14 +20,12 @@ function openMenu(event: MouseEvent): void {
 </script>
 
 <template>
-    <Button
-        variant="icon"
-        size="sm"
-        aria-label="More actions"
-        aria-haspopup="menu"
+    <IconButton
+        icon="dots-vertical"
+        label="More actions"
+        haspopup="menu"
+        :tooltip="false"
         data-item-menu
         @click.prevent.stop="openMenu"
-    >
-        <Icon name="dots-vertical" :size="14" />
-    </Button>
+    />
 </template>

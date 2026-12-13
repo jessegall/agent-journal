@@ -22,7 +22,7 @@ const emit = defineEmits<{ close: [] }>();
             <template v-for="detail in mark.details" :key="detail.label">
                 <div class="flex flex-col gap-0.5" data-chat-mark-detail>
                     <dt class="text-small text-text-3">{{ detail.label }}</dt>
-                    <dd class="wrap-anywhere whitespace-pre-wrap text-text">{{ detail.value }}</dd>
+                    <dd class="wrap-anywhere whitespace-pre-wrap text-text" v-text="detail.value" />
                 </div>
             </template>
             <template v-if="mark.segments.length > 0">

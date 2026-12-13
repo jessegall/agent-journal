@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 import JsonKey from "@components/display/JsonKey.vue";
 import Icon from "@components/icon/Icon.vue";
 import { computed, ref } from "vue";
@@ -33,8 +34,7 @@ function toggle(): void {
 <template>
     <template v-if="isBranch">
         <div data-json-branch>
-            <button
-                type="button"
+            <BaseButton
                 class="-ml-4 flex items-start gap-1 rounded-sm text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
                 :aria-expanded="isOpen"
                 @click="toggle"
@@ -53,7 +53,7 @@ function toggle(): void {
                         <span class="text-sx-punct">{{ closing }}{{ hasComma ? "," : "" }}</span>
                     </template>
                 </span>
-            </button>
+            </BaseButton>
             <template v-if="isOpen">
                 <div class="ml-[5px] border-l border-line pl-4">
                     <template v-for="([key, child], place) in entries" :key="key">
@@ -72,8 +72,8 @@ function toggle(): void {
     <template v-else>
         <div class="wrap-anywhere whitespace-pre-wrap" data-json-leaf>
             <JsonKey :name="name" />
-            <span :class="leafColour">{{ leafText }}</span
-            ><span class="text-sx-punct">{{ hasComma ? "," : "" }}</span>
+            <span :class="leafColour">{{ leafText }}</span>
+            <span class="text-sx-punct">{{ hasComma ? "," : "" }}</span>
         </div>
     </template>
 </template>

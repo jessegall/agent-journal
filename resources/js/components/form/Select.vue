@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Value extends string | number">
+import BaseButton from "@components/button/BaseButton.vue";
 import { computed, ref, useId, useTemplateRef } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
@@ -109,9 +110,8 @@ function passOrOpen(event: KeyboardEvent): void {
             @closed="forgetSearch"
         >
             <template #trigger="{ open, panelId }">
-                <button
+                <BaseButton
                     v-bind="$attrs"
-                    type="button"
                     aria-haspopup="listbox"
                     :aria-expanded="open"
                     :aria-controls="panelId"
@@ -126,11 +126,11 @@ function passOrOpen(event: KeyboardEvent): void {
                     @keydown.enter.prevent="passOrOpen"
                     @keydown.space.prevent="passOrOpen"
                 >
-                    <span class="truncate" :class="{ 'text-text-4': selected === undefined }">{{
-                        selected?.label ?? placeholder
-                    }}</span>
+                    <span class="truncate" :class="{ 'text-text-4': selected === undefined }">
+                        {{ selected?.label ?? placeholder }}
+                    </span>
                     <Icon name="caret" :size="14" class="shrink-0 text-text-3" />
-                </button>
+                </BaseButton>
             </template>
             <div class="flex max-h-80 max-w-110 flex-col whitespace-nowrap">
                 <template v-if="isSearchable">

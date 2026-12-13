@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Input from "@components/form/Input.vue";
 import Toggle from "@components/form/Toggle.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import { reset, update } from "@/routes/settings";
 import type { SettingData } from "@/generated/types/core";
 
@@ -37,13 +37,11 @@ function resetToDefault(): void {
             <template v-else>
                 <form class="flex items-center gap-2" @submit.prevent="save">
                     <Input v-model="form.value" :aria-label="setting.label" class="w-40" />
-                    <Button type="submit" size="small" :pending="form.processing">{{ saveLabel }}</Button>
+                    <GhostButton type="submit" size="small" :pending="form.processing">{{ saveLabel }}</GhostButton>
                 </form>
             </template>
             <template v-if="setting.isChanged">
-                <Button size="small" variant="ghost" data-setting-reset @click="resetToDefault">{{
-                    resetLabel
-                }}</Button>
+                <GhostButton size="small" data-setting-reset @click="resetToDefault">{{ resetLabel }}</GhostButton>
             </template>
         </div>
         <template v-if="form.errors.value">

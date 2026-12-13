@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import LabelledText from "../display/LabelledText.vue";
-import Button from "@components/button/Button.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 /**
@@ -33,15 +33,13 @@ const emit = defineEmits<{ line: [line: number] }>();
                     </p>
                     <LabelledText label="Got" :text="item.given" />
                     <LabelledText label="Expected" :text="item.expected" />
-                    <template v-if="item.commands !== ''"
-                        ><p class="break-words text-badge text-text-3">Noted, not run: {{ item.commands }}</p></template
-                    >
+                    <template v-if="item.commands !== ''">
+                        <p class="break-words text-badge text-text-3">Noted, not run: {{ item.commands }}</p>
+                    </template>
                 </div>
-                <template v-for="line in item.lines" :key="line"
-                    ><Button variant="bordered" size="small" @click="emit('line', line)">
-                        Line {{ line }}
-                    </Button></template
-                >
+                <template v-for="line in item.lines" :key="line">
+                    <SecondaryButton size="small" @click="emit('line', line)">Line {{ line }}</SecondaryButton>
+                </template>
             </li>
         </template>
     </ol>

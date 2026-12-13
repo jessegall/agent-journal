@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 
 /**
  * What an empty script shows: a way to start from an example.
@@ -17,8 +17,8 @@ const emit = defineEmits<{ writeExample: [] }>();
             A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested, and ends
             with END.
         </p>
-        <Button variant="bordered" class="pointer-events-auto" data-script-example @click="emit('writeExample')">
+        <SecondaryButton class="pointer-events-auto" data-script-example @click="emit('writeExample')">
             Start from an example
-        </Button>
+        </SecondaryButton>
     </div>
 </template>

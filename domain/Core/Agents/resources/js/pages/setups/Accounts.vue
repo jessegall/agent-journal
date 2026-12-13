@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "@components/button/Button.vue";
 import TickedList from "@components/list/TickedList.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import AccountSignIn from "../../components/addAccount/AccountSignIn.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { AccountsSetupPage } from "@generated/types/agents";
 
 /**
@@ -22,7 +23,7 @@ const connected = computed(() =>
     <template v-if="isSigningIn">
         <SetupStepPageLayout :header="header" :layout="layout">
             <template #header>
-                <Button variant="ghost" size="sm" :href="nextHref" data-setup-skip>{{ skipLabel }}</Button>
+                <GhostButton size="small" :href="nextHref" data-setup-skip>{{ skipLabel }}</GhostButton>
             </template>
             <AccountSignIn
                 class="rounded-card border border-border"
@@ -36,8 +37,8 @@ const connected = computed(() =>
         <SetupStepPageLayout :header="header" :layout="connectedLayout">
             <TickedList :items="connected" data-connected-accounts />
             <template #actions>
-                <Button variant="ghost" data-another-account @click="isSigningIn = true">{{ anotherLabel }}</Button>
-                <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+                <GhostButton data-another-account @click="isSigningIn = true">{{ anotherLabel }}</GhostButton>
+                <PrimaryButton :href="nextHref" data-setup-continue>{{ continueLabel }}</PrimaryButton>
             </template>
         </SetupStepPageLayout>
     </template>

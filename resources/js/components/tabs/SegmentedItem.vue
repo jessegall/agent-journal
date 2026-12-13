@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 import { computed, inject } from "vue";
 import { segmentedKey } from "@components/display/segmented";
 
@@ -20,8 +21,7 @@ const segmentClasses = computed(() => [
 </script>
 
 <template>
-    <button
-        type="button"
+    <BaseButton
         role="radio"
         :aria-checked="isSelected"
         :tabindex="isSelected ? 0 : -1"
@@ -31,5 +31,5 @@ const segmentClasses = computed(() => [
         @click="group?.choose(props.value)"
     >
         <slot />
-    </button>
+    </BaseButton>
 </template>

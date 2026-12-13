@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Button from "@components/button/Button.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -9,6 +8,7 @@ import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import NewChatAgent from "./partials/NewChatAgent.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
 
 /**
@@ -130,18 +130,19 @@ function start(): void {
                 </div>
                 <template v-if="refusal">
                     <FieldNote tone="error" class="flex items-center gap-1.5" role="alert" data-new-chat-refusal>
-                        <Icon name="alert" :size="14" />{{ refusal }}
+                        <Icon name="alert" :size="14" />
+                        {{ refusal }}
                     </FieldNote>
                 </template>
                 <div class="mt-4 flex" data-new-chat-actions>
-                    <Button
-                        variant="primary"
+                    <PrimaryButton
                         type="submit"
                         :pending="values.processing"
                         :disabled="form.accounts.length === 0"
                         data-new-chat-start
-                        >{{ form.startLabel }}</Button
                     >
+                        {{ form.startLabel }}
+                    </PrimaryButton>
                 </div>
             </form>
         </section>

@@ -14,9 +14,9 @@ const emit = defineEmits<{ line: [line: number] }>();
         <template v-for="problem in compilation.problems" :key="`${problem.line}-${problem.message}`">
             <li>
                 <ListItem variant="two" @click="emit('line', problem.line)">
-                    <template #title
-                        ><span class="whitespace-normal">{{ problem.message }}</span></template
-                    >
+                    <template #title>
+                        <span class="whitespace-normal">{{ problem.message }}</span>
+                    </template>
                     <template v-if="problem.line > 0" #subline>Line {{ problem.line }}</template>
                 </ListItem>
             </li>

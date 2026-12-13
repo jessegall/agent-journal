@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
+import BaseButton from "@components/button/BaseButton.vue";
+
 import type { ChatTerminalLineData } from "@generated/types/chat";
 
 /**
@@ -11,8 +12,7 @@ const emit = defineEmits<{ turn: [] }>();
 
 <template>
     <li :class="line.refusal === null ? '' : 'text-term-error'" :data-chat-terminal-line="line.prompt">
-        <Button
-            variant="bare"
+        <BaseButton
             class="flex w-full min-w-0 items-baseline gap-2 px-3 text-left font-[inherit] hover:bg-white/5"
             :aria-expanded="isOpen"
             @click="emit('turn')"
@@ -22,16 +22,18 @@ const emit = defineEmits<{ turn: [] }>();
                 class="min-w-0 flex-1"
                 :class="isOpen ? 'break-words whitespace-pre-wrap' : 'truncate'"
                 data-chat-terminal-text
-                >{{ line.text }}</span
-            >
+                v-text="line.text"
+            />
             <template v-if="line.refusal !== null">
                 <span class="shrink-0" data-chat-terminal-refused>refused</span>
             </template>
-        </Button>
+        </BaseButton>
         <template v-if="isOpen && (line.refusal ?? line.output) !== null">
-            <pre class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out" data-chat-terminal-output>{{
-                line.refusal ?? line.output
-            }}</pre>
+            <pre
+                class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out"
+                data-chat-terminal-output
+                v-text="line.refusal ?? line.output"
+            />
         </template>
     </li>
 </template>

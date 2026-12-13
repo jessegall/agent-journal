@@ -52,9 +52,9 @@ function chooseByKey(event: KeyboardEvent): void {
         <div class="flex items-start gap-2.5">
             <span class="mt-px"><slot name="icon" /></span>
             <span class="flex-1 leading-5 font-medium text-card text-text">{{ title }}</span>
-            <span class="text-small leading-5 whitespace-nowrap text-text-3"
-                ><slot name="aside">{{ aside }}</slot></span
-            >
+            <span class="text-small leading-5 whitespace-nowrap text-text-3">
+                <slot name="aside">{{ aside }}</slot>
+            </span>
         </div>
         <span class="pl-7 text-small leading-normal text-text-2">{{ description }}</span>
     </div>

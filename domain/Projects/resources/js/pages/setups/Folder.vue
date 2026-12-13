@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
-import Button from "@components/button/Button.vue";
 import PathPickerDialog from "@components/dialog/PathPickerDialog.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import { usePageError } from "@shared/usePageError";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { FolderSetupPage } from "@generated/types/projects";
 
 /**
@@ -98,9 +98,9 @@ function connect(folder: string): void {
         <template v-if="shownFailure !== null">
             <div class="flex flex-col gap-2" data-folder-failure>
                 <FieldNote tone="error" role="alert">{{ shownFailure }}</FieldNote>
-                <Button variant="bordered" size="sm" class="self-start" data-folder-try-again @click="openPicker">{{
-                    tryAgainLabel
-                }}</Button>
+                <SecondaryButton size="small" class="self-start" data-folder-try-again @click="openPicker">
+                    {{ tryAgainLabel }}
+                </SecondaryButton>
             </div>
         </template>
         <PathPickerDialog

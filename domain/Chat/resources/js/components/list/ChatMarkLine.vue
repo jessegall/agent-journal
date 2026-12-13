@@ -16,8 +16,9 @@ const emit = defineEmits<{ open: [] }>();
             <span
                 class="max-w-72 min-w-0 self-center truncate text-[10px] leading-4 text-text-4 opacity-80"
                 data-chat-mark-detail
-                >{{ mark.details[0].value }}</span
             >
+                {{ mark.details[0].value }}
+            </span>
         </template>
     </QuietLine>
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import CenteredState from "@components/layout/CenteredState.vue";
 import { useForm } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import ChatComposer from "../form/ChatComposer.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ScriptChatStartData } from "@generated/types/chat";
 
 /**
@@ -30,7 +30,7 @@ function send(): void {
                 :text="start.notice.text"
             />
             <template v-if="!start.hasAccount">
-                <Button variant="bordered" :href="start.addAccountHref">{{ start.addAccountLabel }}</Button>
+                <SecondaryButton :href="start.addAccountHref">{{ start.addAccountLabel }}</SecondaryButton>
             </template>
         </CenteredState>
         <template v-if="start.hasAccount">

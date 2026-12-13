@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "@components/button/Button.vue";
 import SelectSetting from "@components/form/SelectSetting.vue";
 import Popover from "@components/menu/Popover.vue";
 import AgentChoiceSummary from "./AgentChoiceSummary.vue";
 import AgentAccountList from "./AgentAccountList.vue";
+import CardButton from "@components/button/CardButton.vue";
 import type { NewChatAccountData, NewChatFormData } from "@generated/types/chat";
 
 /**
@@ -32,8 +32,7 @@ function chooseAccount(choice: NewChatAccountData): void {
     <div data-agent-choice>
         <Popover v-model:open="isOpen" :label="form.agentLabel" :width="360">
             <template #trigger="{ open, toggle }">
-                <Button
-                    variant="card"
+                <CardButton
                     aria-haspopup="dialog"
                     :aria-expanded="open"
                     :disabled="disabled"
@@ -41,7 +40,7 @@ function chooseAccount(choice: NewChatAccountData): void {
                     @click="toggle"
                 >
                     <AgentChoiceSummary :account="account" :model="model" :effort="effort" />
-                </Button>
+                </CardButton>
             </template>
             <AgentAccountList :form="form" :account-id="accountId" @choose-account="chooseAccount" />
             <template v-if="account !== undefined">

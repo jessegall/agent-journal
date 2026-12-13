@@ -18,6 +18,7 @@ withDefaults(defineProps<{ variant?: "boxed" | "bare"; decorative?: boolean }>()
                 ? 'rounded-badge border border-[color-mix(in_srgb,currentColor_28%,transparent)] px-1.25'
                 : 'text-text-3'
         "
-        ><slot
-    /></kbd>
+    >
+        <slot />
+    </kbd>
 </template>

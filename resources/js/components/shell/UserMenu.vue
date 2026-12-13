@@ -71,14 +71,14 @@ function shortcuts(): void {
             <div class="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
                 <ViewerAvatar :initials="initials" large />
                 <NameBlock>
-                    <template #title
-                        ><b class="text-field font-medium">{{ name }}</b></template
-                    >
+                    <template #title>
+                        <b class="text-field font-medium">{{ name }}</b>
+                    </template>
                     <template #subline>{{ roleLabel }}</template>
                 </NameBlock>
-                <span class="self-start font-mono text-[10.5px] text-text-4" data-installed-version>{{
-                    installation.version
-                }}</span>
+                <span class="self-start font-mono text-[10.5px] text-text-4" data-installed-version>
+                    {{ installation.version }}
+                </span>
             </div>
         </template>
         <MenuGroup :label="shell.schemeLabel">

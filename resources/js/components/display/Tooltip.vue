@@ -7,10 +7,13 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
  * hides on leaving and on Escape, and never past the window's edge. The slot's trigger gets its id as describedBy: it
  * never holds a control's only name.
  */
-const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number; disabled?: boolean }>(), {
-    side: "above",
-    delay: 300,
-});
+const props = withDefaults(
+    defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number; disabled?: boolean }>(),
+    {
+        side: "above",
+        delay: 300,
+    },
+);
 
 /** The gap between the trigger and the tooltip, in pixels. */
 const GAP = 6;
@@ -72,7 +75,11 @@ function positionBy(box: DOMRect | undefined): CSSProperties {
     }
 
     if (props.side === "left") {
-        return { top: `${box.top + box.height / 2}px`, left: `${box.left - GAP}px`, transform: "translate(-100%, -50%)" };
+        return {
+            top: `${box.top + box.height / 2}px`,
+            left: `${box.left - GAP}px`,
+            transform: "translate(-100%, -50%)",
+        };
     }
 
     if (box.top < CAPACITY_ABOVE) {
@@ -109,8 +116,9 @@ onBeforeUnmount(() => clearTimeout(timer));
                     role="tooltip"
                     class="pointer-events-none fixed z-(--z-menu) rounded-control border border-border-2 bg-raised px-2 py-[3px] text-small whitespace-nowrap text-text shadow-pop"
                     :style="coordinates"
-                    >{{ text }}</span
                 >
+                    {{ text }}
+                </span>
             </Teleport>
         </template>
     </span>

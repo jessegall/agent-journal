@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 /**
  * On or off: a 32 × 20 switch whose 14 px knob keeps 3 px from every edge. A native button with role switch, so Space
  * and Enter flip it; the label goes on aria-label. With a name it sends 1 or 0 under that name in a plain form submit.
@@ -10,8 +11,7 @@ const checked = defineModel<boolean>({ default: false });
 </script>
 
 <template>
-    <button
-        type="button"
+    <BaseButton
         role="switch"
         :aria-checked="checked"
         :aria-label="label"
@@ -23,5 +23,5 @@ const checked = defineModel<boolean>({ default: false });
         <template v-if="name !== undefined">
             <input type="hidden" :name="name" :value="checked ? '1' : '0'" />
         </template>
-    </button>
+    </BaseButton>
 </template>

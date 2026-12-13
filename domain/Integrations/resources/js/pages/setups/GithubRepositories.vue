@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Deferred, router } from "@inertiajs/vue3";
 import { ref } from "vue";
-import Button from "@components/button/Button.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import SearchField from "@components/form/SearchField.vue";
@@ -9,6 +8,7 @@ import ChoiceList from "@components/list/ChoiceList.vue";
 import { usePageError } from "@shared/usePageError";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { GithubRepositoriesSetupPage, GithubRepositoryData } from "@generated/types/integrations";
 
 /**
@@ -61,9 +61,9 @@ function pick(repository: string): void {
                 <template v-if="listing !== undefined && listing.failure !== null">
                     <div class="flex flex-col gap-2">
                         <NoteBox tone="danger" role="alert">{{ listing.failure }}</NoteBox>
-                        <Button variant="bordered" size="sm" class="self-start" @click="retry">{{
-                            tryAgainLabel
-                        }}</Button>
+                        <SecondaryButton size="small" class="self-start" @click="retry">
+                            {{ tryAgainLabel }}
+                        </SecondaryButton>
                     </div>
                 </template>
                 <template v-else-if="listing !== undefined && listing.repositories.length === 0">

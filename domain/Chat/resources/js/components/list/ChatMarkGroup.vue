@@ -25,9 +25,9 @@ const first = props.marks[0];
             data-chat-mark-group-toggle
             @click="isOpen = !isOpen"
         >
-            <span class="rounded-full bg-hover px-1.5 text-[10px] leading-4 tabular-nums" data-chat-mark-group-count>{{
-                marks.length
-            }}</span>
+            <span class="rounded-full bg-hover px-1.5 text-[10px] leading-4 tabular-nums" data-chat-mark-group-count>
+                {{ marks.length }}
+            </span>
             <Icon name="chevron" :size="12" class="shrink-0 transition-transform" :class="isOpen ? 'rotate-90' : ''" />
         </QuietLine>
         <template v-if="isOpen">

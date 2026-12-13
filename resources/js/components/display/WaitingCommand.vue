@@ -36,7 +36,10 @@ onMounted(() => {
             :copied-label="copiedLabel"
         />
         <div class="flex items-center justify-between text-small text-text-3">
-            <span class="flex items-center gap-1.5" data-setup-waiting><Spinner />{{ waitingLabel }}</span>
+            <span class="flex items-center gap-1.5" data-setup-waiting>
+                <Spinner />
+                {{ waitingLabel }}
+            </span>
             <span data-setup-expires>{{ expiresLabel }} {{ expiry }}</span>
         </div>
     </div>

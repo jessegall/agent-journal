@@ -19,6 +19,7 @@ withDefaults(defineProps<{ tone: "success" | "good" | "danger" | "quiet"; large?
                 quiet: 'bg-chip text-text-3',
             }[tone],
         ]"
-        ><slot
-    /></span>
+    >
+        <slot />
+    </span>
 </template>

@@ -27,7 +27,8 @@ const isOpen = defineModel<boolean>("isOpen", { required: true });
             :href="bell.href"
             class="border-t border-line px-4 py-2.5 text-small text-text-2 hover:text-text"
             @click="isOpen = false"
-            >{{ bell.seeAllLabel }}</Link
         >
+            {{ bell.seeAllLabel }}
+        </Link>
     </div>
 </template>

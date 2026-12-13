@@ -20,5 +20,5 @@ function choose(option: { choice: string }): void {
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @option="choose"> </SetupStepPageLayout>
+    <SetupStepPageLayout :header="header" :layout="layout" @option="choose"></SetupStepPageLayout>
 </template>

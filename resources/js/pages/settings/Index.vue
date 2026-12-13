@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SettingControl from "./partials/SettingControl.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { SettingsPage } from "@/generated/types/core";
 
 /**
@@ -16,7 +16,9 @@ defineProps<SettingsPage>();
     <div class="h-full overflow-y-auto" data-settings-page>
         <PageHeader :title="title">
             <template #actions>
-                <Button variant="bordered" size="sm" :href="setupsHref" data-settings-setups>{{ setupsLabel }}</Button>
+                <SecondaryButton size="small" :href="setupsHref" data-settings-setups>
+                    {{ setupsLabel }}
+                </SecondaryButton>
             </template>
         </PageHeader>
         <div class="flex max-w-190 flex-col gap-6 px-5.5 py-4.5">

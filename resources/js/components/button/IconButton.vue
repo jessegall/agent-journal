@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed, type VNode } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Tooltip from "@components/display/Tooltip.vue";
@@ -65,11 +65,9 @@ const look = computed(() => {
 <template>
     <component :is="hasTooltip ? Tooltip : PlainSlot" :text="label">
         <template #default="{ describedBy }">
-            <component
-                :is="href === undefined ? 'button' : Link"
+            <BaseButton
                 v-bind="$attrs"
                 :href="href"
-                :type="href === undefined ? 'button' : undefined"
                 :aria-label="label"
                 :aria-describedby="describedBy"
                 :aria-pressed="pressed"
@@ -96,7 +94,7 @@ const look = computed(() => {
                     <Icon :name="icon" :size="iconSize" />
                 </template>
                 <slot name="badge" />
-            </component>
+            </BaseButton>
         </template>
     </component>
 </template>

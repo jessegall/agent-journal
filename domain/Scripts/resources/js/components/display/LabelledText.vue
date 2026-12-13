@@ -7,6 +7,7 @@ defineProps<{ label: string; text: string }>();
 
 <template>
     <p class="break-words">
-        <span class="text-text-3">{{ label }}</span> {{ text }}
+        <span class="text-text-3">{{ label }}</span>
+        {{ text }}
     </p>
 </template>

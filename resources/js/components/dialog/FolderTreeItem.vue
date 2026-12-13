@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from "@components/button/BaseButton.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -15,8 +16,7 @@ const emit = defineEmits<{ choose: [] }>();
 <template>
     <SwitchCase :value="entry.kind">
         <template #folder>
-            <button
-                type="button"
+            <BaseButton
                 role="treeitem"
                 :aria-expanded="entry.isOpen"
                 :aria-selected="isPicked"
@@ -27,12 +27,12 @@ const emit = defineEmits<{ choose: [] }>();
                 data-path-picker-folder
                 @click="emit('choose')"
             >
-                <span class="text-text-3 transition-transform" :class="{ 'rotate-90': entry.isOpen }"
-                    ><Icon name="chevron" :size="12"
-                /></span>
+                <span class="text-text-3 transition-transform" :class="{ 'rotate-90': entry.isOpen }">
+                    <Icon name="chevron" :size="12" />
+                </span>
                 <span class="text-text-2"><Icon name="folder" :size="14" /></span>
                 <span class="min-w-0 truncate">{{ folderNameOf(entry.path) }}</span>
-            </button>
+            </BaseButton>
         </template>
         <template #loading>
             <LoadingText class="py-1.5" :style="{ paddingLeft: `${28 + entry.depth * 16}px` }" :text="loadingText" />

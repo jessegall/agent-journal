@@ -11,7 +11,8 @@ defineProps<{ name: IconName; mark?: IconStatus | null; markLabel?: string; tone
 </script>
 
 <template>
-    <span class="relative grid size-8 shrink-0 place-items-center rounded-field border"
+    <span
+        class="relative grid size-8 shrink-0 place-items-center rounded-field border"
         :class="tone === 'danger' ? 'border-danger-line bg-danger-soft text-danger' : 'border-line bg-chip text-text-2'"
     >
         <Icon :name="name" :size="16" />

@@ -26,14 +26,16 @@ const title = computed(() => {
             <div class="flex gap-2 text-field" :class="problemCount === 0 ? 'text-tone-good' : 'text-danger'">
                 <Icon :name="problemCount === 0 ? 'tick' : 'warning'" :size="14" class="mt-px flex-none" />
                 <div class="flex flex-col gap-0.5">
-                    <span class="font-medium" :data-script-no-problems="problemCount === 0 ? '' : undefined">{{
-                        title
-                    }}</span>
-                    <span class="text-small text-text-2">{{
-                        problemCount === 0
-                            ? "What runs is what you saved last."
-                            : "Your text is kept as it is. Choose a problem to go to its line."
-                    }}</span>
+                    <span class="font-medium" :data-script-no-problems="problemCount === 0 ? '' : undefined">
+                        {{ title }}
+                    </span>
+                    <span class="text-small text-text-2">
+                        {{
+                            problemCount === 0
+                                ? "What runs is what you saved last."
+                                : "Your text is kept as it is. Choose a problem to go to its line."
+                        }}
+                    </span>
                 </div>
             </div>
             <template v-if="problemCount > 0">

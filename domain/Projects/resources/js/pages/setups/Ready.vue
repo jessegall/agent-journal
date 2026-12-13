@@ -12,7 +12,11 @@ const props = defineProps<Required<ReadySetupPage>>();
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" @primary="router.post(props.nextHref, { change: 'complete' })">
+    <SetupStepPageLayout
+        :header="header"
+        :layout="layout"
+        @primary="router.post(props.nextHref, { change: 'complete' })"
+    >
         <template #mark>
             <OutcomeMark tone="success" large data-setup-ready-mark><Icon name="tick" :size="22" /></OutcomeMark>
         </template>

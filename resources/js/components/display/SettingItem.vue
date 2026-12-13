@@ -61,9 +61,9 @@ const controlClass = computed(() => {
         >
             <p :id="titleId" :class="compact ? 'text-small text-text-3' : 'text-body text-text'">
                 {{ title }}
-                <template v-if="changeLabel"
-                    ><Chip>{{ changeLabel }}</Chip></template
-                >
+                <template v-if="changeLabel">
+                    <Chip>{{ changeLabel }}</Chip>
+                </template>
             </p>
             <template v-if="hint">
                 <p :id="hintId" class="text-small text-text-3">{{ hint }}</p>

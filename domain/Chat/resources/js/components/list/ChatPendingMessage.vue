@@ -15,7 +15,7 @@ const SENDING_LABEL = "Sending";
         class="flex flex-col gap-0.5 self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2 opacity-70"
         data-chat-pending-message
     >
-        <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ text }}</p>
+        <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
         <span class="flex items-center gap-1 self-end text-badge text-text-3">
             <Spinner />
             <span>{{ SENDING_LABEL }}</span>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Button from "@components/button/Button.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import NumberedSteps from "@components/list/NumberedSteps.vue";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { visitWhen } from "@shared/visitWhen";
 import type { LocalProjectSetupPage } from "@generated/types/projects";
 
@@ -33,7 +33,7 @@ visitWhen(
         />
         <NoteBox>{{ bridgeNote }}</NoteBox>
         <template v-if="isLinked" #actions>
-            <Button variant="primary" :href="nextHref" data-setup-continue>{{ continueLabel }}</Button>
+            <PrimaryButton :href="nextHref" data-setup-continue>{{ continueLabel }}</PrimaryButton>
         </template>
     </SetupStepPageLayout>
 </template>
