@@ -36,6 +36,21 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         ]);
     }
 
+    public function test_the_listener_run_twice_leaves_one_message(): void
+    {
+        $actor = $this->actor();
+
+        $this->chatOf($actor);
+
+        $question = $this->question();
+
+        $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
+
+        $this->app->make(WriteQuestionAnswer::class)->handle(new QuestionAnswered($question->id, $question->number, 'Postgres'));
+
+        $this->assertDatabaseCount('messages', 1);
+    }
+
     public function test_the_answer_of_an_actor_outside_the_chat_is_kept_on_the_question_alone(): void
     {
         $this->chatOf($this->actor());

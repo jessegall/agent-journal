@@ -42,6 +42,7 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
  * @property Option<string> $tool_call_id
+ * @property Option<string> $answer_message_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
@@ -71,6 +72,7 @@ final class ChatMark extends RootModel
             'type' => ChatMarkType::class,
             'icon' => OptionCast::class,
             'tool_call_id' => OptionCast::class,
+            'answer_message_id' => OptionCast::class,
             'details' => DataCollection::class.':'.ChatMarkDetailData::class,
         ];
     }
@@ -118,7 +120,27 @@ final class ChatMark extends RootModel
         $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
     }
 
+    /**
+     * Records the message that holds the answer to the question the mark stands for.
+     */
+    public function recordReply(string $messageId): void
+    {
+        $this->answer_message_id = new Some($messageId);
+
+        $this->save();
+
+        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the answer to the question the mark stands for is written in its chat already.
+     */
+    public function holdsReply(): bool
+    {
+        return $this->answer_message_id->isDefined();
+    }
 
     /**
      * Whether the journal refused the tool call the mark shows.

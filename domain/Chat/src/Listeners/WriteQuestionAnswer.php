@@ -8,14 +8,13 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessageCommand;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
-use PhpOption\None;
 
 /**
  * Writes the answer to a question in the chat it was asked in, so its agent goes on with it.
@@ -30,7 +29,7 @@ final readonly class WriteQuestionAnswer
     ) {}
 
     /**
-     * Creates the message that carries the answer; none for a question asked in no chat the answering actor is in.
+     * Writes the answer once in the question's chat; nothing for a question asked in no chat the answering actor is in.
      */
     public function handle(QuestionAnswered $answered): void
     {
@@ -40,7 +39,7 @@ final readonly class WriteQuestionAnswer
         $data = CreateMessageData::from(['body' => $body]);
 
         foreach ($mark as $found) {
-            $this->commands->dispatch(new CreateMessageCommand($found->inbox_id, $data, None::create()));
+            $this->commands->dispatch(new CreateQuestionAnswerMessageCommand($found->id, $data));
         }
     }
 
