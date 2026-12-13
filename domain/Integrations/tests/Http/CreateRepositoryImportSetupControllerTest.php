@@ -17,16 +17,18 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
 
     private const string UNREADABLE_REPOSITORY = 'someone-else/secret';
 
-    public function test_a_chosen_repository_starts_its_import_and_shows_it_connecting(): void
+    public function test_a_confirmed_preview_starts_its_import_and_shows_it_connecting(): void
     {
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
-            ->post(route('setup.connect.github.repositories.store'), ['repository' => self::READABLE_REPOSITORY])
+            ->post(route('setup.connect.github.repositories.store'), $this->importData()->toArray())
             ->assertRedirect(route('setup.connect.github.connecting'));
 
         $this->assertDatabaseHas('repository_imports', ['repository' => self::READABLE_REPOSITORY]);
@@ -43,7 +45,11 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
             ->from(route('setup.connect.github.repositories'))
-            ->post(route('setup.connect.github.repositories.store'), ['repository' => self::UNREADABLE_REPOSITORY])
+            ->post(route('setup.connect.github.repositories.store'), [
+                'repository' => self::UNREADABLE_REPOSITORY,
+                'branch' => self::READABLE_BRANCH,
+                'commit' => self::READABLE_COMMIT,
+            ])
             ->assertRedirect(route('setup.connect.github.repositories'))
             ->assertSessionHasErrors('repository');
     }

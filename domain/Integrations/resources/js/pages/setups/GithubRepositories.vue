@@ -12,7 +12,7 @@ import RepositoriesFailure from "./partials/RepositoriesFailure.vue";
 import type { GithubRepositoriesSetupPage } from "@generated/types/integrations";
 
 /**
- * The repository picker: the repositories the account reads, searched by name; choosing one starts its import.
+ * The repository picker: the repositories the account reads, searched by name; choosing one shows what it would clone.
  */
 
 // ----------[ Setup ]----------
@@ -57,7 +57,7 @@ function retry(): void {
 }
 
 function pick(repository: string): void {
-    router.post(props.importHref, { repository }, { preserveState: true });
+    router.visit(props.previewHref, { data: { repository } });
 }
 </script>
 

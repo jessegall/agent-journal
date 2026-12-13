@@ -35,6 +35,8 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         public readonly string $repository,
         public readonly string $folder,
         public readonly RepositoryImportStatus $status,
+        public readonly string $branch,
+        public readonly string $commit,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $projectId,
     ) {}

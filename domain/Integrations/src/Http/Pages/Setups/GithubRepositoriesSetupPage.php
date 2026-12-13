@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The setup's step that chooses the GitHub repository to work on: the repositories the account reads, searched by
- * name, each starting its import.
+ * name, each showing what it would clone.
  */
 #[TypeScript]
 final class GithubRepositoriesSetupPage extends SetupStepPageLayout
@@ -57,11 +57,11 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     public DeferProp|array $listing;
 
     /**
-     * Where a chosen repository is posted to start its import.
+     * Where a chosen repository shows what it would clone.
      */
     #[Computed]
-    public string $importHref {
-        get => route('setup.connect.github.repositories.store');
+    public string $previewHref {
+        get => route('setup.connect.github.repositories.preview');
     }
 
     #[Override]

@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Support\Facades\Http;
 use PhpOption\None;
+use Tests\Drivers\SeenDocker;
 
 /**
  * What a test of the Integrations domain seeds with: GitHub's answers played with fake values, a secret store held in
@@ -29,6 +32,10 @@ trait SeedsIntegrations
     protected const string FAKE_LOGIN = 'octo-test';
 
     protected const string READABLE_REPOSITORY = 'octo-test/hello';
+
+    protected const string READABLE_BRANCH = 'main';
+
+    protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
 
     /**
      * Keeps secrets in memory for the rest of the test.
@@ -49,8 +56,38 @@ trait SeedsIntegrations
     {
         Http::fake([
             'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
-            'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response(['full_name' => self::READABLE_REPOSITORY]),
+            'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(['sha' => self::READABLE_COMMIT]),
+            'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
+                'full_name' => self::READABLE_REPOSITORY,
+                'default_branch' => self::READABLE_BRANCH,
+            ]),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+    }
+
+    /**
+     * The agents' Docker, whose disk has room for a project's volume.
+     */
+    protected function agentsDisk(): SeenDocker
+    {
+        $docker = new SeenDocker();
+
+        $docker->output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 209715200 165675008 44040192 79% /files\n";
+
+        $this->app->instance(DockerService::class, $docker);
+
+        return $docker;
+    }
+
+    /**
+     * What an import of the readable repository's previewed commit is made with.
+     */
+    protected function importData(): CreateRepositoryImportData
+    {
+        return CreateRepositoryImportData::from([
+            'repository' => self::READABLE_REPOSITORY,
+            'branch' => self::READABLE_BRANCH,
+            'commit' => self::READABLE_COMMIT,
         ]);
     }
 

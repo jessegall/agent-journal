@@ -5,6 +5,10 @@ readonly label: string,
 export type CreateMessageData = {
 readonly body: string,
 };
+export type CreateMessageInput = {
+readonly inboxId: string,
+readonly body: string,
+};
 export type CreateUploadData = {
 readonly file: undefined,
 };
@@ -113,6 +117,9 @@ readonly body: string,
 readonly repliesToMessageId: string | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
+export type ReadMessageInput = {
+readonly messageId: string,
+};
 export type UpdateInboxData = {
 readonly label: string,
 };

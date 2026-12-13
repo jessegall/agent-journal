@@ -47,6 +47,19 @@ final class CreateProjectStorageTest extends EngineTestCase
         Bus::assertDispatched(PrepareProjectVolume::class);
     }
 
+    public function test_a_link_code_nobody_used_goes_once_the_project_gets_a_volume(): void
+    {
+        $project = $this->projectWithoutFolder();
+
+        Bus::fake([PrepareProjectVolume::class]);
+
+        $this->assertTrue($project->hasLink());
+
+        $this->dispatch(new CreateProjectStorageCommand($project->id));
+
+        $this->assertFalse($project->fresh()->hasLink());
+    }
+
     public function test_the_same_request_twice_gives_one_volume(): void
     {
         $project = $this->projectWithoutFolder();

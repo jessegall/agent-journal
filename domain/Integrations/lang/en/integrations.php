@@ -93,6 +93,9 @@ return [
     'pages.setups.github_connecting.failed_text' => 'The repository could not be copied.',
     'pages.setups.github_connecting.title' => 'Connecting',
     'pages.setups.github_connecting.try_again_label' => 'Try again',
+    'pages.setups.github_repository_preview.line' => 'The branch :branch at commit :commit is copied into a volume of a new project.',
+    'pages.setups.github_repository_preview.primary.label' => 'Clone',
+    'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
     'pages.setups.github_repositories.no_match_text' => 'No repository matches.',
@@ -106,8 +109,14 @@ return [
     'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
     'pages.setups.github_token.token_label' => 'Token',
 
+    // ----------[ Reader Addition ]----------
+
+    'reader_addition.cloning' => 'Cloning',
+    'reader_addition.cloning_value' => ':repository, :branch at :commit',
+
     // ----------[ Repository Import Refused ]----------
 
+    'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
     'repository_import_refused.not_allowed' => 'Import :number cannot move to :status now.',
     'repository_import_refused.unreadable' => 'The account cannot read :repository.',

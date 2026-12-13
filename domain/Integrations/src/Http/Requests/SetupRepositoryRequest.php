@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The repository the setup's picker chose, as owner/name.
  */
-final class SetupRepositoryRequest extends FormRequest
+class SetupRepositoryRequest extends FormRequest
 {
     /**
      * The repository is owner/name.

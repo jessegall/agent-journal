@@ -12,6 +12,7 @@ use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,5 +38,6 @@ Route::page('/setup/github/command', GithubCommandSetupPage::class)->name('setup
 Route::page('/setup/github/token', GithubTokenSetupPage::class)->name('setup.connect.github.token');
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.connect.github.account.store');
 Route::page('/setup/github/repositories', GithubRepositoriesSetupPage::class)->name('setup.connect.github.repositories');
+Route::page('/setup/github/repositories/preview', GithubRepositoryPreviewSetupPage::class)->name('setup.connect.github.repositories.preview');
 Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.connect.github.repositories.store');
 Route::page('/setup/github/connecting', GithubConnectingSetupPage::class)->name('setup.connect.github.connecting');

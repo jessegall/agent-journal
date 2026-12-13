@@ -14,33 +14,62 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\ProjectsApi;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
 
 #[Tests(CreateRepositoryImportCommand::class)]
 final class CreateRepositoryImportTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_a_readable_repository_becomes_a_waiting_import_and_a_clone_is_queued(): void
+    public function test_a_confirmed_preview_makes_the_import_the_project_and_its_volume_at_once(): void
     {
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->recordEvents();
+        $this->agentsDisk();
 
-        config(['journal.integrations.projects_root' => '/srv/test/projects']);
+        $this->recordEvents();
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
 
         $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
-        $this->assertSame('/srv/test/projects/octo-test/hello', $import->folder);
+        $this->assertSame(self::READABLE_COMMIT, $import->commit);
+        $this->assertSame('hello', $project->name);
+        $this->assertSame(1, $project->countVolumeStorages());
+        $this->assertFalse($project->hasLink());
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('integrations.reader_addition.cloning'))));
+
         $this->assertRaised(RepositoryImportCreated::class, fn (RepositoryImportCreated $event) => $event->importId === $import->id);
         Bus::assertDispatched(CloneRepository::class, fn (CloneRepository $job) => $job->importId === $import->id);
+    }
+
+    public function test_the_same_preview_confirmed_twice_gives_the_same_import_and_project(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+
+        $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+
+        $this->assertSame($first->id, $second->id);
+        $this->assertDatabaseCount('repository_imports', 1);
+        $this->assertDatabaseCount('projects', 1);
     }
 
     public function test_a_repository_the_account_cannot_read_is_refused(): void
@@ -51,7 +80,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => 'someone/private']));
+        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => 'someone/private', 'branch' => self::READABLE_BRANCH, 'commit' => self::READABLE_COMMIT]));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
         $this->assertDatabaseCount('repository_imports', 0);
@@ -66,7 +95,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => '../..']));
+        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => '../..', 'branch' => self::READABLE_BRANCH, 'commit' => self::READABLE_COMMIT]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }
@@ -78,7 +107,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->waitingAccount($actor);
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]));
+        $command = new CreateRepositoryImportCommand($account->id, $this->importData());
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
     }

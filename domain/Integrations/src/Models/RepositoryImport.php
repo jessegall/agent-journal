@@ -17,12 +17,14 @@ use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
-use Domain\Projects\Data\CreateProjectData;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One repository being cloned into a folder of the journal's machine: waiting, cloned or failed, and the project it
@@ -38,8 +40,12 @@ use PhpOption\Option;
  * @property Option<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string $branch
+ * @property string $commit
  * @property-read IntegrationAccount $account
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> cloningInto(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -70,7 +76,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     /**
      * A waiting import of the repository for a connected account, with the next import number.
      */
-    public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): self
+    public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data, string $projectId): self
     {
         $account->assertConnected();
 
@@ -81,7 +87,8 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->actor_id = $actor->getKey();
         $import->number = NumberAllocator::of(self::class)->next();
         $import->account_id = $account->id;
-        $import->folder = self::folderOf($data->repository);
+        $import->folder = '';
+        $import->project_id = new Some($projectId);
         $import->status = RepositoryImportStatus::Waiting;
 
         $import->save();
@@ -94,19 +101,13 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Mutations ]----------
 
     /**
-     * Marks the import cloned or failed, or gives a cloned import the project it became.
-     *
-     * @param  Option<string>  $projectId  the project a cloned import became; none to keep the one it has
+     * Marks the import cloned or failed.
      */
-    public function updateWith(UpdateRepositoryImportData $data, Option $projectId): void
+    public function updateWith(UpdateRepositoryImportData $data): void
     {
-        $this->assertCanChangeTo($data, $projectId);
+        $this->assertCanChangeTo($data);
 
         $this->fillFromData($data);
-
-        if ($projectId->isDefined()) {
-            $this->project_id = $projectId;
-        }
 
         $this->save();
 
@@ -123,25 +124,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         return $this->status === RepositoryImportStatus::Waiting;
     }
 
-    /**
-     * Whether the repository was cloned and has not become a project yet.
-     */
-    public function awaitsProject(): bool
-    {
-        return $this->status === RepositoryImportStatus::Cloned && $this->project_id->isEmpty();
-    }
-
     // ----------[ Getters ]----------
-
-    /**
-     * The project a cloned repository becomes: named after the repository, in the folder it was cloned to.
-     */
-    public function projectData(): CreateProjectData
-    {
-        $name = basename($this->repository);
-
-        return CreateProjectData::from(['name' => $name, 'folder' => $this->folder]);
-    }
 
     /**
      * {@inheritDoc}
@@ -167,36 +150,18 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
-     *
-     * @param  Option<string>  $projectId
-     * @return void
+     * Refuses a move other than from waiting to cloned or failed.
      */
-    private function assertCanChangeTo(UpdateRepositoryImportData $data, Option $projectId): void
+    private function assertCanChangeTo(UpdateRepositoryImportData $data): void
     {
         $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
 
-        $isGivenProject = $this->status === RepositoryImportStatus::Cloned
-            && $data->status === RepositoryImportStatus::Cloned
-            && $this->project_id->isEmpty()
-            && $projectId->isDefined();
-
-        if ($this->isMoveNotAllowed($isFromWaiting, $isGivenProject)) {
+        if (! $isFromWaiting) {
             throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
         }
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The folder the repository is cloned into: one folder for each owner and name under the projects root.
-     */
-    private static function folderOf(string $repository): string
-    {
-        $root = rtrim((string) config('journal.integrations.projects_root'), '/');
-
-        return "{$root}/{$repository}";
-    }
 
     /**
      * The event of a change, carrying what a project made from the clone is made with.
@@ -217,10 +182,26 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Scopes ]----------
 
     /**
-     * Whether the import moves neither from waiting nor to a given project.
+     * Keeps the import of the account that was confirmed for that commit of the repository.
+     *
+     * @param  Builder<self>  $query
+     * @return void
      */
-    private function isMoveNotAllowed(bool $isFromWaiting, bool $isGivenProject): bool
+    #[Scope]
+    protected function confirmedAs(Builder $query, string $accountId, string $repository, string $commit): void
     {
-        return ! $isFromWaiting && ! $isGivenProject;
+        $query->where('account_id', $accountId)->where('repository', $repository)->where('commit', $commit);
+    }
+
+    /**
+     * Keeps the import that still clones into the project's volume.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function cloningInto(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId)->where('status', RepositoryImportStatus::Waiting);
     }
 }

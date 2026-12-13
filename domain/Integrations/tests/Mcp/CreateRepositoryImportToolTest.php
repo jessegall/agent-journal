@@ -23,6 +23,8 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $account = $this->connectedAccount($this->actor());
 
         JournalServer::tool(CreateRepositoryImportTool::class, [
@@ -33,6 +35,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         $this->assertDatabaseHas('repository_imports', [
             'account_id' => $account->id,
             'repository' => self::READABLE_REPOSITORY,
+            'commit' => self::READABLE_COMMIT,
         ]);
 
         Bus::assertDispatched(CloneRepository::class);

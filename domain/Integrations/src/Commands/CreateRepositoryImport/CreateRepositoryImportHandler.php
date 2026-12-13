@@ -7,12 +7,16 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Generator;
 
 #[Handles(CreateRepositoryImportCommand::class)]
@@ -21,20 +25,57 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     public function __construct(private GithubClient $github, private SecretStorage $secrets) {}
 
     /**
-     * Checks the account can read the repository, creates the import and yields the job that clones it.
+     * Makes, in one transaction, the project with its volume and the import of the commit the preview showed, or of the tip
+     * of the default branch when none was given, and yields the job that clones it; the same commit confirmed again gives
+     * the import it made before.
      *
-     * @return Generator<int, CloneRepository, mixed, RepositoryImport>
+     * @return Generator<int, mixed, mixed, RepositoryImport>
      */
-    public function handle(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): Generator
+    public function handle(CreateRepositoryImportCommand $command, IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): Generator
     {
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $values = $this->confirmedValuesOf($account, $data);
+        $confirmed = RepositoryImport::query()->confirmedAs($command->accountId, $values->repository, $values->commit)->option();
 
-        $this->github->assertReadable($token, $data->repository);
+        foreach ($confirmed as $import) {
+            return $import;
+        }
 
-        $import = RepositoryImport::create($account, $actor, $data);
+        $project = yield $this->atomic(self::stepsOf($values));
+
+        $import = RepositoryImport::create($account, $actor, $values, $project->id);
 
         yield new CloneRepository($import->id);
 
         return $import;
+    }
+
+    /**
+     * The repository with the branch and commit the import clones: the commit given, or the tip of the default branch now.
+     */
+    private function confirmedValuesOf(IntegrationAccount $account, CreateRepositoryImportData $data): CreateRepositoryImportData
+    {
+        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $preview = $this->github->previewOf($token, $data->repository);
+        $commit = $data->commit === '' ? $preview->commit : $data->commit;
+
+        return CreateRepositoryImportData::from([
+            'repository' => $data->repository,
+            'branch' => $preview->branch,
+            'commit' => $commit,
+        ]);
+    }
+
+    /**
+     * Creates the project named after the repository, then the volume its files are cloned into.
+     *
+     * @return Generator<int, BusMessage, mixed, void>
+     */
+    private static function stepsOf(CreateRepositoryImportData $data): Generator
+    {
+        $projectData = CreateProjectData::from(['name' => basename($data->repository), 'folder' => '']);
+
+        $project = yield new CreateProjectCommand($projectData);
+
+        yield new CreateProjectStorageCommand($project->id);
     }
 }

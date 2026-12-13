@@ -210,6 +210,16 @@ final class ProjectLink extends ChildModel
     }
 
     /**
+     * Takes back a link code nobody used, as the project got files of its own elsewhere.
+     */
+    public function cancelUnused(Project $project): void
+    {
+        $this->delete();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
      * Drops the report and spends its code, so the link is as it was before: its folder and key, or none. Raises the event for
      * it.
      */

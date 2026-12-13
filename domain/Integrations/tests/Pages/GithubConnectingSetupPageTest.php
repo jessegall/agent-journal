@@ -8,14 +8,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[Tests(GithubConnectingSetupPage::class)]
 final class GithubConnectingSetupPageTest extends EngineTestCase
@@ -28,9 +26,11 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
+        $data = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
@@ -47,13 +47,15 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $dataData = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
+        $dataData = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
         $failedData = UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]);
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData, None::create()));
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData));
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
             ->get(route('setup.connect.github.connecting'))

@@ -13,10 +13,11 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
 use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Jobs\PrepareProjectVolume;
+use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
@@ -64,18 +65,17 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/README.md");
     }
 
-    public function test_a_clone_that_succeeds_marks_the_import_cloned_and_makes_its_project(): void
+    public function test_a_clone_that_succeeds_marks_the_import_cloned_and_adds_no_second_project(): void
     {
         $import = $this->waitingImport(exitCode: 0);
 
         $this->runJob($import);
 
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned']);
-        $this->assertDatabaseHas('projects', ['name' => 'hello']);
-        $this->assertDatabaseHas('project_storage', ['location' => $import->folder]);
+        $this->assertDatabaseCount('projects', 1);
     }
 
-    public function test_the_container_gets_the_token_as_an_environment_value_and_the_folder_mounted(): void
+    public function test_the_container_gets_the_token_as_an_environment_value_and_the_project_volume_mounted(): void
     {
         $import = $this->waitingImport(exitCode: 0);
 
@@ -87,18 +87,20 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->assertSame('fake-token-for-tests', $start->environment['GITHUB_TOKEN']);
         $this->assertSame(self::READABLE_REPOSITORY, $start->environment['REPOSITORY']);
-        $this->assertSame($import->folder, $start->mounts[0]->source);
+
+        $volume = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get())->allVolumeStorages()->sole()->location;
+
+        $this->assertSame($volume, $start->mounts[0]->source);
         $this->assertSame('/clone', $start->mounts[0]->target);
     }
 
-    public function test_a_clone_that_fails_marks_the_import_failed_and_makes_no_project(): void
+    public function test_a_clone_that_fails_marks_the_import_failed(): void
     {
         $import = $this->waitingImport(exitCode: 128);
 
         $this->runJob($import);
 
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed']);
-        $this->assertDatabaseCount('projects', 0);
     }
 
     public function test_an_import_that_is_no_longer_waiting_is_not_cloned_again(): void
@@ -131,7 +133,7 @@ final class CloneRepositoryTest extends EngineTestCase
      */
     private function runJob(RepositoryImportResource $import): void
     {
-        $this->app->make(Dispatcher::class)->dispatchSync(new CloneRepository($import->id));
+        $this->app->call([new CloneRepository($import->id), 'handle']);
     }
 
     /**
@@ -148,8 +150,14 @@ final class CloneRepositoryTest extends EngineTestCase
 
         Queue::fake();
 
-        $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
+        $this->agentsDisk();
+
+        $data = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $preparing = new PrepareProjectVolume($project->id, $project->allOperations()->sole()->id);
+
+        $this->app->make(Dispatcher::class)->dispatchSync($preparing);
 
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
 

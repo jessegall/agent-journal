@@ -1,7 +1,18 @@
 import { SetupHeaderData, SetupStepLayoutData, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+export type CheckoutStart = {
+readonly commit: string,
+readonly branch: string,
+};
+export type ConfirmProjectCheckoutData = {
+readonly commit: string,
+readonly branch: string,
+};
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type CreateProjectCheckoutData = {
+readonly mode: FolderMode,
 };
 export type CreateProjectData = {
 readonly name: string,
@@ -12,6 +23,7 @@ readonly identity: string,
 readonly faults: string[],
 readonly isFinished: boolean,
 };
+export type FolderMode = 'project-folder' | 'separate-copy';
 export type FolderSetupPage = {
 bridgeNote: string,
 pickerTitle: string,
@@ -65,6 +77,17 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type ProjectCheckoutResource = {
+readonly id: string,
+readonly projectId: string,
+readonly actorId: string,
+readonly storageId: string,
+readonly mode: FolderMode,
+readonly status: ProjectCheckoutStatus,
+readonly startCommit: string,
+readonly branch: string,
+};
+export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -185,7 +208,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'unlink';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink';
 export type StorageType = 'folder' | 'volume';
 export type UnknownVolumeData = {
 readonly name: string,

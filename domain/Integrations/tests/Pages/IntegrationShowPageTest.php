@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -39,9 +38,11 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $data = CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY]);
+        $data = $this->importData();
 
         $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 

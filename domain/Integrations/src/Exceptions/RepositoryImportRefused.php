@@ -20,6 +20,14 @@ final class RepositoryImportRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a repository without a commit, which has nothing to clone.
+     */
+    public static function empty(string $repository): self
+    {
+        return new self('import.empty', __('integrations.repository_import_refused.empty', ['repository' => $repository]), 'repository');
+    }
+
+    /**
      * The refusal when GitHub does not list the account's repositories.
      */
     public static function listingFailed(): self

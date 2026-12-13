@@ -9,14 +9,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
-use PhpOption\None;
 
 #[Tests(UpdateRepositoryImportCommand::class)]
 final class UpdateRepositoryImportTest extends EngineTestCase
@@ -25,35 +23,33 @@ final class UpdateRepositoryImportTest extends EngineTestCase
 
     private Actor $owner;
 
-    public function test_a_cloned_import_becomes_a_project_once(): void
+    public function test_a_cloned_import_keeps_the_project_it_was_made_with(): void
     {
         $import = $this->waitingImport();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]), None::create()));
+        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned])));
 
+        $this->assertSame(RepositoryImportStatus::Cloned, $updated->status);
+        $this->assertSame($import->projectId->get(), $updated->projectId->get());
         $this->assertDatabaseCount('projects', 1);
-        $this->assertDatabaseHas('projects', ['name' => 'hello']);
-        $this->assertDatabaseHas('project_storage', ['location' => $import->folder]);
-        $this->assertDatabaseMissing('repository_imports', ['id' => $import->id, 'project_id' => null]);
     }
 
-    public function test_a_failed_import_makes_no_project(): void
+    public function test_a_failed_import_is_marked_failed(): void
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]), None::create()));
+        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed])));
 
         $this->assertSame(RepositoryImportStatus::Failed, $updated->status);
-        $this->assertDatabaseCount('projects', 0);
     }
 
     public function test_an_import_that_ended_cannot_move_again(): void
     {
         $import = $this->waitingImport();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed]), None::create()));
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed])));
 
-        $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]), None::create());
+        $command = new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
     }
@@ -64,10 +60,12 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
+        $this->agentsDisk();
+
         $this->owner = $this->actor();
 
         $account = $this->connectedAccount($this->owner);
 
-        return $this->dispatch(new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => self::READABLE_REPOSITORY])));
+        return $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
     }
 }

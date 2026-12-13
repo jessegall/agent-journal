@@ -5,6 +5,8 @@ readonly token: string | null,
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
+readonly branch: string,
+readonly commit: string,
 };
 export type GithubCommandSetupPage = {
 continueLabel: string,
@@ -44,13 +46,19 @@ listing?: {
 repositories: GithubRepositoryData[],
 failure: string | null,
 },
-importHref: string,
+previewHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type GithubRepositoryData = {
 readonly fullName: string,
 readonly line: string,
+};
+export type GithubRepositoryPreviewSetupPage = {
+preview: RepositoryPreviewData,
+confirmHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 };
 export type GithubSetupPage = {
 commandHref: string,
@@ -147,6 +155,11 @@ readonly status: RepositoryImportStatus,
 readonly projectId: string | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
+export type RepositoryPreviewData = {
+readonly repository: string,
+readonly branch: string,
+readonly commit: string,
+};
 export type SealedGithubToken = {
 readonly identity: GithubIdentity,
 readonly reference: string,

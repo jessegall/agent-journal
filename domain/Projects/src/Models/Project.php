@@ -248,6 +248,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage->nameVolume($this, $installationId, VolumePurpose::Repository);
 
+        foreach ($this->findLink()->filter(self::isUnused(...)) as $link) {
+            $link->cancelUnused($this);
+        }
+
         $operation = $this->createOperation($storage, StorageOperationType::PrepareVolume, $neededBytes);
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
@@ -585,6 +589,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function linkStatus(): Option
     {
         return $this->findLink()->map(self::statusOf(...));
+    }
+
+    /**
+     * Whether the link only waits on a code that never brought a folder.
+     */
+    private static function isUnused(ProjectLink $link): bool
+    {
+        return $link->status === ProjectLinkStatus::Waiting && $link->folder->isEmpty();
     }
 
     /**

@@ -887,6 +887,11 @@ export type ScheduledJob = {
 readonly job: string,
 readonly minutes: number,
 };
+export type ScratchVolumeResource = {
+readonly id: string,
+readonly actorId: string,
+readonly generation: string,
+};
 export type ScriptType = 'text' | 'number' | 'yes_no' | 'list';
 export type ScrollListData = {
 readonly title: string,
@@ -1053,7 +1058,7 @@ readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
-export type SyntaxPieceType = 'text' | 'condition' | 'name' | 'arguments' | 'else';
+export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else';
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,

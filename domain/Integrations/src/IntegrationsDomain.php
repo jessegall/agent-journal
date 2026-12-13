@@ -10,14 +10,15 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Core\Actors\ActorsDomain;
-use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Http\RepositoryImportReaderAddition;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
@@ -30,7 +31,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
+final readonly class IntegrationsDomain implements Domain, ReaderAdditionProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -58,7 +59,6 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
             DeleteIntegrationAccountCommand::class,
             CreateRepositoryImportCommand::class,
             UpdateRepositoryImportCommand::class,
-            CreateClonedProjectCommand::class,
         ];
     }
 
@@ -135,6 +135,14 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
     {
         return [
             GithubSetupOption::class,
+        ];
+    }
+
+    #[Override]
+    public function readerAdditions(): array
+    {
+        return [
+            RepositoryImportReaderAddition::class,
         ];
     }
 }

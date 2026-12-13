@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dtos\GithubIdentity;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
@@ -55,6 +56,49 @@ final readonly class GithubClient
         if (! $response->successful()) {
             throw RepositoryImportRefused::unreadable($repository);
         }
+    }
+
+    /**
+     * The repository's default branch and the commit at its tip; refused when the token cannot read it or it has no
+     * commit.
+     */
+    public function previewOf(#[SensitiveParameter] string $token, string $repository): RepositoryPreviewData
+    {
+        $branch = $this->defaultBranchOf($token, $repository);
+
+        return RepositoryPreviewData::from([
+            'repository' => $repository,
+            'branch' => $branch,
+            'commit' => $this->tipOf($token, $repository, $branch),
+        ]);
+    }
+
+    /**
+     * The repository's default branch; refused when the token cannot read the repository.
+     */
+    private function defaultBranchOf(#[SensitiveParameter] string $token, string $repository): string
+    {
+        $response = $this->request($token)->get("repos/{$repository}");
+
+        if (! $response->successful()) {
+            throw RepositoryImportRefused::unreadable($repository);
+        }
+
+        return (string) $response->json('default_branch');
+    }
+
+    /**
+     * The commit at the tip of the branch; refused when the repository has no commit.
+     */
+    private function tipOf(#[SensitiveParameter] string $token, string $repository, string $branch): string
+    {
+        $response = $this->request($token)->get("repos/{$repository}/commits/{$branch}");
+
+        if (! $response->successful()) {
+            throw RepositoryImportRefused::empty($repository);
+        }
+
+        return (string) $response->json('sha');
     }
 
     /**

@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 use SensitiveParameter;
 
 /**
- * Clones a repository into a folder of the agent daemon's machine in a short-lived container, handing the token to the
- * container as an environment value.
+ * Clones a repository into a volume of the agents' Docker in a short-lived container, handing the token to the container
+ * as an environment value.
  */
 final readonly class RepositoryCloner
 {
@@ -31,9 +31,9 @@ final readonly class RepositoryCloner
     public function __construct(private DockerService $docker) {}
 
     /**
-     * Clones the repository into the folder and says whether the clone hasSucceeded.
+     * Clones the repository into the volume and says whether the clone succeeded.
      */
-    public function clone(#[SensitiveParameter] string $token, string $repository, string $folder): bool
+    public function clone(#[SensitiveParameter] string $token, string $repository, string $volume): bool
     {
         $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 
@@ -44,7 +44,7 @@ final readonly class RepositoryCloner
             'REPOSITORY' => $repository,
         ];
 
-        $mounts = [Mount::from(['source' => $folder, 'target' => self::CONTAINER_CLONE_FOLDER, 'isReadOnly' => false])];
+        $mounts = [Mount::from(['source' => $volume, 'target' => self::CONTAINER_CLONE_FOLDER, 'isReadOnly' => false])];
 
         $start = ContainerStart::from([
             'image' => self::CLONE_IMAGE,
