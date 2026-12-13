@@ -7,13 +7,17 @@ namespace Domain\Instructions\Http\Layouts;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Http\Resolvers\InstructionPreviewResolver;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Support\InstructionFormFactory;
+use Inertia\OptionalProp;
 use Override;
 
 /**
@@ -23,6 +27,17 @@ use Override;
  */
 abstract class InstructionsPageLayout extends ListPageLayout
 {
+    /**
+     * The name the Preview action opens its dialog by.
+     */
+    private const string PREVIEW_DIALOG = 'instructions.preview';
+
+    /**
+     * Exactly what an agent reads, read only when Preview opens or another agent is chosen.
+     */
+    #[DataResolver(InstructionPreviewResolver::class)]
+    public OptionalProp|InstructionPreviewData $preview;
+
     #[Override]
     final protected function title(): string
     {
@@ -50,8 +65,17 @@ abstract class InstructionsPageLayout extends ListPageLayout
     {
         $primary = PageActionData::dialog(__('instructions.actions.label'), InstructionFormFactory::CREATE_DIALOG);
         $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
+        $preview = PageActionData::dialog(__('instructions.actions.preview'), self::PREVIEW_DIALOG);
 
-        return PageActionSetData::withOptions($primary, [$upload]);
+        return PageActionSetData::withOptions($primary, [$upload, $preview]);
+    }
+
+    #[Override]
+    final protected function dialogs(): array
+    {
+        return [
+            InstructionPreviewData::pageDialog(self::PREVIEW_DIALOG),
+        ];
     }
 
     #[Override]

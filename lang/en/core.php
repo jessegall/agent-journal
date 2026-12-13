@@ -218,6 +218,10 @@ return [
     'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
     'frontend.form.folder_field.select' => 'Select',
     'frontend.form.folder_field.cancel' => 'Cancel',
+    'frontend.instructions.instruction_preview_dialog.agent' => 'Choose an agent',
+    'frontend.instructions.instruction_preview_dialog.close' => 'Close',
+    'frontend.instructions.instruction_preview_dialog.reading' => 'Reading what the agent reads',
+    'frontend.instructions.instruction_preview_dialog.title' => 'What an agent reads',
 
     // ----------[ List ]----------
 
@@ -384,6 +388,14 @@ return [
     // ----------[ Instructions ]----------
 
     'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',
+    'instructions.preview.access' => 'Shown with the access of :name: what its profile switches off is left out.',
+    'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',
+    'instructions.preview.too_long' => 'This is longer than the agent reads (:limit). Shorten one of these: :pieces.',
+    'instructions.section.brief' => 'The agent\'s brief',
+    'instructions.section.domain' => 'A part of the journal',
+    'instructions.section.journal' => 'The journal',
+    'instructions.section.project' => 'The project',
+    'instructions.section.user' => 'Your instructions',
     'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
     'instructions.too_large' => 'This file is larger than 100 KB. Choose a smaller one.',
 

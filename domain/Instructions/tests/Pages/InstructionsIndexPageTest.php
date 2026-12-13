@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Pages;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Support\Collection;
@@ -27,5 +32,44 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name'))
             ->where('reader.title', __('instructions.shipped.title'))
             ->where('reader.sections.0.lines.0.text', 'access'));
+    }
+
+    public function test_the_preview_shows_what_the_chosen_agent_reads_and_is_read_only_on_its_reload(): void
+    {
+        $this->actor();
+
+        $ada = $this->agentNamed('Ada');
+        $grace = $this->agentNamed('Grace');
+
+        $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.dialogs.0.name', 'instructions.preview')
+            ->missing('preview'));
+
+        $this->get("/instructions?agent={$grace->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
+                ->where('preview.agentId', $grace->getKey())
+                ->where('preview.agents', fn (Collection $agents): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
+                ->where('preview.pieces.0.key', 'access')
+                ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));
+
+        $this->assertNotSame($ada->getKey(), $grace->getKey());
+    }
+
+    /**
+     * A new agent of the name.
+     */
+    private function agentNamed(string $name): Actor
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'name' => $name,
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        return $agent;
     }
 }

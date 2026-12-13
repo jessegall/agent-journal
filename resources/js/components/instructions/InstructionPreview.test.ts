@@ -1,0 +1,34 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import InstructionPreview from "@components/instructions/InstructionPreview.vue";
+
+const preview = {
+    agents: [{ value: "01JA", label: "Ada", parentValue: null }],
+    agentId: "01JA",
+    access: "Shown with the access of Ada.",
+    pieces: [
+        { key: "access", source: "The journal", size: "1 KB", text: "Ask first." },
+        { key: "CLAUDE.md", source: "The project", size: "2 KB", text: "# Rules" },
+    ],
+    size: "3 KB",
+    tooLongNote: "Shorten one of these: CLAUDE.md.",
+};
+
+describe("InstructionPreview", () => {
+    it("draws the pieces in reading order with their source and size, and what to shorten", () => {
+        const view = mount(InstructionPreview, { props: { preview } });
+        const pieces = view.findAll("[data-instruction-piece]");
+
+        expect(pieces.map((piece) => piece.find("span").text())).toEqual(["access", "CLAUDE.md"]);
+        expect(pieces[1]?.text()).toContain("The project");
+        expect(pieces[1]?.get("pre").text()).toBe("# Rules");
+        expect(view.text()).toContain("Shorten one of these: CLAUDE.md.");
+    });
+
+    it("leaves the note out when the text fits", () => {
+        const view = mount(InstructionPreview, { props: { preview: { ...preview, tooLongNote: null } } });
+
+        expect(view.text()).not.toContain("Shorten");
+    });
+});

@@ -25,6 +25,14 @@ final class Instruction extends JournalDto
     ) {}
 
     /**
+     * The same piece with another text, such as with its placeholders filled.
+     */
+    public function withText(string $text): self
+    {
+        return clone ($this, ['text' => $text]);
+    }
+
+    /**
      * The piece a Markdown file holds, keyed by its path in its folder without the extension.
      */
     public static function ofFile(SplFileInfo $file, InstructionSection $section): self

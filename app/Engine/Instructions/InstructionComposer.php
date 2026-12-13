@@ -15,8 +15,8 @@ use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use App\Engine\Instructions\Sources\JournalInstructionSource;
+use Closure;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Support\Collection;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
@@ -43,11 +43,27 @@ final readonly class InstructionComposer
      */
     public function textFor(Actor $actor): string
     {
-        $pieces = $this->keptPiecesFor($actor)->sort(self::inOrder(...));
-        [$projectPieces, $journalPieces] = $pieces->partition(self::isProjectFile(...));
-        $journalText = $this->filledTextOf($journalPieces, $actor);
+        $sections = array_map(self::sectionOf(...), $this->readingOrderFor($actor));
 
-        return self::joined($journalText, $projectPieces);
+        return implode("\n\n", $sections);
+    }
+
+    /**
+     * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the project's
+     * own files.
+     *
+     * @return list<Instruction>
+     */
+    public function readingOrderFor(Actor $actor): array
+    {
+        $placeholders = $this->placeholders();
+        $pieces = [];
+
+        foreach ($this->orderedPiecesFor($actor) as $piece) {
+            $pieces[] = $this->filledFor($piece, $actor, $placeholders);
+        }
+
+        return $pieces;
     }
 
     /**
@@ -82,9 +98,9 @@ final readonly class InstructionComposer
      */
     public function keysFor(Actor $actor): array
     {
-        $kept = $this->keptPiecesFor($actor);
+        $pieces = $this->orderedPiecesFor($actor);
 
-        return $kept->map(static fn (Instruction $piece): string => $piece->key)->values()->all();
+        return array_map(static fn (Instruction $piece): string => $piece->key, $pieces);
     }
 
     /**
@@ -94,9 +110,7 @@ final readonly class InstructionComposer
      */
     public function shippedPieces(Actor $actor): array
     {
-        $all = $this->piecesFor($actor);
-
-        return collect($all)->filter(self::isShipped(...))->sort(self::inOrder(...))->values()->all();
+        return $this->sortedPiecesFor($actor, self::isShipped(...));
     }
 
     /**
@@ -132,46 +146,43 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The pieces the actor gets, after the filters.
+     * The pieces the actor gets after the filters, in reading order, as they are written.
      *
-     * @return Collection<int, Instruction>
+     * @return list<Instruction>
      */
-    private function keptPiecesFor(Actor $actor): Collection
+    private function orderedPiecesFor(Actor $actor): array
+    {
+        return $this->sortedPiecesFor($actor, fn (Instruction $piece): bool => ! $this->isRefused($actor, $piece));
+    }
+
+    /**
+     * The pieces the sources give the actor that the test keeps, in reading order.
+     *
+     * @param  Closure(Instruction): bool  $isKept
+     * @return list<Instruction>
+     */
+    private function sortedPiecesFor(Actor $actor, Closure $isKept): array
     {
         $all = $this->piecesFor($actor);
 
-        return collect($all)->reject(fn (Instruction $piece): bool => $this->isRefused($actor, $piece));
+        return collect($all)->filter($isKept)->sort(self::inOrder(...))->values()->all();
     }
 
     /**
-     * The pieces under their lines, with the placeholders filled for the actor.
+     * The piece with the placeholders filled for the actor; a file of the project stays as it is.
      *
-     * @param  Collection<int, Instruction>  $pieces
-     * @return string
+     * @param  array<string, InstructionPlaceholder>  $placeholders
+     * @return Instruction
      */
-    private function filledTextOf(Collection $pieces, Actor $actor): string
+    private function filledFor(Instruction $piece, Actor $actor, array $placeholders): Instruction
     {
-        $sections = $pieces->map(self::sectionOf(...))->implode("\n\n");
+        if (self::isProjectFile($piece)) {
+            return $piece;
+        }
 
-        return $this->filler->fill($sections, $actor, $this->placeholders());
-    }
+        $text = $this->filler->fill($piece->text, $actor, $placeholders);
 
-    /**
-     * The journal's text with the project's own files after it, as they are, leaving out what is empty.
-     *
-     * @param  Collection<int, Instruction>  $projectPieces
-     * @return string
-     */
-    private static function joined(string $journalText, Collection $projectPieces): string
-    {
-        $texts = [
-            $journalText,
-            ...$projectPieces->map(self::sectionOf(...))->all(),
-        ];
-
-        $written = array_filter($texts, static fn (string $text): bool => $text !== '');
-
-        return implode("\n\n", $written);
+        return $piece->withText($text);
     }
 
     /**

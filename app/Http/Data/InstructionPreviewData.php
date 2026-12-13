@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
+use Illuminate\Support\Number;
+use PhpOption\None;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Exactly what one agent reads, in reading order: the agents to choose from, whose access it is shown with, each piece
+ * with its source and size, the whole size, and which pieces to shorten when the program reads less.
+ */
+#[TypeScript]
+final class InstructionPreviewData extends JournalData
+{
+    private const string DIALOG_COMPONENT = 'components/instructions/InstructionPreviewDialog';
+
+    /**
+     * @param  list<CreationOptionData>  $agents
+     * @param  Option<string>  $agentId  the agent shown; none when there is no agent
+     * @param  list<InstructionPreviewPieceData>  $pieces
+     * @param  Option<string>  $tooLongNote
+     */
+    public function __construct(
+        #[DataCollectionOf(CreationOptionData::class)]
+        public readonly array $agents,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $agentId,
+        public readonly string $access,
+        #[DataCollectionOf(InstructionPreviewPieceData::class)]
+        public readonly array $pieces,
+        public readonly string $size,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $tooLongNote,
+    ) {}
+
+    /**
+     * The dialog that shows the preview with a choice of the agent, under the name a page's action opens it by.
+     */
+    public static function pageDialog(string $name): PageDialogData
+    {
+        $component = PageComponentData::from(['owner' => null, 'path' => self::DIALOG_COMPONENT]);
+
+        return PageDialogData::from(['name' => $name, 'component' => $component]);
+    }
+
+    /**
+     * The preview when there is no agent to show.
+     */
+    public static function withoutAgent(): self
+    {
+        return new self(
+            [],
+            None::create(),
+            __('core.instructions.preview.no_agent'),
+            [],
+            Number::fileSize(0),
+            None::create(),
+        );
+    }
+}

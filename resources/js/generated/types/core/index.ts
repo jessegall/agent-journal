@@ -107,6 +107,11 @@ readonly NonRecursive: boolean,
 export type BuildStep = {
 readonly error: string | null,
 };
+export type CheckoutFileOutput = {
+readonly status: CheckoutFileStatus,
+readonly body: string,
+};
+export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,
@@ -454,6 +459,20 @@ readonly readsEveryFile: boolean,
 readonly importPrefix: string | null,
 readonly importDepth: number,
 readonly maxBytes: number | null,
+};
+export type InstructionPreviewData = {
+readonly agents: CreationOptionData[],
+readonly agentId: string | null,
+readonly access: string,
+readonly pieces: InstructionPreviewPieceData[],
+readonly size: string,
+readonly tooLongNote: string | null,
+};
+export type InstructionPreviewPieceData = {
+readonly key: string,
+readonly source: string,
+readonly size: string,
+readonly text: string,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
