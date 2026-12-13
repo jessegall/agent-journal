@@ -15,6 +15,8 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
@@ -45,7 +47,7 @@ use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
-use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
+use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
@@ -69,6 +71,7 @@ use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectInstructionsPreviewAddition;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\ReadFolderAccess;
+use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
@@ -118,7 +121,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             StartStorageInspectionCommand::class,
             RecordStorageInspectionCommand::class,
             StartInstallationInspectionCommand::class,
-            RecordUnknownVolumesCommand::class,
+            RecordUnusedVolumesCommand::class,
             CreateProjectStorageCommand::class,
             UpdateStorageOperationCommand::class,
             RequestFolderAccessCommand::class,
@@ -205,7 +208,9 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(RemakeableVolumeCleanup::WAITING_DAYS, __('projects.settings.label.remakeable_volume_days'), SettingType::Number, 7),
+        ];
     }
 
     #[Override]

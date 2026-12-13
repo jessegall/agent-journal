@@ -6,9 +6,9 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
-use Domain\Projects\Data\RecordUnknownVolumesData;
-use Domain\Projects\Support\UnknownVolumeFinder;
+use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
+use Domain\Projects\Data\RecordUnusedVolumesData;
+use Domain\Projects\Support\UnusedVolumeFinder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -21,10 +21,10 @@ final class InspectInstallationStorage implements BusMessage, ShouldQueue
     /**
      * Records the volumes the finder gives.
      */
-    public function handle(UnknownVolumeFinder $finder, CommandBus $commands): void
+    public function handle(UnusedVolumeFinder $finder, CommandBus $commands): void
     {
-        $data = RecordUnknownVolumesData::from(['volumes' => $finder->find()]);
+        $data = RecordUnusedVolumesData::from(['volumes' => $finder->find()]);
 
-        $commands->dispatch(new RecordUnknownVolumesCommand($data));
+        $commands->dispatch(new RecordUnusedVolumesCommand($data));
     }
 }

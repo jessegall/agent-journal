@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\InspectInstallationStorage;
-use Domain\Projects\Models\UnknownVolume;
+use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -19,7 +19,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    public function test_a_volume_no_project_names_and_one_with_wrong_labels_need_a_look_and_stay(): void
+    public function test_each_unused_volume_is_written_down_with_why_and_none_is_touched(): void
     {
         $this->actor();
 
@@ -41,10 +41,11 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $this->inspection();
 
-        $faults = UnknownVolume::query()->byName()->get()->pluck('fault', 'name')->all();
+        $faults = UnusedVolume::query()->byName()->get()->pluck('fault', 'name')->all();
 
         $this->assertSame([
             'journal-changed' => VolumeFault::WrongLabels,
+            'journal-known' => VolumeFault::LeftAfterWork,
             'journal-left' => VolumeFault::NotRecorded,
         ], $faults);
 
@@ -65,7 +66,28 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $this->inspection();
 
-        $this->assertDatabaseCount('unknown_volumes', 0);
+        $this->assertDatabaseCount('unused_volumes', 0);
+    }
+
+    public function test_a_restore_test_left_behind_can_be_made_again_and_a_copy_in_use_is_not_unused(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $copy = $this->readyCopy($project, $docker);
+
+        $docker->volumes = [
+            ...$docker->volumes,
+            $this->volumeOfInstallation('journal-restore-test', ['journal.purpose' => 'restore-test']),
+        ];
+
+        $this->inspection();
+
+        $faults = UnusedVolume::query()->byName()->get()->pluck('fault', 'name')->all();
+
+        $this->assertSame(VolumeFault::LeftAfterWork, $faults['journal-restore-test']);
+        $this->assertArrayNotHasKey($copy->location, $faults);
     }
 
     private function inspection(): void

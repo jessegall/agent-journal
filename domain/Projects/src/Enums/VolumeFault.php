@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 /**
- * Why a volume needs a look.
+ * Why a volume is unused: a copy that holds work, a volume left after work that can be made again, or one the journal does
+ * not recognise.
  */
 enum VolumeFault: string
 {
     case NotRecorded = 'not-recorded';
     case WrongLabels = 'other-labels';
+    case NotCurrent = 'not-current';
+    case LeftAfterWork = 'left-after-work';
 
     /**
      * The words the list says it with.
@@ -20,6 +23,8 @@ enum VolumeFault: string
         return match ($this) {
             self::NotRecorded => __('projects.volume_fault.label.not_recorded'),
             self::WrongLabels => __('projects.volume_fault.label.other_labels'),
+            self::NotCurrent => __('projects.volume_fault.label.not_current'),
+            self::LeftAfterWork => __('projects.volume_fault.label.left_after_work'),
         };
     }
 }

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use Domain\Projects\Enums\VolumeFault;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Optional;
+
+/**
+ * An unused volume, why it is unused, what Docker reported about it, and the project whose copy it is when it holds work.
+ */
+final class UnusedVolumeData extends JournalData
+{
+    public function __construct(
+        public readonly string $name,
+        public readonly VolumeFault $fault,
+        public readonly string $madeAt,
+        #[Ulid]
+        public readonly string|Optional $projectId = new Optional(),
+        public readonly VolumeInspectionData|Optional $inspection = new Optional(),
+    ) {}
+
+    /**
+     * The unused volume as Docker gave it, why it is unused, and the project whose copy it is.
+     *
+     * @param  Option<string>  $projectId
+     * @return UnusedVolumeData
+     */
+    public static function of(VolumeInspection $volume, VolumeFault $fault, Option $projectId): self
+    {
+        $inspection = VolumeInspectionData::fromVolumeInspection($volume);
+        $project = $projectId->getOrCall(Optional::create(...));
+
+        return new self($volume->name, $fault, $volume->createdAt, $project, $inspection);
+    }
+}

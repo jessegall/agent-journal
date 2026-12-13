@@ -18,4 +18,15 @@ enum VolumePurpose: string
     case Restore = 'restore';
     case Move = 'move';
     case Previous = 'previous';
+
+    /**
+     * Whether a volume of this purpose holds only what the journal makes again whenever it needs it.
+     */
+    public function isRemakeable(): bool
+    {
+        return match ($this) {
+            self::RestoreTest, self::DiskProbe => true,
+            default => false,
+        };
+    }
 }

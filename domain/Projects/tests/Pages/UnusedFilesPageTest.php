@@ -10,9 +10,9 @@ use App\Engine\Projects\Data\CreateProjectLeftoverData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
+use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
-use Domain\Projects\Data\RecordUnknownVolumesData;
+use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Illuminate\Support\Str;
@@ -25,7 +25,7 @@ final class UnusedFilesPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = RecordUnknownVolumesData::from([
+        $data = RecordUnusedVolumesData::from([
             'volumes' => [
                 [
                     'name' => 'journal-left',
@@ -35,7 +35,7 @@ final class UnusedFilesPageTest extends EngineTestCase
             ],
         ]);
 
-        $this->dispatch(new RecordUnknownVolumesCommand($data));
+        $this->dispatch(new RecordUnusedVolumesCommand($data));
 
         $line = __('projects.unknown_volume.line', [
             'fault' => VolumeFault::NotRecorded->label(),
@@ -74,5 +74,42 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('frame.note', null));
+    }
+
+    public function test_each_group_shows_only_the_volumes_of_that_group(): void
+    {
+        $this->actor();
+
+        $data = RecordUnusedVolumesData::from([
+            'volumes' => [
+                [
+                    'name' => 'journal-copy',
+                    'fault' => VolumeFault::NotCurrent,
+                    'madeAt' => '2026-12-09T09:24:16Z',
+                ],
+                [
+                    'name' => 'journal-probe',
+                    'fault' => VolumeFault::LeftAfterWork,
+                    'madeAt' => '2026-12-09T09:24:16Z',
+                ],
+                [
+                    'name' => 'journal-other',
+                    'fault' => VolumeFault::NotRecorded,
+                    'madeAt' => '2026-12-09T09:24:16Z',
+                ],
+            ],
+        ]);
+
+        $this->dispatch(new RecordUnusedVolumesCommand($data));
+
+        foreach ([
+            'lost' => 'journal-copy',
+            'remakeable' => 'journal-probe',
+            'unrecognised' => 'journal-other',
+        ] as $group => $name) {
+            $this->get(route('projects.unused-files', ['filter' => $group]))->assertInertia(static fn (AssertableInertia $page) => $page
+                ->has('results.items', 1)
+                ->where('results.items.0.label', $name));
+        }
     }
 }

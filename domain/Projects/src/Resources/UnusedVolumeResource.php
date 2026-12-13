@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * A volume that needs a look.
  */
-final class UnknownVolumeResource extends JournalResource
+final class UnusedVolumeResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

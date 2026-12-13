@@ -91,6 +91,24 @@ return [
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
 
+    // ----------[ Filters ]----------
+
+    'filters.unused_files.label.all' => 'All',
+    'filters.unused_files.label.lost' => 'Work that would be lost',
+    'filters.unused_files.label.remakeable' => 'Can be made again',
+    'filters.unused_files.label.unrecognised' => 'Not recognised',
+
+    // ----------[ Volume Fault ]----------
+
+    'volume_fault.label.not_current' => 'A copy that holds work; delete it on its project page after looking at it',
+    'volume_fault.label.left_after_work' => 'Left after work and made again when needed; removed after the waiting days',
+    'volume_fault.label.not_recorded' => 'No project uses it',
+    'volume_fault.label.other_labels' => 'Not the volume its project was given',
+
+    // ----------[ Settings ]----------
+
+    'settings.label.remakeable_volume_days' => 'Days before volumes that can be made again are removed',
+
     // ----------[ Pages ]----------
 
     'pages.deleted_projects.title' => 'Backups of deleted projects',
@@ -345,11 +363,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Projects',
-
-    // ----------[ Volume Fault ]----------
-
-    'volume_fault.label.not_recorded' => 'No project uses it',
-    'volume_fault.label.other_labels' => 'Not the volume its project was given',
 
     // ----------[ Unknown Volume ]----------
 

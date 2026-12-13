@@ -6,9 +6,9 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\UnchangedVolumeRemover;
 use App\Engine\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use App\Engine\Projects\Models\ProjectLeftover;
 use App\Engine\Sessions\DriverRunStore;
@@ -96,13 +96,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
      */
     private static function removeJournalVolume(VolumeInspectionData $volume): void
     {
-        $docker = self::container(DockerService::class);
-        $removal = VolumeRemoval::from(['volume' => $volume]);
-        $isJournalVolume = $docker->inspectVolume($volume->name)->filter($removal->isSame(...))->isDefined();
-
-        if ($isJournalVolume) {
-            $docker->removeVolume($removal);
-        }
+        self::container(UnchangedVolumeRemover::class)->remove(VolumeRemoval::from(['volume' => $volume]));
     }
 
     /**

@@ -13,7 +13,8 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
-use Domain\Projects\Models\UnknownVolume;
+use Domain\Projects\Http\Filters\UnusedFilesFilter;
+use Domain\Projects\Models\UnusedVolume;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -23,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The volumes the last inspection could not recognise for sure. Nothing here deletes one.
  *
- * @extends ListPageLayout<UnknownVolume>
+ * @extends ListPageLayout<UnusedVolume>
  */
 #[TypeScript]
 final class UnusedFilesPage extends ListPageLayout
@@ -43,7 +44,7 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function query(): ListQuery
     {
-        return new ListQuery(UnknownVolume::query()->byName());
+        return new ListQuery(UnusedVolume::query()->byName());
     }
 
     /**
@@ -70,6 +71,15 @@ final class UnusedFilesPage extends ListPageLayout
             'name' => $leftover->project_name,
             'number' => $leftover->project_number,
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function filterType(): Option
+    {
+        return new Some(UnusedFilesFilter::class);
     }
 
     /**

@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
-use Domain\Projects\Data\RecordUnknownVolumesData;
+use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
+use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 
-#[Tests(RecordUnknownVolumesCommand::class)]
-final class RecordUnknownVolumesTest extends EngineTestCase
+#[Tests(RecordUnusedVolumesCommand::class)]
+final class RecordUnusedVolumesTest extends EngineTestCase
 {
     public function test_the_list_is_what_the_last_inspection_found(): void
     {
@@ -20,8 +20,8 @@ final class RecordUnknownVolumesTest extends EngineTestCase
         $this->record(['journal-a' => VolumeFault::NotRecorded, 'journal-b' => VolumeFault::NotRecorded]);
         $this->record(['journal-b' => VolumeFault::WrongLabels]);
 
-        $this->assertDatabaseCount('unknown_volumes', 1);
-        $this->assertDatabaseHas('unknown_volumes', ['name' => 'journal-b', 'fault' => 'other-labels']);
+        $this->assertDatabaseCount('unused_volumes', 1);
+        $this->assertDatabaseHas('unused_volumes', ['name' => 'journal-b', 'fault' => 'other-labels']);
     }
 
     /**
@@ -41,6 +41,6 @@ final class RecordUnknownVolumesTest extends EngineTestCase
             ];
         }
 
-        $this->dispatch(new RecordUnknownVolumesCommand(RecordUnknownVolumesData::from(['volumes' => $volumes])));
+        $this->dispatch(new RecordUnusedVolumesCommand(RecordUnusedVolumesData::from(['volumes' => $volumes])));
     }
 }

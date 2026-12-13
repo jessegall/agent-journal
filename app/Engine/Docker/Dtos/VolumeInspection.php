@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Docker\Enums\VolumePurpose;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -33,5 +35,16 @@ final class VolumeInspection extends JournalDto
     public function hasLabels(array $labels): bool
     {
         return array_diff_assoc($labels, $this->labels) === [];
+    }
+
+    /**
+     * Whether the volume holds only what the journal makes again whenever it needs it, by the purpose on its label.
+     */
+    public function isRemakeable(): bool
+    {
+        $label = $this->labels[VolumeLabel::Purpose->value] ?? VolumePurpose::Repository->value;
+        $purpose = VolumePurpose::tryFrom($label) ?? VolumePurpose::Repository;
+
+        return $purpose->isRemakeable();
     }
 }

@@ -251,8 +251,8 @@ readonly folder: string,
 export type RecordStorageInspectionData = {
 readonly inspections: StorageInspectionData[],
 };
-export type RecordUnknownVolumesData = {
-readonly volumes: UnknownVolumeData[],
+export type RecordUnusedVolumesData = {
+readonly volumes: UnusedVolumeData[],
 };
 export type RequestFolderAccessData = {
 readonly folder: string,
@@ -297,12 +297,24 @@ readonly outcome: string,
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy';
 export type StorageType = 'folder' | 'volume';
-export type UnknownVolumeData = {
+export type UnusedFilesFilter = '' | 'lost' | 'remakeable' | 'unrecognised';
+export type UnusedFilesPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type UnusedVolumeData = {
 readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
+readonly labels: Record<string, string>,
+readonly projectId?: string,
 };
-export type UnknownVolumeListItemData = {
+export type UnusedVolumeListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -313,20 +325,11 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
-export type UnknownVolumeResource = {
+export type UnusedVolumeResource = {
 readonly id: string,
 readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
-};
-export type UnusedFilesPage = {
-results?: ListResultsData,
-frame?: ListFrameData,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-selectedKey: string | null,
 };
 export type UpdateProjectBackupData = {
 readonly isRestoreTested: boolean,
@@ -348,7 +351,7 @@ readonly progress: number,
 readonly outcome: string,
 readonly volume: VolumeInspectionData | null,
 };
-export type VolumeFault = 'not-recorded' | 'other-labels';
+export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work';
 export type WriteProjectInstructionsData = {
 readonly path: string,
 readonly seenHash: string,
