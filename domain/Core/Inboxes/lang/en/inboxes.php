@@ -5,6 +5,9 @@ declare(strict_types=1);
 return [
     // ----------[ Scripting ]----------
 
+    'scripting.create_message_input.inbox_id' => 'The chat to write in.',
+    'scripting.create_message_input.body' => 'The text of the message.',
+    'scripting.read_message_input.message_id' => 'The message to mark read.',
     'scripting.message_created_values.inbox_id' => 'The chat it was written in.',
     'scripting.message_created_values.message_id' => 'The message itself.',
     'scripting.message_created_values.number' => 'Its place in the chat, from 1.',

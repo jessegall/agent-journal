@@ -131,6 +131,10 @@ final readonly class SyntaxReader
      */
     private function arguments(ParseCursor $cursor): array
     {
+        if (! $cursor->isAt('(')) {
+            return $this->singleValue($cursor);
+        }
+
         $reason = __('scripts.language.grammar.parsers.syntax_reader.takes_arguments');
         $arguments = [];
 
@@ -154,6 +158,20 @@ final readonly class SyntaxReader
         $cursor->expectLineEnd($reason);
 
         return $arguments;
+    }
+
+    /**
+     * The one value a line takes without parentheses or a name, alone on the rest of the line.
+     *
+     * @return list<ArgumentNode>
+     */
+    private function singleValue(ParseCursor $cursor): array
+    {
+        $position = $cursor->here();
+
+        return [
+            new ArgumentNode('', $this->value($cursor), $position),
+        ];
     }
 
     /**

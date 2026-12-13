@@ -31,10 +31,10 @@ interface ScriptRun
     public function send(string $text): ContextLine|Command;
 
     /**
-     * The command, which the actor runs, or a line saying why it could not be built.
+     * The command a script names with its values, which the actor runs, or a line saying why it could not be built.
      *
-     * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>  $values  by their names; one value without a name under the empty name
      * @return Command|ContextLine
      */
-    public function commandOf(string $class, array $values): Command|ContextLine;
+    public function commandOf(string $name, array $values): Command|ContextLine;
 }

@@ -47,7 +47,7 @@ final class ScriptParserTest extends EngineTestCase
             USE Journal.Inboxes.Events
             ON MessageCreated
               IF event.inboxId IS "handover" AND NOT (event.number IS 1 OR event.number IS 2)
-                DISPATCH Domain.Core.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
+                DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
                 SEND "Nothing to do."
               END
@@ -227,6 +227,33 @@ final class ScriptParserTest extends EngineTestCase
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([4, 5, 6], array_column($problems, 'scriptLine'));
+    }
+
+    public function test_a_command_takes_one_value_without_a_name_or_its_named_values(): void
+    {
+        $cases = [
+            '  DISPATCH Journal.Inboxes.Commands.ReadMessage event.messageId' => [],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "x")' => [],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId)' => [
+                4,
+            ],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.number, body: "x")' => [
+                4,
+            ],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "x", title: "y")' => [
+                4,
+            ],
+            '  DISPATCH Journal.Tasks.Commands.CreateTask(title: "x")' => [
+                4,
+            ],
+        ];
+
+        foreach ($cases as $line => $lines) {
+            $source = "USE Journal.Inboxes.Events\n\nON MessageCreated\n{$line}\nEND";
+            $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+            $this->assertSame($lines, array_column($problems, 'scriptLine'), $line);
+        }
     }
 
     public function test_a_script_has_one_global_scope(): void

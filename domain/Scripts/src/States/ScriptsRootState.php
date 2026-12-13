@@ -6,6 +6,7 @@ namespace Domain\Scripts\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
@@ -20,6 +21,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Dtos\ActorPayload;
+use Domain\Scripts\Jobs\RunScriptDispatch;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ParsedScript;
@@ -211,10 +213,14 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                 $recipient = $this->registry->recipientOf($scope->key());
 
                 foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
-                    yield from $this->runner->run($chosen, [
+                    $objects = [
                         $trigger->valuesName() => $values,
                         'actor' => $payload,
-                    ], $recipient);
+                    ];
+
+                    $given = $this->runner->run($chosen, $parsed->names, $objects, $recipient);
+
+                    yield from $this->toleratedCommands($given);
                 }
             }
         }
@@ -233,6 +239,32 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         $recipients = $handler->trigger->get()->trigger->recipients();
 
         return $isInScope && in_array($typeKey, $recipients, true);
+    }
+
+    /**
+     * What a script gives, each command it runs handed to a job, so a command the journal refuses never breaks the hook
+     * or the event the script ran on.
+     *
+     * @param  iterable<mixed>  $given
+     * @return iterable<mixed>
+     */
+    private function toleratedCommands(iterable $given): iterable
+    {
+        foreach ($given as $line => $value) {
+            yield $line => self::toleratedOf($value);
+        }
+    }
+
+    /**
+     * A command a script gives, handed to a job that tolerates its refusal; anything else as it is.
+     */
+    private static function toleratedOf(mixed $value): mixed
+    {
+        if (! $value instanceof Command) {
+            return $value;
+        }
+
+        return new RunScriptDispatch($value);
     }
 
     /**

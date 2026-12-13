@@ -28,7 +28,7 @@ trait SeedsScripts
             DENY "Finish first."
           END
           REQUIRE hook.closingWords IS "done"
-          DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.closingWords, brief: "")
+          DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: "01ARZ3NDEKTSV4RRFFQ69G5FAV", body: hook.closingWords)
         END
         SCRIPT;
 

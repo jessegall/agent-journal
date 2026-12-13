@@ -31,6 +31,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     private const string SAMPLE_TASK = 'Answer it';
 
+    private const string SAMPLE_SEEN = 'Seen.';
+
     public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
         $user = $this->actor();
@@ -68,38 +70,62 @@ final class ScriptsRootStateTest extends EngineTestCase
         }
     }
 
-    public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent_whoever_wrote_it(): void
+    public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent(): void
     {
         $user = $this->actor();
-        $agent = $this->agentActor();
+        $writer = $this->agentActor();
+        $reader = $this->agentActor();
 
-        $this->createTaskScript();
+        $this->createReplyScript();
 
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Handover']), [
             $user,
-            $agent,
+            $writer,
+            $reader,
         ]);
 
         $data = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
-        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
+        $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
 
-        $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_TASK, 'actor_id' => $agent->getKey()]);
+        $this->assertDatabaseHas('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $reader->getKey()]);
+        $this->assertDatabaseMissing('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $writer->getKey()]);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void
     {
         $user = $this->actor();
+        $writer = $this->agentActor();
 
-        $this->domain(ActorsApi::class)->create();
+        $this->agentActor();
 
-        $this->createTaskScript();
+        $this->createReplyScript();
 
-        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Private']), [$user]);
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Private']), [
+            $user,
+            $writer,
+        ]);
 
-        $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
+        $data = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
-        $this->assertDatabaseMissing('tasks', ['title' => self::SAMPLE_TASK]);
+        $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
+
+        $this->assertDatabaseMissing('messages', ['body' => self::SAMPLE_SEEN]);
+    }
+
+    public function test_a_command_the_journal_refuses_never_breaks_the_hook(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: \"01ARZ3NDEKTSV4RRFFQ69G5FAV\", body: \"x\")\n  SEND \"Read the diff.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Refused', 'source' => $source]));
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'go'], ToolType::Other, None::create());
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
 
     public function test_a_script_without_a_scope_runs_for_nobody(): void
@@ -175,14 +201,14 @@ final class ScriptsRootStateTest extends EngineTestCase
     }
 
     /**
-     * Saves a script that creates a task named after every message written in a chat of its agent.
+     * Saves a script whose agent answers every message another wrote in its chat, once.
      */
-    private function createTaskScript(): void
+    private function createReplyScript(): void
     {
-        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: event.body, brief: \"From a script.\")\nEND\n";
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  REQUIRE event.authorId IS NOT actor.id\n  REQUIRE event.body IS NOT \"".self::SAMPLE_SEEN."\"\n  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: \"".self::SAMPLE_SEEN."\")\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'Note each message',
+            'name' => 'Answer each message',
             'source' => $source,
         ]));
     }

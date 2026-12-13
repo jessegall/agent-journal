@@ -9,11 +9,10 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
-use Domain\Scripts\Language\Grammar\ScriptParser;
 use Override;
 
 /**
- * DISPATCH with the dotted name of a command and its named values.
+ * DISPATCH with the name of a command a domain lets scripts run, and its values: named, or one without a name.
  */
 final class DispatchNode extends ScriptNode
 {
@@ -22,27 +21,18 @@ final class DispatchNode extends ScriptNode
      */
     public function __construct(public readonly string $command, public readonly array $arguments, public readonly int $line) {}
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function keyword(): string
     {
         return DispatchKeyword::words();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function summary(): string
     {
-        return $this->commandClass();
+        return $this->command;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function run(ScriptRun $run): iterable
     {
@@ -52,27 +42,20 @@ final class DispatchNode extends ScriptNode
             $values[$argument->name] = $argument->value->valueIn($run);
         }
 
-        yield $run->commandOf($this->commandClass(), $values);
+        yield $run->commandOf($this->command, $values);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function validate(ScriptValidation $validation): void
     {
-        $validation->command($this->commandClass(), $this->line);
+        $valueTypes = [];
 
         foreach ($this->arguments as $argument) {
             $argument->value->validate($validation);
-        }
-    }
 
-    /**
-     * The class of the command the dotted name names.
-     */
-    public function commandClass(): string
-    {
-        return ScriptParser::classOf($this->command);
+            $valueTypes[$argument->name] = $argument->value->typeIn($validation);
+        }
+
+        $validation->command($this->command, $valueTypes, $this->line);
     }
 }

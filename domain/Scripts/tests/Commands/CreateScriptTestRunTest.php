@@ -45,13 +45,13 @@ final class CreateScriptTestRunTest extends EngineTestCase
             'trigger' => 'StopRequested',
             'situation' => 'a finished stop',
             'expected' => 'output',
-            'expectedText' => 'CreateTaskCommand',
+            'expectedText' => 'CreateMessageCommand',
             'closingWords' => 'done',
         ];
 
         $run = $this->testRunOf($this->script(), [$case]);
 
-        $this->assertSame(['CreateTaskCommand'], $run->results[0]->commands);
+        $this->assertSame(['CreateMessageCommand'], $run->results[0]->commands);
         $this->assertSame(1, $run->passed);
         $this->assertDatabaseCount('tasks', 0);
     }

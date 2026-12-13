@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Scripting\Contracts\RegisteredName;
+use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
@@ -13,7 +14,7 @@ use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * Finds the trigger or scope a written name stands for: by its full name, or by its last part when a USE names its
+ * Finds the trigger, scope or command a written name stands for: by its full name, or by its last part when a USE names its
  * group.
  */
 final readonly class ScriptNameResolver
@@ -32,8 +33,9 @@ final readonly class ScriptNameResolver
      * @param  list<ScriptNode>  $lines
      * @param  list<RegisteredTrigger>  $triggers
      * @param  list<RegisteredScope>  $scopes
+     * @param  list<RegisteredDispatch>  $commands
      */
-    public function __construct(array $lines, private array $triggers, private array $scopes)
+    public function __construct(array $lines, private array $triggers, private array $scopes, private array $commands)
     {
         $uses = array_filter($lines, static fn (ScriptNode $line): bool => $line instanceof UseNode);
 
@@ -58,6 +60,24 @@ final readonly class ScriptNameResolver
     public function scopeOf(string $name): Option
     {
         return $this->onlyMatchOf($name, $this->scopes);
+    }
+
+    /**
+     * The command the written name stands for; none when the script does not name one.
+     *
+     * @return Option<RegisteredDispatch>
+     */
+    public function commandOf(string $name): Option
+    {
+        return $this->onlyMatchOf($name, $this->commands);
+    }
+
+    /**
+     * Why no command stands for the written name, and what to write instead.
+     */
+    public function commandProblemWith(string $name): string
+    {
+        return $this->problemWith($name, $this->commands, 'scripts.language.script_name_resolver.problem_with.unknown_command');
     }
 
     /**
@@ -86,6 +106,7 @@ final readonly class ScriptNameResolver
         $registered = [
             ...$this->triggers,
             ...$this->scopes,
+            ...$this->commands,
         ];
 
         $groups = array_map(static fn (RegisteredName $found): string => $found->group(), $registered);

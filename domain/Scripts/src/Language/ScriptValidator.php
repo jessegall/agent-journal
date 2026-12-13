@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Bus\Command;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
+use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredTrigger;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
@@ -44,6 +46,11 @@ final class ScriptValidator implements ScriptValidation
      * @var list<ScriptSyntaxError>
      */
     private array $problems = [];
+
+    /**
+     * The resolver of the names the script being validated writes, its commands among them.
+     */
+    private ScriptNameResolver $names;
 
     /**
      * The name the values of the handler being validated have in it: hook or event.
@@ -171,11 +178,140 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function command(string $class, int $line): void
+    public function command(string $name, array $valueTypes, int $line): void
     {
-        if (! Reflector::isStrictSubtype($class, Command::class)) {
-            $this->refuse($line, __('scripts.language.validator.command.refuse', ['class' => $class]));
+        $registered = $this->names->commandOf($name);
+
+        if ($registered->isEmpty()) {
+            $this->refuse($line, $this->names->commandProblemWith($name));
+
+            return;
         }
+
+        $this->validateCommandValues($name, $registered->get(), $valueTypes, $line);
+    }
+
+    /**
+     * Adds a problem for each value the command does not take or takes of another type, and each it needs and lacks.
+     *
+     * @param  array<string, Option<ScriptType>>  $valueTypes
+     */
+    private function validateCommandValues(string $name, RegisteredDispatch $registered, array $valueTypes, int $line): void
+    {
+        $parameters = self::parametersOf($registered->command->values());
+        $given = self::valueTypesByName($parameters, $valueTypes);
+
+        foreach ($given as $valueName => $type) {
+            $this->validateCommandValue($name, $parameters, $valueName, $type, $line);
+        }
+
+        foreach ($parameters as $parameter) {
+            $this->validateGivenValue($name, $parameter, $given, $line);
+        }
+    }
+
+    /**
+     * The types of the given values by the names the command takes: one value without a name under its first name.
+     *
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @param  array<string, Option<ScriptType>>  $valueTypes
+     * @return array<string, Option<ScriptType>>
+     */
+    private static function valueTypesByName(array $parameters, array $valueTypes): array
+    {
+        if (! array_key_exists('', $valueTypes)) {
+            return $valueTypes;
+        }
+
+        return self::singleValueTypes($parameters, $valueTypes);
+    }
+
+    /**
+     * Adds a problem for a value the command does not take, or one of a type it does not take.
+     *
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @param  Option<ScriptType>  $type
+     */
+    private function validateCommandValue(string $command, array $parameters, string $valueName, Option $type, int $line): void
+    {
+        if (! array_key_exists($valueName, $parameters)) {
+            $this->refuse($line, __('scripts.language.validator.command.unknown_value', [
+                'command' => $command,
+                'name' => $valueName,
+            ]));
+
+            return;
+        }
+
+        $declared = self::declaredTypeOf($parameters[$valueName]);
+
+        foreach ($type as $given) {
+            $isWrongType = $declared->isDefined() && $declared->get() !== $given;
+
+            if ($isWrongType) {
+                $this->refuse($line, __('scripts.language.validator.command.wrong_type', [
+                    'name' => $valueName,
+                    'type' => $declared->get()->label(),
+                ]));
+            }
+        }
+    }
+
+    /**
+     * Adds a problem for a value the command needs and the script does not give.
+     *
+     * @param  array<string, Option<ScriptType>>  $given
+     */
+    private function validateGivenValue(string $command, ReflectedParameter $parameter, array $given, int $line): void
+    {
+        $isMissing = ! $parameter->isOptional() && ! array_key_exists($parameter->name(), $given);
+
+        if ($isMissing) {
+            $this->refuse($line, __('scripts.language.validator.command.missing_value', [
+                'command' => $command,
+                'name' => $parameter->name(),
+            ]));
+        }
+    }
+
+    /**
+     * The type a script gives a parameter of a values class; none for a type a script has no word for.
+     *
+     * @return Option<ScriptType>
+     */
+    private static function declaredTypeOf(ReflectedParameter $parameter): Option
+    {
+        $named = $parameter->type()->filter(static fn (DeclaredType $type): bool => $type->isNamed());
+
+        return $named->flatMap(static fn (DeclaredType $type): Option => ScriptType::ofDeclared($type->name()));
+    }
+
+    /**
+     * The constructor parameters of a values class, by their names.
+     *
+     * @param  class-string  $valuesClass
+     * @return array<string, ReflectedParameter>
+     */
+    private static function parametersOf(string $valuesClass): array
+    {
+        $parameters = Reflector::of($valuesClass)->constructor()->map(static fn ($constructor): array => $constructor->parameters())->getOrElse([]);
+        $names = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
+
+        return array_combine($names, $parameters);
+    }
+
+    /**
+     * The type of one value without a name, under the name of the first value the command takes.
+     *
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @param  array<string, Option<ScriptType>>  $valueTypes
+     * @return array<string, Option<ScriptType>>
+     */
+    private static function singleValueTypes(array $parameters, array $valueTypes): array
+    {
+        $names = array_slice(array_keys($parameters), 0, 1);
+
+        return array_fill_keys($names, $valueTypes['']);
     }
 
     /**
@@ -208,6 +344,8 @@ final class ScriptValidator implements ScriptValidation
         foreach ($script->names->unknownUses() as $use) {
             $this->refuse($use->line, __('scripts.language.validator.unknown_use', ['group' => $use->group]));
         }
+
+        $this->names = $script->names;
 
         foreach (array_slice($script->globalScopes(), 1) as $scope) {
             $this->refuse($scope->line, __('scripts.language.validator.second_global_scope'));

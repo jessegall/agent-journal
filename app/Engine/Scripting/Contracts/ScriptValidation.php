@@ -28,9 +28,12 @@ interface ScriptValidation
     public function valueType(array $path): Option;
 
     /**
-     * Adds a problem unless the command a statement names exists.
+     * Adds a problem unless the command a script names is registered and takes these values: by their names, or one
+     * value without a name, each with the type it has when that is known.
+     *
+     * @param  array<string, Option<ScriptType>>  $valueTypes
      */
-    public function command(string $class, int $line): void;
+    public function command(string $name, array $valueTypes, int $line): void;
 
     /**
      * Adds a problem when the handler being validated waits for an event, as only a hook can be refused or stopped.

@@ -114,7 +114,7 @@ final readonly class ScriptTester
 
         $given = [];
 
-        foreach ($this->runner->run($handlers, $objects, None::create()) as $line => $value) {
+        foreach ($this->runner->run($handlers, $script->names, $objects, None::create()) as $line => $value) {
             $given[] = [
                 'line' => $line,
                 'value' => $value,

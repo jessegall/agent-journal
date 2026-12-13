@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
@@ -89,6 +90,26 @@ final readonly class ScriptRegistry
         }
 
         return $scopes;
+    }
+
+    /**
+     * Every command a script may run, with the group of its domain, such as Journal.Inboxes.Commands.
+     *
+     * @return list<RegisteredDispatch>
+     */
+    public function commands(): array
+    {
+        $commands = [];
+
+        foreach ($this->domains->providing(ScriptCommandProvider::class) as $domain) {
+            $group = 'Journal.'.self::nameOf($domain).'.Commands';
+
+            foreach ($this->loadedOf($domain->scriptCommands()) as $command) {
+                $commands[] = new RegisteredDispatch($group, $command);
+            }
+        }
+
+        return $commands;
     }
 
     /**

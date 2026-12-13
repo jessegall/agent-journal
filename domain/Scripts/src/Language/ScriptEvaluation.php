@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
-use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Override;
 use PhpOption\Option;
-use Spatie\LaravelData\Data;
 use Throwable;
 
 /**
@@ -26,8 +25,9 @@ final readonly class ScriptEvaluation implements ScriptRun
     /**
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
+     * @param  ScriptNameResolver  $names  the names the script knows, its commands among them
      */
-    public function __construct(private array $objects, public Option $recipient) {}
+    public function __construct(private array $objects, public Option $recipient, public ScriptNameResolver $names) {}
 
     /**
      * {@inheritDoc}
@@ -85,93 +85,56 @@ final readonly class ScriptEvaluation implements ScriptRun
      * {@inheritDoc}
      */
     #[Override]
-    public function commandOf(string $class, array $values): Command|ContextLine
+    public function commandOf(string $name, array $values): Command|ContextLine
     {
-        if (! Reflector::isStrictSubtype($class, Command::class)) {
-            return $this->failureOf($class, __('scripts.language.evaluation.command_of.failure_of', ['class' => $class]));
+        $registered = $this->names->commandOf($name);
+
+        if ($registered->isEmpty()) {
+            return new ContextLine($this->names->commandProblemWith($name));
         }
 
         try {
-            return $this->buildCommand($class, $values);
+            return $this->commandWith($registered->get(), $values);
         } catch (Throwable $failure) {
-            return $this->failureOf($class, $failure->getMessage());
+            return new ContextLine(__('scripts.language.evaluation.command_of.failure', [
+                'name' => $name,
+                'reason' => $failure->getMessage(),
+            ]));
         }
     }
 
     /**
-     * The line that says why a command could not be built.
-     */
-    private function failureOf(string $class, string $reason): ContextLine
-    {
-        return new ContextLine(__('scripts.language.evaluation.failure_of.text', [
-            'class' => $class,
-            'reason' => $reason,
-        ]));
-    }
-
-    /**
-     * The command built from its named values; a Data parameter is filled from the values the command
-     * itself does not name.
+     * The command of the journal the values make, one value without a name given to the only value it takes.
      *
-     * @param  class-string<Command>  $class
      * @param  array<string, mixed>  $values
      * @return Command
      */
-    private function buildCommand(string $class, array $values): Command
+    private function commandWith(RegisteredDispatch $registered, array $values): Command
     {
-        $parameters = self::parametersOf($class);
-        $arguments = self::argumentsOf($parameters, $values);
+        $valuesClass = $registered->command->values();
+        $named = self::namedValues($valuesClass, $values);
+        $input = $valuesClass::from($named);
 
-        return new $class(...$arguments);
+        return $registered->command->commandFor($input);
     }
 
     /**
-     * The command's arguments by parameter name, the values no parameter names handed to the one that takes the rest.
+     * The values by the names of the values class: a value without a name goes to its first value.
      *
-     * @param  list<ReflectedParameter>  $parameters
+     * @param  class-string  $valuesClass
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
-    private static function argumentsOf(array $parameters, array $values): array
+    private static function namedValues(string $valuesClass, array $values): array
     {
-        $named = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
-        $namedKeys = array_flip($named);
-        $rest = array_diff_key($values, $namedKeys);
-        $arguments = [];
-
-        foreach ($parameters as $parameter) {
-            $arguments[$parameter->name()] = self::argumentOf($parameter, $values, $rest);
+        if (! array_key_exists('', $values)) {
+            return $values;
         }
 
-        return $arguments;
-    }
+        $first = Reflector::of($valuesClass)->properties()[0]->name();
 
-    /**
-     * The value for a command parameter: a Data parameter built from the unnamed values, or the named one.
-     *
-     * @param  array<string, mixed>  $values
-     * @param  array<string, mixed>  $rest
-     * @return mixed
-     */
-    private static function argumentOf(ReflectedParameter $parameter, array $values, array $rest): mixed
-    {
-        foreach ($parameter->typeAssignableTo(Data::class) as $dataClass) {
-            return $dataClass::from($rest);
-        }
-
-        return $values[$parameter->name()] ?? null;
-    }
-
-    /**
-     * The constructor parameters of the command class.
-     *
-     * @param  class-string<Command>  $class
-     * @return list<ReflectedParameter>
-     */
-    private static function parametersOf(string $class): array
-    {
-        $constructor = Reflector::of($class)->constructor();
-
-        return $constructor->map(static fn ($method): array => $method->parameters())->getOrElse([]);
+        return [
+            $first => $values[''],
+        ];
     }
 }

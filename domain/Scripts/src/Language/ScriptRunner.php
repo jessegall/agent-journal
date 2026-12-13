@@ -25,9 +25,9 @@ final readonly class ScriptRunner
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @return iterable<int, ContextLine|StateResponse|Command>
      */
-    public function run(array $handlers, array $objects, Option $recipient): iterable
+    public function run(array $handlers, ScriptNameResolver $names, array $objects, Option $recipient): iterable
     {
-        $evaluation = new ScriptEvaluation($objects, $recipient);
+        $evaluation = new ScriptEvaluation($objects, $recipient, $names);
 
         foreach ($handlers as $handler) {
             yield from $this->runHandler($handler, $evaluation);
