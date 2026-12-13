@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -8,6 +8,17 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type MemoryCardData = {
+readonly text: string,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: string | null,
 };
 export type MemoryIndexPage = {
 results?: ListResultsData,

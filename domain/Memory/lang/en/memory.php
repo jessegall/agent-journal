@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Card ]----------
+
+    'card.from_memory.faded' => 'Faded',
+    'card.from_memory.label' => 'Memory :number',
+    'card.from_memory.weight' => 'Weight :weight',
+
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this memory?',

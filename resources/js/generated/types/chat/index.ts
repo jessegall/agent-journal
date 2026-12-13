@@ -330,6 +330,7 @@ readonly record: string,
 readonly isPinned: boolean,
 readonly isWaiting: boolean,
 readonly version: number,
+readonly inboxLabel: string,
 };
 export type DockItemVersionData = {
 readonly version: number,

@@ -12,12 +12,14 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
+use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
@@ -29,7 +31,7 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
-final readonly class MemoryDomain implements Domain
+final readonly class MemoryDomain implements Domain, RecordCardProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -132,5 +134,13 @@ final readonly class MemoryDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function recordCards(): array
+    {
+        return [
+            MemoryCard::class,
+        ];
     }
 }
